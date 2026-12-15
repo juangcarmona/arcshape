@@ -82,8 +82,30 @@ export async function loadDocs(docsDir, options = {}) {
     projectRoot = canonicalLayout ? resolve(docsDir, "../..") : docsDir;
     if (!canonicalLayout) scopeOptions = { ...scopeOptions, roots: ["."] };
   }
-  const sourceScope =
-    options.scope ?? (await loadProjectScope(projectRoot, scopeOptions));
+  let sourceScope = options.scope;
+  if (!sourceScope) {
+    sourceScope = await loadProjectScope(projectRoot, scopeOptions);
+    const docsRelative = relative(sourceScope.root, docsDir)
+      .split(sep)
+      .join("/");
+    const hasExplicitRoots =
+      scopeOptions.roots?.length || sourceScope.config?.["architecture-roots"];
+    if (
+      !hasExplicitRoots &&
+      !sourceScope.configDiagnostics?.length &&
+      docsRelative &&
+      !docsRelative.startsWith("../") &&
+      docsRelative !== ".."
+    ) {
+      // An explicitly selected reader directory may replace the default
+      // architecture root. Project-configured roots and supplied scopes remain
+      // authoritative, while config exclusions still apply to this traversal.
+      sourceScope = await loadProjectScope(projectRoot, {
+        ...scopeOptions,
+        roots: [docsRelative],
+      });
+    }
+  }
   const scopeProblems = [
     ...(sourceScope.configDiagnostics ?? []),
     ...(sourceScope.traversalDiagnostics ?? []),

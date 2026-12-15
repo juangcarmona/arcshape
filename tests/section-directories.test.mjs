@@ -62,6 +62,14 @@ describe("architecture section directories", () => {
     ]);
   });
 
+  it("loads an explicit example reader root outside the default architecture scope", async () => {
+    const docsDir = join(packageRoot, "examples", "starwars-deathstar", "en");
+    const docs = await loadDocs(docsDir, { root: packageRoot });
+
+    expect(docs.sections).toHaveLength(12);
+    expect(docs.readme.title).toBe("Death Star architecture overview");
+  });
+
   it("indexes a typed supporting artifact under its canonical section", async () => {
     const fixture = await makeFixture();
     const artifactPath = join(
