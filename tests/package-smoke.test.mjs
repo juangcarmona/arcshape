@@ -78,6 +78,7 @@ describe("packed ArcShape package", () => {
           "./*",
           "./architecture-artifacts",
           "./architecture-artifacts/registry",
+          "./architecture-artifacts/citations",
           "./architecture-artifacts/schemas/v1/artifact.schema.json",
           "./architecture-artifacts/schemas/v1/project.schema.json",
           "./architecture-artifacts/citations/digest-v1",
@@ -160,12 +161,15 @@ describe("packed ArcShape package", () => {
         [
           "--input-type=module",
           "-e",
-          "for (const path of ['@arcshape/cli/architecture-artifacts', '@arcshape/cli/architecture-artifacts/registry', '@arcshape/cli/architecture-artifacts/schemas/v1/artifact.schema.json', '@arcshape/cli/architecture-artifacts/schemas/v1/project.schema.json', '@arcshape/cli/architecture-artifacts/citations/digest-v1', '@arcshape/cli/architecture-artifacts/evidence/digest', '@arcshape/cli/src/bin/validate.mjs', '@arcshape/cli/package.json']) console.log(import.meta.resolve(path))",
+          "for (const path of ['@arcshape/cli/architecture-artifacts', '@arcshape/cli/architecture-artifacts/registry', '@arcshape/cli/architecture-artifacts/citations', '@arcshape/cli/architecture-artifacts/schemas/v1/artifact.schema.json', '@arcshape/cli/architecture-artifacts/schemas/v1/project.schema.json', '@arcshape/cli/architecture-artifacts/citations/digest-v1', '@arcshape/cli/architecture-artifacts/evidence/digest', '@arcshape/cli/src/bin/validate.mjs', '@arcshape/cli/package.json']) console.log(import.meta.resolve(path))",
         ],
         { cwd: repository, encoding: "utf8", timeout: 30_000 },
       );
       expect(packageResolutions.stdout).toContain(
         "architecture-artifacts/citations/digest-v1.mjs",
+      );
+      expect(packageResolutions.stdout).toContain(
+        "architecture-artifacts/citations/index.mjs",
       );
       expect(packageResolutions.stdout).toContain(
         "architecture-artifacts/evidence/digest.mjs",
@@ -205,7 +209,9 @@ const projectSchema = await import("@arcshape/cli/architecture-artifacts/schemas
 const citationDigest = await import("@arcshape/cli/architecture-artifacts/citations/digest-v1");
 const evidenceDigest = await import("@arcshape/cli/architecture-artifacts/evidence/digest");
 const graphApi = await import("@arcshape/cli/architecture-artifacts/graph");
+const citationsApi = await import("@arcshape/cli/architecture-artifacts/citations");
 const graphResult = await graphApi.loadFreshArchitectureGraph(process.cwd());
+const citationsResult = await citationsApi.verifyArchitectureCitations({ root: process.cwd() });
 const artifact = { id: "BLK-packed", type: "building-block", title: "Packed block", summary: "Packed API", "arc42-section": "05", status: "current", responsibility: "Stores records.", evidence: [{ path: "src/storage.ts", digest: evidenceDigest.digestEvidenceBytes(new Uint8Array([0, 255])) }] };
 if (metadata.name !== "@arcshape/cli" || typeof validate.runValidate !== "function") process.exit(1);
 if (!registry.ARTIFACT_TYPES[artifact.type] || !artifactSchema.default.properties.evidence || !projectSchema.default.properties.schema || !projectSchema.default.properties['section-profile']) process.exit(2);
@@ -214,7 +220,8 @@ if (api.validateLegacyArtifact({ ...artifact, status: "Accepted" }).length !== 0
 if (citationDigest.computeArchitectureDigestV1(new Uint8Array()).length !== 74) process.exit(5);
 const coverage = api.sectionCoverageFor({ schema: "arcshape/v1", "section-profile": ["05", "01"] }, ["12", "05"]);
 if (coverage.profileSource !== "declared" || coverage.expectedSections.join(",") !== "01,05" || coverage.unlistedSections.join(",") !== "12") process.exit(6);
-if (!graphResult.graph || graphResult.graph.nodes.length !== 0 || graphResult.diagnostics.length !== 0 || graphResult.source !== "memory") process.exit(7);`,
+if (!graphResult.graph || graphResult.graph.nodes.length !== 0 || graphResult.diagnostics.length !== 0 || graphResult.source !== "memory") process.exit(7);
+if (citationsResult.schema !== "arcshape/citations-v1" || citationsResult.exitCode !== 0 || !citationsResult.coverage.empty || citationsApi.parseArchitectureCitations("plain text").length !== 0) process.exit(8);`,
         ],
         { cwd: repository, timeout: 30_000 },
       );
@@ -253,6 +260,58 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
         `${initialized.stderr}\n${initialized.stdout}`,
       ).toBe(0);
       expect(initialized.stdout).toContain("CLI-only setup");
+
+      await writeFile(
+        join(
+          repository,
+          "docs/architecture/01-introduction-and-goals/IF-PACKED.md",
+        ),
+        `---\nid: IF-PACKED\ntype: context-definition\ntitle: Packed target\nsummary: Packed target summary\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: Packed target definition\n---\nPacked content.\n`,
+      );
+      const citationCreated = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "citations",
+          "create",
+          "--id",
+          "IF-PACKED",
+          "--consumer",
+          "docs/proposals/future.md",
+        ],
+        { cwd: repository, timeout: 30_000 },
+      );
+      expect(citationCreated.exitCode, citationCreated.stderr).toBe(0);
+      expect(citationCreated.stdout).toContain(
+        '<!-- arcshape:cite id="IF-PACKED"',
+      );
+      await mkdir(join(repository, "docs/proposals"), { recursive: true });
+      await writeFile(
+        join(repository, "docs/proposals/packed.md"),
+        citationCreated.stdout.trim().split("\n").at(-1),
+      );
+      const citationVerified = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "citations",
+          "verify",
+          "--consumer",
+          "docs/proposals/packed.md",
+          "--format",
+          "json",
+        ],
+        { cwd: repository, timeout: 30_000 },
+      );
+      expect(citationVerified.exitCode, citationVerified.stderr).toBe(0);
+      expect(JSON.parse(citationVerified.stdout)).toMatchObject({
+        schema: "arcshape/citations-v1",
+        counts: { current: 1, stale: 0 },
+      });
 
       const installedCapabilities = await runNpm(
         [

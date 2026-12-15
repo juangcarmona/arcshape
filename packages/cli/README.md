@@ -46,6 +46,16 @@ npx arcshape validate --links --citations
 
 Citation validation uses the repository's installed `@prodshape/cli`; install it when a ProductShape model is present. Without a model, citation validation is reported as skipped. Stale citations appear as warnings, while unresolved citations or a missing local CLI fail validation.
 
+Native architecture citations use a separate whole-file `arcshape:cite` marker and do not imply ProductShape approval or semantic validity. Create a stdout-only marker for a reviewed artifact, or verify configured Markdown consumers without changing files:
+
+```sh
+npx arcshape citations create --id IF-RESERVE --consumer docs/proposals/example.md
+npx arcshape citations verify --format text
+npx arcshape citations verify --consumer docs/proposals/example.md --format json
+```
+
+Verification reports content-pin state separately from navigation-link state. It reads the configured architecture and consumer scope, includes all authored lifecycle statuses, and fails closed when sources change during a run. The reusable parser and verifier are exported from `@arcshape/cli/architecture-artifacts/citations`.
+
 Start a local analysis session and ask for its next bounded evidence round:
 
 ```sh

@@ -9,6 +9,10 @@ See proposal.md for motivation and product impact. A01 supplies whole-artifact i
 <!-- pdac:cite id="FR-ARCHITECTURE-CITATIONS" digest="sha256:c048439bf6d2610e12f9cae2dab226f376ee2231937b27512202acc974eb12ad" -->
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
 
+## Admitted graph source boundary
+
+The graph, source-scope, inventory and `readScopedSource` APIs were admitted from #132 integration revision `388ec11881e5e252488d4fa2dabb0ffe214ccb24`. The shared #133 snapshot/evidence helper boundary was independently reviewed and admitted at `0b7b286cb7fc5d9a287858fc31cc1c07e8942767` (producer base `da4a5a6` plus provenance-binding correction): `verifyArchitectureGraphSnapshot` binds the returned graph to its source scope and rechecks inventory identity; `readRepositoryEvidence` uses the graph owner's contained descriptor reader. #134 uses these public authorities and does not implement a parallel graph, digest or freshness compiler. This records the narrow API admission, not completion of #133 query commands.
+
 ## Goals / Non-Goals
 
 **Goals:** One owned parser/result API, deterministic CLI behavior, independently expected F-CITATIONS outcomes, source-location fidelity and explicit uncertainty.
@@ -51,7 +55,7 @@ Build a pinned-citation adjacency graph from live native pins of selected target
 
 ### Read-only integration and packaging
 
-Use #132's configured roots, exclusions and safe path/inventory helpers. Verification is permitted in dirty, ignored/untracked and non-Git fixtures. A stale/absent cache is rebuilt in memory or rejected explicitly; no cache, checkpoint, local ignore, temporary source file or automatic pin is authored. No private ProductShape imports, provider discovery, subprocesses or network calls are needed. Reusable parsing/verification exports are lazy and renderer-free; keep all existing package export aliases in one exports object. New public APIs receive real packed-consumer execution, not export-key inspection alone.
+Use the admitted #132 graph/scope/source API and #133 provenance-bound snapshot/evidence helpers for configured roots, exclusions, safe path/inventory and actual-content freshness. Verification is permitted in dirty, ignored/untracked and non-Git fixtures. A stale/absent cache is rebuilt in memory or rejected explicitly; no cache, checkpoint, local ignore, temporary source file or automatic pin is authored. No private ProductShape imports, provider discovery, subprocesses or network calls are needed. Reusable parsing/verification exports are lazy and renderer-free; keep all existing package export aliases in one exports object. New public APIs receive real packed-consumer execution, not export-key inspection alone.
 
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
 <!-- pdac:cite id="BR-PRODUCT-DEFINITION-AUTHORITY" digest="sha256:8d9b3498c0c04f5546618e31fe405629dc9d08183c03d72d4d1af5f50cf182ba" -->
@@ -59,6 +63,8 @@ Use #132's configured roots, exclusions and safe path/inventory helpers. Verific
 ### Fixture ownership and admission
 
 Own F-CITATIONS here: consumers inside/outside architecture, malformed/unsupported/literal markers, independent pins, moved IDs, changed metadata/prose, BOM/line endings/Unicode, invalid UTF-8, unsafe paths, self/two-node pin cycles and a legal runtime cycle. Expected hashes are literal reviewed vectors or independently calculated file-byte expectations, never assertions against the same helper only. Reuse #131 F-CORE instead of cloning it. Resolver tasks begin only after actual #132 source admission; record the exact revision in evidence. No latency or OS qualification is inferred from unit tests.
+
+The seven A05 acceptance cases are exercised by the owned tests: AC1 and AC5 use the frozen digest byte vectors plus `architecture-citation-verify.test.mjs` for independent whole-file pins over BOM, LF/CRLF/lone-CR, NFC/NFD and preserved trailing bytes; AC2 checks two independent pins after stable-ID movement and stale navigation; AC3 combines live/malformed/unsupported/literal parser fixtures with the six-state verifier fixture and source locations; AC4 snapshots recursive files around read-only verification and diagnoses self/mutual pin cycles while checking legal relationship edges; AC5 also includes a matching digest for invalid UTF-8, which remains unavailable; AC6 combines inert fenced/escaped parser examples with stale navigation after movement; AC7 combines the published digest vectors, invalid-UTF-8 rejection and a marker-only edit that leaves the consumer pin stale.
 
 ## Risks / Trade-offs
 

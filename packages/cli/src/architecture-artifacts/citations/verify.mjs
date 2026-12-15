@@ -1,0 +1,538 @@
+import { posix } from "node:path";
+import { CURRENT_STATUSES } from "../registry.mjs";
+import {
+  loadFreshArchitectureGraph,
+  readScopedSource,
+  verifyArchitectureGraphSnapshot,
+} from "../graph.mjs";
+import { computeArchitectureDigestV1 } from "./digest-v1.mjs";
+import { parseArchitectureCitations } from "./parser.mjs";
+
+const STATUS_NAMES = [
+  "current",
+  "stale",
+  "missing",
+  "malformed",
+  "unsupported",
+  "unavailable",
+];
+
+/**
+ * Read-only verification of native citation comments against a single fresh
+ * architecture snapshot. A detected source race retries the entire operation
+ * once; this function never writes to the repository.
+ * @param {{root?: string, consumers?: string[]}} options
+ */
+export async function verifyArchitectureCitations({
+  root = process.cwd(),
+  consumers = [],
+} = {}) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    let result;
+    try {
+      result = await verifyAttempt(root, consumers);
+    } catch (error) {
+      return unavailableResult([
+        diagnostic(
+          "VERIFICATION_UNAVAILABLE",
+          "<repository>",
+          `Architecture citation verification could not complete (${error.message}).`,
+        ),
+      ]);
+    }
+    if (!result.retry) return result.value;
+  }
+  return unavailableResult([
+    diagnostic(
+      "SOURCE_CHANGED",
+      "<repository>",
+      "Source changed during both verification attempts; no mixed-snapshot result was accepted.",
+    ),
+  ]);
+}
+
+async function verifyAttempt(root, requestedConsumers) {
+  const loaded = await loadFreshArchitectureGraph(root, {
+    statuses: CURRENT_STATUSES,
+  });
+  if (!loaded.graph || !loaded.scope) {
+    const diagnostics = (loaded.diagnostics ?? []).map((item) => ({
+      ...item,
+      code: item.code ?? "GRAPH_UNAVAILABLE",
+    }));
+    return { value: unavailableResult(diagnostics) };
+  }
+  const snapshot = {
+    graph: loaded.graph,
+    scope: loaded.scope,
+    source: loaded.source,
+    diagnostics: loaded.diagnostics ?? [],
+  };
+  const initiallyFresh = await verifyArchitectureGraphSnapshot(snapshot);
+  if (!initiallyFresh.fresh) {
+    const retry = initiallyFresh.diagnostics?.some(
+      ({ code }) => code === "SOURCE_CHANGED",
+    );
+    return {
+      retry,
+      value: unavailableResult(initiallyFresh.diagnostics ?? []),
+    };
+  }
+  const scope = initiallyFresh.scope;
+  const inventory = new Map(scope.inventory.map((item) => [item.path, item]));
+  const nodesById = new Map(loaded.graph.nodes.map((node) => [node.id, node]));
+
+  const consumerPaths = selectConsumers(scope.inventory, requestedConsumers);
+  if (!consumerPaths.ok)
+    return { value: unavailableResult(consumerPaths.diagnostics) };
+
+  const sourceBytes = new Map();
+  const sourceText = new Map();
+  const documentDiagnostics = [];
+  const pathsToRead = new Set([
+    ...consumerPaths.paths,
+    ...loaded.graph.nodes.map((node) => node.source),
+  ]);
+  for (const path of [...pathsToRead].sort(compareText)) {
+    const item = inventory.get(path);
+    if (!item) {
+      return {
+        retry: true,
+        value: unavailableResult([
+          diagnostic(
+            "SOURCE_CHANGED",
+            path,
+            "Selected graph source is absent from the source inventory.",
+          ),
+        ]),
+      };
+    }
+    try {
+      const bytes = await readScopedSource(scope, item);
+      sourceBytes.set(path, bytes);
+      try {
+        sourceText.set(
+          path,
+          new TextDecoder("utf-8", { fatal: true }).decode(bytes),
+        );
+      } catch {
+        documentDiagnostics.push(
+          diagnostic(
+            "SOURCE_ENCODING_INVALID",
+            path,
+            "Source is not valid UTF-8 and could not be parsed as Markdown.",
+          ),
+        );
+      }
+    } catch (error) {
+      return {
+        retry: true,
+        value: unavailableResult([
+          diagnostic(
+            "SOURCE_CHANGED",
+            path,
+            `Selected source could not be read consistently (${error.message}).`,
+          ),
+        ]),
+      };
+    }
+  }
+
+  const targetDigests = new Map();
+  const targetReadErrors = new Map();
+  for (const node of loaded.graph.nodes) {
+    const bytes = sourceBytes.get(node.source);
+    if (!bytes) continue;
+    try {
+      new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      targetDigests.set(node.id, computeArchitectureDigestV1(bytes));
+    } catch {
+      targetReadErrors.set(node.id, "TARGET_ENCODING_INVALID");
+    }
+  }
+
+  const pinEdges = [];
+  for (const node of loaded.graph.nodes) {
+    const text = sourceText.get(node.source);
+    if (text === undefined) continue;
+    const parsed = parseArchitectureCitations(text, { path: node.source });
+    for (const citation of parsed) {
+      if (citation.status !== "valid" || !nodesById.has(citation.targetId))
+        continue;
+      pinEdges.push({
+        from: node.id,
+        to: citation.targetId,
+        citation,
+      });
+    }
+  }
+  const cyclicPins = findCyclicPins(loaded.graph.nodes, pinEdges);
+
+  const citations = [];
+  for (const consumerPath of consumerPaths.paths) {
+    const text = sourceText.get(consumerPath);
+    if (text === undefined) {
+      documentDiagnostics.push(
+        diagnostic(
+          "CONSUMER_ENCODING_INVALID",
+          consumerPath,
+          "Consumer is not valid UTF-8.",
+        ),
+      );
+      continue;
+    }
+    for (const citation of parseArchitectureCitations(text, {
+      path: consumerPath,
+    })) {
+      citations.push(
+        resolveCitation({
+          citation,
+          consumerPath,
+          nodesById,
+          targetDigests,
+          targetReadErrors,
+          cyclicPins,
+          consumerText: text,
+        }),
+      );
+    }
+  }
+  citations.sort(
+    (left, right) =>
+      compareText(left.consumer, right.consumer) ||
+      left.startOffset - right.startOffset,
+  );
+
+  const finalCheck = await verifyArchitectureGraphSnapshot(snapshot);
+  if (!finalCheck.fresh) {
+    const retry = finalCheck.diagnostics?.some(
+      ({ code }) => code === "SOURCE_CHANGED",
+    );
+    return {
+      retry,
+      value: unavailableResult(finalCheck.diagnostics ?? []),
+    };
+  }
+  const counts = Object.fromEntries(STATUS_NAMES.map((status) => [status, 0]));
+  for (const citation of citations) counts[citation.status] += 1;
+  const diagnostics = [
+    ...documentDiagnostics,
+    ...citations.flatMap((citation) => citation.diagnostics),
+  ].sort(compareDiagnostics);
+  return {
+    value: {
+      schema: "arcshape/citations-v1",
+      source: loaded.source,
+      coverage: {
+        consumers: consumerPaths.paths,
+        consumerCount: consumerPaths.paths.length,
+        citationCount: citations.length,
+        empty: consumerPaths.paths.length === 0 || citations.length === 0,
+      },
+      counts,
+      citations,
+      diagnostics,
+      exitCode:
+        documentDiagnostics.length === 0 &&
+        citations.every((citation) => citation.status === "current")
+          ? 0
+          : 1,
+    },
+  };
+}
+
+function selectConsumers(inventory, requested) {
+  const consumerItems = inventory.filter((item) =>
+    item.roles.includes("consumer"),
+  );
+  if (requested.length === 0) {
+    return {
+      ok: true,
+      paths: consumerItems.map((item) => item.path).sort(compareText),
+    };
+  }
+  const byPath = new Map(consumerItems.map((item) => [item.path, item]));
+  const paths = [...new Set(requested)];
+  const diagnostics = [];
+  for (const path of paths) {
+    if (
+      typeof path !== "string" ||
+      path.startsWith("/") ||
+      path.includes("\\") ||
+      path.split("/").some((part) => !part || part === "." || part === "..")
+    ) {
+      diagnostics.push(
+        diagnostic(
+          "CONSUMER_PATH_INVALID",
+          String(path),
+          "Consumer must be a normalized repository-relative POSIX path.",
+        ),
+      );
+    } else if (!byPath.has(path)) {
+      diagnostics.push(
+        diagnostic(
+          "CONSUMER_MISSING_OR_OUT_OF_SCOPE",
+          path,
+          "Explicit consumer is missing or outside configured consumer roots.",
+        ),
+      );
+    }
+  }
+  return diagnostics.length
+    ? { ok: false, diagnostics }
+    : { ok: true, paths: paths.sort(compareText) };
+}
+
+function resolveCitation({
+  citation,
+  consumerPath,
+  nodesById,
+  targetDigests,
+  targetReadErrors,
+  cyclicPins,
+  consumerText,
+}) {
+  const diagnostics = citation.diagnostics.map((item) => ({
+    ...item,
+    file: consumerPath,
+    line: citation.line,
+    column: citation.column,
+  }));
+  let status = citation.status;
+  const target = citation.targetId
+    ? nodesById.get(citation.targetId)
+    : undefined;
+  let actualDigest;
+  if (status === "valid") {
+    if (!target) {
+      status = "missing";
+      diagnostics.push(
+        atCitation(
+          "TARGET_MISSING",
+          consumerPath,
+          citation,
+          `No valid architecture artifact has identity '${citation.targetId}'.`,
+        ),
+      );
+    } else if (
+      cyclicPins.edgeKeys.has(`${consumerPath}:${citation.startOffset}`) ||
+      cyclicPins.ids.has(target.id)
+    ) {
+      status = "malformed";
+      diagnostics.push(
+        atCitation(
+          "PIN_CYCLE",
+          consumerPath,
+          citation,
+          `Target '${target.id}' participates in a self or multi-artifact content-pin cycle.`,
+        ),
+      );
+    } else if (targetReadErrors.has(target.id)) {
+      status = "unavailable";
+      diagnostics.push(
+        atCitation(
+          targetReadErrors.get(target.id),
+          consumerPath,
+          citation,
+          `Target '${target.id}' is not valid UTF-8 and cannot be current.`,
+        ),
+      );
+    } else {
+      actualDigest = targetDigests.get(target.id);
+      if (!actualDigest) {
+        status = "unavailable";
+        diagnostics.push(
+          atCitation(
+            "TARGET_UNAVAILABLE",
+            consumerPath,
+            citation,
+            `Target source '${target.source}' could not be hashed.`,
+          ),
+        );
+      } else if (actualDigest !== citation.hash) {
+        status = "stale";
+        diagnostics.push(
+          atCitation(
+            "PIN_STALE",
+            consumerPath,
+            citation,
+            `Expected ${citation.hash}; current target content is ${actualDigest}.`,
+          ),
+        );
+      } else status = "current";
+    }
+  }
+  const navigation = inspectNavigation(
+    consumerText,
+    citation,
+    consumerPath,
+    target,
+  );
+  if (navigation.status === "stale" || navigation.status === "unavailable") {
+    diagnostics.push(
+      atCitation(
+        `NAVIGATION_${navigation.status.toUpperCase()}`,
+        consumerPath,
+        citation,
+        navigation.message,
+      ),
+    );
+  }
+  return {
+    consumer: consumerPath,
+    line: citation.line,
+    column: citation.column,
+    startOffset: citation.startOffset,
+    endOffset: citation.endOffset,
+    raw: citation.raw,
+    targetId: citation.targetId ?? null,
+    expectedDigest: citation.hash ?? null,
+    actualDigest: actualDigest ?? null,
+    targetPath: target?.source ?? null,
+    targetLifecycle: target?.status ?? null,
+    status,
+    navigationStatus: navigation.status,
+    navigationPath: navigation.path ?? null,
+    diagnostics,
+  };
+}
+
+function inspectNavigation(text, citation, consumerPath, target) {
+  const prefix = text.slice(0, citation.startOffset);
+  const paragraphSeparator = prefix.lastIndexOf("\n\n");
+  const start = paragraphSeparator < 0 ? 0 : paragraphSeparator + 2;
+  const block = prefix.slice(start);
+  const link =
+    /(?:^|\n)\s*\[[^\]\n]*(?:\\.[^\]\n]*)*\]\(<([^>\n]+)>\)\s*$/.exec(block);
+  if (!link) return { status: "missing" };
+  if (!target)
+    return {
+      status: "unavailable",
+      message: "Navigation cannot be resolved without a valid target.",
+    };
+  let destination;
+  try {
+    destination = decodeURIComponent(link[1].split(/[?#]/, 1)[0]);
+  } catch {
+    return {
+      status: "unavailable",
+      message: "Navigation destination contains invalid percent encoding.",
+    };
+  }
+  if (destination.startsWith("/") || destination.includes("\\")) {
+    return {
+      status: "unavailable",
+      message: "Navigation destination is not a scoped relative Markdown path.",
+    };
+  }
+  const resolved = posix.normalize(
+    posix.join(posix.dirname(consumerPath), destination),
+  );
+  if (resolved === ".." || resolved.startsWith("../")) {
+    return {
+      status: "unavailable",
+      message: "Navigation destination escapes the repository.",
+    };
+  }
+  return resolved === target.source
+    ? { status: "current", path: destination }
+    : {
+        status: "stale",
+        path: destination,
+        message: `Navigation points to '${resolved}' while identity '${target.id}' resolves to '${target.source}'.`,
+      };
+}
+
+function findCyclicPins(nodes, edges) {
+  const adjacency = new Map(nodes.map((node) => [node.id, []]));
+  for (const edge of edges) adjacency.get(edge.from)?.push(edge);
+  let sequence = 0;
+  const stack = [];
+  const active = new Set();
+  const index = new Map();
+  const low = new Map();
+  const cyclic = { edgeKeys: new Set(), ids: new Set() };
+  function visit(id) {
+    index.set(id, sequence);
+    low.set(id, sequence);
+    sequence += 1;
+    stack.push(id);
+    active.add(id);
+    for (const edge of adjacency.get(id) ?? []) {
+      if (!index.has(edge.to)) {
+        visit(edge.to);
+        low.set(id, Math.min(low.get(id), low.get(edge.to)));
+      } else if (active.has(edge.to))
+        low.set(id, Math.min(low.get(id), index.get(edge.to)));
+    }
+    if (low.get(id) !== index.get(id)) return;
+    const members = new Set();
+    let member;
+    do {
+      member = stack.pop();
+      active.delete(member);
+      members.add(member);
+    } while (member !== id);
+    for (const edge of adjacency.get(id) ?? []) {
+      if (members.has(edge.to) && (members.size > 1 || edge.to === id)) {
+        const citation = edge.citation;
+        cyclic.edgeKeys.add(`${citation.sourcePath}:${citation.startOffset}`);
+      }
+    }
+    if (members.size > 1) {
+      for (const memberId of members) cyclic.ids.add(memberId);
+      for (const source of members) {
+        for (const edge of adjacency.get(source) ?? []) {
+          if (members.has(edge.to))
+            cyclic.edgeKeys.add(
+              `${edge.citation.sourcePath}:${edge.citation.startOffset}`,
+            );
+        }
+      }
+    } else if ((adjacency.get(id) ?? []).some((edge) => edge.to === id)) {
+      cyclic.ids.add(id);
+    }
+  }
+  for (const node of nodes) if (!index.has(node.id)) visit(node.id);
+  return cyclic;
+}
+
+function atCitation(code, file, citation, message) {
+  return { code, file, line: citation.line, column: citation.column, message };
+}
+
+function diagnostic(code, file, message) {
+  return { code, file, message };
+}
+
+function unavailableResult(diagnostics) {
+  return {
+    schema: "arcshape/citations-v1",
+    source: null,
+    coverage: {
+      consumers: [],
+      consumerCount: 0,
+      citationCount: 0,
+      empty: true,
+    },
+    counts: Object.fromEntries(
+      STATUS_NAMES.map((status) => [status, status === "unavailable" ? 1 : 0]),
+    ),
+    citations: [],
+    diagnostics: [...diagnostics].sort(compareDiagnostics),
+    exitCode: 1,
+  };
+}
+
+function compareDiagnostics(left, right) {
+  return (
+    compareText(left.file ?? "", right.file ?? "") ||
+    (left.line ?? 0) - (right.line ?? 0) ||
+    (left.column ?? 0) - (right.column ?? 0) ||
+    compareText(left.code ?? "", right.code ?? "")
+  );
+}
+
+function compareText(left, right) {
+  return String(left).localeCompare(String(right), "en");
+}

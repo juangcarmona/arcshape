@@ -7,7 +7,10 @@ import {
   mkdir,
   readFile,
   readdir,
+  rename,
   rm,
+  stat,
+  utimes,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -260,6 +263,24 @@ describe("architecture graph inventory and index", () => {
       expect(await verifyArchitectureGraphSnapshot(newSnapshot)).toMatchObject({
         fresh: true,
         diagnostics: [],
+      });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("detects a selected source moving after snapshot load", async () => {
+    const root = await project();
+    try {
+      const source = join(root, "docs/architecture/01-introduction/current.md");
+      await writeFile(source, block("current"));
+      const snapshot = await loadFreshArchitectureGraph(root);
+      const moved = join(root, "docs/architecture/01-introduction/moved.md");
+      await rename(source, moved);
+
+      expect(await verifyArchitectureGraphSnapshot(snapshot)).toMatchObject({
+        fresh: false,
+        diagnostics: [expect.objectContaining({ code: "SOURCE_CHANGED" })],
       });
     } finally {
       await rm(root, { recursive: true, force: true });
@@ -811,8 +832,10 @@ describe("architecture graph inventory and index", () => {
       const path = join(root, "docs/architecture/01-introduction/a.md");
       await writeFile(path, block("a"));
       const first = await compileArchitectureGraph(root);
+      const originalTime = (await stat(path)).mtime;
       const before = (await readFile(path, "utf8")).replace("Body a", "Body b");
       await writeFile(path, before);
+      await utimes(path, originalTime, originalTime);
       const second = await compileArchitectureGraph(root);
       expect(first.graph.inventory[0].bytes).toBe(
         second.graph.inventory[0].bytes,

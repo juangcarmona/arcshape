@@ -86,6 +86,16 @@ if (command === "--version" || command === "-v") {
     process.stderr.write(`arcshape index: ${error.message}\n`);
     process.exitCode = 2;
   }
+} else if (command === "citations") {
+  try {
+    const { runArchitectureCitations } =
+      await import("../architecture-artifacts/citations/cli.mjs");
+    const result = await runArchitectureCitations(args);
+    process.exitCode = result.exitCode;
+  } catch (error) {
+    process.stderr.write(`arcshape citations: ${error.message}\n`);
+    process.exitCode = 2;
+  }
 } else {
   process.stderr.write(`Unknown command: ${command}\n\n`);
   printHelp(process.stderr);
@@ -116,6 +126,9 @@ function printHelp(stream = process.stdout) {
   );
   stream.write(
     `  index [--check]                           Build or check the disposable architecture graph index\n`,
+  );
+  stream.write(
+    `  citations create|verify [options]          Create or verify native architecture content pins\n`,
   );
   stream.write(
     `  --help, --version                        Show help or the installed version\n\n`,
