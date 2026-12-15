@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { constants as fsConstants } from "node:fs";
 import {
   lstat,
   mkdir,
@@ -114,12 +115,27 @@ async function readContainedBytes(root, path, options = {}) {
   const before = await resolveContainedPath(root, path, options);
   if (!before.info || !before.targetInfo?.isFile() || !before.realPath)
     throw new Error("PATH_MISSING_OR_NOT_FILE");
-  const handle = await open(before.realPath, "r");
+  // Open the canonical target without following a replacement symlink. On
+  // POSIX, nonblocking open also lets fstat reject a raced-in FIFO instead of
+  // waiting forever for a writer. Windows keeps Node's portable string mode;
+  // the descriptor type and before/after identity checks still apply there.
+  const flags =
+    process.platform === "win32"
+      ? "r"
+      : fsConstants.O_RDONLY |
+        (fsConstants.O_NONBLOCK ?? 0) |
+        (fsConstants.O_NOFOLLOW ?? 0);
+  const handle = await open(before.realPath, flags);
   let bytes;
   let opened;
   try {
     opened = await handle.stat();
     if (!opened.isFile()) throw new Error("PATH_NOT_FILE");
+    if (
+      opened.dev !== before.targetInfo.dev ||
+      opened.ino !== before.targetInfo.ino
+    )
+      throw new Error("PATH_CHANGED_DURING_READ");
     bytes = await handle.readFile();
   } finally {
     await handle.close();
@@ -842,7 +858,7 @@ function isGraph(graph) {
 
 export async function runArchitectureIndex(
   args = [],
-  { root = process.cwd() } = {},
+  { root = process.cwd(), loadScope = loadProjectScope } = {},
 ) {
   const opts = parseArgs(args);
   if (opts.has("--root")) root = resolve(opts.get("--root").at(-1));
@@ -850,7 +866,7 @@ export async function runArchitectureIndex(
     ? { roots: opts.get("--architecture-root") }
     : {};
   if (opts.has("--check")) {
-    const scope = await loadProjectScope(root, scopeOptions);
+    const scope = await loadScope(root, scopeOptions);
     let existing = null;
     let cachePathDiagnostic;
     try {
@@ -899,9 +915,15 @@ export async function runArchitectureIndex(
       parsed.graph.scopeFingerprint === scopeFingerprint &&
       parsed.graph.inventoryFingerprint ===
         sha256(Buffer.from(JSON.stringify(inventoryIdentity(scope.inventory))));
+    let rescanDiagnostics = [];
     if (current) {
-      const after = await loadProjectScope(root, scopeOptions);
+      const after = await loadScope(root, scopeOptions);
+      rescanDiagnostics = [
+        ...(after.configDiagnostics ?? []),
+        ...(after.traversalDiagnostics ?? []),
+      ];
       current =
+        rescanDiagnostics.length === 0 &&
         JSON.stringify(scope.inventory) === JSON.stringify(after.inventory) &&
         JSON.stringify(scope.config) === JSON.stringify(after.config);
     }
@@ -911,6 +933,7 @@ export async function runArchitectureIndex(
       diagnostics: [
         ...scope.configDiagnostics,
         ...(scope.traversalDiagnostics ?? []),
+        ...rescanDiagnostics,
         ...(cachePathDiagnostic ? [cachePathDiagnostic] : []),
       ],
     };
@@ -919,7 +942,13 @@ export async function runArchitectureIndex(
     const result = await compileArchitectureGraph(root, scopeOptions);
     if (!result.graph) return { exitCode: 1, diagnostics: result.diagnostics };
     const path = await writeCache(result.scope, result.graph);
-    const after = await loadProjectScope(root, scopeOptions);
+    const after = await loadScope(root, scopeOptions);
+    const afterDiagnostics = [
+      ...(after.configDiagnostics ?? []),
+      ...(after.traversalDiagnostics ?? []),
+    ];
+    if (afterDiagnostics.length)
+      return { exitCode: 1, diagnostics: afterDiagnostics };
     if (
       JSON.stringify(result.scope.inventory) ===
         JSON.stringify(after.inventory) &&

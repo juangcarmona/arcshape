@@ -171,6 +171,44 @@ describe("architecture section directories", () => {
     ).not.toContain("01-introduction-and-goals/current.md");
   });
 
+  it("does not publish a typed unit discovered only through a consumer root", async () => {
+    const fixture = await makeFixture();
+    const typedPath = join(
+      fixture.docsDir,
+      "01-introduction-and-goals",
+      "consumer-only.md",
+    );
+    await writeFile(
+      typedPath,
+      '---\nid: consumer-only\ntype: context-definition\ntitle: Consumer only\nsummary: Consumer only\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: Not architecture input\n---\nConsumer body\n',
+    );
+    await mkdir(join(fixture.root, "design"), { recursive: true });
+    await writeFile(join(fixture.root, "design", "note.md"), "Design scope\n");
+    await mkdir(join(fixture.root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(fixture.root, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\narchitecture-roots: [design]\nconsumer-roots: [docs]\n",
+    );
+
+    const { compileArchitectureGraph } =
+      await import("../packages/cli/src/architecture-artifacts/graph.mjs");
+    const graph = await compileArchitectureGraph(fixture.root);
+    expect(graph.diagnostics).toEqual([]);
+    expect(graph.graph.nodes.map(({ localId }) => localId)).not.toContain(
+      "consumer-only",
+    );
+    expect(graph.graph.inventory).toContainEqual(
+      expect.objectContaining({
+        path: "docs/architecture/01-introduction-and-goals/consumer-only.md",
+        roles: ["consumer"],
+      }),
+    );
+
+    await expect(
+      loadDocs(fixture.docsDir, { root: fixture.root }),
+    ).rejects.toThrow("no README.md found");
+  });
+
   it("reports typed artifacts outside supported reader layouts", async () => {
     const fixture = await makeFixture();
     const unsupported = join(fixture.docsDir, "appendix", "typed-source.md");

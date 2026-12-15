@@ -95,11 +95,16 @@ export async function loadDocs(docsDir, options = {}) {
         .join("\n  - ")}`,
     );
   const docsRelative = relative(sourceScope.root, docsDir).split(sep).join("/");
+  // Consumer discovery can include documents under conventional architecture
+  // paths, but that role alone never grants publication eligibility.
+  const architectureInventory = sourceScope.inventory.filter((item) =>
+    item.roles?.includes("architecture"),
+  );
   const sourcePath = (...parts) =>
     [docsRelative, ...parts].filter(Boolean).join("/");
-  const inventoryPaths = new Set(sourceScope.inventory.map(({ path }) => path));
+  const inventoryPaths = new Set(architectureInventory.map(({ path }) => path));
   const inventoryByPath = new Map(
-    sourceScope.inventory.map((item) => [item.path, item]),
+    architectureInventory.map((item) => [item.path, item]),
   );
   const readSource = async (path) => {
     const item = inventoryByPath.get(path);
@@ -285,9 +290,8 @@ export async function loadDocs(docsDir, options = {}) {
     for (const item of section.supporting ?? [])
       renderedFiles.add(sourcePath(item.file));
   }
-  for (const item of sourceScope.inventory) {
-    if (!item.roles?.includes("architecture") || renderedFiles.has(item.path))
-      continue;
+  for (const item of architectureInventory) {
+    if (renderedFiles.has(item.path)) continue;
     let typed = item.classification === "typed-artifact";
     if (!typed) {
       try {

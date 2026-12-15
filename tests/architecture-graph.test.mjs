@@ -15,6 +15,7 @@ import {
   createProposalGraph,
   isPathWithin,
   loadFreshArchitectureGraph,
+  loadProjectScope,
   runArchitectureIndex,
   selectArchitectureLifecycle,
 } from "../packages/cli/src/architecture-artifacts/graph.mjs";
@@ -245,6 +246,63 @@ describe("architecture graph inventory and index", () => {
       const fresh = await loadFreshArchitectureGraph(root);
       expect(fresh.graph).toBeNull();
       expect(fresh.diagnostics.map(({ code }) => code)).toContain(
+        "SOURCE_SYMLINK_CYCLE",
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("fails a cache check when the final scope rescan finds a new cycle", async () => {
+    const root = await project();
+    const { symlink } = await import("node:fs/promises");
+    try {
+      await writeFile(
+        join(root, "docs/architecture/01-introduction/a.md"),
+        block("a"),
+      );
+      await runArchitectureIndex([], { root });
+      let scans = 0;
+      const result = await runArchitectureIndex(["--check"], {
+        root,
+        loadScope: async (scopeRoot, options) => {
+          if (++scans === 2)
+            await symlink(
+              join(root, "docs/architecture"),
+              join(root, "docs/architecture/loop"),
+            );
+          return loadProjectScope(scopeRoot, options);
+        },
+      });
+      expect(result.exitCode).toBe(1);
+      expect(result.diagnostics.map(({ code }) => code)).toContain(
+        "SOURCE_SYMLINK_CYCLE",
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("fails an explicit build when the post-write scope scan finds a cycle", async () => {
+    const root = await project();
+    const { symlink } = await import("node:fs/promises");
+    try {
+      await writeFile(
+        join(root, "docs/architecture/01-introduction/a.md"),
+        block("a"),
+      );
+      const result = await runArchitectureIndex([], {
+        root,
+        loadScope: async (scopeRoot, options) => {
+          await symlink(
+            join(root, "docs/architecture"),
+            join(root, "docs/architecture/loop"),
+          );
+          return loadProjectScope(scopeRoot, options);
+        },
+      });
+      expect(result.exitCode).toBe(1);
+      expect(result.diagnostics.map(({ code }) => code)).toContain(
         "SOURCE_SYMLINK_CYCLE",
       );
     } finally {
