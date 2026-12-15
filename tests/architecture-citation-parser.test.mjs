@@ -77,6 +77,70 @@ describe("architecture citation marker parser", () => {
     });
   });
 
+  it("keeps repeated same-line markers at their individual original positions", () => {
+    const marker = localMarker("IF-REPEATED");
+    const source = `${marker}${marker}`;
+    const parsed = parseArchitectureCitations(source);
+    expect(
+      parsed.map(({ startOffset, endOffset, line, column, raw }) => ({
+        startOffset,
+        endOffset,
+        line,
+        column,
+        raw,
+      })),
+    ).toEqual([
+      {
+        startOffset: 0,
+        endOffset: marker.length,
+        line: 1,
+        column: 1,
+        raw: marker,
+      },
+      {
+        startOffset: marker.length,
+        endOffset: marker.length * 2,
+        line: 1,
+        column: marker.length + 1,
+        raw: marker,
+      },
+    ]);
+  });
+
+  it.each([
+    ["inline code", (marker) => `\`${marker}\` then ${marker}`],
+    ["escaped source", (marker) => `\\${marker} then ${marker}`],
+    ["BOM and astral prefix", (marker) => `\uFEFF😀 ${marker}${marker}`],
+  ])(
+    "maps live comments after %s to their actual offsets",
+    (_name, makeSource) => {
+      const marker = localMarker("IF-SAME-SOURCE");
+      const source = makeSource(marker);
+      const parsed = parseArchitectureCitations(source);
+      const expectedOffsets =
+        _name === "BOM and astral prefix"
+          ? [source.indexOf(marker), source.lastIndexOf(marker)]
+          : [source.lastIndexOf(marker)];
+      expect(
+        parsed.map(({ startOffset, endOffset, line, column, raw }) => ({
+          startOffset,
+          endOffset,
+          line,
+          column,
+          raw,
+        })),
+      ).toEqual(
+        expectedOffsets.map((startOffset) => ({
+          startOffset,
+          endOffset: startOffset + marker.length,
+          line: 1,
+          column: startOffset + 1,
+          raw: marker,
+        })),
+      );
+    },
+  );
+
   it("maps nested stripped tokens and multiline attributes to original coordinates", () => {
     const marker = `<!-- arcshape:cite\r\n  hash = "sha256-v1:${digest}"\r\n  id = "IF-NESTED" -->`;
     const source = `- 😀 lead\r\n  > ${marker.replaceAll("\r\n", "\r\n  > ")}\r\n`;
@@ -92,6 +156,41 @@ describe("architecture citation marker parser", () => {
       targetId: "arcshape:IF-NESTED",
       status: "valid",
     });
+  });
+
+  it("maps lone-CR line breaks using original source coordinates", () => {
+    const marker = localMarker("IF-LONE-CR");
+    const source = `\uFEFFheading\r${marker}\rtrailing`;
+    const offset = source.indexOf(marker);
+    const [parsed] = parseArchitectureCitations(source);
+    expect(parsed).toMatchObject({
+      startOffset: offset,
+      endOffset: offset + marker.length,
+      line: 2,
+      column: 1,
+      raw: marker,
+      status: "valid",
+    });
+  });
+
+  it("ignores marker text inside HTML attributes and raw-text elements", () => {
+    const literal = localMarker("IF-HTML-LITERAL");
+    const liveInElement = localMarker("IF-HTML-LIVE");
+    const liveAfterRawText = localMarker("IF-AFTER-RAWTEXT");
+    const source = [
+      `<div title='${literal}'>${liveInElement}</div>`,
+      `<textarea>${literal}</textarea><script>const text = '${literal}';</script>`,
+      `<style>.x::after { content: '${literal}'; }</style>${liveAfterRawText}`,
+    ].join("\n");
+    const parsed = parseArchitectureCitations(source);
+    expect(parsed.map(({ targetId }) => targetId)).toEqual([
+      "arcshape:IF-HTML-LIVE",
+      "arcshape:IF-AFTER-RAWTEXT",
+    ]);
+    expect(parsed.map(({ startOffset }) => startOffset)).toEqual([
+      source.indexOf(liveInElement),
+      source.lastIndexOf(liveAfterRawText),
+    ]);
   });
 
   it("classifies a live unterminated marker without reporting fenced literals", () => {
