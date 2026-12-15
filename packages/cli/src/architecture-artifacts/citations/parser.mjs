@@ -22,7 +22,15 @@ export function parseArchitectureCitations(markdown, options = {}) {
   const sourcePath = options.path ?? "<markdown>";
   const lines = indexSourceLines(markdown);
   const citations = [];
-  walkTokens(marked.lexer(markdown), markdown, lines, 0, sourcePath, citations);
+  walkTokens(
+    marked.lexer(markdown),
+    markdown,
+    lines,
+    0,
+    sourcePath,
+    citations,
+    { tag: null, rawTextTag: null },
+  );
   return citations;
 }
 
@@ -52,7 +60,15 @@ function indexSourceLines(source) {
   return lines;
 }
 
-function walkTokens(tokens, source, lines, fromOffset, sourcePath, citations) {
+function walkTokens(
+  tokens,
+  source,
+  lines,
+  fromOffset,
+  sourcePath,
+  citations,
+  htmlState,
+) {
   let cursor = fromOffset;
   for (const token of tokens ?? []) {
     if (typeof token.raw !== "string") continue;
@@ -67,6 +83,8 @@ function walkTokens(tokens, source, lines, fromOffset, sourcePath, citations) {
         lines,
         sourcePath,
         citations,
+        htmlState,
+        true,
       );
     } else {
       const children = token.type === "list" ? token.items : token.tokens;
@@ -78,6 +96,18 @@ function walkTokens(tokens, source, lines, fromOffset, sourcePath, citations) {
           location.startOffset,
           sourcePath,
           citations,
+          htmlState,
+        );
+      } else if (htmlState.tag || htmlState.rawTextTag) {
+        collectCommentNodes(
+          token.raw,
+          location,
+          source,
+          lines,
+          sourcePath,
+          citations,
+          htmlState,
+          false,
         );
       }
     }
@@ -220,9 +250,49 @@ function collectCommentNodes(
   lines,
   sourcePath,
   citations,
+  htmlState,
+  allowComments,
 ) {
   let cursor = 0;
   while (cursor < tokenRaw.length) {
+    if (htmlState.tag) {
+      let tagCompleted = false;
+      while (cursor < tokenRaw.length) {
+        const character = tokenRaw[cursor];
+        if (htmlState.tag.quote) {
+          if (character === htmlState.tag.quote) htmlState.tag.quote = null;
+        } else if (character === '"' || character === "'") {
+          htmlState.tag.quote = character;
+        } else if (character === ">") {
+          const { name, closing } = htmlState.tag;
+          htmlState.tag = null;
+          cursor += 1;
+          if (!closing && RAW_TEXT_ELEMENTS.has(name)) {
+            htmlState.rawTextTag = name;
+          }
+          tagCompleted = true;
+          break;
+        }
+        cursor += 1;
+      }
+      if (!tagCompleted) return;
+      continue;
+    }
+
+    if (htmlState.rawTextTag) {
+      const closingTag = findRawTextClosingTag(
+        tokenRaw,
+        cursor,
+        htmlState.rawTextTag,
+      );
+      if (closingTag < 0) return;
+      cursor = closingTag;
+      htmlState.rawTextTag = null;
+      continue;
+    }
+
+    if (!allowComments) return;
+
     if (tokenRaw.startsWith("<!--", cursor)) {
       const close = tokenRaw.indexOf("-->", cursor + 4);
       const contentEnd = close < 0 ? tokenRaw.length : close;
@@ -266,17 +336,13 @@ function collectCommentNodes(
       continue;
     }
 
-    const tag = readTag(tokenRaw, cursor);
+    const tag = startTag(tokenRaw, cursor);
     if (!tag) {
       cursor += 1;
       continue;
     }
-    cursor = tag.endOffset;
-    if (!tag.closing && RAW_TEXT_ELEMENTS.has(tag.name)) {
-      const closingTag = findRawTextClosingTag(tokenRaw, cursor, tag.name);
-      if (closingTag < 0) break;
-      cursor = closingTag;
-    }
+    cursor = tag.contentOffset;
+    htmlState.tag = { name: tag.name, closing: tag.closing, quote: null };
   }
 }
 
@@ -292,7 +358,7 @@ const RAW_TEXT_ELEMENTS = new Set([
   "xmp",
 ]);
 
-function readTag(source, startOffset) {
+function startTag(source, startOffset) {
   if (source[startOffset] !== "<") return null;
   let cursor = startOffset + 1;
   let closing = false;
@@ -301,25 +367,12 @@ function readTag(source, startOffset) {
     cursor += 1;
   }
   const nameStart = cursor;
+  if (!/[A-Za-z]/.test(source[cursor] ?? "")) return null;
   while (cursor < source.length && /[A-Za-z0-9:-]/.test(source[cursor])) {
     cursor += 1;
   }
-  if (cursor === nameStart) return null;
   const name = source.slice(nameStart, cursor).toLowerCase();
-
-  let quote;
-  while (cursor < source.length) {
-    const character = source[cursor];
-    if (quote) {
-      if (character === quote) quote = undefined;
-    } else if (character === '"' || character === "'") {
-      quote = character;
-    } else if (character === ">") {
-      return { name, closing, endOffset: cursor + 1 };
-    }
-    cursor += 1;
-  }
-  return null;
+  return { name, closing, contentOffset: cursor };
 }
 
 function skipDeclaration(source, startOffset) {

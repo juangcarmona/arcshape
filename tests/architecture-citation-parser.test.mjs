@@ -179,8 +179,13 @@ describe("architecture citation marker parser", () => {
     const liveAfterRawText = localMarker("IF-AFTER-RAWTEXT");
     const source = [
       `<div title='${literal}'>${liveInElement}</div>`,
+      `Text <textarea>${literal}</textarea> end`,
+      `Text <script>${literal}</script> end`,
+      `Text <textarea>${literal}</textarea> ${liveAfterRawText}`,
+      `<div><textarea>\n\n${literal}\n\n</textarea></div>`,
+      `<title>\n\n${literal}\n\n</title>`,
       `<textarea>${literal}</textarea><script>const text = '${literal}';</script>`,
-      `<style>.x::after { content: '${literal}'; }</style>${liveAfterRawText}`,
+      `<style>.x::after { content: '${literal}'; }</style>`,
     ].join("\n");
     const parsed = parseArchitectureCitations(source);
     expect(parsed.map(({ targetId }) => targetId)).toEqual([
@@ -191,6 +196,19 @@ describe("architecture citation marker parser", () => {
       source.indexOf(liveInElement),
       source.lastIndexOf(liveAfterRawText),
     ]);
+  });
+
+  it("retains unfinished quoted-attribute state across Markdown tokens", () => {
+    const beforeClose = localMarker("IF-UNFINISHED-ATTRIBUTE");
+    const afterClose = localMarker("IF-AFTER-ATTRIBUTE");
+    const source = `<div title='${beforeClose}\n\n${beforeClose}\n'>${afterClose}`;
+    const parsed = parseArchitectureCitations(source);
+    expect(
+      parsed.map(({ targetId, startOffset }) => [targetId, startOffset]),
+    ).toEqual([["arcshape:IF-AFTER-ATTRIBUTE", source.indexOf(afterClose)]]);
+
+    const unterminated = `<div title='${beforeClose}`;
+    expect(parseArchitectureCitations(unterminated)).toEqual([]);
   });
 
   it("classifies a live unterminated marker without reporting fenced literals", () => {
