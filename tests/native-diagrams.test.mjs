@@ -1,6 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
-import { captureRegularFileBinding } from "../packages/cli/assets/archify/renderers/shared/atomic-output.mjs";
+import {
+  captureAtomicOutput,
+  captureRegularFileBinding,
+  publishRegularFileBinding,
+  releaseRegularFileBinding,
+} from "../packages/cli/assets/archify/renderers/shared/atomic-output.mjs";
 import {
   readFile,
   readdir,
@@ -203,9 +208,11 @@ describe("native publication", () => {
       .spyOn(fs, "openSync")
       .mockImplementation((path, ...args) => {
         if (path === target && !swapped) {
+          const descriptor = originalOpen(path, ...args);
           swapped = true;
           fs.renameSync(target, target + ".previous");
           fs.writeFileSync(target, "replacement");
+          return descriptor;
         }
         return originalOpen(path, ...args);
       });
@@ -220,6 +227,17 @@ describe("native publication", () => {
       intercept.mockRestore();
     }
   });
+  it.skipIf(process.platform === "win32")(
+    "rejects symlink inputs before treating their target as a regular-file binding",
+    async () => {
+      const target = join(directory, "symlink-target.txt");
+      const alias = join(directory, "symlink-alias.txt");
+      await writeFile(target, "target");
+      await symlink(target, alias);
+      const result = captureRegularFileBinding(alias);
+      expect(result.status).not.toBe("captured");
+    },
+  );
   it("replaces only intact owned output and preserves unrelated/modified files", async () => {
     const output = join(directory, "site"),
       docs = join(directory, "docs");
@@ -241,6 +259,55 @@ describe("native publication", () => {
       ),
     ).toBe(false);
   });
+  it.skipIf(process.platform === "win32")(
+    "fails closed when the recovery directory changes after its descriptor is opened",
+    async () => {
+      const output = join(directory, "site-raced.txt");
+      const candidate = join(directory, "candidate-raced.txt");
+      await writeFile(output, "first");
+      await writeFile(candidate, "second");
+      const snapshot = captureAtomicOutput(output);
+      const candidateCapture = captureRegularFileBinding(candidate);
+      expect(snapshot.status).toBe("captured");
+      expect(candidateCapture.status).toBe("captured");
+      let renamedDirectory;
+      let changed = false;
+      const originalOpen = fs.openSync;
+      const intercept = vi
+        .spyOn(fs, "openSync")
+        .mockImplementation((path, ...args) => {
+          const descriptor = originalOpen(path, ...args);
+          if (
+            typeof path === "string" &&
+            path.startsWith(join(directory, ".archify-remove-")) &&
+            !path.includes("publication-recovery-v1.json") &&
+            !changed
+          ) {
+            changed = true;
+            renamedDirectory = `${path}.replaced`;
+            fs.renameSync(path, renamedDirectory);
+            fs.mkdirSync(path);
+          }
+          return descriptor;
+        });
+      try {
+        const result = publishRegularFileBinding(
+          candidateCapture.binding,
+          candidate,
+          snapshot.snapshot,
+        );
+        expect(changed).toBe(true);
+        expect(result.status).not.toBe("committed");
+        expect(await readFile(output, "utf8")).toBe("first");
+        expect(await readdir(renamedDirectory)).toEqual([]);
+      } finally {
+        intercept.mockRestore();
+        releaseRegularFileBinding(candidateCapture.binding);
+        if (renamedDirectory)
+          await rm(renamedDirectory, { recursive: true, force: true });
+      }
+    },
+  );
   it.skipIf(process.platform === "win32")(
     "refuses output symlink traversal",
     async () => {

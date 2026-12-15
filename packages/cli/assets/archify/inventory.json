@@ -96,7 +96,7 @@
     },
     "renderers/shared/atomic-output.mjs": {
       "upstreamSha256": "f804d66d1801ac2dadc9d0a4c334645cfbb7a8cd1a7de112ddfb952c056a580b",
-      "sha256": "f804d66d1801ac2dadc9d0a4c334645cfbb7a8cd1a7de112ddfb952c056a580b"
+      "sha256": "2423bdbe6a6a286ce703513fab7a5b46b3b9aec667b6400d48d84c5fa3d8d51f"
     },
     "renderers/shared/automatic-labels.mjs": {
       "upstreamSha256": "3f3b63cd9cfd242968a739ca703291d7788567ec5699b5e7d6a11a4079e15917",
