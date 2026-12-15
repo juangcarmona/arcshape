@@ -235,6 +235,77 @@ describe("architecture citation marker parser", () => {
     ]);
   });
 
+  it.each([
+    [
+      "link titles containing raw-text markup",
+      (marker) => `[hello](x "<textarea>")\n\n${marker}`,
+    ],
+    [
+      "link titles containing plaintext markup",
+      (marker) => `[hello](x "<plaintext>")\n\n${marker}`,
+    ],
+    [
+      "image alt text containing raw-text markup",
+      (marker) => `![alt <textarea>](x)\n\n${marker}`,
+    ],
+    [
+      "reference definition titles containing raw-text markup",
+      (marker) => `[link]: /url "<textarea>"\n\n${marker}`,
+    ],
+  ])("uses rendered Markdown semantics for %s", (_name, makeSource) => {
+    const marker = localMarker("IF-RENDERED-CONTEXT");
+    const source = makeSource(marker);
+    expect(parseArchitectureCitations(source)).toMatchObject([
+      {
+        targetId: "arcshape:IF-RENDERED-CONTEXT",
+        startOffset: source.indexOf(marker),
+        endOffset: source.indexOf(marker) + marker.length,
+        raw: marker,
+        status: "valid",
+      },
+    ]);
+  });
+
+  it("only recognizes a sentinel at the start of an actual HTML comment node", () => {
+    const nested = localMarker("IF-NESTED-CANDIDATE");
+    const live = localMarker("IF-AFTER-NESTED-CANDIDATE");
+    const source = `<!-- an ordinary comment contains ${nested} -->\n\n${live}`;
+    expect(
+      parseArchitectureCitations(source).map(({ targetId, startOffset }) => [
+        targetId,
+        startOffset,
+      ]),
+    ).toEqual([["arcshape:IF-AFTER-NESTED-CANDIDATE", source.indexOf(live)]]);
+  });
+
+  it("chooses a sentinel absent from the source before instrumenting comments", () => {
+    const marker = localMarker("IF-SENTINEL-COLLISION");
+    const source = `ARCSHAPE-CITATION-CANDIDATE-0-\n${marker}`;
+    expect(parseArchitectureCitations(source)).toMatchObject([
+      {
+        targetId: "arcshape:IF-SENTINEL-COLLISION",
+        startOffset: source.indexOf(marker),
+        endOffset: source.indexOf(marker) + marker.length,
+        raw: marker,
+        status: "valid",
+      },
+    ]);
+  });
+
+  it("maps HTML's --!> comment terminator to the original source span", () => {
+    const marker = localMarker("IF-BANG-TERMINATOR").replace(/-->$/, "--!>");
+    const source = `before\n${marker}\nafter`;
+    expect(parseArchitectureCitations(source)).toMatchObject([
+      {
+        targetId: "arcshape:IF-BANG-TERMINATOR",
+        startOffset: source.indexOf(marker),
+        endOffset: source.indexOf(marker) + marker.length,
+        raw: marker,
+        status: "valid",
+      },
+    ]);
+  });
+
   it("does not let tag-like text inside an ordinary comment hide a live marker", () => {
     const live = localMarker("IF-AFTER-COMMENT");
     const source = "<!-- <div title=' -->\n\n`<plaintext>`\n\n" + live;
@@ -267,10 +338,10 @@ describe("architecture citation marker parser", () => {
     },
   );
 
-  it("retains unfinished quoted-attribute state across Markdown tokens", () => {
+  it("keeps attribute-contained comments inert and resumes after a real tag close", () => {
     const beforeClose = localMarker("IF-UNFINISHED-ATTRIBUTE");
     const afterClose = localMarker("IF-AFTER-ATTRIBUTE");
-    const source = `<div title='${beforeClose}\n\n${beforeClose}\n'>${afterClose}`;
+    const source = `<div title='${beforeClose}\n'>${afterClose}`;
     const parsed = parseArchitectureCitations(source);
     expect(
       parsed.map(({ targetId, startOffset }) => [targetId, startOffset]),

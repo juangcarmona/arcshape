@@ -23,34 +23,50 @@ export function parseArchitectureCitations(markdown, options = {}) {
   const sourcePath = options.path ?? "<markdown>";
   const lines = indexSourceLines(markdown);
   const htmlCommentCandidates = new Map();
-  const markdownLiteralSlices = [];
   collectHtmlCommentCandidates(
     marked.lexer(markdown),
     markdown,
     lines,
     0,
     htmlCommentCandidates,
-    markdownLiteralSlices,
   );
 
-  // parse5 supplies HTML's tokenizer/tree-builder rules without executing
-  // scripts or loading a browser DOM. Masking only Marked code and escape
-  // tokens keeps Markdown literals inert while source offsets stay unchanged.
-  const htmlDocument = parseHtml(
-    maskMarkdownLiterals(markdown, markdownLiteralSlices),
-    { sourceCodeLocationInfo: true },
+  // Marked determines which source comments survive Markdown rendering;
+  // parse5 then applies browser HTML comment semantics without executing code.
+  const sentinelPrefix = createCandidateSentinelPrefix(markdown);
+  const candidateBySentinel = new Map();
+  // Keep the original offsets while letting Marked perform all Markdown
+  // transformations before parse5 decides which candidates are real comments.
+  const instrumentedMarkdown = injectCandidateSentinels(
+    markdown,
+    htmlCommentCandidates,
+    sentinelPrefix,
+    candidateBySentinel,
   );
-  const liveCommentOffsets = new Set();
+  const renderedMarkdown = marked.parse(instrumentedMarkdown);
+  if (typeof renderedMarkdown !== "string") {
+    throw new TypeError(
+      "Architecture citation Markdown rendering must be synchronous",
+    );
+  }
+  const htmlDocument = parseHtml(renderedMarkdown);
+  const liveCandidates = new Map();
   visitHtmlNodes(htmlDocument, (node) => {
-    if (node.nodeName === "#comment" && node.sourceCodeLocation) {
-      liveCommentOffsets.add(node.sourceCodeLocation.startOffset);
+    if (node.nodeName !== "#comment" || !node.data.startsWith(sentinelPrefix)) {
+      return;
     }
+    const sentinelEnd = node.data.indexOf("-", sentinelPrefix.length);
+    if (sentinelEnd < 0) return;
+    const sentinel = node.data.slice(0, sentinelEnd + 1);
+    const candidate = candidateBySentinel.get(sentinel);
+    if (!candidate) return;
+    liveCandidates.set(candidate.startOffset, node.data.slice(sentinel.length));
   });
 
   const citations = [];
   for (const [startOffset, candidate] of htmlCommentCandidates) {
-    if (!liveCommentOffsets.has(startOffset)) continue;
-    if (!isNativeMarkerStart(candidate.body)) continue;
+    const body = liveCandidates.get(startOffset);
+    if (body === undefined || !isNativeMarkerStart(body)) continue;
     const position = sourcePosition(startOffset, lines);
     citations.push(
       parseMarker({
@@ -60,7 +76,7 @@ export function parseArchitectureCitations(markdown, options = {}) {
         line: position.line,
         column: position.column,
         raw: markdown.slice(startOffset, candidate.endOffset),
-        body: candidate.body,
+        body,
         closed: candidate.closed,
       }),
     );
@@ -100,7 +116,6 @@ function collectHtmlCommentCandidates(
   lines,
   fromOffset,
   candidates,
-  markdownLiteralSlices,
 ) {
   let cursor = fromOffset;
   for (const token of tokens ?? []) {
@@ -118,26 +133,25 @@ function collectHtmlCommentCandidates(
       const normalizedRaw = token.raw.replace(/\r\n?/g, "\n");
       let rawCursor = 0;
       while ((rawCursor = normalizedRaw.indexOf("<!--", rawCursor)) >= 0) {
+        const closeComment = normalizedRaw.indexOf("-->", rawCursor + 4);
+        const closeBang = normalizedRaw.indexOf("--!>", rawCursor + 4);
+        const hasBangClose =
+          closeBang >= 0 && (closeComment < 0 || closeBang < closeComment);
+        const close = hasBangClose ? closeBang : closeComment;
+        const closeLength = hasBangClose ? 4 : 3;
         const sourceOffset = mappedRawOffset(
           rawCursor,
           normalizedRaw,
           location.rawLines,
         );
-        const close = normalizedRaw.indexOf("-->", rawCursor + 4);
-        const rawEnd = close < 0 ? normalizedRaw.length : close + 3;
+        const rawEnd = close < 0 ? normalizedRaw.length : close + closeLength;
         candidates.set(sourceOffset, {
-          body: normalizedRaw.slice(rawCursor + 4, close < 0 ? rawEnd : close),
+          startOffset: sourceOffset,
           endOffset: mappedRawOffset(rawEnd, normalizedRaw, location.rawLines),
           closed: close >= 0,
         });
         rawCursor += 4;
       }
-    } else if (["code", "codespan", "escape"].includes(token.type)) {
-      addMappedSlices(
-        token.raw.replace(/\r\n?/g, "\n"),
-        location.rawLines,
-        markdownLiteralSlices,
-      );
     }
 
     const children = token.type === "list" ? token.items : token.tokens;
@@ -148,7 +162,6 @@ function collectHtmlCommentCandidates(
         lines,
         location.startOffset,
         candidates,
-        markdownLiteralSlices,
       );
     }
 
@@ -156,28 +169,35 @@ function collectHtmlCommentCandidates(
   }
 }
 
-function addMappedSlices(normalizedRaw, rawLines, slices) {
-  for (const [rawLineIndex, rawLine] of normalizedRaw.split("\n").entries()) {
-    const mapping = rawLines[rawLineIndex];
-    if (mapping && rawLine.length > 0) {
-      slices.push({
-        start: mapping.sourceLine.start + mapping.column,
-        length: rawLine.length,
-      });
-    }
-  }
+function createCandidateSentinelPrefix(source) {
+  let prefix = "ARCSHAPE-CITATION-CANDIDATE-";
+  while (source.includes(prefix)) prefix += "X";
+  return prefix;
 }
 
-function maskMarkdownLiterals(source, slices) {
-  const characters = source.split("");
-  for (const { start, length } of slices) {
-    for (let offset = start; offset < start + length; offset += 1) {
-      if (characters[offset] !== "\r" && characters[offset] !== "\n") {
-        characters[offset] = " ";
-      }
+function injectCandidateSentinels(
+  source,
+  candidates,
+  prefix,
+  candidateBySentinel,
+) {
+  const orderedCandidates = [...candidates.values()].sort(
+    (left, right) => left.startOffset - right.startOffset,
+  );
+  const parts = [];
+  let cursor = 0;
+  orderedCandidates.forEach((candidate, index) => {
+    const insertionOffset = candidate.startOffset + "<!--".length;
+    if (insertionOffset < cursor || insertionOffset > source.length) {
+      throw new Error("Markdown comment candidate offsets overlap");
     }
-  }
-  return characters.join("");
+    const sentinel = `${prefix}${index}-`;
+    parts.push(source.slice(cursor, insertionOffset), sentinel);
+    cursor = insertionOffset;
+    candidateBySentinel.set(sentinel, candidate);
+  });
+  parts.push(source.slice(cursor));
+  return parts.join("");
 }
 
 function visitHtmlNodes(node, visit) {
