@@ -5,7 +5,7 @@
 ## ADDED Requirements
 
 ### Requirement: Package guidance for every registered architecture artifact family
-The package SHALL map every accepted registry kind to an on-demand template and explain shared metadata. Optional section guidance SHALL cover the twelve standard arc42 sections without requiring one artifact per heading.
+The package SHALL map all 19 accepted registry kinds to an on-demand template and explain shared metadata. Optional section guidance SHALL cover the twelve standard arc42 sections without requiring one artifact per heading.
 <!-- pdac:cite id="FR-ARCHITECTURE-ARTIFACTS" digest="sha256:e2e407546e49a081d0e0c4252f284671687152ed272c5f61f6d68459688be0ef" -->
 <!-- pdac:cite id="CON-ARC42-FRAMEWORK" digest="sha256:11948980ab0be21b0a7a61b2bc2d428ec4adeb5b73d808aa3d7df1b6b8329e79" -->
 
@@ -30,6 +30,21 @@ The package SHALL provide a complete standalone synthetic example whose artifact
 #### Scenario: Inspect the F-CORE example
 - **WHEN** a maintainer checks the canonical example and its relation manifest
 - **THEN** the reservation block, store, interface, connection, retry scenario, idempotency concept, ADR, quality scenario, deployment assignment, risk, and unrelated concept have complete metadata and no unresolved local identity or placeholder
+
+#### Scenario: Declare an interface implementation across ownership levels
+- **WHEN** a descendant block implements an interface owned by an ancestor block
+- **THEN** the descendant explicitly declares `implements-interfaces` for that interface, while a deliberate fixture mutation that omits the declaration is rejected by the accepted #130 contract
+
+#### Scenario: Use a complete standalone local context
+- **WHEN** an adopter has no ProductShape provider and inspects the local-context example
+- **THEN** the context has complete metadata and relationships, identifies architecture-owned meaning, and contains no unresolved identity or placeholder
+
+### Requirement: Keep discovery guidance within the inherited size budgets
+The compact overview SHALL stay within 2 KiB and each catalog entry within 4 KiB. Final budget qualification belongs to #76/#142.
+
+#### Scenario: Check guidance size budgets
+- **WHEN** the overview and catalog entries are measured in UTF-8 bytes
+- **THEN** the overview is at most 2 KiB and every entry is at most 4 KiB, with final qualification recorded by #76/#142
 
 ### Requirement: Preserve incremental narrative adoption
 Guidance SHALL describe safe extraction from legacy prose while preserving authored content.
@@ -57,6 +72,10 @@ Packaged guidance SHALL identify evidence separately from inference, make curren
 #### Scenario: Inspect source and example boundaries
 - **WHEN** a maintainer inspects packaged guidance and F-CORE
 - **THEN** arc42-derived portions carry the arc42 attribution and CC BY-SA 4.0 notice, any adapted CALM material carries its Apache-2.0 attribution, and ArcShape-authored adopter content is not globally relicensed
+
+#### Scenario: Interpret fixture qualification
+- **WHEN** the example and template fixtures pass against the accepted #130 parser and conformance functions
+- **THEN** that result establishes #130 contract conformance only and does not imply that the current arc42 reader accepts typed `arc42-section` metadata on supporting documents
 
 #### Scenario: Distinguish evidence and state
 - **WHEN** a reader reviews an example decision, relationship, or quality claim

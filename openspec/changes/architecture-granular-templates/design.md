@@ -29,13 +29,13 @@ The documented route API is metadata-first: `listTemplateGuidance()` returns the
 
 ### Keep F-CORE as the single authored example
 
-Store the complete synthetic example and expected relation manifest beneath `examples/f-core/` inside the packaged template tree. Structural, runtime, and deployment views refer to the same block identity. Tests and other evidence copy from this source or apply named, deliberate mutations; they do not carry a second editable architecture example. The example records source evidence, inference, and uncertainty, and shows a proposed or accepted decision state explicitly.
+Store the complete synthetic example and expected relation manifest beneath `examples/f-core/` inside the packaged template tree. Structural, runtime, and deployment views refer to the same block identity. Include a descendant artifact that explicitly declares `implements-interfaces` for an interface owned by an ancestor, plus a deliberate negative mutation that omits that declaration and is rejected by the #130 contract. Include a complete standalone local-context example with all required metadata and no placeholders. Tests and other evidence copy from this source or apply named, deliberate mutations; they do not carry a second editable architecture example. The example records source evidence, inference, and uncertainty, and shows a proposed or accepted decision state explicitly.
 
-The example's artifacts are authored to the admitted #130 schema and validated by #130's exported parser and conformance functions. This keeps kind names, metadata and relationship constraints under the registry authority instead of introducing a parallel template schema.
+The example's artifacts are authored to the admitted #130 schema and validated by #130's exported parser and conformance functions. This keeps kind names, metadata and relationship constraints under the registry authority instead of introducing a parallel template schema. Fixture qualification proves the #130 contract only; it does not claim that the current arc42 reader accepts typed `arc42-section` metadata on supporting documents. Reader/CLI compatibility remains a separate qualification.
 
 ### Keep integration examples honest about product authority
 
-F-PRODUCT demonstrates the documentation slot and review steps for a product-motivated context definition. A reviewed binding must identify the relevant approved product artifact by semantic review; matching names do not prove equivalence. The static package example may explain this flow, but cannot claim provider resolution, native ProductShape citations, or single-authority integration acceptance until #135's public provider contract is accepted and exercised.
+F-PRODUCT demonstrates the documentation slot and review steps for a product-motivated context definition. A reviewed binding must identify the relevant approved product artifact by semantic review; matching names do not prove equivalence. Standalone documentation and example qualification are complete within A02. Executable provider resolution, native ProductShape citations, and single-authority integration acceptance are #135-owned and remain pending until #135's public provider contract is accepted and exercised; they do not gate A02 completion.
 
 <!-- pdac:cite id="BR-PRODUCT-DEFINITION-AUTHORITY" digest="sha256:8d9b3498c0c04f5546618e31fe405629dc9d08183c03d72d4d1af5f50cf182ba" -->
 <!-- pdac:cite id="TERM-APPROVED-PRODUCT-DEFINITION" digest="sha256:74777d6638a80850b5359e053457561005c60b1135b2bcd8e3581f0a936b7acd" -->
@@ -58,4 +58,4 @@ The assets are additive package contents. Existing adopters can keep their narra
 
 ## Open Questions
 
-None. The #130 input is an admission dependency, and #135 is an integration acceptance dependency, rather than a design choice left unresolved.
+None. The #130 registry slice is the required admission and completion input for A02. The #135 executable integration acceptance is a separately owned collaboration input and may remain pending after A02's standalone deliverables are complete.

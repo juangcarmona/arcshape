@@ -18,7 +18,7 @@
 
 ## 3. Author and qualify the canonical F-CORE example
 
-- [ ] 3.1 Author F-CORE under the packaged template tree, including the complete reservation artifacts, relations, evidence/inference notes, lifecycle states, and structural/runtime/deployment views over shared identities; verify every artifact and the expected relation manifest with the admitted #130 parser and validators.
+- [ ] 3.1 Author F-CORE under the packaged template tree, including the complete reservation artifacts, relations, evidence/inference notes, lifecycle states, and structural/runtime/deployment views over shared identities; include a descendant declaring `implements-interfaces` for an ancestor-owned interface, a negative mutation omitting that relation, and a complete standalone local-context example with no placeholders; verify both positive examples, negative rejection, and the expected relation manifest with the admitted #130 parser and validators.
 <!-- pdac:cite id="FR-ARCHITECTURE-ARTIFACTS" digest="sha256:e2e407546e49a081d0e0c4252f284671687152ed272c5f61f6d68459688be0ef" -->
 <!-- pdac:cite id="UC-DEFINE-ARCHITECTURE-ARTIFACTS" digest="sha256:ad6de9cb511fd7b4c4a06683990cf517c6070de82a6e1b744a702c239bba00ce" -->
 - [ ] 3.2 Make contract fixtures copy F-CORE or apply named deliberate mutations only; verify test fixtures and generated docs contain no independently edited duplicate architecture source.
@@ -46,10 +46,10 @@
 
 - [ ] 6.1 Add source links and adjacent license notices for only the arc42 and FINOS CALM material actually adapted; verify attribution, CC BY-SA 4.0 and Apache-2.0 notices, package inclusion through `npm pack --dry-run`, and absence of retired Toolkit material.
 <!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7" -->
-- [ ] 6.2 Run template contract, F-CORE, route-read, legacy extraction, package, formatting, and citation checks; record all seven A02 acceptance results, leaving integrated F-PRODUCT acceptance pending until #135 is accepted and exercised.
+- [ ] 6.2 Run template contract, F-CORE, route-read, legacy extraction, package, formatting, and citation checks; verify the overview stays within 2 KiB and each entry within 4 KiB, and record results for every A02-owned assertion. Record executable F-PRODUCT integration acceptance as #135-owned and pending until #135 is accepted and exercised; it is not an A02 completion gate. Final guidance-budget qualification belongs to #76/#142.
 <!-- pdac:cite id="FR-ARCHITECTURE-ARTIFACTS" digest="sha256:e2e407546e49a081d0e0c4252f284671687152ed272c5f61f6d68459688be0ef" -->
 <!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7" -->
 
 ## Workflow follow-up
 
-- Archive this OpenSpec change only after implementation review and all required #130/#135 integration acceptance inputs are recorded.
+- Archive this OpenSpec change after implementation review and the required #130 completion input is recorded. Keep executable F-PRODUCT integration acceptance explicitly #135-owned and pending if that work has not yet been accepted and exercised; its status does not block A02 archival. Final guidance-budget qualification remains with #76/#142.

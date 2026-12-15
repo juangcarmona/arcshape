@@ -16,7 +16,7 @@ ArcShape's product model now calls for reusable architecture artifacts, but main
 - Package a concise catalog and on-demand family templates for every kind in the accepted #130 registry, with shared metadata, optional arc42 section guidance, and extraction/merge advice.
 - Add one complete synthetic F-CORE example source with reusable identities, runtime/structural/deployment views, evidence and inference labels, and a deterministic IF-RESERVE routing manifest.
 - Document incremental adoption, ADR section 09 placement, narrow source attribution and licensing, and product-binding slots that preserve ProductShape as the product-intent authority.
-- Keep executable ProductShape-bound acceptance dependent on #135; this change does not invent provider behavior or claim that integration is complete.
+- Keep the standalone templates and example independently complete. Executable ProductShape-bound integration acceptance is owned by #135 and remains pending until that contract is accepted and exercised; it does not gate A02 completion, and this change does not invent provider behavior or claim integration success.
 
 <!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7" -->
 <!-- pdac:cite id="BR-PRODUCT-DEFINITION-AUTHORITY" digest="sha256:8d9b3498c0c04f5546618e31fe405629dc9d08183c03d72d4d1af5f50cf182ba" -->
