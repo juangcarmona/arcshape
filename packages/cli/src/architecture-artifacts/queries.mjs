@@ -304,6 +304,34 @@ function matches(node, query) {
   return true;
 }
 
+function normalizedFilterSignature(filters) {
+  return Object.fromEntries(
+    Object.entries(filters)
+      .sort(([left], [right]) => compare(left, right))
+      .map(([field, values]) => [
+        field,
+        [...new Set(values.map(normalize))].sort(compare),
+      ]),
+  );
+}
+
+function normalizedValues(values) {
+  return [...new Set(values.map(normalize))].sort(compare);
+}
+
+function requestedDiagnosticBudget(args) {
+  for (let index = 0; index < args.length - 1; index++) {
+    if (args[index] !== "--max-bytes") continue;
+    const raw = args[index + 1];
+    if (!/^\d+$/.test(raw)) return DEFAULT_BUDGET;
+    const value = Number(raw);
+    return Number.isSafeInteger(value) && value >= 1024
+      ? value
+      : DEFAULT_BUDGET;
+  }
+  return DEFAULT_BUDGET;
+}
+
 function filterEdges(edges, query) {
   return edges.filter(
     (edge) =>
@@ -497,7 +525,6 @@ function decisionContext(graph, root, query) {
   const sectionFor = (path) =>
     path
       .split("/")
-      .slice(0, -1)
       .map((part) => /^(\d{2})(?:-|$)/.exec(part)?.[1])
       .find(Boolean);
   const unclassified = graph.inventory
@@ -955,8 +982,8 @@ async function executeAttempt(root, command, query) {
     const queryHash = sha256(
       JSON.stringify({
         command,
-        filters: query.filters,
-        search: query.search,
+        filters: normalizedFilterSignature(query.filters),
+        search: query.search ? normalize(query.search) : undefined,
         limit: query.limit,
         order: "id",
         format: query.format,
@@ -1059,16 +1086,22 @@ async function executeAttempt(root, command, query) {
     const queryHash = sha256(
       JSON.stringify({
         command,
+        id: rootNode?.id,
         direction: query.direction,
         depth: query.depth,
-        relations: query.relations,
-        filters: query.filters,
-        search: query.search,
+        relations: normalizedValues(query.relations),
+        filters: normalizedFilterSignature(query.filters),
+        search: query.search ? normalize(query.search) : undefined,
         limit: query.limit,
         format: query.format,
+        order: "id",
       }),
     );
     const start = decodeCursor(query.cursor, graph, queryHash);
+    if (start > items.length)
+      throw Object.assign(new Error("CURSOR_INVALID"), {
+        code: "CURSOR_INVALID",
+      });
     const wrapped = withinBudget(
       {
         ...base,
@@ -1079,19 +1112,13 @@ async function executeAttempt(root, command, query) {
       items.slice(start),
       query.format,
       query.maxBytes,
-      DISCOVERY_LIMIT,
+      query.limit,
     );
     await confirmSnapshot(loaded, scope, graph);
     return {
-      result: {
-        ...wrapped.result,
-        edges: edges.slice(0, DISCOVERY_LIMIT),
-      },
+      result: wrapped.result,
       exitCode: wrapped.tooSmall ? 1 : 0,
-      output: serialize(
-        { ...wrapped.result, edges: edges.slice(0, DISCOVERY_LIMIT) },
-        query.format,
-      ),
+      output: wrapped.output,
     };
   }
   if (command === "context") {
@@ -1130,15 +1157,20 @@ async function executeAttempt(root, command, query) {
         purpose: query.purpose,
         direction: query.direction,
         depth: query.depth,
-        relations: query.relations,
-        filters: query.filters,
-        search: query.search,
+        relations: normalizedValues(query.relations),
+        filters: normalizedFilterSignature(query.filters),
+        search: query.search ? normalize(query.search) : undefined,
         limit: query.limit,
-        acknowledge: query.acknowledge,
+        acknowledge: [...new Set(query.acknowledge)].sort(compare),
         format: query.format,
+        order: "id",
       }),
     );
     const start = decodeCursor(query.cursor, graph, queryHash);
+    if (start > selected.items.length)
+      throw Object.assign(new Error("CURSOR_INVALID"), {
+        code: "CURSOR_INVALID",
+      });
     const sourceById = new Map(graph.nodes.map((node) => [node.id, node]));
     const candidates = selected.items.slice(start, start + query.limit);
     const withBodies = [];
@@ -1207,6 +1239,27 @@ async function executeAttempt(root, command, query) {
       query.limit,
       "byte-budget",
       (result) => {
+        const beyondPage = Math.max(
+          0,
+          selected.items.length - start - withBodies.length,
+        );
+        if (beyondPage) {
+          const previousReason = result.omissions.reason;
+          result.omissions.count += beyondPage;
+          result.omissions.reason = previousReason
+            ? previousReason === "byte-budget"
+              ? "byte-budget-and-discovery-limit"
+              : previousReason
+            : "discovery-limit";
+          if (!result.hasMore) {
+            result.hasMore = true;
+            result.cursor = cursorFor(
+              start + withBodies.length,
+              graph,
+              queryHash,
+            );
+          }
+        }
         const incompleteEvidence = result.items.some(
           (item) =>
             item.evidenceOmitted > 0 ||
@@ -1299,7 +1352,11 @@ export async function runArchitectureQuery(
       }
     }
   } catch (error) {
-    stderr.write(`${error.message}\n`);
+    writeBoundedDiagnostics(
+      stderr,
+      [{ code: error.code ?? "QUERY_FAILED", message: error.message }],
+      requestedDiagnosticBudget(args),
+    );
     return { exitCode: error.exitCode ?? 2 };
   }
   return { exitCode: 1 };

@@ -172,6 +172,55 @@ describe("bounded architecture queries", () => {
     }
   });
 
+  it("counts every selected decision omitted by the page limit and reconstructs the full context", async () => {
+    const root = await fixture();
+    try {
+      const base = [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--purpose",
+        "decision",
+        "--format",
+        "json",
+      ];
+      const complete = await query(root, base);
+      expect(complete.exitCode, complete.error).toBe(0);
+      const expectedIds = JSON.parse(complete.output).items.map(({ id }) => id);
+      const received = [];
+      let cursor;
+      let pageCount = 0;
+      do {
+        const page = await query(root, [
+          ...base,
+          "--limit",
+          "1",
+          "--max-bytes",
+          "100000",
+          ...(cursor ? ["--cursor", cursor] : []),
+        ]);
+        expect(page.exitCode, page.error).toBe(0);
+        expect(Buffer.byteLength(page.output, "utf8")).toBeLessThanOrEqual(
+          100000,
+        );
+        const data = JSON.parse(page.output);
+        expect(data.items).toHaveLength(1);
+        received.push(...data.items.map(({ id }) => id));
+        if (pageCount === 0) {
+          expect(data.omissions.count).toBe(expectedIds.length - 1);
+          expect(data.coverage.reviewComplete).toBe(false);
+        }
+        cursor = data.cursor;
+        pageCount++;
+        expect(pageCount).toBeLessThanOrEqual(expectedIds.length);
+      } while (cursor);
+      expect(pageCount).toBe(expectedIds.length);
+      expect(received).toEqual(expectedIds);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 30_000);
+
   it("exports bulk metadata outside the interactive budget with expected authored edges", async () => {
     const root = await fixture();
     try {
@@ -595,6 +644,45 @@ describe("bounded architecture queries", () => {
     }
   });
 
+  it("keeps compact graph budget failures within the requested UTF-8 limit", async () => {
+    const root = await fixture();
+    try {
+      const directory = join(root, "docs/architecture/f-core/artifacts");
+      await writeFile(
+        join(directory, "BLK-budget-hub.md"),
+        '---\nid: BLK-budget-hub\ntype: building-block\ntitle: Budget hub 🧭\nsummary: Hub with many outgoing relationships\narc42-section: "05"\nstatus: current\nresponsibility: Hub.\n---\nHub.\n',
+      );
+      for (let index = 0; index < 25; index++)
+        await writeFile(
+          join(directory, `BLK-budget-spoke-${index}.md`),
+          `---\nid: BLK-budget-spoke-${index}\ntype: building-block\ntitle: Spoke ${index} 🧪\nsummary: Unicode edge budget\narc42-section: "05"\nstatus: current\nresponsibility: Spoke.\npart-of: BLK-budget-hub\n---\nSpoke.\n`,
+        );
+      const result = await query(root, [
+        "graph",
+        "--id",
+        "BLK-budget-hub",
+        "--direction",
+        "incoming",
+        "--depth",
+        "1",
+        "--format",
+        "json",
+        "--max-bytes",
+        "1024",
+      ]);
+      expect(result.exitCode).toBe(1);
+      expect(Buffer.byteLength(result.output, "utf8")).toBeLessThanOrEqual(
+        1024,
+      );
+      expect(JSON.parse(result.output).diagnostics[0].code).toBe(
+        "BUDGET_TOO_SMALL",
+      );
+      expect(JSON.parse(result.output)).not.toHaveProperty("edges");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("caps discovery at twenty items and terminates cyclic traversal with progressing graph cursors", async () => {
     const root = await fixture();
     try {
@@ -638,6 +726,74 @@ describe("bounded architecture queries", () => {
     }
   });
 
+  it("binds graph cursors to their canonical root identity", async () => {
+    const root = await fixture();
+    try {
+      const directory = join(root, "docs/architecture/f-core/artifacts");
+      for (const [hub, prefix, count] of [
+        ["VIEW-hub-a", "VIEW-a", 25],
+        ["VIEW-hub-b", "VIEW-b", 6],
+      ]) {
+        await writeFile(
+          join(directory, `${hub}.md`),
+          `---\nid: ${hub}\ntype: architecture-view\ntitle: ${hub}\nsummary: Cursor root\narc42-section: "05"\nstatus: current\nincludes:\n  - ${prefix}-0\n---\nHub.\n`,
+        );
+        for (let index = 0; index < count; index++)
+          await writeFile(
+            join(directory, `${prefix}-${index}.md`),
+            `---\nid: ${prefix}-${index}\ntype: architecture-view\ntitle: ${prefix} ${index}\nsummary: Cursor member\narc42-section: "05"\nstatus: current\nincludes:\n  - ${hub}\n---\nMember.\n`,
+          );
+      }
+      const args = [
+        "graph",
+        "--direction",
+        "both",
+        "--depth",
+        "10",
+        "--format",
+        "json",
+        "--type",
+        "architecture-view",
+        "--type",
+        "architecture-decision",
+      ];
+      const first = await query(root, [...args, "--id", "VIEW-hub-a"]);
+      expect(first.exitCode, first.error).toBe(0);
+      const page = JSON.parse(first.output);
+      expect(page.hasMore).toBe(true);
+      const sameRoot = await query(root, [
+        "graph",
+        "--direction",
+        "both",
+        "--depth",
+        "10",
+        "--format",
+        "json",
+        "--type",
+        "architecture-decision",
+        "--type",
+        "architecture-view",
+        "--id",
+        "arcshape:VIEW-hub-a",
+        "--cursor",
+        page.cursor,
+      ]);
+      expect(sameRoot.exitCode, sameRoot.error).toBe(0);
+      expect(JSON.parse(sameRoot.output).items.length).toBeGreaterThan(0);
+      const otherRoot = await query(root, [
+        ...args,
+        "--id",
+        "VIEW-hub-b",
+        "--cursor",
+        page.cursor,
+      ]);
+      expect(otherRoot.exitCode).toBe(1);
+      expect(otherRoot.error).toContain("CURSOR_INVALID");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("accepts a declared partial section profile without treating unlisted discovered sources as cleared", async () => {
     const root = await fixture();
     try {
@@ -658,6 +814,15 @@ describe("bounded architecture queries", () => {
         await mkdir(directory, { recursive: true });
         await writeFile(join(directory, "notes.md"), "Legacy notes.\n");
       }
+      for (const section of ["02", "04", "08", "09", "10", "11"])
+        await writeFile(
+          join(root, `docs/architecture/${section}-flat-legacy.md`),
+          `Flat legacy notes for section ${section}.\n`,
+        );
+      await writeFile(
+        join(root, "docs/architecture/README.md"),
+        "# Architecture navigation\n\nThis file only links to section documents.\n",
+      );
       const result = await query(root, [
         "context",
         "--id",
@@ -675,6 +840,12 @@ describe("bounded architecture queries", () => {
           data.coverage.unclassifiedSources.map(({ section }) => section),
         ),
       ).toEqual(new Set(["02", "04", "08", "09", "10", "11"]));
+      expect(data.coverage.unclassifiedSourcesCount).toBe(12);
+      expect(
+        data.coverage.unclassifiedSources.some(({ path }) =>
+          path.endsWith("README.md"),
+        ),
+      ).toBe(false);
     } finally {
       await rm(root, { recursive: true, force: true });
     }
@@ -759,6 +930,35 @@ describe("bounded architecture queries", () => {
         (await query(root, ["artifacts", "show", "BLK-platform", "unexpected"]))
           .exitCode,
       ).toBe(2);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("bounds malformed invocation diagnostics under the default and requested byte budgets", async () => {
+    const root = await fixture();
+    try {
+      const oversizedOption = `--${"x".repeat(20_000)}`;
+      for (const args of [
+        ["context", "--id", "IF-RESERVE", oversizedOption],
+        [
+          "context",
+          "--id",
+          "IF-RESERVE",
+          "--max-bytes",
+          "1024",
+          oversizedOption,
+        ],
+      ]) {
+        const result = await query(root, args);
+        const budget = args.includes("1024") ? 1024 : 16 * 1024;
+        expect(result.exitCode).toBe(2);
+        expect(result.output).toBe("");
+        expect(Buffer.byteLength(result.error, "utf8")).toBeLessThanOrEqual(
+          budget,
+        );
+        expect(result.error).not.toContain("x".repeat(1024));
+      }
     } finally {
       await rm(root, { recursive: true, force: true });
     }
