@@ -308,6 +308,85 @@ describe("native publication", () => {
       }
     },
   );
+  it("preserves recovery-record EACCES in a simulated Windows path-based branch", async () => {
+    const output = join(directory, "site-windows-recovery.txt");
+    const candidate = join(directory, "candidate-windows-recovery.txt");
+    await writeFile(output, "first");
+    await writeFile(candidate, "second");
+    const snapshot = captureAtomicOutput(output);
+    const candidateCapture = captureRegularFileBinding(candidate);
+    expect(snapshot.status).toBe("captured");
+    expect(candidateCapture.status).toBe("captured");
+
+    let simulateWindowsRecoveryPath = false;
+    const hostPlatform = process.platform;
+    const platform = vi
+      .spyOn(process, "platform", "get")
+      .mockImplementation(() =>
+        simulateWindowsRecoveryPath ? "win32" : hostPlatform,
+      );
+    const originalOpen = fs.openSync;
+    const originalMkdir = fs.mkdirSync;
+    const originalWrite = fs.writeSync;
+    let recoveryDescriptor;
+    const interceptMkdir = vi
+      .spyOn(fs, "mkdirSync")
+      .mockImplementation((path, ...args) => {
+        const result = originalMkdir(path, ...args);
+        if (
+          typeof path === "string" &&
+          path.startsWith(join(directory, ".archify-remove-"))
+        ) {
+          // The real quarantine operation remains POSIX, then only the recovery
+          // record's platform branch is simulated as Windows.
+          simulateWindowsRecoveryPath = true;
+        }
+        return result;
+      });
+    const interceptOpen = vi
+      .spyOn(fs, "openSync")
+      .mockImplementation((path, ...args) => {
+        const descriptor = originalOpen(path, ...args);
+        if (
+          typeof path === "string" &&
+          path.endsWith("publication-recovery-v1.json")
+        ) {
+          recoveryDescriptor = descriptor;
+        }
+        return descriptor;
+      });
+    const interceptWrite = vi
+      .spyOn(fs, "writeSync")
+      .mockImplementation((descriptor, ...args) => {
+        if (descriptor === recoveryDescriptor) {
+          simulateWindowsRecoveryPath = false;
+          throw Object.assign(new Error("synthetic recovery write failure"), {
+            code: "EACCES",
+          });
+        }
+        return originalWrite(descriptor, ...args);
+      });
+    try {
+      const result = publishRegularFileBinding(
+        candidateCapture.binding,
+        candidate,
+        snapshot.snapshot,
+      );
+      expect(recoveryDescriptor).toBeDefined();
+      expect(result.reason.code).toBe(
+        "publication-recovery-record-write-failed",
+      );
+      expect(result.reason.systemCode).toBe("EACCES");
+      expect(result.reason.message).toBe("synthetic recovery write failure");
+      expect(await readFile(output, "utf8")).toBe("first");
+    } finally {
+      interceptMkdir.mockRestore();
+      interceptWrite.mockRestore();
+      interceptOpen.mockRestore();
+      platform.mockRestore();
+      releaseRegularFileBinding(candidateCapture.binding);
+    }
+  });
   it.skipIf(process.platform === "win32")(
     "refuses output symlink traversal",
     async () => {

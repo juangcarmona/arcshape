@@ -16,4 +16,4 @@
 
 ## 3. Verify existing security gates
 
-- [x] 3.1 Run the audit gate, security gate fixtures, source conformance tests, full repository verification, product citations, and OpenSpec validation; record local results and leave hosted CodeQL confirmation to the PR run.
+- [x] 3.1 Run the audit gate, security gate fixtures, source conformance tests, full repository verification, product citations, and OpenSpec validation; validate the hosted CodeQL SARIF and remove only its obsolete exact exception while preserving the High threshold.

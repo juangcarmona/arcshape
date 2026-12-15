@@ -646,11 +646,13 @@ function createPublicationRecoveryRecord(directory, snapshot, previous) {
     || !parentMetadata.isDirectory()
     || parentMetadata.dev !== slot.parentDevice || parentMetadata.ino !== slot.parentInode
     || !/^\.archify-remove-[a-f\d]{32}$/.test(path.basename(directory))) {
-    const closeFailure = closeCapturedDescriptor(
-      directoryDescriptor,
-      'publication-recovery-directory',
-      directory,
-    );
+    const closeFailure = directoryDescriptor === undefined
+      ? null
+      : closeCapturedDescriptor(
+        directoryDescriptor,
+        'publication-recovery-directory',
+        directory,
+      );
     if (closeFailure) return closeFailure;
     return relation('unknown', 'publication-recovery-directory-invalid', {
       recoveryDirectory: directory,
@@ -711,11 +713,13 @@ function createPublicationRecoveryRecord(directory, snapshot, previous) {
     }
   }
   if (writeFailure) {
-    const closeFailure = closeCapturedDescriptor(
-      directoryDescriptor,
-      'publication-recovery-directory',
-      directory,
-    );
+    const closeFailure = directoryDescriptor === undefined
+      ? null
+      : closeCapturedDescriptor(
+        directoryDescriptor,
+        'publication-recovery-directory',
+        directory,
+      );
     if (closeFailure) return closeFailure;
     return filesystemFailure('publication-recovery-record-write-failed', writeFailure, {
       recoveryDirectory: directory,

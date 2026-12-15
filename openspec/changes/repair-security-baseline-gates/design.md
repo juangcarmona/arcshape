@@ -6,6 +6,8 @@
 
 The audit and license checks already fail closed and the generated-output contract already protects authored data. The failures come from an lstat-to-open identity assumption in `atomic-output.mjs`, three vulnerable runtime dependency resolutions, and two exact font license exceptions pinned to older package versions.
 
+The hosted CodeQL SARIF for the repaired source contains no findings. Its only remaining gate failure was the expired exception for the now-absent `js/file-system-race` result; remove that exact stale exception and preserve the existing High threshold.
+
 <!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:8ef95cb49549967275a46362840b5e8b272696b14cabb7c80a321e5b7719ffff" -->
 
 ## Goals / Non-Goals

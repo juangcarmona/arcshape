@@ -13,6 +13,7 @@ The baseline already enforces race-safe generated-output handling, high/critical
 - Make regular-file capture and publication recovery directory syncing validate the opened descriptor against the named filesystem object before trusting it.
 - Update only the vulnerable dependency versions in the repository lock and CLI manifest where required, retaining the existing high/critical audit threshold.
 - Refresh the two exact font package-version license exceptions to match the package versions in the actual consumer SBOM and their verified OFL-1.1 tarball licenses.
+- Remove the expired, now-stale `js/file-system-race` exception after validating the hosted SARIF for the repaired source contains no findings.
 - Add regression coverage for descriptor/path substitutions and verify the packed-consumer SBOM and policy gates.
 
 ## Capabilities
