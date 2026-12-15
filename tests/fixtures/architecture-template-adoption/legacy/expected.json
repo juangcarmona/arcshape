@@ -1,0 +1,8 @@
+{
+  "originalNarrativeSha256": "4054bc8fec7d4235aa243ddcf0fe3fcf7fe1316e7b95b6db92731850611ac122",
+  "addedArtifacts": [
+    "extracted/BLK-reservation.md",
+    "extracted/IF-reserve.md"
+  ],
+  "adrHeading": "## 9. Architecture Decisions"
+}

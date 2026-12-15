@@ -85,9 +85,12 @@ describe("packed ArcShape package", () => {
         ].sort(),
       );
       const packageFileList = packageMetadata.files.map(({ path }) => path);
-      // The offline renderer subset is intentionally bundled; keep an explicit size budget.
-      expect(packageFileList.length).toBeLessThan(350);
+      // Offline renderer assets and packaged architecture guidance share this explicit budget.
+      expect(packageFileList.length).toBeLessThan(420);
       expect(packageMetadata.unpackedSize).toBeLessThan(4_500_000);
+      expect(packageFileList).toContain(
+        "src/templates/architecture/examples/f-core/expected-relations.json",
+      );
       expect(packageFileList).toContain("assets/archify/inventory.json");
       expect(packageFileList).toContain("assets/capabilities/providers.json");
       expect(packageFileList).toContain("assets/architecture/README.md");
