@@ -560,6 +560,19 @@ describe("architecture artifact v1 contract", () => {
     }
   });
 
+  it("rejects prototype-property names as unsupported relationships", () => {
+    for (const relation of ["__proto__", "constructor"]) {
+      expect(validateRelationship(block("source"), relation, "target")).toEqual(
+        [
+          expect.objectContaining({
+            code: "RELATIONSHIP_UNSUPPORTED",
+            field: relation,
+          }),
+        ],
+      );
+    }
+  });
+
   it("does not throw when a malformed descendant interface list reaches a connection", () => {
     const owner = block("parent");
     const child = block("child", {

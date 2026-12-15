@@ -531,7 +531,10 @@ export function validateRelationship(
   target,
   { file = "<artifact>", field = relation, artifactById = new Map() } = {},
 ) {
-  const spec = RELATIONSHIPS[relation];
+  const spec =
+    typeof relation === "string" && Object.hasOwn(RELATIONSHIPS, relation)
+      ? RELATIONSHIPS[relation]
+      : undefined;
   if (!spec)
     return [
       diagnostic(
