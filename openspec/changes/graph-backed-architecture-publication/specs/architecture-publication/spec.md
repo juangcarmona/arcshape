@@ -1,0 +1,146 @@
+<!-- pdac-scope: cited -->
+
+## Purpose
+
+Present canonical architecture documentation through shared source-safe publication units, reproducible graph metadata and compatible offline reader routes.
+
+## ADDED Requirements
+
+### Requirement: Published metadata derives from the admitted graph
+Publication MUST project the shared graph into a versioned dataset retaining selected qualified IDs, typed relations, lifecycle, source provenance and coverage.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
+<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
+
+#### Scenario: Canonical graph parity
+- **WHEN** F-CORE is published
+- **THEN** the dataset retains every selected qualified identity and authored/derived relation with source provenance, and documented presentation fields do not change graph meaning
+
+#### Scenario: Legacy and diagram coexistence
+- **WHEN** legacy narrative and native or Mermaid diagrams are present
+- **THEN** they MUST remain readable and linked without inventing typed identities or importing topology from diagram coordinates
+
+#### Scenario: Invalid graph is explicit
+- **WHEN** the graph has invalid identities, relationships or unsupported units
+- **THEN** the build MUST report located diagnostics and never publishes an apparently complete clean graph
+
+### Requirement: Narrative and artifact routes share source units
+Narrative and artifact routes MUST share allowed source units. Folder overview MUST load metadata before bodies; self-contained output MUST retain readable list/detail routes.
+
+<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
+
+#### Scenario: Shared detail source
+- **WHEN** a reader follows a typed artifact from a narrative page or Explorer
+- **THEN** both routes resolve the same publication unit and source digest without separately authored definitions
+
+#### Scenario: Metadata-first large overview
+- **WHEN** F-PERF-L folder output opens before any detail selection
+- **THEN** all body representations MUST be counted in publication evidence; no complete body corpus is embedded in the overview metadata or loaded automatically, and selecting one unit loads only its required body resources
+
+#### Scenario: Complete publication accounting
+- **WHEN** the same body also has a compatibility representation
+- **THEN** the build evidence identifies that representation and counts its bytes and duplication instead of reporting only Explorer requests
+
+### Requirement: Stable routes survive source moves and hosting bases
+Qualified artifact routes MUST be independent of filenames and hosting bases, preserve existing reader routes and resolve only allowlisted units.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
+
+#### Scenario: Moved unchanged source
+- **WHEN** IF-RESERVE moves unchanged and the site is rebuilt
+- **THEN** its artifact route still resolves the same identity and current source mapping
+
+#### Scenario: File and non-root static routes
+- **WHEN** folder output opens by local file and under /preview/docs/
+- **THEN** artifact, narrative and diagram links resolve through the generated base and stable IDs, including encoded IDs and browser history
+
+#### Scenario: Untrusted route
+- **WHEN** a fragment requests an unknown identity, traversal path or script-like value
+- **THEN** the view reports a missing route without loading an unlisted resource or executing authored content
+
+### Requirement: Publication uses the allowed source snapshot
+Publication MUST use shared scope and lifecycle selection, exclude unintended bodies, expose unsupported coverage and detect observed source changes.
+
+<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
+
+#### Scenario: Excluded consumers and proposals
+- **WHEN** excluded/private consumers, cache and proposal artifacts exist
+- **THEN** their bodies and unexpected source resources MUST be absent from every generated representation
+
+#### Scenario: Shared roots and partial profiles
+- **WHEN** an adopter declares custom architecture roots and a partial section profile
+- **THEN** publication uses the same discovered allowed units and coverage contract, without requiring twelve section folders
+
+#### Scenario: Changes during publication
+- **WHEN** selected bytes or effective source inventory change during build
+- **THEN** the shared snapshot check MUST retry once then report SOURCE_CHANGED if change persists and existing valid publication is preserved
+
+### Requirement: Build observations are content-bound and reproducible
+Canonical output MUST be content-bound and reproducible. Citation/provider states MUST be labelled as build observations, never live verification or approval.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-CITATIONS" digest="sha256:c048439bf6d2610e12f9cae2dab226f376ee2231937b27512202acc974eb12ad" -->
+
+#### Scenario: Repeatable outputs
+- **WHEN** unchanged inputs are built twice
+- **THEN** canonical files and manifests MUST be byte-identical and no wall-clock timestamp changes their identity
+
+#### Scenario: Dirty source provenance
+- **WHEN** an uncommitted in-scope body changes with the same Git HEAD
+- **THEN** the build source identity changes and the result does not claim the old revision proves freshness
+
+#### Scenario: As-of citation observations
+- **WHEN** the repository changes after publication
+- **THEN** the site still identifies its recorded build and observed citation state without suggesting a live filesystem or provider check
+
+### Requirement: Local resources obey the exact supported CSP
+Declared modes MUST work under their emitted CSP in Chromium and Firefox by file and static hosting, using safe rendering and local allowlisted runtime resources.
+
+<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
+
+#### Scenario: Required engine and mode matrix
+- **WHEN** the generated folder and self-contained output open by file and static hosting in Chromium and Firefox
+- **THEN** declared routes and capabilities MUST work under the exact emitted CSP without external runtime requests, backend, CDN, network fallback, unsafe-inline script, eval or script-policy errors; browser versions are recorded
+
+#### Scenario: Hostile source content
+- **WHEN** Markdown includes script-like tags, comment terminators, quotes and unsafe URLs
+- **THEN** generated script/data contexts remain safely encoded, rendered content is sanitized, and unrelated files are not included
+
+#### Scenario: Missing local detail
+- **WHEN** an allowed detail resource fails to load
+- **THEN** selection remains identified and the reader receives a retryable failure without a fabricated body or network fallback
+
+### Requirement: Existing build interfaces and publication ownership remain compatible
+Existing build modes, defaults, source/diagram behavior and guarded publication MUST remain compatible. Builds MUST preserve authored files and unrelated output ownership.
+
+<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
+
+#### Scenario: Compatible build modes
+- **WHEN** an adopter runs the existing site build --format interactive --out directory or --format snapshot --out file
+- **THEN** the intended output is produced with its documented capability split and unchanged authored inputs
+
+#### Scenario: Owned publication failure
+- **WHEN** building or replacing a site fails after staging
+- **THEN** the previously valid publication and unrelated adopter files remain protected by the established publication safeguards
+
+#### Scenario: Readable fallback
+- **WHEN** self-contained output opens locally with existing supported narrative and diagram content
+- **THEN** artifact/list/detail and existing static diagram representations remain readable without claiming the folder full Explorer interaction
+
+### Requirement: Optional product status does not duplicate authority
+Standalone builds MUST need no provider invocation. Explicit product references MUST retain qualified identity and real availability without copied fallback definitions.
+
+<!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
+
+#### Scenario: Standalone build
+- **WHEN** ProductShape is absent or not explicitly requested
+- **THEN** native architecture metadata and reader resources build without installing, importing or spawning it
+
+#### Scenario: Product observation failure
+- **WHEN** an explicitly requested provider is absent, unsupported or unavailable
+- **THEN** the published status records the real outcome and original diagnostics without substituting copied intent or a verified label
