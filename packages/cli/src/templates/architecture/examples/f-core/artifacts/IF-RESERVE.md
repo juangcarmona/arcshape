@@ -3,7 +3,7 @@ id: IF-RESERVE
 type: interface
 title: Reserve a resource
 summary: Accepts a reservation request and returns its stable result.
-arc42-section: '05'
+arc42-section: "05"
 status: current
 schema: arcshape/v1
 owner: BLK-platform
@@ -13,11 +13,14 @@ interface-contract: >-
   claim. The contract is versioned; existing fields and response meanings remain compatible within
   the version.
 ---
+
 # Reserve a resource
 
 Accepts a reservation request and returns its stable result.
 
 Evidence: this is an authored synthetic contract example, not a claim about a deployed system. The metadata status is authoritative; ADR-0001 remains proposed.
+
+The [reservation service](BLK-reservation.md) implements this platform-owned contract; [RUN-retry](RUN-retry.md) exercises its retry guarantee.
 
 Inference: the documented relationship and behavior follow from the synthetic contract above.
 

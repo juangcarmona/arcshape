@@ -53,213 +53,50 @@
     "arcshape:CONCEPT-analytics"
   ],
   "authoredEdges": [
-    [
-      "STK-household",
-      "concerns",
-      "QSC-reservation"
-    ],
-    [
-      "CONSTRAINT-idempotency",
-      "applies-to",
-      "IF-RESERVE"
-    ],
-    [
-      "CONSTRAINT-idempotency",
-      "applies-to",
-      "BLK-reservation"
-    ],
-    [
-      "SOL-idempotency",
-      "motivated-by",
-      "CONSTRAINT-idempotency"
-    ],
-    [
-      "BLK-reservation",
-      "part-of",
-      "BLK-platform"
-    ],
-    [
-      "BLK-reservation",
-      "implements-interfaces",
-      "IF-RESERVE"
-    ],
-    [
-      "IF-RESERVE",
-      "owner",
-      "BLK-platform"
-    ],
-    [
-      "CONN-reservation",
-      "source.element",
-      "PTN-client"
-    ],
-    [
-      "CONN-reservation",
-      "destination.element",
-      "BLK-reservation"
-    ],
-    [
-      "CONN-reservation",
-      "destination.interface",
-      "IF-RESERVE"
-    ],
-    [
-      "VIEW-structure",
-      "includes",
-      "BLK-platform"
-    ],
-    [
-      "VIEW-structure",
-      "includes",
-      "BLK-reservation"
-    ],
-    [
-      "VIEW-structure",
-      "includes",
-      "PTN-client"
-    ],
-    [
-      "VIEW-structure",
-      "includes",
-      "IF-RESERVE"
-    ],
-    [
-      "VIEW-structure",
-      "includes",
-      "CONN-reservation"
-    ],
-    [
-      "RUN-retry",
-      "steps[0].relationship",
-      "CONN-reservation"
-    ],
-    [
-      "RUN-retry",
-      "steps[1].relationship",
-      "CONN-reservation"
-    ],
-    [
-      "VIEW-runtime",
-      "includes",
-      "BLK-reservation"
-    ],
-    [
-      "VIEW-runtime",
-      "includes",
-      "RUN-retry"
-    ],
-    [
-      "VIEW-runtime",
-      "includes",
-      "IF-RESERVE"
-    ],
-    [
-      "VIEW-runtime",
-      "includes",
-      "CONN-reservation"
-    ],
-    [
-      "DEP-reservation",
-      "software",
-      "BLK-reservation"
-    ],
-    [
-      "DEP-reservation",
-      "target",
-      "NODE-app"
-    ],
-    [
-      "DEP-reservation",
-      "environment",
-      "ENV-production"
-    ],
-    [
-      "VIEW-deployment",
-      "includes",
-      "BLK-reservation"
-    ],
-    [
-      "VIEW-deployment",
-      "includes",
-      "DEP-reservation"
-    ],
-    [
-      "VIEW-deployment",
-      "includes",
-      "NODE-app"
-    ],
-    [
-      "VIEW-deployment",
-      "includes",
-      "ENV-production"
-    ],
-    [
-      "CONCEPT-idempotency",
-      "applies-to",
-      "IF-RESERVE"
-    ],
-    [
-      "CONCEPT-idempotency",
-      "applies-to",
-      "BLK-reservation"
-    ],
-    [
-      "CONCEPT-idempotency",
-      "applies-to",
-      "RUN-retry"
-    ],
-    [
-      "ADR-0001",
-      "decides-for",
-      "BLK-reservation"
-    ],
-    [
-      "ADR-0001",
-      "decides-for",
-      "IF-RESERVE"
-    ],
-    [
-      "QSC-reservation",
-      "concerns",
-      "STK-household"
-    ],
-    [
-      "QSC-reservation",
-      "uses-scenario",
-      "RUN-retry"
-    ],
-    [
-      "RISK-reservation",
-      "affects",
-      "BLK-reservation"
-    ],
-    [
-      "RISK-reservation",
-      "affects",
-      "CONCEPT-idempotency"
-    ],
-    [
-      "DEBT-retry-window",
-      "affects",
-      "BLK-reservation"
-    ],
-    [
-      "DEBT-retry-window",
-      "affects",
-      "CONCEPT-idempotency"
-    ]
+    ["STK-household", "concerns", "QSC-reservation"],
+    ["CONSTRAINT-idempotency", "applies-to", "IF-RESERVE"],
+    ["CONSTRAINT-idempotency", "applies-to", "BLK-reservation"],
+    ["SOL-idempotency", "motivated-by", "CONSTRAINT-idempotency"],
+    ["BLK-reservation", "part-of", "BLK-platform"],
+    ["BLK-reservation", "implements-interfaces", "IF-RESERVE"],
+    ["IF-RESERVE", "owner", "BLK-platform"],
+    ["CONN-reservation", "source.element", "PTN-client"],
+    ["CONN-reservation", "destination.element", "BLK-reservation"],
+    ["CONN-reservation", "destination.interface", "IF-RESERVE"],
+    ["VIEW-structure", "includes", "BLK-platform"],
+    ["VIEW-structure", "includes", "BLK-reservation"],
+    ["VIEW-structure", "includes", "PTN-client"],
+    ["VIEW-structure", "includes", "IF-RESERVE"],
+    ["VIEW-structure", "includes", "CONN-reservation"],
+    ["RUN-retry", "steps[0].relationship", "CONN-reservation"],
+    ["RUN-retry", "steps[1].relationship", "CONN-reservation"],
+    ["VIEW-runtime", "includes", "BLK-reservation"],
+    ["VIEW-runtime", "includes", "RUN-retry"],
+    ["VIEW-runtime", "includes", "IF-RESERVE"],
+    ["VIEW-runtime", "includes", "CONN-reservation"],
+    ["DEP-reservation", "software", "BLK-reservation"],
+    ["DEP-reservation", "target", "NODE-app"],
+    ["DEP-reservation", "environment", "ENV-production"],
+    ["VIEW-deployment", "includes", "BLK-reservation"],
+    ["VIEW-deployment", "includes", "DEP-reservation"],
+    ["VIEW-deployment", "includes", "NODE-app"],
+    ["VIEW-deployment", "includes", "ENV-production"],
+    ["CONCEPT-idempotency", "applies-to", "IF-RESERVE"],
+    ["CONCEPT-idempotency", "applies-to", "BLK-reservation"],
+    ["CONCEPT-idempotency", "applies-to", "RUN-retry"],
+    ["ADR-0001", "decides-for", "BLK-reservation"],
+    ["ADR-0001", "decides-for", "IF-RESERVE"],
+    ["QSC-reservation", "concerns", "STK-household"],
+    ["QSC-reservation", "uses-scenario", "RUN-retry"],
+    ["RISK-reservation", "affects", "BLK-reservation"],
+    ["RISK-reservation", "affects", "CONCEPT-idempotency"],
+    ["DEBT-retry-window", "affects", "BLK-reservation"],
+    ["DEBT-retry-window", "affects", "CONCEPT-idempotency"]
   ],
-  "expectedDerivedEdges": [
-    [
-      "BLK-platform",
-      "interfaces",
-      "IF-RESERVE"
-    ],
-    [
-      "IF-RESERVE",
-      "implemented-by",
-      "BLK-reservation"
-    ]
+  "derivedEdgeExpectationScope": "Representative examples only; these expected derived edges are not an exhaustive edge oracle.",
+  "expectedDerivedEdgeExamples": [
+    ["BLK-platform", "interfaces", "IF-RESERVE"],
+    ["IF-RESERVE", "implemented-by", "BLK-reservation"]
   ],
   "deliberateMutations": [
     {
