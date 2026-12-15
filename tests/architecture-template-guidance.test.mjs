@@ -81,6 +81,7 @@ describe("architecture template guidance", () => {
         path.join(templateRoot, descriptor.path),
         "utf8",
       );
+      expect(Buffer.byteLength(markdown, "utf8")).toBeLessThanOrEqual(4 * 1024);
       const parsed = parseArtifactMarkdown(markdown, descriptor.path);
       expect(parsed.diagnostics).toEqual([]);
       expect(parsed.metadata.type).toBe(descriptor.kind);
@@ -88,17 +89,19 @@ describe("architecture template guidance", () => {
     }
   });
 
-  it("keeps the overview and catalog entries within the inherited budgets", async () => {
+  it("keeps the complete mandatory discovery surface within 2 KiB", async () => {
     const overview = await readFile(path.join(templateRoot, "README.md"));
     const catalog = await readFile(
       path.join(templateRoot, "catalog.md"),
       "utf8",
     );
-    const rows = catalog.split("\n").filter((line) => line.startsWith("| `"));
-    expect(overview.byteLength).toBeLessThanOrEqual(2 * 1024);
-    expect(rows).toHaveLength(kindNames.length);
-    for (const row of rows)
-      expect(Buffer.byteLength(row, "utf8")).toBeLessThanOrEqual(4 * 1024);
+    const entries = catalog
+      .split("\n")
+      .filter((line) => line.startsWith("- `"));
+    expect(
+      overview.byteLength + Buffer.byteLength(catalog, "utf8"),
+    ).toBeLessThanOrEqual(2 * 1024);
+    expect(entries).toHaveLength(kindNames.length);
   });
 
   it("documents all twelve optional sections without requiring one artifact per heading", async () => {
@@ -227,7 +230,8 @@ describe("architecture template guidance", () => {
     );
     for (const omitted of expected.omitted)
       expect(observedReads).not.toContain(omitted.path);
-    expect(() => selectTemplateGuidance("UNKNOWN-ROUTE")).toThrow(RangeError);
+    for (const invalidRoute of ["UNKNOWN-ROUTE", "__proto__", "constructor"])
+      expect(() => selectTemplateGuidance(invalidRoute)).toThrow(RangeError);
   });
 });
 
@@ -243,6 +247,17 @@ describe("canonical F-CORE example", () => {
     );
     for (const { parsed } of records)
       expect(validateParsedArtifact(parsed)).toEqual([]);
+    for (const { relativePath, source } of records) {
+      const links = [...source.matchAll(/\]\(([^)]+\.md)\)/g)].map(([, href]) =>
+        path.resolve(fCoreRoot, path.dirname(relativePath), href),
+      );
+      expect(links.length, relativePath).toBeGreaterThan(0);
+      for (const link of links)
+        await expect(
+          readFile(link, "utf8"),
+          relativePath,
+        ).resolves.toBeTruthy();
+    }
     expect(artifacts.map(({ id }) => `arcshape:${id}`).sort()).toEqual(
       [...manifest.expectedIdentities].sort(),
     );
@@ -252,7 +267,10 @@ describe("canonical F-CORE example", () => {
       ),
     );
     expect(validateRelationships(artifacts)).toEqual([]);
-    expect(manifest.expectedDerivedEdges).toEqual([
+    expect(manifest.derivedEdgeExpectationScope).toMatch(
+      /representative examples only.*not an exhaustive edge oracle/i,
+    );
+    expect(manifest.expectedDerivedEdgeExamples).toEqual([
       ["BLK-platform", RELATIONSHIPS.owner.inverse, "IF-RESERVE"],
       [
         "IF-RESERVE",
@@ -273,6 +291,17 @@ describe("canonical F-CORE example", () => {
       expect(byId.get(viewId).includes).toContain("BLK-reservation");
     expect(byId.get("ADR-0001").status).toBe("proposed");
     expect(byId.has("CONCEPT-analytics")).toBe(true);
+    const retryNarrative = records.find(
+      ({ metadata }) => metadata.id === "RUN-retry",
+    ).source;
+    for (const outcome of [
+      "commits the reservation",
+      "response is lost",
+      "retries with the same key",
+      "recovers the original outcome",
+      "without creating a second reservation",
+    ])
+      expect(retryNarrative).toContain(outcome);
   });
 
   it("rejects the deliberate mutation that removes the descendant interface declaration", async () => {

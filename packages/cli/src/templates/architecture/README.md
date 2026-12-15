@@ -1,5 +1,5 @@
-# ArcShape architecture templates
+# Architecture templates
 
-Start with the [compact catalog](catalog.md), then load only the relevant [family body](families/). The [metadata guide](metadata.md), [optional arc42 editorial tree](arc42-sections.md), and [canonical F-CORE example](examples/f-core/) are separate references.
+Choose a family in the [catalog](catalog.md); load only its guide. See [metadata](metadata.md), [arc42 outline](arc42-sections.md), [adoption](adoption.md), [product binding](product-binding.md), and [F-CORE](examples/f-core/).
 
-These assets express the #130 artifact contract. Their conformance does not establish that the current arc42 reader accepts typed metadata on supporting documents. ProductShape-bound execution remains owned by #135.
+The #130 contract does not establish current reader support for typed supporting-file metadata. Executable ProductShape integration remains pending in #135 and does not gate these standalone templates.

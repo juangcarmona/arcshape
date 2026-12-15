@@ -62,9 +62,9 @@ export function listTemplateGuidance() {
 }
 
 export function selectTemplateGuidance(routeId) {
-  const route = TEMPLATE_ROUTES[routeId];
-  if (!route)
+  if (!Object.hasOwn(TEMPLATE_ROUTES, routeId))
     throw new RangeError(`Unknown architecture template route '${routeId}'.`);
+  const route = TEMPLATE_ROUTES[routeId];
 
   return {
     id: routeId,
