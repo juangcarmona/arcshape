@@ -293,7 +293,8 @@ describe("architecture citation marker parser", () => {
   });
 
   it("maps HTML's --!> comment terminator to the original source span", () => {
-    const marker = localMarker("IF-BANG-TERMINATOR").replace(/-->$/, "--!>");
+    const canonical = localMarker("IF-BANG-TERMINATOR");
+    const marker = `${canonical.slice(0, -3)}--!>`;
     const source = `before\n${marker}\nafter`;
     const [parsed] = parseArchitectureCitations(source);
     expect(parsed).toMatchObject({

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
+import { spawn } from "node:child_process";
 import {
   cp,
   mkdtemp,
@@ -38,6 +39,74 @@ async function project() {
 }
 
 describe("architecture graph inventory and index", () => {
+  it("rejects unsafe roots and keeps valid trailing-slash normalization bounded", async () => {
+    const root = await project();
+    try {
+      const source = join(root, "docs/architecture/01-introduction/current.md");
+      await writeFile(source, block("current"));
+      for (const invalidRoot of ["/", "////", root]) {
+        const result = await compileArchitectureGraph(root, {
+          roots: [invalidRoot],
+        });
+        expect(result.graph, invalidRoot).toBeNull();
+        expect(result.diagnostics).toContainEqual(
+          expect.objectContaining({
+            code: "SOURCE_ROOT_ESCAPE",
+            file: invalidRoot,
+            field: "path",
+          }),
+        );
+      }
+
+      const rootPath = "docs/architecture/01-introduction";
+      const script = `
+        const { loadProjectScope } = await import(${JSON.stringify(
+          new URL(
+            "../packages/cli/src/architecture-artifacts/graph.mjs",
+            import.meta.url,
+          ).href,
+        )});
+        const scope = await loadProjectScope(${JSON.stringify(root)}, {
+          roots: [${JSON.stringify(rootPath)} + "/".repeat(200_000)],
+        });
+        process.stdout.write(JSON.stringify({
+          roots: scope.roots,
+          files: scope.files.map((file) => file.slice(${root.length + 1})),
+          diagnostics: scope.traversalDiagnostics,
+        }));
+      `;
+      const child = spawn(
+        process.execPath,
+        ["--input-type=module", "-e", script],
+        {
+          stdio: ["ignore", "pipe", "pipe"],
+        },
+      );
+      let stdout = "";
+      let stderr = "";
+      child.stdout.setEncoding("utf8").on("data", (part) => (stdout += part));
+      child.stderr.setEncoding("utf8").on("data", (part) => (stderr += part));
+      const outcome = await new Promise((resolve) => {
+        const timeout = setTimeout(() => {
+          child.kill("SIGKILL");
+          resolve({ timedOut: true });
+        }, 5000);
+        child.once("close", (code, signal) => {
+          clearTimeout(timeout);
+          resolve({ code, signal });
+        });
+      });
+      expect(outcome.timedOut ?? false, stderr).toBe(false);
+      expect(outcome.code, stderr).toBe(0);
+      expect(JSON.parse(stdout)).toEqual({
+        roots: [rootPath],
+        files: ["docs/architecture/01-introduction/current.md"],
+        diagnostics: [],
+      });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
   it("reuses raw hashes only when bytes need no citation normalization", async () => {
     const root = await project();
     const backing = Buffer.from([0xaa, 0x6f, 0x6b, 0x00, 0xbb]);

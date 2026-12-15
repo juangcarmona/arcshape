@@ -215,14 +215,42 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
       files: [],
       inventory: [],
     };
-  const normalizeRoots = (values) =>
-    [
-      ...new Set(
-        values.map((value) =>
-          slash(value).replace(/^\.\//, "").replace(/\/+$/, ""),
-        ),
-      ),
-    ].sort((a, b) => a.localeCompare(b, "en"));
+  const normalizeRoots = (values) => {
+    const normalized = new Set();
+    for (const value of values) {
+      const path = typeof value === "string" ? slash(value) : "";
+      if (
+        typeof value !== "string" ||
+        !value.trim() ||
+        isAbsolute(value) ||
+        isAbsolute(path)
+      ) {
+        traversalDiagnostics.push({
+          code: "SOURCE_ROOT_ESCAPE",
+          file: typeof value === "string" ? value : ".arcshape/config.yaml",
+          field: "path",
+          message:
+            "Configured source roots must be non-empty repository-relative paths.",
+        });
+        continue;
+      }
+      let end = path.length;
+      while (end > 0 && path[end - 1] === "/") end -= 1;
+      const rootPath = path.slice(0, end).replace(/^\.\//, "");
+      if (!rootPath) {
+        traversalDiagnostics.push({
+          code: "SOURCE_ROOT_ESCAPE",
+          file: value,
+          field: "path",
+          message:
+            "Configured source roots must be non-empty repository-relative paths.",
+        });
+        continue;
+      }
+      normalized.add(rootPath);
+    }
+    return [...normalized].sort((a, b) => a.localeCompare(b, "en"));
+  };
   const roots = normalizeRoots(
     options.roots?.length
       ? options.roots
