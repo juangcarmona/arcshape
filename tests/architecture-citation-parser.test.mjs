@@ -295,15 +295,47 @@ describe("architecture citation marker parser", () => {
   it("maps HTML's --!> comment terminator to the original source span", () => {
     const marker = localMarker("IF-BANG-TERMINATOR").replace(/-->$/, "--!>");
     const source = `before\n${marker}\nafter`;
-    expect(parseArchitectureCitations(source)).toMatchObject([
+    const [parsed] = parseArchitectureCitations(source);
+    expect(parsed).toMatchObject({
+      targetId: "arcshape:IF-BANG-TERMINATOR",
+      startOffset: source.indexOf(marker),
+      endOffset: source.indexOf(marker) + marker.length,
+      raw: marker,
+      status: "malformed",
+    });
+    expect(parsed.diagnostics.map(({ code }) => code)).toContain(
+      "NONCANONICAL_COMMENT_TERMINATOR",
+    );
+  });
+
+  it("leaves abrupt ordinary comments unchanged while finding later live markers", () => {
+    const literal = localMarker("IF-ABRUPT-LITERAL");
+    const live = localMarker("IF-AFTER-ABRUPT-COMMENT");
+    const direct = `<div><!--> ${live}</div>`;
+    expect(parseArchitectureCitations(direct)).toMatchObject([
       {
-        targetId: "arcshape:IF-BANG-TERMINATOR",
-        startOffset: source.indexOf(marker),
-        endOffset: source.indexOf(marker) + marker.length,
-        raw: marker,
+        targetId: "arcshape:IF-AFTER-ABRUPT-COMMENT",
+        startOffset: 11,
+        raw: live,
         status: "valid",
       },
     ]);
+
+    const source = [
+      "<div><!-->",
+      "",
+      "```html",
+      literal,
+      "```",
+      "",
+      `<textarea>${literal}</textarea>`,
+      "",
+      `${live}</div>`,
+    ].join("\n");
+    const parsed = parseArchitectureCitations(source);
+    expect(
+      parsed.map(({ targetId, startOffset }) => [targetId, startOffset]),
+    ).toEqual([["arcshape:IF-AFTER-ABRUPT-COMMENT", source.indexOf(live)]]);
   });
 
   it("does not let tag-like text inside an ordinary comment hide a live marker", () => {

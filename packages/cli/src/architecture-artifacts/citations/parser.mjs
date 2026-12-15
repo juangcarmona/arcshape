@@ -78,6 +78,7 @@ export function parseArchitectureCitations(markdown, options = {}) {
         raw: markdown.slice(startOffset, candidate.endOffset),
         body,
         closed: candidate.closed,
+        canonicalTerminator: candidate.canonicalTerminator,
       }),
     );
   }
@@ -145,11 +146,22 @@ function collectHtmlCommentCandidates(
           location.rawLines,
         );
         const rawEnd = close < 0 ? normalizedRaw.length : close + closeLength;
-        candidates.set(sourceOffset, {
-          startOffset: sourceOffset,
-          endOffset: mappedRawOffset(rawEnd, normalizedRaw, location.rawLines),
-          closed: close >= 0,
-        });
+        const body = normalizedRaw.slice(
+          rawCursor + 4,
+          close < 0 ? rawEnd : close,
+        );
+        if (isNativeMarkerStart(body)) {
+          candidates.set(sourceOffset, {
+            startOffset: sourceOffset,
+            endOffset: mappedRawOffset(
+              rawEnd,
+              normalizedRaw,
+              location.rawLines,
+            ),
+            closed: close >= 0,
+            canonicalTerminator: close >= 0 && !hasBangClose,
+          });
+        }
         rawCursor += 4;
       }
     }
@@ -362,6 +374,13 @@ function parseMarker(marker) {
     diagnostics.push({
       code: "UNTERMINATED_COMMENT",
       message: "Native architecture citation comment is not closed.",
+    });
+    malformed = true;
+  }
+  if (marker.closed && !marker.canonicalTerminator) {
+    diagnostics.push({
+      code: "NONCANONICAL_COMMENT_TERMINATOR",
+      message: 'Native architecture citation comments must end with "-->".',
     });
     malformed = true;
   }
