@@ -24,6 +24,8 @@ import {
   verifyArchitectureGraphSnapshot,
 } from "../packages/cli/src/architecture-artifacts/graph.mjs";
 import { RELATIONSHIPS } from "../packages/cli/src/architecture-artifacts/registry.mjs";
+import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
+import { digestEvidenceBytes } from "../packages/cli/src/architecture-artifacts/evidence/digest.mjs";
 
 const block = (id) =>
   `---\nid: ${id}\ntype: context-definition\ntitle: ${id}\nsummary: ${id} summary\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: ${id} definition\n---\nBody ${id}\n`;
@@ -36,6 +38,96 @@ async function project() {
 }
 
 describe("architecture graph inventory and index", () => {
+  it("reuses raw hashes only when bytes need no citation normalization", async () => {
+    const root = await project();
+    const backing = Buffer.from([0xaa, 0x6f, 0x6b, 0x00, 0xbb]);
+    const vectors = [
+      {
+        name: "empty",
+        bytes: Buffer.alloc(0),
+        raw: "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        normalized:
+          "sha256-v1:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      },
+      {
+        name: "ascii",
+        bytes: Buffer.from("plain ASCII, no CR"),
+        raw: "sha256:d590d430effa788c9d679b08eff6298e4b9b3018c47a58d0b9265aa1e2f0cafd",
+        normalized:
+          "sha256-v1:d590d430effa788c9d679b08eff6298e4b9b3018c47a58d0b9265aa1e2f0cafd",
+      },
+      {
+        name: "bom-utf8",
+        bytes: Buffer.from([
+          0xef, 0xbb, 0xbf, 0x63, 0x61, 0x66, 0xc3, 0xa9, 0x0a,
+        ]),
+        raw: "sha256:4a11f1d25609535d67a4bae1b4212aae53569b08cbae632034cc7ef5f70f4464",
+        normalized:
+          "sha256-v1:4a11f1d25609535d67a4bae1b4212aae53569b08cbae632034cc7ef5f70f4464",
+      },
+      {
+        name: "binary-trailing",
+        bytes: Buffer.from([0x00, 0xff, 0x80, 0x2d, 0x00]),
+        raw: "sha256:9c054c78d85360d36f729d3b0ddeda51dd6c47e8d94a2181b9e444a64ee1a80e",
+        normalized:
+          "sha256-v1:9c054c78d85360d36f729d3b0ddeda51dd6c47e8d94a2181b9e444a64ee1a80e",
+      },
+      {
+        name: "lf",
+        bytes: Buffer.from("one\ntwo\n"),
+        raw: "sha256:c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+        normalized:
+          "sha256-v1:c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+      },
+      {
+        name: "crlf",
+        bytes: Buffer.from("one\r\ntwo\r\n"),
+        raw: "sha256:6f4792b265fe72790b344fd3ef5294701d9d087bed9fce815c0f4bbad6d2ed87",
+        normalized:
+          "sha256-v1:c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+      },
+      {
+        name: "lone-cr",
+        bytes: Buffer.from("one\rtwo\r"),
+        raw: "sha256:bccbc54e5d50f2a59ed94b37795c3614d186c251e67ee2c058c5e2df79d3ab02",
+        normalized:
+          "sha256-v1:c3f9c8c283a2b1f2f1896f27a01cbe3cddc0c9d93f752e4639035a0f5b36f6e8",
+      },
+      {
+        name: "subarray-view",
+        bytes: backing.subarray(1, 4),
+        raw: "sha256:e75f5a71e974f738de7fb29ecafb8072554c66a1e3074e59409b6f1e4615ca83",
+        normalized:
+          "sha256-v1:e75f5a71e974f738de7fb29ecafb8072554c66a1e3074e59409b6f1e4615ca83",
+      },
+    ];
+    try {
+      const directory = join(root, "docs/architecture/01-introduction/vectors");
+      await mkdir(directory, { recursive: true });
+      await Promise.all(
+        vectors.map(({ name, bytes }) =>
+          writeFile(join(directory, `${name}.md`), bytes),
+        ),
+      );
+      const { inventory } = await loadProjectScope(root);
+      for (const vector of vectors) {
+        const record = inventory.find(({ path }) =>
+          path.endsWith(`/vectors/${vector.name}.md`),
+        );
+        expect(record, vector.name).toBeDefined();
+        expect(record.rawDigest, vector.name).toBe(vector.raw);
+        expect(record.digest, vector.name).toBe(vector.normalized);
+        expect(record.rawDigest, vector.name).toBe(
+          digestEvidenceBytes(vector.bytes),
+        );
+        expect(record.digest, vector.name).toBe(
+          computeArchitectureDigestV1(vector.bytes),
+        );
+      }
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
   it("returns the validated cached-or-memory scope and rechecks it through the graph owner", async () => {
     const root = await project();
     try {

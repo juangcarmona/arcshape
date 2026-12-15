@@ -29,6 +29,11 @@ const CACHE_VERSION = 1;
 const GRAPH_COMPILER_VERSION = "a03-1";
 const SOURCE_CHECK_BATCH_SIZE = 32;
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
+function architectureDigestFromRawBytes(bytes, rawHash) {
+  return bytes.indexOf(0x0d) === -1
+    ? `sha256-v1:${rawHash}`
+    : computeArchitectureDigestV1(bytes);
+}
 const slash = (value) => value.split(sep).join("/");
 // Cache identity is based on the exact bytes and role assignment. Classification
 // is derived during compilation and can be reused only after this identity matches.
@@ -428,11 +433,12 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
           );
           return null;
         }
+        const rawHash = sha256(bytes);
         return {
           path: slash(relative(root, path)),
           bytes: bytes.length,
-          digest: computeArchitectureDigestV1(bytes),
-          rawDigest: `sha256:${sha256(bytes)}`,
+          digest: architectureDigestFromRawBytes(bytes, rawHash),
+          rawDigest: `sha256:${rawHash}`,
           roles: [...files.get(path)].sort(),
           classification: files.get(path).has("architecture")
             ? "architecture-source"
