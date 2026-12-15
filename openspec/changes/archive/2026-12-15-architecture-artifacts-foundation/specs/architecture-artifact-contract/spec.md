@@ -5,6 +5,9 @@
 
 Defines the versioned metadata, identities, artifact kinds, optional project configuration, lifecycle and relationships shared by ArcShape architecture documents and downstream consumers.
 
+<!-- pdac:cite id="BC-ARCHITECTURE-KNOWLEDGE" digest="sha256:015af3e739d6fa59acec0819c4ac8ad083499cf40924917787181addab7da073" -->
+<!-- pdac:cite id="TERM-ARCHITECTURE-DOCUMENTATION" digest="sha256:3148ecba24f0d84c054d7860d68fff2c62b352ede2ce166a3405c7be088a7007" -->
+
 ## ADDED Requirements
 
 ### Requirement: Typed artifact metadata is versioned and unambiguous
@@ -29,8 +32,7 @@ Every typed architecture artifact MUST be one Markdown file with exactly one lea
 ArcShape MUST publish one registry for the 19 artifact kinds and their family fields. It MUST define lifecycle values and legacy mappings.
 
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
-<!-- pdac:cite id="BC-ARCHITECTURE-KNOWLEDGE" digest="sha256:015af3e739d6fa59acec0819c4ac8ad083499cf40924917787181addab7da073" -->
-<!-- pdac:cite id="TERM-ARCHITECTURE-DOCUMENTATION" digest="sha256:3148ecba24f0d84c054d7860d68fff2c62b352ede2ce166a3405c7be088a7007" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-ARTIFACTS" digest="sha256:e2e407546e49a081d0e0c4252f284671687152ed272c5f61f6d68459688be0ef" -->
 
 #### Scenario: Legacy status remains authored and reviewable
 - **WHEN** an existing document uses a status with a documented legacy mapping
@@ -50,6 +52,9 @@ ArcShape MUST publish one registry for the 19 artifact kinds and their family fi
 
 ### Requirement: Relationships have typed ownership, endpoints and derived inverses
 Each relationship MUST define allowed source and target kinds, cardinality, authored ownership and derived inverse. Composition, deployment and view selection MUST remain distinct. Interface use by a descendant block MUST be explicit.
+
+<!-- pdac:cite id="TERM-ARCHITECTURE-ARTIFACT" digest="sha256:aa0c86aad3347b5e612f458f0c6a9454c0dd9332c573edc86d7fb2b7ad7088a2" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-ARTIFACTS" digest="sha256:e2e407546e49a081d0e0c4252f284671687152ed272c5f61f6d68459688be0ef" -->
 
 #### Scenario: One building block identity spans views
 - **WHEN** a block appears in a structure, runtime and deployment example
