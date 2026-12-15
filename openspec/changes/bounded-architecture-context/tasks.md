@@ -1,0 +1,51 @@
+# Tasks
+
+<!-- pdac-scope: cited -->
+
+## 1. Independently startable canonical evidence support
+
+Historical tasks 1.1–1.3 were delivered by Luna at `95652c`, Sol-approved and integrated/synced/archived in `architecture-evidence-references` at `79ad255`. They remain checked as actual work; all twelve remaining tasks stay unchecked. The main artifact contract owns the representation and raw-byte API.
+
+- [x] 1.1 Extend the admitted registry, generated artifact schema and public conformance API with optional `evidence: [{path, digest?}]`, preserving existing valid metadata; verify scalar/null/unknown-property/path/digest negatives are located and schema/helper results agree.
+- [x] 1.2 Implement/export the exact raw-byte SHA-256 evidence primitive and document path/pin semantics in the canonical contract; verify empty/binary/BOM/CRLF/LF/subarray/immutability vectors and that no architecture-citation normalization is applied.
+- [x] 1.3 Add real packed public-API compatibility coverage, including every existing contract/schema/digest/legacy alias and the evidence API, and a CLI changeset; verify generator --check, relevant tests and the actual installed tarball without ProductShape.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-ARTIFACTS" digest="sha256:e2e407546e49a081d0e0c4252f284671687152ed272c5f61f6d68459688be0ef" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
+
+## 2. Bounded query core after actual #132 admission
+
+- [ ] 2.1 Integrate the exact reviewed graph/source/freshness API at one query boundary, preserving source byte locations, qualified IDs, registry relations and scope; verify no duplicate compiler/cache authority and no body in metadata discovery.
+- [ ] 2.2 Implement metadata-only `artifacts list`, selected `artifacts show`, graph and explicit context with published help/text/JSON, repeatable type/section/tag/status filters, metadata substring search and relation/direction/depth behavior; verify zero-depth, cycle, qualified-ID, metadata-only and invalid-argument cases against independent expectations.
+- [ ] 2.3 Implement exact serialized UTF-8 envelope budgeting, whole-unit omissions, bounded diagnostics/coverage and stateless snapshot/query/order-bound continuation; verify default16384 bytes/twenty-item ceiling, explicit >=1024 bounds, oversized/UTF-8-heavy identities/bodies, BUDGET_TOO_SMALL required minimum, changed cursors and pagination progress.
+- [ ] 2.4 Add explicit bulk graph metadata export outside the interactive budget while retaining default bounded interactive queries; verify no bodies, no source/cache writes and exact scoped graph parity.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
+<!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:f39f88a4dd4df9997e4c8f189dc65eb88bd37f85cf2eafc2f612346d4fbdb33e" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
+
+## 3. Decision context, evidence and honest coverage
+
+- [ ] 3.1 Implement the deterministic decision-purpose profile over applicability/decisions/ancestry and compact globals, with explicit current versus requested historical/proposed states; verify the canonical IF-RESERVE and deployment routes using #131's single F-CORE source and independently authored paths, keeping unrelated views/bodies absent.
+- [ ] 3.2 Report bounded unknownApplicability/unclassifiedSources for relevant legacy sections02/04/08/09/10/11, distinguish navigation/exclusions and separate transient acknowledgement; verify unknown/filter-omitted/required-detail-omitted inputs cannot produce reviewComplete=true.
+- [ ] 3.3 Check selected declared evidence paths/pins on demand with repository/path/symlink and read-race guards; verify raw-byte current-by-pin/changed/missing/unverified/unavailable states, zero implicit repin, no whole-code scan and incomplete required evidence keeps reviewComplete=false.
+- [ ] 3.4 Recheck selected returned source bytes before emission using the shared bounded observed-race protocol; verify retry-once/SOURCE_CHANGED and same-size/restored-mtime edits, plus no mutations to ignored/untracked source, consumer, cache, ignore or checkpoint files.
+- [ ] 3.5 Preserve standalone operation and lightweight imports, exposing provider stubs/explicit unavailable expansion without implicit invocation; verify absent/installed ProductShape makes no default subprocess/network call and fresh-cache queries omit publication/browser dependencies.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
+<!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
+<!-- pdac:cite id="BR-PRODUCT-DEFINITION-AUTHORITY" digest="sha256:8d9b3498c0c04f5546618e31fe405629dc9d08183c03d72d4d1af5f50cf182ba" -->
+
+## 4. Integration and real measurement evidence
+
+- [ ] 4.1 Run actual packed F-CORE/F-LEGACY interaction and all A04 acceptance paths, record exact input revisions and assertion evidence, and document exits0/1/2 without semantic-approval claims; verify help and examples match the candidate.
+- [ ] 4.2 After full A14 seed admission, run binding S/L spawned-process query/decision measurements on the proven reference environment, preserving raw samples, medians/p95/max, cache/freshness/input/output bytes; verify250/750ms and500/1000ms targets independently of secondary10/25ms in-process values, recording any miss rather than weakening checks.
+- [ ] 4.3 Refresh current citations after final implementation prose changes and run final relevant package/native checks; verify current-provider classification/pins, strict changed specs and complete test/build evidence before sync/archive.
+
+<!-- pdac:cite id="QR-ARCHITECTURE-QUERY-LATENCY" digest="sha256:dbb3e42ea4cab77ead09050c97e84d50a3556213fc09673c9a2232dd78563711" -->
+<!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:f39f88a4dd4df9997e4c8f189dc65eb88bd37f85cf2eafc2f612346d4fbdb33e" -->
+
+## Workflow follow-up
+
+- Sync only implemented accepted deltas and archive after review and every tracked task is complete. Do not equate planning, source review, local tests, hosted checks, merge or publication.
+- #135 owns qualified optional ProductShape expansion; #142 owns final cross-feature/browser/human qualification. Neither can be fabricated or marked passed by this standalone implementation.

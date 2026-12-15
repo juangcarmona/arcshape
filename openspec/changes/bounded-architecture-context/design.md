@@ -1,0 +1,78 @@
+# Design
+
+<!-- pdac-scope: cited -->
+
+## Context
+
+See proposal.md for the accepted product scope and specs for observable outcomes. A01 registry/conformance APIs are admitted at `5b960285`; the integrated package `4dbc0ca` preserves the digest and conformance aliases and passed real packed imports without ProductShape. The #132 core graph/read/proposal API was independently Sol-approved at `855fc7313745b2342f496fb2cb5dd782fb27708c`; feature-only integration `f0540e4bc00496db2b91d4c5b3137eb0af8920c3` preserves its exact runtime source and adds only the graph package alias to the existing export union. CLI dispatch is lazy. Citation-cache metadata and S/L performance remain pending; this admission does not close #132.
+
+The optional evidence-reference carrier and raw-byte helper are implemented and Sol-approved at `95652c`. Their bounded native integration `architecture-evidence-references` was synced/archived at `79ad255`; the shared main specification is authoritative. Actual selected-file evidence checks and queries remain unimplemented.
+<!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-ARTIFACTS" digest="sha256:e2e407546e49a081d0e0c4252f284671687152ed272c5f61f6d68459688be0ef" -->
+
+## Goals / Non-Goals
+
+**Goals:** make deterministic selection useful with small contexts, expose exact omissions and review limits, preserve whole authored units, and obtain real end-to-end evidence.
+
+**Non-Goals:** semantic search, embeddings, an LLM/service/daemon, product-provider implementation, source-code dependency inference, automatic approval, pin updates or persisted query state. Existing diagram publication remains unchanged.
+
+## Decisions
+
+### Consume the admitted evidence carrier
+
+Consume the admitted `evidence` common metadata rather than introducing a private extension. It is an optional array of strict `{path, digest?}` entries; path is nonempty and repository-relative, digest when present is `sha256:` followed by 64 lowercase hex characters. Unknown entry properties/cardinalities and malformed paths/pins get located conformance diagnostics. Existing typed files stay valid without the field. The single registry, generated schema, helper and canonical contract documentation were extended together by the completed support cycle. A raw evidence hash is SHA-256 over exact supplied bytes; architecture citation normalization must not be reused for it.
+
+The archived support slice owns representation and raw-byte primitive; it does not invent a reviewed pin. This query change owns the remaining selected-file behavior. Evidence source I/O is only for selected decision sources. Resolve paths within the actual repository, reject escaping traversal/absolute paths and symlink escapes before reads, and retain read/final-check identities. Missing, changed, unverified, unavailable and current-by-pin remain distinct. A path without a pin is never current-by-pin. The index never refreshes pins or scans every source-code file.
+<!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
+
+### Query the shared snapshot
+
+Consume #132's admitted graph/source/location contract; do not write another discovery/compiler/cache implementation. Current provisional exports are `compileArchitectureGraph`, `loadFreshArchitectureGraph` and `loadProjectScope`, with qualified nodes/edges, compact globals, source inventory and fingerprints. Reconcile exact public shapes after admission. The query layer may adapt these once at its boundary but may not independently redefine graph identity or inverse semantics. No artifact body belongs in discovery or cache serialization. Load only selected bodies using source byte locations and confirm bytes match the observed snapshot before output.
+<!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
+<!-- pdac:cite id="TERM-ARCHITECTURE-ARTIFACT" digest="sha256:aa0c86aad3347b5e612f458f0c6a9454c0dd9332c573edc86d7fb2b7ad7088a2" -->
+
+### Exact CLI and filter behavior
+
+Publish `artifacts list`, `artifacts show <id>`, `graph`, and `context --id <id>` with `--format text|json` (text by default), metadata-only `--search`, repeatable `--type/--section/--tag/--status`, and explicit relation filters, `--direction incoming|outgoing|both` and nonnegative `--depth`. Metadata search is case-insensitive substring matching only over title/summary/tags, ordered by qualified ID; it never searches bodies. Values within a filter combine with OR and different filters combine with AND. Default context depth is one; depth zero selects only requested roots. Bare local identities qualify as arcshape; external identities stay external stubs unless explicit provider expansion is requested through the future optional adapter. Reject unknown flags, missing values and incompatible filters instead of ignoring them.
+
+Zero means a valid complete or explicitly bounded result, including a valid empty metadata search with its scope. Unknown identities, unusable graphs, changed sources and stale cursors exit one with a named diagnostic. Malformed invocations/values exit two. Bounded success is never semantic approval.
+<!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:f39f88a4dd4df9997e4c8f189dc65eb88bd37f85cf2eafc2f612346d4fbdb33e" -->
+
+### Budget the complete serialized result
+
+Build candidate results in deterministic identity/edge order, serialize using the final text or JSON renderer, and count `Buffer.byteLength` on exactly emitted UTF-8 bytes including a final newline. The default total is 16384 bytes and discovery defaults to at most twenty items. `--max-bytes` accepts integers >=1024. The byte limit wins; never split a body, a UTF-8 sequence or a JSON value. Metadata may carry relation counts instead of unbounded adjacency. Whole-unit bodies that do not fit remain omitted with bounded count/reason summaries; large diagnostic/coverage sets obey the same budget. If even mandatory successful-result provenance cannot fit, emit a compact `BUDGET_TOO_SMALL` failure carrying the required minimum. Explicit `graph --bulk --format json` emits the complete scoped graph metadata outside the interactive budget; JSON format alone is not a request for unbounded list/context output.
+
+Continuation is stateless and bound to format version, snapshot fingerprint, normalized filter/order and the last whole candidate position/identity. Validate it before resuming; changed snapshots or query shapes return an explicit stale/invalid cursor outcome. Cursor and omission representation must stay bounded even for oversized legal identifiers or many unknown sources, and pagination must make progress. Hash bindings may keep opaque cursor contents bounded; there is no server-side cursor store.
+<!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
+
+### Decision selection and honest completeness
+
+`context --id IF-RESERVE --purpose decision` follows declared incoming applicability/decision edges and ancestry. It includes applicable current decisions, constraints, concepts, quality/risk and their evidence; compact globals apply within effective scope. Do not traverse unrelated view memberships into the entire graph. Proposed/superseded sources are distinct and only included when explicitly requested by status filters. Valid runtime call cycles terminate through visited qualified identities.
+
+Use the graph's classification inventory to expose unknown applicability and relevant unclassified narrative in sections 02/04/08/09/10/11, separating pure navigation indexes and excluded/generated examples. Return bounded counts/stubs plus continuation, not a full legacy corpus preload. `reviewComplete` is false while relevant classification/applicability is unknown, required applicable detail is omitted, or required references/evidence are unresolved, stale or unverified. A transient `--acknowledge <warning-code>` records caller acknowledgement separately without clearing those conditions or writing state. Filtering out a required decision source also cannot produce complete compatibility.
+<!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
+<!-- pdac:cite id="BR-PRODUCT-DEFINITION-AUTHORITY" digest="sha256:8d9b3498c0c04f5546618e31fe405629dc9d08183c03d72d4d1af5f50cf182ba" -->
+
+### Freshness, races and standalone behavior
+
+Read-only queries use #132 cache validation and in-memory fallback; they never create cache/ignore/checkpoint files. Before returning, recheck selected sources and selected evidence against observed bytes. Share the bounded observed-race protocol: retry the entire operation once, then SOURCE_CHANGED. Do not claim a cross-file atomic transaction against undetectable ABA or edits after final verification. Architecture inventory freshness and source-evidence freshness are separately reported.
+
+Native operations neither import/invoke/install ProductShape nor fetch its bodies just because a package is present. Provider-unavailable results preserve unresolved external references. The future #135 adapter may supply explicit bounded expansion; it does not gate standalone delivery. Keep publication/browser dependencies off the fresh native query import path; legitimate compilation parsers remain allowed.
+<!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:f39f88a4dd4df9997e4c8f189dc65eb88bd37f85cf2eafc2f612346d4fbdb33e" -->
+<!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
+
+### Measurement and acceptance
+
+Use #131's single F-CORE source and independently authored expected paths. #142 A14-PERF-SEED supplies S/L and manifests only after its exact producer revision is reviewed. This gates measurements, not evidence-carrier or query implementation. On proven Linux x86_64/four logical CPUs/>=8GiB/localSSD/Node22 exact environment, use five warmups then one hundred fresh processes with warm OS cache/fresh index; report all samples, median/p95/max, input/output bytes and cache/freshness state. Query p95 targets are250/750ms S/L; depth<=2 decision visits<=500 targets500/1000ms. Secondary in-process10/25ms does not replace spawned timings. Separate missing/stale/first-after-edit/provider work. If targets miss, optimize and rerun or record the unresolved failure; never disable freshness or lower the threshold.
+<!-- pdac:cite id="QR-ARCHITECTURE-QUERY-LATENCY" digest="sha256:dbb3e42ea4cab77ead09050c97e84d50a3556213fc09673c9a2232dd78563711" -->
+
+## Risks / Trade-offs
+
+- Complete byte envelopes and unknown-coverage diagnostics can leave fewer than twenty useful items; explicit continuation and BUDGET_TOO_SMALL preserve truth.
+- Portable content freshness may cost more than proposed latency targets; actual S/L evidence determines optimization, not timestamp assumptions.
+- Evidence paths are untrusted repository data; path/descriptor checks and no outside reads protect the boundary.
+- Named graph APIs are admitted at the revision above; preserve their single freshness/compiler authority. Final performance and integrated acceptance remain separate.
+
+## Migration Plan
+
+Optional metadata is additive. Add a CLI changeset, keep legacy paths/commands, preserve author bytes and reviewed pins, and test the actual packed public APIs. No schema-changing migration or version bump is executed by this change. Source commits, local checks, hosted qualification and publication remain separate.
