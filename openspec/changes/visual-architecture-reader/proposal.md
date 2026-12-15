@@ -5,8 +5,8 @@
 ## Why
 
 ArcShape already authors Mermaid beside arc42 Markdown and publishes sanitized, responsive diagrams in its generated reader, but the public documentation does not yet demonstrate the full authoring-to-publication path consistently. A focused deployment-view example and end-to-end regression coverage will make that existing capability easy to see and keep reliable without introducing a second diagram source.
-<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:117f2350fcf47272cc487a079adde4f2e245aeab1539cbcd92b608996731ce7a" -->
-<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:ff3d03ebe93668cb0392a672fe63b9925404fab9dc2fb7891931f1f5d2ea799d" -->
+<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7" -->
+<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
 <!-- pdac:cite id="FR-C4-DIAGRAM-WORKFLOWS" digest="sha256:b7ab2591c05d0fbd32176878461e9138773da63aa2fe14a2932da341682495b9" -->
 
 ## What Changes
@@ -32,10 +32,10 @@ None. This proposal changes an example and regression coverage for existing beha
 - Reader regression coverage: `e2e/onboarding-reader.playwright.mjs` (or the existing focused reader E2E test selected during implementation).
 - Existing pipeline only: Mermaid CLI, Puppeteer, SVG sanitization, standalone HTML generation, and GitHub Pages build/deploy workflow. No dependency or public CLI change is proposed.
 - Product artifacts considered: `FR-ARC42-DOCUMENTATION`, `FR-READER-VIEW`, `FR-C4-DIAGRAM-WORKFLOWS`, `QR-READER-COMPREHENSION`, and `CON-ARC42-FRAMEWORK`.
-<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:117f2350fcf47272cc487a079adde4f2e245aeab1539cbcd92b608996731ce7a" -->
-<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:ff3d03ebe93668cb0392a672fe63b9925404fab9dc2fb7891931f1f5d2ea799d" -->
+<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7" -->
+<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
 <!-- pdac:cite id="FR-C4-DIAGRAM-WORKFLOWS" digest="sha256:b7ab2591c05d0fbd32176878461e9138773da63aa2fe14a2932da341682495b9" -->
-<!-- pdac:cite id="QR-READER-COMPREHENSION" digest="sha256:dd41b1449b77f87c2d4061b9fd0740a5c42281988045835a304d532911064439" -->
+<!-- pdac:cite id="QR-READER-COMPREHENSION" digest="sha256:86bf1fb9e05ee4d39b753960248048d0e719eeca4d7081151c3bac8fad9f3b67" -->
 <!-- pdac:cite id="CON-ARC42-FRAMEWORK" digest="sha256:11948980ab0be21b0a7a61b2bc2d428ec4adeb5b73d808aa3d7df1b6b8329e79" -->
 
 Checked and excluded neighbors: `FR-CLI-COMMANDS` is not changed because site generation already renders and rejects invalid Mermaid; `CON-NO-ARCSHAPE-DATA-COLLECTION` is not changed because no rendering service or data transmission is introduced; `BR-PRODUCT-DEFINITION-AUTHORITY` remains authoritative and no product model text changes. The existing `arc42-section-guidance` spec already covers section 07 documentation, and its requirements do not change.

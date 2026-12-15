@@ -7,16 +7,16 @@ status: active
 
 ## Responsibility
 
-Describes, maintains, and presents knowledge about a software system's architecture.
+Describes, maintains, relates and presents evidence-grounded knowledge about a software system's architecture as Markdown narrative and independently identifiable artifacts.
 
 ## Language
 
-Architecture documentation explains a system's purpose, boundaries, structure, runtime behavior, and important design decisions. An architecture view is a reader-facing presentation of that documentation. An approved product definition records product intent and remains distinct from architecture documentation.
+Architecture documentation explains boundaries, structure, runtime, deployment, concepts, decisions, quality and risks. An architecture artifact is a reusable unit; an architecture view selects and presents units. An approved product definition remains the authority for product intent when present.
 
 ## Boundaries
 
-This context covers architecture-documentation outcomes, not the implementation architecture of ArcShape itself, the product definition of an adopting repository, or the internal design of any AI assistant.
+This context covers architecture-documentation outcomes, artifact relationships, citations, context selection, impact review, adoption upgrades and reader exploration. It does not redefine the adopting repository's product intent or make generated graph output another canonical model.
 
 ## External Relationships
 
-It may use repository evidence and connect to an approved ProductShape definition. The exact integration depth and supported repository environments are open product decisions.
+ArcShape works standalone and can optionally resolve approved ProductShape artifacts under their existing citation contract. Product definitions are cited instead of duplicated. Repository evidence, existing diagrams and documentation integrations remain supported.

@@ -10,12 +10,12 @@ uses-terms: []
 
 ## Definition
 
-A maintained description of a software system's architecture, intended to help its stakeholders understand the system and its important design decisions.
+A maintained, evidence-grounded description of a software system's architecture as canonical Markdown narrative and related architecture artifacts, intended to help stakeholders understand the system and its important design decisions.
 
 ## Distinguish From
 
-It is not the system's product definition, source code, or a single rendered view of its content.
+A generated view or index is a presentation of this knowledge. Product intent is authoritative in ProductShape when present; standalone architecture can record necessary local context with explicit ownership. Source code and a collection of ADRs alone do not describe the whole architecture.
 
 ## Usage
 
-ArcShape helps a repository maintainer create and maintain architecture documentation using the arc42 framework.
+ArcShape uses arc42 guidance and useful granular templates to support selective reading, typed relationships, citations, review of change reach and visual exploration.

@@ -5,11 +5,11 @@
 ## Context
 
 The reader generator loads supporting Markdown recursively and already assigns stable routes, but `generate.mjs` currently drops `relativeFile` before passing documents to `buildSnapshotHtml`. `shell.mjs` therefore receives a flat array and emits one supporting list for each section. The current generated page has an ES5 hash router, inline styles, inert JSON data, and no external runtime resources.
-<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:ff3d03ebe93668cb0392a672fe63b9925404fab9dc2fb7891931f1f5d2ea799d" -->
+<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
 <!-- pdac:cite id="UC-PUBLISH-ARCHITECTURE-VIEW" digest="sha256:9ce6cd65b911aeec3601b986283f966a0232a1c59a3534f975fff4c3abddea9c" -->
 
 The authored section-directory layout and its recursive supporting-document scan remain the source of truth. The change is confined to the generated reader projection and its tests; it does not add a persistence layer, route migration, or external dependency.
-<!-- pdac:cite id="TERM-ARCHITECTURE-DOCUMENTATION" digest="sha256:086bafc90ef2104f0e8b2ebaca54bcdaffb16a7b5ffef374b0ef5e38111bf4ad" -->
+<!-- pdac:cite id="TERM-ARCHITECTURE-DOCUMENTATION" digest="sha256:3148ecba24f0d84c054d7860d68fff2c62b352ede2ce166a3405c7be088a7007" -->
 <!-- pdac:cite id="TERM-ARCHITECTURE-VIEW" digest="sha256:3e258fedf716972d2e2905974920be0bd4e9e44fb5f074b6fb5fc00925f36b45" -->
 
 ## Goals / Non-Goals
@@ -61,7 +61,7 @@ Supporting documents will carry their relative path into the rendered section da
 
 Unit coverage will assert recursive loading and tree ordering/labels. The existing Puppeteer accessibility suite will use a small nested fixture to assert generated markup, direct nested routing, ancestor expansion, breadcrumb links, toggle state, and flat-section compatibility. The repository's full deterministic suite and built reader will remain the final validation path.
 <!-- pdac:cite id="ACT-ARCHITECTURE-READER" digest="sha256:12039553bbfa044ec9730dc7f203350186dd4293e059fd2629d7493e63a6d5be" -->
-<!-- pdac:cite id="QR-READER-COMPREHENSION" digest="sha256:dd41b1449b77f87c2d4061b9fd0740a5c42281988045835a304d532911064439" -->
+<!-- pdac:cite id="QR-READER-COMPREHENSION" digest="sha256:86bf1fb9e05ee4d39b753960248048d0e719eeca4d7081151c3bac8fad9f3b67" -->
 
 ## Risks / Trade-offs
 
