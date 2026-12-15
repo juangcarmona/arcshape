@@ -13,7 +13,7 @@ import { digestEvidenceBytes } from "@arcshape/cli/architecture-artifacts/eviden
 import { generatePerformanceSeed } from "../scripts/architecture-performance-seed.mjs";
 
 const outputRoot = await mkdtemp(join(tmpdir(), "arcshape-a14-seed-"));
-afterAll(async () => rm(outputRoot, { recursive: true, force: true }));
+afterAll(async () => rm(outputRoot, { recursive: true, force: true }), 120_000);
 
 async function assertConsumerPins(profileDirectory, manifest) {
   const artifactsById = new Map(
