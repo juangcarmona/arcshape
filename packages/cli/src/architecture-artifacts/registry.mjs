@@ -45,6 +45,11 @@ export const COMMON_REQUIRED_FIELDS = Object.freeze([
   "arc42-section",
   "status",
 ]);
+export const COMMON_FIELDS = Object.freeze([
+  ...COMMON_REQUIRED_FIELDS,
+  "tags",
+  "schema",
+]);
 
 export const CURRENT_STATUSES = Object.freeze([
   "draft",
@@ -55,8 +60,77 @@ export const CURRENT_STATUSES = Object.freeze([
 ]);
 export const LEGACY_STATUSES = Object.freeze({
   Accepted: "current",
+  accepted: "current",
   Proposed: "proposed",
   Deprecated: "superseded",
+});
+export const ARC42_SECTIONS = Object.freeze(
+  Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, "0")),
+);
+export const RELATIONSHIP_ID_PATTERN =
+  "^(?:[a-z][a-z0-9-]*:)?[A-Za-z0-9][A-Za-z0-9._-]*$";
+
+// Field value constraints are authored here and rendered into the shipped
+// JSON Schema. ARTIFACT_TYPES above supplies the per-kind allowed-field matrix.
+export const FIELD_SCHEMAS = Object.freeze({
+  id: { type: "string", pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
+  type: { enum: Object.keys(ARTIFACT_TYPES) },
+  title: { type: "string", minLength: 1 },
+  summary: { type: "string", minLength: 1, maxLength: 240 },
+  "arc42-section": { enum: ARC42_SECTIONS },
+  status: { enum: [...CURRENT_STATUSES, ...Object.keys(LEGACY_STATUSES)] },
+  tags: {
+    type: "array",
+    uniqueItems: true,
+    items: { type: "string", minLength: 1 },
+  },
+  schema: { const: CONTRACT_VERSION },
+  category: { type: "string" },
+  definition: { type: "string", minLength: 1 },
+  "product-ref": { $ref: "#/$defs/providerRef" },
+  includes: { $ref: "#/$defs/idList" },
+  concerns: { $ref: "#/$defs/idList" },
+  statement: { type: "string", minLength: 1 },
+  "applies-to": { $ref: "#/$defs/wildcardList" },
+  rationale: { type: "string", minLength: 1 },
+  "motivated-by": { $ref: "#/$defs/idList" },
+  boundary: { type: "string", minLength: 1 },
+  responsibility: { type: "string", minLength: 1 },
+  "part-of": { $ref: "#/$defs/id" },
+  "implements-interfaces": { $ref: "#/$defs/idList" },
+  owner: { $ref: "#/$defs/id" },
+  "interface-contract": { type: "string", minLength: 1 },
+  source: { $ref: "#/$defs/endpoint" },
+  destination: { $ref: "#/$defs/endpoint" },
+  interaction: { type: "string", minLength: 1 },
+  "uses-interfaces": { $ref: "#/$defs/nonEmptyIdList" },
+  steps: {
+    type: "array",
+    minItems: 1,
+    items: {
+      type: "object",
+      required: ["order", "relationship"],
+      properties: {
+        order: { type: "integer", minimum: 1 },
+        relationship: { $ref: "#/$defs/id" },
+        direction: { enum: ["source-to-destination", "destination-to-source"] },
+      },
+      additionalProperties: false,
+    },
+  },
+  purpose: { type: "string", minLength: 1 },
+  software: { $ref: "#/$defs/id" },
+  target: { $ref: "#/$defs/id" },
+  environment: { $ref: "#/$defs/id" },
+  decision: { type: "string", minLength: 1 },
+  "decides-for": { $ref: "#/$defs/wildcardList" },
+  supersedes: { $ref: "#/$defs/idList" },
+  stimulus: { type: "string", minLength: 1 },
+  response: { type: "string", minLength: 1 },
+  "uses-scenario": { $ref: "#/$defs/idList" },
+  exposure: { type: "string", minLength: 1 },
+  affects: { $ref: "#/$defs/nonEmptyIdList" },
+  "external-ref": { $ref: "#/$defs/providerRef" },
 });
 
 export const RELATIONSHIPS = Object.freeze({
@@ -180,7 +254,3 @@ export const RELATIONSHIPS = Object.freeze({
     cardinality: "0..1",
   },
 });
-
-export const ARC42_SECTIONS = Object.freeze(
-  Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, "0")),
-);

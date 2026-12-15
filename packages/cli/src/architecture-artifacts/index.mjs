@@ -1,19 +1,42 @@
 import * as yaml from "js-yaml";
+import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 import {
   ARC42_SECTIONS,
   ARTIFACT_TYPES,
   COMMON_REQUIRED_FIELDS,
+  COMMON_FIELDS,
   CONTRACT_VERSION,
+  FIELD_SCHEMAS,
   CURRENT_STATUSES,
   LEGACY_STATUSES,
   RELATIONSHIPS,
 } from "./registry.mjs";
+let validateArtifactSchema;
+function getArtifactSchemaValidator() {
+  if (!validateArtifactSchema) {
+    // Schema compilation is cached and deferred so importing the public registry
+    // does not incur validation startup work on discovery-only paths.
+    const require = createRequire(import.meta.url);
+    const Ajv2020 = require("ajv/dist/2020.js").default;
+    const schema = JSON.parse(
+      readFileSync(
+        new URL("./schemas/v1/artifact.schema.json", import.meta.url),
+        "utf8",
+      ),
+    );
+    validateArtifactSchema = new Ajv2020({ allErrors: true }).compile(schema);
+  }
+  return validateArtifactSchema;
+}
 
 export {
   ARC42_SECTIONS,
   ARTIFACT_TYPES,
   COMMON_REQUIRED_FIELDS,
+  COMMON_FIELDS,
   CONTRACT_VERSION,
+  FIELD_SCHEMAS,
   CURRENT_STATUSES,
   LEGACY_STATUSES,
   RELATIONSHIPS,
@@ -57,12 +80,12 @@ export function applicabilityFor(artifact, field = "applies-to") {
 }
 
 const idPattern = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
-const commonKeys = new Set([...COMMON_REQUIRED_FIELDS, "tags"]);
-const diagnostic = (code, file, field, message, line = 1) => ({
+const commonKeys = new Set(COMMON_FIELDS);
+const diagnostic = (code, file, field, message, line) => ({
   code,
   file,
   field,
-  line,
+  ...(Number.isInteger(line) ? { line } : {}),
   message,
 });
 
@@ -87,7 +110,7 @@ export function parseArtifactMarkdown(markdown, file = "<markdown>") {
   try {
     metadata = yaml.load(match[1], { schema: yaml.JSON_SCHEMA });
   } catch (error) {
-    const line = Number(/line (\d+)/i.exec(error.message)?.[1] ?? 1);
+    const line = Number(/line (\d+)/i.exec(error.message)?.[1] ?? 1) + 1;
     return {
       metadata: null,
       body: match[2],
@@ -103,6 +126,12 @@ export function parseArtifactMarkdown(markdown, file = "<markdown>") {
       typed: false,
     };
   }
+  const fieldLines = Object.fromEntries(
+    match[1].split(/\r?\n/).flatMap((line, index) => {
+      const key = /^([^#\s][^:]*):(?:\s|$)/.exec(line)?.[1];
+      return key ? [[key.trim(), index + 2]] : [];
+    }),
+  );
   if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
     return {
       metadata: null,
@@ -120,7 +149,14 @@ export function parseArtifactMarkdown(markdown, file = "<markdown>") {
   }
   const typed =
     Object.hasOwn(metadata, "id") || Object.hasOwn(metadata, "type");
-  return { metadata, body: match[2], diagnostics: [], typed };
+  return { metadata, body: match[2], diagnostics: [], typed, fieldLines };
+}
+
+export function validateParsedArtifact(parsed, options = {}) {
+  return validateArtifact(parsed?.metadata, {
+    ...options,
+    fieldLines: parsed?.fieldLines,
+  });
 }
 
 export function validateArtifact(
@@ -130,6 +166,8 @@ export function validateArtifact(
     containingSection,
     supportedVersions = [CONTRACT_VERSION],
     enabledExtensions = [],
+    fieldLines = {},
+    legacyStatusAdapter = false,
   } = {},
 ) {
   const diagnostics = [];
@@ -142,6 +180,28 @@ export function validateArtifact(
         "Artifact metadata must be a mapping.",
       ),
     ];
+  }
+  const schemaValid = getArtifactSchemaValidator()(metadata);
+  for (const error of schemaValid
+    ? []
+    : (getArtifactSchemaValidator().errors ?? [])) {
+    const field =
+      error.instancePath
+        .split("/")
+        .filter(Boolean)
+        .at(-1)
+        ?.replaceAll("~1", "/")
+        .replaceAll("~0", "~") ??
+      error.params?.missingProperty ??
+      "frontmatter";
+    diagnostics.push(
+      diagnostic(
+        "ARTIFACT_SCHEMA_INVALID",
+        file,
+        field,
+        error.message ?? "Metadata does not conform to the artifact schema.",
+      ),
+    );
   }
   if (
     metadata.schema !== undefined &&
@@ -265,7 +325,8 @@ export function validateArtifact(
   if (
     typeof metadata.status !== "string" ||
     (!CURRENT_STATUSES.includes(metadata.status) &&
-      !Object.hasOwn(LEGACY_STATUSES, metadata.status))
+      (!legacyStatusAdapter ||
+        !Object.hasOwn(LEGACY_STATUSES, metadata.status)))
   )
     diagnostics.push(
       diagnostic(
@@ -292,9 +353,25 @@ export function validateArtifact(
     ...(ARTIFACT_TYPES[metadata.type]?.required ?? []),
     ...(ARTIFACT_TYPES[metadata.type]?.optional ?? []),
   ]);
+  const registeredFamilyFields = new Set(
+    Object.values(ARTIFACT_TYPES).flatMap((spec) => [
+      ...spec.required,
+      ...(spec.optional ?? []),
+    ]),
+  );
   for (const key of Object.keys(metadata)) {
-    if (commonKeys.has(key) || familyFields.has(key) || key === "contract")
+    if (commonKeys.has(key) || familyFields.has(key)) continue;
+    if (registeredFamilyFields.has(key)) {
+      diagnostics.push(
+        diagnostic(
+          "ARTIFACT_FIELD_KIND_INVALID",
+          file,
+          key,
+          `Field '${key}' is not defined for kind '${metadata.type}'.`,
+        ),
+      );
       continue;
+    }
     const extension = /^x-([a-z0-9]+)-[a-z0-9-]+$/.exec(key);
     if (!extension || !enabledExtensions.includes(extension[1]))
       diagnostics.push(
@@ -307,7 +384,16 @@ export function validateArtifact(
       );
   }
   diagnostics.push(...validateFamilyFields(metadata, file));
+  for (const issue of diagnostics) {
+    const line =
+      fieldLines[issue.field] ?? fieldLines[issue.field.split(".")[0]];
+    if (Number.isInteger(line)) issue.line = line;
+  }
   return diagnostics;
+}
+
+export function validateLegacyArtifact(metadata, options = {}) {
+  return validateArtifact(metadata, { ...options, legacyStatusAdapter: true });
 }
 
 export function validateProjectConfig(
@@ -429,7 +515,7 @@ export function validateRelationship(
   for (const value of values) {
     const targetId = typeof value === "string" ? value : value?.id;
     const resolved =
-      typeof value === "object" ? value : artifactById.get(unqualify(targetId));
+      typeof value === "object" ? value : resolveRef(targetId, artifactById);
     if (!resolved)
       diagnostics.push(
         diagnostic(
@@ -454,7 +540,10 @@ export function validateRelationship(
           ),
         );
     }
-    if (source?.id === targetId && ["part-of", "supersedes"].includes(relation))
+    if (
+      artifactIdentity(source?.id) === referenceIdentity(targetId) &&
+      ["part-of", "supersedes"].includes(relation)
+    )
       diagnostics.push(
         diagnostic(
           "RELATIONSHIP_SELF_REFERENCE",
@@ -467,7 +556,7 @@ export function validateRelationship(
       relation === "implements-interfaces" &&
       resolved?.type === "interface"
     ) {
-      const owner = artifactById.get(resolved.owner);
+      const owner = resolveRef(resolved.owner, artifactById);
       if (!owner)
         diagnostics.push(
           diagnostic(
@@ -478,7 +567,7 @@ export function validateRelationship(
           ),
         );
       else if (
-        owner.id !== source.id &&
+        artifactIdentity(owner.id) !== artifactIdentity(source.id) &&
         !isAncestor(owner.id, source, artifactById)
       )
         diagnostics.push(
@@ -495,6 +584,10 @@ export function validateRelationship(
 }
 
 export function validateRelationships(artifacts) {
+  artifacts = artifacts.map((artifact) => ({
+    ...artifact,
+    file: artifact.file ?? "<artifact>",
+  }));
   const diagnostics = [];
   const byId = new Map();
   for (const artifact of artifacts) {
@@ -507,7 +600,10 @@ export function validateRelationships(artifacts) {
           `Duplicate local artifact ID '${artifact.id}'.`,
         ),
       );
-    else byId.set(artifact.id, artifact);
+    else {
+      byId.set(artifact.id, artifact);
+      byId.set(`arcshape:${artifact.id}`, artifact);
+    }
   }
   const edges = { "part-of": [], supersedes: [] };
   const relationFields = [
@@ -533,6 +629,15 @@ export function validateRelationships(artifacts) {
       const values = Array.isArray(artifact[relation])
         ? artifact[relation]
         : [artifact[relation]];
+      if (relation === "uses-interfaces" && values.length === 0)
+        diagnostics.push(
+          diagnostic(
+            "ARTIFACT_FIELD_INVALID",
+            artifact.file,
+            relation,
+            "uses-interfaces must contain at least one interface.",
+          ),
+        );
       diagnostics.push(
         ...validateRelationship(artifact, relation, values, {
           file: artifact.file,
@@ -543,8 +648,10 @@ export function validateRelationships(artifacts) {
       if (Object.hasOwn(edges, relation))
         for (const target of values)
           edges[relation].push([
-            artifact.id,
-            typeof target === "string" ? unqualify(target) : target?.id,
+            artifactIdentity(artifact.id),
+            typeof target === "string"
+              ? referenceIdentity(target)
+              : artifactIdentity(target?.id),
             relation,
             artifact.file,
           ]);
@@ -558,10 +665,28 @@ export function validateRelationships(artifacts) {
             artifactById: byId,
           }),
         );
-    if (artifact.steps) {
-      const orders = Array.isArray(artifact.steps)
-        ? artifact.steps.map((step) => step?.order)
-        : [];
+    if (artifact.steps !== undefined) {
+      if (!Array.isArray(artifact.steps)) {
+        diagnostics.push(
+          diagnostic(
+            "ARTIFACT_FIELD_INVALID",
+            artifact.file,
+            "steps",
+            "steps must be a list of runtime-step objects.",
+          ),
+        );
+        continue;
+      }
+      if (artifact.steps.length === 0)
+        diagnostics.push(
+          diagnostic(
+            "ARTIFACT_FIELD_INVALID",
+            artifact.file,
+            "steps",
+            "steps must contain at least one step.",
+          ),
+        );
+      const orders = artifact.steps.map((step) => step?.order);
       if (
         new Set(orders).size !== orders.length ||
         orders.some((order) => !Number.isInteger(order) || order < 1)
@@ -574,7 +699,18 @@ export function validateRelationships(artifacts) {
             "Runtime step order values must be unique positive integers.",
           ),
         );
-      for (const step of artifact.steps)
+      for (const [index, step] of artifact.steps.entries()) {
+        if (!step || typeof step !== "object" || Array.isArray(step)) {
+          diagnostics.push(
+            diagnostic(
+              "RUNTIME_STEP_INVALID",
+              artifact.file,
+              `steps[${index}]`,
+              "Runtime step must be an object with order and relationship.",
+            ),
+          );
+          continue;
+        }
         diagnostics.push(
           ...validateRelationship(
             artifact,
@@ -587,6 +723,7 @@ export function validateRelationships(artifacts) {
             },
           ),
         );
+      }
     }
     if (
       artifact.type === "runtime-scenario" &&
@@ -601,7 +738,7 @@ export function validateRelationships(artifacts) {
           "Declare exactly one of uses-interfaces or steps.",
         ),
       );
-    if (artifact.steps)
+    if (Array.isArray(artifact.steps))
       for (const step of artifact.steps)
         if (
           step?.direction !== undefined &&
@@ -665,11 +802,11 @@ export function validateRelationships(artifacts) {
 
 function isAncestor(ownerId, block, artifactById) {
   const visited = new Set();
-  let current = artifactById.get(block?.["part-of"]);
+  let current = resolveRef(block?.["part-of"], artifactById);
   while (current && !visited.has(current.id)) {
-    if (current.id === ownerId) return true;
+    if (artifactIdentity(current.id) === artifactIdentity(ownerId)) return true;
     visited.add(current.id);
-    current = artifactById.get(current["part-of"]);
+    current = resolveRef(current["part-of"], artifactById);
   }
   return false;
 }
@@ -678,6 +815,18 @@ function unqualify(id) {
   return typeof id === "string" && id.startsWith("arcshape:")
     ? id.slice(9)
     : id;
+}
+function artifactIdentity(id) {
+  return typeof id === "string" ? `arcshape:${unqualify(id)}` : id;
+}
+function referenceIdentity(id) {
+  return typeof id === "string" && id.includes(":") ? id : artifactIdentity(id);
+}
+function resolveRef(id, artifactById) {
+  if (typeof id !== "string") return undefined;
+  const identity = referenceIdentity(id);
+  if (!identity.startsWith("arcshape:")) return artifactById.get(identity);
+  return artifactById.get(identity) ?? artifactById.get(identity.slice(9));
 }
 
 function validateEndpoint(
@@ -700,7 +849,7 @@ function validateEndpoint(
         "Connection endpoint must be {element, interface?}.",
       ),
     ];
-  const resolved = artifactById.get(unqualify(endpoint.element));
+  const resolved = resolveRef(endpoint.element, artifactById);
   if (!resolved)
     return [
       diagnostic(
@@ -729,8 +878,8 @@ function validateEndpointInterface(
   byId,
   diagnostics,
 ) {
-  const element = byId.get(unqualify(endpoint.element));
-  const iface = byId.get(unqualify(endpoint.interface));
+  const element = resolveRef(endpoint.element, byId);
+  const iface = resolveRef(endpoint.interface, byId);
   if (!iface || iface.type !== "interface")
     diagnostics.push(
       diagnostic(
@@ -742,10 +891,10 @@ function validateEndpointInterface(
     );
   else if (
     !element ||
-    (unqualify(iface.owner) !== element.id &&
+    (artifactIdentity(iface.owner) !== artifactIdentity(element.id) &&
       !(element["implements-interfaces"] ?? [])
-        .map(unqualify)
-        .includes(iface.id))
+        .map(referenceIdentity)
+        .includes(artifactIdentity(iface.id)))
   )
     diagnostics.push(
       diagnostic(

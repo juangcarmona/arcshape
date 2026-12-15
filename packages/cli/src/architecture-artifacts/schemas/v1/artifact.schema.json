@@ -72,6 +72,7 @@
         "superseded",
         "retired",
         "Accepted",
+        "accepted",
         "Proposed",
         "Deprecated"
       ]
@@ -149,7 +150,7 @@
       "minLength": 1
     },
     "uses-interfaces": {
-      "$ref": "#/$defs/idList"
+      "$ref": "#/$defs/nonEmptyIdList"
     },
     "steps": {
       "type": "array",
@@ -239,7 +240,161 @@
       "then": {
         "required": [
           "category"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -253,7 +408,171 @@
       "then": {
         "required": [
           "includes"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -267,7 +586,171 @@
       "then": {
         "required": [
           "concerns"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -281,7 +764,166 @@
       "then": {
         "required": [
           "statement"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -295,7 +937,166 @@
       "then": {
         "required": [
           "rationale"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -310,7 +1111,166 @@
         "required": [
           "category",
           "boundary"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -324,7 +1284,161 @@
       "then": {
         "required": [
           "responsibility"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -339,7 +1453,166 @@
         "required": [
           "owner",
           "interface-contract"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -355,7 +1628,161 @@
           "source",
           "destination",
           "interaction"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -367,7 +1794,166 @@
         }
       },
       "then": {
-        "required": []
+        "required": [],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -381,7 +1967,171 @@
       "then": {
         "required": [
           "purpose"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -395,7 +2145,166 @@
       "then": {
         "required": [
           "responsibility"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -411,7 +2320,161 @@
           "software",
           "target",
           "environment"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -425,7 +2488,166 @@
       "then": {
         "required": [
           "statement"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -439,7 +2661,156 @@
       "then": {
         "required": [
           "decision"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -455,7 +2826,156 @@
           "stimulus",
           "response",
           "concerns"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -470,7 +2990,166 @@
         "required": [
           "exposure",
           "affects"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -485,7 +3164,166 @@
         "required": [
           "exposure",
           "affects"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "definition"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "external-ref"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -499,7 +3337,166 @@
       "then": {
         "required": [
           "definition"
-        ]
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "category"
+              ]
+            },
+            {
+              "required": [
+                "product-ref"
+              ]
+            },
+            {
+              "required": [
+                "includes"
+              ]
+            },
+            {
+              "required": [
+                "concerns"
+              ]
+            },
+            {
+              "required": [
+                "statement"
+              ]
+            },
+            {
+              "required": [
+                "applies-to"
+              ]
+            },
+            {
+              "required": [
+                "rationale"
+              ]
+            },
+            {
+              "required": [
+                "motivated-by"
+              ]
+            },
+            {
+              "required": [
+                "boundary"
+              ]
+            },
+            {
+              "required": [
+                "responsibility"
+              ]
+            },
+            {
+              "required": [
+                "part-of"
+              ]
+            },
+            {
+              "required": [
+                "implements-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "owner"
+              ]
+            },
+            {
+              "required": [
+                "interface-contract"
+              ]
+            },
+            {
+              "required": [
+                "source"
+              ]
+            },
+            {
+              "required": [
+                "destination"
+              ]
+            },
+            {
+              "required": [
+                "interaction"
+              ]
+            },
+            {
+              "required": [
+                "uses-interfaces"
+              ]
+            },
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "purpose"
+              ]
+            },
+            {
+              "required": [
+                "software"
+              ]
+            },
+            {
+              "required": [
+                "target"
+              ]
+            },
+            {
+              "required": [
+                "environment"
+              ]
+            },
+            {
+              "required": [
+                "decision"
+              ]
+            },
+            {
+              "required": [
+                "decides-for"
+              ]
+            },
+            {
+              "required": [
+                "supersedes"
+              ]
+            },
+            {
+              "required": [
+                "stimulus"
+              ]
+            },
+            {
+              "required": [
+                "response"
+              ]
+            },
+            {
+              "required": [
+                "uses-scenario"
+              ]
+            },
+            {
+              "required": [
+                "exposure"
+              ]
+            },
+            {
+              "required": [
+                "affects"
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -602,7 +3599,7 @@
   "$defs": {
     "id": {
       "type": "string",
-      "pattern": "^(?:arcshape:)?[A-Za-z0-9][A-Za-z0-9._-]*$"
+      "pattern": "^(?:[a-z][a-z0-9-]*:)?[A-Za-z0-9][A-Za-z0-9._-]*$"
     },
     "idList": {
       "type": "array",
@@ -632,6 +3629,7 @@
               "$ref": "#/$defs/idList"
             },
             {
+              "type": "array",
               "minItems": 1
             }
           ]

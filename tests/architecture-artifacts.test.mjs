@@ -8,6 +8,8 @@ import {
   parseArtifactMarkdown,
   qualifyIdentity,
   validateArtifact,
+  validateLegacyArtifact,
+  validateParsedArtifact,
   validateProjectConfig,
   validateRelationship,
   validateRelationships,
@@ -72,12 +74,32 @@ describe("architecture artifact v1 contract", () => {
     ).toBe(true);
     expect(validArtifact({ ...fixture.artifacts[0], status: 12 })).toBe(false);
     expect(
+      validArtifact({ ...fixture.artifacts[0], schema: CONTRACT_VERSION }),
+    ).toBe(true);
+    expect(
       validArtifact({
         ...fixture.artifacts[0],
         status: "draft",
         summary: "😀".repeat(241),
       }),
     ).toBe(false);
+    const wrongFamily = {
+      ...artifact("bad-block", "building-block", {
+        responsibility: "owns storage",
+        software: "other",
+      }),
+    };
+    expect(validArtifact(wrongFamily)).toBe(false);
+    expect(validateArtifact(wrongFamily).map(({ code }) => code)).toContain(
+      "ARTIFACT_FIELD_KIND_INVALID",
+    );
+    const emptyInterfaces = artifact("run", "runtime-scenario", {
+      "uses-interfaces": [],
+    });
+    expect(validArtifact(emptyInterfaces)).toBe(false);
+    expect(validateArtifact(emptyInterfaces).map(({ code }) => code)).toContain(
+      "ARTIFACT_FIELD_INVALID",
+    );
     expect(validProject({ schema: "arcshape/v9" })).toBe(false);
     expect(
       validArtifact({
@@ -89,7 +111,7 @@ describe("architecture artifact v1 contract", () => {
     ).toBe(false);
     expect(
       validArtifact({
-        ...fixture.artifacts[0],
+        ...artifact("p", "participant", {}),
         type: "participant",
         category: "external-system",
         boundary: "outside",
@@ -105,17 +127,17 @@ describe("architecture artifact v1 contract", () => {
     ).toBe(false);
     expect(
       validArtifact({
-        ...fixture.artifacts[0],
-        type: "runtime-scenario",
-        "uses-interfaces": ["IF-reserve"],
+        ...artifact("run", "runtime-scenario", {
+          "uses-interfaces": ["IF-reserve"],
+        }),
       }),
     ).toBe(true);
     expect(
       validArtifact({
-        ...fixture.artifacts[0],
-        type: "runtime-scenario",
-        steps: [],
-        "uses-interfaces": ["IF-reserve"],
+        ...artifact("run", "runtime-scenario", {
+          steps: [],
+          "uses-interfaces": ["IF-reserve"],
+        }),
       }),
     ).toBe(false);
   });
@@ -221,6 +243,7 @@ describe("architecture artifact v1 contract", () => {
     expect(parsed.metadata.id).toBe("api");
     expect(parsed.body).toContain("id: body-example");
     expect(validateArtifact(parsed.metadata)).toEqual([]);
+    expect(parsed.fieldLines.summary).toBe(5);
   });
 
   it("locates required section mismatches, unsupported statuses and schema versions", () => {
@@ -378,9 +401,16 @@ describe("architecture artifact v1 contract", () => {
     );
     const legacyAdr = artifact("adr-0001", "architecture-decision", {
       decision: "Legacy decision",
-      status: "Accepted",
+      status: "accepted",
     });
-    expect(validateArtifact(legacyAdr)).toEqual([]);
+    expect(validateArtifact(legacyAdr).map(({ code }) => code)).toContain(
+      "ARTIFACT_STATUS_UNSUPPORTED",
+    );
+    expect(validateLegacyArtifact(legacyAdr)).toEqual([]);
+    expect(legacyAdr.status).toBe("accepted");
+    expect(
+      validateLegacyArtifact({ ...legacyAdr, status: "mystery" }),
+    ).not.toEqual([]);
     expect(legacyAdr["decides-for"]).toBeUndefined();
     expect(applicabilityFor(legacyAdr, "decides-for")).toEqual({
       state: "unknown",
@@ -403,6 +433,21 @@ describe("architecture artifact v1 contract", () => {
     );
     expect(validateArtifact(localContext)).toEqual([]);
     expect(validateArtifact(productContext)).toEqual([]);
+    const qualifiedProductTarget = artifact("policy", "constraint", {
+      statement: "Policy",
+      "applies-to": ["productshape:CTX-capability"],
+    });
+    expect(validateArtifact(qualifiedProductTarget)).toEqual([]);
+    expect(
+      validateRelationship(
+        qualifiedProductTarget,
+        "applies-to",
+        ["productshape:CTX-capability"],
+        {
+          artifactById: new Map([["CTX-capability", localContext]]),
+        },
+      ).map(({ code }) => code),
+    ).toContain("RELATIONSHIP_TARGET_MISSING");
     expect(
       validateArtifact({
         ...localContext,
@@ -422,5 +467,52 @@ describe("architecture artifact v1 contract", () => {
         ({ code }) => code,
       ),
     ).toContain("ARTIFACT_FIELD_INVALID");
+  });
+
+  it("keeps qualified ArcShape ancestry and interface ownership in one identity space", () => {
+    const owner = block("parent");
+    const child = block("child", {
+      "part-of": "arcshape:parent",
+      "implements-interfaces": ["arcshape:api"],
+    });
+    const api = artifact("api", "interface", {
+      owner: "arcshape:parent",
+      "interface-contract": "HTTP",
+    });
+    expect(validateRelationships([owner, child, api])).toEqual([]);
+  });
+
+  it("returns located diagnostics for malformed runtime steps without throwing", () => {
+    for (const steps of [{}, 12, []]) {
+      const diagnostics = validateRelationships([
+        artifact("run", "runtime-scenario", { steps }),
+      ]);
+      expect(diagnostics).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ file: "<artifact>", field: "steps" }),
+        ]),
+      );
+    }
+  });
+
+  it("reports parsed field lines and omits invented lines for object input", () => {
+    const parsed = parseArtifactMarkdown(
+      '---\nid: api\ntype: interface\ntitle: API\nsummary: ""\narc42-section: "05"\nstatus: current\nowner: core\ninterface-contract: HTTP\n---\n',
+      "api.md",
+    );
+    expect(validateParsedArtifact(parsed)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: "ARTIFACT_FIELD_INVALID",
+          field: "summary",
+          line: 5,
+        }),
+      ]),
+    );
+    expect(
+      validateArtifact(parsed.metadata, { file: "api.md" }).find(
+        ({ field }) => field === "summary",
+      ),
+    ).not.toHaveProperty("line");
   });
 });
