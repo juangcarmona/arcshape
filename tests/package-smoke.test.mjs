@@ -214,6 +214,20 @@ if (citationDigest.computeArchitectureDigestV1(new Uint8Array()).length !== 74) 
       );
       expect(legacyImports.stderr).toBe("");
 
+      const publicArtifactContract = await execFileAsync(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          `import { ARTIFACT_TYPES, validateArtifact } from "@arcshape/cli/architecture-artifacts";
+import { RELATIONSHIPS } from "@arcshape/cli/architecture-artifacts/registry";
+const diagnostics = validateArtifact({ id: "smoke-context", type: "context-definition", title: "Smoke", summary: "Smoke context", "arc42-section": "01", status: "current", category: "purpose", definition: "A packed public contract check." });
+if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || diagnostics.length) process.exit(1);`,
+        ],
+        { cwd: repository, encoding: "utf8", timeout: 30_000 },
+      );
+      expect(publicArtifactContract.stderr).toBe("");
+
       const initialized = await runNpm(
         [
           "exec",

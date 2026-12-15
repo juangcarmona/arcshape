@@ -8,6 +8,10 @@ import { readdir, readFile } from "node:fs/promises";
 import { join, basename, dirname, sep } from "node:path";
 import * as yaml from "js-yaml";
 import { isGeneratedCompanion } from "./bundle-format.mjs";
+import {
+  parseArtifactMarkdown,
+  validateParsedArtifact,
+} from "../architecture-artifacts/index.mjs";
 
 const ALLOWED_KEYS = new Set(["title", "arc42-section", "description"]);
 const SECTION_FILE = /^(\d{2})-(.+)\.md$/;
@@ -322,11 +326,26 @@ async function collectSupportingDocuments(
     const raw = await readFile(join(sectionRoot, relativePath), "utf8");
     if (isGeneratedCompanion(raw)) continue;
     let body = raw;
+    let artifact;
     if (/^---\r?\n[\s\S]*?\r?\n---\r?\n/.test(raw)) {
       try {
         const parsed = parseFrontmatter(raw, file);
         body = parsed.body;
-        if (Object.hasOwn(parsed.frontmatter, "arc42-section"))
+        const typed = parseArtifactMarkdown(raw, file);
+        // Legacy ADRs commonly use an `id` field without ArcShape's `type`;
+        // keep those as ordinary supporting documents.
+        if (typed.typed && Object.hasOwn(parsed.frontmatter, "type")) {
+          const issues = validateParsedArtifact(typed, {
+            file,
+            containingSection: number,
+          });
+          for (const issue of issues)
+            problems.push(
+              `${file}:${issue.line ? `${issue.line}:` : ""} ${issue.code} ${issue.field}: ${issue.message}`,
+            );
+          artifact = typed.metadata;
+          body = typed.body;
+        } else if (Object.hasOwn(parsed.frontmatter, "arc42-section"))
           problems.push(
             `${file}: supporting documents cannot carry arc42-section; only ${directory}/README.md defines section ${number}`,
           );
@@ -348,6 +367,7 @@ async function collectSupportingDocuments(
       description: "",
       body,
       section: number,
+      ...(artifact ? { artifact } : {}),
     });
   }
   return documents;

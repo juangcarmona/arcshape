@@ -62,6 +62,47 @@ describe("architecture section directories", () => {
     ]);
   });
 
+  it("indexes a typed supporting artifact under its canonical section", async () => {
+    const fixture = await makeFixture();
+    const artifactPath = join(
+      fixture.docsDir,
+      "01-introduction-and-goals",
+      "system-context.md",
+    );
+    await writeFile(
+      artifactPath,
+      '---\nid: system-context\ntype: context-definition\ntitle: System context\nsummary: System context summary\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: System boundary\n---\n# System context\n',
+    );
+    const docs = await loadDocs(fixture.docsDir);
+    expect(docs.sections[0].supporting).toContainEqual(
+      expect.objectContaining({
+        file: "01-introduction-and-goals/system-context.md",
+        section: "01",
+        artifact: expect.objectContaining({ id: "system-context" }),
+      }),
+    );
+  });
+
+  it("keeps legacy ADR id frontmatter as supporting prose", async () => {
+    const fixture = await makeFixture();
+    const adrPath = join(
+      fixture.docsDir,
+      "09-architecture-decisions",
+      "ADR-0001-legacy.md",
+    );
+    await writeFile(
+      adrPath,
+      '---\nid: ADR-0001\ntitle: Legacy decision\nstatus: Accepted\ndate: "2026-10-21"\n---\n# Legacy decision\n',
+    );
+    const docs = await loadDocs(fixture.docsDir);
+    expect(docs.sections[8].supporting).toContainEqual(
+      expect.objectContaining({
+        file: "09-architecture-decisions/ADR-0001-legacy.md",
+        body: "# Legacy decision\n",
+      }),
+    );
+  });
+
   it("builds a deterministic hierarchy from supporting-document paths", () => {
     const tree = buildNavigationTree([
       { relativeFile: "api/10-overview.md", title: "Overview" },
