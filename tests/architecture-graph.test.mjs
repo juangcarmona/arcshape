@@ -16,8 +16,10 @@ import {
   isPathWithin,
   loadFreshArchitectureGraph,
   loadProjectScope,
+  readRepositoryEvidence,
   runArchitectureIndex,
   selectArchitectureLifecycle,
+  verifyArchitectureGraphSnapshot,
 } from "../packages/cli/src/architecture-artifacts/graph.mjs";
 import { RELATIONSHIPS } from "../packages/cli/src/architecture-artifacts/registry.mjs";
 
@@ -32,6 +34,103 @@ async function project() {
 }
 
 describe("architecture graph inventory and index", () => {
+  it("returns the validated cached-or-memory scope and rechecks it through the graph owner", async () => {
+    const root = await project();
+    try {
+      await writeFile(
+        join(root, "docs/architecture/01-introduction/current.md"),
+        block("current"),
+      );
+      const snapshot = await loadFreshArchitectureGraph(root);
+      expect(snapshot.graph.nodes.map(({ id }) => id)).toEqual([
+        "arcshape:current",
+      ]);
+      expect(snapshot.scope.root).toBe(root);
+      expect(await verifyArchitectureGraphSnapshot(snapshot)).toMatchObject({
+        fresh: true,
+        diagnostics: [],
+      });
+      await writeFile(
+        join(root, "docs/architecture/01-introduction/current.md"),
+        block("changed"),
+      );
+      expect(await verifyArchitectureGraphSnapshot(snapshot)).toMatchObject({
+        fresh: false,
+        diagnostics: [expect.objectContaining({ code: "SOURCE_CHANGED" })],
+      });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("binds verified freshness to the exact graph and scope snapshot", async () => {
+    const root = await project();
+    try {
+      const source = join(root, "docs/architecture/01-introduction/current.md");
+      await writeFile(source, block("current"));
+      const oldSnapshot = await loadFreshArchitectureGraph(root);
+      await writeFile(source, block("replacement"));
+      const newSnapshot = await loadFreshArchitectureGraph(root);
+
+      expect(
+        await verifyArchitectureGraphSnapshot({
+          ...oldSnapshot,
+          scope: newSnapshot.scope,
+        }),
+      ).toMatchObject({
+        fresh: false,
+        diagnostics: [
+          expect.objectContaining({ code: "GRAPH_SNAPSHOT_INVALID" }),
+        ],
+      });
+      expect(
+        await verifyArchitectureGraphSnapshot({
+          graph: {},
+          scope: newSnapshot.scope,
+        }),
+      ).toMatchObject({
+        fresh: false,
+        diagnostics: [
+          expect.objectContaining({ code: "GRAPH_SNAPSHOT_INVALID" }),
+        ],
+      });
+      expect(await verifyArchitectureGraphSnapshot(newSnapshot)).toMatchObject({
+        fresh: true,
+        diagnostics: [],
+      });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("reads declared repository evidence outside source roots through the guarded graph reader", async () => {
+    const root = await project();
+    const bytes = Buffer.from([0, 0xff, 0x0a, 0x42]);
+    try {
+      await mkdir(join(root, "evidence"), { recursive: true });
+      await writeFile(join(root, "evidence/raw.bin"), bytes);
+      const scope = await loadProjectScope(root);
+      expect(await readRepositoryEvidence(scope, "evidence/raw.bin")).toEqual(
+        bytes,
+      );
+      await expect(
+        readRepositoryEvidence(scope, "../outside.bin"),
+      ).rejects.toThrow("EVIDENCE_PATH_INVALID");
+      await expect(
+        readRepositoryEvidence(scope, join(root, "evidence/raw.bin")),
+      ).rejects.toThrow("EVIDENCE_PATH_INVALID");
+      if (process.platform !== "win32") {
+        const { symlink } = await import("node:fs/promises");
+        await symlink("raw.bin", join(root, "evidence/alias.bin"));
+        await expect(
+          readRepositoryEvidence(scope, "evidence/alias.bin"),
+        ).rejects.toThrow("PATH_SYMLINK");
+      }
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("includes ignored and untracked in-scope Markdown and deduplicates overlapping roots", async () => {
     const root = await project();
     try {

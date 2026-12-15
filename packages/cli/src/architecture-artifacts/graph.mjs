@@ -469,6 +469,24 @@ export async function readScopedSource(scope, item) {
   return bytes;
 }
 
+// Repository evidence may live outside architecture and consumer roots. It is
+// still read through the graph owner's canonical-root, descriptor-safe reader.
+export async function readRepositoryEvidence(scope, relativePath) {
+  if (
+    !scope?.root ||
+    typeof relativePath !== "string" ||
+    !relativePath.trim() ||
+    isAbsolute(relativePath) ||
+    relativePath
+      .split(/[\\/]/)
+      .some((part) => part === ".." || part === "." || part === "")
+  )
+    throw new Error("EVIDENCE_PATH_INVALID");
+  const path = resolve(scope.root, relativePath);
+  if (!inside(scope.root, path)) throw new Error("EVIDENCE_PATH_ESCAPE");
+  return readContainedBytes(scope.root, path, { rejectSymlinks: true });
+}
+
 function buildGraphSnapshot(
   scope,
   artifacts,
@@ -856,6 +874,21 @@ function isGraph(graph) {
   );
 }
 
+function graphMatchesScope(graph, scope) {
+  if (!isGraph(graph) || !scope?.root) return false;
+  const identity = JSON.stringify(inventoryIdentity(scope.inventory));
+  return (
+    graph.scopeFingerprint === scopeFingerprint(scope) &&
+    graph.inventoryFingerprint === sha256(Buffer.from(identity)) &&
+    JSON.stringify(inventoryIdentity(graph.inventory)) === identity &&
+    JSON.stringify(graph.roots) ===
+      JSON.stringify({
+        architecture: scope.roots,
+        consumer: scope.consumerRoots,
+      })
+  );
+}
+
 export async function runArchitectureIndex(
   args = [],
   { root = process.cwd(), loadScope = loadProjectScope } = {},
@@ -1061,7 +1094,7 @@ export async function loadFreshArchitectureGraph(
         };
       if (scopesMatch(scope, after)) {
         const selected = selectArchitectureLifecycle(cached, selection);
-        return { ...selected, source: "cache" };
+        return { ...selected, source: "cache", scope };
       }
       continue;
     }
@@ -1092,6 +1125,64 @@ export async function loadFreshArchitectureGraph(
       },
     ],
   };
+}
+
+// Query consumers use this boundary to recheck the complete observed source
+// snapshot after selected reads. The inventory identity remains owned here.
+export async function verifyArchitectureGraphSnapshot(
+  snapshot,
+  root = snapshot?.scope?.root,
+) {
+  const graph = snapshot?.graph;
+  const observedScope = snapshot?.scope;
+  if (!graph || !observedScope?.root || !root)
+    return {
+      fresh: false,
+      diagnostics: [
+        {
+          code: "GRAPH_SNAPSHOT_INVALID",
+          file: "<graph>",
+          field: "graph",
+          message:
+            "Snapshot verification requires a graph returned by the fresh loader.",
+        },
+      ],
+    };
+  if (!graphMatchesScope(graph, observedScope))
+    return {
+      fresh: false,
+      scope: observedScope,
+      diagnostics: [
+        {
+          code: "GRAPH_SNAPSHOT_INVALID",
+          file: "<graph>",
+          field: "graph",
+          message:
+            "Graph content and source scope do not describe the same validated snapshot.",
+        },
+      ],
+    };
+  const current = await loadProjectScope(root);
+  const diagnostics = scopeDiagnostics(current);
+  if (diagnostics.length) return { fresh: false, scope: current, diagnostics };
+  if (
+    !scopesMatch(observedScope, current) ||
+    !graphMatchesScope(graph, current)
+  )
+    return {
+      fresh: false,
+      scope: current,
+      diagnostics: [
+        {
+          code: "SOURCE_CHANGED",
+          file: String(root),
+          field: "source",
+          message:
+            "Architecture sources changed after the graph snapshot was loaded.",
+        },
+      ],
+    };
+  return { fresh: true, scope: current, diagnostics: [] };
 }
 
 export async function createProposalGraph(
