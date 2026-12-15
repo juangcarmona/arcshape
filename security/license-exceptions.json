@@ -18,19 +18,19 @@
       "expires": "2027-10-17"
     },
     {
-      "purl": "pkg:npm/%40fontsource-variable/recursive@5.3.0",
+      "purl": "pkg:npm/%40fontsource-variable/recursive@5.3.1",
       "allowedLicenses": ["OFL-1.1"],
       "owner": "ArcShape maintainers",
       "reason": "The exact runtime font package declares the Open Font License; acceptance is scoped to this package version.",
-      "evidence": "https://registry.npmjs.org/@fontsource-variable/recursive/-/recursive-5.3.0.tgz",
+      "evidence": "https://registry.npmjs.org/@fontsource-variable/recursive/-/recursive-5.3.1.tgz",
       "expires": "2027-10-17"
     },
     {
-      "purl": "pkg:npm/%40fontsource/open-sans@5.3.0",
+      "purl": "pkg:npm/%40fontsource/open-sans@5.3.1",
       "allowedLicenses": ["OFL-1.1"],
       "owner": "ArcShape maintainers",
       "reason": "The exact runtime font package declares the Open Font License; acceptance is scoped to this package version.",
-      "evidence": "https://registry.npmjs.org/@fontsource/open-sans/-/open-sans-5.3.0.tgz",
+      "evidence": "https://registry.npmjs.org/@fontsource/open-sans/-/open-sans-5.3.1.tgz",
       "expires": "2027-10-17"
     },
     {

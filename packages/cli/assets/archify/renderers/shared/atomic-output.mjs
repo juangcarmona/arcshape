@@ -319,23 +319,6 @@ export function captureRegularFileBinding(filePath, {
   const invalid = validateBindingExpectations(options);
   if (invalid) return invalid;
   const resolvedPath = path.resolve(filePath);
-  let initial;
-  try {
-    initial = fs.lstatSync(resolvedPath, { bigint: true });
-  } catch (error) {
-    return filesystemFailure(`${subject}-inspection-failed`, error, { filePath: resolvedPath });
-  }
-  const type = entryType(initial);
-  if (type !== 'file') {
-    return relation('unsupported', `${subject}-not-regular-file`, {
-      filePath: resolvedPath,
-      entryType: type,
-    });
-  }
-  if (initial.ino === 0n) {
-    return relation('unknown', `${subject}-identity-unavailable`, { filePath: resolvedPath });
-  }
-
   let descriptor;
   try {
     const noFollow = process.platform === 'win32' ? 0 : (fs.constants.O_NOFOLLOW || 0);
@@ -343,6 +326,29 @@ export function captureRegularFileBinding(filePath, {
     descriptor = fs.openSync(resolvedPath, fs.constants.O_RDONLY | noFollow | nonBlock);
   } catch (error) {
     return filesystemFailure(`${subject}-handle-inspection-failed`, error, { filePath: resolvedPath });
+  }
+  let initial;
+  try {
+    initial = fs.fstatSync(descriptor, { bigint: true });
+  } catch (error) {
+    const closeFailure = closeCapturedDescriptor(descriptor, subject, resolvedPath);
+    return closeFailure || filesystemFailure(`${subject}-handle-inspection-failed`, error, {
+      filePath: resolvedPath,
+    });
+  }
+  const type = entryType(initial);
+  if (!initial.isFile()) {
+    const closeFailure = closeCapturedDescriptor(descriptor, subject, resolvedPath);
+    return closeFailure || relation('unsupported', `${subject}-not-regular-file`, {
+      filePath: resolvedPath,
+      entryType: type,
+    });
+  }
+  if (initial.ino === 0n) {
+    const closeFailure = closeCapturedDescriptor(descriptor, subject, resolvedPath);
+    return closeFailure || relation('unknown', `${subject}-identity-unavailable`, {
+      filePath: resolvedPath,
+    });
   }
   const identity = { device: initial.dev, inode: initial.ino };
   if (expectedIdentity !== undefined
@@ -595,12 +601,43 @@ function createPublicationRecoveryRecord(directory, snapshot, previous) {
     return relation('unknown', 'publication-recovery-record-input-invalid');
   }
   const recordPath = path.join(directory, publicationRecoveryRecordName);
+  let directoryDescriptor;
   let directoryMetadata;
   let parentMetadata;
   try {
-    directoryMetadata = fs.lstatSync(directory, { bigint: true });
+    let namedDirectory;
+    if (process.platform !== 'win32') {
+      const noFollow = fs.constants.O_NOFOLLOW || 0;
+      const onlyDirectory = fs.constants.O_DIRECTORY || 0;
+      directoryDescriptor = fs.openSync(
+        directory,
+        fs.constants.O_RDONLY | onlyDirectory | noFollow,
+      );
+      directoryMetadata = fs.fstatSync(directoryDescriptor, { bigint: true });
+      namedDirectory = fs.lstatSync(directory, { bigint: true });
+    } else {
+      // Windows does not provide portable directory fsync handles through
+      // Node. Preserve its path-based recovery-record behavior below.
+      namedDirectory = fs.lstatSync(directory, { bigint: true });
+      directoryMetadata = namedDirectory;
+    }
     parentMetadata = fs.statSync(path.dirname(directory), { bigint: true });
+    if (!directoryMetadata.isDirectory() || !namedDirectory.isDirectory()
+      || namedDirectory.dev !== directoryMetadata.dev
+      || namedDirectory.ino !== directoryMetadata.ino) {
+      throw Object.assign(new Error('recovery directory changed during inspection'), {
+        code: 'ESTALE',
+      });
+    }
   } catch (error) {
+    if (directoryDescriptor !== undefined) {
+      const closeFailure = closeCapturedDescriptor(
+        directoryDescriptor,
+        'publication-recovery-directory',
+        directory,
+      );
+      if (closeFailure) return closeFailure;
+    }
     return filesystemFailure('publication-recovery-directory-inspection-failed', error, {
       recoveryDirectory: directory,
     });
@@ -609,6 +646,14 @@ function createPublicationRecoveryRecord(directory, snapshot, previous) {
     || !parentMetadata.isDirectory()
     || parentMetadata.dev !== slot.parentDevice || parentMetadata.ino !== slot.parentInode
     || !/^\.archify-remove-[a-f\d]{32}$/.test(path.basename(directory))) {
+    const closeFailure = directoryDescriptor === undefined
+      ? null
+      : closeCapturedDescriptor(
+        directoryDescriptor,
+        'publication-recovery-directory',
+        directory,
+      );
+    if (closeFailure) return closeFailure;
     return relation('unknown', 'publication-recovery-directory-invalid', {
       recoveryDirectory: directory,
     });
@@ -668,6 +713,14 @@ function createPublicationRecoveryRecord(directory, snapshot, previous) {
     }
   }
   if (writeFailure) {
+    const closeFailure = directoryDescriptor === undefined
+      ? null
+      : closeCapturedDescriptor(
+        directoryDescriptor,
+        'publication-recovery-directory',
+        directory,
+      );
+    if (closeFailure) return closeFailure;
     return filesystemFailure('publication-recovery-record-write-failed', writeFailure, {
       recoveryDirectory: directory,
       recoveryFile: recordPath,
@@ -675,29 +728,38 @@ function createPublicationRecoveryRecord(directory, snapshot, previous) {
   }
   // POSIX requires the parent directory entry to be synced separately. Do not
   // claim a kill-recovery record is durable where the platform cannot do that.
-  if (process.platform !== 'win32') {
-    let directoryDescriptor;
-    let directoryFailure;
-    try {
-      directoryDescriptor = fs.openSync(directory, fs.constants.O_RDONLY);
+  let directoryFailure;
+  try {
+    const currentPath = fs.lstatSync(directory, { bigint: true });
+    const currentHandle = directoryDescriptor === undefined
+      ? directoryMetadata
+      : fs.fstatSync(directoryDescriptor, { bigint: true });
+    if (!currentHandle.isDirectory() || !currentPath.isDirectory()
+      || currentHandle.dev !== directoryMetadata.dev
+      || currentHandle.ino !== directoryMetadata.ino
+      || currentPath.dev !== currentHandle.dev
+      || currentPath.ino !== currentHandle.ino) {
+      throw Object.assign(new Error('recovery directory identity changed'), { code: 'ESTALE' });
+    }
+    if (directoryDescriptor !== undefined) {
       fs.fsyncSync(directoryDescriptor);
-    } catch (error) {
-      directoryFailure = error;
-    } finally {
-      if (directoryDescriptor !== undefined) {
-        try {
-          fs.closeSync(directoryDescriptor);
-        } catch (error) {
-          directoryFailure ||= error;
-        }
-      }
     }
-    if (directoryFailure) {
-      return filesystemFailure('publication-recovery-record-directory-sync-failed', directoryFailure, {
-        recoveryDirectory: directory,
-        recoveryFile: recordPath,
-      });
-    }
+  } catch (error) {
+    directoryFailure = error;
+  }
+  const directoryCloseFailure = directoryDescriptor === undefined
+    ? null
+    : closeCapturedDescriptor(
+      directoryDescriptor,
+      'publication-recovery-directory',
+      directory,
+    );
+  if (directoryCloseFailure) return directoryCloseFailure;
+  if (directoryFailure) {
+    return filesystemFailure('publication-recovery-record-directory-sync-failed', directoryFailure, {
+      recoveryDirectory: directory,
+      recoveryFile: recordPath,
+    });
   }
   const captured = captureRegularFileBinding(recordPath, {
     subject: 'publication-recovery-record',
