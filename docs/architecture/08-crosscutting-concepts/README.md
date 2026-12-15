@@ -6,6 +6,10 @@ description: Concepts and rules that affect multiple building blocks.
 
 # 8. Cross-cutting concepts
 
+## Typed architecture artifacts
+
+The [ArcShape architecture artifact contract](artifact-contract.md) defines the versioned metadata, kind registry, optional project configuration, lifecycle and relationship semantics used by future typed architecture consumers. It is an authoring contract; current section Markdown remains compatible.
+
 ## Ownership and authority
 
 Product intent, implementation behavior, quality constraints, and architecture records have separate owners. The ProductShape model states what ArcShape should do; architecture Markdown explains how this repository realizes it. Generated readers and published snapshots are projections, not alternate sources of truth.

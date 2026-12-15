@@ -11,7 +11,7 @@
     "lint": "eslint packages/cli/src scripts tests e2e playwright.config.mjs eslint.config.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "verify": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
+    "verify": "npm run check:architecture-artifact-schemas && npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
     "test:e2e": "playwright test",
     "test:mutation": "stryker run",
     "build": "tsc",
@@ -22,7 +22,8 @@
     "release": "changeset publish",
     "openspec:init": "openspec init --tools codex,claude",
     "product:init": "prodshape init --sdd openspec --ai codex,claude --full",
-    "product:openspec:add": "prodshape integration add openspec"
+    "product:openspec:add": "prodshape integration add openspec",
+    "check:architecture-artifact-schemas": "node packages/cli/scripts/generate-architecture-artifact-schemas.mjs --check"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.1",
@@ -34,6 +35,7 @@
     "@stryker-mutator/core": "10.0.0",
     "@stryker-mutator/vitest-runner": "10.0.0",
     "@types/node": "24.13.3",
+    "ajv": "^8.20.0",
     "eslint": "10.13.0",
     "husky": "9.1.7",
     "prettier": "3.9.6",

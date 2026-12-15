@@ -4,6 +4,12 @@
   "description": "ArcShape tooling for creating and maintaining arc42 architecture documentation.",
   "license": "Apache-2.0",
   "type": "module",
+  "exports": {
+    "./architecture-artifacts": "./src/architecture-artifacts/index.mjs",
+    "./architecture-artifacts/registry": "./src/architecture-artifacts/registry.mjs",
+    "./architecture-artifacts/schemas/v1/artifact.schema.json": "./src/architecture-artifacts/schemas/v1/artifact.schema.json",
+    "./architecture-artifacts/schemas/v1/project.schema.json": "./src/architecture-artifacts/schemas/v1/project.schema.json"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/juangcarmona/arcshape.git",

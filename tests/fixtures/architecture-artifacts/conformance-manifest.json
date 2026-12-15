@@ -1,0 +1,81 @@
+{
+  "valid": [
+    {
+      "fixture": "valid-chain.json",
+      "identities": 9,
+      "authoredEdges": 7,
+      "derivedEdges": 2,
+      "expectedDiagnostics": []
+    },
+    {
+      "fixture": "mixed/README.md + mixed/05-building-block-view/README.md + mixed/05-building-block-view/BLK-storage/README.md + mixed/05-building-block-view/example.md",
+      "identities": 1,
+      "expectedDiagnostics": []
+    },
+    {
+      "fixture": "explicit descendant interface implementation",
+      "expectedDiagnostics": []
+    },
+    {
+      "fixture": "runtime call cycle",
+      "expectedDiagnostics": []
+    },
+    {
+      "fixture": "legacy ADR-0001 with Accepted status and no applicability",
+      "expectedDiagnostics": []
+    }
+  ],
+  "invalid": [
+    {
+      "case": "duplicate local ID",
+      "code": "ARTIFACT_ID_DUPLICATE",
+      "field": "id"
+    },
+    {
+      "case": "wrong relation endpoint kind",
+      "code": "RELATIONSHIP_TARGET_KIND_INVALID",
+      "field": "destination.element"
+    },
+    {
+      "case": "composition cycle",
+      "code": "COMPOSITION_CYCLE",
+      "field": "part-of"
+    },
+    {
+      "case": "ADR supersession cycle",
+      "code": "ADR_SUPERSESSION_CYCLE",
+      "field": "supersedes"
+    },
+    {
+      "case": "arc42-section mismatch",
+      "code": "ARTIFACT_SECTION_MISMATCH",
+      "field": "arc42-section"
+    },
+    {
+      "case": "unsupported schema version",
+      "code": "ARTIFACT_VERSION_UNSUPPORTED",
+      "field": "schema"
+    },
+    {
+      "case": "unsupported legacy status",
+      "code": "ARTIFACT_STATUS_UNSUPPORTED",
+      "field": "status"
+    },
+    {
+      "case": "implicit descendant interface implementation",
+      "code": "INTERFACE_IMPLEMENTATION_NOT_DECLARED_BY_DESCENDANT",
+      "field": "implements-interfaces"
+    },
+    {
+      "case": "wildcard mixed with IDs",
+      "code": "RELATIONSHIP_WILDCARD_MIXED",
+      "field": "decides-for"
+    },
+    {
+      "case": "local context defines and binds product meaning",
+      "code": "CONTEXT_DEFINITION_SOURCE_INVALID",
+      "field": "definition"
+    }
+  ],
+  "schema": "arcshape/v1"
+}

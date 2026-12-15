@@ -1,0 +1,426 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import Ajv2020 from "ajv/dist/2020.js";
+import {
+  ARTIFACT_TYPES,
+  CONTRACT_VERSION,
+  applicabilityFor,
+  parseArtifactMarkdown,
+  qualifyIdentity,
+  validateArtifact,
+  validateProjectConfig,
+  validateRelationship,
+  validateRelationships,
+} from "../packages/cli/src/architecture-artifacts/index.mjs";
+
+const block = (id, fields = {}) => ({
+  id,
+  type: "building-block",
+  "arc42-section": "05",
+  responsibility: `${id} responsibility`,
+  ...fields,
+});
+const artifact = (id, type, fields = {}) => ({
+  id,
+  type,
+  title: id,
+  summary: `${id} summary`,
+  "arc42-section": "05",
+  status: "current",
+  ...fields,
+});
+
+describe("architecture artifact v1 contract", () => {
+  it("validates fixture metadata and project config against the published JSON Schemas", () => {
+    const ajv = new Ajv2020({ allErrors: true });
+    const artifactSchema = JSON.parse(
+      readFileSync(
+        new URL(
+          "../packages/cli/src/architecture-artifacts/schemas/v1/artifact.schema.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    const projectSchema = JSON.parse(
+      readFileSync(
+        new URL(
+          "../packages/cli/src/architecture-artifacts/schemas/v1/project.schema.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    const validArtifact = ajv.compile(artifactSchema);
+    const validProject = ajv.compile(projectSchema);
+    const fixture = JSON.parse(
+      readFileSync(
+        new URL(
+          "./fixtures/architecture-artifacts/valid-chain.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    for (const item of fixture.artifacts)
+      expect(validArtifact(item), JSON.stringify(validArtifact.errors)).toBe(
+        true,
+      );
+    expect(
+      validProject(fixture.config),
+      JSON.stringify(validProject.errors),
+    ).toBe(true);
+    expect(validArtifact({ ...fixture.artifacts[0], status: 12 })).toBe(false);
+    expect(
+      validArtifact({
+        ...fixture.artifacts[0],
+        status: "draft",
+        summary: "😀".repeat(241),
+      }),
+    ).toBe(false);
+    expect(validProject({ schema: "arcshape/v9" })).toBe(false);
+    expect(
+      validArtifact({
+        ...fixture.artifacts[0],
+        type: "constraint",
+        statement: "Rule",
+        "applies-to": [],
+      }),
+    ).toBe(false);
+    expect(
+      validArtifact({
+        ...fixture.artifacts[0],
+        type: "participant",
+        category: "external-system",
+        boundary: "outside",
+      }),
+    ).toBe(true);
+    expect(
+      validArtifact({
+        ...fixture.artifacts[0],
+        type: "participant",
+        category: "purpose",
+        boundary: "outside",
+      }),
+    ).toBe(false);
+    expect(
+      validArtifact({
+        ...fixture.artifacts[0],
+        type: "runtime-scenario",
+        "uses-interfaces": ["IF-reserve"],
+      }),
+    ).toBe(true);
+    expect(
+      validArtifact({
+        ...fixture.artifacts[0],
+        type: "runtime-scenario",
+        steps: [],
+        "uses-interfaces": ["IF-reserve"],
+      }),
+    ).toBe(false);
+  });
+  it("accepts the checked valid-chain fixture and its single block identity", () => {
+    const fixture = JSON.parse(
+      readFileSync(
+        new URL(
+          "./fixtures/architecture-artifacts/valid-chain.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    const byId = new Map(fixture.artifacts.map((item) => [item.id, item]));
+    expect(fixture.artifacts.map((item) => `arcshape:${item.id}`)).toEqual(
+      fixture.expectedIdentities,
+    );
+    expect(validateRelationships(fixture.artifacts)).toEqual([]);
+    expect(byId.get("LINK-reservation").source.element).toBe(
+      byId.get("DEP-reservation").software,
+    );
+    expect(byId.get("RUN-create").steps[0].relationship).toBe(
+      "LINK-reservation",
+    );
+    expect(fixture.derivedEdges).toContainEqual([
+      "BLK-reservation",
+      "interfaces",
+      "IF-reserve",
+    ]);
+  });
+
+  it("distinguishes section README metadata, nested typed artifacts and body examples", () => {
+    const root = parseArtifactMarkdown(
+      readFileSync(
+        new URL(
+          "./fixtures/architecture-artifacts/mixed/README.md",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    const section = parseArtifactMarkdown(
+      readFileSync(
+        new URL(
+          "./fixtures/architecture-artifacts/mixed/05-building-block-view/README.md",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    const blockReadme = parseArtifactMarkdown(
+      readFileSync(
+        new URL(
+          "./fixtures/architecture-artifacts/mixed/05-building-block-view/BLK-storage/README.md",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+      "05-building-block-view/BLK-storage/README.md",
+    );
+    const narrative = parseArtifactMarkdown(
+      readFileSync(
+        new URL(
+          "./fixtures/architecture-artifacts/mixed/05-building-block-view/example.md",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    expect(root.typed).toBe(false);
+    expect(section.typed).toBe(false);
+    expect(blockReadme.typed).toBe(true);
+    expect(blockReadme.metadata.id).toBe("BLK-storage");
+    expect(blockReadme.body).toContain("id: narrative-example");
+    expect(narrative.typed).toBe(false);
+  });
+  it("publishes the full 19-kind vocabulary and parses one leading metadata unit", () => {
+    expect(Object.keys(ARTIFACT_TYPES)).toHaveLength(19);
+    const schema = JSON.parse(
+      readFileSync(
+        new URL(
+          "../packages/cli/src/architecture-artifacts/schemas/v1/artifact.schema.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    expect(schema.properties.type.enum).toEqual(Object.keys(ARTIFACT_TYPES));
+    expect(
+      schema.allOf
+        .slice(0, Object.keys(ARTIFACT_TYPES).length)
+        .map((entry) => [entry.if.properties.type.const, entry.then.required]),
+    ).toEqual(
+      Object.entries(ARTIFACT_TYPES).map(([kind, spec]) => [
+        kind,
+        spec.required,
+      ]),
+    );
+    const parsed = parseArtifactMarkdown(
+      '---\nid: api\ntype: interface\ntitle: API\nsummary: Contract\narc42-section: "05"\nstatus: current\nowner: core\ninterface-contract: HTTP\n---\n\n```yaml\nid: body-example\n```\n# More headings\n',
+    );
+    expect(parsed.typed).toBe(true);
+    expect(parsed.metadata.id).toBe("api");
+    expect(parsed.body).toContain("id: body-example");
+    expect(validateArtifact(parsed.metadata)).toEqual([]);
+  });
+
+  it("locates required section mismatches, unsupported statuses and schema versions", () => {
+    const diagnostics = validateArtifact(
+      artifact("api", "interface", {
+        owner: "core",
+        "interface-contract": "HTTP",
+        "arc42-section": "06",
+        status: "Future",
+        schema: "arcshape/v9",
+      }),
+      {
+        file: "docs/architecture/05-building-block-view/api.md",
+        containingSection: "05",
+      },
+    );
+    expect(diagnostics.map(({ code, field }) => [code, field])).toContainEqual([
+      "ARTIFACT_SECTION_MISMATCH",
+      "arc42-section",
+    ]);
+    expect(diagnostics.map(({ code, field }) => [code, field])).toContainEqual([
+      "ARTIFACT_STATUS_UNSUPPORTED",
+      "status",
+    ]);
+    expect(diagnostics.map(({ code, field }) => [code, field])).toContainEqual([
+      "ARTIFACT_VERSION_UNSUPPORTED",
+      "schema",
+    ]);
+  });
+
+  it("allows explicit descendant interface implementation and rejects implicit ownership", () => {
+    const owner = block("service");
+    const child = block("store", { "part-of": "service" });
+    const api = artifact("api", "interface", {
+      owner: "service",
+      "interface-contract": "HTTP",
+    });
+    const byId = new Map([owner, child, api].map((item) => [item.id, item]));
+    expect(
+      validateRelationship(child, "implements-interfaces", ["api"], {
+        artifactById: byId,
+      }),
+    ).toEqual([]);
+    expect(
+      validateRelationship(block("other"), "implements-interfaces", ["api"], {
+        artifactById: byId,
+      }),
+    ).toMatchObject([
+      {
+        code: "INTERFACE_IMPLEMENTATION_NOT_DECLARED_BY_DESCENDANT",
+        field: "implements-interfaces",
+      },
+    ]);
+    expect(child["implements-interfaces"]).toBeUndefined();
+  });
+
+  it("reports duplicate IDs, wrong endpoints and composition or supersession cycles", () => {
+    const blockA = block("a", { "part-of": "b" });
+    const blockB = block("b", { "part-of": "a" });
+    const duplicate = block("a");
+    const connection = artifact("call", "connection", {
+      source: { element: "a" },
+      destination: { element: "quality" },
+      interaction: "calls",
+    });
+    const quality = artifact("quality", "quality-scenario", {
+      stimulus: "load",
+      response: "serve",
+      concerns: [],
+    });
+    const adrA = artifact("decision-a", "architecture-decision", {
+      decision: "A",
+      supersedes: ["decision-b"],
+    });
+    const adrB = artifact("decision-b", "architecture-decision", {
+      decision: "B",
+      supersedes: ["decision-a"],
+    });
+    const diagnostics = validateRelationships([
+      blockA,
+      blockB,
+      duplicate,
+      connection,
+      quality,
+      adrA,
+      adrB,
+    ]);
+    expect(diagnostics.map(({ code }) => code)).toEqual(
+      expect.arrayContaining([
+        "ARTIFACT_ID_DUPLICATE",
+        "RELATIONSHIP_TARGET_KIND_INVALID",
+        "COMPOSITION_CYCLE",
+        "ADR_SUPERSESSION_CYCLE",
+      ]),
+    );
+  });
+
+  it("keeps call cycles valid and rejects mixed wildcard applicability", () => {
+    const actorA = artifact("a", "participant", {
+      category: "actor",
+      boundary: "caller",
+    });
+    const actorB = artifact("b", "participant", {
+      category: "actor",
+      boundary: "callee",
+    });
+    const a = artifact("call-a", "connection", {
+      source: { element: "a" },
+      destination: { element: "b" },
+      interaction: "calls",
+    });
+    const b = artifact("call-b", "connection", {
+      source: { element: "b" },
+      destination: { element: "a" },
+      interaction: "calls",
+    });
+    expect(validateRelationships([actorA, actorB, a, b])).toEqual([]);
+    const constraint = artifact("policy", "constraint", {
+      statement: "Local rule",
+    });
+    expect(
+      validateRelationship(constraint, "applies-to", ["*", "a"]),
+    ).toMatchObject([
+      { code: "RELATIONSHIP_WILDCARD_MIXED", field: "applies-to" },
+    ]);
+    const adr = artifact("global", "architecture-decision", {
+      decision: "Decision",
+      "decides-for": ["*"],
+    });
+    expect(validateRelationship(adr, "decides-for", ["*"])).toEqual([]);
+    expect(validateRelationship(adr, "decides-for", ["*", "a"])).toMatchObject([
+      { code: "RELATIONSHIP_WILDCARD_MIXED", field: "decides-for" },
+    ]);
+  });
+
+  it("validates optional project configuration and unknown applicability", () => {
+    const config = {
+      schema: CONTRACT_VERSION,
+      "architecture-roots": ["docs/architecture"],
+      "consumer-roots": ["docs", "openspec"],
+      exclusions: ["**/generated/**"],
+      "product-provider": { enabled: false },
+    };
+    expect(validateProjectConfig(config)).toEqual([]);
+    expect(
+      validateProjectConfig({
+        schema: "arcshape/v8",
+        "architecture-roots": [""],
+      }).map(({ code }) => code),
+    ).toEqual(
+      expect.arrayContaining([
+        "ARTIFACT_VERSION_UNSUPPORTED",
+        "PROJECT_CONFIG_PATHS_INVALID",
+      ]),
+    );
+    const legacyAdr = artifact("adr-0001", "architecture-decision", {
+      decision: "Legacy decision",
+      status: "Accepted",
+    });
+    expect(validateArtifact(legacyAdr)).toEqual([]);
+    expect(legacyAdr["decides-for"]).toBeUndefined();
+    expect(applicabilityFor(legacyAdr, "decides-for")).toEqual({
+      state: "unknown",
+      targets: [],
+    });
+    expect(qualifyIdentity("arcshape", "TERM-FOOD")).not.toBe(
+      qualifyIdentity("productshape", "TERM-FOOD"),
+    );
+    const localContext = artifact("CTX-capability", "context-definition", {
+      category: "capability",
+      definition: "A locally owned premise.",
+    });
+    const productContext = artifact(
+      "CTX-product-capability",
+      "context-definition",
+      {
+        category: "capability",
+        "product-ref": { provider: "productshape", id: "CAP-RESERVATIONS" },
+      },
+    );
+    expect(validateArtifact(localContext)).toEqual([]);
+    expect(validateArtifact(productContext)).toEqual([]);
+    expect(
+      validateArtifact({
+        ...localContext,
+        "product-ref": { provider: "productshape", id: "CAP-RESERVATIONS" },
+      }).map(({ code }) => code),
+    ).toContain("CONTEXT_DEFINITION_SOURCE_INVALID");
+    expect(
+      validateArtifact({ ...localContext, summary: "😀".repeat(241) }).map(
+        ({ code }) => code,
+      ),
+    ).toContain("ARTIFACT_SUMMARY_TOO_LONG");
+    expect(
+      validateArtifact({ ...localContext, status: 12 }).map(({ code }) => code),
+    ).toContain("ARTIFACT_STATUS_UNSUPPORTED");
+    expect(
+      validateArtifact({ ...localContext, category: ["capability"] }).map(
+        ({ code }) => code,
+      ),
+    ).toContain("ARTIFACT_FIELD_INVALID");
+  });
+});
