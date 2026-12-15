@@ -13,6 +13,7 @@ import {
   RELATIONSHIPS,
 } from "./registry.mjs";
 let validateArtifactSchema;
+let validateProjectSchema;
 function getArtifactSchemaValidator() {
   if (!validateArtifactSchema) {
     // Schema compilation is cached and deferred so importing the public registry
@@ -28,6 +29,20 @@ function getArtifactSchemaValidator() {
     validateArtifactSchema = new Ajv2020({ allErrors: true }).compile(schema);
   }
   return validateArtifactSchema;
+}
+function getProjectSchemaValidator() {
+  if (!validateProjectSchema) {
+    const require = createRequire(import.meta.url);
+    const Ajv2020 = require("ajv/dist/2020.js").default;
+    const schema = JSON.parse(
+      readFileSync(
+        new URL("./schemas/v1/project.schema.json", import.meta.url),
+        "utf8",
+      ),
+    );
+    validateProjectSchema = new Ajv2020({ allErrors: true }).compile(schema);
+  }
+  return validateProjectSchema;
 }
 
 export {
@@ -105,12 +120,15 @@ export function parseArtifactMarkdown(markdown, file = "<markdown>") {
         ),
       ],
       typed: false,
+      file,
     };
   let metadata;
   try {
     metadata = yaml.load(match[1], { schema: yaml.JSON_SCHEMA });
   } catch (error) {
-    const line = Number(/line (\d+)/i.exec(error.message)?.[1] ?? 1) + 1;
+    const line = Number.isInteger(error.mark?.line)
+      ? error.mark.line + 2
+      : undefined;
     return {
       metadata: null,
       body: match[2],
@@ -124,6 +142,7 @@ export function parseArtifactMarkdown(markdown, file = "<markdown>") {
         ),
       ],
       typed: false,
+      file,
     };
   }
   const fieldLines = Object.fromEntries(
@@ -145,15 +164,17 @@ export function parseArtifactMarkdown(markdown, file = "<markdown>") {
         ),
       ],
       typed: false,
+      file,
     };
   }
   const typed =
     Object.hasOwn(metadata, "id") || Object.hasOwn(metadata, "type");
-  return { metadata, body: match[2], diagnostics: [], typed, fieldLines };
+  return { metadata, body: match[2], diagnostics: [], typed, fieldLines, file };
 }
 
 export function validateParsedArtifact(parsed, options = {}) {
   return validateArtifact(parsed?.metadata, {
+    file: options.file ?? parsed?.file ?? "<artifact>",
     ...options,
     fieldLines: parsed?.fieldLines,
   });
@@ -410,6 +431,28 @@ export function validateProjectConfig(
         "Project configuration must be a mapping.",
       ),
     ];
+  const schemaValid = getProjectSchemaValidator()(config);
+  for (const error of schemaValid
+    ? []
+    : (getProjectSchemaValidator().errors ?? [])) {
+    const path = error.instancePath
+      .split("/")
+      .filter(Boolean)
+      .map((part) => part.replaceAll("~1", "/").replaceAll("~0", "~"));
+    if (error.params?.additionalProperty)
+      path.push(error.params.additionalProperty);
+    else if (error.params?.missingProperty)
+      path.push(error.params.missingProperty);
+    diagnostics.push(
+      diagnostic(
+        "PROJECT_CONFIG_SCHEMA_INVALID",
+        file,
+        path.join(".") || "config",
+        error.message ??
+          "Configuration does not conform to the project schema.",
+      ),
+    );
+  }
   if (config.schema !== CONTRACT_VERSION)
     diagnostics.push(
       diagnostic(
@@ -431,6 +474,19 @@ export function validateProjectConfig(
           file,
           key,
           `'${key}' must be a list of non-empty repository-relative paths or patterns.`,
+        ),
+      );
+  for (const key of ["architecture-roots", "consumer-roots", "exclusions"])
+    if (
+      Array.isArray(config[key]) &&
+      new Set(config[key]).size !== config[key].length
+    )
+      diagnostics.push(
+        diagnostic(
+          "PROJECT_CONFIG_PATHS_INVALID",
+          file,
+          key,
+          `'${key}' must not contain duplicate paths or patterns.`,
         ),
       );
   if (
@@ -623,12 +679,56 @@ export function validateRelationships(artifacts) {
     "target",
     "environment",
   ];
+  const arrayRelations = new Set([
+    "implements-interfaces",
+    "motivated-by",
+    "supersedes",
+    "concerns",
+    "uses-scenario",
+    "affects",
+    "includes",
+    "applies-to",
+    "decides-for",
+    "uses-interfaces",
+  ]);
   for (const artifact of artifacts) {
     for (const relation of relationFields) {
       if (artifact[relation] === undefined) continue;
+      if (
+        (arrayRelations.has(relation) && !Array.isArray(artifact[relation])) ||
+        (!arrayRelations.has(relation) &&
+          (typeof artifact[relation] !== "string" ||
+            !artifact[relation].trim()))
+      ) {
+        diagnostics.push(
+          diagnostic(
+            "ARTIFACT_FIELD_INVALID",
+            artifact.file,
+            relation,
+            arrayRelations.has(relation)
+              ? `'${relation}' must be a list of artifact references.`
+              : `'${relation}' must be one artifact reference string.`,
+          ),
+        );
+        continue;
+      }
       const values = Array.isArray(artifact[relation])
         ? artifact[relation]
         : [artifact[relation]];
+      if (
+        arrayRelations.has(relation) &&
+        values.some((value) => typeof value !== "string" || !value.trim())
+      ) {
+        diagnostics.push(
+          diagnostic(
+            "ARTIFACT_FIELD_INVALID",
+            artifact.file,
+            relation,
+            `'${relation}' entries must be non-empty artifact reference strings.`,
+          ),
+        );
+        continue;
+      }
       if (relation === "uses-interfaces" && values.length === 0)
         diagnostics.push(
           diagnostic(
@@ -700,7 +800,13 @@ export function validateRelationships(artifacts) {
           ),
         );
       for (const [index, step] of artifact.steps.entries()) {
-        if (!step || typeof step !== "object" || Array.isArray(step)) {
+        if (
+          !step ||
+          typeof step !== "object" ||
+          Array.isArray(step) ||
+          typeof step.relationship !== "string" ||
+          !step.relationship.trim()
+        ) {
           diagnostics.push(
             diagnostic(
               "RUNTIME_STEP_INVALID",
@@ -892,7 +998,11 @@ function validateEndpointInterface(
   else if (
     !element ||
     (artifactIdentity(iface.owner) !== artifactIdentity(element.id) &&
-      !(element["implements-interfaces"] ?? [])
+      !(
+        Array.isArray(element["implements-interfaces"])
+          ? element["implements-interfaces"]
+          : []
+      )
         .map(referenceIdentity)
         .includes(artifactIdentity(iface.id)))
   )

@@ -5,6 +5,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
+    "./*": "./*",
     "./architecture-artifacts": "./src/architecture-artifacts/index.mjs",
     "./architecture-artifacts/registry": "./src/architecture-artifacts/registry.mjs",
     "./architecture-artifacts/schemas/v1/artifact.schema.json": "./src/architecture-artifacts/schemas/v1/artifact.schema.json",

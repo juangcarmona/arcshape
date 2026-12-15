@@ -101,6 +101,18 @@ describe("architecture artifact v1 contract", () => {
       "ARTIFACT_FIELD_INVALID",
     );
     expect(validProject({ schema: "arcshape/v9" })).toBe(false);
+    const invalidProject = {
+      schema: CONTRACT_VERSION,
+      "architecture-roots": ["docs", "docs"],
+      "product-provider": { enabled: true, unrecognized: "value" },
+    };
+    expect(validProject(invalidProject)).toBe(false);
+    expect(validateProjectConfig(invalidProject)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ field: "architecture-roots" }),
+        expect.objectContaining({ field: "product-provider.unrecognized" }),
+      ]),
+    );
     expect(
       validArtifact({
         ...fixture.artifacts[0],
@@ -390,6 +402,18 @@ describe("architecture artifact v1 contract", () => {
     expect(validateProjectConfig(config)).toEqual([]);
     expect(
       validateProjectConfig({
+        schema: CONTRACT_VERSION,
+        "architecture-roots": ["docs", "docs"],
+        "product-provider": { enabled: true, unrecognized: "value" },
+      }).map(({ field }) => field),
+    ).toEqual(
+      expect.arrayContaining([
+        "architecture-roots",
+        "product-provider.unrecognized",
+      ]),
+    );
+    expect(
+      validateProjectConfig({
         schema: "arcshape/v8",
         "architecture-roots": [""],
       }).map(({ code }) => code),
@@ -495,6 +519,95 @@ describe("architecture artifact v1 contract", () => {
     }
   });
 
+  it("rejects malformed relation cardinality safely across relation fields", () => {
+    const arrayFields = [
+      "implements-interfaces",
+      "motivated-by",
+      "supersedes",
+      "concerns",
+      "uses-scenario",
+      "affects",
+      "includes",
+      "applies-to",
+      "decides-for",
+      "uses-interfaces",
+    ];
+    for (const value of ["api", null, {}, 12]) {
+      const artifactWithBadList = block("bad", {
+        "implements-interfaces": value,
+      });
+      expect(() => validateRelationships([artifactWithBadList])).not.toThrow();
+      expect(validateRelationships([artifactWithBadList])).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            code: "ARTIFACT_FIELD_INVALID",
+            field: "implements-interfaces",
+          }),
+        ]),
+      );
+    }
+    for (const field of arrayFields) {
+      const item = artifact(`bad-${field}`, "architecture-decision", {
+        decision: "Decision",
+        [field]: [{ id: "unexpected-object" }],
+      });
+      expect(() => validateRelationships([item])).not.toThrow();
+      expect(validateRelationships([item])).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ code: "ARTIFACT_FIELD_INVALID", field }),
+        ]),
+      );
+    }
+  });
+
+  it("does not throw when a malformed descendant interface list reaches a connection", () => {
+    const owner = block("parent");
+    const child = block("child", {
+      "part-of": "parent",
+      "implements-interfaces": "api",
+    });
+    const api = artifact("api", "interface", {
+      owner: "parent",
+      "interface-contract": "HTTP",
+    });
+    const connection = artifact("call", "connection", {
+      source: { element: "child", interface: "api" },
+      destination: { element: "parent" },
+      interaction: "calls",
+    });
+    expect(() =>
+      validateRelationships([owner, child, api, connection]),
+    ).not.toThrow();
+    expect(validateRelationships([owner, child, api, connection])).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: "ARTIFACT_FIELD_INVALID",
+          file: "<artifact>",
+          field: "implements-interfaces",
+        }),
+      ]),
+    );
+  });
+
+  it("reports malformed connection endpoint values without throwing", () => {
+    for (const endpoint of [null, 12, {}, [], "child"]) {
+      const connection = artifact("bad-call", "connection", {
+        source: endpoint,
+        destination: { element: "other" },
+        interaction: "calls",
+      });
+      expect(() => validateRelationships([connection])).not.toThrow();
+      expect(validateRelationships([connection])).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            code: "CONNECTION_ENDPOINT_INVALID",
+            field: "source",
+          }),
+        ]),
+      );
+    }
+  });
+
   it("reports parsed field lines and omits invented lines for object input", () => {
     const parsed = parseArtifactMarkdown(
       '---\nid: api\ntype: interface\ntitle: API\nsummary: ""\narc42-section: "05"\nstatus: current\nowner: core\ninterface-contract: HTTP\n---\n',
@@ -514,5 +627,26 @@ describe("architecture artifact v1 contract", () => {
         ({ field }) => field === "summary",
       ),
     ).not.toHaveProperty("line");
+    expect(
+      validateParsedArtifact(parsed).find(({ field }) => field === "summary"),
+    ).toMatchObject({ file: "api.md", line: 5 });
+    expect(
+      validateParsedArtifact(parsed, { file: "docs/architecture/api.md" }).find(
+        ({ field }) => field === "summary",
+      ),
+    ).toMatchObject({ file: "docs/architecture/api.md", line: 5 });
+  });
+
+  it("uses js-yaml source marks and frontmatter offsets for malformed YAML", () => {
+    const parsed = parseArtifactMarkdown(
+      '---\nid: block\ntype: building-block\ntitle: Block\nsummary: Block\narc42-section: "05"\nstatus: current\nresponsibility: [\n---\n',
+      "docs/architecture/05-building-block-view/block.md",
+    );
+    expect(parsed.diagnostics[0]).toMatchObject({
+      code: "ARTIFACT_FRONTMATTER_INVALID",
+      file: "docs/architecture/05-building-block-view/block.md",
+      field: "frontmatter",
+      line: 8,
+    });
   });
 });

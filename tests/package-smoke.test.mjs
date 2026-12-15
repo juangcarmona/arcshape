@@ -147,6 +147,21 @@ describe("packed ArcShape package", () => {
       expect(version.exitCode).toBe(0);
       expect(version.stdout.trim()).toBe(packageJson.version);
 
+      const legacyImports = await execFileAsync(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          `import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const metadata = require("@arcshape/cli/package.json");
+const validate = await import("@arcshape/cli/src/bin/validate.mjs");
+if (metadata.name !== "@arcshape/cli" || typeof validate.runValidate !== "function") process.exit(1);`,
+        ],
+        { cwd: repository, timeout: 30_000 },
+      );
+      expect(legacyImports.stderr).toBe("");
+
       const initialized = await runNpm(
         [
           "exec",
