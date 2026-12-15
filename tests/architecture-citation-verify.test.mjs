@@ -175,6 +175,87 @@ describe("architecture citation verification", () => {
     }
   });
 
+  it("associates only an actual same-block Markdown link, including CRLF output", async () => {
+    const root = await fixture();
+    try {
+      const target = block("IF-NAVIGATION");
+      await writeTarget(root, "navigation", target);
+      const link =
+        "[Navigation](<../architecture/01-introduction/navigation.md>)";
+      for (const [name, newline] of [
+        ["lf", "\n"],
+        ["crlf", "\r\n"],
+        ["cr", "\r"],
+      ]) {
+        await writeFile(
+          join(root, `docs/proposals/navigation-${name}.md`),
+          `${link}${newline}${marker("IF-NAVIGATION", hash(target))}`,
+        );
+      }
+      await writeFile(
+        join(root, "docs/proposals/navigation-blank-line.md"),
+        `${link}\n \n${marker("IF-NAVIGATION", hash(target))}`,
+      );
+      await writeFile(
+        join(root, "docs/proposals/navigation-code.md"),
+        `    ${link}\n${marker("IF-NAVIGATION", hash(target))}`,
+      );
+
+      const result = await verifyArchitectureCitations({ root });
+      for (const name of ["lf", "crlf", "cr"]) {
+        expect(
+          result.citations.find(
+            ({ consumer }) =>
+              consumer === `docs/proposals/navigation-${name}.md`,
+          ),
+        ).toMatchObject({ status: "current", navigationStatus: "current" });
+      }
+      for (const name of ["blank-line", "code"]) {
+        expect(
+          result.citations.find(
+            ({ consumer }) =>
+              consumer === `docs/proposals/navigation-${name}.md`,
+          ),
+        ).toMatchObject({ status: "current", navigationStatus: "missing" });
+      }
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("counts stale pins after CRLF paragraph whitespace instead of returning empty coverage", async () => {
+    const root = await fixture();
+    try {
+      const target = block("IF-CRLF-STALE");
+      await writeTarget(root, "crlf-stale", target);
+      const consumer = join(root, "docs/proposals/crlf-stale.md");
+      await writeFile(
+        consumer,
+        `intro\r\n\r\n${marker("IF-CRLF-STALE", `sha256-v1:${"b".repeat(64)}`)}`,
+      );
+
+      const result = await verifyArchitectureCitations({
+        root,
+        consumers: ["docs/proposals/crlf-stale.md"],
+      });
+      expect(result.coverage).toMatchObject({
+        consumerCount: 1,
+        citationCount: 1,
+        empty: false,
+      });
+      expect(result.counts).toMatchObject({ stale: 1 });
+      expect(result.exitCode).toBe(1);
+      expect(result.citations[0]).toMatchObject({
+        status: "stale",
+        startOffset: 9,
+        line: 3,
+        column: 1,
+      });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("resolves moved stable identity while reporting independently stale pins and navigation", async () => {
     const root = await fixture();
     try {

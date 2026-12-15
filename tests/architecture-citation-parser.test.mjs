@@ -77,6 +77,21 @@ describe("architecture citation marker parser", () => {
     });
   });
 
+  it("keeps the following HTML token after a CRLF-only Marked whitespace token", () => {
+    const marker = localMarker("IF-CRLF-WHITESPACE");
+    const source = `x\r\n\r\n${marker}`;
+    expect(parseArchitectureCitations(source)).toMatchObject([
+      {
+        startOffset: 5,
+        endOffset: 5 + marker.length,
+        line: 3,
+        column: 1,
+        raw: marker,
+        status: "valid",
+      },
+    ]);
+  });
+
   it("keeps repeated same-line markers at their individual original positions", () => {
     const marker = localMarker("IF-REPEATED");
     const source = `${marker}${marker}`;
@@ -172,6 +187,77 @@ describe("architecture citation marker parser", () => {
       status: "valid",
     });
   });
+
+  it.each(["\n", "\r\n", "\r"])(
+    "maps Marked whitespace and nested tokens across %s source lines",
+    (newline) => {
+      const marker = localMarker("IF-LINE-MAP");
+      const multiline = `<!-- arcshape:cite${newline}  id="IF-MULTILINE-MAP"${newline}  hash="sha256-v1:${digest}" -->`;
+      const cases = [
+        ["paragraph", `lead${newline}${newline}${marker}`, [marker], [0]],
+        ["blockquote", `> lead${newline}>${newline}> ${marker}`, [marker], [0]],
+        ["list", `- lead${newline}${newline}  ${marker}`, [marker], [0]],
+        ["multiline", `lead${newline}${newline}${multiline}`, [multiline], [0]],
+        [
+          "nested repeated marker",
+          `- item${newline}  > ${marker}${newline}${newline}  > ${marker}`,
+          [marker, marker],
+          [0, -1],
+        ],
+        [
+          "fenced literal and following marker",
+          `lead${newline}${newline}${"```"}md${newline}${marker}${newline}${"```"}${newline}${newline}${marker}`,
+          [marker],
+          [-1],
+        ],
+        [
+          "raw-text literal and following marker",
+          `<textarea>${marker}</textarea>${newline}${newline}${marker}`,
+          [marker],
+          [-1],
+        ],
+      ];
+
+      for (const [name, source, expectedMarkers, offsets] of cases) {
+        const parsed = parseArchitectureCitations(source);
+        const expectedOffsets = expectedMarkers.map((expectedMarker, index) => {
+          if (offsets[index] === -1) return source.lastIndexOf(expectedMarker);
+          return source.indexOf(expectedMarker, Math.max(0, offsets[index]));
+        });
+        expect(
+          parsed.map(({ startOffset, endOffset, line, column, raw }) => ({
+            startOffset,
+            endOffset,
+            line,
+            column,
+            raw,
+          })),
+          name,
+        ).toEqual(
+          expectedMarkers.map((expectedMarker, index) => {
+            const startOffset = expectedOffsets[index];
+            const prefix = source.slice(0, startOffset);
+            const lineBreaks = [...prefix.matchAll(/\r\n|\r|\n/g)];
+            const lastBreak = lineBreaks.at(-1);
+            return {
+              startOffset,
+              endOffset: startOffset + expectedMarker.length,
+              line: lineBreaks.length + 1,
+              column:
+                startOffset -
+                (lastBreak ? lastBreak.index + lastBreak[0].length : 0) +
+                1,
+              raw: expectedMarker,
+            };
+          }),
+        );
+        expect(
+          parsed.every(({ status }) => status === "valid"),
+          name,
+        ).toBe(true);
+      }
+    },
+  );
 
   it("ignores marker text inside HTML attributes and raw-text elements", () => {
     const literal = localMarker("IF-HTML-LITERAL");

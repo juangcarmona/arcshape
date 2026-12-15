@@ -1,3 +1,4 @@
+import { marked } from "marked";
 import { posix } from "node:path";
 import { CURRENT_STATUSES } from "../registry.mjs";
 import {
@@ -401,10 +402,7 @@ function resolveCitation({
 
 function inspectNavigation(text, citation, consumerPath, target) {
   const prefix = text.slice(0, citation.startOffset);
-  const paragraphSeparator = prefix.lastIndexOf("\n\n");
-  const start = paragraphSeparator < 0 ? 0 : paragraphSeparator + 2;
-  const block = prefix.slice(start);
-  const rawDestination = immediateLinkDestination(block);
+  const rawDestination = immediatelyPrecedingLink(prefix);
   if (!rawDestination) return { status: "missing" };
   if (!target)
     return {
@@ -444,9 +442,38 @@ function inspectNavigation(text, citation, consumerPath, target) {
       };
 }
 
-// Inspect only the final non-empty line. A forward scan handles escaped label
-// brackets in linear time; a backtracking regex here can take exponential time
-// on an adversarial run of backslashes before an unfinished link.
+function immediatelyPrecedingLink(prefix) {
+  let end = prefix.length;
+  if (prefix.endsWith("\r\n")) end -= 2;
+  else if (prefix.endsWith("\r") || prefix.endsWith("\n")) end -= 1;
+
+  const previousLf = prefix.lastIndexOf("\n", end - 1);
+  const previousCr = prefix.lastIndexOf("\r", end - 1);
+  const lineStart = Math.max(previousLf, previousCr) + 1;
+  const line = prefix.slice(lineStart, end);
+  if (!line || /^\s*$/.test(line)) return null;
+
+  const destination = immediateLinkDestination(line);
+  if (!destination) return null;
+
+  // Marked distinguishes a readable link from identical-looking code spans
+  // and indented code blocks. The linear scanner above keeps the supported
+  // created-link grammar bounded before consulting the Markdown token.
+  const tokens = marked.lexer(line);
+  if (tokens.length !== 1 || tokens[0].type !== "paragraph") return null;
+  const inlineTokens = tokens[0].tokens ?? [];
+  if (
+    inlineTokens.length !== 1 ||
+    inlineTokens[0].type !== "link" ||
+    inlineTokens[0].raw !== line.trim()
+  ) {
+    return null;
+  }
+  return destination;
+}
+
+// Scan the supported created-link line in one pass. Escaped label brackets
+// cannot trigger regex backtracking on an adversarial run of backslashes.
 function immediateLinkDestination(block) {
   let end = block.length;
   while (end > 0 && /\s/.test(block[end - 1])) end -= 1;

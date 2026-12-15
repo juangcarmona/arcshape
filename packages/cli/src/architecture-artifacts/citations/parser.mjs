@@ -235,12 +235,24 @@ function locateToken(
   const firstLineIndex = rawLines.findIndex((line) => line.length > 0);
   if (firstLineIndex < 0) {
     const lineIndex = findLineIndex(lines, fromOffset);
-    const breakCount = rawLines.length - 1;
-    const endLine = lines[Math.min(lineIndex + breakCount, lines.length - 1)];
+    const lineMap = [];
+    let sourceLineIndex = lineIndex;
+    let column = Math.max(0, fromOffset - lines[sourceLineIndex].start);
+    for (
+      let rawLineIndex = 0;
+      rawLineIndex < rawLines.length;
+      rawLineIndex += 1
+    ) {
+      const sourceLine = lines[sourceLineIndex];
+      if (!sourceLine) break;
+      lineMap[rawLineIndex] = { sourceLine, column };
+      sourceLineIndex += 1;
+      column = 0;
+    }
     return {
       startOffset: fromOffset,
-      endOffset: endLine?.breakEnd ?? fromOffset,
-      rawLines: [],
+      endOffset: mappedRawOffset(normalizedRaw.length, normalizedRaw, lineMap),
+      rawLines: lineMap,
     };
   }
 
