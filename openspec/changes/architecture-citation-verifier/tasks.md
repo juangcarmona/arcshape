@@ -4,8 +4,8 @@
 
 ## 1. Parser and public grammar
 
-- [ ] 1.1 Publish the native whole-artifact marker grammar and implement actual-comment parsing with exact source locations; verify independently authored live, malformed, fenced/indented/inline-code, escaped, nested and multi-comment fixtures with LF/CRLF/BOM cases.
-- [ ] 1.2 Implement strict attributes, qualified/local IDs and malformed versus unsupported classification; verify duplicate/unknown fields, unknown versions and hostile property names without throwing or changing PDaC parsing.
+- [x] 1.1 Publish the native whole-artifact marker grammar and implement actual-comment parsing with exact source locations; verify independently authored live, malformed, fenced/indented/inline-code, escaped, nested and multi-comment fixtures with LF/CRLF/BOM cases.
+- [x] 1.2 Implement strict attributes, qualified/local IDs and malformed versus unsupported classification; verify duplicate/unknown fields, unknown versions and hostile property names without throwing or changing PDaC parsing.
 
 <!-- pdac:cite id="FR-ARCHITECTURE-CITATIONS" digest="sha256:c048439bf6d2610e12f9cae2dab226f376ee2231937b27512202acc974eb12ad" -->
 <!-- pdac:cite id="TERM-ARCHITECTURE-CITATION" digest="sha256:f374e91943772c34b43120414adece219806ad386c267571d7ecf09236b44034" -->
