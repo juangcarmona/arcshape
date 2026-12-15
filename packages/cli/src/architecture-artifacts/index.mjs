@@ -1,12 +1,14 @@
 import * as yaml from "js-yaml";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
+export { digestEvidenceBytes } from "./evidence/digest.mjs";
 import {
   ARC42_SECTIONS,
   ARTIFACT_TYPES,
   COMMON_REQUIRED_FIELDS,
   COMMON_FIELDS,
   CONTRACT_VERSION,
+  EVIDENCE_PATH_PATTERN,
   FIELD_SCHEMAS,
   CURRENT_STATUSES,
   LEGACY_STATUSES,
@@ -51,6 +53,7 @@ export {
   COMMON_REQUIRED_FIELDS,
   COMMON_FIELDS,
   CONTRACT_VERSION,
+  EVIDENCE_PATH_PATTERN,
   FIELD_SCHEMAS,
   CURRENT_STATUSES,
   LEGACY_STATUSES,
@@ -103,6 +106,23 @@ const diagnostic = (code, file, field, message, line) => ({
   ...(Number.isInteger(line) ? { line } : {}),
   message,
 });
+
+function schemaErrorField(error) {
+  const segments = error.instancePath
+    .split("/")
+    .filter(Boolean)
+    .map((segment) => segment.replaceAll("~1", "/").replaceAll("~0", "~"));
+  if (error.keyword === "required" && error.params?.missingProperty)
+    segments.push(error.params.missingProperty);
+  if (
+    error.keyword === "additionalProperties" &&
+    error.params?.additionalProperty
+  )
+    segments.push(error.params.additionalProperty);
+  if (segments[0] === "evidence" && /^\d+$/.test(segments[1] ?? ""))
+    return `evidence[${segments[1]}]${segments.length > 2 ? `.${segments.slice(2).join(".")}` : ""}`;
+  return segments.at(-1) ?? "frontmatter";
+}
 
 export function parseArtifactMarkdown(markdown, file = "<markdown>") {
   const source = markdown.startsWith("\uFEFF") ? markdown.slice(1) : markdown;
@@ -206,15 +226,7 @@ export function validateArtifact(
   for (const error of schemaValid
     ? []
     : (getArtifactSchemaValidator().errors ?? [])) {
-    const field =
-      error.instancePath
-        .split("/")
-        .filter(Boolean)
-        .at(-1)
-        ?.replaceAll("~1", "/")
-        .replaceAll("~0", "~") ??
-      error.params?.missingProperty ??
-      "frontmatter";
+    const field = schemaErrorField(error);
     diagnostics.push(
       diagnostic(
         "ARTIFACT_SCHEMA_INVALID",

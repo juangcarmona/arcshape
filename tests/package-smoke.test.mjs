@@ -73,6 +73,17 @@ describe("packed ArcShape package", () => {
       expect(packageMetadata.name).toBe("@arcshape/cli");
       expect(packageMetadata.name).toBe(packageJson.name);
       expect(packageMetadata.version).toBe(packageJson.version);
+      expect(Object.keys(packageJson.exports).sort()).toEqual(
+        [
+          "./*",
+          "./architecture-artifacts",
+          "./architecture-artifacts/registry",
+          "./architecture-artifacts/schemas/v1/artifact.schema.json",
+          "./architecture-artifacts/schemas/v1/project.schema.json",
+          "./architecture-artifacts/citations/digest-v1",
+          "./architecture-artifacts/evidence/digest",
+        ].sort(),
+      );
       const packageFileList = packageMetadata.files.map(({ path }) => path);
       // The offline renderer subset is intentionally bundled; keep an explicit size budget.
       expect(packageFileList.length).toBeLessThan(350);
@@ -145,12 +156,24 @@ describe("packed ArcShape package", () => {
         [
           "--input-type=module",
           "-e",
-          "for (const path of ['@arcshape/cli/architecture-artifacts/citations/digest-v1', '@arcshape/cli/src/bin/validate.mjs', '@arcshape/cli/package.json']) console.log(import.meta.resolve(path))",
+          "for (const path of ['@arcshape/cli/architecture-artifacts', '@arcshape/cli/architecture-artifacts/registry', '@arcshape/cli/architecture-artifacts/schemas/v1/artifact.schema.json', '@arcshape/cli/architecture-artifacts/schemas/v1/project.schema.json', '@arcshape/cli/architecture-artifacts/citations/digest-v1', '@arcshape/cli/architecture-artifacts/evidence/digest', '@arcshape/cli/src/bin/validate.mjs', '@arcshape/cli/package.json']) console.log(import.meta.resolve(path))",
         ],
         { cwd: repository, encoding: "utf8", timeout: 30_000 },
       );
       expect(packageResolutions.stdout).toContain(
         "architecture-artifacts/citations/digest-v1.mjs",
+      );
+      expect(packageResolutions.stdout).toContain(
+        "architecture-artifacts/evidence/digest.mjs",
+      );
+      expect(packageResolutions.stdout).toContain(
+        "architecture-artifacts/registry.mjs",
+      );
+      expect(packageResolutions.stdout).toContain(
+        "schemas/v1/artifact.schema.json",
+      );
+      expect(packageResolutions.stdout).toContain(
+        "schemas/v1/project.schema.json",
       );
       expect(packageResolutions.stdout).toContain("src/bin/validate.mjs");
       expect(packageResolutions.stdout).toContain("package.json");
@@ -171,7 +194,18 @@ describe("packed ArcShape package", () => {
 const require = createRequire(import.meta.url);
 const metadata = require("@arcshape/cli/package.json");
 const validate = await import("@arcshape/cli/src/bin/validate.mjs");
-if (metadata.name !== "@arcshape/cli" || typeof validate.runValidate !== "function") process.exit(1);`,
+const api = await import("@arcshape/cli/architecture-artifacts");
+const registry = await import("@arcshape/cli/architecture-artifacts/registry");
+const artifactSchema = await import("@arcshape/cli/architecture-artifacts/schemas/v1/artifact.schema.json", { with: { type: "json" } });
+const projectSchema = await import("@arcshape/cli/architecture-artifacts/schemas/v1/project.schema.json", { with: { type: "json" } });
+const citationDigest = await import("@arcshape/cli/architecture-artifacts/citations/digest-v1");
+const evidenceDigest = await import("@arcshape/cli/architecture-artifacts/evidence/digest");
+const artifact = { id: "BLK-packed", type: "building-block", title: "Packed block", summary: "Packed API", "arc42-section": "05", status: "current", responsibility: "Stores records.", evidence: [{ path: "src/storage.ts", digest: evidenceDigest.digestEvidenceBytes(new Uint8Array([0, 255])) }] };
+if (metadata.name !== "@arcshape/cli" || typeof validate.runValidate !== "function") process.exit(1);
+if (!registry.ARTIFACT_TYPES[artifact.type] || !artifactSchema.default.properties.evidence || !projectSchema.default.properties.schema) process.exit(2);
+if (api.validateArtifact(artifact).length !== 0 || !/^sha256:[0-9a-f]{64}$/.test(evidenceDigest.digestEvidenceBytes(new Uint8Array()))) process.exit(3);
+if (api.validateLegacyArtifact({ ...artifact, status: "Accepted" }).length !== 0) process.exit(4);
+if (citationDigest.computeArchitectureDigestV1(new Uint8Array()).length !== 74) process.exit(5);`,
         ],
         { cwd: repository, timeout: 30_000 },
       );

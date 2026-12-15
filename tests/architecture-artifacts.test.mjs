@@ -13,6 +13,7 @@ import {
   validateProjectConfig,
   validateRelationship,
   validateRelationships,
+  digestEvidenceBytes,
 } from "../packages/cli/src/architecture-artifacts/index.mjs";
 
 const block = (id, fields = {}) => ({
@@ -661,5 +662,140 @@ describe("architecture artifact v1 contract", () => {
       field: "frontmatter",
       line: 8,
     });
+  });
+
+  it("keeps optional evidence schema and helper validation in agreement", () => {
+    const schema = JSON.parse(
+      readFileSync(
+        new URL(
+          "../packages/cli/src/architecture-artifacts/schemas/v1/artifact.schema.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    const validateSchema = new Ajv2020({ allErrors: true }).compile(schema);
+    const valid = artifact("evidence-block", "building-block", {
+      responsibility: "Stores records.",
+      evidence: [
+        {
+          path: "src/storage.ts",
+          digest: `sha256:${"a".repeat(64)}`,
+        },
+      ],
+    });
+    const cases = [
+      { metadata: valid, field: null },
+      { metadata: { ...valid, evidence: "src/storage.ts" }, field: "evidence" },
+      { metadata: { ...valid, evidence: null }, field: "evidence" },
+      { metadata: { ...valid, evidence: [] }, field: "evidence" },
+      { metadata: { ...valid, evidence: [{}] }, field: "evidence[0].path" },
+      {
+        metadata: { ...valid, evidence: [{ path: "   " }] },
+        field: "evidence[0].path",
+      },
+      {
+        metadata: { ...valid, evidence: [{ path: "/etc/passwd" }] },
+        field: "evidence[0].path",
+      },
+      {
+        metadata: { ...valid, evidence: [{ path: "C:/private.txt" }] },
+        field: "evidence[0].path",
+      },
+      {
+        metadata: { ...valid, evidence: [{ path: "../private.txt" }] },
+        field: "evidence[0].path",
+      },
+      {
+        metadata: { ...valid, evidence: [{ path: "src/../private.txt" }] },
+        field: "evidence[0].path",
+      },
+      {
+        metadata: { ...valid, evidence: [{ path: "./private.txt" }] },
+        field: "evidence[0].path",
+      },
+      {
+        metadata: { ...valid, evidence: [{ path: "src\\private.txt" }] },
+        field: "evidence[0].path",
+      },
+      {
+        metadata: {
+          ...valid,
+          evidence: [{ path: "src/storage.ts", digest: "sha256:ABC" }],
+        },
+        field: "evidence[0].digest",
+      },
+      {
+        metadata: {
+          ...valid,
+          evidence: [{ path: "src/storage.ts", unrecognized: true }],
+        },
+        field: "evidence[0].unrecognized",
+      },
+    ];
+
+    for (const { metadata, field } of cases) {
+      const schemaAccepts = validateSchema(metadata);
+      const diagnostics = validateArtifact(metadata, { file: "docs/block.md" });
+      expect(schemaAccepts).toBe(diagnostics.length === 0);
+      if (field) {
+        expect(diagnostics).toContainEqual(
+          expect.objectContaining({ file: "docs/block.md", field }),
+        );
+      }
+    }
+  });
+
+  it("retains parsed file and nested evidence field without inventing a line", () => {
+    const parsed = parseArtifactMarkdown(
+      `---\nid: evidence-block\ntype: building-block\ntitle: Block\nsummary: Block summary\narc42-section: "05"\nstatus: current\nresponsibility: Stores records.\nevidence:\n  - path: src/storage.ts\n    digest: sha256:BAD\n---\n`,
+      "docs/architecture/05-building-block-view/block.md",
+    );
+    const issue = validateParsedArtifact(parsed).find(
+      ({ field }) => field === "evidence[0].digest",
+    );
+    expect(issue).toMatchObject({
+      file: "docs/architecture/05-building-block-view/block.md",
+      field: "evidence[0].digest",
+    });
+    expect(issue).not.toHaveProperty("line");
+  });
+
+  it("hashes exact evidence bytes within the supplied Uint8Array view", () => {
+    const vectors = [
+      [
+        new Uint8Array(),
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ],
+      [
+        Buffer.from([0x00, 0xff, 0x01, 0x80]),
+        "edc81f7e4ee358fb91e94bd9bd74079c3dcba36f40f2c8a36e7ae0567afecc8f",
+      ],
+      [
+        Buffer.from([0xef, 0xbb, 0xbf]),
+        "f1945cd6c19e56b3c1c78943ef5ec18116907a4ca1efc40a57d48ab1db7adfc5",
+      ],
+      [
+        Buffer.from("a\r\nb"),
+        "18745f36a05e29072709042d6062ce54f1b08ff36c27ba80c39f81fb010c8ce2",
+      ],
+      [
+        Buffer.from("a\nb"),
+        "7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78",
+      ],
+    ];
+    for (const [bytes, digest] of vectors)
+      expect(digestEvidenceBytes(bytes)).toBe(`sha256:${digest}`);
+
+    const backing = Buffer.from([0x58, 0x00, 0x0a, 0xff, 0x59]);
+    const original = Buffer.from(backing);
+    expect(digestEvidenceBytes(backing.subarray(1, 4))).toBe(
+      "sha256:a0956176ad28cadf4a54b314f9fcd6143d7007957454286ff24580445304b558",
+    );
+    expect(backing).toEqual(original);
+    expect(() => digestEvidenceBytes("bytes")).toThrow(TypeError);
+    expect(() => digestEvidenceBytes(new DataView(new ArrayBuffer(1)))).toThrow(
+      TypeError,
+    );
   });
 });

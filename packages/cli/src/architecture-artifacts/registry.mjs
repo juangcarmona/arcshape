@@ -49,6 +49,7 @@ export const COMMON_FIELDS = Object.freeze([
   ...COMMON_REQUIRED_FIELDS,
   "tags",
   "schema",
+  "evidence",
 ]);
 
 export const CURRENT_STATUSES = Object.freeze([
@@ -69,6 +70,8 @@ export const ARC42_SECTIONS = Object.freeze(
 );
 export const RELATIONSHIP_ID_PATTERN =
   "^(?:[a-z][a-z0-9-]*:)?[A-Za-z0-9][A-Za-z0-9._-]*$";
+export const EVIDENCE_PATH_PATTERN =
+  "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*\\\\)(?!\\s*$)[^\\u0000]+$";
 
 // Field value constraints are authored here and rendered into the shipped
 // JSON Schema. ARTIFACT_TYPES above supplies the per-kind allowed-field matrix.
@@ -85,6 +88,11 @@ export const FIELD_SCHEMAS = Object.freeze({
     items: { type: "string", minLength: 1 },
   },
   schema: { const: CONTRACT_VERSION },
+  evidence: {
+    type: "array",
+    minItems: 1,
+    items: { $ref: "#/$defs/evidenceEntry" },
+  },
   category: { type: "string" },
   definition: { type: "string", minLength: 1 },
   "product-ref": { $ref: "#/$defs/providerRef" },

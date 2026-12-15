@@ -5,6 +5,7 @@ import {
   COMMON_FIELDS,
   COMMON_REQUIRED_FIELDS,
   CONTRACT_VERSION,
+  EVIDENCE_PATH_PATTERN,
   RELATIONSHIP_ID_PATTERN,
 } from "../src/architecture-artifacts/registry.mjs";
 const mode = process.argv[2];
@@ -121,6 +122,15 @@ const base = {
       properties: {
         provider: { type: "string", minLength: 1 },
         id: { type: "string", minLength: 1 },
+      },
+      additionalProperties: false,
+    },
+    evidenceEntry: {
+      type: "object",
+      required: ["path"],
+      properties: {
+        path: { type: "string", minLength: 1, pattern: EVIDENCE_PATH_PATTERN },
+        digest: { type: "string", pattern: "^sha256:[0-9a-f]{64}$" },
       },
       additionalProperties: false,
     },
