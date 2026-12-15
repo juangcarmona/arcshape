@@ -12,7 +12,7 @@ This document records the refinement of [epic #129](https://github.com/juangcarm
 | An old proposal can replace newer current content without a Git conflict. | Expected-base digest for replacement and removal; absent-target guard for additions; explicit incorporation revalidation. | #132, #134, #136, #137 |
 | Performance fixtures have consumers without a producer. | Seeded generator and expected manifests in #142's early `A14-PERF-SEED` slice. | #130, #142 and measurement consumers |
 | Required browser support is undefined. | Proposed recorded Chromium/Firefox engine and output-mode matrix, accepted by the owner with Safari excluded. Safari/WebKit are outside required support. | #139, #140, #142, #143 |
-| Human evidence accidentally blocks an implementation task despite a separate-assessment claim. | #140 prepares the protocol and implements behavior; #142 records actual study results; proposed stable-release gate is reviewed as Q2. | #140, #142, #143 |
+| Human evidence accidentally blocks an implementation task despite a separate-assessment claim. | #140 prepares the protocol and implements behavior; #142 records actual study results; stable-release gate was accepted as Q2. | #140, #142, #143 |
 | Template acceptance depends on an unnamed assistant. | Deterministic metadata-routing manifest with selected/omitted paths and bytes; actual LLM trials are separate evidence. | #131, #76 |
 
 Other reconciled details include one typed file per artifact, required section membership, explicit descendant interface implementation, shared output inventory/exclusions, public provider operations proved read-only, exact validation flag/status migration, scoped desktop shortcuts/history, deterministic publication and dirty/untracked/non-Git recovery. Recovery cannot rely solely on committed Git content.
@@ -21,7 +21,7 @@ The proposed `sha256-v1` architecture digest reuses the public PDaC byte rule: n
 
 ## Owner scope acceptance
 
-- **Q1 — Required support matrix, accepted excluding Safari.** Required automatic engines: Chromium, Firefox, WebKit, with exact versions recorded. Exercise interactive folder output from offline local files and non-root static hosting; exercise single-file reader/list/detail readability from files and static hosting. Safari/WebKit are outside required support. No support row is claimed tested by this proposal.
+- **Q1 — Required support matrix, accepted excluding Safari.** Required automatic engines: Chromium and Firefox, with exact versions recorded. Exercise interactive folder output from offline local files and non-root static hosting; exercise single-file reader/list/detail readability from files and static hosting. Safari/WebKit are outside required support. No support row is claimed tested by this proposal.
 - **Q2 — Stable-release comprehension gate, accepted.** Policy: implementation/protocol readiness can close independently of recruitment. Stable release eligibility requires the accepted three-technical/three-non-technical, five-task protocol to pass, or an explicit accepted product-policy revision changing the gate. Human results and automatic qualification remain distinct. Unrun/failed evidence is visible.
 
 The owner accepted the proposal in this session, excluding Safari; the approved required engines are Chromium and Firefox. The six-reader protocol provides a practical quality check, not population-wide statistical proof. Keep study notes local and non-identifying; do not record sessions or send participant data to AI services.
