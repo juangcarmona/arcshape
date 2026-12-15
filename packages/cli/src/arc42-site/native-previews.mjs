@@ -257,9 +257,9 @@ export async function checkPreview(reference, diagram) {
 
 export async function generatePreviews(
   docsDir,
-  { check = false, bundles = true } = {},
+  { check = false, bundles = true, root } = {},
 ) {
-  const docs = await loadDocs(docsDir);
+  const docs = await loadDocs(docsDir, root ? { root } : {});
   const documents = [
     docs.readme,
     ...docs.sections.flatMap((s) => [s, ...s.supporting]),

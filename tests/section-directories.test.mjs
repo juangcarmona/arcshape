@@ -62,6 +62,167 @@ describe("architecture section directories", () => {
     ]);
   });
 
+  it("indexes a typed supporting artifact under its canonical section", async () => {
+    const fixture = await makeFixture();
+    const artifactPath = join(
+      fixture.docsDir,
+      "01-introduction-and-goals",
+      "system-context.md",
+    );
+    await writeFile(
+      artifactPath,
+      '---\nid: system-context\ntype: context-definition\ntitle: System context\nsummary: System context summary\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: System boundary\n---\n# System context\n',
+    );
+    const docs = await loadDocs(fixture.docsDir);
+    expect(docs.sections[0].supporting).toContainEqual(
+      expect.objectContaining({
+        file: "01-introduction-and-goals/system-context.md",
+        section: "01",
+        artifact: expect.objectContaining({ id: "system-context" }),
+      }),
+    );
+  });
+
+  it("keeps legacy ADR id frontmatter as supporting prose", async () => {
+    const fixture = await makeFixture();
+    const adrPath = join(
+      fixture.docsDir,
+      "09-architecture-decisions",
+      "ADR-0001-legacy.md",
+    );
+    await writeFile(
+      adrPath,
+      '---\nid: ADR-0001\ntitle: Legacy decision\nstatus: Accepted\ndate: "2026-10-21"\n---\n# Legacy decision\n',
+    );
+    const docs = await loadDocs(fixture.docsDir);
+    expect(docs.sections[8].supporting).toContainEqual(
+      expect.objectContaining({
+        file: "09-architecture-decisions/ADR-0001-legacy.md",
+        body: "# Legacy decision\n",
+      }),
+    );
+  });
+
+  it("honors graph exclusions when loading supporting prose and proposal folders", async () => {
+    const fixture = await makeFixture();
+    const section = join(fixture.docsDir, "01-introduction-and-goals");
+    await mkdir(join(fixture.docsDir, "proposals"), { recursive: true });
+    await writeFile(join(fixture.docsDir, "proposals", "draft.md"), "Draft");
+    await writeFile(join(section, "private.md"), "Private supporting text");
+    await mkdir(join(fixture.root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(fixture.root, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nexclusions:\n  - docs/architecture/01-introduction-and-goals/private.md\n",
+    );
+
+    const docs = await loadDocs(fixture.docsDir);
+    expect(docs.sections[0].supporting.map(({ file }) => file)).not.toContain(
+      "01-introduction-and-goals/private.md",
+    );
+  });
+
+  it("uses configured inventory for custom-root readers and lifecycle selection", async () => {
+    const fixture = await makeFixture();
+    const customDocs = join(fixture.root, "nested", "content", "architecture");
+    await cp(fixture.docsDir, customDocs, { recursive: true });
+    const section = join(customDocs, "01-introduction-and-goals");
+    await writeFile(join(section, "private.md"), "Private content");
+    await writeFile(
+      join(section, "current.md"),
+      '---\nid: custom-current\ntype: context-definition\ntitle: Current\nsummary: Current\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: Current\n---\nCurrent body\n',
+    );
+    await writeFile(
+      join(section, "proposal.md"),
+      '---\nid: custom-proposal\ntype: context-definition\ntitle: Proposal\nsummary: Proposal\narc42-section: "01"\nstatus: proposed\ncategory: purpose\ndefinition: Proposal\n---\nProposal body\n',
+    );
+    await mkdir(join(fixture.root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(fixture.root, ".arcshape/config.yaml"),
+      [
+        "schema: arcshape/v1",
+        "architecture-roots: [nested/content/architecture]",
+        "consumer-roots: [nested/content]",
+        "exclusions:",
+        "  - nested/content/architecture/01-introduction-and-goals/private.md",
+        "",
+      ].join("\n"),
+    );
+
+    const current = await loadDocs(customDocs, { root: fixture.root });
+    expect(current.sections[0].supporting.map(({ file }) => file)).toContain(
+      "01-introduction-and-goals/current.md",
+    );
+    expect(
+      current.sections[0].supporting.map(({ file }) => file),
+    ).not.toContain("01-introduction-and-goals/private.md");
+    expect(
+      current.sections[0].supporting.map(({ file }) => file),
+    ).not.toContain("01-introduction-and-goals/proposal.md");
+
+    const proposed = await loadDocs(customDocs, {
+      root: fixture.root,
+      statuses: ["proposed"],
+    });
+    expect(proposed.sections[0].supporting.map(({ file }) => file)).toContain(
+      "01-introduction-and-goals/proposal.md",
+    );
+    expect(
+      proposed.sections[0].supporting.map(({ file }) => file),
+    ).not.toContain("01-introduction-and-goals/current.md");
+  });
+
+  it("does not publish a typed unit discovered only through a consumer root", async () => {
+    const fixture = await makeFixture();
+    const typedPath = join(
+      fixture.docsDir,
+      "01-introduction-and-goals",
+      "consumer-only.md",
+    );
+    await writeFile(
+      typedPath,
+      '---\nid: consumer-only\ntype: context-definition\ntitle: Consumer only\nsummary: Consumer only\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: Not architecture input\n---\nConsumer body\n',
+    );
+    await mkdir(join(fixture.root, "design"), { recursive: true });
+    await writeFile(join(fixture.root, "design", "note.md"), "Design scope\n");
+    await mkdir(join(fixture.root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(fixture.root, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\narchitecture-roots: [design]\nconsumer-roots: [docs]\n",
+    );
+
+    const { compileArchitectureGraph } =
+      await import("../packages/cli/src/architecture-artifacts/graph.mjs");
+    const graph = await compileArchitectureGraph(fixture.root);
+    expect(graph.diagnostics).toEqual([]);
+    expect(graph.graph.nodes.map(({ localId }) => localId)).not.toContain(
+      "consumer-only",
+    );
+    expect(graph.graph.inventory).toContainEqual(
+      expect.objectContaining({
+        path: "docs/architecture/01-introduction-and-goals/consumer-only.md",
+        roles: ["consumer"],
+      }),
+    );
+
+    await expect(
+      loadDocs(fixture.docsDir, { root: fixture.root }),
+    ).rejects.toThrow("no README.md found");
+  });
+
+  it("reports typed artifacts outside supported reader layouts", async () => {
+    const fixture = await makeFixture();
+    const unsupported = join(fixture.docsDir, "appendix", "typed-source.md");
+    await mkdir(dirname(unsupported), { recursive: true });
+    await writeFile(
+      unsupported,
+      '---\nid: unsupported\ntype: context-definition\ntitle: Unsupported\nsummary: Unsupported\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: Unsupported\n---\n',
+    );
+
+    await expect(loadDocs(fixture.docsDir)).rejects.toThrow(
+      "docs/architecture/appendix/typed-source.md: typed source is in the shared inventory but is not supported by this reader layout",
+    );
+  });
+
   it("builds a deterministic hierarchy from supporting-document paths", () => {
     const tree = buildNavigationTree([
       { relativeFile: "api/10-overview.md", title: "Overview" },

@@ -17,7 +17,11 @@ export async function runSite(args, { packageRoot }) {
       await import("../arc42-site/native-previews.mjs");
     const count = await generatePreviews(
       resolve(process.cwd(), options.docs ?? "docs/architecture"),
-      { check: options.check, bundles: options.command === "diagrams" },
+      {
+        check: options.check,
+        bundles: options.command === "diagrams",
+        root: process.cwd(),
+      },
     );
     process.stdout.write(
       `${count} native diagram bundle(s) ${options.check ? "checked" : "generated"}\n`,

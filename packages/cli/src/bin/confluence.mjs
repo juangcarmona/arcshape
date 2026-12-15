@@ -23,7 +23,7 @@ export async function runConfluenceSync(options) {
 
   const baseUrl = parseBaseUrl(options.baseUrl);
   const docsDir = join(process.cwd(), options.docs ?? "docs/architecture");
-  const docs = await loadDocs(docsDir);
+  const docs = await loadDocs(docsDir, { root: process.cwd() });
   const html = await renderPage(docs);
   const targetDigest = digest(html);
   const manifestPath = join(

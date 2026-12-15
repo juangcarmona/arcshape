@@ -1,0 +1,47 @@
+<!-- pdac-scope: cited -->
+
+# Tasks
+
+<!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
+
+## 1. Admit the core registry contract
+
+- [ ] 1.1 Record the exact accepted #130 registry, graph-envelope, section/profile rules and conformance fixtures revision and evidence; verify implementation notes use its field names, relation cardinalities, and version rules before core graph work begins.
+
+## 2. Establish shared scoped source inventory
+
+- [ ] 2.1 Implement normalized root/exclusion resolution and deterministic source discovery; verify overlapping roots deduplicate and repository-relative scope is stable.
+- [ ] 2.2 Integrate the same scoped inventory with existing section loading and reader/export selection, including callers with an explicit project root; verify custom-root exclusions are honored, legacy narrative and typed section membership work, and unsupported typed output is reported rather than silently omitted.
+- [ ] 2.3 Include every authored source inside effective scope regardless of Git tracked, untracked, or ignored status unless an effective declared exclusion selects it out; diagnose traversal and symlink escape and verify inclusion, exclusion, and tree byte immutability with fixtures.
+
+## 3. Compile deterministic graph snapshots
+
+- [ ] 3.1 Implement registry-backed artifact identity, authored lifecycle labels, explicit exact-status selection, source/field locations, qualified references, and canonical serialization; verify default current-only selection, explicit proposed/superseded selection, filtered relation/global-rule provenance, and byte-identical graph output across reversed discovery order and repeated runs.
+- [ ] 3.2 Implement authored relations, derived inverse relations, endpoint/deployment semantics, runtime `uses-interfaces` resolution to interfaces, and `steps[].relationship` resolution to connection (`LINK`) identities; verify provenance is retained and global rules do not expand into synthetic per-artifact edges.
+- [ ] 3.3 Add duplicate, malformed, unknown-target, wrong-kind/cardinality, unsupported-version, and relation-cycle diagnostics; verify composition and supersession cycles fail while valid runtime call cycles remain representable.
+
+## 4. Add content freshness and explicit index lifecycle
+
+- [ ] 4.1 Implement content-bound snapshot provenance and read-only fresh loading; verify same-size edits with restored timestamps, changed configuration/inventory, ignored and untracked source changes, and concurrent edit retry/failure behavior.
+- [ ] 4.2 Implement plain explicit `index` build using disposable metadata, relation, citation references, and body offsets; verify cache bytes contain no copied narrative bodies and writes stay inside declared cache paths with atomic replacement.
+- [ ] 4.3 Implement strictly read-only `index --check`; verify missing, corrupt, stale, and current cache states are reported without creating, changing, or deleting cache data or a cache-local `.gitignore`.
+- [ ] 4.4 Implement corrupt/missing/version/scope-mismatched cache fallback for read-only graph operations; verify they rebuild in memory or fail explicitly and do not mutate ignored, untracked, or authored files.
+
+## 5. Add guarded virtual proposals
+
+- [ ] 5.1 Bind proposal guards to the admitted #134 pure helper at `535ae41` (normalized whole-byte `Uint8Array`, SHA-256 v1, 64 lowercase hexadecimal characters); verify its vectors and do not wait for or implement the full verifier.
+- [ ] 5.2 Implement complete-file proposal parsing and explicit replacement, addition, and removal guards using the admitted #134 digest contract; verify missing, stale, duplicate, conflicting, unused, malformed, and overlapping guards return located failures.
+- [ ] 5.3 Build a separate virtual graph, strip proposal-only guards from artifact validation while retaining source locations, and recheck bases before returning; verify current graph bytes and source files remain unchanged.
+- [ ] 5.4 Verify additions require absence, same-layer IDs collide, replacements preserve qualified identity only when explicitly guarded, and default graph/publication selection remains current.
+
+## 6. Expose graph entrypoints and qualify integration
+
+- [ ] 6.1 Add the graph/index API and command dispatch with per-command dynamic imports; verify a fresh cached metadata route avoids publication/browser dependencies while explicit compilation still loads its parser dependencies.
+- [ ] 6.2 Run graph, inventory, freshness, and overlay conformance suites over the admitted #130 fixtures; verify A03 acceptance assertions AC1–AC6 and AC8 have recorded evidence.
+- [ ] 6.3 Run repository-level compatibility checks for the existing validation, reader, and site build paths; verify no existing section or authored Markdown behavior regresses.
+- [ ] 6.4 After admission of the exact #142 A14-PERF-SEED revision, seed, manifests, and named measurement environment, run S/L index and query measurements; verify A03-AC7 reports source bytes, cache bytes, freshness status, and measured construction results without weakening correctness.
+
+## Workflow follow-up
+
+- Review the implementation and evidence with the designated Sol reviewer; do not sync or archive before review.
+- Refresh ProductShape citations after any cited product artifact changes, and verify all current OpenSpec documents have valid scope declarations and current citations.

@@ -82,6 +82,7 @@ describe("packed ArcShape package", () => {
           "./architecture-artifacts/schemas/v1/project.schema.json",
           "./architecture-artifacts/citations/digest-v1",
           "./architecture-artifacts/evidence/digest",
+          "./architecture-artifacts/graph",
         ].sort(),
       );
       const packageFileList = packageMetadata.files.map(({ path }) => path);
@@ -203,6 +204,8 @@ const artifactSchema = await import("@arcshape/cli/architecture-artifacts/schema
 const projectSchema = await import("@arcshape/cli/architecture-artifacts/schemas/v1/project.schema.json", { with: { type: "json" } });
 const citationDigest = await import("@arcshape/cli/architecture-artifacts/citations/digest-v1");
 const evidenceDigest = await import("@arcshape/cli/architecture-artifacts/evidence/digest");
+const graphApi = await import("@arcshape/cli/architecture-artifacts/graph");
+const graphResult = await graphApi.loadFreshArchitectureGraph(process.cwd());
 const artifact = { id: "BLK-packed", type: "building-block", title: "Packed block", summary: "Packed API", "arc42-section": "05", status: "current", responsibility: "Stores records.", evidence: [{ path: "src/storage.ts", digest: evidenceDigest.digestEvidenceBytes(new Uint8Array([0, 255])) }] };
 if (metadata.name !== "@arcshape/cli" || typeof validate.runValidate !== "function") process.exit(1);
 if (!registry.ARTIFACT_TYPES[artifact.type] || !artifactSchema.default.properties.evidence || !projectSchema.default.properties.schema || !projectSchema.default.properties['section-profile']) process.exit(2);
@@ -210,11 +213,26 @@ if (api.validateArtifact(artifact).length !== 0 || !/^sha256:[0-9a-f]{64}$/.test
 if (api.validateLegacyArtifact({ ...artifact, status: "Accepted" }).length !== 0) process.exit(4);
 if (citationDigest.computeArchitectureDigestV1(new Uint8Array()).length !== 74) process.exit(5);
 const coverage = api.sectionCoverageFor({ schema: "arcshape/v1", "section-profile": ["05", "01"] }, ["12", "05"]);
-if (coverage.profileSource !== "declared" || coverage.expectedSections.join(",") !== "01,05" || coverage.unlistedSections.join(",") !== "12") process.exit(6);`,
+if (coverage.profileSource !== "declared" || coverage.expectedSections.join(",") !== "01,05" || coverage.unlistedSections.join(",") !== "12") process.exit(6);
+if (!graphResult.graph || graphResult.graph.nodes.length !== 0 || graphResult.diagnostics.length !== 0 || graphResult.source !== "memory") process.exit(7);`,
         ],
         { cwd: repository, timeout: 30_000 },
       );
       expect(legacyImports.stderr).toBe("");
+
+      const publicArtifactContract = await execFileAsync(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          `import { ARTIFACT_TYPES, validateArtifact } from "@arcshape/cli/architecture-artifacts";
+import { RELATIONSHIPS } from "@arcshape/cli/architecture-artifacts/registry";
+const diagnostics = validateArtifact({ id: "smoke-context", type: "context-definition", title: "Smoke", summary: "Smoke context", "arc42-section": "01", status: "current", category: "purpose", definition: "A packed public contract check." });
+if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || diagnostics.length) process.exit(1);`,
+        ],
+        { cwd: repository, encoding: "utf8", timeout: 30_000 },
+      );
+      expect(publicArtifactContract.stderr).toBe("");
 
       const initialized = await runNpm(
         [
