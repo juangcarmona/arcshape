@@ -90,8 +90,11 @@ export async function loadDocs(docsDir, options = {}) {
       .join("/");
     const hasExplicitRoots =
       scopeOptions.roots?.length || sourceScope.config?.["architecture-roots"];
+    const alreadySelectedReaderRoot =
+      sourceScope.roots?.length === 1 && sourceScope.roots[0] === docsRelative;
     if (
       !hasExplicitRoots &&
+      !alreadySelectedReaderRoot &&
       !sourceScope.configDiagnostics?.length &&
       docsRelative &&
       !docsRelative.startsWith("../") &&

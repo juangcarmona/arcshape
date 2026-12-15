@@ -12,13 +12,28 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadDocs } from "../packages/cli/src/arc42-site/loadDocs.mjs";
 import {
   buildNavigationTree,
   humanizeSegment,
 } from "../packages/cli/src/arc42-site/shell.mjs";
 import { runValidate } from "../packages/cli/src/bin/validate.mjs";
+
+const loadProjectScopeCalls = vi.hoisted(() => vi.fn());
+vi.mock(
+  "../packages/cli/src/architecture-artifacts/graph.mjs",
+  async (importOriginal) => {
+    const graph = await importOriginal();
+    return {
+      ...graph,
+      loadProjectScope: async (...args) => {
+        loadProjectScopeCalls(...args);
+        return graph.loadProjectScope(...args);
+      },
+    };
+  },
+);
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
@@ -62,10 +77,26 @@ describe("architecture section directories", () => {
     ]);
   });
 
+  it("loads the canonical project scope only once when it already selects the reader root", async () => {
+    const fixture = await makeFixture();
+    loadProjectScopeCalls.mockClear();
+
+    await loadDocs(fixture.docsDir, { root: fixture.root });
+
+    expect(loadProjectScopeCalls).toHaveBeenCalledTimes(1);
+    expect(loadProjectScopeCalls).toHaveBeenCalledWith(fixture.root, {});
+  });
+
   it("loads an explicit example reader root outside the default architecture scope", async () => {
     const docsDir = join(packageRoot, "examples", "starwars-deathstar", "en");
+    loadProjectScopeCalls.mockClear();
+
     const docs = await loadDocs(docsDir, { root: packageRoot });
 
+    expect(loadProjectScopeCalls).toHaveBeenCalledTimes(2);
+    expect(loadProjectScopeCalls).toHaveBeenLastCalledWith(packageRoot, {
+      roots: ["examples/starwars-deathstar/en"],
+    });
     expect(docs.sections).toHaveLength(12);
     expect(docs.readme.title).toBe("Death Star architecture overview");
   });
