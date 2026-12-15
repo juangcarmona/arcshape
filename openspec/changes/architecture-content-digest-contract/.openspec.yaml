@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-15
+goal: Pin the R3 sha256-v1 byte contract and its vectors, independent of
+  citation parsing/resolution.
