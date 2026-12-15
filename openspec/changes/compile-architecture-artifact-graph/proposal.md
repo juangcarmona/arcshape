@@ -31,7 +31,7 @@ None. No existing OpenSpec capability describes the architecture artifact graph 
 
 Expected code areas are `packages/cli/src/arc42-site/loadDocs.mjs`, new graph/index modules under `packages/cli/src/`, the CLI command dispatcher, and focused unit/fixture coverage. The current dispatcher eagerly imports handlers; graph/query command startup will need a reviewed import boundary so fresh cached lookup can avoid publication/browser dependencies. No new runtime service or mandatory ProductShape dependency is introduced.
 
-The named start inputs are the #130 registry/graph-envelope contract, #134 A05-DIGEST-CONTRACT, and #142 A14-PERF-SEED. Implementation remains gated until each exact named slice is admitted with its revision and evidence. The proposal does not claim that a dependency issue being open or closed is sufficient.
+Core inventory and graph compilation start when the #130 registry/graph-envelope contract is admitted with its exact revision and evidence. The #134 A05-DIGEST-CONTRACT is required only before guarded proposal-overlay work; its pure digest helper is sufficient for that slice, while its full verifier remains outside this change. The #142 A14-PERF-SEED is required only for the S/L measurement and qualification task. These narrower gates do not serialize unrelated core work, and an issue's open/closed state alone is not admission evidence.
 
 ### Product definition impact review
 

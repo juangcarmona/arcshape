@@ -10,7 +10,7 @@ Provides one deterministic, source-grounded graph and disposable lookup index fo
 
 ### Requirement: Shared source inventory
 
-ArcShape MUST derive one normalized, deterministic inventory from configured roots, exclusions, and repository-contained paths, and expose its coverage to graph and publication consumers.
+ArcShape MUST derive one normalized, deterministic inventory from configured roots, effective exclusions, and repository-contained paths, and expose its coverage to graph and publication consumers. Git status and ignore rules MUST NOT exclude an in-scope authored source unless the effective declared exclusions do so.
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 
 #### Scenario: Consistent inventory coverage
@@ -20,6 +20,10 @@ ArcShape MUST derive one normalized, deterministic inventory from configured roo
 #### Scenario: Unsafe source path
 - **WHEN** a configured or discovered source escapes the declared roots through traversal or a symlink
 - **THEN** ArcShape reports the unsafe path and does not follow it outside the source scope
+
+#### Scenario: Ignored and untracked sources remain in scope
+- **WHEN** an authored source is inside the effective configured roots but Git marks it ignored or untracked
+- **THEN** ArcShape includes and fingerprints it unless an effective declared exclusion selects it out
 
 ### Requirement: Deterministic scoped graph
 
@@ -43,9 +47,9 @@ ArcShape MUST compile typed Markdown artifacts into a versioned graph with stabl
 ArcShape MUST preserve distinct composition, interface ownership and implementation, connection endpoint, runtime usage, deployment assignment, and global applicability semantics without duplicating derived relations.
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 
-#### Scenario: Runtime references declared topology
-- **WHEN** a runtime step references an interface or connection
-- **THEN** the graph resolves it against declared topology and records the source field
+#### Scenario: Runtime interfaces and connection steps use distinct fields
+- **WHEN** a runtime scenario declares `uses-interfaces` and a step declares `steps[].relationship`
+- **THEN** `uses-interfaces` resolves to interface identities and each `steps[].relationship` resolves to a connection (`LINK`) identity with its source field recorded
 
 #### Scenario: Cycles follow relation meaning
 - **WHEN** the graph contains a composition cycle and a separate valid runtime call cycle
@@ -70,7 +74,7 @@ ArcShape MUST preserve legacy section and untyped narrative behavior while index
 
 ### Requirement: Explicit disposable index lifecycle
 
-ArcShape MUST provide explicit index construction and checking for derived metadata, relation, and citation lookup data; read-only queries MUST NOT write managed state.
+ArcShape MUST provide an explicit `index` build for derived metadata, relation, and citation lookup data and a strictly read-only `index --check`; read-only operations MUST NOT write managed state.
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 
 #### Scenario: Explicit index construction
@@ -80,6 +84,10 @@ ArcShape MUST provide explicit index construction and checking for derived metad
 #### Scenario: Read-only cache miss
 - **WHEN** a read-only operation finds the index absent or unusable
 - **THEN** it rebuilds in memory or returns an explicit failure without writing the cache
+
+#### Scenario: Index check has no side effects
+- **WHEN** a maintainer runs `index --check` with a missing, corrupt, stale, or current cache and with or without a cache-local `.gitignore`
+- **THEN** ArcShape reports the cache state without creating, changing, or deleting any cache file or ignore file
 
 ### Requirement: Content-bound freshness
 
@@ -93,6 +101,10 @@ ArcShape MUST bind graph freshness to source bytes, normalized scope, relevant c
 #### Scenario: Inventory or cache changes
 - **WHEN** a source is added, removed, or reclassified, or the cache is corrupt or deleted
 - **THEN** ArcShape rebuilds from current inputs in memory or reports that no fresh snapshot is available
+
+#### Scenario: Ignored and untracked source changes invalidate freshness
+- **WHEN** an in-scope ignored or untracked source is added, changed, or removed
+- **THEN** the inventory fingerprint changes and a prior cache is not reported current
 
 #### Scenario: Concurrent edits are observed
 - **WHEN** inventory or source bytes change during snapshot construction or before result emission
