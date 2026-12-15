@@ -20,7 +20,7 @@ Creates reservations and returns the stable result for retries.
 
 Evidence: this is an authored synthetic contract example, not a claim about a deployed system. The metadata status is authoritative; ADR-0001 remains proposed.
 
-The service implements [IF-RESERVE](IF-RESERVE.md), receives requests through [CONN-reservation](CONN-reservation.md), and is placed by [DEP-reservation](DEP-reservation.md).
+The service implements [IF-RESERVE](IF-RESERVE.md), receives requests through [CONN-reservation](CONN-reservation.md), and is placed by [DEP-reservation](DEP-reservation.md). [ADR-0002](ADR-0002.md) is a synthetic current decision example for this block; [ADR-0001](ADR-0001.md) remains proposed.
 
 Inference: the documented relationship and behavior follow from the synthetic contract above.
 

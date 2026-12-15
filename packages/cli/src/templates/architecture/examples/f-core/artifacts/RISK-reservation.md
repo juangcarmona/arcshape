@@ -18,7 +18,7 @@ Losing a committed key can allow a retry to duplicate a reservation.
 
 Evidence: this is an authored synthetic contract example, not a claim about a deployed system. The metadata status is authoritative; ADR-0001 remains proposed.
 
-This exposure affects [BLK-reservation](BLK-reservation.md) and [CONCEPT-idempotency](CONCEPT-idempotency.md); the related [retry-window debt](DEBT-retry-window.md) tracks mitigation work.
+This exposure affects [BLK-reservation](BLK-reservation.md) and [CONCEPT-idempotency](CONCEPT-idempotency.md); the related [retry-window debt](DEBT-retry-window.md) tracks mitigation work. [ADR-0002](ADR-0002.md) is a synthetic current decision example related to this risk; [ADR-0001](ADR-0001.md) remains proposed.
 
 Inference: the documented relationship and behavior follow from the synthetic contract above.
 

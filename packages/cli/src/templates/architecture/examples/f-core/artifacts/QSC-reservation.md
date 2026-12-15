@@ -20,7 +20,7 @@ A repeated request returns the same reservation without duplicate writes.
 
 Evidence: this is an authored synthetic contract example, not a claim about a deployed system. The metadata status is authoritative; ADR-0001 remains proposed.
 
-This scenario serves [STK-household](STK-household.md) and measures the recovered outcome in [RUN-retry](RUN-retry.md).
+This scenario serves [STK-household](STK-household.md) and measures the recovered outcome in [RUN-retry](RUN-retry.md). [ADR-0002](ADR-0002.md) is a synthetic current decision example related to this quality condition; [ADR-0001](ADR-0001.md) remains proposed.
 
 Inference: the documented relationship and behavior follow from the synthetic contract above.
 

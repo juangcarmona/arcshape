@@ -27,6 +27,31 @@ const templateRoot = path.join(
 );
 const fCoreRoot = path.join(templateRoot, "examples/f-core");
 const kindNames = Object.keys(ARTIFACT_TYPES).sort();
+const originalFCoreIdentities = [
+  "arcshape:CTX-reservation",
+  "arcshape:STK-household",
+  "arcshape:CONSTRAINT-idempotency",
+  "arcshape:SOL-idempotency",
+  "arcshape:PTN-client",
+  "arcshape:BLK-platform",
+  "arcshape:BLK-reservation",
+  "arcshape:IF-RESERVE",
+  "arcshape:CONN-reservation",
+  "arcshape:VIEW-structure",
+  "arcshape:RUN-retry",
+  "arcshape:VIEW-runtime",
+  "arcshape:ENV-production",
+  "arcshape:NODE-app",
+  "arcshape:DEP-reservation",
+  "arcshape:VIEW-deployment",
+  "arcshape:CONCEPT-idempotency",
+  "arcshape:ADR-0001",
+  "arcshape:QSC-reservation",
+  "arcshape:RISK-reservation",
+  "arcshape:DEBT-retry-window",
+  "arcshape:TERM-idempotency",
+  "arcshape:CONCEPT-analytics",
+].sort();
 
 const readArtifactFiles = async (manifest) =>
   Promise.all(
@@ -261,6 +286,11 @@ describe("canonical F-CORE example", () => {
     expect(artifacts.map(({ id }) => `arcshape:${id}`).sort()).toEqual(
       [...manifest.expectedIdentities].sort(),
     );
+    expect(manifest.expectedIdentities).toEqual(
+      expect.arrayContaining(originalFCoreIdentities),
+    );
+    expect(artifacts).toHaveLength(25);
+    expect(new Set(artifacts.map(({ type }) => type)).size).toBe(19);
     expect(authoredEdges(artifacts)).toEqual(
       [...manifest.authoredEdges].sort((left, right) =>
         JSON.stringify(left).localeCompare(JSON.stringify(right)),
@@ -290,6 +320,35 @@ describe("canonical F-CORE example", () => {
     for (const viewId of ["VIEW-structure", "VIEW-runtime", "VIEW-deployment"])
       expect(byId.get(viewId).includes).toContain("BLK-reservation");
     expect(byId.get("ADR-0001").status).toBe("proposed");
+    expect(byId.get("ADR-0000").status).toBe("superseded");
+    expect(byId.get("ADR-0002").status).toBe("current");
+    expect(byId.get("ADR-0002").supersedes).toEqual(["ADR-0000"]);
+    expect(byId.get("ADR-0002")["decides-for"]).toEqual([
+      "BLK-reservation",
+      "IF-RESERVE",
+    ]);
+    const adr0Source = records.find(
+      ({ metadata }) => metadata.id === "ADR-0000",
+    ).source;
+    const adr2Source = records.find(
+      ({ metadata }) => metadata.id === "ADR-0002",
+    ).source;
+    for (const source of [adr0Source, adr2Source]) {
+      expect(source).toMatch(/synthetic qualification fixture/i);
+      expect(source).toMatch(/no real human approval/i);
+      expect(source).toMatch(/runtime conformance/i);
+    }
+    for (const relatedId of [
+      "BLK-reservation",
+      "IF-RESERVE",
+      "QSC-reservation",
+      "RISK-reservation",
+    ]) {
+      const source = records.find(
+        ({ metadata }) => metadata.id === relatedId,
+      ).source;
+      expect(source).toContain("[ADR-0002](ADR-0002.md)");
+    }
     expect(byId.has("CONCEPT-analytics")).toBe(true);
     const retryNarrative = records.find(
       ({ metadata }) => metadata.id === "RUN-retry",
@@ -315,6 +374,20 @@ describe("canonical F-CORE example", () => {
     const diagnostics = validateRelationships(mutated);
     expect(diagnostics.map(({ code }) => code)).toContain(
       manifest.deliberateMutations[0].expectedDiagnostic,
+    );
+  });
+
+  it("rejects a cycle in the synthetic ADR supersession chain", async () => {
+    const manifest = JSON.parse(
+      await readFile(path.join(fCoreRoot, "expected-relations.json"), "utf8"),
+    );
+    const records = await readArtifactFiles(manifest);
+    const mutated = records.map(({ metadata }) => ({ ...metadata }));
+    const superseded = mutated.find(({ id }) => id === "ADR-0000");
+    superseded.supersedes = ["ADR-0002"];
+    const diagnostics = validateRelationships(mutated);
+    expect(diagnostics.map(({ code }) => code)).toContain(
+      "ADR_SUPERSESSION_CYCLE",
     );
   });
 });
