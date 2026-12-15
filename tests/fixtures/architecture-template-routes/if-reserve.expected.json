@@ -1,0 +1,20 @@
+{
+  "routeId": "IF-RESERVE",
+  "selected": [
+    { "kind": "interface", "path": "families/interface.md", "bytes": 1004 },
+    {
+      "kind": "runtime-scenario",
+      "path": "families/runtime-scenario.md",
+      "bytes": 1027
+    },
+    {
+      "kind": "crosscutting-concept",
+      "path": "families/crosscutting-concept.md",
+      "bytes": 977
+    }
+  ],
+  "omitted": [
+    { "kind": "deployment", "path": "families/deployment.md" },
+    { "kind": "technical-term", "path": "families/technical-term.md" }
+  ]
+}
