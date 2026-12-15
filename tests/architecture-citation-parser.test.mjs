@@ -235,6 +235,38 @@ describe("architecture citation marker parser", () => {
     ]);
   });
 
+  it("does not let tag-like text inside an ordinary comment hide a live marker", () => {
+    const live = localMarker("IF-AFTER-COMMENT");
+    const source = "<!-- <div title=' -->\n\n`<plaintext>`\n\n" + live;
+    const parsed = parseArchitectureCitations(source);
+    expect(
+      parsed.map(({ targetId, startOffset }) => [targetId, startOffset]),
+    ).toEqual([["arcshape:IF-AFTER-COMMENT", source.indexOf(live)]]);
+  });
+
+  it.each([
+    [
+      "blockquote",
+      (marker) => `> ${marker.replaceAll("\n", "\n> ")}\n\n${marker}`,
+    ],
+    [
+      "list item",
+      (marker) => `- ${marker.replaceAll("\n", "\n  ")}\n\n${marker}`,
+    ],
+  ])(
+    "maps repeated multiline markers to the first %s occurrence",
+    (_name, makeSource) => {
+      const marker = `<!-- arcshape:cite\n  id="IF-REPEATED-MULTILINE" hash="sha256-v1:${digest}" -->`;
+      const source = makeSource(marker);
+      const parsed = parseArchitectureCitations(source);
+      expect(parsed.map(({ startOffset }) => startOffset)).toEqual([
+        source.indexOf("<!--"),
+        source.lastIndexOf("<!--"),
+      ]);
+      expect(parsed.every(({ status }) => status === "valid")).toBe(true);
+    },
+  );
+
   it("retains unfinished quoted-attribute state across Markdown tokens", () => {
     const beforeClose = localMarker("IF-UNFINISHED-ATTRIBUTE");
     const afterClose = localMarker("IF-AFTER-ATTRIBUTE");

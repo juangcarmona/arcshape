@@ -23,26 +23,22 @@ export function parseArchitectureCitations(markdown, options = {}) {
   const sourcePath = options.path ?? "<markdown>";
   const lines = indexSourceLines(markdown);
   const htmlCommentCandidates = new Map();
-  const htmlSlices = [];
-  const tagContext = { open: false, quote: null };
+  const markdownLiteralSlices = [];
   collectHtmlCommentCandidates(
     marked.lexer(markdown),
     markdown,
     lines,
     0,
     htmlCommentCandidates,
-    htmlSlices,
-    tagContext,
+    markdownLiteralSlices,
   );
 
   // parse5 supplies HTML's tokenizer/tree-builder rules without executing
-  // scripts or loading a browser DOM. Marked's HTML-token spans below keep
-  // comments in Markdown code and escaped text inert.
+  // scripts or loading a browser DOM. Masking only Marked code and escape
+  // tokens keeps Markdown literals inert while source offsets stay unchanged.
   const htmlDocument = parseHtml(
-    maskMarkdownOutsideHtml(markdown, htmlSlices),
-    {
-      sourceCodeLocationInfo: true,
-    },
+    maskMarkdownLiterals(markdown, markdownLiteralSlices),
+    { sourceCodeLocationInfo: true },
   );
   const liveCommentOffsets = new Set();
   visitHtmlNodes(htmlDocument, (node) => {
@@ -104,19 +100,22 @@ function collectHtmlCommentCandidates(
   lines,
   fromOffset,
   candidates,
-  htmlSlices,
-  tagContext,
+  markdownLiteralSlices,
 ) {
   let cursor = fromOffset;
   for (const token of tokens ?? []) {
     if (typeof token.raw !== "string") continue;
-    const location = locateToken(token.raw, source, lines, cursor);
+    const location = locateToken(
+      token.raw,
+      source,
+      lines,
+      cursor,
+      token.type === "html" && /\r|\n/.test(token.raw),
+    );
     if (!location) continue;
 
     if (token.type === "html") {
       const normalizedRaw = token.raw.replace(/\r\n?/g, "\n");
-      addMappedHtmlSlices(normalizedRaw, location.rawLines, htmlSlices);
-      advanceTagContext(normalizedRaw, tagContext);
       let rawCursor = 0;
       while ((rawCursor = normalizedRaw.indexOf("<!--", rawCursor)) >= 0) {
         const sourceOffset = mappedRawOffset(
@@ -133,10 +132,12 @@ function collectHtmlCommentCandidates(
         });
         rawCursor += 4;
       }
-    } else if (tagContext.open && !token.tokens?.length) {
-      const normalizedRaw = token.raw.replace(/\r\n?/g, "\n");
-      addMappedHtmlSlices(normalizedRaw, location.rawLines, htmlSlices);
-      advanceTagContext(normalizedRaw, tagContext);
+    } else if (["code", "codespan", "escape"].includes(token.type)) {
+      addMappedSlices(
+        token.raw.replace(/\r\n?/g, "\n"),
+        location.rawLines,
+        markdownLiteralSlices,
+      );
     }
 
     const children = token.type === "list" ? token.items : token.tokens;
@@ -147,8 +148,7 @@ function collectHtmlCommentCandidates(
         lines,
         location.startOffset,
         candidates,
-        htmlSlices,
-        tagContext,
+        markdownLiteralSlices,
       );
     }
 
@@ -156,11 +156,11 @@ function collectHtmlCommentCandidates(
   }
 }
 
-function addMappedHtmlSlices(normalizedRaw, rawLines, htmlSlices) {
+function addMappedSlices(normalizedRaw, rawLines, slices) {
   for (const [rawLineIndex, rawLine] of normalizedRaw.split("\n").entries()) {
     const mapping = rawLines[rawLineIndex];
     if (mapping && rawLine.length > 0) {
-      htmlSlices.push({
+      slices.push({
         start: mapping.sourceLine.start + mapping.column,
         length: rawLine.length,
       });
@@ -168,39 +168,13 @@ function addMappedHtmlSlices(normalizedRaw, rawLines, htmlSlices) {
   }
 }
 
-function advanceTagContext(raw, context) {
-  for (let cursor = 0; cursor < raw.length; cursor += 1) {
-    const character = raw[cursor];
-    if (context.open) {
-      if (context.quote) {
-        if (character === context.quote) context.quote = null;
-      } else if (character === '"' || character === "'") {
-        context.quote = character;
-      } else if (character === ">") {
-        context.open = false;
-      }
-      continue;
-    }
-
-    if (character !== "<") continue;
-    let nameOffset = cursor + 1;
-    if (raw[nameOffset] === "/") nameOffset += 1;
-    if (!/[A-Za-z]/.test(raw[nameOffset] ?? "")) continue;
-    context.open = true;
-    cursor = nameOffset;
-  }
-}
-
-function maskMarkdownOutsideHtml(source, htmlSlices) {
+function maskMarkdownLiterals(source, slices) {
   const characters = source.split("");
-  for (let index = 0; index < characters.length; index += 1) {
-    if (characters[index] !== "\r" && characters[index] !== "\n") {
-      characters[index] = " ";
-    }
-  }
-  for (const { start, length } of htmlSlices) {
+  for (const { start, length } of slices) {
     for (let offset = start; offset < start + length; offset += 1) {
-      characters[offset] = source[offset];
+      if (characters[offset] !== "\r" && characters[offset] !== "\n") {
+        characters[offset] = " ";
+      }
     }
   }
   return characters.join("");
@@ -213,13 +187,18 @@ function visitHtmlNodes(node, visit) {
     visitHtmlNodes(child, visit);
 }
 
-function locateToken(raw, source, lines, fromOffset) {
+function locateToken(
+  raw,
+  source,
+  lines,
+  fromOffset,
+  preferLineMapping = false,
+) {
   const normalizedRaw = raw.replace(/\r\n?/g, "\n");
   const exactOffset = source.indexOf(raw, fromOffset);
-  if (exactOffset >= 0) {
+  if (!preferLineMapping && exactOffset >= 0) {
     return mapRawLines(normalizedRaw, source, lines, exactOffset);
   }
-
   const rawLines = normalizedRaw.split("\n");
   const firstLineIndex = rawLines.findIndex((line) => line.length > 0);
   if (firstLineIndex < 0) {
@@ -281,7 +260,9 @@ function locateToken(raw, source, lines, fromOffset) {
     };
   }
 
-  return null;
+  return exactOffset >= 0
+    ? mapRawLines(normalizedRaw, source, lines, exactOffset)
+    : null;
 }
 
 function mapRawLines(raw, source, lines, startOffset) {
