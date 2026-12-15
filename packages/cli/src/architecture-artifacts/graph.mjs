@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import {
   lstat,
   mkdir,
-  readFile,
+  open,
   readdir,
   rename,
   realpath,
@@ -10,7 +10,6 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { dirname, relative, resolve, sep } from "node:path";
-import ignore from "ignore";
 import {
   parseArtifactMarkdown,
   validateParsedArtifact,
@@ -22,6 +21,7 @@ import {
   RELATIONSHIPS,
 } from "./index.mjs";
 import { computeArchitectureDigestV1 } from "./citations/digest-v1.mjs";
+import { createSourceExclusionMatcher } from "./source-exclusions.mjs";
 
 const CACHE_VERSION = 1;
 const GRAPH_COMPILER_VERSION = "a03-1";
@@ -37,10 +37,93 @@ function inventoryIdentity(inventory) {
     roles,
   }));
 }
+function scopeFingerprint(scope) {
+  return sha256(
+    Buffer.from(
+      JSON.stringify({
+        roots: { architecture: scope.roots, consumer: scope.consumerRoots },
+        config: scope.config,
+        compiler: GRAPH_COMPILER_VERSION,
+        contract: CONTRACT_VERSION,
+      }),
+    ),
+  );
+}
+function referenceIdentity(value) {
+  if (typeof value === "string")
+    return value.includes(":") ? value : `arcshape:${value}`;
+  if (value && typeof value === "object") {
+    if (typeof value.provider === "string" && typeof value.id === "string")
+      return qualifyIdentity(value.provider, value.id);
+    if (typeof value.id === "string") return referenceIdentity(value.id);
+  }
+  return undefined;
+}
 const inside = (root, path) => {
   const rel = relative(root, path);
   return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`));
 };
+
+async function resolveContainedPath(
+  root,
+  path,
+  { rejectSymlinks = false } = {},
+) {
+  const absolute = resolve(path);
+  if (!inside(root, absolute)) throw new Error("PATH_ESCAPE");
+  const parts = relative(root, absolute).split(sep).filter(Boolean);
+  let current = root;
+  let realPath = root;
+  let info = await lstat(root);
+  let targetInfo = info;
+  for (const [index, part] of parts.entries()) {
+    current = resolve(current, part);
+    try {
+      info = await lstat(current);
+    } catch (error) {
+      if (error.code === "ENOENT")
+        return { absolute, realPath: null, info: null };
+      throw error;
+    }
+    if (info.isSymbolicLink()) {
+      if (rejectSymlinks) throw new Error("PATH_SYMLINK");
+    }
+    realPath = await realpath(current);
+    if (!inside(root, realPath)) throw new Error("PATH_ESCAPE");
+    targetInfo = await lstat(realPath);
+    if (index < parts.length - 1) {
+      if (!targetInfo.isDirectory()) throw new Error("PATH_NOT_DIRECTORY");
+    }
+  }
+  return { absolute, realPath, info, targetInfo };
+}
+
+// Resolving and checking every ancestor before and after the read detects
+// ordinary path replacement. It does not claim an atomic filesystem snapshot.
+async function readContainedBytes(root, path, options = {}) {
+  const before = await resolveContainedPath(root, path, options);
+  if (!before.info || !before.targetInfo?.isFile() || !before.realPath)
+    throw new Error("PATH_MISSING_OR_NOT_FILE");
+  const handle = await open(before.realPath, "r");
+  let bytes;
+  let opened;
+  try {
+    opened = await handle.stat();
+    if (!opened.isFile()) throw new Error("PATH_NOT_FILE");
+    bytes = await handle.readFile();
+  } finally {
+    await handle.close();
+  }
+  const after = await resolveContainedPath(root, path, options);
+  if (
+    after.realPath !== before.realPath ||
+    !after.targetInfo ||
+    after.targetInfo.dev !== opened.dev ||
+    after.targetInfo.ino !== opened.ino
+  )
+    throw new Error("PATH_CHANGED_DURING_READ");
+  return bytes;
+}
 
 function parseArgs(args) {
   const values = new Map();
@@ -64,20 +147,39 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
   root = await realpath(root);
   const configPath = resolve(root, ".arcshape/config.yaml");
   let config = { schema: "arcshape/v1" };
+  const configDiagnostics = [];
+  const traversalDiagnostics = [];
   try {
-    const configSource = await readFile(configPath, "utf8");
-    const yaml = await import("js-yaml");
-    config = yaml.load(configSource, { schema: yaml.JSON_SCHEMA });
+    const configFile = await resolveContainedPath(root, configPath, {
+      rejectSymlinks: true,
+    });
+    if (configFile.info) {
+      const configSource = await readContainedBytes(root, configPath, {
+        rejectSymlinks: true,
+      });
+      const yaml = await import("js-yaml");
+      config = yaml.load(configSource.toString("utf8"), {
+        schema: yaml.JSON_SCHEMA,
+      });
+    }
   } catch (error) {
-    if (error.code !== "ENOENT") throw error;
+    configDiagnostics.push({
+      code: "PROJECT_CONFIG_PATH_UNSAFE",
+      file: ".arcshape/config.yaml",
+      field: "path",
+      message: `Project configuration could not be read safely (${error.message}).`,
+    });
   }
-  const configDiagnostics = validateProjectConfig(config, { file: configPath });
+  configDiagnostics.push(
+    ...validateProjectConfig(config, { file: configPath }),
+  );
   if (configDiagnostics.length)
     return {
       root,
       config,
       configPath,
       configDiagnostics,
+      traversalDiagnostics,
       files: [],
       inventory: [],
     };
@@ -97,44 +199,113 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
   const consumerRoots = normalizeRoots(
     config["consumer-roots"] ?? ["docs", "openspec"],
   );
-  const patterns = [
-    ...(config.exclusions ?? []),
-    ".arcshape/cache/**",
-    ".arcshape/proposals/**",
-    "node_modules/**",
-    ".git/**",
-  ];
-  const matcher = ignore().add(patterns);
+  const matcher = createSourceExclusionMatcher(config);
   const files = new Map();
-  const traversalDiagnostics = [];
-  async function visit(current, role) {
+  const visited = new Set();
+  const directoryAliases = new Map();
+  function traversalFailure(code, path, message) {
+    traversalDiagnostics.push({
+      code,
+      file: slash(relative(root, path)),
+      field: "path",
+      message,
+    });
+  }
+  async function visit(current, role, ancestry = []) {
+    let resolvedCurrent;
+    try {
+      resolvedCurrent = await resolveContainedPath(root, current);
+    } catch (error) {
+      traversalFailure(
+        error.message === "PATH_ESCAPE"
+          ? "SOURCE_SYMLINK_ESCAPE"
+          : "SOURCE_PATH_UNSAFE",
+        current,
+        `Source path could not be traversed safely (${error.message}).`,
+      );
+      return;
+    }
+    if (!resolvedCurrent.info) return;
+    if (!resolvedCurrent.targetInfo.isDirectory()) {
+      traversalFailure(
+        "SOURCE_PATH_NOT_DIRECTORY",
+        current,
+        "Source root is not a directory.",
+      );
+      return;
+    }
+    const canonical = resolvedCurrent.realPath;
+    if (ancestry.includes(canonical)) {
+      traversalFailure(
+        "SOURCE_SYMLINK_CYCLE",
+        current,
+        "Source directory symlink creates a traversal cycle.",
+      );
+      return;
+    }
+    const logical = slash(relative(root, resolve(current)));
+    const alias = directoryAliases.get(canonical);
+    if (alias && alias !== logical) {
+      traversalFailure(
+        "SOURCE_SYMLINK_ALIAS",
+        current,
+        `Source directory aliases '${alias}'; alias traversal is rejected.`,
+      );
+      return;
+    }
+    directoryAliases.set(canonical, logical);
+    const visitKey = `${canonical}\0${role}`;
+    if (visited.has(visitKey)) return;
+    visited.add(visitKey);
     let entries;
     try {
-      entries = await readdir(current, { withFileTypes: true });
+      entries = await readdir(canonical, { withFileTypes: true });
     } catch (error) {
-      if (error.code === "ENOENT") return;
-      throw error;
+      traversalFailure(
+        "SOURCE_DIRECTORY_READ_FAILED",
+        current,
+        `Source directory could not be read (${error.message}).`,
+      );
+      return;
     }
     entries.sort((a, b) => a.name.localeCompare(b.name, "en"));
     for (const entry of entries) {
       const path = resolve(current, entry.name);
       const rel = slash(relative(root, path));
       if (matcher.ignores(rel)) continue;
-      const info = await lstat(path);
-      if (info.isSymbolicLink()) {
-        const target = await realpath(path).catch(() => null);
-        if (!target || !inside(root, target))
-          traversalDiagnostics.push({
-            code: "SOURCE_SYMLINK_ESCAPE",
-            file: rel,
-            field: "path",
-            message: "Source symlink escapes the repository.",
-          });
-        else if ((await lstat(target)).isDirectory()) await visit(target, role);
-        else if (/\.md$/i.test(target))
-          files.set(path, new Set([...(files.get(path) ?? []), role]));
-      } else if (info.isDirectory()) await visit(path, role);
-      else if (info.isFile() && /\.md$/i.test(path))
+      let candidate;
+      try {
+        candidate = await resolveContainedPath(root, path);
+      } catch (error) {
+        traversalFailure(
+          error.message === "PATH_ESCAPE"
+            ? "SOURCE_SYMLINK_ESCAPE"
+            : "SOURCE_PATH_UNSAFE",
+          path,
+          `Source path could not be traversed safely (${error.message}).`,
+        );
+        continue;
+      }
+      if (!candidate.info) {
+        traversalFailure(
+          "SOURCE_CHANGED",
+          path,
+          "Source path disappeared during discovery.",
+        );
+        continue;
+      }
+      if (
+        candidate.info.isSymbolicLink() &&
+        !inside(root, candidate.realPath)
+      ) {
+        traversalFailure(
+          "SOURCE_SYMLINK_ESCAPE",
+          path,
+          "Source symlink escapes the repository.",
+        );
+      } else if (candidate.targetInfo.isDirectory()) {
+        await visit(path, role, [...ancestry, canonical]);
+      } else if (candidate.targetInfo.isFile() && /\.md$/i.test(path))
         files.set(path, new Set([...(files.get(path) ?? []), role]));
     }
   }
@@ -153,23 +324,7 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
         });
         continue;
       }
-      const info = await lstat(path).catch((error) =>
-        error.code === "ENOENT" ? null : Promise.reject(error),
-      );
-      if (!info) continue;
-      const target = info.isSymbolicLink()
-        ? await realpath(path).catch(() => null)
-        : path;
-      if (!target || !inside(root, target)) {
-        traversalDiagnostics.push({
-          code: "SOURCE_SYMLINK_ESCAPE",
-          file: value,
-          field: "path",
-          message: "Configured source root resolves outside the repository.",
-        });
-        continue;
-      }
-      await visit(target, role);
+      await visit(path, role);
     }
   const ordered = [...files.keys()].sort((a, b) =>
     slash(relative(root, a)).localeCompare(slash(relative(root, b)), "en"),
@@ -178,7 +333,19 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
   for (let start = 0; start < ordered.length; start += 32) {
     const batch = await Promise.all(
       ordered.slice(start, start + 32).map(async (path) => {
-        const bytes = await readFile(path);
+        let bytes;
+        try {
+          bytes = await readContainedBytes(root, path);
+        } catch (error) {
+          traversalFailure(
+            error.message === "PATH_ESCAPE"
+              ? "SOURCE_SYMLINK_ESCAPE"
+              : "SOURCE_CHANGED",
+            path,
+            `Source file could not be read safely (${error.message}).`,
+          );
+          return null;
+        }
         return {
           path: slash(relative(root, path)),
           bytes: bytes.length,
@@ -191,7 +358,7 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
         };
       }),
     );
-    inventory.push(...batch);
+    inventory.push(...batch.filter(Boolean));
   }
   return {
     root,
@@ -206,57 +373,16 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
   };
 }
 
-async function compileOnce(root, options) {
-  const scope = await loadProjectScope(root, options);
-  const diagnostics = [
-    ...scope.configDiagnostics,
-    ...(scope.traversalDiagnostics ?? []),
-  ];
-  if (diagnostics.length) return { graph: null, diagnostics, scope };
-  const artifacts = [];
-  const bodyRanges = new Map();
-  const inventory = scope.inventory.map((item) => ({ ...item }));
+function buildGraphSnapshot(
+  scope,
+  artifacts,
+  inventory,
+  bodyRanges,
+  initialDiagnostics = [],
+  sourceDigests = new Map(),
+) {
+  const diagnostics = [...initialDiagnostics];
   const inventoryByPath = new Map(inventory.map((item) => [item.path, item]));
-  for (const path of scope.files) {
-    const bytes = await readFile(path);
-    const source = bytes.toString("utf8");
-    const parsed = parseArtifactMarkdown(
-      source,
-      slash(relative(scope.root, path)),
-    );
-    if (!parsed.typed) {
-      diagnostics.push(
-        ...parsed.diagnostics.filter(
-          (item) => item.code !== "ARTIFACT_FRONTMATTER_MISSING",
-        ),
-      );
-      continue;
-    }
-    const sourceInventory = inventoryByPath.get(parsed.file);
-    if (sourceInventory) sourceInventory.classification = "typed-artifact";
-    const relativeParts = relative(scope.root, path).split(sep);
-    const sectionPart = relativeParts
-      .slice(0, -1)
-      .find((part) => /^(0[1-9]|1[0-2])(?:-|$)/.test(part));
-    const directorySection = sectionPart
-      ? /^(0[1-9]|1[0-2])(?:-|$)/.exec(sectionPart)?.[1]
-      : undefined;
-    diagnostics.push(
-      ...validateParsedArtifact(parsed, {
-        file: parsed.file,
-        ...(directorySection ? { containingSection: directorySection } : {}),
-      }),
-    );
-    artifacts.push({
-      ...parsed.metadata,
-      file: parsed.file,
-      fieldLines: parsed.fieldLines,
-    });
-    bodyRanges.set(parsed.file, {
-      offset: bytes.length - Buffer.byteLength(parsed.body),
-      length: Buffer.byteLength(parsed.body),
-    });
-  }
   const byId = new Map();
   for (const artifact of artifacts) {
     if (byId.has(artifact.id))
@@ -280,7 +406,9 @@ async function compileOnce(root, options) {
       status: artifact.status,
       section: artifact["arc42-section"],
       source: artifact.file,
-      sourceDigest: inventoryByPath.get(artifact.file)?.digest,
+      sourceDigest:
+        sourceDigests.get(artifact.file) ??
+        inventoryByPath.get(artifact.file)?.digest,
       fieldLines: artifact.fieldLines,
       bodyByteRange: bodyRanges.get(artifact.file),
       applicability: {
@@ -311,8 +439,7 @@ async function compileOnce(root, options) {
       if (values === undefined) return;
       for (const value of Array.isArray(values) ? values : [values]) {
         if (value === "*") continue;
-        const raw = typeof value === "string" ? value : value?.id;
-        const target = raw?.includes(":") ? raw : `arcshape:${raw}`;
+        const target = referenceIdentity(value);
         const fieldLine =
           artifact.fieldLines?.[field] ??
           artifact.fieldLines?.[field.split(".")[0]];
@@ -374,16 +501,7 @@ async function compileOnce(root, options) {
     schema: "arcshape/graph-v1",
     compilerVersion: GRAPH_COMPILER_VERSION,
     contractVersion: CONTRACT_VERSION,
-    scopeFingerprint: sha256(
-      Buffer.from(
-        JSON.stringify({
-          roots: { architecture: scope.roots, consumer: scope.consumerRoots },
-          config: scope.config,
-          compiler: GRAPH_COMPILER_VERSION,
-          contract: CONTRACT_VERSION,
-        }),
-      ),
-    ),
+    scopeFingerprint: scopeFingerprint(scope),
     inventoryFingerprint: sha256(
       Buffer.from(JSON.stringify(inventoryIdentity(inventory))),
     ),
@@ -394,6 +512,79 @@ async function compileOnce(root, options) {
     globalRules,
   };
   return { graph: diagnostics.length ? null : graph, diagnostics, scope };
+}
+
+async function compileOnce(root, options) {
+  const scope = await loadProjectScope(root, options);
+  const diagnostics = [
+    ...scope.configDiagnostics,
+    ...(scope.traversalDiagnostics ?? []),
+  ];
+  if (diagnostics.length) return { graph: null, diagnostics, scope };
+  const artifacts = [];
+  const bodyRanges = new Map();
+  const inventory = scope.inventory.map((item) => ({ ...item }));
+  const inventoryByPath = new Map(inventory.map((item) => [item.path, item]));
+  for (const path of scope.files) {
+    let bytes;
+    try {
+      bytes = await readContainedBytes(scope.root, path);
+    } catch (error) {
+      diagnostics.push({
+        code: "SOURCE_CHANGED",
+        file: slash(relative(scope.root, path)),
+        field: "source",
+        message: `Architecture source could not be read safely (${error.message}).`,
+      });
+      continue;
+    }
+    const source = bytes.toString("utf8");
+    const parsed = parseArtifactMarkdown(
+      source,
+      slash(relative(scope.root, path)),
+    );
+    if (!parsed.typed || !Object.hasOwn(parsed.metadata ?? {}, "type")) {
+      const sourceInventory = inventoryByPath.get(parsed.file);
+      if (sourceInventory) sourceInventory.classification = "untyped-source";
+      diagnostics.push(
+        ...parsed.diagnostics.filter(
+          (item) => item.code !== "ARTIFACT_FRONTMATTER_MISSING",
+        ),
+      );
+      continue;
+    }
+    const sourceInventory = inventoryByPath.get(parsed.file);
+    if (sourceInventory) sourceInventory.classification = "typed-artifact";
+    const relativeParts = relative(scope.root, path).split(sep);
+    const sectionPart = relativeParts
+      .slice(0, -1)
+      .find((part) => /^(0[1-9]|1[0-2])(?:-|$)/.test(part));
+    const directorySection = sectionPart
+      ? /^(0[1-9]|1[0-2])(?:-|$)/.exec(sectionPart)?.[1]
+      : undefined;
+    diagnostics.push(
+      ...validateParsedArtifact(parsed, {
+        file: parsed.file,
+        ...(directorySection ? { containingSection: directorySection } : {}),
+      }),
+    );
+    artifacts.push({
+      ...parsed.metadata,
+      file: parsed.file,
+      fieldLines: parsed.fieldLines,
+    });
+    bodyRanges.set(parsed.file, {
+      offset: bytes.length - Buffer.byteLength(parsed.body),
+      length: Buffer.byteLength(parsed.body),
+    });
+  }
+  return buildGraphSnapshot(
+    scope,
+    artifacts,
+    inventory,
+    bodyRanges,
+    diagnostics,
+  );
 }
 
 export async function compileArchitectureGraph(
@@ -435,17 +626,23 @@ async function writeCache(scope, graph) {
   for (const part of [".arcshape", "cache"]) {
     current = resolve(current, part);
     try {
-      const info = await lstat(current);
-      if (info.isSymbolicLink() || !info.isDirectory())
+      const checked = await resolveContainedPath(scope.root, current, {
+        rejectSymlinks: true,
+      });
+      if (checked.info && !checked.targetInfo.isDirectory())
         throw new Error(`Unsafe architecture cache ancestor '${current}'.`);
     } catch (error) {
-      if (error.code !== "ENOENT") throw error;
+      if (error.message !== "PATH_MISSING_OR_NOT_FILE") throw error;
       break;
     }
   }
   await mkdir(dirname(path), { recursive: true });
-  if (!inside(scope.root, await realpath(dirname(path))))
-    throw new Error("Architecture cache path escapes the repository.");
+  const cacheDirectory = await resolveContainedPath(scope.root, dirname(path), {
+    rejectSymlinks: true,
+  });
+  if (!cacheDirectory.info || !cacheDirectory.targetInfo.isDirectory())
+    throw new Error("Architecture cache path is unsafe.");
+  await resolveContainedPath(scope.root, path, { rejectSymlinks: true });
   const ignorePath = resolve(dirname(path), ".gitignore");
   try {
     await writeFile(ignorePath, "*\n!.gitignore\n", { flag: "wx" });
@@ -462,6 +659,10 @@ async function writeCache(scope, graph) {
   const temporary = `${path}.${process.pid}.${Date.now()}.tmp`;
   try {
     await writeFile(temporary, document, { flag: "wx" });
+    await resolveContainedPath(scope.root, temporary, { rejectSymlinks: true });
+    await resolveContainedPath(scope.root, dirname(path), {
+      rejectSymlinks: true,
+    });
     await rename(temporary, path);
   } catch (error) {
     await rm(temporary, { force: true });
@@ -471,7 +672,13 @@ async function writeCache(scope, graph) {
 }
 async function readCache(scope) {
   try {
-    const cache = JSON.parse(await readFile(cachePath(scope), "utf8"));
+    const cache = JSON.parse(
+      (
+        await readContainedBytes(scope.root, cachePath(scope), {
+          rejectSymlinks: true,
+        })
+      ).toString("utf8"),
+    );
     if (
       !isGraph(cache.graph) ||
       cache.cacheVersion !== CACHE_VERSION ||
@@ -540,7 +747,24 @@ export async function runArchitectureIndex(
     : {};
   if (opts.has("--check")) {
     const scope = await loadProjectScope(root, scopeOptions);
-    const existing = await readFile(cachePath(scope), "utf8").catch(() => null);
+    let existing = null;
+    let cachePathDiagnostic;
+    try {
+      const cacheBytes = await readContainedBytes(
+        scope.root,
+        cachePath(scope),
+        { rejectSymlinks: true },
+      );
+      existing = cacheBytes.toString("utf8");
+    } catch (error) {
+      if (error.message !== "PATH_MISSING_OR_NOT_FILE")
+        cachePathDiagnostic = {
+          code: "CACHE_PATH_UNSAFE",
+          file: ".arcshape/cache/index-v1.json",
+          field: "path",
+          message: `Architecture cache could not be read safely (${error.message}).`,
+        };
+    }
     const parsed = existing
       ? (() => {
           try {
@@ -563,6 +787,7 @@ export async function runArchitectureIndex(
     let current =
       !scope.configDiagnostics.length &&
       !scope.traversalDiagnostics?.length &&
+      !cachePathDiagnostic &&
       parsed?.cacheVersion === CACHE_VERSION &&
       isGraph(parsed.graph) &&
       parsed.graphDigest ===
@@ -582,6 +807,7 @@ export async function runArchitectureIndex(
       diagnostics: [
         ...scope.configDiagnostics,
         ...(scope.traversalDiagnostics ?? []),
+        ...(cachePathDiagnostic ? [cachePathDiagnostic] : []),
       ],
     };
   }
@@ -661,6 +887,7 @@ export async function createProposalGraph(
     };
   const root = await realpath(options.root);
   const expectedBases = new Map();
+  const guardedBaseIds = new Set();
   const removalValues = options.removals ?? [];
   const removals = new Set(removalValues);
   const proposalDigests = new Map();
@@ -673,7 +900,7 @@ export async function createProposalGraph(
       message: "Removal identities must not be repeated.",
     });
   for (const value of options.expectBase ?? []) {
-    const match = /^([^=]+)=(.+)$/.exec(value);
+    const match = typeof value === "string" && /^([^=]+)=(.+)$/.exec(value);
     if (!match || expectedBases.has(match[1]))
       diagnostics.push({
         code: "PROPOSAL_GUARD_INVALID",
@@ -695,10 +922,7 @@ export async function createProposalGraph(
   const overlay = new Map();
   for (const path of proposalFiles) {
     const candidatePath = resolve(root, path);
-    const absolutePath = await realpath(candidatePath).catch((error) =>
-      error.code === "ENOENT" ? null : Promise.reject(error),
-    );
-    if (!absolutePath || !inside(root, absolutePath)) {
+    if (!inside(root, candidatePath)) {
       diagnostics.push({
         code: "PROPOSAL_PATH_ESCAPE",
         file: path,
@@ -707,18 +931,47 @@ export async function createProposalGraph(
       });
       continue;
     }
-    const bytes = await readFile(absolutePath);
-    proposalDigests.set(absolutePath, sha256(bytes));
-    const sourcePath = slash(relative(root, absolutePath));
+    let bytes;
+    try {
+      bytes = await readContainedBytes(root, candidatePath);
+    } catch (error) {
+      diagnostics.push({
+        code:
+          error.message === "PATH_ESCAPE"
+            ? "PROPOSAL_PATH_ESCAPE"
+            : "PROPOSAL_PATH_UNSAFE",
+        file: slash(relative(root, candidatePath)),
+        field: "path",
+        message: `Proposal file could not be read safely (${error.message}).`,
+      });
+      continue;
+    }
+    proposalDigests.set(candidatePath, sha256(bytes));
+    const sourcePath = slash(relative(root, candidatePath));
     proposalSourceDigests.set(sourcePath, computeArchitectureDigestV1(bytes));
     const parsed = parseArtifactMarkdown(bytes.toString("utf8"), sourcePath);
-    if (!parsed.typed) {
+    if (!parsed.typed || !Object.hasOwn(parsed.metadata ?? {}, "type")) {
       diagnostics.push(...parsed.diagnostics);
+      if (!parsed.diagnostics.length)
+        diagnostics.push({
+          code: "PROPOSAL_ARTIFACT_UNTYPED",
+          file: sourcePath,
+          field: "type",
+          message: "Proposal files must declare a typed ArcShape artifact.",
+        });
       continue;
     }
     const metadata = { ...parsed.metadata };
     const replace = metadata.replaces;
     delete metadata.replaces;
+    const artifactDiagnostics = validateParsedArtifact(
+      { ...parsed, metadata },
+      { file: sourcePath },
+    );
+    if (artifactDiagnostics.length) {
+      diagnostics.push(...artifactDiagnostics);
+      continue;
+    }
     const id = qualifyIdentity("arcshape", metadata.id);
     const existing = baseById.get(id);
     if (overlay.has(id))
@@ -729,6 +982,7 @@ export async function createProposalGraph(
         message: `Proposal repeats '${id}'.`,
       });
     if (existing) {
+      guardedBaseIds.add(id);
       const expected = expectedBases.get(id);
       if (!replace)
         diagnostics.push({
@@ -737,19 +991,27 @@ export async function createProposalGraph(
           field: "id",
           message: `Addition collides with existing '${id}'.`,
         });
-      else if (!expected || replace.id !== id || replace.hash !== expected)
+      else if (
+        !replace ||
+        typeof replace !== "object" ||
+        replace.id !== id ||
+        !/^sha256-v1:[0-9a-f]{64}$/.test(replace.hash ?? "")
+      )
         diagnostics.push({
           code: "PROPOSAL_REPLACEMENT_GUARD_REQUIRED",
           file: sourcePath,
           field: "replaces",
-          message: `Replacement of '${id}' requires matching replaces guard and --expect-base.`,
+          message: `Replacement of '${id}' requires a matching replaces identity and digest guard.`,
         });
-      else if (expected !== existing.sourceDigest)
+      else if (
+        replace.hash !== existing.sourceDigest ||
+        (expected && expected !== replace.hash)
+      )
         diagnostics.push({
           code: "PROPOSAL_BASE_STALE",
           file: sourcePath,
           field: "replaces",
-          message: `Base '${id}' has changed.`,
+          message: `Base '${id}' has changed or its guard is stale.`,
         });
       else expectedBases.delete(id);
     } else if (replace || expectedBases.has(id))
@@ -759,9 +1021,6 @@ export async function createProposalGraph(
         field: "replaces",
         message: `Replacement base '${id}' is absent.`,
       });
-    diagnostics.push(
-      ...validateParsedArtifact({ ...parsed, metadata }, { file: sourcePath }),
-    );
     overlay.set(id, {
       ...metadata,
       file: sourcePath,
@@ -772,6 +1031,16 @@ export async function createProposalGraph(
       },
     });
   }
+  for (const id of removals) {
+    if (typeof id !== "string" || !id.includes(":"))
+      diagnostics.push({
+        code: "PROPOSAL_REMOVAL_INVALID",
+        file: String(id),
+        field: "remove",
+        message: "Removal identities must be qualified artifact IDs.",
+      });
+  }
+  if (diagnostics.length) return { graph: null, diagnostics };
   for (const id of removals) {
     if (overlay.has(id))
       diagnostics.push({
@@ -803,7 +1072,10 @@ export async function createProposalGraph(
         field: "remove",
         message: `Base '${id}' has changed.`,
       });
-    else expectedBases.delete(id);
+    else {
+      guardedBaseIds.add(id);
+      expectedBases.delete(id);
+    }
   }
   for (const id of expectedBases.keys())
     diagnostics.push({
@@ -812,174 +1084,112 @@ export async function createProposalGraph(
       field: "expect-base",
       message: `Base guard '${id}' was unused.`,
     });
-  const nodes = baseGraph.nodes.filter(
-    (node) => !removals.has(node.id) && !overlay.has(node.id),
-  );
-  for (const [id, artifact] of overlay)
-    nodes.push({
-      id,
-      localId: artifact.id,
-      type: artifact.type,
-      title: artifact.title,
-      summary: artifact.summary,
-      status: artifact.status,
-      section: artifact["arc42-section"],
-      source: artifact.file,
-      sourceDigest: proposalSourceDigests.get(artifact.file),
-      fieldLines: artifact.fieldLines,
-      bodyByteRange: artifact.bodyByteRange,
-      metadata: artifact,
-    });
-  if (!diagnostics.length)
-    diagnostics.push(
-      ...validateRelationships([...nodes.map((node) => node.metadata ?? node)]),
-    );
-  const edges = [];
-  const add = (
-    from,
-    to,
-    relation,
-    source,
-    field,
-    authored = true,
-    details = {},
-  ) => edges.push({ from, to, relation, source, field, authored, ...details });
-  for (const node of nodes) {
-    const artifact = node.metadata ?? node;
-    const from = node.id;
-    for (const field of Object.keys(RELATIONSHIPS)) {
-      if (["source", "destination", "relationship"].includes(field)) continue;
-      const values =
-        artifact[field] === undefined
-          ? []
-          : Array.isArray(artifact[field])
-            ? artifact[field]
-            : [artifact[field]];
-      for (const raw of values) {
-        if (raw === "*") continue;
-        const id = typeof raw === "string" ? raw : raw?.id;
-        const target = id?.includes(":") ? id : `arcshape:${id}`;
-        const inverse = RELATIONSHIPS[field]?.inverse;
-        add(
-          from,
-          target,
-          field,
-          node.source ?? artifact.file ?? "<proposal>",
-          field,
-          true,
-          { line: artifact.fieldLines?.[field] },
-        );
-        if (inverse)
-          add(
-            target,
-            from,
-            inverse,
-            node.source ?? artifact.file ?? "<proposal>",
-            field,
-            false,
-            { line: artifact.fieldLines?.[field] },
-          );
-      }
-    }
-    for (const field of ["source", "destination"]) {
-      const value = artifact[field]?.element;
-      if (value) {
-        const target = value.includes(":") ? value : `arcshape:${value}`;
-        add(
-          from,
-          target,
-          field,
-          node.source ?? artifact.file ?? "<proposal>",
-          `${field}.element`,
-        );
-      }
-      if (artifact[field]?.interface) {
-        const interfaceId = artifact[field].interface;
-        add(
-          from,
-          interfaceId.includes(":") ? interfaceId : `arcshape:${interfaceId}`,
-          `${field}.interface`,
-          node.source ?? artifact.file ?? "<proposal>",
-          `${field}.interface`,
-          true,
-          { endpoint: field },
-        );
-      }
-    }
-    for (const [index, step] of (artifact.steps ?? []).entries()) {
-      const target = step.relationship.includes(":")
-        ? step.relationship
-        : `arcshape:${step.relationship}`;
-      const stepDetails = {
-        line: artifact.fieldLines?.steps,
-        order: step.order,
-        direction: step.direction ?? "source-to-destination",
-        index,
-      };
-      add(
-        from,
-        target,
-        "relationship",
-        node.source ?? artifact.file ?? "<proposal>",
-        "steps.relationship",
-        true,
-        stepDetails,
-      );
-      add(
-        target,
-        from,
-        RELATIONSHIPS.relationship.inverse,
-        node.source ?? artifact.file ?? "<proposal>",
-        "steps.relationship",
-        false,
-        stepDetails,
-      );
-    }
-  }
-  edges.sort((a, b) =>
-    `${a.from}\0${a.relation}\0${a.to}\0${a.source}\0${a.field}\0${a.authored}`.localeCompare(
-      `${b.from}\0${b.relation}\0${b.to}\0${b.source}\0${b.field}\0${b.authored}`,
-      "en",
-    ),
-  );
-  const globalRules = nodes.flatMap((node) =>
-    ["applies-to", "decides-for"].flatMap((field) => {
-      const application = applicabilityFor(node.metadata ?? node, field);
-      return application.state === "explicit-global"
-        ? [{ id: node.id, field, source: node.source }]
-        : [];
-    }),
-  );
   const current = await loadProjectScope(root, {
     roots: baseGraph.roots.architecture,
   });
-  if (
-    JSON.stringify(inventoryIdentity(current.inventory)) !==
-    JSON.stringify(inventoryIdentity(baseGraph.inventory))
-  )
-    diagnostics.push({
-      code: "SOURCE_CHANGED",
-      file: String(root),
-      field: "source",
-      message:
-        "The current source inventory changed while evaluating proposals.",
-    });
-  for (const [path, digest] of proposalDigests)
-    if (sha256(await readFile(path)) !== digest)
+  if (current.configDiagnostics.length || current.traversalDiagnostics.length) {
+    diagnostics.push(
+      ...current.configDiagnostics,
+      ...current.traversalDiagnostics,
+    );
+  } else {
+    if (scopeFingerprint(current) !== baseGraph.scopeFingerprint)
+      diagnostics.push({
+        code: "PROPOSAL_SCOPE_STALE",
+        file: ".arcshape/config.yaml",
+        field: "scope",
+        message:
+          "The effective project configuration or source scope changed while evaluating proposals.",
+      });
+    if (
+      JSON.stringify(inventoryIdentity(current.inventory)) !==
+      JSON.stringify(inventoryIdentity(baseGraph.inventory))
+    )
+      diagnostics.push({
+        code: "SOURCE_CHANGED",
+        file: String(root),
+        field: "source",
+        message:
+          "The current source inventory changed while evaluating proposals.",
+      });
+  }
+  for (const id of guardedBaseIds) {
+    const base = baseById.get(id);
+    if (!base) continue;
+    try {
+      const bytes = await readContainedBytes(root, resolve(root, base.source));
+      const actual = computeArchitectureDigestV1(bytes);
+      if (actual !== base.sourceDigest)
+        diagnostics.push({
+          code: "PROPOSAL_BASE_STALE",
+          file: base.source,
+          field: "replaces",
+          message: `Base '${id}' changed while evaluating proposals; expected ${base.sourceDigest}, found ${actual}.`,
+        });
+    } catch (error) {
+      diagnostics.push({
+        code: "PROPOSAL_BASE_STALE",
+        file: base.source,
+        field: "replaces",
+        message: `Base '${id}' could not be rechecked safely (${error.message}); expected ${base.sourceDigest}.`,
+      });
+    }
+  }
+  for (const [path, digest] of proposalDigests) {
+    try {
+      if (sha256(await readContainedBytes(root, path)) !== digest)
+        diagnostics.push({
+          code: "SOURCE_CHANGED",
+          file: slash(relative(root, path)),
+          field: "source",
+          message:
+            "A proposal file changed while the overlay was being evaluated.",
+        });
+    } catch (error) {
       diagnostics.push({
         code: "SOURCE_CHANGED",
         file: slash(relative(root, path)),
         field: "source",
-        message:
-          "A proposal file changed while the overlay was being evaluated.",
+        message: `A proposal file could not be rechecked safely (${error.message}).`,
       });
-  const graph = diagnostics.length
-    ? null
-    : {
-        ...baseGraph,
-        nodes: nodes.sort((a, b) => a.id.localeCompare(b.id, "en")),
-        edges,
-        globalRules,
-      };
-  return { graph, diagnostics };
+    }
+  }
+  if (diagnostics.length) return { graph: null, diagnostics };
+  if (overlay.size === 0 && removals.size === 0)
+    return { graph: baseGraph, diagnostics: [] };
+
+  const artifacts = baseGraph.nodes
+    .filter((node) => !removals.has(node.id) && !overlay.has(node.id))
+    .map((node) => node.metadata);
+  artifacts.push(...overlay.values());
+  const inventory = baseGraph.inventory.map((item) => ({ ...item }));
+  const bodyRanges = new Map(
+    baseGraph.nodes.map((node) => [node.source, node.bodyByteRange]),
+  );
+  for (const artifact of overlay.values())
+    bodyRanges.set(artifact.file, artifact.bodyByteRange);
+  const sourceDigests = new Map(proposalSourceDigests);
+  const compiled = buildGraphSnapshot(
+    current,
+    artifacts,
+    inventory,
+    bodyRanges,
+    [],
+    sourceDigests,
+  );
+  if (compiled.diagnostics.length) return compiled;
+  const overlayFingerprint = sha256(
+    Buffer.from(
+      JSON.stringify({
+        proposals: [...proposalDigests]
+          .map(([path, digest]) => [slash(relative(root, path)), digest])
+          .sort(([a], [b]) => a.localeCompare(b, "en")),
+        removals: [...removals].sort((a, b) => a.localeCompare(b, "en")),
+      }),
+    ),
+  );
+  return {
+    graph: { ...compiled.graph, overlayFingerprint },
+    diagnostics: [],
+  };
 }

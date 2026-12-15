@@ -5,13 +5,17 @@
  * omits part of the documentation.
  */
 import { readdir, readFile } from "node:fs/promises";
-import { join, basename, dirname, sep } from "node:path";
+import { join, basename, dirname, sep, relative, resolve } from "node:path";
 import * as yaml from "js-yaml";
 import { isGeneratedCompanion } from "./bundle-format.mjs";
 import {
   parseArtifactMarkdown,
   validateParsedArtifact,
 } from "../architecture-artifacts/index.mjs";
+import {
+  createSourceExclusionMatcher,
+  loadProjectExclusionMatcher,
+} from "../architecture-artifacts/source-exclusions.mjs";
 
 const ALLOWED_KEYS = new Set(["title", "arc42-section", "description"]);
 const SECTION_FILE = /^(\d{2})-(.+)\.md$/;
@@ -66,13 +70,33 @@ export function parseFrontmatter(raw, fileName) {
  * @returns {{ readme: object, sections: object[], stackName: string }}
  */
 export async function loadDocs(docsDir) {
+  const projectRoot = resolve(docsDir, "../..");
+  const docsRelative = relative(projectRoot, resolve(docsDir))
+    .split(sep)
+    .join("/");
+  let exclusionMatcher = createSourceExclusionMatcher();
+  let exclusionProblem;
+  try {
+    exclusionMatcher = await loadProjectExclusionMatcher(projectRoot);
+  } catch (error) {
+    exclusionProblem = `.arcshape/config.yaml: exclusions could not be loaded safely (${error.message})`;
+  }
   const entries = await readdir(docsDir, { withFileTypes: true });
   const mdFiles = entries
-    .filter((entry) => entry.isFile() && /\.md$/i.test(entry.name))
+    .filter(
+      (entry) =>
+        entry.isFile() &&
+        /\.md$/i.test(entry.name) &&
+        !exclusionMatcher.ignores(`${docsRelative}/${entry.name}`),
+    )
     .map((entry) => entry.name)
     .sort();
   const directoryNames = entries
-    .filter((entry) => entry.isDirectory())
+    .filter(
+      (entry) =>
+        entry.isDirectory() &&
+        !exclusionMatcher.ignores(`${docsRelative}/${entry.name}/`),
+    )
     .map((entry) => entry.name)
     .sort();
 
@@ -89,6 +113,7 @@ export async function loadDocs(docsDir) {
       (name) =>
         `${name}: unexpected root-level Markdown file; use a section directory for supporting material`,
     );
+  if (exclusionProblem) problems.push(exclusionProblem);
   const sectionFiles = mdFiles.filter((name) => SECTION_FILE.test(name));
   const sectionDirectories = directoryNames.filter((name) =>
     SECTION_DIRECTORY.test(name),
@@ -163,7 +188,14 @@ export async function loadDocs(docsDir) {
 
     const section =
       kind === "directory"
-        ? await readSectionDirectory(docsDir, name, number, problems)
+        ? await readSectionDirectory(
+            docsDir,
+            name,
+            number,
+            problems,
+            exclusionMatcher,
+            docsRelative,
+          )
         : await readSectionFile(docsDir, name, number, problems);
     if (section) sections.push(section);
   }
@@ -204,7 +236,14 @@ export async function loadDocs(docsDir) {
   };
 }
 
-async function readSectionDirectory(docsDir, directory, number, problems) {
+async function readSectionDirectory(
+  docsDir,
+  directory,
+  number,
+  problems,
+  exclusionMatcher,
+  docsRelative,
+) {
   const readmePath = join(docsDir, directory, "README.md");
   let raw;
   try {
@@ -237,6 +276,8 @@ async function readSectionDirectory(docsDir, directory, number, problems) {
     directory,
     number,
     problems,
+    exclusionMatcher,
+    docsRelative,
   );
   return {
     ...section,
@@ -297,6 +338,8 @@ async function collectSupportingDocuments(
   directory,
   number,
   problems,
+  exclusionMatcher,
+  docsRelative,
   current = "",
 ) {
   const entries = await readdir(join(sectionRoot, current), {
@@ -307,6 +350,8 @@ async function collectSupportingDocuments(
     left.name.localeCompare(right.name),
   )) {
     const relativePath = current ? join(current, entry.name) : entry.name;
+    const sourcePath = `${docsRelative}/${directory}/${relativePath.split(sep).join("/")}`;
+    if (exclusionMatcher.ignores(sourcePath)) continue;
     if (entry.isDirectory()) {
       documents.push(
         ...(await collectSupportingDocuments(
@@ -314,6 +359,8 @@ async function collectSupportingDocuments(
           directory,
           number,
           problems,
+          exclusionMatcher,
+          docsRelative,
           relativePath,
         )),
       );

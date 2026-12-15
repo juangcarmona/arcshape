@@ -103,6 +103,24 @@ describe("architecture section directories", () => {
     );
   });
 
+  it("honors graph exclusions when loading supporting prose and proposal folders", async () => {
+    const fixture = await makeFixture();
+    const section = join(fixture.docsDir, "01-introduction-and-goals");
+    await mkdir(join(fixture.docsDir, "proposals"), { recursive: true });
+    await writeFile(join(fixture.docsDir, "proposals", "draft.md"), "Draft");
+    await writeFile(join(section, "private.md"), "Private supporting text");
+    await mkdir(join(fixture.root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(fixture.root, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nexclusions:\n  - docs/architecture/01-introduction-and-goals/private.md\n",
+    );
+
+    const docs = await loadDocs(fixture.docsDir);
+    expect(docs.sections[0].supporting.map(({ file }) => file)).not.toContain(
+      "01-introduction-and-goals/private.md",
+    );
+  });
+
   it("builds a deterministic hierarchy from supporting-document paths", () => {
     const tree = buildNavigationTree([
       { relativeFile: "api/10-overview.md", title: "Overview" },
