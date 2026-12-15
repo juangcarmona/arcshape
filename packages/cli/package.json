@@ -26,6 +26,10 @@
   "bin": {
     "arcshape": "src/bin/arcshape.mjs"
   },
+  "exports": {
+    "./architecture-artifacts/citations/digest-v1": "./src/architecture-artifacts/citations/digest-v1.mjs",
+    "./*": "./*"
+  },
   "files": [
     "src/",
     "assets/",

@@ -140,6 +140,21 @@ describe("packed ArcShape package", () => {
         `${installed.stderr}\n${installed.stdout}`,
       ).toBe(0);
 
+      const packageResolutions = await execFileAsync(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          "for (const path of ['@arcshape/cli/architecture-artifacts/citations/digest-v1', '@arcshape/cli/src/bin/validate.mjs', '@arcshape/cli/package.json']) console.log(import.meta.resolve(path))",
+        ],
+        { cwd: repository, encoding: "utf8", timeout: 30_000 },
+      );
+      expect(packageResolutions.stdout).toContain(
+        "architecture-artifacts/citations/digest-v1.mjs",
+      );
+      expect(packageResolutions.stdout).toContain("src/bin/validate.mjs");
+      expect(packageResolutions.stdout).toContain("package.json");
+
       const version = await runNpm(
         ["exec", "--offline", "--", "arcshape", "--version"],
         { cwd: repository, timeout: 30_000 },

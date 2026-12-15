@@ -33,9 +33,19 @@ The architecture digest SHALL compute SHA-256 over normalized bytes and expose t
 - **WHEN** an input is normalized by the architecture contract and the public PDaC byte rule
 - **THEN** both SHA-256 hexadecimal payloads are identical while the architecture result retains the `sha256-v1:` namespace
 
-#### Scenario: Reject invalid UTF-8 targets before current-state evaluation
-- **WHEN** a caller validates target bytes that are not strict UTF-8
-- **THEN** target validation reports invalid UTF-8 and does not report a current citation or provide a digest for current-state comparison
+### Requirement: Accept byte-array views without mutating them
+
+The normalization and digest helpers SHALL accept `Uint8Array` inputs, including Node `Buffer` and subarray views, SHALL use only the bytes visible through the supplied view, and SHALL NOT mutate the input. Other input types SHALL raise `TypeError`.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-CITATIONS" digest="sha256:c048439bf6d2610e12f9cae2dab226f376ee2231937b27512202acc974eb12ad" -->
+
+#### Scenario: Hash only the supplied view
+- **WHEN** a caller supplies a subarray over a larger backing buffer
+- **THEN** normalization and hashing use only that subarray's visible bytes
+
+#### Scenario: Reject non-byte inputs
+- **WHEN** a caller supplies a string, `DataView`, or other non-`Uint8Array` value
+- **THEN** the helper raises `TypeError` without coercing or encoding the value
 
 ### Requirement: Hash every byte supplied to the digest helper
 

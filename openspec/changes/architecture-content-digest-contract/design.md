@@ -4,7 +4,7 @@
 
 ## Context
 
-ProductShape already publishes the matching digest byte rule. The architecture digest is a separate namespace and must be implemented locally without a ProductShape runtime dependency. The #130 architecture-artifact registry contract is a required start input; implementation remains gated until root admits its actual committed and reviewed revision.
+ProductShape already publishes the matching digest byte rule. The architecture digest is a separate namespace and must be implemented locally without a ProductShape runtime dependency. The #130 architecture-artifact registry was admitted narrowly for its stable artifact vocabulary, whole-file unit, and namespace policy from commit `859e07f42aa31c65aeaed2243fcfd6dcddcfac75`. This helper uses none of that revision's schemas or conformance helpers; those remain outside the admission.
 
 <!-- pdac:cite id="FR-ARCHITECTURE-CITATIONS" digest="sha256:c048439bf6d2610e12f9cae2dab226f376ee2231937b27512202acc974eb12ad" -->
 <!-- pdac:cite id="TERM-ARCHITECTURE-CITATION" digest="sha256:f374e91943772c34b43120414adece219806ad386c267571d7ecf09236b44034" -->
@@ -31,9 +31,9 @@ The helper accepts bytes (`Uint8Array`/`Buffer`), replaces CRLF with one LF byte
 
 The helper is pure and does not mutate its input. Its public result is `sha256-v1:<hex>`; tests compare only the hex payload to the public ProductShape CLI's `sha256:<hex>` record so the two marker namespaces cannot be confused.
 
-### Validate UTF-8 at the target boundary
+### Keep target validation outside the digest helper
 
-The digest helper remains byte-oriented and does not choose decoding behavior. The caller that validates a resolved architecture target performs strict UTF-8 validation before comparing signature state. Invalid UTF-8 is a target validation error and cannot produce a current-state result. The leading BOM may be ignored by a Markdown/frontmatter reader, but the original BOM bytes remain in the digest input.
+The digest helper remains byte-oriented and does not choose decoding behavior. Strict UTF-8 validation and invalid-target reporting belong to the later citation resolver, before it compares signature state. The leading BOM may be ignored by a Markdown/frontmatter reader, but the original BOM bytes remain in the digest input. This slice does not implement that validation boundary.
 
 ### Hash the complete authored target
 
