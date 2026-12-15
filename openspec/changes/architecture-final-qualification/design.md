@@ -1,0 +1,100 @@
+---
+pdac-scope: cited
+---
+
+# Design
+
+## Context
+
+The seed change supplies deterministic, schema-valid S/L workloads and manifests. This change owns the final qualification matrix and execution protocol. See `proposal.md` for the handoff boundary. No qualification row has been executed by this planning change.
+
+<!-- pdac:cite id="QR-ARCHITECTURE-QUERY-LATENCY" digest="sha256:dbb3e42ea4cab77ead09050c97e84d50a3556213fc09673c9a2232dd78563711" -->
+
+<!-- pdac:cite id="QR-READER-COMPREHENSION" digest="sha256:86bf1fb9e05ee4d39b753960248048d0e719eeca4d7081151c3bac8fad9f3b67" -->
+
+<!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
+
+## Goals / Non-Goals
+
+**Goals:** Preserve one complete, executable record of final #142 qualification rows, provenance, workloads, and evidence requirements. Each executed row must identify the exact feature-complete candidate and its environment; planned rows remain pending until actually run.
+
+**Non-Goals:** Implement architecture graph/index/browser/provider behavior, change product targets, claim performance from seed generation, or claim comprehension from automation or fewer than six real sessions. Safari/WebKit is outside the required browser matrix.
+
+## Decisions
+
+### Candidate and evidence identity
+
+Run against the exact feature-complete #142 candidate. Record repository identity, full source revision, package/version and packed artifact digest where applicable, command, package install mode, platform image/build/kernel, Node exact version, browser build, provider version/root where applicable, workload/profile/manifest digests, and raw evidence location. Each row has one of `planned`, `executed`, `blocked`, `failed`, or `not applicable`; only actual evidence may move a row from `planned`. A passing row does not imply a passing related row, successful publication, human approval, deployment, or adopter acceptance.
+
+### Platform and security matrix
+
+The repository CI workflow declares the following quality rows; declarations do not prove execution. The security workflow's Node 22.23.3 row remains separate.
+
+| Row | Runner | Node | Evidence to record |
+| --- | --- | --- | --- |
+| RT-L22 | `ubuntu-latest` | 22 | resolved image/kernel, exact Node, tests/build, full candidate commit |
+| RT-L24 | `ubuntu-latest` | 24 | resolved image/kernel, exact Node, tests/build, full candidate commit |
+| RT-W22 | `windows-latest` | 22 | resolved image/build, exact Node, tests/build, full candidate commit |
+| RT-W24 | `windows-latest` | 24 | resolved image/build, exact Node, tests/build, full candidate commit |
+| RT-M22 | `macos-latest` | 22 | resolved image/build, exact Node, tests/build, full candidate commit |
+| RT-M24 | `macos-latest` | 24 | resolved image/build, exact Node, tests/build, full candidate commit |
+| RT-SEC22 | security workflow runner | 22.23.3 | exact image, audit/SBOM/security result, full candidate commit |
+
+### Performance and browser matrix
+
+The reference host must be Linux x86_64 with at least four available logical CPUs, at least 8 GiB RAM, local SSD storage, and Node 22.x. Verify and record host/image and resources; no host is accepted by assumption.
+
+| Row | Workload/environment | Required evidence |
+| --- | --- | --- |
+| PERF-REF | Linux x86_64; >=4 available logical CPUs; >=8 GiB RAM; local SSD; Node 22.x | named host/image; verified resources; exact OS/Node; S/L manifest hashes; all raw samples; cache/freshness/source/output bytes; median/p95/max |
+| WEB-CHROMIUM-INTERACTIVE-1440-FILE | Chromium; interactive folder; 1440x900; offline local `file://` | exact browser/build; source snapshot; readiness and 100 warm interaction samples; output/accessibility errors |
+| WEB-CHROMIUM-INTERACTIVE-1920-STATIC | Chromium; interactive folder; 1920x1080; static hosting below a non-root base path | exact browser/build/base path; readiness and interaction samples |
+| WEB-CHROMIUM-SNAPSHOT-1440-FILE | Chromium; single-file snapshot list and detail; 1440x900; offline local `file://` | exact browser/build; snapshot identity; list/detail readability and accessibility errors |
+| WEB-CHROMIUM-SNAPSHOT-1920-STATIC | Chromium; single-file snapshot list and detail; 1920x1080; static hosting below a non-root base path | exact browser/build/base path; snapshot identity; list/detail readability and accessibility errors |
+| WEB-FIREFOX-INTERACTIVE-1440-FILE | Firefox; interactive folder; 1440x900; offline local `file://` | exact browser/build; source snapshot; readiness and 100 warm interaction samples; output/accessibility errors |
+| WEB-FIREFOX-INTERACTIVE-1920-STATIC | Firefox; interactive folder; 1920x1080; static hosting below a non-root base path | exact browser/build/base path; readiness and interaction samples |
+| WEB-FIREFOX-SNAPSHOT-1440-FILE | Firefox; single-file snapshot list and detail; 1440x900; offline local `file://` | exact browser/build; snapshot identity; list/detail readability and accessibility errors |
+| WEB-FIREFOX-SNAPSHOT-1920-STATIC | Firefox; single-file snapshot list and detail; 1920x1080; static hosting below a non-root base path | exact browser/build/base path; snapshot identity; list/detail readability and accessibility errors |
+| WEB-SAFARI | Safari/WebKit | excluded by accepted scope; not applicable |
+
+Interactive-folder and snapshot behavior are distinct output modes, and local-file and static-hosting results remain separate. Use five warmups followed by 100 warm interactions on a graph capped at 120 nodes and 300 edges. Record hover/focus, detail, and readiness separately.
+
+### Distribution, provider, and safety matrix
+
+| Row | Case | Required evidence |
+| --- | --- | --- |
+| PKG-STANDALONE | Clean packed install without ProductShape present in resolution | archive/package identity, installed tree, author/query/citation/validation/impact/build/upgrade outcomes, provider absence assertion, scoped network log |
+| PS-0260 | ProductShape 0.26.0 integrated provider; non-default configured product root | exact package and root, authority/current/stale output, CLI and Explorer result |
+| PS-ABSENT | ProductShape absent and no required provider check requested | normal standalone behavior; absence alone is not unavailable-provider failure |
+| PS-UNAVAILABLE | A required provider check is explicitly requested but its provider is unavailable | explicit unavailable diagnostic, unchanged sources, blocked status; no silent fallback claim |
+| PS-UNSUPPORTED | Unsupported provider version | explicit unsupported result, no mutation |
+
+Standalone runtime must not auto-install dependencies or make external runtime/provider calls. Explicit publication or provider operations retain their declared separate network scope. The required provider execution uses the actual configured non-default root; absence is a normal standalone state unless a required provider check is requested.
+
+Fixture and safety coverage includes legacy narrative, mixed adoption, typed standalone, current/stale/malformed citations, invalid data, proposal/history, S/L workloads, guarded replacement/removal/addition, explicit interface implementation, dirty/non-Git recovery, source races, oversized context, same-size timestamp-restored edits, interrupted upgrades, and ignored/untracked paths. For each relevant mutation, compare effective-root and managed-output inventories and bytes before and after, including hidden, ignored, and untracked paths. Record paths and content hashes; Git status or process exit alone is insufficient.
+
+### Human comprehension gate
+
+Run six actual sessions: three technical and three non-technical readers. Use #131's canonical F-CORE source and the fixed #140 answer key with five tasks. Record answers, observations, elapsed times, audience, and correction/retest after critical confusion. Do not coach readers during tasks. Missing sessions remain `planned`/unrun; failed or missing sessions block claims requiring this gate. Automation does not substitute for sessions, and no session is claimed by this plan.
+
+### Performance protocol
+
+Use the exact #142 source/package revision and S/L fixture manifest. For query p95, run five warmups followed by 100 separately spawned CLI samples against an unchanged valid index and warm OS filesystem cache. Record all raw durations, median/p95/max, query type, source freshness work, source bytes, serialized output bytes, cache state, and exit/result digest. Measure discovery/show/bounded-context and depth-at-most-two decision/impact queries visiting no more than 500 candidates. Record direct in-process lookup after snapshot validation separately; it never replaces spawned CLI measurements.
+
+Build the derived index from an absent cache in ten independent runs, recording OS cache state. Report missing/stale cache, first query after edit, small-repository observation, and optional ProductShape subprocess timings separately. For browser measurements, use the five warmups and 100 repeated warm interactions after warmup at the 120-node/300-edge visible cap; record hover/focus, detail, readiness, output mode, and browser snapshot separately. Compare only to unchanged targets in the cited product requirement; any miss remains a miss pending optimization or an explicitly reviewed target change.
+
+### Initial execution status
+
+Every execution row in this matrix is `planned`/unrun at handoff. No platform, performance, browser, provider, packed-install, safety, network-scope, or human-reader result is asserted here. Final qualification requires the complete matrix to be accounted for; an omitted, blocked, failed, or unrun required row cannot be reported as qualification success.
+
+## Risks / Trade-offs
+
+- [Candidate drift between rows] → Bind every row to the full source revision and package identity; rerun affected rows when the candidate changes.
+- [Environment names hide actual resources or versions] → Capture resolved images, exact versions, and measured CPU/memory/storage facts.
+- [Automation appears to substitute for people] → Preserve six real sessions as an independent gate and leave missing sessions unrun.
+- [Fixture or repository inventory misses hidden/ignored content] → Hash explicit inventories and compare effective-root and managed-output contents before and after.
+- [A successful subset is mistaken for acceptance] → Maintain per-row status and require the complete matrix in the final report.
+
+## Migration Plan
+
+No product or runtime migration is part of this plan. Execute rows only after a feature-complete candidate, its canonical F-CORE source, the #140 answer key, the seed manifests, and appropriate environments are available. Record results with provenance in the final qualification report; keep the matrix and task obligations open until that report covers every required row.
