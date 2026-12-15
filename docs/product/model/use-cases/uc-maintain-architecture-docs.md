@@ -5,18 +5,18 @@ title: Maintain Architecture Documentation
 status: active
 primary-actor: ACT-REPOSITORY-MAINTAINER
 supporting-actors:
-  - ACT-AI-ASSISTANT
+- ACT-AI-ASSISTANT
 bounded-context: BC-ARCHITECTURE-KNOWLEDGE
 governed-by:
-  - BR-PRODUCT-DEFINITION-AUTHORITY
+- BR-PRODUCT-DEFINITION-AUTHORITY
 uses-terms:
-  - TERM-ARCHITECTURE-DOCUMENTATION
-  - TERM-APPROVED-PRODUCT-DEFINITION
+- TERM-ARCHITECTURE-DOCUMENTATION
+- TERM-APPROVED-PRODUCT-DEFINITION
 ---
 
 ## Goal
 
-The maintainer keeps architecture documentation useful as the repository and its product evolve.
+The maintainer keeps architecture narrative and related artifacts useful as the repository and product evolve.
 
 ## Trigger
 
@@ -24,24 +24,25 @@ The maintainer identifies a repository or product change that may affect archite
 
 ## Preconditions
 
-Architecture documentation exists and the maintainer can review the relevant repository context.
+Architecture documentation exists and the maintainer can review relevant repository evidence.
 
 ## Main Flow
 
-1. The maintainer requests an architecture-documentation update.
-2. ArcShape uses available repository context and supported AI-assisted workflows to identify relevant documentation changes.
-3. The assistant uses section-specific arc42 knowledge across the documentation workflow to assess relevant evidence and prepare proposed updates that preserve the arc42 structure.
-4. The assistant identifies evidence gaps or conflicts and asks the maintainer for context when needed, rather than presenting unsupported conclusions as facts.
-5. The maintainer reviews the proposal and decides what to accept.
+1. Select relevant artifacts from metadata and bounded relationship queries.
+2. Review their bodies, current evidence and declared consumers.
+3. Prepare complete, reviewable updates while preserving identities and reusing definitions across views.
+4. Identify gaps, citation drift and conflicts; record uncertainty instead of unsupported facts.
+5. Validate proposed metadata, relationships and citations.
+6. The maintainer decides what to accept.
 
 ## Alternative Flows
 
-When product intent is relevant and an approved ProductShape definition is present, the workflow may cite applicable approved artifacts in `docs/product/model` using PDAC citations. The scope of any additional ProductShape model extension remains open.
+Legacy narrative can remain alongside granular artifacts. When an approved ProductShape definition is present, use its product citations instead of copying intent. Without it, maintain explicit local context. Proposed architecture remains distinguishable from the current system.
 
 ## Failure Conditions
 
-Evidence is insufficient or inconsistent to determine a trustworthy update.
+Evidence is insufficient or inconsistent, references cannot be resolved, or a change would silently replace another source of authority.
 
 ## Postconditions
 
-The maintainer has reviewed proposed documentation changes or has identified unresolved questions that prevent a trustworthy update.
+The maintainer has reviewed a bounded, traceable documentation proposal or identified unresolved evidence and validation gaps.

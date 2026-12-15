@@ -7,38 +7,40 @@ primary-actor: ACT-REPOSITORY-MAINTAINER
 supporting-actors: []
 bounded-context: BC-ARCHITECTURE-KNOWLEDGE
 governed-by:
-  - BR-PRODUCT-DEFINITION-AUTHORITY
+- BR-PRODUCT-DEFINITION-AUTHORITY
 uses-terms:
-  - TERM-ARCHITECTURE-DOCUMENTATION
-  - TERM-APPROVED-PRODUCT-DEFINITION
+- TERM-ARCHITECTURE-DOCUMENTATION
+- TERM-APPROVED-PRODUCT-DEFINITION
 ---
 
 ## Goal
 
-The maintainer can relate architecture documentation to approved product intent when a ProductShape definition exists in the repository.
+The maintainer can relate architecture artifacts to approved product intent without duplicating product definitions or making ProductShape mandatory.
 
 ## Trigger
 
-The maintainer works on architecture documentation in a repository that contains an approved ProductShape definition.
+The maintainer chooses to connect architecture documentation to an available approved product definition.
 
 ## Preconditions
 
-The product definition is available and its approved artifacts can be identified.
+Architecture documentation is available. The optional product provider and its accepted artifacts can be identified for the requested binding.
 
 ## Main Flow
 
-1. ArcShape detects or is directed to the approved product definition.
-2. The maintainer identifies product artifacts relevant to architecture documentation.
-3. ArcShape provides links or citations that preserve the product artifacts as the authority for product intent.
+1. ArcShape detects or is explicitly directed to the optional product definition through its supported configuration.
+2. The maintainer selects the relevant approved product artifacts.
+3. ArcShape records product citations using the existing PDaC contract and keeps product intent authoritative there.
+4. If local product definitions already exist, the maintainer reviews replacement by references and any navigation mappings.
+5. The maintainer verifies the resulting references and reviews any drift.
 
 ## Alternative Flows
 
-The product definition may be absent. When an approved ProductShape model exists, ArcShape can discover and cite its approved artifacts as the product source of truth. Adding architecture-specific capabilities to the ProductShape model remains an open scope decision.
+Without ProductShape, architecture workflows remain available and needed local context is explicitly owned. Opting into or out of the integration does not silently copy definitions, install ProductShape or reinterpret matching names as equivalent identities.
 
 ## Failure Conditions
 
-The product definition cannot be identified or its artifact references cannot be resolved reliably.
+A configured product provider is unavailable, an artifact is missing or unapproved, or a citation is stale or unsupported. The result states the actual condition rather than claiming verification.
 
 ## Postconditions
 
-Relevant approved product artifacts can be traced from the architecture documentation, or the maintainer is told why they could not be linked.
+Relevant product intent can be traced through citations, or the maintainer has actionable diagnostics while retaining independent architecture workflows.

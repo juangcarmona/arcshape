@@ -14,8 +14,8 @@ The accepted ProductShape definition that records an adopting repository's produ
 
 ## Distinguish From
 
-It is not architecture documentation or an OpenSpec delivery change. It remains the authority for product intent when ArcShape connects to it.
+It is distinct from architecture documentation and an OpenSpec delivery change. It remains the authority for product intent when ArcShape connects to it.
 
 ## Usage
 
-When present, ArcShape may discover and cite approved product artifacts. The first-release extent of that integration remains an open question.
+ProductShape is recommended and optional. When an accepted model is present, ArcShape resolves and cites its artifacts without reproducing product definitions in architecture. Explicit unavailable references remain visible; absence alone does not prevent standalone architecture work.
