@@ -1,0 +1,155 @@
+<!-- pdac-scope: cited -->
+
+## Purpose
+
+Help technical and non-technical readers explore identified architecture units and their declared relationships while retaining overview, source context and honest observation states.
+
+## ADDED Requirements
+
+### Requirement: Desktop workspace preserves simultaneous context
+The folder Explorer MUST show a navigation/filter rail, graph or overview and artifact detail together at both reference desktop sizes, replacing the narrative rail while active.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
+
+#### Scenario: Both desktop reference sizes
+- **WHEN** a reader selects an artifact at 1440x900 or 1920x1080
+- **THEN** a 240px rail, flexible canvas and 360px detail remain visible together, with no stacked reader rail or obstructed primary content
+
+#### Scenario: Narrative interoperability
+- **WHEN** the reader moves between Explorer and narrative or diagram routes
+- **THEN** both routes use the same published source identities and existing appearance controls without requiring ProductShape
+
+### Requirement: Overview and filters use published metadata
+Overview tiles MUST group used arc42 sections and show artifact-kind counts. Metadata search and kind/section/status filters MUST narrow the same dataset without loading unrelated bodies.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
+<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
+
+#### Scenario: Used section overview
+- **WHEN** a publication with F-CORE units opens
+- **THEN** tiles reflect actual section membership and kind counts without inventing sections or topology
+
+#### Scenario: Metadata-only filtering
+- **WHEN** the reader searches or combines filters before selection
+- **THEN** only published metadata is used; OR within a filter and AND across filters determine results, with explicit counts and no unrelated body requests
+
+#### Scenario: Unavailable lifecycle state
+- **WHEN** a current-only build is opened
+- **THEN** non-current artifacts are not fabricated or retrieved from the repository; the UI explains which states this build includes
+
+#### Scenario: Empty or incomplete scope
+- **WHEN** no typed unit or no filtered match exists
+- **THEN** the view distinguishes no matches, legacy/unclassified coverage and an actually empty selected graph
+
+### Requirement: Bounded graph exposes declared relation meaning
+The graph MUST show bounded neighborhoods with typed, labelled, directed edges, hidden counts and expansion controls. Hover, focus and persistent selection MUST expose equivalent adjacency.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
+
+#### Scenario: Useful initial neighborhood
+- **WHEN** an interface is selected
+- **THEN** a readable deterministic neighborhood is shown within 120 nodes and 300 edges, with visible omitted/filtered counts and a complete text relation route
+
+#### Scenario: Neon interaction parity
+- **WHEN** a reader hovers, focuses, clicks or taps a node
+- **THEN** the same related nodes and edges receive neon plus non-color cues; click/tap persists selection and pointer leave restores the selected scope
+
+#### Scenario: Typed relation distinctions
+- **WHEN** composition, runtime and deployment edges occur together
+- **THEN** labels, direction and line/shape cues preserve their different meanings without inferring topology from layout or diagram geometry
+
+### Requirement: Details preserve source and observation meaning
+Artifact detail MUST reuse its publication unit, show authored lifecycle and as-of citation/provider observations, and distinguish content agreement from approval or semantic truth.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-CITATIONS" digest="sha256:c048439bf6d2610e12f9cae2dab226f376ee2231937b27512202acc974eb12ad" -->
+
+#### Scenario: Selected source detail
+- **WHEN** an artifact is activated
+- **THEN** its title, qualified identity, kind, summary, full source detail, source link and incoming/outgoing relations remain reachable without loading the complete corpus
+
+#### Scenario: Lifecycle and pin independence
+- **WHEN** current/proposed/superseded units and current/stale citations are published
+- **THEN** each state is labelled separately; a current pin never implies an approved decision and a stale pin requests review rather than proving wrongness
+
+#### Scenario: Unavailable or unverified observation
+- **WHEN** a provider target is missing or selected evidence was not checked
+- **THEN** the actual availability or unverified/not-checked state is shown without a copied product definition or invented freshness
+
+#### Scenario: Resource failure
+- **WHEN** a selected body cannot load
+- **THEN** the selected identity and metadata remain visible with a retry action and no fabricated detail
+
+### Requirement: Published authority remains explicit
+The Explorer MUST preserve product-intent authority and standalone local context ownership. Optional product targets MUST use their real qualified source instead of duplicate definitions.
+
+<!-- pdac:cite id="BR-PRODUCT-DEFINITION-AUTHORITY" digest="sha256:8d9b3498c0c04f5546618e31fe405629dc9d08183c03d72d4d1af5f50cf182ba" -->
+<!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
+
+#### Scenario: Standalone context
+- **WHEN** the publication has no ProductShape provider
+- **THEN** local context and its owner remain understandable without installing or invoking a provider
+
+#### Scenario: Product-bound context
+- **WHEN** an approved product source is explicitly bound
+- **THEN** the reader can identify that source as product-intent authority, distinct from architecture allocation, authored lifecycle and citation freshness
+
+### Requirement: Keyboard and accessibility expose the same information
+Keyboard, touch and text alternatives MUST expose graph relationships and details. Focus, contrast, reduced motion and forced colors MUST retain meaning without color or glow alone.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
+
+#### Scenario: Keyboard without narrative shortcut collision
+- **WHEN** focus is in graph controls or a search field
+- **THEN** graph keys stay scoped, search editing retains normal cursor keys, focus is visible and predictable, and narrative section shortcuts do not fire
+
+#### Scenario: Equivalent relation route
+- **WHEN** a reader uses the relation list instead of the graph
+- **THEN** every selected incoming/outgoing relation remains navigable with labels and direction, including hidden graph neighbors
+
+#### Scenario: Contrast and appearance modes
+- **WHEN** light/dark, forced colors, reduced motion or dimmed neighbors are active
+- **THEN** regular text meets 4.5:1 and interactive/focus cues 3:1; text, labels, direction and focus remain perceivable without animation or neon alone
+
+#### Scenario: Long titles and scaled text
+- **WHEN** titles are long or text is enlarged
+- **THEN** essential identity, actions, lifecycle and relation labels remain readable and reachable without overlay collisions
+
+### Requirement: Navigation and responsive layouts preserve selection
+Qualified deep links, filters, breadcrumbs and appearance MUST survive navigation history. Narrow layouts MUST retain usable overview/list/detail routes without removing information.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
+
+#### Scenario: History and theme
+- **WHEN** a reader selects related units, changes theme and uses Back/Forward
+- **THEN** the selected qualified identity and filters restore correctly without resetting appearance or requesting unrelated bodies
+
+#### Scenario: Phone and tablet layouts
+- **WHEN** the view opens at 360x800 or 768x1024
+- **THEN** panels collapse into usable routes with reachable filters, persistent touch selection and return focus, without page-wide horizontal overflow
+
+#### Scenario: Closing detail
+- **WHEN** a reader closes selected detail
+- **THEN** focus returns to the originating control when it remains available, and no keyboard trap is introduced
+
+#### Scenario: Selection outside filters
+- **WHEN** a deep link names a published unit outside active filters
+- **THEN** the view explains the mismatch and offers an explicit filter change instead of silently changing filters or inventing a missing body
+
+### Requirement: Protocol readiness remains separate from human outcomes
+The implementation MUST provide source-backed fixed comprehension tasks and an answer key. Automated evidence MUST NOT be presented as real-reader acceptance or stable eligibility.
+
+<!-- pdac:cite id="QR-READER-COMPREHENSION" digest="sha256:86bf1fb9e05ee4d39b753960248048d0e719eeca4d7081151c3bac8fad9f3b67" -->
+
+#### Scenario: Ready protocol fixture
+- **WHEN** the implementation is reviewed
+- **THEN** F-CORE current/proposed/superseded, interface runtime/deployment and stale-citation tasks are exercisable with a reviewed fixed answer key and honest source provenance
+
+#### Scenario: Unrun reader study
+- **WHEN** automated interaction and accessibility checks pass
+- **THEN** the six-reader study remains unrun until actual representative sessions occur; pending or failed outcomes are visible to #142/#143
+
+#### Scenario: Private session records
+- **WHEN** real sessions are later performed
+- **THEN** notes remain local and non-identifying; no participant recording or data is sent to AI services
