@@ -27,10 +27,10 @@ Historical tasks 1.1–1.3 were delivered by Luna at `95652c`, Sol-approved and 
 ## 3. Decision context, evidence and honest coverage
 
 - [x] 3.1 Implement the deterministic decision-purpose profile over applicability/decisions/ancestry and compact globals, with explicit current versus requested historical/proposed states; verify the canonical IF-RESERVE and deployment routes using #131's single F-CORE source and independently authored paths, keeping unrelated views/bodies absent.
-- [ ] 3.2 Report bounded unknownApplicability/unclassifiedSources for relevant legacy sections02/04/08/09/10/11, distinguish navigation/exclusions and separate transient acknowledgement; verify unknown/filter-omitted/required-detail-omitted inputs cannot produce reviewComplete=true.
+- [x] 3.2 Report bounded unknownApplicability/unclassifiedSources for relevant legacy sections02/04/08/09/10/11, distinguish navigation/exclusions and separate transient acknowledgement; verify unknown/filter-omitted/required-detail-omitted inputs cannot produce reviewComplete=true.
 - [x] 3.3 Check selected declared evidence paths/pins on demand with repository/path/symlink and read-race guards; the graph-owned reader rejects all symlink components; verify raw-byte current-by-pin/changed/missing/unverified/unavailable states, zero implicit repin, no whole-code scan and incomplete required evidence keeps reviewComplete=false.
-- [ ] 3.4 Recheck selected returned source bytes before emission using the shared bounded observed-race protocol; verify retry-once/SOURCE_CHANGED and same-size/restored-mtime edits, plus no mutations to ignored/untracked source, consumer, cache, ignore or checkpoint files.
-- [ ] 3.5 Preserve standalone operation and lightweight imports, exposing provider stubs/explicit unavailable expansion without implicit invocation; verify absent/installed ProductShape makes no default subprocess/network call and fresh-cache queries omit publication/browser dependencies.
+- [x] 3.4 Recheck selected returned source bytes before emission using the shared bounded observed-race protocol; verify retry-once/SOURCE_CHANGED and same-size/restored-mtime edits, plus no mutations to ignored/untracked source, consumer, cache, ignore or checkpoint files.
+- [x] 3.5 Preserve standalone operation and lightweight imports, exposing provider stubs/explicit unavailable expansion without implicit invocation; verify absent/installed ProductShape makes no default subprocess/network call and fresh-cache queries omit publication/browser dependencies.
 
 <!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
@@ -40,7 +40,7 @@ Historical tasks 1.1–1.3 were delivered by Luna at `95652c`, Sol-approved and 
 
 - [x] 4.1 Run actual packed F-CORE/F-LEGACY interaction and all A04 acceptance paths, record exact input revisions and assertion evidence, and document exits0/1/2 without semantic-approval claims; verify help and examples match the candidate.
 - [ ] 4.2 After full A14 seed admission, run binding S/L spawned-process query/decision measurements on the proven reference environment, preserving raw samples, medians/p95/max, cache/freshness/input/output bytes; verify250/750ms and500/1000ms targets independently of secondary10/25ms in-process values, recording any miss rather than weakening checks.
-- [ ] 4.3 Refresh current citations after final implementation prose changes and run final relevant package/native checks; verify current-provider classification/pins, strict changed specs and complete test/build evidence before sync/archive.
+- [x] 4.3 Refresh current citations after final implementation prose changes and run final relevant package/native checks; verify current-provider classification/pins, strict changed specs and complete test/build evidence before sync/archive.
 
 <!-- pdac:cite id="QR-ARCHITECTURE-QUERY-LATENCY" digest="sha256:dbb3e42ea4cab77ead09050c97e84d50a3556213fc09673c9a2232dd78563711" -->
 <!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:f39f88a4dd4df9997e4c8f189dc65eb88bd37f85cf2eafc2f612346d4fbdb33e" -->

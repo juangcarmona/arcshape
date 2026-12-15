@@ -9,8 +9,10 @@ import {
   realpath,
   cp,
   symlink,
+  chmod,
 } from "node:fs/promises";
 import { promisify } from "node:util";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -325,6 +327,11 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
         join(queryRepository, "node_modules"),
         "dir",
       );
+      expect(() =>
+        createRequire(join(queryRepository, "package.json")).resolve(
+          "@prodshape/cli",
+        ),
+      ).toThrow();
       const fCoreArtifacts = join(
         packageRoot,
         "src/templates/architecture/examples/f-core/artifacts",
@@ -397,6 +404,62 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
       expect(decisionContext.coverage.unclassifiedSources).toContainEqual({
         path: "docs/architecture/04-solution-strategy/legacy.md",
         section: "04",
+      });
+
+      const importTrace = join(sandbox, "query-imports.log");
+      const importLoader = join(sandbox, "query-import-loader.mjs");
+      await writeFile(
+        importLoader,
+        'import { appendFile } from "node:fs/promises";\nexport async function resolve(specifier, context, nextResolve) { const result = await nextResolve(specifier, context); await appendFile(process.env.ARC_TRACE, `${specifier}\\n`); return result; }\n',
+      );
+      const shim = join(sandbox, "bin");
+      await mkdir(shim, { recursive: true });
+      const productShapeCalled = join(sandbox, "prodshape-called");
+      const productShapeShim = join(shim, "prodshape");
+      await writeFile(
+        productShapeShim,
+        `#!/bin/sh\nprintf called > '${productShapeCalled}'\nexit 91\n`,
+      );
+      await chmod(productShapeShim, 0o755);
+      const queryImportTrace = await execFileAsync(
+        process.execPath,
+        [
+          "--experimental-loader",
+          importLoader,
+          join(repository, "node_modules/@arcshape/cli/src/bin/arcshape.mjs"),
+          "context",
+          "--id",
+          "IF-RESERVE",
+          "--purpose",
+          "decision",
+          "--format",
+          "json",
+        ],
+        {
+          cwd: queryRepository,
+          encoding: "utf8",
+          timeout: 30_000,
+          env: {
+            ...process.env,
+            ARC_TRACE: importTrace,
+            PATH: `${shim}${process.platform === "win32" ? ";" : ":"}${process.env.PATH}`,
+          },
+        },
+      );
+      expect(JSON.parse(queryImportTrace.stdout).kind).toBe("context");
+      const resolvedImports = await readFile(importTrace, "utf8");
+      for (const unavailable of [
+        "@prodshape/cli",
+        "jsdom",
+        "dompurify",
+        "mermaid",
+        "puppeteer",
+      ])
+        expect(resolvedImports.toLowerCase()).not.toContain(
+          unavailable.toLowerCase(),
+        );
+      await expect(readFile(productShapeCalled, "utf8")).rejects.toMatchObject({
+        code: "ENOENT",
       });
 
       const bulk = await runNpm(

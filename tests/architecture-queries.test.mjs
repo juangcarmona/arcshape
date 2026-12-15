@@ -223,6 +223,52 @@ describe("bounded architecture queries", () => {
     }
   });
 
+  it("leaves hidden, ignored, untracked, index, cache, ignore, and checkpoint state unchanged", async () => {
+    const root = await fixture();
+    try {
+      await mkdir(join(root, ".git"), { recursive: true });
+      await mkdir(join(root, ".arcshape/cache"), { recursive: true });
+      await mkdir(join(root, ".arcshape/checkpoints"), { recursive: true });
+      await writeFile(join(root, ".git/index"), "index sentinel\n");
+      await writeFile(join(root, ".gitignore"), "ignored.txt\n");
+      await writeFile(join(root, "ignored.txt"), "ignored content\n");
+      await writeFile(
+        join(root, ".arcshape/cache/graph.json"),
+        "cache sentinel\n",
+      );
+      await writeFile(
+        join(root, ".arcshape/checkpoints/query.json"),
+        "checkpoint sentinel\n",
+      );
+      await writeFile(
+        join(root, "docs/architecture/f-core/artifacts/BLK-untracked.md"),
+        '---\nid: BLK-untracked\ntype: building-block\ntitle: Untracked\nsummary: Untracked source\narc42-section: "05"\nstatus: current\nresponsibility: Untracked sources stay discoverable.\n---\nUntracked source.\n',
+      );
+      const before = await fileSnapshot(root);
+      const listed = await query(root, [
+        "artifacts",
+        "list",
+        "--format",
+        "json",
+        "--limit",
+        "1",
+        "--max-bytes",
+        "1024",
+      ]);
+      expect(listed.exitCode, listed.error).toBe(0);
+      expect(JSON.parse(listed.output).hasMore).toBe(true);
+      expect(await fileSnapshot(root)).toEqual(before);
+      const graph = await query(root, ["graph", "--bulk", "--format", "json"]);
+      expect(graph.exitCode, graph.error).toBe(0);
+      expect(JSON.parse(graph.output).items.map(({ id }) => id)).toContain(
+        "arcshape:BLK-untracked",
+      );
+      expect(await fileSnapshot(root)).toEqual(before);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("bounds serialized UTF-8 output and advances a snapshot-bound cursor", async () => {
     const root = await fixture();
     try {
@@ -449,6 +495,63 @@ describe("bounded architecture queries", () => {
       expect(JSON.parse(acknowledged.output).coverage.acknowledgements).toEqual(
         ["UNCLASSIFIED_SOURCE"],
       );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps required decisions incomplete when filters hide current or unknown inputs", async () => {
+    const root = await fixture();
+    try {
+      const directory = join(root, "docs/architecture/f-core/artifacts");
+      await writeFile(
+        join(directory, "ADR-0003.md"),
+        '---\nid: ADR-0003\ntype: architecture-decision\ntitle: Unscoped current decision\nsummary: A current decision with unresolved applicability.\narc42-section: "09"\nstatus: current\ndecision: Keep the reservation contract.\n---\nThis decision has no declared applicability.\n',
+      );
+      const currentDecision = await readFile(
+        join(directory, "ADR-0002.md"),
+        "utf8",
+      );
+      await writeFile(
+        join(directory, "ADR-0002.md"),
+        currentDecision.replace(
+          "supersedes:\n  - ADR-0000",
+          "supersedes:\n  - ADR-0003\n  - ADR-0000",
+        ),
+      );
+      const result = await query(root, [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--purpose",
+        "decision",
+        "--type",
+        "building-block",
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode, result.error).toBe(0);
+      const coverage = JSON.parse(result.output).coverage;
+      expect(coverage.reviewComplete).toBe(false);
+      expect(coverage.filteredRequiredCount).toBeGreaterThan(0);
+      expect(coverage.filteredRequired.map(({ id }) => id)).toContain(
+        "arcshape:ADR-0002",
+      );
+      const unknownShown = await query(root, [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--purpose",
+        "decision",
+        "--format",
+        "json",
+      ]);
+      expect(unknownShown.exitCode, unknownShown.error).toBe(0);
+      const unknownCoverage = JSON.parse(unknownShown.output).coverage;
+      expect(unknownCoverage.reviewComplete).toBe(false);
+      expect(
+        unknownCoverage.unknownApplicability.map(({ id }) => id),
+      ).toContain("arcshape:ADR-0003");
     } finally {
       await rm(root, { recursive: true, force: true });
     }

@@ -1,0 +1,135 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  cp,
+  mkdtemp,
+  mkdir,
+  readFile,
+  rm,
+  stat,
+  utimes,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+const race = vi.hoisted(() => ({ configure: undefined }));
+
+vi.mock(
+  "../packages/cli/src/architecture-artifacts/graph.mjs",
+  async (load) => {
+    const actual = await load();
+    return {
+      ...actual,
+      configureArchitectureQueryRace: (configure) => {
+        race.configure = configure;
+      },
+      verifyArchitectureGraphSnapshot: async (...args) => {
+        await race.configure?.();
+        return actual.verifyArchitectureGraphSnapshot(...args);
+      },
+    };
+  },
+);
+
+import { runArchitectureQuery } from "../packages/cli/src/architecture-artifacts/queries.mjs";
+import { configureArchitectureQueryRace } from "../packages/cli/src/architecture-artifacts/graph.mjs";
+
+const example = resolve(
+  "packages/cli/src/templates/architecture/examples/f-core",
+);
+
+async function fixture() {
+  const root = await mkdtemp(join(tmpdir(), "arcshape-query-race-"));
+  await mkdir(join(root, "docs/architecture/f-core"), { recursive: true });
+  await cp(
+    join(example, "artifacts"),
+    join(root, "docs/architecture/f-core/artifacts"),
+    { recursive: true },
+  );
+  return root;
+}
+
+async function run(root) {
+  let output = "";
+  let error = "";
+  const result = await runArchitectureQuery(
+    [
+      "context",
+      "--id",
+      "IF-RESERVE",
+      "--purpose",
+      "decision",
+      "--format",
+      "json",
+    ],
+    {
+      root,
+      stdout: { write: (value) => (output += value) },
+      stderr: { write: (value) => (error += value) },
+    },
+  );
+  return { ...result, output, error };
+}
+
+async function sameSizeEdit(path, replacement) {
+  const before = await stat(path);
+  const content = await readFile(path, "utf8");
+  const updated = content.replace(
+    /authored (?:synthetic|fictional|imaginary) contract example/,
+    replacement,
+  );
+  if (updated === content) throw new Error("Race marker was not found.");
+  if (Buffer.byteLength(updated) !== Buffer.byteLength(content))
+    throw new Error("Race edit must preserve source size.");
+  await writeFile(path, updated);
+  await utimes(path, before.atime, before.mtime);
+}
+
+describe("architecture query source-change protocol", () => {
+  beforeEach(() => configureArchitectureQueryRace(undefined));
+
+  it("retries a same-size, restored-mtime edit and emits only the retried revision", async () => {
+    const root = await fixture();
+    const path = join(root, "docs/architecture/f-core/artifacts/IF-RESERVE.md");
+    try {
+      configureArchitectureQueryRace(async () => {
+        configureArchitectureQueryRace(undefined);
+        await sameSizeEdit(path, "authored fictional contract example");
+      });
+      const result = await run(root);
+      expect(result.exitCode, result.error).toBe(0);
+      const data = JSON.parse(result.output);
+      const item = data.items.find(({ id }) => id === "arcshape:IF-RESERVE");
+      expect(item.body).toContain("authored fictional contract example");
+      expect(item.body).not.toContain("authored synthetic contract example");
+      expect(data.sourceSnapshotFreshness).toBe("verified-before-emission");
+    } finally {
+      configureArchitectureQueryRace(undefined);
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("returns SOURCE_CHANGED after the second shared snapshot check also observes an edit", async () => {
+    const root = await fixture();
+    const path = join(root, "docs/architecture/f-core/artifacts/IF-RESERVE.md");
+    const revisions = [
+      "authored fictional contract example",
+      "authored imaginary contract example",
+    ];
+    let edits = 0;
+    try {
+      configureArchitectureQueryRace(async () => {
+        if (edits >= revisions.length) return;
+        await sameSizeEdit(path, revisions[edits++]);
+      });
+      const result = await run(root);
+      expect(edits).toBe(2);
+      expect(result.exitCode).toBe(1);
+      expect(result.output).toBe("");
+      expect(result.error).toContain("SOURCE_CHANGED");
+    } finally {
+      configureArchitectureQueryRace(undefined);
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+});
