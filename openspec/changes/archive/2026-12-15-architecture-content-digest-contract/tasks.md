@@ -15,4 +15,4 @@
 ## 2. Bounded slice verification
 
 - [x] 2.1 Run the focused digest tests and applicable CLI package checks; verify the standalone helper has no ProductShape runtime import and never decodes or re-encodes input bytes.
-- [ ] 2.2 Sync only the implemented digest-helper requirement to the main `architecture-content-digest` spec and validate the resulting OpenSpec change after implementation review; verify deferred parser, resolver, CLI, self/cycle-diagnostic, and full citation-state requirements remain assigned to later #134 work.
+- [x] 2.2 Sync only the implemented digest-helper requirement to the main `architecture-content-digest` spec and validate the resulting OpenSpec change after implementation review; verify deferred parser, resolver, CLI, self/cycle-diagnostic, and full citation-state requirements remain assigned to later #134 work.
