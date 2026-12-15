@@ -13,6 +13,7 @@ import {
   CURRENT_STATUSES,
   LEGACY_STATUSES,
   RELATIONSHIPS,
+  SECTION_PROFILE_FIELD,
 } from "./registry.mjs";
 let validateArtifactSchema;
 let validateProjectSchema;
@@ -67,6 +68,48 @@ export const projectSchemaPath = new URL(
   "./schemas/v1/project.schema.json",
   import.meta.url,
 );
+
+function normalizedSectionList(sections, { allowDuplicates }) {
+  if (!Array.isArray(sections))
+    throw new TypeError("Section coverage values must be arrays.");
+  const unique = new Set();
+  for (const section of sections) {
+    if (!ARC42_SECTIONS.includes(section))
+      throw new TypeError(`Unsupported arc42 section '${section}'.`);
+    if (!allowDuplicates && unique.has(section))
+      throw new TypeError(`Duplicate arc42 section '${section}'.`);
+    unique.add(section);
+  }
+  return ARC42_SECTIONS.filter((section) => unique.has(section));
+}
+
+export function sectionCoverageFor(config = {}, observedSections = []) {
+  if (!config || typeof config !== "object" || Array.isArray(config))
+    throw new TypeError("Project configuration must be a mapping.");
+  const isDeclared = Object.hasOwn(config, SECTION_PROFILE_FIELD);
+  const expectedSections = isDeclared
+    ? normalizedSectionList(config[SECTION_PROFILE_FIELD], {
+        allowDuplicates: false,
+      })
+    : [...ARC42_SECTIONS];
+  if (isDeclared && expectedSections.length === 0)
+    throw new TypeError("A declared section profile must not be empty.");
+
+  const observed = normalizedSectionList(observedSections, {
+    allowDuplicates: true,
+  });
+  const observedSet = new Set(observed);
+  const expectedSet = new Set(expectedSections);
+  return {
+    profileSource: isDeclared ? "declared" : "legacy-default",
+    expectedSections,
+    observedSections: observed,
+    missingSections: expectedSections.filter(
+      (section) => !observedSet.has(section),
+    ),
+    unlistedSections: observed.filter((section) => !expectedSet.has(section)),
+  };
+}
 
 export function qualifyIdentity(provider, id) {
   if (
@@ -523,6 +566,7 @@ export function validateProjectConfig(
         "architecture-roots",
         "consumer-roots",
         "exclusions",
+        SECTION_PROFILE_FIELD,
         "product-provider",
       ].includes(key)
     )

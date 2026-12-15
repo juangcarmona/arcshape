@@ -68,6 +68,13 @@ export const LEGACY_STATUSES = Object.freeze({
 export const ARC42_SECTIONS = Object.freeze(
   Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, "0")),
 );
+export const SECTION_PROFILE_FIELD = "section-profile";
+export const SECTION_PROFILE_SCHEMA = Object.freeze({
+  type: "array",
+  minItems: 1,
+  uniqueItems: true,
+  items: { enum: ARC42_SECTIONS },
+});
 export const RELATIONSHIP_ID_PATTERN =
   "^(?:[a-z][a-z0-9-]*:)?[A-Za-z0-9][A-Za-z0-9._-]*$";
 export const EVIDENCE_PATH_PATTERN =

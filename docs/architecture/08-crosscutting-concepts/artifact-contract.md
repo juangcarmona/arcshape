@@ -24,9 +24,18 @@ exclusions:
   - "**/.cache/**"
 product-provider:
   enabled: false
+# Optional: state which arc42 sections this project expects to cover.
+section-profile:
+  - "01"
+  - "05"
+  - "09"
 ```
 
-`architecture-roots`, `consumer-roots`, and `exclusions` are repository-relative discovery settings. Defaults are `docs/architecture` for architecture and `docs` plus `openspec` for consumers; absent roots are allowed. Product provider integration is opt-in. Exclusions omit generated/cache/template examples and unselected architecture proposals. Repositories need not populate twelve sections; guidance coverage does not require twelve populated documentation folders. A directory, README, link, heading or filename never creates an artifact or graph edge by itself.
+`architecture-roots`, `consumer-roots`, and `exclusions` are repository-relative discovery settings. Defaults are `docs/architecture` for architecture and `docs` plus `openspec` for consumers; absent roots are allowed. Product provider integration is opt-in. Exclusions omit generated/cache/template examples and unselected architecture proposals. `section-profile` is an optional, non-empty list of unique section codes from `01` through `12`. When absent, the legacy expected coverage is all twelve sections; when present, expected coverage is exactly the declared set in canonical numeric order. The expectation does not change discovery, create directories, or require a folder or typed artifact for each listed section. Thus the guidance may cover twelve sections while a repository declares and populates only a partial profile.
+
+The public `sectionCoverageFor(config, observedSections)` helper explains the coverage sets without changing its inputs. It returns `profileSource` (`legacy-default` or `declared`), `expectedSections`, unique canonical-order `observedSections`, `missingSections`, and `unlistedSections`. The caller supplies observed section membership; duplicate observations are collapsed, while invalid profile or observation codes raise `TypeError`. Missing and unlisted sets are data for downstream policy, not a severity decision in this producer contract.
+
+A typed artifact's `arc42-section` declares its membership only; it does not add a section to the expected profile. Content observed outside a declared profile remains discoverable and is reported as unlisted, never silently dropped or added to expected coverage. The profile does not invent a containing folder or relax the existing canonical containing-section check when a typed file is inside a section directory. A directory, README, link, heading or filename never creates an artifact or graph edge by itself.
 
 An absent configuration retains legacy documentation behavior and does not claim an empty successful graph. An unsupported `schema` value produces a diagnostic naming the found and supported versions plus this contract path. Consumers must not guess a version.
 

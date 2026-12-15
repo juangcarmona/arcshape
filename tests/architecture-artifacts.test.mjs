@@ -14,6 +14,7 @@ import {
   validateRelationship,
   validateRelationships,
   digestEvidenceBytes,
+  sectionCoverageFor,
 } from "../packages/cli/src/architecture-artifacts/index.mjs";
 
 const block = (id, fields = {}) => ({
@@ -102,15 +103,23 @@ describe("architecture artifact v1 contract", () => {
       "ARTIFACT_FIELD_INVALID",
     );
     expect(validProject({ schema: "arcshape/v9" })).toBe(false);
+    expect(
+      validProject({
+        schema: CONTRACT_VERSION,
+        "section-profile": ["01", "05", "09"],
+      }),
+    ).toBe(true);
     const invalidProject = {
       schema: CONTRACT_VERSION,
       "architecture-roots": ["docs", "docs"],
+      "section-profile": ["01", "01"],
       "product-provider": { enabled: true, unrecognized: "value" },
     };
     expect(validProject(invalidProject)).toBe(false);
     expect(validateProjectConfig(invalidProject)).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ field: "architecture-roots" }),
+        expect.objectContaining({ field: "section-profile" }),
         expect.objectContaining({ field: "product-provider.unrecognized" }),
       ]),
     );
@@ -492,6 +501,114 @@ describe("architecture artifact v1 contract", () => {
         ({ code }) => code,
       ),
     ).toContain("ARTIFACT_FIELD_INVALID");
+  });
+
+  it("explains legacy and declared section coverage without mutating inputs", () => {
+    const config = {
+      schema: CONTRACT_VERSION,
+      "section-profile": ["09", "01", "05"],
+    };
+    const observed = ["12", "05", "09", "05"];
+    const coverage = sectionCoverageFor(config, observed);
+
+    expect(coverage).toEqual({
+      profileSource: "declared",
+      expectedSections: ["01", "05", "09"],
+      observedSections: ["05", "09", "12"],
+      missingSections: ["01"],
+      unlistedSections: ["12"],
+    });
+    expect(config["section-profile"]).toEqual(["09", "01", "05"]);
+    expect(observed).toEqual(["12", "05", "09", "05"]);
+
+    const legacy = sectionCoverageFor({ schema: CONTRACT_VERSION }, ["05"]);
+    expect(legacy.profileSource).toBe("legacy-default");
+    expect(legacy.expectedSections).toEqual([
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12",
+    ]);
+    expect(legacy.missingSections).toHaveLength(11);
+    expect(legacy.unlistedSections).toEqual([]);
+
+    const outsideProfile = artifact("outside-profile", "building-block", {
+      "arc42-section": "12",
+      responsibility: "Retains discovered content.",
+    });
+    expect(validateArtifact(outsideProfile)).toEqual([]);
+    expect(
+      sectionCoverageFor(config, [outsideProfile["arc42-section"]]),
+    ).toMatchObject({
+      expectedSections: ["01", "05", "09"],
+      unlistedSections: ["12"],
+    });
+  });
+
+  it("rejects malformed section profiles in both config validation and the helper", () => {
+    const invalidProfiles = [[], ["01", "01"], ["13"]];
+    for (const sectionProfile of invalidProfiles) {
+      const config = {
+        schema: CONTRACT_VERSION,
+        "section-profile": sectionProfile,
+      };
+      const diagnostics = validateProjectConfig(config);
+      expect(
+        diagnostics.some(
+          ({ code, field }) =>
+            code === "PROJECT_CONFIG_SCHEMA_INVALID" &&
+            field.startsWith("section-profile"),
+        ),
+      ).toBe(true);
+      expect(diagnostics.map(({ code }) => code)).not.toContain(
+        "PROJECT_CONFIG_FIELD_UNKNOWN",
+      );
+      expect(() => sectionCoverageFor(config)).toThrow(TypeError);
+    }
+    expect(() => sectionCoverageFor({}, ["00"])).toThrow(TypeError);
+  });
+
+  it("matches the section-profile conformance fixture against the public schema and helper", () => {
+    const schema = JSON.parse(
+      readFileSync(
+        new URL(
+          "../packages/cli/src/architecture-artifacts/schemas/v1/project.schema.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    const validate = new Ajv2020({ allErrors: true }).compile(schema);
+    const fixture = JSON.parse(
+      readFileSync(
+        new URL(
+          "./fixtures/architecture-artifacts/section-profile-cases.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    for (const example of fixture.valid) {
+      expect(validate(example.config), example.name).toBe(true);
+      expect(
+        sectionCoverageFor(example.config, example.observedSections),
+        example.name,
+      ).toEqual(example.expected);
+    }
+    for (const example of fixture.invalid) {
+      expect(validate(example.config), example.name).toBe(false);
+      expect(validateProjectConfig(example.config), example.name).not.toEqual(
+        [],
+      );
+    }
   });
 
   it("keeps qualified ArcShape ancestry and interface ownership in one identity space", () => {

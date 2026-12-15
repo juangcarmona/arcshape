@@ -205,10 +205,12 @@ const citationDigest = await import("@arcshape/cli/architecture-artifacts/citati
 const evidenceDigest = await import("@arcshape/cli/architecture-artifacts/evidence/digest");
 const artifact = { id: "BLK-packed", type: "building-block", title: "Packed block", summary: "Packed API", "arc42-section": "05", status: "current", responsibility: "Stores records.", evidence: [{ path: "src/storage.ts", digest: evidenceDigest.digestEvidenceBytes(new Uint8Array([0, 255])) }] };
 if (metadata.name !== "@arcshape/cli" || typeof validate.runValidate !== "function") process.exit(1);
-if (!registry.ARTIFACT_TYPES[artifact.type] || !artifactSchema.default.properties.evidence || !projectSchema.default.properties.schema) process.exit(2);
+if (!registry.ARTIFACT_TYPES[artifact.type] || !artifactSchema.default.properties.evidence || !projectSchema.default.properties.schema || !projectSchema.default.properties['section-profile']) process.exit(2);
 if (api.validateArtifact(artifact).length !== 0 || !/^sha256:[0-9a-f]{64}$/.test(evidenceDigest.digestEvidenceBytes(new Uint8Array()))) process.exit(3);
 if (api.validateLegacyArtifact({ ...artifact, status: "Accepted" }).length !== 0) process.exit(4);
-if (citationDigest.computeArchitectureDigestV1(new Uint8Array()).length !== 74) process.exit(5);`,
+if (citationDigest.computeArchitectureDigestV1(new Uint8Array()).length !== 74) process.exit(5);
+const coverage = api.sectionCoverageFor({ schema: "arcshape/v1", "section-profile": ["05", "01"] }, ["12", "05"]);
+if (coverage.profileSource !== "declared" || coverage.expectedSections.join(",") !== "01,05" || coverage.unlistedSections.join(",") !== "12") process.exit(6);`,
         ],
         { cwd: repository, timeout: 30_000 },
       );

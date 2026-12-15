@@ -7,6 +7,8 @@ import {
   CONTRACT_VERSION,
   EVIDENCE_PATH_PATTERN,
   RELATIONSHIP_ID_PATTERN,
+  SECTION_PROFILE_FIELD,
+  SECTION_PROFILE_SCHEMA,
 } from "../src/architecture-artifacts/registry.mjs";
 const mode = process.argv[2];
 if (!mode || !["--check", "--write"].includes(mode))
@@ -167,6 +169,7 @@ const project = {
       uniqueItems: true,
       items: { type: "string", minLength: 1 },
     },
+    [SECTION_PROFILE_FIELD]: SECTION_PROFILE_SCHEMA,
     "product-provider": {
       type: "object",
       required: ["enabled"],
