@@ -26,6 +26,7 @@
 - [ ] 4.2 Implement plain explicit `index` build using disposable metadata, relation, citation references, and body offsets; verify cache bytes contain no copied narrative bodies and writes stay inside declared cache paths with atomic replacement.
 - [ ] 4.3 Implement strictly read-only `index --check`; verify missing, corrupt, stale, and current cache states are reported without creating, changing, or deleting cache data or a cache-local `.gitignore`.
 - [ ] 4.4 Implement corrupt/missing/version/scope-mismatched cache fallback for read-only graph operations; verify they rebuild in memory or fail explicitly and do not mutate ignored, untracked, or authored files.
+- [ ] 4.5 Overlap sorted per-directory source-path containment checks in fixed batches of at most 32 while processing outcomes in deterministic sorted depth-first order; verify graph bytes and diagnostics match the sequential baseline on F-CORE and adversarial race/symlink/cycle/add/delete/config/exclusion fixtures, then record scoped S/L discovery timings without claiming full A03-AC7 qualification.
 
 ## 5. Add guarded virtual proposals
 
