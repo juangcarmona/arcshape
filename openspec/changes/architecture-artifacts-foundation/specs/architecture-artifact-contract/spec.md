@@ -10,6 +10,9 @@ Defines the versioned metadata, identities, artifact kinds, optional project con
 ### Requirement: Typed artifact metadata is versioned and unambiguous
 Every typed architecture artifact MUST be one Markdown file with exactly one leading frontmatter identity and required common fields. The versioned registry MUST define field types, cardinalities, extension and namespace rules.
 
+<!-- pdac:cite id="TERM-ARCHITECTURE-ARTIFACT" digest="sha256:aa0c86aad3347b5e612f458f0c6a9454c0dd9332c573edc86d7fb2b7ad7088a2" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-ARTIFACTS" digest="sha256:e2e407546e49a081d0e0c4252f284671687152ed272c5f61f6d68459688be0ef" -->
+
 #### Scenario: Section mismatch is reported at its source field
 - **WHEN** a typed file is contained by section 05 but declares `arc42-section: 06-runtime-view`
 - **THEN** conformance reports the file and `arc42-section` field as a mismatch without changing artifact identity
@@ -22,12 +25,12 @@ Every typed architecture artifact MUST be one Markdown file with exactly one lea
 - **WHEN** a consumer encounters an unsupported artifact contract version
 - **THEN** it reports the found version, supported versions and the supported upgrade/documentation path instead of returning a successful empty result
 
-#### Scenario: Section mismatch is located
-- **WHEN** a typed file declares a section inconsistent with its canonical containing section
-- **THEN** conformance identifies the file and `arc42-section` field as a mismatch
-
 ### Requirement: The registry defines artifact kinds and lifecycle semantics
 ArcShape MUST publish one registry for the 19 artifact kinds and their family fields. It MUST define lifecycle values and legacy mappings.
+
+<!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
+<!-- pdac:cite id="BC-ARCHITECTURE-KNOWLEDGE" digest="sha256:015af3e739d6fa59acec0819c4ac8ad083499cf40924917787181addab7da073" -->
+<!-- pdac:cite id="TERM-ARCHITECTURE-DOCUMENTATION" digest="sha256:3148ecba24f0d84c054d7860d68fff2c62b352ede2ce166a3405c7be088a7007" -->
 
 #### Scenario: Legacy status remains authored and reviewable
 - **WHEN** an existing document uses a status with a documented legacy mapping
@@ -63,16 +66,3 @@ Each relationship MUST define allowed source and target kinds, cardinality, auth
 #### Scenario: Invalid relation fixtures identify source and diagnostic
 - **WHEN** a duplicate identity, illegal endpoint, composition cycle or supersession cycle is evaluated
 - **THEN** each fixture has a stable diagnostic code and source field, while a legitimate runtime call cycle remains valid
-
-#### Scenario: ADR wildcard remains scoped and compact
-- **WHEN** an ADR declares `decides-for: ["*"]`
-- **THEN** it covers architecture units within effective scope without materialized per-artifact edges, and the wildcard cannot be mixed with explicit IDs
-
-<!-- pdac:cite id="TERM-ARCHITECTURE-ARTIFACT" digest="sha256:aa0c86aad3347b5e612f458f0c6a9454c0dd9332c573edc86d7fb2b7ad7088a2" -->
-<!-- pdac:cite id="FR-ARCHITECTURE-ARTIFACTS" digest="sha256:e2e407546e49a081d0e0c4252f284671687152ed272c5f61f6d68459688be0ef" -->
-<!-- pdac:cite id="TERM-ARCHITECTURE-ARTIFACT" digest="sha256:aa0c86aad3347b5e612f458f0c6a9454c0dd9332c573edc86d7fb2b7ad7088a2" -->
-<!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
-<!-- pdac:cite id="BC-ARCHITECTURE-KNOWLEDGE" digest="sha256:015af3e739d6fa59acec0819c4ac8ad083499cf40924917787181addab7da073" -->
-<!-- pdac:cite id="TERM-ARCHITECTURE-DOCUMENTATION" digest="sha256:3148ecba24f0d84c054d7860d68fff2c62b352ede2ce166a3405c7be088a7007" -->
-<!-- pdac:cite id="TERM-ARCHITECTURE-ARTIFACT" digest="sha256:aa0c86aad3347b5e612f458f0c6a9454c0dd9332c573edc86d7fb2b7ad7088a2" -->
-<!-- pdac:cite id="FR-ARCHITECTURE-ARTIFACTS" digest="sha256:e2e407546e49a081d0e0c4252f284671687152ed272c5f61f6d68459688be0ef" -->
