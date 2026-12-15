@@ -8,4 +8,6 @@ The optional evidence carrier/raw helper is independently approved at `95652c`, 
 
 These admissions permit query implementation, not whole A03/A04 closure, citation-cache integration, performance qualification, merge or publication. Query task 2.1 remains unchecked until its integration assertions actually execute.
 
+Query implementation proposes three graph-owner integration additions in `graph.mjs`: the fresh-loader result carries the validated scope for both cache and memory paths; `verifyArchitectureGraphSnapshot(snapshot)` reuses the graph owner's `scopesMatch` logic; and `readRepositoryEvidence(scope, relativePath)` uses the graph owner's descriptor-safe read primitive while rejecting all symlink components. These additions were not in the admitted revisions above. They remain pending independent source review and must not be described as already admitted.
+
 <!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->

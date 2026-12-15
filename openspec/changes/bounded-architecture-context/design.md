@@ -28,6 +28,8 @@ The archived support slice owns representation and raw-byte primitive; it does n
 ### Query the shared snapshot
 
 Consume #132's admitted graph/source/location contract; do not write another discovery/compiler/cache implementation. Current provisional exports are `compileArchitectureGraph`, `loadFreshArchitectureGraph` and `loadProjectScope`, with qualified nodes/edges, compact globals, source inventory and fingerprints. Reconcile exact public shapes after admission. The query layer may adapt these once at its boundary but may not independently redefine graph identity or inverse semantics. No artifact body belongs in discovery or cache serialization. Load only selected bodies using source byte locations and confirm bytes match the observed snapshot before output.
+
+Query integration needs two small graph-owned additions: the fresh-loader result exposes its already-validated `scope` consistently for memory and cache loads; `verifyArchitectureGraphSnapshot(snapshot)` rechecks that snapshot through the existing `scopesMatch` authority; and `readRepositoryEvidence(scope, relativePath)` uses the graph owner's descriptor-safe repository reader for declared evidence outside configured source roots. The evidence helper accepts only repository-relative paths and rejects symlinks, including symlinks whose targets remain inside the repository. These additions are proposed implementation inputs, not part of the prior `#132` admission, and remain subject to independent review.
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 <!-- pdac:cite id="TERM-ARCHITECTURE-ARTIFACT" digest="sha256:aa0c86aad3347b5e612f458f0c6a9454c0dd9332c573edc86d7fb2b7ad7088a2" -->
 
