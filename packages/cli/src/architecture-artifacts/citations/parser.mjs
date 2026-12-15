@@ -1,4 +1,5 @@
 import { marked } from "marked";
+import { parse as parseHtml } from "parse5";
 
 const LOCAL_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const VERSIONED_HASH_PATTERN =
@@ -21,17 +22,54 @@ export function parseArchitectureCitations(markdown, options = {}) {
 
   const sourcePath = options.path ?? "<markdown>";
   const lines = indexSourceLines(markdown);
-  const citations = [];
-  walkTokens(
+  const htmlCommentCandidates = new Map();
+  const htmlSlices = [];
+  const tagContext = { open: false, quote: null };
+  collectHtmlCommentCandidates(
     marked.lexer(markdown),
     markdown,
     lines,
     0,
-    sourcePath,
-    citations,
-    { tag: null, rawTextTag: null },
+    htmlCommentCandidates,
+    htmlSlices,
+    tagContext,
   );
-  return citations;
+
+  // parse5 supplies HTML's tokenizer/tree-builder rules without executing
+  // scripts or loading a browser DOM. Marked's HTML-token spans below keep
+  // comments in Markdown code and escaped text inert.
+  const htmlDocument = parseHtml(
+    maskMarkdownOutsideHtml(markdown, htmlSlices),
+    {
+      sourceCodeLocationInfo: true,
+    },
+  );
+  const liveCommentOffsets = new Set();
+  visitHtmlNodes(htmlDocument, (node) => {
+    if (node.nodeName === "#comment" && node.sourceCodeLocation) {
+      liveCommentOffsets.add(node.sourceCodeLocation.startOffset);
+    }
+  });
+
+  const citations = [];
+  for (const [startOffset, candidate] of htmlCommentCandidates) {
+    if (!liveCommentOffsets.has(startOffset)) continue;
+    if (!isNativeMarkerStart(candidate.body)) continue;
+    const position = sourcePosition(startOffset, lines);
+    citations.push(
+      parseMarker({
+        sourcePath,
+        startOffset,
+        endOffset: candidate.endOffset,
+        line: position.line,
+        column: position.column,
+        raw: markdown.slice(startOffset, candidate.endOffset),
+        body: candidate.body,
+        closed: candidate.closed,
+      }),
+    );
+  }
+  return citations.sort((left, right) => left.startOffset - right.startOffset);
 }
 
 function indexSourceLines(source) {
@@ -60,14 +98,14 @@ function indexSourceLines(source) {
   return lines;
 }
 
-function walkTokens(
+function collectHtmlCommentCandidates(
   tokens,
   source,
   lines,
   fromOffset,
-  sourcePath,
-  citations,
-  htmlState,
+  candidates,
+  htmlSlices,
+  tagContext,
 ) {
   let cursor = fromOffset;
   for (const token of tokens ?? []) {
@@ -76,44 +114,103 @@ function walkTokens(
     if (!location) continue;
 
     if (token.type === "html") {
-      collectCommentNodes(
-        token.raw,
-        location,
+      const normalizedRaw = token.raw.replace(/\r\n?/g, "\n");
+      addMappedHtmlSlices(normalizedRaw, location.rawLines, htmlSlices);
+      advanceTagContext(normalizedRaw, tagContext);
+      let rawCursor = 0;
+      while ((rawCursor = normalizedRaw.indexOf("<!--", rawCursor)) >= 0) {
+        const sourceOffset = mappedRawOffset(
+          rawCursor,
+          normalizedRaw,
+          location.rawLines,
+        );
+        const close = normalizedRaw.indexOf("-->", rawCursor + 4);
+        const rawEnd = close < 0 ? normalizedRaw.length : close + 3;
+        candidates.set(sourceOffset, {
+          body: normalizedRaw.slice(rawCursor + 4, close < 0 ? rawEnd : close),
+          endOffset: mappedRawOffset(rawEnd, normalizedRaw, location.rawLines),
+          closed: close >= 0,
+        });
+        rawCursor += 4;
+      }
+    } else if (tagContext.open && !token.tokens?.length) {
+      const normalizedRaw = token.raw.replace(/\r\n?/g, "\n");
+      addMappedHtmlSlices(normalizedRaw, location.rawLines, htmlSlices);
+      advanceTagContext(normalizedRaw, tagContext);
+    }
+
+    const children = token.type === "list" ? token.items : token.tokens;
+    if (Array.isArray(children) && children.length > 0) {
+      collectHtmlCommentCandidates(
+        children,
         source,
         lines,
-        sourcePath,
-        citations,
-        htmlState,
-        true,
+        location.startOffset,
+        candidates,
+        htmlSlices,
+        tagContext,
       );
-    } else {
-      const children = token.type === "list" ? token.items : token.tokens;
-      if (Array.isArray(children) && children.length > 0) {
-        walkTokens(
-          children,
-          source,
-          lines,
-          location.startOffset,
-          sourcePath,
-          citations,
-          htmlState,
-        );
-      } else if (htmlState.tag || htmlState.rawTextTag) {
-        collectCommentNodes(
-          token.raw,
-          location,
-          source,
-          lines,
-          sourcePath,
-          citations,
-          htmlState,
-          false,
-        );
-      }
     }
 
     cursor = Math.max(cursor, location.endOffset);
   }
+}
+
+function addMappedHtmlSlices(normalizedRaw, rawLines, htmlSlices) {
+  for (const [rawLineIndex, rawLine] of normalizedRaw.split("\n").entries()) {
+    const mapping = rawLines[rawLineIndex];
+    if (mapping && rawLine.length > 0) {
+      htmlSlices.push({
+        start: mapping.sourceLine.start + mapping.column,
+        length: rawLine.length,
+      });
+    }
+  }
+}
+
+function advanceTagContext(raw, context) {
+  for (let cursor = 0; cursor < raw.length; cursor += 1) {
+    const character = raw[cursor];
+    if (context.open) {
+      if (context.quote) {
+        if (character === context.quote) context.quote = null;
+      } else if (character === '"' || character === "'") {
+        context.quote = character;
+      } else if (character === ">") {
+        context.open = false;
+      }
+      continue;
+    }
+
+    if (character !== "<") continue;
+    let nameOffset = cursor + 1;
+    if (raw[nameOffset] === "/") nameOffset += 1;
+    if (!/[A-Za-z]/.test(raw[nameOffset] ?? "")) continue;
+    context.open = true;
+    cursor = nameOffset;
+  }
+}
+
+function maskMarkdownOutsideHtml(source, htmlSlices) {
+  const characters = source.split("");
+  for (let index = 0; index < characters.length; index += 1) {
+    if (characters[index] !== "\r" && characters[index] !== "\n") {
+      characters[index] = " ";
+    }
+  }
+  for (const { start, length } of htmlSlices) {
+    for (let offset = start; offset < start + length; offset += 1) {
+      characters[offset] = source[offset];
+    }
+  }
+  return characters.join("");
+}
+
+function visitHtmlNodes(node, visit) {
+  visit(node);
+  for (const child of node.childNodes ?? []) visitHtmlNodes(child, visit);
+  for (const child of node.content?.childNodes ?? [])
+    visitHtmlNodes(child, visit);
 }
 
 function locateToken(raw, source, lines, fromOffset) {
@@ -241,180 +338,6 @@ function findLineIndex(lines, offset) {
     else high = middle - 1;
   }
   return low;
-}
-
-function collectCommentNodes(
-  tokenRaw,
-  tokenLocation,
-  source,
-  lines,
-  sourcePath,
-  citations,
-  htmlState,
-  allowComments,
-) {
-  let cursor = 0;
-  while (cursor < tokenRaw.length) {
-    if (htmlState.tag) {
-      let tagCompleted = false;
-      while (cursor < tokenRaw.length) {
-        const character = tokenRaw[cursor];
-        if (htmlState.tag.quote) {
-          if (character === htmlState.tag.quote) htmlState.tag.quote = null;
-        } else if (character === '"' || character === "'") {
-          htmlState.tag.quote = character;
-        } else if (character === ">") {
-          const { name, closing } = htmlState.tag;
-          htmlState.tag = null;
-          cursor += 1;
-          if (!closing && RAW_TEXT_ELEMENTS.has(name)) {
-            htmlState.rawTextTag = name;
-          }
-          tagCompleted = true;
-          break;
-        }
-        cursor += 1;
-      }
-      if (!tagCompleted) return;
-      continue;
-    }
-
-    if (htmlState.rawTextTag) {
-      const closingTag = findRawTextClosingTag(
-        tokenRaw,
-        cursor,
-        htmlState.rawTextTag,
-      );
-      if (closingTag < 0) return;
-      cursor = closingTag;
-      htmlState.rawTextTag = null;
-      continue;
-    }
-
-    if (!allowComments) return;
-
-    if (tokenRaw.startsWith("<!--", cursor)) {
-      const close = tokenRaw.indexOf("-->", cursor + 4);
-      const contentEnd = close < 0 ? tokenRaw.length : close;
-      const body = tokenRaw.slice(cursor + 4, contentEnd);
-      if (isNativeMarkerStart(body)) {
-        const rawEnd = close < 0 ? tokenRaw.length : close + 3;
-        const sourceStart = mappedRawOffset(
-          cursor,
-          tokenRaw,
-          tokenLocation.rawLines,
-        );
-        const sourceEnd = mappedRawOffset(
-          rawEnd,
-          tokenRaw,
-          tokenLocation.rawLines,
-        );
-        const position = sourcePosition(sourceStart, lines);
-        citations.push(
-          parseMarker({
-            sourcePath,
-            startOffset: sourceStart,
-            endOffset: sourceEnd,
-            line: position.line,
-            column: position.column,
-            raw: source.slice(sourceStart, sourceEnd),
-            body,
-            closed: close >= 0,
-          }),
-        );
-      }
-      if (close < 0) break;
-      cursor = close + 3;
-      continue;
-    }
-
-    if (
-      tokenRaw.startsWith("<!", cursor) ||
-      tokenRaw.startsWith("<?", cursor)
-    ) {
-      cursor = skipDeclaration(tokenRaw, cursor);
-      continue;
-    }
-
-    const tag = startTag(tokenRaw, cursor);
-    if (!tag) {
-      cursor += 1;
-      continue;
-    }
-    cursor = tag.contentOffset;
-    htmlState.tag = { name: tag.name, closing: tag.closing, quote: null };
-  }
-}
-
-const RAW_TEXT_ELEMENTS = new Set([
-  "iframe",
-  "noembed",
-  "noframes",
-  "plaintext",
-  "script",
-  "style",
-  "textarea",
-  "title",
-  "xmp",
-]);
-
-function startTag(source, startOffset) {
-  if (source[startOffset] !== "<") return null;
-  let cursor = startOffset + 1;
-  let closing = false;
-  if (source[cursor] === "/") {
-    closing = true;
-    cursor += 1;
-  }
-  const nameStart = cursor;
-  if (!/[A-Za-z]/.test(source[cursor] ?? "")) return null;
-  while (cursor < source.length && /[A-Za-z0-9:-]/.test(source[cursor])) {
-    cursor += 1;
-  }
-  const name = source.slice(nameStart, cursor).toLowerCase();
-  return { name, closing, contentOffset: cursor };
-}
-
-function skipDeclaration(source, startOffset) {
-  let cursor = startOffset + 2;
-  let quote;
-  while (cursor < source.length) {
-    const character = source[cursor];
-    if (quote) {
-      if (character === quote) quote = undefined;
-    } else if (character === '"' || character === "'") {
-      quote = character;
-    } else if (character === ">") {
-      return cursor + 1;
-    }
-    cursor += 1;
-  }
-  return source.length;
-}
-
-function findRawTextClosingTag(source, fromOffset, tagName) {
-  const closingPrefix = `</${tagName}`;
-  for (let cursor = fromOffset; cursor < source.length; cursor += 1) {
-    if (
-      source[cursor] !== "<" ||
-      source.slice(cursor, cursor + closingPrefix.length).toLowerCase() !==
-        closingPrefix
-    ) {
-      continue;
-    }
-    const boundary = source[cursor + closingPrefix.length];
-    if (
-      boundary === ">" ||
-      boundary === "/" ||
-      boundary === " " ||
-      boundary === "\t" ||
-      boundary === "\n" ||
-      boundary === "\r"
-    ) {
-      return cursor;
-    }
-  }
-  return -1;
 }
 
 function isNativeMarkerStart(body) {

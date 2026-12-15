@@ -198,6 +198,43 @@ describe("architecture citation marker parser", () => {
     ]);
   });
 
+  it("uses HTML tokenizer rules for plaintext and form-feed closing tags", () => {
+    const plaintextMarker = localMarker("IF-PLAINTEXT");
+    const afterPlaintext = localMarker("IF-AFTER-PLAINTEXT");
+    const textareaMarker = localMarker("IF-TEXTAREA");
+    const afterTextarea = localMarker("IF-AFTER-TEXTAREA");
+    const plaintext = `<plaintext>${plaintextMarker}</plaintext>${afterPlaintext}`;
+    const textarea = `<textarea>${textareaMarker}</textarea\f>${afterTextarea}`;
+
+    expect(parseArchitectureCitations(plaintext)).toEqual([]);
+    const parsedTextarea = parseArchitectureCitations(textarea);
+    expect(parsedTextarea.map(({ targetId }) => targetId)).toEqual([
+      "arcshape:IF-AFTER-TEXTAREA",
+    ]);
+    expect(parsedTextarea[0]).toMatchObject({
+      startOffset: textarea.lastIndexOf(afterTextarea),
+      raw: afterTextarea,
+      status: "valid",
+    });
+  });
+
+  it("recognizes comment nodes inside inline SVG title and script elements", () => {
+    const svgTitle = localMarker("IF-SVG-TITLE");
+    const svgScript = localMarker("IF-SVG-SCRIPT");
+    const source = `<svg><title>${svgTitle}</title><script>${svgScript}</script></svg>`;
+    const parsed = parseArchitectureCitations(source);
+    expect(parsed.map(({ targetId }) => targetId)).toEqual([
+      "arcshape:IF-SVG-TITLE",
+      "arcshape:IF-SVG-SCRIPT",
+    ]);
+    expect(
+      parsed.map(({ startOffset, endOffset }) => [startOffset, endOffset]),
+    ).toEqual([
+      [source.indexOf(svgTitle), source.indexOf(svgTitle) + svgTitle.length],
+      [source.indexOf(svgScript), source.indexOf(svgScript) + svgScript.length],
+    ]);
+  });
+
   it("retains unfinished quoted-attribute state across Markdown tokens", () => {
     const beforeClose = localMarker("IF-UNFINISHED-ATTRIBUTE");
     const afterClose = localMarker("IF-AFTER-ATTRIBUTE");
