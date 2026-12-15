@@ -12,7 +12,7 @@ Gives AI assistants focused arc42 section knowledge for evidence-based architect
 
 ArcShape SHALL provide guidance for all twelve standard arc42 sections and relevant subsections. Each section SHALL use a numbered lowercase kebab-case folder with a main `README.md`; projects MAY omit, combine, or adapt sections.
 <!-- pdac:cite id="CON-ARC42-FRAMEWORK" digest="sha256:11948980ab0be21b0a7a61b2bc2d428ec4adeb5b73d808aa3d7df1b6b8329e79" -->
-<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:117f2350fcf47272cc487a079adde4f2e245aeab1539cbcd92b608996731ce7a" -->
+<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7" -->
 
 #### Scenario: Use guidance for an adapted architecture document
 
@@ -27,8 +27,8 @@ ArcShape SHALL provide guidance for all twelve standard arc42 sections and relev
 ### Requirement: Select only task-relevant section references
 
 The architecture skill SHALL direct the assistant to relevant section and subsection references without requiring all detailed guidance in context at once.
-<!-- pdac:cite id="FR-ASSISTED-WORKFLOWS" digest="sha256:ac09dcb4dd5f8d437006a51f654c3f1b3d218dc223ca1ebb0a67311bdfe6b0ed" -->
-<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:117f2350fcf47272cc487a079adde4f2e245aeab1539cbcd92b608996731ce7a" -->
+<!-- pdac:cite id="FR-ASSISTED-WORKFLOWS" digest="sha256:dec4833cbf02197877c50ac901357e2a9873069a2be6537f6bf484f1b80e775a" -->
+<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7" -->
 
 #### Scenario: Work on one section or subsection
 
@@ -43,7 +43,7 @@ The architecture skill SHALL direct the assistant to relevant section and subsec
 ### Requirement: Guide evidence and evidence gaps by section
 
 Each section reference SHALL help identify relevant evidence and explain how to expose missing or conflicting evidence for maintainer resolution.
-<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:117f2350fcf47272cc487a079adde4f2e245aeab1539cbcd92b608996731ce7a" -->
+<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7" -->
 <!-- pdac:cite id="FR-REVERSE-ENGINEER-ARCHITECTURE" digest="sha256:03fea6b807b52d2c0a6b5a45578f39a2c17bd7a6bc9f62505c27ddebbdc2ee5e" -->
 
 #### Scenario: Surface missing or conflicting evidence
@@ -54,7 +54,7 @@ Each section reference SHALL help identify relevant evidence and explain how to 
 ### Requirement: Preserve source attribution and licensing for arc42-derived guidance
 
 ArcShape SHALL distinguish workflow instructions from arc42-derived guidance, link the guidance to relevant source pages, and retain required attribution and applicable licensing information.
-<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:117f2350fcf47272cc487a079adde4f2e245aeab1539cbcd92b608996731ce7a" -->
+<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7" -->
 
 #### Scenario: Follow an arc42 tip or example
 
@@ -64,7 +64,7 @@ ArcShape SHALL distinguish workflow instructions from arc42-derived guidance, li
 ### Requirement: Provide a complete, selectively loaded tip and example catalog
 
 ArcShape SHALL provide one separately addressable reference for every practical tip and worked example in the pinned arc42 source snapshot. Each reference SHALL preserve the complete source text and link to its source page. Illustrations SHALL link to their upstream `docs.arc42.org` URLs; binary image assets SHALL NOT be bundled in the ArcShape package.
-<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:117f2350fcf47272cc487a079adde4f2e245aeab1539cbcd92b608996731ce7a" -->
+<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7" -->
 
 #### Scenario: Select a relevant tip or example
 
@@ -84,7 +84,7 @@ ArcShape SHALL provide one separately addressable reference for every practical 
 ### Requirement: Place ADRs in the repository's canonical ADR collection
 
 The ADR skill SHALL follow the repository's canonical ADR convention and keep each new ADR discoverable in that collection's index.
-<!-- pdac:cite id="FR-ADR-WORKFLOWS" digest="sha256:1301b243301cd5655ee38a47d55af3b9713bd2396d6db5d15e50a910d0fb9254" -->
+<!-- pdac:cite id="FR-ADR-WORKFLOWS" digest="sha256:6f479459643bc604dfd2e5b249581dd8e5ddf47b42794f68da65fb6a95579c74" -->
 
 #### Scenario: Create an ADR in a repository with no ADR convention
 

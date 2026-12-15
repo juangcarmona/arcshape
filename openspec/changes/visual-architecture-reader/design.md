@@ -5,16 +5,16 @@
 ## Context
 
 `docs/architecture` is the canonical Markdown source. The reader generator loads its README and twelve arc42 sections, extracts fenced Mermaid blocks, renders them at build time through the pinned Mermaid CLI and Puppeteer, sanitizes SVG, then embeds the SVG in a self-contained HTML reader. The generated reader has responsive diagram styling and section routes. The existing context, building-block, and runtime views demonstrate C4 and sequence diagrams in sections 03, 05, and 06.
-<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:117f2350fcf47272cc487a079adde4f2e245aeab1539cbcd92b608996731ce7a" -->
-<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:ff3d03ebe93668cb0392a672fe63b9925404fab9dc2fb7891931f1f5d2ea799d" -->
+<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7" -->
+<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
 
 `arcshape validate` checks the arc42 document structure and optional links/citations; it does not parse Mermaid. `arcshape site build` is the actual diagram validation path: it rejects a missing `accTitle`, then Mermaid CLI parsing/rendering fails the build for invalid syntax, before the generated HTML is written. The Pages workflow builds the reader for pull requests and publishes the generated output from `main`.
-<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:ff3d03ebe93668cb0392a672fe63b9925404fab9dc2fb7891931f1f5d2ea799d" -->
+<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
 
 The product model already describes Markdown arc42 authoring, C4 diagram workflows, a generated reader, and reader comprehension. The existing `arc42-section-guidance` capability covers the twelve arc42 sections. This change is documentation and test coverage for behavior already present, so it introduces no product requirement and uses `skip_specs: true`.
-<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:117f2350fcf47272cc487a079adde4f2e245aeab1539cbcd92b608996731ce7a" -->
+<!-- pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7" -->
 <!-- pdac:cite id="FR-C4-DIAGRAM-WORKFLOWS" digest="sha256:b7ab2591c05d0fbd32176878461e9138773da63aa2fe14a2932da341682495b9" -->
-<!-- pdac:cite id="QR-READER-COMPREHENSION" digest="sha256:dd41b1449b77f87c2d4061b9fd0740a5c42281988045835a304d532911064439" -->
+<!-- pdac:cite id="QR-READER-COMPREHENSION" digest="sha256:86bf1fb9e05ee4d39b753960248048d0e719eeca4d7081151c3bac8fad9f3b67" -->
 <!-- pdac:cite id="CON-ARC42-FRAMEWORK" digest="sha256:11948980ab0be21b0a7a61b2bc2d428ec4adeb5b73d808aa3d7df1b6b8329e79" -->
 
 ## Goals / Non-Goals
