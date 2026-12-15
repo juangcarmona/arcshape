@@ -32,12 +32,15 @@ See proposal.md for motivation and specs/architecture-graph-index/spec.md for ob
 
 8. **Protect lightweight command startup.** The current dispatcher statically loads site and rendering handlers. Graph query routes should use per-command dynamic imports, with a fresh cached metadata path isolated from Markdown/browser rendering packages where feasible. Explicit compilation may load its parser dependencies. Do not claim startup or latency results until the admitted #142 seed is used in its measured environment.
 
+9. **Bound source-discovery concurrency without reusing mutable filesystem facts.** For each already-resolved directory, sort entries as today, then resolve child paths through the existing full-component containment check in batches of at most 32. Collect each batch in input order and process its outcomes sequentially in sorted depth-first order so role checks, symlink-alias/cycle ownership, and diagnostic ordering remain deterministic. Keep the existing per-file descriptor-bound read and post-read path/identity check; do not memoize parent resolutions across files or operations, trust Git status, or substitute timestamps for content. This keeps work bounded while overlapping independent filesystem waits. The alternative is to preserve serial entry checks, which is simpler but leaves each directory's independent checks waiting one at a time; a shared mutable path cache would save more calls but risks accepting a replaced ancestor. This changes neither the public graph envelope nor the cache format.
+
 ## Risks / Trade-offs
 
 - [Portable content hashing increases warm-query filesystem work] → Preserve correctness first; use the admitted #142 measurements to target only qualified optimizations, and keep stale output impossible.
 - [Legacy reader discovery and graph discovery may classify files differently] → Extract a shared inventory contract and verify both consumers from the same fixtures, including unsupported typed outputs.
 - [A cache index could accidentally become a second source of truth] → Store only metadata, hashes, citations, and byte offsets; prove missing/corrupt cache recovery from sources.
 - [Two-pass freshness cannot prove a globally atomic filesystem snapshot] → State and test the observed-change boundary precisely; return `SOURCE_CHANGED` for detected races without claiming unobservable guarantees.
+- [Concurrent traversal may observe replacement races or overload slower filesystems] → Bound each directory batch to 32, keep descriptor-bound source reads and final scope comparison, and return existing located diagnostics when a filesystem operation fails rather than weakening checks. Do not claim atomic snapshots or p95 improvement from design alone.
 - [Proposal guards and full-file parsing depend on another workstream's contract] → Do not invent a digest syntax or registry shape; block implementation until the exact #130, #134, and #142 named slices are admitted.
 
 ## Migration Plan

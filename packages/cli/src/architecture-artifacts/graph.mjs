@@ -27,6 +27,7 @@ import { createSourceExclusionMatcher } from "./source-exclusions.mjs";
 
 const CACHE_VERSION = 1;
 const GRAPH_COMPILER_VERSION = "a03-1";
+const SOURCE_CHECK_BATCH_SIZE = 32;
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const slash = (value) => value.split(sep).join("/");
 // Cache identity is based on the exact bytes and role assignment. Classification
@@ -306,43 +307,61 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
       return;
     }
     entries.sort((a, b) => a.name.localeCompare(b.name, "en"));
-    for (const entry of entries) {
+    const candidates = entries.flatMap((entry) => {
       const path = resolve(current, entry.name);
       const rel = slash(relative(root, path));
-      if (matcher.ignores(rel)) continue;
-      let candidate;
-      try {
-        candidate = await resolveContainedPath(root, path);
-      } catch (error) {
-        traversalFailure(
-          error.message === "PATH_ESCAPE"
-            ? "SOURCE_SYMLINK_ESCAPE"
-            : "SOURCE_PATH_UNSAFE",
-          path,
-          `Source path could not be traversed safely (${error.message}).`,
-        );
-        continue;
+      return matcher.ignores(rel) ? [] : [{ entry, path }];
+    });
+    for (
+      let start = 0;
+      start < candidates.length;
+      start += SOURCE_CHECK_BATCH_SIZE
+    ) {
+      const batch = candidates.slice(start, start + SOURCE_CHECK_BATCH_SIZE);
+      const checked = await Promise.all(
+        batch.map(async ({ path }) => {
+          try {
+            return { path, candidate: await resolveContainedPath(root, path) };
+          } catch (error) {
+            return { path, error };
+          }
+        }),
+      );
+      // Promise.all preserves batch order. Keep all mutable traversal state and
+      // recursive descent on this sequential owner so DFS diagnostics and
+      // alias/cycle decisions stay stable.
+      for (const { path, candidate, error } of checked) {
+        if (error) {
+          traversalFailure(
+            error.message === "PATH_ESCAPE"
+              ? "SOURCE_SYMLINK_ESCAPE"
+              : "SOURCE_PATH_UNSAFE",
+            path,
+            `Source path could not be traversed safely (${error.message}).`,
+          );
+          continue;
+        }
+        if (!candidate.info) {
+          traversalFailure(
+            "SOURCE_CHANGED",
+            path,
+            "Source path disappeared during discovery.",
+          );
+          continue;
+        }
+        if (!roleContains(role, candidate.realPath)) {
+          traversalFailure(
+            candidate.info.isSymbolicLink()
+              ? "SOURCE_SCOPE_ESCAPE"
+              : "SOURCE_PATH_UNSAFE",
+            path,
+            "A discovered path resolves outside every configured root for this source role.",
+          );
+        } else if (candidate.targetInfo.isDirectory()) {
+          await visit(path, role, [...ancestry, canonical]);
+        } else if (candidate.targetInfo.isFile() && /\.md$/i.test(path))
+          files.set(path, new Set([...(files.get(path) ?? []), role]));
       }
-      if (!candidate.info) {
-        traversalFailure(
-          "SOURCE_CHANGED",
-          path,
-          "Source path disappeared during discovery.",
-        );
-        continue;
-      }
-      if (!roleContains(role, candidate.realPath)) {
-        traversalFailure(
-          candidate.info.isSymbolicLink()
-            ? "SOURCE_SCOPE_ESCAPE"
-            : "SOURCE_PATH_UNSAFE",
-          path,
-          "A discovered path resolves outside every configured root for this source role.",
-        );
-      } else if (candidate.targetInfo.isDirectory()) {
-        await visit(path, role, [...ancestry, canonical]);
-      } else if (candidate.targetInfo.isFile() && /\.md$/i.test(path))
-        files.set(path, new Set([...(files.get(path) ?? []), role]));
     }
   }
   const selectedRoots = [];

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { createHash } from "node:crypto";
 import {
+  cp,
   mkdtemp,
   mkdir,
   readFile,
@@ -128,6 +130,91 @@ describe("architecture graph inventory and index", () => {
       }
     } finally {
       await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("preserves the pre-optimization F-CORE graph bytes and diagnostics", async () => {
+    const root = await project();
+    try {
+      await cp(
+        join(
+          process.cwd(),
+          "packages/cli/src/templates/architecture/examples/f-core/artifacts",
+        ),
+        join(root, "docs/architecture/f-core"),
+        { recursive: true },
+      );
+      const { graph, diagnostics } = await compileArchitectureGraph(root);
+      expect(diagnostics).toEqual([]);
+      expect(graph.nodes).toHaveLength(25);
+      expect(graph.edges).toHaveLength(85);
+      expect(
+        createHash("sha256").update(JSON.stringify(graph)).digest("hex"),
+      ).toBe(
+        "96cdbcd69862d1757df97999141b330f76dab5cbc8285cd17113d842ec4b4d51",
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("preserves sequential traversal diagnostic order across containment batches", async () => {
+    const root = await project();
+    const outside = await mkdtemp(join(tmpdir(), "arcshape-outside-"));
+    const { symlink } = await import("node:fs/promises");
+    try {
+      const architecture = join(root, "docs/architecture/01-introduction");
+      await mkdir(join(architecture, "b-nested"), { recursive: true });
+      await writeFile(join(architecture, "b-nested/ok.md"), "narrative\n");
+      await writeFile(join(outside, "secret.md"), "private\n");
+      await symlink(
+        join(outside, "secret.md"),
+        join(architecture, "a-escape.md"),
+      );
+      await symlink(architecture, join(architecture, "b-nested/loop"));
+      await symlink(
+        join(outside, "secret.md"),
+        join(architecture, "z-escape.md"),
+      );
+
+      const { diagnostics } = await compileArchitectureGraph(root);
+      expect(
+        diagnostics.map(({ file, code, message }) => [file, code, message]),
+      ).toEqual([
+        [
+          "docs/architecture/01-introduction/a-escape.md",
+          "SOURCE_SYMLINK_ESCAPE",
+          "Source path could not be traversed safely (PATH_ESCAPE).",
+        ],
+        [
+          "docs/architecture/01-introduction/b-nested/loop",
+          "SOURCE_SYMLINK_CYCLE",
+          "Source directory symlink creates a traversal cycle.",
+        ],
+        [
+          "docs/architecture/01-introduction/z-escape.md",
+          "SOURCE_SYMLINK_ESCAPE",
+          "Source path could not be traversed safely (PATH_ESCAPE).",
+        ],
+        [
+          "docs/architecture/01-introduction/a-escape.md",
+          "SOURCE_SYMLINK_ESCAPE",
+          "Source path could not be traversed safely (PATH_ESCAPE).",
+        ],
+        [
+          "docs/architecture/01-introduction/b-nested/loop",
+          "SOURCE_SYMLINK_CYCLE",
+          "Source directory symlink creates a traversal cycle.",
+        ],
+        [
+          "docs/architecture/01-introduction/z-escape.md",
+          "SOURCE_SYMLINK_ESCAPE",
+          "Source path could not be traversed safely (PATH_ESCAPE).",
+        ],
+      ]);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+      await rm(outside, { recursive: true, force: true });
     }
   });
 
