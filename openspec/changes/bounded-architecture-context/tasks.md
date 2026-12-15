@@ -15,10 +15,10 @@ Historical tasks 1.1–1.3 were delivered by Luna at `95652c`, Sol-approved and 
 
 ## 2. Bounded query core after actual #132 admission
 
-- [ ] 2.1 Integrate the exact reviewed graph/source/freshness API at one query boundary, preserving source byte locations, qualified IDs, registry relations and scope; add graph-owned consistent scope return, snapshot recheck and descriptor-safe repository evidence read helpers only as needed; verify no duplicate compiler/cache authority and no body in metadata discovery. The additive helpers are not admitted by the prior #132 review until independently reviewed.
-- [ ] 2.2 Implement metadata-only `artifacts list`, selected `artifacts show`, graph and explicit context with published help/text/JSON, repeatable type/section/tag/status filters, metadata substring search and relation/direction/depth behavior; verify zero-depth, cycle, qualified-ID, metadata-only and invalid-argument cases against independent expectations.
-- [ ] 2.3 Implement exact serialized UTF-8 envelope budgeting, whole-unit omissions, bounded diagnostics/coverage and stateless snapshot/query/order-bound continuation; verify default16384 bytes/twenty-item ceiling, explicit >=1024 bounds, oversized/UTF-8-heavy identities/bodies, BUDGET_TOO_SMALL required minimum, changed cursors and pagination progress.
-- [ ] 2.4 Add explicit bulk graph metadata export outside the interactive budget while retaining default bounded interactive queries; verify no bodies, no source/cache writes and exact scoped graph parity.
+- [x] 2.1 Integrate the Sol-admitted graph/source/freshness API at one query boundary, preserving source byte locations, qualified IDs, registry relations and scope; consume the graph-owned consistent scope return, snapshot recheck and descriptor-safe repository evidence read helpers; verify no duplicate compiler/cache authority and no body in metadata discovery. The exact additive helpers were independently admitted at `0b7b286cb7fc5d9a287858fc31cc1c07e8942767`; query command review remains pending.
+- [x] 2.2 Implement metadata-only `artifacts list`, selected `artifacts show`, graph and explicit context with published help/text/JSON, repeatable type/section/tag/status filters, metadata substring search and relation/direction/depth behavior; verify zero-depth, cycle, qualified-ID, metadata-only and invalid-argument cases against independent expectations.
+- [x] 2.3 Implement exact serialized UTF-8 envelope budgeting, whole-unit omissions, bounded diagnostics/coverage and stateless snapshot/query/order-bound continuation; verify default16384 bytes/twenty-item ceiling, explicit >=1024 bounds, oversized/UTF-8-heavy identities/bodies, BUDGET_TOO_SMALL required minimum, changed cursors and pagination progress.
+- [x] 2.4 Add explicit bulk graph metadata export outside the interactive budget while retaining default bounded interactive queries; verify no bodies, no source/cache writes and exact scoped graph parity.
 
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 <!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:f39f88a4dd4df9997e4c8f189dc65eb88bd37f85cf2eafc2f612346d4fbdb33e" -->
@@ -26,9 +26,9 @@ Historical tasks 1.1–1.3 were delivered by Luna at `95652c`, Sol-approved and 
 
 ## 3. Decision context, evidence and honest coverage
 
-- [ ] 3.1 Implement the deterministic decision-purpose profile over applicability/decisions/ancestry and compact globals, with explicit current versus requested historical/proposed states; verify the canonical IF-RESERVE and deployment routes using #131's single F-CORE source and independently authored paths, keeping unrelated views/bodies absent.
+- [x] 3.1 Implement the deterministic decision-purpose profile over applicability/decisions/ancestry and compact globals, with explicit current versus requested historical/proposed states; verify the canonical IF-RESERVE and deployment routes using #131's single F-CORE source and independently authored paths, keeping unrelated views/bodies absent.
 - [ ] 3.2 Report bounded unknownApplicability/unclassifiedSources for relevant legacy sections02/04/08/09/10/11, distinguish navigation/exclusions and separate transient acknowledgement; verify unknown/filter-omitted/required-detail-omitted inputs cannot produce reviewComplete=true.
-- [ ] 3.3 Check selected declared evidence paths/pins on demand with repository/path/symlink and read-race guards; the graph-owned reader rejects all symlink components; verify raw-byte current-by-pin/changed/missing/unverified/unavailable states, zero implicit repin, no whole-code scan and incomplete required evidence keeps reviewComplete=false.
+- [x] 3.3 Check selected declared evidence paths/pins on demand with repository/path/symlink and read-race guards; the graph-owned reader rejects all symlink components; verify raw-byte current-by-pin/changed/missing/unverified/unavailable states, zero implicit repin, no whole-code scan and incomplete required evidence keeps reviewComplete=false.
 - [ ] 3.4 Recheck selected returned source bytes before emission using the shared bounded observed-race protocol; verify retry-once/SOURCE_CHANGED and same-size/restored-mtime edits, plus no mutations to ignored/untracked source, consumer, cache, ignore or checkpoint files.
 - [ ] 3.5 Preserve standalone operation and lightweight imports, exposing provider stubs/explicit unavailable expansion without implicit invocation; verify absent/installed ProductShape makes no default subprocess/network call and fresh-cache queries omit publication/browser dependencies.
 
@@ -38,7 +38,7 @@ Historical tasks 1.1–1.3 were delivered by Luna at `95652c`, Sol-approved and 
 
 ## 4. Integration and real measurement evidence
 
-- [ ] 4.1 Run actual packed F-CORE/F-LEGACY interaction and all A04 acceptance paths, record exact input revisions and assertion evidence, and document exits0/1/2 without semantic-approval claims; verify help and examples match the candidate.
+- [x] 4.1 Run actual packed F-CORE/F-LEGACY interaction and all A04 acceptance paths, record exact input revisions and assertion evidence, and document exits0/1/2 without semantic-approval claims; verify help and examples match the candidate.
 - [ ] 4.2 After full A14 seed admission, run binding S/L spawned-process query/decision measurements on the proven reference environment, preserving raw samples, medians/p95/max, cache/freshness/input/output bytes; verify250/750ms and500/1000ms targets independently of secondary10/25ms in-process values, recording any miss rather than weakening checks.
 - [ ] 4.3 Refresh current citations after final implementation prose changes and run final relevant package/native checks; verify current-provider classification/pins, strict changed specs and complete test/build evidence before sync/archive.
 

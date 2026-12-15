@@ -96,6 +96,16 @@ if (command === "--version" || command === "-v") {
     process.stderr.write(`arcshape citations: ${error.message}\n`);
     process.exitCode = 2;
   }
+} else if (["artifacts", "graph", "context"].includes(command)) {
+  try {
+    const { runArchitectureQuery } =
+      await import("../architecture-artifacts/queries.mjs");
+    const result = await runArchitectureQuery([command, ...args]);
+    process.exitCode = result.exitCode;
+  } catch (error) {
+    process.stderr.write(`arcshape ${command}: ${error.message}\n`);
+    process.exitCode = error.exitCode ?? 2;
+  }
 } else {
   process.stderr.write(`Unknown command: ${command}\n\n`);
   printHelp(process.stderr);
@@ -129,6 +139,15 @@ function printHelp(stream = process.stdout) {
   );
   stream.write(
     `  citations create|verify [options]          Create or verify native architecture content pins\n`,
+  );
+  stream.write(
+    `  artifacts list|show <id>                  Discover or read architecture artifacts\n`,
+  );
+  stream.write(
+    `  graph --id <id> [options]                 Show a bounded relation graph; --bulk exports all metadata as JSON\n`,
+  );
+  stream.write(
+    `  context --id <id> [options]               Read a bounded architecture context\n`,
   );
   stream.write(
     `  --help, --version                        Show help or the installed version\n\n`,

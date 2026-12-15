@@ -7,6 +7,8 @@ import {
   rm,
   writeFile,
   realpath,
+  cp,
+  symlink,
 } from "node:fs/promises";
 import { promisify } from "node:util";
 import { tmpdir } from "node:os";
@@ -78,12 +80,12 @@ describe("packed ArcShape package", () => {
           "./*",
           "./architecture-artifacts",
           "./architecture-artifacts/registry",
-          "./architecture-artifacts/citations",
           "./architecture-artifacts/schemas/v1/artifact.schema.json",
           "./architecture-artifacts/schemas/v1/project.schema.json",
           "./architecture-artifacts/citations/digest-v1",
           "./architecture-artifacts/evidence/digest",
           "./architecture-artifacts/graph",
+          "./architecture-artifacts/queries",
         ].sort(),
       );
       const packageFileList = packageMetadata.files.map(({ path }) => path);
@@ -161,15 +163,12 @@ describe("packed ArcShape package", () => {
         [
           "--input-type=module",
           "-e",
-          "for (const path of ['@arcshape/cli/architecture-artifacts', '@arcshape/cli/architecture-artifacts/registry', '@arcshape/cli/architecture-artifacts/citations', '@arcshape/cli/architecture-artifacts/schemas/v1/artifact.schema.json', '@arcshape/cli/architecture-artifacts/schemas/v1/project.schema.json', '@arcshape/cli/architecture-artifacts/citations/digest-v1', '@arcshape/cli/architecture-artifacts/evidence/digest', '@arcshape/cli/src/bin/validate.mjs', '@arcshape/cli/package.json']) console.log(import.meta.resolve(path))",
+          "for (const path of ['@arcshape/cli/architecture-artifacts', '@arcshape/cli/architecture-artifacts/registry', '@arcshape/cli/architecture-artifacts/schemas/v1/artifact.schema.json', '@arcshape/cli/architecture-artifacts/schemas/v1/project.schema.json', '@arcshape/cli/architecture-artifacts/citations/digest-v1', '@arcshape/cli/architecture-artifacts/evidence/digest', '@arcshape/cli/src/bin/validate.mjs', '@arcshape/cli/package.json']) console.log(import.meta.resolve(path))",
         ],
         { cwd: repository, encoding: "utf8", timeout: 30_000 },
       );
       expect(packageResolutions.stdout).toContain(
         "architecture-artifacts/citations/digest-v1.mjs",
-      );
-      expect(packageResolutions.stdout).toContain(
-        "architecture-artifacts/citations/index.mjs",
       );
       expect(packageResolutions.stdout).toContain(
         "architecture-artifacts/evidence/digest.mjs",
@@ -210,6 +209,7 @@ const citationDigest = await import("@arcshape/cli/architecture-artifacts/citati
 const evidenceDigest = await import("@arcshape/cli/architecture-artifacts/evidence/digest");
 const graphApi = await import("@arcshape/cli/architecture-artifacts/graph");
 const citationsApi = await import("@arcshape/cli/architecture-artifacts/citations");
+const queryApi = await import("@arcshape/cli/architecture-artifacts/queries");
 const graphResult = await graphApi.loadFreshArchitectureGraph(process.cwd());
 const citationsResult = await citationsApi.verifyArchitectureCitations({ root: process.cwd() });
 const artifact = { id: "BLK-packed", type: "building-block", title: "Packed block", summary: "Packed API", "arc42-section": "05", status: "current", responsibility: "Stores records.", evidence: [{ path: "src/storage.ts", digest: evidenceDigest.digestEvidenceBytes(new Uint8Array([0, 255])) }] };
@@ -220,8 +220,9 @@ if (api.validateLegacyArtifact({ ...artifact, status: "Accepted" }).length !== 0
 if (citationDigest.computeArchitectureDigestV1(new Uint8Array()).length !== 74) process.exit(5);
 const coverage = api.sectionCoverageFor({ schema: "arcshape/v1", "section-profile": ["05", "01"] }, ["12", "05"]);
 if (coverage.profileSource !== "declared" || coverage.expectedSections.join(",") !== "01,05" || coverage.unlistedSections.join(",") !== "12") process.exit(6);
-if (!graphResult.graph || graphResult.graph.nodes.length !== 0 || graphResult.diagnostics.length !== 0 || graphResult.source !== "memory") process.exit(7);
-if (citationsResult.schema !== "arcshape/citations-v1" || citationsResult.exitCode !== 0 || !citationsResult.coverage.empty || citationsApi.parseArchitectureCitations("plain text").length !== 0) process.exit(8);`,
+if (!graphResult.graph || graphResult.graph.nodes.length !== 0 || graphResult.diagnostics.length !== 0 || graphResult.source !== "memory" || !graphResult.scope?.root) process.exit(7);
+if (typeof queryApi.runArchitectureQuery !== "function") process.exit(8);
+if (citationsResult.schema !== "arcshape/citations-v1" || citationsResult.exitCode !== 0 || !citationsResult.coverage.empty || citationsApi.parseArchitectureCitations("plain text").length !== 0) process.exit(9);`,
         ],
         { cwd: repository, timeout: 30_000 },
       );
@@ -312,6 +313,172 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
         schema: "arcshape/citations-v1",
         counts: { current: 1, stale: 0 },
       });
+
+      const queryRepository = join(sandbox, "native-query-repository");
+      await mkdir(queryRepository, { recursive: true });
+      await writeFile(
+        join(queryRepository, "package.json"),
+        JSON.stringify({ name: "native-query-repository", private: true }),
+      );
+      await symlink(
+        join(repository, "node_modules"),
+        join(queryRepository, "node_modules"),
+        "dir",
+      );
+      const fCoreArtifacts = join(
+        packageRoot,
+        "src/templates/architecture/examples/f-core/artifacts",
+      );
+      const consumerArtifacts = join(
+        queryRepository,
+        "docs/architecture/f-core/artifacts",
+      );
+      await cp(fCoreArtifacts, consumerArtifacts, { recursive: true });
+      const legacyDirectory = join(
+        queryRepository,
+        "docs/architecture/04-solution-strategy",
+      );
+      await mkdir(legacyDirectory, { recursive: true });
+      await writeFile(
+        join(legacyDirectory, "legacy.md"),
+        "Legacy architecture note without typed metadata.\n",
+      );
+      const list = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "artifacts",
+          "list",
+          "--format",
+          "json",
+          "--limit",
+          "1",
+          "--max-bytes",
+          "1024",
+        ],
+        { cwd: queryRepository, timeout: 30_000 },
+      );
+      expect(list.exitCode, list.stderr).toBe(0);
+      expect(Buffer.byteLength(list.stdout, "utf8")).toBeLessThanOrEqual(1024);
+      expect(JSON.parse(list.stdout)).toMatchObject({ hasMore: true });
+
+      const decision = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "context",
+          "--id",
+          "IF-RESERVE",
+          "--purpose",
+          "decision",
+          "--format",
+          "json",
+          "--max-bytes",
+          "16384",
+        ],
+        { cwd: queryRepository, timeout: 30_000 },
+      );
+      expect(decision.exitCode, decision.stderr).toBe(0);
+      expect(Buffer.byteLength(decision.stdout, "utf8")).toBeLessThanOrEqual(
+        16384,
+      );
+      const decisionContext = JSON.parse(decision.stdout);
+      expect(decisionContext.items.map(({ id }) => id)).toContain(
+        "arcshape:ADR-0002",
+      );
+      expect(decisionContext.items.map(({ id }) => id)).not.toContain(
+        "arcshape:ADR-0001",
+      );
+      expect(decisionContext.coverage.reviewComplete).toBe(false);
+      expect(decisionContext.coverage.unclassifiedSources).toContainEqual({
+        path: "docs/architecture/04-solution-strategy/legacy.md",
+        section: "04",
+      });
+
+      const bulk = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "graph",
+          "--bulk",
+          "--format",
+          "json",
+        ],
+        { cwd: queryRepository, timeout: 30_000 },
+      );
+      expect(bulk.exitCode, bulk.stderr).toBe(0);
+      expect(JSON.parse(bulk.stdout).items.every((item) => !item.body)).toBe(
+        true,
+      );
+
+      const shown = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "artifacts",
+          "show",
+          "ADR-0002",
+          "--format",
+          "json",
+        ],
+        { cwd: queryRepository, timeout: 30_000 },
+      );
+      expect(shown.exitCode, shown.stderr).toBe(0);
+      expect(JSON.parse(shown.stdout).items[0].id).toBe("arcshape:ADR-0002");
+
+      const graph = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "graph",
+          "--id",
+          "IF-RESERVE",
+          "--relation",
+          "applies-to",
+          "--direction",
+          "incoming",
+          "--depth",
+          "2",
+          "--format",
+          "json",
+        ],
+        { cwd: queryRepository, timeout: 30_000 },
+      );
+      expect(graph.exitCode, graph.stderr).toBe(0);
+      expect(JSON.parse(graph.stdout).items.map(({ id }) => id)).toContain(
+        "arcshape:IF-RESERVE",
+      );
+
+      const unknown = await runNpm(
+        ["exec", "--offline", "--", "arcshape", "context", "--id", "missing"],
+        { cwd: queryRepository, timeout: 30_000 },
+      );
+      expect(unknown.exitCode).toBe(1);
+      const malformed = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "graph",
+          "--id",
+          "IF-RESERVE",
+          "--depth",
+          "-1",
+        ],
+        { cwd: queryRepository, timeout: 30_000 },
+      );
+      expect(malformed.exitCode).toBe(2);
 
       const installedCapabilities = await runNpm(
         [

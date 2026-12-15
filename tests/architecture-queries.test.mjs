@@ -1,0 +1,663 @@
+import { describe, expect, it } from "vitest";
+import { createHash } from "node:crypto";
+import {
+  cp,
+  mkdtemp,
+  mkdir,
+  readFile,
+  readdir,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { runArchitectureQuery } from "../packages/cli/src/architecture-artifacts/queries.mjs";
+
+const example = resolve(
+  "packages/cli/src/templates/architecture/examples/f-core",
+);
+
+async function fixture() {
+  const root = await mkdtemp(join(tmpdir(), "arcshape-query-"));
+  await mkdir(join(root, "docs/architecture/f-core"), { recursive: true });
+  await cp(
+    join(example, "artifacts"),
+    join(root, "docs/architecture/f-core/artifacts"),
+    { recursive: true },
+  );
+  return root;
+}
+
+async function fileSnapshot(root, directory = "") {
+  const path = join(root, directory);
+  let entries;
+  try {
+    entries = await readdir(path, { withFileTypes: true });
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }
+  const files = [];
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    const relative = join(directory, entry.name);
+    if (entry.isDirectory())
+      files.push(...(await fileSnapshot(root, relative)));
+    else
+      files.push([
+        relative,
+        (await readFile(join(root, relative))).toString("base64"),
+      ]);
+  }
+  return files;
+}
+
+async function query(root, args) {
+  let output = "";
+  let error = "";
+  const result = await runArchitectureQuery(args, {
+    root,
+    stdout: { write: (value) => (output += value) },
+    stderr: { write: (value) => (error += value) },
+  });
+  return { ...result, output, error };
+}
+
+describe("bounded architecture queries", () => {
+  it("keeps metadata discovery body-free and applies repeatable filters as OR within AND across", async () => {
+    const root = await fixture();
+    try {
+      for (const [file, tag] of [
+        ["BLK-platform.md", "services"],
+        ["BLK-reservation.md", "persistence"],
+        ["IF-RESERVE.md", "api"],
+      ]) {
+        const path = join(root, "docs/architecture/f-core/artifacts", file);
+        const source = await readFile(path, "utf8");
+        await writeFile(
+          path,
+          source.replace(
+            "status: current\n",
+            `status: current\ntags: [${tag}]\n`,
+          ),
+        );
+      }
+      await writeFile(
+        join(root, "docs/architecture/f-core/artifacts/IF-RESERVE-PLAN.md"),
+        '---\nid: IF-RESERVE-PLAN\ntype: interface\ntitle: Reservation plan\nsummary: Proposed reservation interface\narc42-section: "05"\nstatus: proposed\ntags: [api]\nowner: BLK-reservation\ninterface-contract: Planned reservation request.\n---\nProposal.\n',
+      );
+      const result = await query(root, [
+        "artifacts",
+        "list",
+        "--format",
+        "json",
+        "--type",
+        "interface",
+        "--type",
+        "building-block",
+        "--section",
+        "05",
+        "--tag",
+        "persistence",
+        "--tag",
+        "services",
+        "--tag",
+        "api",
+        "--status",
+        "current",
+        "--status",
+        "proposed",
+        "--search",
+        "reservation",
+      ]);
+      expect(result.exitCode, result.error).toBe(0);
+      const data = JSON.parse(result.output);
+      expect(data.items.map(({ id }) => id)).toEqual([
+        "arcshape:BLK-platform",
+        "arcshape:BLK-reservation",
+        "arcshape:IF-RESERVE",
+        "arcshape:IF-RESERVE-PLAN",
+      ]);
+      expect(data.items.every((item) => !Object.hasOwn(item, "body"))).toBe(
+        true,
+      );
+      expect(Buffer.byteLength(result.output)).toBeLessThanOrEqual(16 * 1024);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("uses the independent F-CORE expected paths for decision selection and omits unrelated views and default history", async () => {
+    const root = await fixture();
+    try {
+      const manifest = JSON.parse(
+        await readFile(join(example, "expected-relations.json"), "utf8"),
+      );
+      const expectedDecisionPath = manifest.authoredEdges.find(
+        ([from, relation, to]) =>
+          from === "ADR-0002" &&
+          relation === "decides-for" &&
+          to === "IF-RESERVE",
+      );
+      expect(expectedDecisionPath).toEqual([
+        "ADR-0002",
+        "decides-for",
+        "IF-RESERVE",
+      ]);
+      const result = await query(root, [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--purpose",
+        "decision",
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode).toBe(0);
+      const data = JSON.parse(result.output);
+      const ids = data.items.map(({ id }) => id);
+      expect(ids).toContain("arcshape:ADR-0002");
+      expect(ids).not.toContain("arcshape:ADR-0001");
+      expect(ids).not.toContain("arcshape:VIEW-runtime");
+      expect(data.edges).toContainEqual(
+        expect.objectContaining({
+          from: "arcshape:ADR-0002",
+          relation: "decides-for",
+          to: "arcshape:IF-RESERVE",
+        }),
+      );
+      expect(data.coverage.reviewComplete).toBe(true);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("exports bulk metadata outside the interactive budget with expected authored edges", async () => {
+    const root = await fixture();
+    try {
+      const manifest = JSON.parse(
+        await readFile(join(example, "expected-relations.json"), "utf8"),
+      );
+      const before = await fileSnapshot(root);
+      const result = await query(root, ["graph", "--bulk", "--format", "json"]);
+      expect(result.exitCode).toBe(0);
+      expect(await fileSnapshot(root)).toEqual(before);
+      const data = JSON.parse(result.output);
+      const currentIdentities = manifest.expectedIdentities.filter(
+        (id) => !["arcshape:ADR-0000", "arcshape:ADR-0001"].includes(id),
+      );
+      expect(data.items.map(({ id }) => id).sort()).toEqual(
+        currentIdentities.sort(),
+      );
+      expect(data.items.every((item) => !Object.hasOwn(item, "body"))).toBe(
+        true,
+      );
+      expect(
+        data.edges
+          .filter((edge) => edge.authored)
+          .map(({ from, relation, to }) => [
+            from.slice("arcshape:".length),
+            relation
+              .replace(/^(destination|source)\..+$/, "$1")
+              .replace(/^steps\[\d+\]\.relationship$/, "relationship"),
+            to.slice("arcshape:".length),
+          ])
+          .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
+      ).toEqual(
+        manifest.authoredEdges
+          .filter(([from]) => currentIdentities.includes(`arcshape:${from}`))
+          .map(([from, relation, to]) => [
+            from,
+            relation
+              .replace(/^(destination|source)\..+$/, "$1")
+              .replace(/^steps\[\d+\]\.relationship$/, "relationship"),
+            to,
+          ])
+          .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
+      );
+      expect(Buffer.byteLength(result.output, "utf8")).toBeGreaterThan(
+        16 * 1024,
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("bounds serialized UTF-8 output and advances a snapshot-bound cursor", async () => {
+    const root = await fixture();
+    try {
+      const first = await query(root, [
+        "artifacts",
+        "list",
+        "--format",
+        "json",
+        "--limit",
+        "1",
+        "--max-bytes",
+        "1024",
+      ]);
+      expect(first.exitCode).toBe(0);
+      expect(Buffer.byteLength(first.output)).toBeLessThanOrEqual(1024);
+      const firstData = JSON.parse(first.output);
+      expect(firstData.hasMore).toBe(true);
+      const next = await query(root, [
+        "artifacts",
+        "list",
+        "--format",
+        "json",
+        "--limit",
+        "1",
+        "--max-bytes",
+        "1024",
+        "--cursor",
+        firstData.cursor,
+      ]);
+      expect(next.exitCode).toBe(0);
+      expect(JSON.parse(next.output).items[0].id).not.toBe(
+        firstData.items[0].id,
+      );
+      const invalid = await query(root, [
+        "artifacts",
+        "list",
+        "--format",
+        "text",
+        "--cursor",
+        firstData.cursor,
+      ]);
+      expect(invalid.exitCode).toBe(1);
+      expect(invalid.error).toContain("CURSOR_INVALID");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects a cursor after the source inventory changes", async () => {
+    const root = await fixture();
+    try {
+      const first = await query(root, [
+        "artifacts",
+        "list",
+        "--format",
+        "json",
+        "--limit",
+        "1",
+        "--max-bytes",
+        "1024",
+      ]);
+      const cursor = JSON.parse(first.output).cursor;
+      await writeFile(
+        join(root, "docs/architecture/f-core/artifacts/BLK-new.md"),
+        '---\nid: BLK-new\ntype: building-block\ntitle: New\nsummary: New block\narc42-section: "05"\nstatus: current\nresponsibility: New block.\n---\nNew body.\n',
+      );
+      const next = await query(root, [
+        "artifacts",
+        "list",
+        "--format",
+        "json",
+        "--limit",
+        "1",
+        "--max-bytes",
+        "1024",
+        "--cursor",
+        cursor,
+      ]);
+      expect(next.exitCode).toBe(1);
+      expect(next.error).toContain("CURSOR_STALE");
+      expect(Buffer.byteLength(next.error)).toBeLessThanOrEqual(1024);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps oversized selected bodies out of budgeted output and reports the omission", async () => {
+    const root = await fixture();
+    try {
+      await writeFile(
+        join(root, "docs/architecture/f-core/artifacts/BLK-large.md"),
+        `---\nid: BLK-large\ntype: building-block\ntitle: Large source\nsummary: Large body\narc42-section: \"05\"\nstatus: current\nresponsibility: Large source.\n---\n${"é".repeat(2000)}\n`,
+      );
+      const result = await query(root, [
+        "artifacts",
+        "show",
+        "BLK-large",
+        "--format",
+        "json",
+        "--max-bytes",
+        "1024",
+      ]);
+      expect(result.exitCode).toBe(0);
+      expect(Buffer.byteLength(result.output, "utf8")).toBeLessThanOrEqual(
+        1024,
+      );
+      expect(JSON.parse(result.output)).toMatchObject({
+        omissions: { count: 1, reason: "selected-body-too-large" },
+      });
+      expect(JSON.parse(result.output).items[0]).not.toHaveProperty("body");
+
+      await writeFile(
+        join(root, "docs/architecture/f-core/artifacts/BLK-wide.md"),
+        `---\nid: BLK-wide\ntype: building-block\ntitle: ${"界".repeat(500)}\nsummary: Wide metadata\narc42-section: \"05\"\nstatus: current\nresponsibility: Wide metadata.\n---\nBody.\n`,
+      );
+      const tooSmall = await query(root, [
+        "artifacts",
+        "show",
+        "BLK-wide",
+        "--format",
+        "json",
+        "--max-bytes",
+        "1024",
+      ]);
+      expect(tooSmall.exitCode).toBe(1);
+      expect(Buffer.byteLength(tooSmall.output, "utf8")).toBeLessThanOrEqual(
+        1024,
+      );
+      expect(JSON.parse(tooSmall.output).diagnostics[0].code).toBe(
+        "BUDGET_TOO_SMALL",
+      );
+      expect(JSON.parse(tooSmall.output).requiredMinimum).toBeGreaterThan(1024);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps raw evidence pin states separate and legacy coverage incomplete", async () => {
+    const root = await fixture();
+    try {
+      const source = join(
+        root,
+        "docs/architecture/f-core/artifacts/BLK-reservation.md",
+      );
+      const original = await readFile(source, "utf8");
+      const currentBytes = Buffer.from([0x00, 0xff, 0x0a]);
+      const changedBytes = Buffer.from([0x41, 0x42]);
+      await mkdir(join(root, "evidence"), { recursive: true });
+      await writeFile(join(root, "evidence/current.bin"), currentBytes);
+      await writeFile(join(root, "evidence/changed.bin"), changedBytes);
+      await writeFile(
+        join(root, "evidence/unverified.bin"),
+        Buffer.from("present"),
+      );
+      await symlink("current.bin", join(root, "evidence/linked.bin"));
+      const digest = (bytes) =>
+        `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
+      const evidence = [
+        `  - path: evidence/current.bin\n    digest: ${digest(currentBytes)}`,
+        `  - path: evidence/changed.bin\n    digest: ${digest(Buffer.from("old"))}`,
+        `  - path: evidence/missing.bin\n    digest: ${digest(Buffer.from("missing"))}`,
+        "  - path: evidence/unverified.bin",
+        "  - path: evidence/linked.bin",
+      ].join("\n");
+      await writeFile(
+        source,
+        original.replace(
+          "status: current\n",
+          `status: current\nevidence:\n${evidence}\n`,
+        ),
+      );
+      await mkdir(join(root, "docs/architecture/04-solution-strategy"), {
+        recursive: true,
+      });
+      for (let index = 0; index < 23; index++)
+        await writeFile(
+          join(
+            root,
+            `docs/architecture/04-solution-strategy/legacy-${index}.md`,
+          ),
+          `Legacy architecture note ${index} without typed metadata.\n`,
+        );
+      const result = await query(root, [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--purpose",
+        "decision",
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode).toBe(0);
+      const data = JSON.parse(result.output);
+      const block = data.items.find(
+        (item) => item.id === "arcshape:BLK-reservation",
+      );
+      expect(block.evidence.map(({ state }) => state)).toEqual([
+        "current-by-pin",
+        "changed",
+        "missing",
+        "unverified",
+        "unavailable",
+      ]);
+      expect(block.evidence[1].expected).toBe(digest(Buffer.from("old")));
+      expect(block.evidence[1].actual).toBe(digest(changedBytes));
+      expect(data.coverage.unclassifiedSources).toHaveLength(20);
+      expect(data.coverage.unclassifiedSourcesCount).toBe(23);
+      expect(data.coverage.unclassifiedSourcesOmitted).toBe(3);
+      expect(data.coverage.reviewComplete).toBe(false);
+      const acknowledged = await query(root, [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--purpose",
+        "decision",
+        "--acknowledge",
+        "UNCLASSIFIED_SOURCE",
+        "--format",
+        "json",
+      ]);
+      expect(JSON.parse(acknowledged.output).coverage.reviewComplete).toBe(
+        false,
+      );
+      expect(JSON.parse(acknowledged.output).coverage.acknowledgements).toEqual(
+        ["UNCLASSIFIED_SOURCE"],
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("caps interactive graph edges while keeping bulk as the explicit full export", async () => {
+    const root = await fixture();
+    try {
+      const directory = join(root, "docs/architecture/f-core/artifacts");
+      await writeFile(
+        join(directory, "BLK-hub.md"),
+        '---\nid: BLK-hub\ntype: building-block\ntitle: Hub\nsummary: Hub\narc42-section: "05"\nstatus: current\nresponsibility: Hub.\n---\nHub.\n',
+      );
+      for (let index = 0; index < 25; index++)
+        await writeFile(
+          join(directory, `BLK-spoke-${index}.md`),
+          `---\nid: BLK-spoke-${index}\ntype: building-block\ntitle: Spoke ${index}\nsummary: Spoke\narc42-section: \"05\"\nstatus: current\nresponsibility: Spoke.\npart-of: BLK-hub\n---\nSpoke.\n`,
+        );
+      const result = await query(root, [
+        "graph",
+        "--id",
+        "BLK-hub",
+        "--direction",
+        "incoming",
+        "--depth",
+        "1",
+        "--format",
+        "json",
+        "--max-bytes",
+        "16384",
+      ]);
+      expect(result.exitCode).toBe(0);
+      const data = JSON.parse(result.output);
+      expect(data.edges).toHaveLength(20);
+      expect(data.edgeOmissions).toEqual({ count: 5 });
+      expect(Buffer.byteLength(result.output, "utf8")).toBeLessThanOrEqual(
+        16384,
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("caps discovery at twenty items and terminates cyclic traversal with progressing graph cursors", async () => {
+    const root = await fixture();
+    try {
+      const directory = join(root, "docs/architecture/f-core/artifacts");
+      await writeFile(
+        join(directory, "VIEW-hub.md"),
+        '---\nid: VIEW-hub\ntype: architecture-view\ntitle: Hub\nsummary: Hub\narc42-section: "05"\nstatus: current\nincludes:\n  - VIEW-spoke-0\n---\nHub.\n',
+      );
+      for (let index = 0; index < 25; index++)
+        await writeFile(
+          join(directory, `VIEW-spoke-${index}.md`),
+          `---\nid: VIEW-spoke-${index}\ntype: architecture-view\ntitle: Spoke ${index}\nsummary: Spoke\narc42-section: "05"\nstatus: current\nincludes:\n  - VIEW-hub\n---\nSpoke.\n`,
+        );
+      const args = [
+        "graph",
+        "--id",
+        "VIEW-hub",
+        "--direction",
+        "both",
+        "--depth",
+        "100",
+        "--format",
+        "json",
+      ];
+      const first = await query(root, args);
+      expect(first.exitCode, first.error).toBe(0);
+      const firstPage = JSON.parse(first.output);
+      expect(firstPage.items).toHaveLength(20);
+      expect(new Set(firstPage.items.map(({ id }) => id)).size).toBe(20);
+      expect(firstPage.hasMore).toBe(true);
+      const second = await query(root, [...args, "--cursor", firstPage.cursor]);
+      const secondPage = JSON.parse(second.output);
+      expect(secondPage.items.length).toBeGreaterThan(0);
+      expect(
+        secondPage.items.some(({ id }) =>
+          firstPage.items.some((firstItem) => firstItem.id === id),
+        ),
+      ).toBe(false);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("accepts a declared partial section profile without treating unlisted discovered sources as cleared", async () => {
+    const root = await fixture();
+    try {
+      await mkdir(join(root, ".arcshape"), { recursive: true });
+      await writeFile(
+        join(root, ".arcshape/config.yaml"),
+        'schema: arcshape/v1\nsection-profile: ["01", "05"]\n',
+      );
+      await mkdir(join(root, "docs/architecture/04-solution-strategy"), {
+        recursive: true,
+      });
+      await writeFile(
+        join(root, "docs/architecture/04-solution-strategy/legacy-notes.md"),
+        "Ordinary legacy notes remain untyped.\n",
+      );
+      for (const section of ["02", "08", "09", "10", "11"]) {
+        const directory = join(root, `docs/architecture/${section}-legacy`);
+        await mkdir(directory, { recursive: true });
+        await writeFile(join(directory, "notes.md"), "Legacy notes.\n");
+      }
+      const result = await query(root, [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--purpose",
+        "decision",
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode, result.error).toBe(0);
+      const data = JSON.parse(result.output);
+      expect(data.coverage.reviewComplete).toBe(false);
+      expect(
+        new Set(
+          data.coverage.unclassifiedSources.map(({ section }) => section),
+        ),
+      ).toEqual(new Set(["02", "04", "08", "09", "10", "11"]));
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("returns only the selected artifact at graph depth zero", async () => {
+    const root = await fixture();
+    try {
+      const result = await query(root, [
+        "graph",
+        "--id",
+        "IF-RESERVE",
+        "--relation",
+        "applies-to",
+        "--depth",
+        "0",
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode).toBe(0);
+      const data = JSON.parse(result.output);
+      expect(data.items.map(({ id }) => id)).toEqual(["arcshape:IF-RESERVE"]);
+      expect(data.edges).toEqual([]);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("returns named bounded errors for malformed options and unknown identities", async () => {
+    const root = await fixture();
+    try {
+      expect((await query(root, ["context", "--id", "missing"])).exitCode).toBe(
+        1,
+      );
+      expect(
+        (await query(root, ["context", "--id", "IF-RESERVE", "--depth", "-1"]))
+          .exitCode,
+      ).toBe(2);
+      expect(
+        await query(root, [
+          "graph",
+          "--id",
+          "IF-RESERVE",
+          "--depth",
+          "0",
+          "--relation",
+          "includes",
+          "--format",
+          "json",
+        ]),
+      ).toMatchObject({
+        exitCode: 0,
+        output: expect.stringContaining('"items":[{"id":"arcshape:IF-RESERVE"'),
+      });
+      const zeroDepth = await query(root, [
+        "graph",
+        "--id",
+        "IF-RESERVE",
+        "--depth",
+        "0",
+        "--format",
+        "json",
+      ]);
+      expect(JSON.parse(zeroDepth.output).items.map(({ id }) => id)).toEqual([
+        "arcshape:IF-RESERVE",
+      ]);
+      expect(JSON.parse(zeroDepth.output).edges).toEqual([]);
+      const historical = await query(root, [
+        "artifacts",
+        "show",
+        "ADR-0001",
+        "--format",
+        "json",
+      ]);
+      expect(historical.exitCode).toBe(0);
+      expect(JSON.parse(historical.output).items[0].status).toBe("proposed");
+      expect(
+        (await query(root, ["artifacts", "list", "--relation", "includes"]))
+          .exitCode,
+      ).toBe(2);
+      expect(
+        (await query(root, ["artifacts", "show", "BLK-platform", "unexpected"]))
+          .exitCode,
+      ).toBe(2);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+});
