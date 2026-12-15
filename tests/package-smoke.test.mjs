@@ -82,6 +82,7 @@ describe("packed ArcShape package", () => {
           "./architecture-artifacts/schemas/v1/project.schema.json",
           "./architecture-artifacts/citations/digest-v1",
           "./architecture-artifacts/evidence/digest",
+          "./architecture-artifacts/graph",
         ].sort(),
       );
       const packageFileList = packageMetadata.files.map(({ path }) => path);
@@ -203,12 +204,15 @@ const artifactSchema = await import("@arcshape/cli/architecture-artifacts/schema
 const projectSchema = await import("@arcshape/cli/architecture-artifacts/schemas/v1/project.schema.json", { with: { type: "json" } });
 const citationDigest = await import("@arcshape/cli/architecture-artifacts/citations/digest-v1");
 const evidenceDigest = await import("@arcshape/cli/architecture-artifacts/evidence/digest");
+const graphApi = await import("@arcshape/cli/architecture-artifacts/graph");
+const graphResult = await graphApi.loadFreshArchitectureGraph(process.cwd());
 const artifact = { id: "BLK-packed", type: "building-block", title: "Packed block", summary: "Packed API", "arc42-section": "05", status: "current", responsibility: "Stores records.", evidence: [{ path: "src/storage.ts", digest: evidenceDigest.digestEvidenceBytes(new Uint8Array([0, 255])) }] };
 if (metadata.name !== "@arcshape/cli" || typeof validate.runValidate !== "function") process.exit(1);
 if (!registry.ARTIFACT_TYPES[artifact.type] || !artifactSchema.default.properties.evidence || !projectSchema.default.properties.schema) process.exit(2);
 if (api.validateArtifact(artifact).length !== 0 || !/^sha256:[0-9a-f]{64}$/.test(evidenceDigest.digestEvidenceBytes(new Uint8Array()))) process.exit(3);
 if (api.validateLegacyArtifact({ ...artifact, status: "Accepted" }).length !== 0) process.exit(4);
-if (citationDigest.computeArchitectureDigestV1(new Uint8Array()).length !== 74) process.exit(5);`,
+if (citationDigest.computeArchitectureDigestV1(new Uint8Array()).length !== 74) process.exit(5);
+if (!graphResult.graph || graphResult.graph.nodes.length !== 0 || graphResult.diagnostics.length !== 0 || graphResult.source !== "memory") process.exit(6);`,
         ],
         { cwd: repository, timeout: 30_000 },
       );
