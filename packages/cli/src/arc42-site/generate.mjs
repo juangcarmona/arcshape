@@ -147,7 +147,7 @@ async function main() {
 
   let docs;
   try {
-    docs = await loadDocs(docsDir);
+    docs = await loadDocs(docsDir, { root: process.cwd() });
   } catch (error) {
     if (error instanceof Diagnostic) {
       process.stderr.write(`arc42-snapshot: ${error.message}\n`);

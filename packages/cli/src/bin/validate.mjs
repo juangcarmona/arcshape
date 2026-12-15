@@ -28,7 +28,7 @@ export async function runValidate(args, runtime = {}) {
       ? docsDir
       : workingDirectory;
   try {
-    const docs = await loadDocs(docsDir);
+    const docs = await loadDocs(docsDir, { root: workingDirectory });
     const documents = [
       docs.readme,
       ...docs.sections.flatMap((section) => [section, ...section.supporting]),

@@ -13,8 +13,10 @@ import * as yaml from "js-yaml";
 import {
   compileArchitectureGraph,
   createProposalGraph,
+  isPathWithin,
   loadFreshArchitectureGraph,
   runArchitectureIndex,
+  selectArchitectureLifecycle,
 } from "../packages/cli/src/architecture-artifacts/graph.mjs";
 import { RELATIONSHIPS } from "../packages/cli/src/architecture-artifacts/registry.mjs";
 
@@ -169,6 +171,84 @@ describe("architecture graph inventory and index", () => {
     } finally {
       await rm(root, { recursive: true, force: true });
       await rm(outside, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses discovered symlink targets outside configured roots even inside the repository", async () => {
+    const root = await project();
+    const { symlink } = await import("node:fs/promises");
+    try {
+      const privateDir = join(root, "private");
+      await mkdir(privateDir, { recursive: true });
+      await writeFile(join(privateDir, "private.md"), block("private"));
+      await mkdir(join(root, ".arcshape"), { recursive: true });
+      await writeFile(
+        join(root, ".arcshape/config.yaml"),
+        "schema: arcshape/v1\narchitecture-roots: [docs/architecture]\nconsumer-roots: [openspec]\n",
+      );
+      await symlink(
+        privateDir,
+        join(root, "docs/architecture/01-introduction/borrowed"),
+      );
+      const result = await compileArchitectureGraph(root);
+      expect(result.diagnostics.map(({ code }) => code)).toContain(
+        "SOURCE_SCOPE_ESCAPE",
+      );
+      expect(result.scope.inventory.map(({ path }) => path)).not.toContain(
+        "private/private.md",
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("allows an explicitly configured in-repository symlink root and rejects cross-drive containment", async () => {
+    const root = await project();
+    const { symlink } = await import("node:fs/promises");
+    try {
+      const selected = join(root, "selected");
+      await mkdir(selected, { recursive: true });
+      await writeFile(join(selected, "a.md"), block("selected"));
+      await mkdir(join(root, ".arcshape"), { recursive: true });
+      await writeFile(
+        join(root, ".arcshape/config.yaml"),
+        "schema: arcshape/v1\narchitecture-roots: [architecture-alias]\nconsumer-roots: [openspec]\n",
+      );
+      await symlink(selected, join(root, "architecture-alias"));
+      const result = await compileArchitectureGraph(root);
+      expect(result.diagnostics).toEqual([]);
+      expect(result.graph.nodes.map(({ localId }) => localId)).toEqual([
+        "selected",
+      ]);
+      const { win32 } = await import("node:path");
+      expect(isPathWithin("C:\\repo", "D:\\private\\file.md", win32)).toBe(
+        false,
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("does not return a valid cache when a later scope scan finds a cycle", async () => {
+    const root = await project();
+    const { symlink } = await import("node:fs/promises");
+    try {
+      await writeFile(
+        join(root, "docs/architecture/01-introduction/a.md"),
+        block("a"),
+      );
+      await runArchitectureIndex([], { root });
+      await symlink(
+        join(root, "docs/architecture"),
+        join(root, "docs/architecture/loop"),
+      );
+      const fresh = await loadFreshArchitectureGraph(root);
+      expect(fresh.graph).toBeNull();
+      expect(fresh.diagnostics.map(({ code }) => code)).toContain(
+        "SOURCE_SYMLINK_CYCLE",
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
     }
   });
 
@@ -388,7 +468,9 @@ describe("architecture graph inventory and index", () => {
       const base = await compileArchitectureGraph(root);
       const empty = await createProposalGraph(base.graph, [], { root });
       expect(empty.diagnostics).toEqual([]);
-      expect(empty.graph).toBe(base.graph);
+      expect(empty.graph).toEqual(
+        selectArchitectureLifecycle(base.graph).graph,
+      );
 
       const digest = base.graph.nodes[0].sourceDigest;
       await writeFile(
@@ -462,6 +544,35 @@ describe("architecture graph inventory and index", () => {
     }
   });
 
+  it("rejects object-valued replacement digests without coercion", async () => {
+    const root = await project();
+    try {
+      await writeFile(
+        join(root, "docs/architecture/01-introduction/a.md"),
+        block("a"),
+      );
+      const base = await compileArchitectureGraph(root);
+      const proposalPath = join(root, "proposal.md");
+      await writeFile(
+        proposalPath,
+        `---\nid: a\ntype: context-definition\ntitle: replacement\nsummary: summary\narc42-section: "01"\nstatus: proposed\ncategory: purpose\ndefinition: definition\nreplaces:\n  id: arcshape:a\n  hash:\n    toString: null\n---\n`,
+      );
+      const result = await createProposalGraph(base.graph, [proposalPath], {
+        root,
+      });
+      expect(result.graph).toBeNull();
+      expect(result.diagnostics).toContainEqual(
+        expect.objectContaining({
+          code: "PROPOSAL_REPLACEMENT_GUARD_REQUIRED",
+          file: "proposal.md",
+          field: "replaces",
+        }),
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("preserves explicit provider namespaces in provider-reference edges", async () => {
     const root = await project();
     try {
@@ -479,6 +590,79 @@ describe("architecture graph inventory and index", () => {
           relation: "external-ref",
         }),
       );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("selects lifecycle statuses exactly and filters owned edges and global rules", async () => {
+    const root = await project();
+    try {
+      const directory = join(root, "docs/architecture/01-introduction");
+      await writeFile(
+        join(directory, "current.md"),
+        `---\nid: current\ntype: building-block\ntitle: Current\nsummary: Current\narc42-section: "01"\nstatus: current\nresponsibility: current\n---\n`,
+      );
+      await writeFile(
+        join(directory, "proposal.md"),
+        `---\nid: proposal\ntype: building-block\ntitle: Proposal\nsummary: Proposal\narc42-section: "01"\nstatus: proposed\nresponsibility: proposal\npart-of: current\n---\n`,
+      );
+      await writeFile(
+        join(directory, "history.md"),
+        `---\nid: history\ntype: building-block\ntitle: History\nsummary: History\narc42-section: "01"\nstatus: superseded\nresponsibility: history\n---\n`,
+      );
+      await writeFile(
+        join(directory, "global-rule.md"),
+        `---\nid: global-rule\ntype: constraint\ntitle: Global rule\nsummary: Global rule\narc42-section: "01"\nstatus: current\nstatement: Applies globally\napplies-to: ["*"]\n---\n`,
+      );
+      const compiled = await compileArchitectureGraph(root);
+      expect(compiled.diagnostics).toEqual([]);
+      const current = selectArchitectureLifecycle(compiled.graph);
+      const proposal = selectArchitectureLifecycle(compiled.graph, {
+        statuses: ["proposed"],
+      });
+      const history = selectArchitectureLifecycle(compiled.graph, {
+        statuses: ["superseded"],
+      });
+      expect(current.graph.nodes.map(({ localId }) => localId)).toEqual([
+        "current",
+        "global-rule",
+      ]);
+      expect(current.graph.edges).toEqual([]);
+      expect(current.graph.globalRules).toEqual([
+        expect.objectContaining({ id: "arcshape:global-rule" }),
+      ]);
+      expect(proposal.graph.nodes.map(({ localId }) => localId)).toEqual([
+        "proposal",
+      ]);
+      expect(proposal.graph.edges).toEqual(
+        compiled.graph.edges
+          .filter((edge) => edge.authored && edge.from === "arcshape:proposal")
+          .concat(
+            compiled.graph.edges.filter(
+              (edge) => !edge.authored && edge.to === "arcshape:proposal",
+            ),
+          )
+          .sort((a, b) =>
+            `${a.from}\0${a.relation}\0${a.to}`.localeCompare(
+              `${b.from}\0${b.relation}\0${b.to}`,
+            ),
+          ),
+      );
+      expect(proposal.graph.globalRules).toEqual([]);
+      expect(history.graph.nodes.map(({ localId }) => localId)).toEqual([
+        "history",
+      ]);
+      expect(current.graph.lifecycleSelection.statuses).toEqual(["current"]);
+      expect(current.graph.lifecycleSelection.fingerprint).not.toBe(
+        proposal.graph.lifecycleSelection.fingerprint,
+      );
+      const loaded = await loadFreshArchitectureGraph(root, {
+        statuses: ["proposed"],
+      });
+      expect(loaded.graph.nodes.map(({ localId }) => localId)).toEqual([
+        "proposal",
+      ]);
     } finally {
       await rm(root, { recursive: true, force: true });
     }

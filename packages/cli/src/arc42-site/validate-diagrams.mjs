@@ -4,7 +4,7 @@ import { loadDocs } from "./loadDocs.mjs";
 import { extractMermaidSources, validateDiagramTitles } from "./render.mjs";
 
 const docsDir = resolve(process.argv[2] ?? "docs/architecture/arc42");
-const docs = await loadDocs(docsDir);
+const docs = await loadDocs(docsDir, { root: process.cwd() });
 const problems = [];
 let count = 0;
 

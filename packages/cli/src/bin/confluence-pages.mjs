@@ -32,7 +32,7 @@ export async function syncConfluencePages(options) {
     );
   const auth = `Basic ${Buffer.from(`${email}:${token}`).toString("base64")}`;
   const docsDir = join(process.cwd(), options.docs ?? "docs/architecture");
-  const docs = await loadDocs(docsDir);
+  const docs = await loadDocs(docsDir, { root: process.cwd() });
   const sections = docs.sections.flatMap((section) => [
     ...section.supporting.map((document) => ({
       source: toRepoPath(docsDir, document.file),

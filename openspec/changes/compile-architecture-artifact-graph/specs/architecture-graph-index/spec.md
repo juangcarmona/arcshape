@@ -14,14 +14,17 @@ ArcShape MUST derive one normalized, deterministic inventory from configured roo
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 
 #### Scenario: Consistent inventory coverage
+
 - **WHEN** graph compilation and reader/export selection use the same configured scope
 - **THEN** they receive the same classified source units or report the typed units they cannot render
 
 #### Scenario: Unsafe source path
+
 - **WHEN** a configured or discovered source escapes the declared roots through traversal or a symlink
 - **THEN** ArcShape reports the unsafe path and does not follow it outside the source scope
 
 #### Scenario: Ignored and untracked sources remain in scope
+
 - **WHEN** an authored source is inside the effective configured roots but Git marks it ignored or untracked
 - **THEN** ArcShape includes and fingerprints it unless an effective declared exclusion selects it out
 
@@ -31,14 +34,17 @@ ArcShape MUST compile typed Markdown artifacts into a versioned graph with stabl
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 
 #### Scenario: Discovery order does not affect output
+
 - **WHEN** the same source bytes are compiled from different discovery orders and repeated runs
 - **THEN** canonical graph bytes, identity ordering, and authored and derived relations are identical
 
 #### Scenario: Move preserves identity
+
 - **WHEN** a typed artifact moves without changing its qualified identity
 - **THEN** the graph preserves its identity and resolves existing references to it
 
 #### Scenario: Invalid relation is diagnosed
+
 - **WHEN** a typed relation has an unknown target or a target of the wrong kind
 - **THEN** the graph retains located diagnostic provenance and is not reported as a complete valid graph
 
@@ -48,14 +54,17 @@ ArcShape MUST preserve distinct composition, interface ownership and implementat
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 
 #### Scenario: Runtime interfaces and connection steps use distinct fields
+
 - **WHEN** a runtime scenario declares `uses-interfaces` and a step declares `steps[].relationship`
 - **THEN** `uses-interfaces` resolves to interface identities and each `steps[].relationship` resolves to a connection (`LINK`) identity with its source field recorded
 
 #### Scenario: Cycles follow relation meaning
+
 - **WHEN** the graph contains a composition cycle and a separate valid runtime call cycle
 - **THEN** the composition cycle is diagnosed and the runtime cycle remains representable
 
 #### Scenario: Global applicability stays scoped
+
 - **WHEN** a rule applies globally or applicability is absent
 - **THEN** the graph represents one scoped global rule or explicit unknown applicability without expanding all artifacts into synthetic edges
 
@@ -65,10 +74,12 @@ ArcShape MUST preserve legacy section and untyped narrative behavior while index
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 
 #### Scenario: Typed supporting artifact has section metadata
+
 - **WHEN** a typed supporting artifact declares membership in an existing arc42 section
 - **THEN** it is indexed under that section and is not treated as a second section declaration
 
 #### Scenario: Legacy narrative remains readable
+
 - **WHEN** a repository contains untyped legacy section documentation
 - **THEN** its narrative remains available to existing reader behavior and is visible in inventory coverage
 
@@ -78,14 +89,17 @@ ArcShape MUST provide an explicit `index` build for derived metadata, relation, 
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 
 #### Scenario: Explicit index construction
+
 - **WHEN** a maintainer runs the index operation
 - **THEN** ArcShape writes only declared disposable cache paths and may create a cache-local ignore file without changing repository ignore policy
 
 #### Scenario: Read-only cache miss
+
 - **WHEN** a read-only operation finds the index absent or unusable
 - **THEN** it rebuilds in memory or returns an explicit failure without writing the cache
 
 #### Scenario: Index check has no side effects
+
 - **WHEN** a maintainer runs `index --check` with a missing, corrupt, stale, or current cache and with or without a cache-local `.gitignore`
 - **THEN** ArcShape reports the cache state without creating, changing, or deleting any cache file or ignore file
 
@@ -95,18 +109,22 @@ ArcShape MUST bind graph freshness to source bytes, normalized scope, relevant c
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 
 #### Scenario: Same-size edit with restored timestamp
+
 - **WHEN** a classified source changes without changing its size and its timestamp is restored
 - **THEN** the next freshness check detects the content change or rebuilds from the actual current bytes
 
 #### Scenario: Inventory or cache changes
+
 - **WHEN** a source is added, removed, or reclassified, or the cache is corrupt or deleted
 - **THEN** ArcShape rebuilds from current inputs in memory or reports that no fresh snapshot is available
 
 #### Scenario: Ignored and untracked source changes invalidate freshness
+
 - **WHEN** an in-scope ignored or untracked source is added, changed, or removed
 - **THEN** the inventory fingerprint changes and a prior cache is not reported current
 
 #### Scenario: Concurrent edits are observed
+
 - **WHEN** inventory or source bytes change during snapshot construction or before result emission
 - **THEN** ArcShape retries the bounded operation and reports `SOURCE_CHANGED` if the change persists
 
@@ -116,14 +134,17 @@ ArcShape MUST evaluate complete-file proposals in a separate virtual graph, requ
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 
 #### Scenario: Valid replacement stays virtual
+
 - **WHEN** a proposed file replaces an existing identity and its guard matches the current qualified identity and admitted digest contract
 - **THEN** the overlay contains the proposed artifact while the current graph and source bytes remain unchanged
 
 #### Scenario: Stale or missing proposal guard
+
 - **WHEN** a replacement or removal omits its guard or its current source digest differs from the expected digest
 - **THEN** ArcShape reports a located non-successful diagnostic, including `PROPOSAL_BASE_STALE` for changed content
 
 #### Scenario: Addition collides with existing identity
+
 - **WHEN** an addition targets an identity already present in the selected current graph
 - **THEN** the overlay is rejected with a collision diagnostic
 
@@ -133,9 +154,16 @@ ArcShape MUST select current, proposed, and superseded artifacts explicitly and 
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 
 #### Scenario: Default output uses current state
-- **WHEN** a proposal replaces a current identity and no proposal overlay is requested
-- **THEN** graph and publication consumers continue to expose the selected current artifact
+
+- **WHEN** graph or publication output is requested without a lifecycle selection
+- **THEN** it includes artifacts whose authored status is exactly `current` and does not substitute a `proposed` or `superseded` artifact for a missing current identity
+
+#### Scenario: Explicit lifecycle selection
+
+- **WHEN** a caller requests one or more admitted lifecycle statuses such as `proposed` or `superseded`
+- **THEN** the result includes only artifacts with those exact authored statuses, preserves their identities and source provenance, and keeps only relations and global rules owned by the selected artifacts; no status is promoted or inferred
 
 #### Scenario: Overlay output identifies proposal provenance
+
 - **WHEN** a caller explicitly requests a guarded proposal overlay
-- **THEN** its graph identifies proposed sources and diagnostics separately from current state
+- **THEN** its separate graph identifies proposed sources and diagnostics, while the unmodified current graph remains available and unchanged

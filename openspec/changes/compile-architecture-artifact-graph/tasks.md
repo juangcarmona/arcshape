@@ -11,12 +11,12 @@
 ## 2. Establish shared scoped source inventory
 
 - [ ] 2.1 Implement normalized root/exclusion resolution and deterministic source discovery; verify overlapping roots deduplicate and repository-relative scope is stable.
-- [ ] 2.2 Integrate the shared inventory with existing section loading and reader/export selection; verify legacy narrative and typed section membership work while unsupported typed output is reported.
+- [ ] 2.2 Integrate the same scoped inventory with existing section loading and reader/export selection, including callers with an explicit project root; verify custom-root exclusions are honored, legacy narrative and typed section membership work, and unsupported typed output is reported rather than silently omitted.
 - [ ] 2.3 Include every authored source inside effective scope regardless of Git tracked, untracked, or ignored status unless an effective declared exclusion selects it out; diagnose traversal and symlink escape and verify inclusion, exclusion, and tree byte immutability with fixtures.
 
 ## 3. Compile deterministic graph snapshots
 
-- [ ] 3.1 Implement registry-backed artifact identity, lifecycle, source/field locations, qualified references, and canonical serialization; verify reversed discovery order and repeated runs produce byte-identical graph output.
+- [ ] 3.1 Implement registry-backed artifact identity, authored lifecycle labels, explicit exact-status selection, source/field locations, qualified references, and canonical serialization; verify default current-only selection, explicit proposed/superseded selection, filtered relation/global-rule provenance, and byte-identical graph output across reversed discovery order and repeated runs.
 - [ ] 3.2 Implement authored relations, derived inverse relations, endpoint/deployment semantics, runtime `uses-interfaces` resolution to interfaces, and `steps[].relationship` resolution to connection (`LINK`) identities; verify provenance is retained and global rules do not expand into synthetic per-artifact edges.
 - [ ] 3.3 Add duplicate, malformed, unknown-target, wrong-kind/cardinality, unsupported-version, and relation-cycle diagnostics; verify composition and supersession cycles fail while valid runtime call cycles remain representable.
 

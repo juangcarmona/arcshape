@@ -9,7 +9,7 @@ import {
   rm,
   writeFile,
 } from "node:fs/promises";
-import { dirname, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import {
   parseArtifactMarkdown,
   validateParsedArtifact,
@@ -18,6 +18,7 @@ import {
   qualifyIdentity,
   applicabilityFor,
   CONTRACT_VERSION,
+  CURRENT_STATUSES,
   RELATIONSHIPS,
 } from "./index.mjs";
 import { computeArchitectureDigestV1 } from "./citations/digest-v1.mjs";
@@ -59,10 +60,19 @@ function referenceIdentity(value) {
   }
   return undefined;
 }
-const inside = (root, path) => {
-  const rel = relative(root, path);
-  return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`));
-};
+export function isPathWithin(
+  root,
+  path,
+  pathApi = { relative, isAbsolute, sep },
+) {
+  const rel = pathApi.relative(root, path);
+  const separator = pathApi.sep ?? sep;
+  return (
+    !pathApi.isAbsolute(rel) &&
+    (rel === "" || (rel !== ".." && !rel.startsWith(`..${separator}`)))
+  );
+}
+const inside = (root, path) => isPathWithin(root, path);
 
 async function resolveContainedPath(
   root,
@@ -203,6 +213,9 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
   const files = new Map();
   const visited = new Set();
   const directoryAliases = new Map();
+  const resolvedRoots = { architecture: [], consumer: [] };
+  const roleContains = (role, path) =>
+    resolvedRoots[role].some((sourceRoot) => inside(sourceRoot, path));
   function traversalFailure(code, path, message) {
     traversalDiagnostics.push({
       code,
@@ -235,6 +248,14 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
       return;
     }
     const canonical = resolvedCurrent.realPath;
+    if (!roleContains(role, canonical)) {
+      traversalFailure(
+        "SOURCE_SCOPE_ESCAPE",
+        current,
+        "A discovered path resolves outside every configured root for this source role.",
+      );
+      return;
+    }
     if (ancestry.includes(canonical)) {
       traversalFailure(
         "SOURCE_SYMLINK_CYCLE",
@@ -294,14 +315,13 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
         );
         continue;
       }
-      if (
-        candidate.info.isSymbolicLink() &&
-        !inside(root, candidate.realPath)
-      ) {
+      if (!roleContains(role, candidate.realPath)) {
         traversalFailure(
-          "SOURCE_SYMLINK_ESCAPE",
+          candidate.info.isSymbolicLink()
+            ? "SOURCE_SCOPE_ESCAPE"
+            : "SOURCE_PATH_UNSAFE",
           path,
-          "Source symlink escapes the repository.",
+          "A discovered path resolves outside every configured root for this source role.",
         );
       } else if (candidate.targetInfo.isDirectory()) {
         await visit(path, role, [...ancestry, canonical]);
@@ -309,6 +329,7 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
         files.set(path, new Set([...(files.get(path) ?? []), role]));
     }
   }
+  const selectedRoots = [];
   for (const [role, values] of [
     ["architecture", roots],
     ["consumer", consumerRoots],
@@ -324,8 +345,34 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
         });
         continue;
       }
-      await visit(path, role);
+      let candidate;
+      try {
+        candidate = await resolveContainedPath(root, path);
+      } catch (error) {
+        traversalFailure(
+          error.message === "PATH_ESCAPE"
+            ? "SOURCE_SYMLINK_ESCAPE"
+            : "SOURCE_PATH_UNSAFE",
+          path,
+          `Configured source root could not be resolved safely (${error.message}).`,
+        );
+        continue;
+      }
+      if (!candidate.info) continue;
+      if (!candidate.targetInfo.isDirectory()) {
+        traversalFailure(
+          "SOURCE_PATH_NOT_DIRECTORY",
+          path,
+          "Configured source root is not a directory.",
+        );
+        continue;
+      }
+      resolvedRoots[role].push(candidate.realPath);
+      selectedRoots.push({ role, path });
     }
+  for (const role of Object.keys(resolvedRoots))
+    resolvedRoots[role] = [...new Set(resolvedRoots[role])];
+  for (const { role, path } of selectedRoots) await visit(path, role);
   const ordered = [...files.keys()].sort((a, b) =>
     slash(relative(root, a)).localeCompare(slash(relative(root, b)), "en"),
   );
@@ -371,6 +418,39 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
     roots,
     consumerRoots,
   };
+}
+
+export async function readScopedSource(scope, item) {
+  if (!scope?.root || !item?.path || !Array.isArray(item.roles))
+    throw new Error("SOURCE_SCOPE_INVALID");
+  const path = resolve(scope.root, item.path);
+  const source = await resolveContainedPath(scope.root, path);
+  if (!source.info || !source.targetInfo?.isFile() || !source.realPath)
+    throw new Error("SOURCE_MISSING_OR_NOT_FILE");
+  const roleRoots = [
+    ...(item.roles.includes("architecture") ? (scope.roots ?? []) : []),
+    ...(item.roles.includes("consumer") ? (scope.consumerRoots ?? []) : []),
+  ];
+  let allowed = false;
+  for (const rootPath of roleRoots) {
+    const rootTarget = await resolveContainedPath(
+      scope.root,
+      resolve(scope.root, rootPath),
+    );
+    if (
+      rootTarget.realPath &&
+      rootTarget.targetInfo?.isDirectory() &&
+      inside(rootTarget.realPath, source.realPath)
+    ) {
+      allowed = true;
+      break;
+    }
+  }
+  if (!allowed) throw new Error("SOURCE_SCOPE_ESCAPE");
+  const bytes = await readContainedBytes(scope.root, path);
+  if (item.rawDigest && `sha256:${sha256(bytes)}` !== item.rawDigest)
+    throw new Error("SOURCE_CHANGED");
+  return bytes;
 }
 
 function buildGraphSnapshot(
@@ -595,9 +675,15 @@ export async function compileArchitectureGraph(
     const result = await compileOnce(root, options);
     if (!result.graph) return result;
     const after = await loadProjectScope(root, options);
+    const afterDiagnostics = [
+      ...after.configDiagnostics,
+      ...(after.traversalDiagnostics ?? []),
+    ];
+    if (afterDiagnostics.length)
+      return { graph: null, diagnostics: afterDiagnostics, scope: after };
     const sameInputs =
-      JSON.stringify(result.scope.inventory) ===
-        JSON.stringify(after.inventory) &&
+      JSON.stringify(inventoryIdentity(result.scope.inventory)) ===
+        JSON.stringify(inventoryIdentity(after.inventory)) &&
       JSON.stringify(result.scope.config) === JSON.stringify(after.config) &&
       JSON.stringify(result.scope.roots) === JSON.stringify(after.roots);
     if (sameInputs) return result;
@@ -615,6 +701,24 @@ export async function compileArchitectureGraph(
     ],
     scope: await loadProjectScope(root, options),
   };
+}
+
+function scopeDiagnostics(scope) {
+  return [
+    ...(scope.configDiagnostics ?? []),
+    ...(scope.traversalDiagnostics ?? []),
+  ];
+}
+
+function scopesMatch(left, right) {
+  return (
+    scopeDiagnostics(right).length === 0 &&
+    JSON.stringify(inventoryIdentity(left.inventory)) ===
+      JSON.stringify(inventoryIdentity(right.inventory)) &&
+    JSON.stringify(left.config) === JSON.stringify(right.config) &&
+    JSON.stringify(left.roots) === JSON.stringify(right.roots) &&
+    JSON.stringify(left.consumerRoots) === JSON.stringify(right.consumerRoots)
+  );
 }
 
 function cachePath(scope) {
@@ -836,21 +940,115 @@ export async function runArchitectureIndex(
   };
 }
 
-export async function loadFreshArchitectureGraph(root = process.cwd()) {
+export function selectArchitectureLifecycle(
+  graph,
+  { statuses = ["current"] } = {},
+) {
+  const diagnostics = [];
+  if (
+    !Array.isArray(statuses) ||
+    statuses.length === 0 ||
+    statuses.some(
+      (status) =>
+        typeof status !== "string" || !CURRENT_STATUSES.includes(status),
+    )
+  )
+    diagnostics.push({
+      code: "GRAPH_LIFECYCLE_SELECTION_INVALID",
+      file: "<graph>",
+      field: "statuses",
+      message: `Lifecycle selection must be a non-empty list of admitted statuses (${CURRENT_STATUSES.join(", ")}).`,
+    });
+  if (!graph || !Array.isArray(graph.nodes) || !Array.isArray(graph.edges))
+    diagnostics.push({
+      code: "GRAPH_LIFECYCLE_SOURCE_INVALID",
+      file: "<graph>",
+      field: "graph",
+      message: "Lifecycle selection requires a compiled graph snapshot.",
+    });
+  if (diagnostics.length) return { graph: null, diagnostics };
+  const selectedStatuses = CURRENT_STATUSES.filter((status) =>
+    statuses.includes(status),
+  );
+  const nodes = graph.nodes.filter((node) =>
+    selectedStatuses.includes(node.status),
+  );
+  const selectedIds = new Set(nodes.map((node) => node.id));
+  const selectedRelations = new Set(
+    graph.edges
+      .filter((edge) => edge.authored && selectedIds.has(edge.from))
+      .map((edge) => `${edge.source}\0${edge.field}\0${edge.line ?? ""}`),
+  );
+  const edges = graph.edges.filter((edge) =>
+    selectedRelations.has(`${edge.source}\0${edge.field}\0${edge.line ?? ""}`),
+  );
+  const globalRules = graph.globalRules.filter((rule) =>
+    selectedIds.has(rule.id),
+  );
+  const fingerprint = sha256(
+    Buffer.from(
+      JSON.stringify({
+        scope: graph.scopeFingerprint,
+        inventory: graph.inventoryFingerprint,
+        statuses: selectedStatuses,
+      }),
+    ),
+  );
+  return {
+    graph: {
+      ...graph,
+      nodes,
+      edges,
+      globalRules,
+      lifecycleSelection: {
+        statuses: selectedStatuses,
+        fingerprint,
+      },
+    },
+    diagnostics: [],
+  };
+}
+
+export async function loadFreshArchitectureGraph(
+  root = process.cwd(),
+  selection = {},
+) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const scope = await loadProjectScope(root);
+    if (scopeDiagnostics(scope).length)
+      return {
+        graph: null,
+        source: "memory",
+        diagnostics: scopeDiagnostics(scope),
+      };
     const cached = await readCache(scope);
     if (cached) {
       const after = await loadProjectScope(root);
-      if (
-        JSON.stringify(scope.inventory) === JSON.stringify(after.inventory) &&
-        JSON.stringify(scope.config) === JSON.stringify(after.config)
-      )
-        return { graph: cached, source: "cache", diagnostics: [] };
+      if (scopeDiagnostics(after).length)
+        return {
+          graph: null,
+          source: "cache",
+          diagnostics: scopeDiagnostics(after),
+        };
+      if (scopesMatch(scope, after)) {
+        const selected = selectArchitectureLifecycle(cached, selection);
+        return { ...selected, source: "cache" };
+      }
       continue;
     }
     const result = await compileArchitectureGraph(root);
-    return { ...result, source: "memory" };
+    if (!result.graph) return { ...result, source: "memory" };
+    const after = await loadProjectScope(root);
+    if (scopeDiagnostics(after).length)
+      return {
+        graph: null,
+        source: "memory",
+        diagnostics: scopeDiagnostics(after),
+      };
+    if (scopesMatch(result.scope, after)) {
+      const selected = selectArchitectureLifecycle(result.graph, selection);
+      return { ...result, ...selected, source: "memory" };
+    }
   }
   return {
     graph: null,
@@ -886,6 +1084,12 @@ export async function createProposalGraph(
       ],
     };
   const root = await realpath(options.root);
+  const currentSelection = selectArchitectureLifecycle(baseGraph, {
+    statuses: ["current"],
+  });
+  if (!currentSelection.graph)
+    return { graph: null, diagnostics: currentSelection.diagnostics };
+  baseGraph = currentSelection.graph;
   const expectedBases = new Map();
   const guardedBaseIds = new Set();
   const removalValues = options.removals ?? [];
@@ -994,8 +1198,12 @@ export async function createProposalGraph(
       else if (
         !replace ||
         typeof replace !== "object" ||
+        Array.isArray(replace) ||
+        Object.keys(replace).sort().join(",") !== "hash,id" ||
+        typeof replace.id !== "string" ||
         replace.id !== id ||
-        !/^sha256-v1:[0-9a-f]{64}$/.test(replace.hash ?? "")
+        typeof replace.hash !== "string" ||
+        !/^sha256-v1:[0-9a-f]{64}$/.test(replace.hash)
       )
         diagnostics.push({
           code: "PROPOSAL_REPLACEMENT_GUARD_REQUIRED",
