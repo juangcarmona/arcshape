@@ -28,10 +28,10 @@ export async function runArchitectureCitations(
             schema: "arcshape/citations-v1",
             operation: "create",
             ...created,
-            exitCode: created.ok ? 0 : 1,
+            exitCode: creationExitCode(created),
           })}\n`,
         );
-        return { exitCode: created.ok ? 0 : 1, result: created };
+        return { exitCode: creationExitCode(created), result: created };
       }
       const verified = await verifyArchitectureCitations({
         root: parsed.root ?? root,
@@ -49,7 +49,7 @@ export async function runArchitectureCitations(
       });
       if (created.ok) stdout.write(`${created.text}\n`);
       else writeDiagnostics(stderr, created.diagnostics);
-      return { exitCode: created.ok ? 0 : 1, result: created };
+      return { exitCode: creationExitCode(created), result: created };
     }
     const verified = await verifyArchitectureCitations({
       root: parsed.root ?? root,
@@ -64,6 +64,10 @@ export async function runArchitectureCitations(
       diagnostics: [{ code: "INVOCATION_INVALID", message: error.message }],
     };
   }
+}
+
+function creationExitCode(created) {
+  return created.invocationError ? 2 : created.ok ? 0 : 1;
 }
 
 function parseOptions(command, args) {

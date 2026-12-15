@@ -113,7 +113,9 @@ async function verifyAttempt(root, requestedConsumers) {
       try {
         sourceText.set(
           path,
-          new TextDecoder("utf-8", { fatal: true }).decode(bytes),
+          new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
+            bytes,
+          ),
         );
       } catch {
         documentDiagnostics.push(
@@ -144,7 +146,7 @@ async function verifyAttempt(root, requestedConsumers) {
     const bytes = sourceBytes.get(node.source);
     if (!bytes) continue;
     try {
-      new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
       targetDigests.set(node.id, computeArchitectureDigestV1(bytes));
     } catch {
       targetReadErrors.set(node.id, "TARGET_ENCODING_INVALID");
@@ -402,9 +404,8 @@ function inspectNavigation(text, citation, consumerPath, target) {
   const paragraphSeparator = prefix.lastIndexOf("\n\n");
   const start = paragraphSeparator < 0 ? 0 : paragraphSeparator + 2;
   const block = prefix.slice(start);
-  const link =
-    /(?:^|\n)\s*\[[^\]\n]*(?:\\.[^\]\n]*)*\]\(<([^>\n]+)>\)\s*$/.exec(block);
-  if (!link) return { status: "missing" };
+  const rawDestination = immediateLinkDestination(block);
+  if (!rawDestination) return { status: "missing" };
   if (!target)
     return {
       status: "unavailable",
@@ -412,7 +413,7 @@ function inspectNavigation(text, citation, consumerPath, target) {
     };
   let destination;
   try {
-    destination = decodeURIComponent(link[1].split(/[?#]/, 1)[0]);
+    destination = decodeURIComponent(rawDestination.split(/[?#]/, 1)[0]);
   } catch {
     return {
       status: "unavailable",
@@ -441,6 +442,50 @@ function inspectNavigation(text, citation, consumerPath, target) {
         path: destination,
         message: `Navigation points to '${resolved}' while identity '${target.id}' resolves to '${target.source}'.`,
       };
+}
+
+// Inspect only the final non-empty line. A forward scan handles escaped label
+// brackets in linear time; a backtracking regex here can take exponential time
+// on an adversarial run of backslashes before an unfinished link.
+function immediateLinkDestination(block) {
+  let end = block.length;
+  while (end > 0 && /\s/.test(block[end - 1])) end -= 1;
+  if (end === 0) return null;
+
+  let cursor = block.lastIndexOf("\n", end - 1) + 1;
+  while (cursor < end && /\s/.test(block[cursor])) cursor += 1;
+  if (block[cursor] !== "[") return null;
+  cursor += 1;
+
+  while (cursor < end) {
+    const character = block[cursor];
+    if (character === "\\" && cursor + 1 < end) {
+      cursor += 2;
+      continue;
+    }
+    if (character === "\n") return null;
+    if (character === "]") break;
+    cursor += 1;
+  }
+  if (block.slice(cursor, cursor + 3) !== "](<") return null;
+
+  const destinationStart = cursor + 3;
+  let destinationEnd = destinationStart;
+  while (
+    destinationEnd < end &&
+    block[destinationEnd] !== ">" &&
+    block[destinationEnd] !== "\n"
+  ) {
+    destinationEnd += 1;
+  }
+  if (
+    destinationEnd === destinationStart ||
+    block.slice(destinationEnd, destinationEnd + 2) !== ">)" ||
+    destinationEnd + 2 !== end
+  ) {
+    return null;
+  }
+  return block.slice(destinationStart, destinationEnd);
 }
 
 function findCyclicPins(nodes, edges) {

@@ -50,6 +50,32 @@ async function writeTarget(root, id, text) {
 }
 
 describe("architecture citation verification", () => {
+  it("preserves a leading UTF-8 BOM in source coordinates and raw spans", async () => {
+    const root = await fixture();
+    try {
+      const target = block("IF-BOM");
+      await writeTarget(root, "bom", target);
+      const rawMarker = marker("IF-BOM", hash(target));
+      await writeFile(
+        join(root, "docs/proposals/bom.md"),
+        `\uFEFF${rawMarker}`,
+      );
+
+      const result = await verifyArchitectureCitations({ root });
+      expect(result.citations).toHaveLength(1);
+      expect(result.citations[0]).toMatchObject({
+        status: "current",
+        startOffset: 1,
+        endOffset: 1 + rawMarker.length,
+        line: 1,
+        column: 2,
+        raw: rawMarker,
+      });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("reports six pin outcomes with deterministic counts and authored lifecycle separately", async () => {
     const root = await fixture();
     try {

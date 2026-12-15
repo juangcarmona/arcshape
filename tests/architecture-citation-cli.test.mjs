@@ -118,6 +118,22 @@ describe("architecture citation CLI", () => {
       expect(invalid.stderr).toContain("must be 'text' or 'json'");
       expect(invalid.stdout).toBe("");
 
+      for (const formatArgs of [[], ["--format", "json"]]) {
+        const invalidId = await execFileAsync(
+          process.execPath,
+          [cli, "citations", "create", "--id", "../bad", ...formatArgs],
+          { cwd: root, encoding: "utf8" },
+        ).catch((error) => error);
+        expect(invalidId.code).toBe(2);
+        if (formatArgs.includes("json")) {
+          expect(JSON.parse(invalidId.stdout)).toMatchObject({
+            operation: "create",
+            exitCode: 2,
+            diagnostics: [{ code: "INVALID_ID" }],
+          });
+        } else expect(invalidId.stderr).toContain("INVALID_ID");
+      }
+
       const missing = await execFileAsync(
         process.execPath,
         [cli, "citations", "create", "--id", "IF-MISSING", "--format", "json"],
@@ -127,6 +143,49 @@ describe("architecture citation CLI", () => {
       const payload = JSON.parse(missing.stdout);
       expect(payload.ok).toBe(false);
       expect(payload).not.toHaveProperty("marker");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("verifies an unfinished escaped navigation label within a bounded time", async () => {
+    const root = await mkdtemp(join(tmpdir(), "arcshape-citation-nav-"));
+    try {
+      await mkdir(join(root, "docs/architecture/01-introduction"), {
+        recursive: true,
+      });
+      await mkdir(join(root, "docs/proposals"), { recursive: true });
+      await writeFile(
+        join(root, "docs/architecture/01-introduction/target.md"),
+        artifact,
+      );
+      const created = await execFileAsync(
+        process.execPath,
+        [cli, "citations", "create", "--id", "IF-CLI"],
+        { cwd: root, encoding: "utf8" },
+      );
+      const citation = created.stdout.trim().split("\n").at(-1);
+      const consumer = `[${"\\".repeat(44)}](<a>\n${citation}`;
+      await writeFile(join(root, "docs/proposals/adversarial.md"), consumer);
+      const verified = await execFileAsync(
+        process.execPath,
+        [
+          cli,
+          "citations",
+          "verify",
+          "--consumer",
+          "docs/proposals/adversarial.md",
+          "--format",
+          "json",
+        ],
+        { cwd: root, encoding: "utf8", timeout: 2500 },
+      );
+      const result = JSON.parse(verified.stdout);
+      expect(result.exitCode).toBe(0);
+      expect(result.citations[0]).toMatchObject({
+        status: "current",
+        navigationStatus: "missing",
+      });
     } finally {
       await rm(root, { recursive: true, force: true });
     }

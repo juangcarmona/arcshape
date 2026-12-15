@@ -5,10 +5,12 @@ import {
   isPathWithin,
   loadProjectScope,
   readScopedSource,
+  verifyArchitectureGraphSnapshot,
 } from "../graph.mjs";
 import { computeArchitectureDigestV1 } from "./digest-v1.mjs";
 
 const LOCAL_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const RETRY_SNAPSHOT = Symbol("retry citation creation snapshot");
 
 /**
  * Create a read-only, whole-file citation for a validated architecture artifact.
@@ -22,10 +24,13 @@ export async function createArchitectureCitation({
   const localId =
     typeof id === "string" && id.startsWith("arcshape:") ? id.slice(9) : id;
   if (typeof localId !== "string" || !LOCAL_ID.test(localId)) {
-    return failure(
-      "INVALID_ID",
-      "A valid local ArcShape artifact ID is required.",
-    );
+    return {
+      ...failure(
+        "INVALID_ID",
+        "A valid local ArcShape artifact ID is required.",
+      ),
+      invocationError: true,
+    };
   }
 
   let projectRoot;
@@ -35,6 +40,17 @@ export async function createArchitectureCitation({
     return failure("PROJECT_ROOT_UNAVAILABLE", error.message);
   }
 
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const result = await createAttempt(projectRoot, localId, consumer);
+    if (result !== RETRY_SNAPSHOT) return result;
+  }
+  return failure(
+    "SOURCE_CHANGED",
+    "Architecture sources changed during both citation creation attempts.",
+  );
+}
+
+async function createAttempt(projectRoot, localId, consumer) {
   const initialScope = await loadProjectScope(projectRoot);
   if (
     initialScope.configDiagnostics?.length ||
@@ -55,6 +71,7 @@ export async function createArchitectureCitation({
       const bytes = await readScopedSource(initialScope, item);
       new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     } catch (error) {
+      if (error.message === "SOURCE_CHANGED") return RETRY_SNAPSHOT;
       if (error instanceof TypeError) {
         return failure(
           "TARGET_ENCODING_INVALID",
@@ -72,6 +89,8 @@ export async function createArchitectureCitation({
   // disposable cache. The admitted compiler rechecks its complete inventory.
   const compiled = await compileArchitectureGraph(projectRoot);
   if (!compiled.graph) {
+    if (compiled.diagnostics?.some(({ code }) => code === "SOURCE_CHANGED"))
+      return RETRY_SNAPSHOT;
     return {
       ok: false,
       diagnostics: compiled.diagnostics,
@@ -103,6 +122,7 @@ export async function createArchitectureCitation({
     bytes = await readScopedSource(compiled.scope, inventoryItem);
     new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch (error) {
+    if (error.message === "SOURCE_CHANGED") return RETRY_SNAPSHOT;
     return failure(
       error instanceof TypeError
         ? "TARGET_ENCODING_INVALID"
@@ -112,7 +132,6 @@ export async function createArchitectureCitation({
     );
   }
 
-  const digest = computeArchitectureDigestV1(bytes);
   let linkPath = target.source;
   if (consumer !== undefined) {
     const checkedConsumer = await validateFutureConsumer(
@@ -122,6 +141,32 @@ export async function createArchitectureCitation({
     if (!checkedConsumer.ok) return checkedConsumer;
     linkPath = posix.relative(posix.dirname(consumer), target.source);
   }
+
+  // Re-read the selected target after optional consumer checks, then ask the
+  // graph owner to validate the complete observed source snapshot.
+  let finalBytes;
+  try {
+    finalBytes = await readScopedSource(compiled.scope, inventoryItem);
+    new TextDecoder("utf-8", { fatal: true }).decode(finalBytes);
+  } catch (error) {
+    if (error.message === "SOURCE_CHANGED") return RETRY_SNAPSHOT;
+    return failure(
+      error instanceof TypeError
+        ? "TARGET_ENCODING_INVALID"
+        : "TARGET_UNAVAILABLE",
+      error.message,
+      { targetId, targetPath: target.source },
+    );
+  }
+  if (!bytes.equals(finalBytes)) return RETRY_SNAPSHOT;
+  const finalCheck = await verifyArchitectureGraphSnapshot(compiled);
+  if (!finalCheck.fresh) {
+    if (finalCheck.diagnostics?.some(({ code }) => code === "SOURCE_CHANGED"))
+      return RETRY_SNAPSHOT;
+    return { ok: false, diagnostics: finalCheck.diagnostics ?? [] };
+  }
+
+  const digest = computeArchitectureDigestV1(finalBytes);
   const title = escapeMarkdownText(target.title);
   const navigation = `[${title}](<${escapeLinkDestination(linkPath)}>)`;
   const marker = `<!-- arcshape:cite id="${localId}" hash="${digest}" -->`;
