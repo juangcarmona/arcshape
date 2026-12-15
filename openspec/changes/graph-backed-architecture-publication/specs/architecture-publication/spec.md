@@ -70,6 +70,10 @@ Publication MUST use shared scope and lifecycle selection, exclude unintended bo
 - **WHEN** excluded/private consumers, cache and proposal artifacts exist
 - **THEN** their bodies and unexpected source resources MUST be absent from every generated representation
 
+#### Scenario: Explicit lifecycle publication
+- **WHEN** site build omits --status or explicitly repeats --status with admitted states
+- **THEN** omission MUST publish current only; explicit values MUST select exactly the requested states with authored labels, invalid values MUST fail invocation, and the manifest MUST disclose included states
+
 #### Scenario: Shared roots and partial profiles
 - **WHEN** an adopter declares custom architecture roots and a partial section profile
 - **THEN** publication uses the same discovered allowed units and coverage contract, without requiring twelve section folders
