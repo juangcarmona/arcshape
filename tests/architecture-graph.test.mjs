@@ -63,6 +63,46 @@ describe("architecture graph inventory and index", () => {
     }
   });
 
+  it("binds verified freshness to the exact graph and scope snapshot", async () => {
+    const root = await project();
+    try {
+      const source = join(root, "docs/architecture/01-introduction/current.md");
+      await writeFile(source, block("current"));
+      const oldSnapshot = await loadFreshArchitectureGraph(root);
+      await writeFile(source, block("replacement"));
+      const newSnapshot = await loadFreshArchitectureGraph(root);
+
+      expect(
+        await verifyArchitectureGraphSnapshot({
+          ...oldSnapshot,
+          scope: newSnapshot.scope,
+        }),
+      ).toMatchObject({
+        fresh: false,
+        diagnostics: [
+          expect.objectContaining({ code: "GRAPH_SNAPSHOT_INVALID" }),
+        ],
+      });
+      expect(
+        await verifyArchitectureGraphSnapshot({
+          graph: {},
+          scope: newSnapshot.scope,
+        }),
+      ).toMatchObject({
+        fresh: false,
+        diagnostics: [
+          expect.objectContaining({ code: "GRAPH_SNAPSHOT_INVALID" }),
+        ],
+      });
+      expect(await verifyArchitectureGraphSnapshot(newSnapshot)).toMatchObject({
+        fresh: true,
+        diagnostics: [],
+      });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("reads declared repository evidence outside source roots through the guarded graph reader", async () => {
     const root = await project();
     const bytes = Buffer.from([0, 0xff, 0x0a, 0x42]);

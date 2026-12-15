@@ -874,6 +874,21 @@ function isGraph(graph) {
   );
 }
 
+function graphMatchesScope(graph, scope) {
+  if (!isGraph(graph) || !scope?.root) return false;
+  const identity = JSON.stringify(inventoryIdentity(scope.inventory));
+  return (
+    graph.scopeFingerprint === scopeFingerprint(scope) &&
+    graph.inventoryFingerprint === sha256(Buffer.from(identity)) &&
+    JSON.stringify(inventoryIdentity(graph.inventory)) === identity &&
+    JSON.stringify(graph.roots) ===
+      JSON.stringify({
+        architecture: scope.roots,
+        consumer: scope.consumerRoots,
+      })
+  );
+}
+
 export async function runArchitectureIndex(
   args = [],
   { root = process.cwd(), loadScope = loadProjectScope } = {},
@@ -1133,10 +1148,27 @@ export async function verifyArchitectureGraphSnapshot(
         },
       ],
     };
+  if (!graphMatchesScope(graph, observedScope))
+    return {
+      fresh: false,
+      scope: observedScope,
+      diagnostics: [
+        {
+          code: "GRAPH_SNAPSHOT_INVALID",
+          file: "<graph>",
+          field: "graph",
+          message:
+            "Graph content and source scope do not describe the same validated snapshot.",
+        },
+      ],
+    };
   const current = await loadProjectScope(root);
   const diagnostics = scopeDiagnostics(current);
   if (diagnostics.length) return { fresh: false, scope: current, diagnostics };
-  if (!scopesMatch(observedScope, current))
+  if (
+    !scopesMatch(observedScope, current) ||
+    !graphMatchesScope(graph, current)
+  )
     return {
       fresh: false,
       scope: current,
