@@ -44,16 +44,40 @@ const packedCitationLifecycleTimeoutMs =
 // Windows phase ceilings total 485s (seven OpenSSL probes, TLS, pack, and npm
 // ci); leave additional time for child termination and setup cleanup.
 const packedSetupTimeoutMs = process.platform === "win32" ? 600_000 : 300_000;
+// Removing the installed adopter is slower on Windows; inner test and command
+// budgets remain independently bounded above.
+const packedTeardownTimeoutMs = process.platform === "win32" ? 120_000 : 30_000;
 
 afterAll(async () => {
-  await settleFixtureWork();
-  await Promise.all(activeServers.splice(0).map(closeServer));
-  await Promise.all(
-    temporaryDirectories
-      .splice(0)
-      .map((directory) => rm(directory, { recursive: true, force: true })),
+  await runTeardownPhase("settle-fixture-work", settleFixtureWork);
+  await runTeardownPhase("close-mock-servers", () =>
+    Promise.all(activeServers.splice(0).map(closeServer)),
   );
-}, 30_000);
+  await runTeardownPhase("remove-temporary-directories", () =>
+    Promise.all(
+      temporaryDirectories
+        .splice(0)
+        .map((directory) => rm(directory, { recursive: true, force: true })),
+    ),
+  );
+}, packedTeardownTimeoutMs);
+
+async function runTeardownPhase(label, action) {
+  const startedAt = performance.now();
+  console.info(`[packed-export teardown] ${label} started`);
+  try {
+    await action();
+  } catch (error) {
+    console.error(
+      `[packed-export teardown] ${label} failed after ${Math.round(performance.now() - startedAt)}ms`,
+      error,
+    );
+    throw error;
+  }
+  console.info(
+    `[packed-export teardown] ${label} completed in ${Math.round(performance.now() - startedAt)}ms`,
+  );
+}
 
 function trackFixtureWork(action) {
   if (teardownStarted)
