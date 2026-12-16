@@ -713,6 +713,21 @@ function providerStubs(edges, nodes) {
   };
 }
 
+function edgeIdentity(edge) {
+  return JSON.stringify([
+    edge.from,
+    edge.relation,
+    edge.to,
+    edge.source,
+    edge.field,
+    edge.line,
+    edge.endpoint,
+    edge.endpointPart,
+    edge.authored,
+    edge.index,
+  ]);
+}
+
 function graphItems(graph, query) {
   const { nodes, outgoing, incoming, relationCounts } = buildAdjacency(graph);
   const all = [...nodes.values()]
@@ -744,10 +759,7 @@ function traverse(graph, roots, query) {
     ];
     for (const edge of filterEdges(candidates, query)) {
       const other = edge.from === id ? edge.to : edge.from;
-      edges.set(
-        `${edge.from}\0${edge.relation}\0${edge.to}\0${edge.source}`,
-        edge,
-      );
+      edges.set(edgeIdentity(edge), edge);
       if (!nodes.has(other) || visited.has(other)) continue;
       visited.set(other, level + 1);
       queue.push([other, level + 1]);
@@ -1236,10 +1248,7 @@ function decisionContext(graph, root, query) {
     ];
     for (const edge of candidates) {
       const other = edge.from === id ? edge.to : edge.from;
-      edges.set(
-        `${edge.from}\0${edge.relation}\0${edge.to}\0${edge.source}`,
-        edge,
-      );
+      edges.set(edgeIdentity(edge), edge);
       const node = nodes.get(other);
       if (!node || visited.has(other)) continue;
       visited.add(other);

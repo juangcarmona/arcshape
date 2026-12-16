@@ -931,6 +931,80 @@ describe("architecture graph inventory and index", () => {
     }
   });
 
+  it("keeps independent connection endpoint causes in bounded graph and public context results", async () => {
+    const root = await project();
+    const dir = join(root, "docs/architecture/01-introduction");
+    try {
+      await writeFile(
+        join(dir, "block-a.md"),
+        `---\nid: BLK-A\ntype: building-block\ntitle: Block A\nsummary: Shared endpoint\narc42-section: "01"\nstatus: current\nresponsibility: Owns both endpoints\n---\n`,
+      );
+      await writeFile(
+        join(dir, "connection-a.md"),
+        `---\nid: CON-A\ntype: connection\ntitle: Self connection\nsummary: Both endpoint fields refer to the same block.\narc42-section: "01"\nstatus: current\nsource:\n  element: BLK-A\ndestination:\n  element: BLK-A\ninteraction: Local flow\n---\n`,
+      );
+
+      const causes = async (command) => {
+        let output = "";
+        let errors = "";
+        const result = await runArchitectureQuery(
+          [
+            command,
+            "--id",
+            "BLK-A",
+            "--relation",
+            "connections",
+            "--format",
+            "json",
+            "--max-bytes",
+            "4096",
+          ],
+          {
+            root,
+            stdout: { write: (value) => (output += value) },
+            stderr: { write: (value) => (errors += value) },
+          },
+        );
+        expect(result.exitCode, errors).toBe(0);
+        expect(Buffer.byteLength(output, "utf8")).toBeLessThanOrEqual(4096);
+        return JSON.parse(output).edges.filter(
+          (edge) =>
+            edge.relation === "connections" && edge.to === "arcshape:CON-A",
+        );
+      };
+
+      const graphCauses = await causes("graph");
+      const contextCauses = await causes("context");
+      for (const result of [graphCauses, contextCauses]) {
+        expect(result).toHaveLength(2);
+        expect(
+          result.map(({ field, endpoint, endpointPart, authored }) => ({
+            field,
+            endpoint,
+            endpointPart,
+            authored,
+          })),
+        ).toEqual([
+          {
+            field: "destination",
+            endpoint: "destination",
+            endpointPart: "element",
+            authored: false,
+          },
+          {
+            field: "source",
+            endpoint: "source",
+            endpointPart: "element",
+            authored: false,
+          },
+        ]);
+        expect(result.every((edge) => edge.line > 0)).toBe(true);
+      }
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("detects same-size source edits from content bytes without relying on timestamps", async () => {
     const root = await project();
     try {
