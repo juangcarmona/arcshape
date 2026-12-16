@@ -6,7 +6,7 @@ This map assesses the functional source at `f2c4973a5db589b6fc4ff7b73cae53a6f4e5
 for repository `juangcarmona/arcshape` (ID `1421716074`). The live acceptance
 contract is [issue 138](https://github.com/juangcarmona/arcshape/issues/138);
 the native change is
-[`safe-architecture-adoption-upgrade`](../../../openspec/changes/safe-architecture-adoption-upgrade/).
+[`safe-architecture-adoption-upgrade`](../../../openspec/changes/archive/2026-12-16-safe-architecture-adoption-upgrade/).
 The implementation and installed-CLI assertions are in
 [`tests/upgrade.test.mjs`](../../../tests/upgrade.test.mjs) and
 [`tests/export-compatibility-packed.test.mjs`](../../../tests/export-compatibility-packed.test.mjs)
@@ -39,17 +39,16 @@ Node 22 environment. The
 counts to that source. None of these historical receipts is relabeled as an
 f2c run.
 
-The current hosted status reported for f2c is Linux Node 22/24: 716 passing on
-each; Windows Node 22/24: seven early checks, 19 packed cases, and 683 ordinary
-cases passing with 14 skipped. The skips remain unqualified. macOS 22/24 reruns
-are executing their full suites after runner acquisition. The exact hosted run links/raw artifacts
-have not yet been added to this repository receipt set, so this status is a
-qualification snapshot, not a durable CI receipt.
+The [completed hosted receipt](../epic-129/evidence/hosted-f2c4973/review.json)
+records the exact jobs and resolved Node versions: Linux/macOS Node 22/24 each
+pass 716 cases; Windows Node 22/24 each pass 19 packed cases and 683 ordinary
+cases with 14 skipped. The seven early Windows regressions repeat cases in the
+ordinary suite. The skips remain unqualified. Both macOS ARM64 reruns acquired
+machines and ran the complete suite. All required checks passed before merge
+`b4b03b8`; its tree equals reviewed `f2c4973`.
 
-All nine functional acceptance areas have been supported by source and owned
-fixture evidence at f2c, with the limits above. Native task 3.3 remains open
-until the complete installed/platform matrix is evidenced; task 3.4 remains
-open pending complete repository/native verification and current hosted results.
-No release, six-reader, performance-SLO, independent-customer, or human
-acceptance is claimed here. Do not archive or sync the native change on the
-basis of this map.
+All nine functional acceptance areas are supported by source and owned fixture
+evidence at f2c, with the limits above. Sol reviewed the source and reconciled
+evidence. The completed required checks, native validation and current citation
+verification support native tasks 3.3/3.4. No release, six-reader,
+performance-SLO, independent-customer, or human acceptance is claimed here.

@@ -28,9 +28,9 @@
 
 - [x] 3.1 Integrate actual #136 pre/post validation with exact repairable-precondition policy, independent coverage and actionable failures; verify post-validation failure retains recoverable checkpoint state without unrequested rollback; document exit/report outcomes. A focused regression uses the real #136 API and qualified ProductShape provider, removes the adopter-local provider binding after target publication, confirms the post-validation failure retains an `applied` journal and target bytes, then explicitly rolls back to the exact original config.
 - [x] 3.2 Integrate explicit optional #135 product checks without making them a standalone prerequisite; exercise absent and actual supported product-bound provider paths and preserve one product authority and unchanged pins.
-- [ ] 3.3 Exercise installed packed CLI dry-run/apply/reapply/interrupt/resume/rollback through the complete adopter matrix and A09-AC1..9; record exact revision/environment, unchanged authored/navigation bytes and every remaining integrated acceptance gap.
+- [x] 3.3 Exercise installed packed CLI dry-run/apply/reapply/interrupt/resume/rollback through the complete adopter matrix and A09-AC1..9; record exact revision/environment, unchanged authored/navigation bytes and every remaining integrated acceptance gap.
   - Four-pin installed lifecycle and final byte preservation now pass the combined root replay at `4a09811`; see `docs/delivery/epic-129/evidence/installed-followup-4a09811/review.json`. This task remains open for its complete adopter/platform matrix.
-- [ ] 3.4 Run appropriate full repository verification and native validation, verify complete current ProductShape provider enumeration and refresh only genuinely changed consumption citations; run conventional commit checks and obtain independent Sol source review before candidate admission.
+- [x] 3.4 Run appropriate full repository verification and native validation, verify complete current ProductShape provider enumeration and refresh only genuinely changed consumption citations; run conventional commit checks and obtain independent Sol source review before candidate admission.
 
 <!-- pdac:cite id="FR-ARCHITECTURE-VALIDATION" digest="sha256:c4561f30e946224fda3fc7bed556ef8149a34d4e31be1f2517f55be77538ab8c" -->
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
@@ -42,4 +42,19 @@
 
 ## Installed functional follow-up — 2026-12-16
 
-Sol accepted the source-guard ordering fix and strengthened cache-absence observation. Root passes 713 source tests in a fresh checkout, the two localized Git/non-Git journeys after the final test-only correction, quality checks, strict native validation and 644 current active citations. [Exact sources, oracles and limits](../../../docs/delivery/issue-138/evidence/guard-order-b857432/review.json) distinguish the recording-provider instrument from real qualified provider acceptance. Tasks 3.3 and 3.4 stay open for complete installed/platform acceptance and current hosted analysis; this is a bounded functional increment.
+Sol accepted the source-guard ordering fix and strengthened cache-absence observation. Root passes 713 source tests in a fresh checkout, the two localized Git/non-Git journeys after the final test-only correction, quality checks, strict native validation and 644 current active citations. [Exact sources, oracles and limits](../../../../docs/delivery/issue-138/evidence/guard-order-b857432/review.json) distinguish the recording-provider instrument from real qualified provider acceptance. Tasks 3.3 and 3.4 stay open for complete installed/platform acceptance and current hosted analysis; this is a bounded functional increment.
+
+## Final owned-scope acceptance — 2026-12-16
+
+The preceding checkpoints retain their historical pending state. At reviewed
+`f2c4973`, all six required OS/Node checks now pass; Linux/macOS each execute 716
+cases, and Windows executes all 19 packed cases plus 683 other cases with 14
+declared skips. [The hosted receipt](../../../../docs/delivery/epic-129/evidence/hosted-f2c4973/review.json)
+records actual job IDs, resolved Node versions, required checks and merge
+`b4b03b8`, whose tree equals the reviewed head. Sol confirmed no remaining owned
+functional gap; [the acceptance map](../../../../docs/delivery/issue-138/acceptance-map.md)
+binds AC1–AC9 without converting skipped cases or provider instrumentation into
+qualification. Strict changed-native checks and 644 current citations retain
+their earlier execution/source bindings. Tasks 3.3/3.4 are now complete for this
+owned scope. Performance, other epic scopes, six real readers and stable
+publication remain separate; the stable publisher was skipped.
