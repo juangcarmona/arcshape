@@ -438,6 +438,29 @@ describe("generated publication contract", () => {
     expect(html).not.toContain("PRODUCT_BODY_SECRET");
     expect(html).toContain("Product references at this build");
     expect((await readFile(calls, "utf8")).trim().split("\n")).toHaveLength(2);
+
+    await installProductObservationFixture(root, {
+      id,
+      digest,
+      lifecycle: "proposed",
+      citationSource: "docs/architecture/01-section-01/OTHER.md",
+    });
+    buildSite(root, [
+      "--format",
+      "snapshot",
+      "--out",
+      output,
+      "--include-product",
+    ]);
+    const wrongConsumer = readSnapshotPublication(
+      await readFile(output, "utf8"),
+    ).productProvider;
+    expect(wrongConsumer.consumers).toMatchObject([
+      { source, availability: "available", referenceState: "current" },
+    ]);
+    expect(wrongConsumer.references[0].consumers).toMatchObject([
+      { source, pinState: "missing" },
+    ]);
   }, 60_000);
 
   it("keeps explicit ProductShape requests disabled without permission and exposes stale pins", async () => {
@@ -1177,6 +1200,7 @@ async function installProductObservationFixture(
     digest,
     lifecycle = "current",
     citationStatus = "current",
+    citationSource,
     mutatePath,
     missing = false,
   },
@@ -1199,6 +1223,7 @@ async function installProductObservationFixture(
     digest,
     lifecycle,
     citationStatus,
+    citationSource,
     mutatePath,
     missing,
   });
@@ -1213,7 +1238,7 @@ if (operation === "inspect") {
   if (fixture.missing) { process.stderr.write("Unknown artifact ID: " + fixture.id); process.exitCode = 1; }
   else process.stdout.write(JSON.stringify({ id: fixture.id, type: "functional-requirement", title: "Synthetic provider metadata", status: fixture.lifecycle, digest: fixture.digest, path: "docs/product/model/requirements/fixture.md", outgoing: [], incoming: [] }));
 } else if (operation === "citations") {
-  process.stdout.write(JSON.stringify({ schema: "product-definition-as-code/citations/v1alpha1", citations: [{ id: fixture.id, digest: fixture.digest, status: fixture.citationStatus }], diagnostics: [] }));
+  process.stdout.write(JSON.stringify({ schema: "product-definition-as-code/citations/v1alpha1", citations: [{ id: fixture.id, digest: fixture.digest, status: fixture.citationStatus, source: fixture.citationSource ?? args[1] }], diagnostics: [] }));
 } else process.exitCode = 2;
 `,
   );

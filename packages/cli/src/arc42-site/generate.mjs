@@ -192,8 +192,11 @@ async function observeProductPublication({ root, references, requested }) {
     };
   }
 
-  const { resolveProductMetadata, verifyProductProviderCitations } =
-    await import("../product-provider-v1.mjs");
+  const {
+    resolveProductMetadata,
+    sameRepositoryRelativePath,
+    verifyProductProviderCitations,
+  } = await import("../product-provider-v1.mjs");
   const metadataResults = await Promise.all(
     boundedReferences.map(async (reference) => ({
       id: reference.id,
@@ -242,7 +245,9 @@ async function observeProductPublication({ root, references, requested }) {
             : {}),
         };
       const targetCitations = (citationOutcome.report?.citations ?? []).filter(
-        (item) => item.id === reference.targetId,
+        (item) =>
+          item.id === reference.targetId &&
+          sameRepositoryRelativePath(item.source, cause.source),
       );
       const citation =
         targetCitations.find((item) => item.digest === productDigest) ??
