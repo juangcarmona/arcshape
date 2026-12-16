@@ -42,7 +42,96 @@ See proposal.md for motivation and specs/architecture-graph-index/spec.md for ob
 
 13. **Qualify semantic completeness independently of implementation metadata.** Write expected ownership/inverse tuples from the accepted contract, not by iterating the registry to generate the expected result. Include source/destination elements and interfaces, repeated endpoint targets with different reasons, all other documented inverses, and equal-looking local/external IDs with provider absent. Advance compiler identity so old caches cannot masquerade as complete new projections. Keep filesystem/provided-byte/historical/virtual paths on the one compiler and update affected fixtures with actual authored/derived counts and source-qualified parity. Public query and publication probes must expose the external binding/stub without provider work; a visible unchecked reference is not verified product content. Citation lookup data and full S/L performance remain separately open tasks.
 
+### Remaining disposable citation lookup data
+
+The delivered core graph at `22a0d1b` has no citation lookup metadata in its index.
+Complete task 4.2 at the existing explicit index owner, using the admitted
+`parseArchitectureCitations` syntax/location parser from #134. Keep the public
+`arcshape/graph-v1` graph, ordering, relationship counts and compiler projection
+unchanged. Version the disposable cache envelope independently: version 2 at
+`.arcshape/cache/index-v2.json`, retaining the existing JSON wrapper representation.
+This is not the excluded dictionary/tuple experiment. An old or missing v2 index
+continues the current read-only in-memory rebuild or explicit unavailable path;
+read-only operations never migrate, remove or rewrite v1 data.
+
+Add a versioned `citationReferences` record beside the graph in the cache envelope.
+It binds its complete sorted coverage to the graph inventory fingerprint and an
+explicit native-parser projection version. Include every selected architecture or
+consumer Markdown source once, even with no native citations, whether tracked,
+ignored or untracked. Known excluded/cache/private-proposal sources stay excluded.
+Read source bytes through the graph-owned reader and compare actual length/raw
+digest to that exact inventory. Invalid UTF-8 produces a located unavailable
+source observation, never zero checked references. Recheck the whole source
+snapshot before publishing the explicit index. Retain the current atomic output
+and no root-ignore mutation policy.
+
+Each located reference contains its source path, source digest, original UTF-16
+start/end offsets, one-based line/column, parser syntax state, optional parsed
+qualified target ID/hash, and bounded diagnostic codes/locations. Do not copy raw
+Markdown/comment text, diagnostic snippets, navigation labels or arbitrary
+attribute values into the index. In particular, a malformed unclosed comment must
+not store the rest of the narrative as its raw marker. Preserve malformed and
+unsupported observations as syntax data. They are not graph relationship errors,
+pin freshness, provider availability, navigation validity or approval. A valid
+runtime relationship cycle remains valid independently of citation syntax.
+
+Checksum both the graph and citation lookup metadata and validate version, shape,
+source inventory membership, unique source coverage and source hashes before
+accepting the cache. A checksum is accidental-corruption detection, not a
+signature or authority to rewrite sources. Missing, corrupt, duplicate, stale or
+incomplete lookup data makes that cache unusable. Rebuilding the explicit index
+must be deterministic from the same source bytes. No PDaC marker grammar is
+implemented or inferred: explicit product relationships remain graph metadata,
+and any product citation verification still belongs to the single public #135
+adapter. No provider invocation is added to index build/check or default queries.
+
+Keep parser loading lazy at the explicit index-construction boundary so a fresh
+valid-cache metadata query does not import Markdown/HTML parsers merely to read
+the located index. Remove the existing eager query-to-citation-verifier import
+for metadata-only commands through a command-specific lazy boundary; preserve
+the current actual verifier for operations that need citation observations.
+This completes the existing lightweight-startup task 6.1 rather than introducing
+another verifier. The current source-byte freshness guards and selected-byte
+checks remain. This completion does not introduce timestamp reuse, a new walker,
+descriptor backend, graph-body preload or S/L performance claim. Query/verifier
+consumers keep their existing results; they may only reuse lookup data after an
+owner-scoped parity test establishes identical observations, never as cached
+freshness or decision approval.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
+
+### Preserve the full validation universe for proposals
+
+An independent actual canonical F-CORE probe at `80acd39` exposed a delivered
+overlay defect: a valid guarded replacement of `IF-RESERVE` fails with
+`RELATIONSHIP_TARGET_MISSING` at `ADR-0002.supersedes`, because the overlay first
+drops superseded `ADR-0000` through current-only lifecycle selection and then
+revalidates the filtered nodes. Lifecycle selection is not source deletion.
+
+Validate guarded future-state artifacts against the complete coherent source
+and lifecycle universe through the shared compiler, preserving authored history
+and all relation targets. Apply replacement/removal/addition guards against
+their declared eligible base identities and actual bytes. Derive explicit
+current/proposed presentation only after structural validation, without silently
+promoting proposed or superseded records or altering the canonical current
+graph. When an API caller supplies an already lifecycle-filtered graph, recover
+the complete validation universe through the graph-owned guarded source path or
+return an explicit insufficient-snapshot diagnostic; never invent missing
+history, ignore an unresolved reference or accept an unguarded base.
+
+Cover real F-CORE 25-unit history, its current decision superseding an existing
+superseded decision, a separate proposed decision, a valid guarded interface
+replacement, empty overlay, actual referenced-target removal, stale guards and
+both filtered/unfiltered base inputs. Verify current/proposed/history states,
+qualified IDs, field provenance, effective citation consumers, original files
+and the complete Git/cache/saved-state inventory. The fix belongs to the graph
+owner and must be exercised through the real #136 validation and #137 impact
+entrypoints, not patched separately in each consumer. This completes existing
+tasks 5.2–5.4 and their accepted source-history semantics; no product drift or
+weakened relation rule is introduced.
+
 ## Risks / Trade-offs
+
 
 - [Portable content hashing increases warm-query filesystem work] → Preserve correctness first; use the admitted #142 measurements to target only qualified optimizations, and keep stale output impossible.
 - [Legacy reader discovery and graph discovery may classify files differently] → Extract a shared inventory contract and verify both consumers from the same fixtures, including unsupported typed outputs.

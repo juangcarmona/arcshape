@@ -46,3 +46,20 @@ The integrated source audit found two omissions within accepted intent: document
 <!-- pdac:cite id="FR-PRODUCT-DEFINITION-LINKS" digest="sha256:74009436847602c7b25d8c5760d174ba41daf45dd7b0895ae0b9929c123d45fe" -->
 
 The current public product impact for `FR-PRODUCT-DEFINITION-LINKS` identifies `BR-PRODUCT-DEFINITION-AUTHORITY`, `TERM-APPROVED-PRODUCT-DEFINITION` and `UC-LINK-PRODUCT-DEFINITION` directly. Their authority and standalone semantics remain unchanged. The product requirement already requires unavailable explicit references to remain distinguishable; no product baseline edit is needed. Implementation remains in Luna's apply phase after exact plan review.
+
+### Remaining index reference completion
+
+At isolated candidate `22a0d1bb20cf9c2a4d08932ef2bfeb9cfc0594d8`, the graph/index
+stores typed metadata, relations, source hashes and body offsets, but does not yet
+store the citation lookup data required by task 4.2. Complete that existing promise
+using the admitted native citation parser. This is derived located reference data,
+not a second verifier, product parser, narrative corpus or decision approval.
+Keep the public graph projection unchanged and reject old incomplete cache envelopes.
+The accepted graph requirement and Product Change already cover this work; there is
+no product-definition change. Full performance and export qualification remain open.
+
+The same acceptance pass found that guarded overlays discard valid superseded
+relation targets before validating the future state. Repair that shared-owner
+defect against the complete F-CORE history, preserving explicit lifecycle views
+and all current byte/base guards. This is completion of the existing guarded
+proposal contract, with real validation and impact consumers included.

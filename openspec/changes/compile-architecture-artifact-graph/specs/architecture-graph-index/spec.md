@@ -120,6 +120,16 @@ ArcShape MUST provide an explicit `index` build for derived metadata, relation, 
 - **WHEN** a maintainer runs `index --check` with a missing, corrupt, stale, or current cache and with or without a cache-local `.gitignore`
 - **THEN** ArcShape reports the cache state without creating, changing, or deleting any cache file or ignore file
 
+#### Scenario: Located citation lookup remains derived data
+
+- **WHEN** an explicit index is built from architecture and consumer Markdown
+- **THEN** its versioned lookup records every covered source and each live native citation's source-bound identity, original position and syntax state without copying narrative bodies or treating syntax as pin freshness or approval
+
+#### Scenario: Incomplete citation lookup cache
+
+- **WHEN** disposable lookup metadata is missing, incompatible, corrupt or inconsistent with the observed source inventory
+- **THEN** read-only operations reject that cache and rebuild in memory or report an explicit failure without repairing it or invoking ProductShape
+
 ### Requirement: Content-bound freshness
 
 ArcShape MUST bind graph freshness to source bytes, normalized scope, relevant configuration and inventory, and admitted contract and compiler versions; observed source changes MUST never be reported current.
