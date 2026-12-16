@@ -1,0 +1,15 @@
+
+> test
+> vitest run tests/architecture-queries.test.mjs -t returns partial current impact for stale and missing proposal guards --maxWorkers=2 --reporter=default --disableConsoleIntercept
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+ ✓ tests/architecture-queries.test.mjs (50 tests | 49 skipped) 1679ms
+     ✓ returns partial current impact for stale and missing proposal guards  1676ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 49 skipped (50)
+   Start at  13:59:31
+   Duration  2.82s (transform 588ms, setup 0ms, import 852ms, tests 1.68s, environment 0ms)
+

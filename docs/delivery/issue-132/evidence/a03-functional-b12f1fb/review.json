@@ -1,0 +1,22 @@
+{
+  "repository": "juangcarmona/arcshape",
+  "repositoryId": 1421716074,
+  "workerRevision": "b12f1fb963117cacb509531bcd34bbeb3d0a01fd",
+  "integrationRevision": "8634349",
+  "runtimeReference": "c4a6e91b5602d80c2326a32167e1b892eba9b3ba",
+  "runtimeChanges": false,
+  "result": "3 passed, 93 unselected",
+  "criteria": [
+    "AC1: full canonical F-CORE repeated/reversed root and provided-byte order against retained hash and identity/relation oracle.",
+    "AC2: unchanged IF-RESERVE move retains identity/digest, deletion retains exact referring file and field diagnostics.",
+    "AC5: built index then new Git-untracked typed artifact; actual read-only query discovers it without changing source/cache/cache-ignore/Git bytes."
+  ],
+  "review": "Sol source review READY for AC1/AC2/AC5 and whole native graph task 6.2 with prior admitted AC3/AC4 and guards AC6/AC8.",
+  "rawLog": {
+    "path": "integrated.log",
+    "sha256": "14d358d652d2e477fc90ab2af5aa2bd8d6dbd941633ed06a3628124a35a72a23"
+  },
+  "limits": [
+    "AC7 and the full performance protocol remain open. No broad security audit, human acceptance or release qualification."
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "head": "faebfffe755e1461c0a03d18c65f8fcbb6be0ff5",
+  "ciRun": 49809899043,
+  "observedAt": "2026-12-16T14:03:24Z",
+  "jobs": [
+    {
+      "id": 153463867030,
+      "name": "Product model",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49809899043/job/153463867030"
+    },
+    {
+      "id": 153463867459,
+      "name": "Quality / windows-latest / Node 24",
+      "conclusion": "failure",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49809899043/job/153463867459"
+    },
+    {
+      "id": 153463867532,
+      "name": "Quality / macos-latest / Node 24",
+      "conclusion": "cancelled",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49809899043/job/153463867532"
+    },
+    {
+      "id": 153463867571,
+      "name": "Quality / ubuntu-latest / Node 22",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49809899043/job/153463867571"
+    },
+    {
+      "id": 153463867665,
+      "name": "Repository conventions",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49809899043/job/153463867665"
+    },
+    {
+      "id": 153463867680,
+      "name": "Quality / ubuntu-latest / Node 24",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49809899043/job/153463867680"
+    },
+    {
+      "id": 153463867829,
+      "name": "Quality / windows-latest / Node 22",
+      "conclusion": "failure",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49809899043/job/153463867829"
+    },
+    {
+      "id": 153463867841,
+      "name": "Quality / macos-latest / Node 22",
+      "conclusion": "cancelled",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49809899043/job/153463867841"
+    }
+  ],
+  "results": {
+    "linux22": "657/657 tests, 61 files, 437.81 seconds",
+    "linux24": "657/657 tests, 61 files, 316.64 seconds",
+    "windows22": "638 passed, 1 failed, 13 skipped. The real-child concurrent-upgrade case exceeds its default 5000ms test budget.",
+    "windows24": "638 passed, 1 failed, 13 skipped. The Git-backed rollback-preservation case exceeds its default 5000ms test budget.",
+    "macOS": "Both queued jobs cancelled without executing the suite."
+  },
+  "limits": [
+    "Both Windows regular-suite steps failed before the required packed-export phase. That phase was skipped, so the isolated-install scheduling experiment has no outcome yet.",
+    "Windows fixture repairs require new hosted confirmation; local functional results do not qualify Windows.",
+    "Current source adds tests after this head. No final platform, performance, human or release qualification."
+  ],
+  "failureExcerpts": [
+    {
+      "source": "faebWindows22Log",
+      "lines": [
+        "2026-12-16T13:51:17.3755867Z  FAIL  tests/upgrade.test.mjs > native architecture upgrade > serializes concurrent apply processes against the same journal\r",
+        "2026-12-16T13:51:17.3762202Z Error: Test timed out in 5000ms.\r",
+        "2026-12-16T13:51:17.4054511Z  Test Files  1 failed | 57 passed | 2 skipped (60)\r",
+        "2026-12-16T13:51:17.4058151Z       Tests  1 failed | 638 passed | 13 skipped (652)\r",
+        "2026-12-16T13:51:17.4060490Z    Duration  602.31s (transform 3.36s, setup 0ms, import 21.87s, tests 1153.46s, environment 7ms)\r",
+        "2026-12-16T13:51:17.4103943Z ##[error]Error: Test timed out in 5000ms."
+      ]
+    },
+    {
+      "source": "faebWindows24Log",
+      "lines": [
+        "2026-12-16T13:54:03.2239757Z  FAIL  tests/upgrade.test.mjs > native architecture upgrade > preserves a later target edit when rollback detects a lost postcondition\r",
+        "2026-12-16T13:54:03.2247393Z Error: Test timed out in 5000ms.\r",
+        "2026-12-16T13:54:03.2575626Z  Test Files  1 failed | 57 passed | 2 skipped (60)\r",
+        "2026-12-16T13:54:03.2579430Z       Tests  1 failed | 638 passed | 13 skipped (652)\r",
+        "2026-12-16T13:54:03.2581952Z    Duration  751.87s (transform 2.32s, setup 0ms, import 19.38s, tests 1447.21s, environment 7ms)\r",
+        "2026-12-16T13:54:03.2648640Z ##[error]Error: Test timed out in 5000ms."
+      ]
+    }
+  ]
+}

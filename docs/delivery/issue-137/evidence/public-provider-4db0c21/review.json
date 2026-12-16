@@ -1,0 +1,21 @@
+{
+  "workerRevision": "4db0c21f3834ecbcec460f3fe58222e1bac2bb5d",
+  "integrationRevision": "6a3f7580dfe571815f3c98aad96eadf53a44ac28",
+  "result": "1 passed, 50 unselected, 5.11 seconds; frozen source CLI and installed public ProductShape 0.26.0.",
+  "integrationBinding": "Exact equality verified for the query test file, production source, assets, package/lock, product model and .product fixture inputs; no duplicate run required.",
+  "review": "Sol READY for whole native impact task 3.4 with the earlier absent/disabled/default provider cases.",
+  "assertions": [
+    "Installed provider is not requested by default.",
+    "Explicit metadata is available, body-free and labeled current-product-provider/current-working-tree.",
+    "Historical comparison retains current metadata but labels historical product state unavailable rather than copying or inventing a past product definition."
+  ],
+  "rawLog": {
+    "path": "frozen-worker.log",
+    "sha256": "e8db7f68e2f17cdb8e7e96f7797edcd03df1d5f7152745a5b79c60535721e1fb"
+  },
+  "limits": [
+    "Source CLI qualification, not installed packed CLI or Windows evidence.",
+    "Optional-provider task 4.2 remains open; package-smoke is explicitly skipped on Windows.",
+    "No performance, human or release qualification."
+  ]
+}

@@ -16,7 +16,7 @@
 
 - [x] 2.1 Factor the existing shared compiler byte-source boundary only as needed for historical input; verify F-CORE filesystem output remains byte-equivalent and invalid partial projections never become valid cached graphs; document historical adapter support.
 - [ ] 2.2 Implement bounded argv-only Git-object reading with literal/NUL-safe paths, replacement objects disabled and verified no-lazy-fetch capability; verify historical config/roots/exclusions, missing shallow/promisor objects, unknown contracts, unsupported symlink/gitlink modes, resource limits and no historical code/filter execution or repository writes.
-- [ ] 2.3 Build deterministic F-HISTORY commits plus a dirty working proposal and separately authored expected change/path manifests; verify additions, body/field modifications, stable-ID moves, removals and changed deployment/runtime/composition edges remain distinct.
+- [x] 2.3 Build deterministic F-HISTORY commits plus a dirty working proposal and separately authored expected change/path manifests; verify additions, body/field modifications, stable-ID moves, removals and changed deployment/runtime/composition edges remain distinct.
 - [ ] 2.4 Preserve before-only incoming paths and native citation consumers across deletion/edge removal using the actual shared #134 logic; verify current/stale/missing/malformed/unsupported/unavailable observations and independent navigation/lifecycle provenance; document as-of-state semantics.
 
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
@@ -25,10 +25,10 @@
 
 ## 3. Integrate guarded proposals, source safety and optional product paths
 
-- [ ] 3.1 Integrate actual #132 replacements/removals/absence guards with bounded base/proposed explanations; verify stale/missing guards, colliding additions and invalid after-state return exit 1 with useful partial evidence; document immediate revalidation before manual incorporation without promotion or auto-refresh.
+- [x] 3.1 Integrate actual #132 replacements/removals/absence guards with bounded base/proposed explanations; verify stale/missing guards, colliding additions and invalid after-state return exit 1 with useful partial evidence; document immediate revalidation before manual incorporation without promotion or auto-refresh.
 - [ ] 3.2 Use shared selected-byte/final-snapshot checks and whole-operation retry; verify actual concurrent current changes during history/selected reads cause consistent retry or repeated SOURCE_CHANGED, and cursors reject changed current/proposal/base provenance.
 - [ ] 3.3 Verify recursive hidden/ignored/untracked/file/cache/checkpoint and Git HEAD/index/ref inventories before/after current/history/proposal and unavailable-history paths; document current-only non-Git operation and zero fetch/checkout/stash/reset/stage behavior.
-- [ ] 3.4 Integrate explicit optional #135 public provider paths with accurate current-provider versus historical-product provenance; verify standalone installed/absent default loads no provider and unavailable requested checks remain unavailable without copied definitions.
+- [x] 3.4 Integrate explicit optional #135 public provider paths with accurate current-provider versus historical-product provenance; verify standalone installed/absent default loads no provider and unavailable requested checks remain unavailable without copied definitions.
 
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
 <!-- pdac:cite id="BR-PRODUCT-DEFINITION-AUTHORITY" digest="sha256:8d9b3498c0c04f5546618e31fe405629dc9d08183c03d72d4d1af5f50cf182ba" -->
@@ -47,3 +47,9 @@
 
 - Sync/archive only actual completed delivery tasks after review, preserving the existing canonical spec and archive history through native OpenSpec.
 - Keep isolated candidate admission distinct from issue completion, #142/#143 eligibility, the real six-reader stable gate and any release-line merge/publication.
+
+Task 3.1 is admitted after Sol reviewed `33b2c4e` and root passed its focused public-impact guard case. [Exact evidence](../../../docs/delivery/issue-137/evidence/impact-guards-33b2c4e/review.json) preserves stale/missing located failures, exit 1, useful current paths and source/graph immutability; prior overlay/collision cases and shipped immediate-revalidation guidance supply the remaining criteria.
+
+Task 3.4 is admitted after Sol reviewed `4db0c21` and its frozen public-CLI test passed with actual ProductShape 0.26.0. [Source binding and result](../../../docs/delivery/issue-137/evidence/public-provider-4db0c21/review.json) distinguish current metadata from unavailable historical product state. Earlier absence/disabled/default cases supply the remaining boundary checks; packed/platform qualification remains separate.
+
+Task 2.3 is admitted after Sol reviewed `b3b65008` and root passed the merged three-case impact run. [Exact evidence](../../../docs/delivery/issue-137/evidence/history-manifest-b3b6500/review.json) binds reproducible Git fixture inputs, the complete independent change manifest, dirty/guarded proposals and literal before/current/proposed deployment paths. An unrelated old-test direction edit was excluded. Other history and qualification tasks remain open.
