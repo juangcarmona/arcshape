@@ -46,8 +46,8 @@ The repository CI workflow declares the following quality rows; declarations do 
 | RT-L24 | `ubuntu-latest` | 24 | resolved image/kernel, exact Node, tests/build, full candidate commit |
 | RT-W22 | `windows-latest` | 22 | resolved image/build, exact Node, tests/build, full candidate commit |
 | RT-W24 | `windows-latest` | 24 | resolved image/build, exact Node, tests/build, full candidate commit |
-| RT-M22 | `macos-latest` | 22 | resolved image/build, exact Node, tests/build, full candidate commit |
-| RT-M24 | `macos-latest` | 24 | resolved image/build, exact Node, tests/build, full candidate commit |
+| RT-M22 | logical `macos-latest` context on `macos-26-intel` (macOS 26 x64) | 22 | resolved image/build, exact Node, tests/build, full candidate commit; current-head ARM64 is not claimed |
+| RT-M24 | logical `macos-latest` context on `macos-26-intel` (macOS 26 x64) | 24 | resolved image/build, exact Node, tests/build, full candidate commit; current-head ARM64 is not claimed |
 | RT-SEC22 | security workflow runner | 22.23.3 | exact image, audit/SBOM/security result, full candidate commit |
 
 ### Performance and browser matrix
