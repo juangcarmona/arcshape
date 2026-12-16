@@ -1,0 +1,172 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "sourceAdmissions": {
+    "citationPreservation": "ce0a55e45020dea8b5a45cf405b307bd23ad5882",
+    "citationFixtureBudgets": "2fd3a4cc881384e8e13e2143a6b9743a942452b9",
+    "publicationAndReleaseFixtures": "cc45b78db8dff74b15416b5fe2ed4d5cdb09baaf",
+    "movedArtifactRoutes": "c37c7d38362d58edc8a4f3f86feb9d0ebb6051b1",
+    "explorerRelations": "b388d1fb5908c725cb7aa426ee88eed3228346d5",
+    "integrationSource": "1612686200b4b8e809e2d608a70f3d4b1b41441a",
+    "review": "Sol reviewed the ordinary functional source slices. Terra inspected all four final Explorer captures. These are bounded reviews, not completion of the interrupted broad audit."
+  },
+  "checks": {
+    "schemasFormatLintTypesAndBuild": {
+      "source": "1612686200b4b8e809e2d608a70f3d4b1b41441a",
+      "result": "passed"
+    },
+    "preservationAndFixtureBudgets": {
+      "source": "ccddf6a",
+      "passed": 5,
+      "skipped": 49,
+      "files": 3,
+      "durationSeconds": 33.43,
+      "scope": "Real current/stale native and product citation checkpoint recovery, partial-profile CLI and Changesets fixtures"
+    },
+    "actualProviderLoss": {
+      "source": "ccddf6a",
+      "passed": 1,
+      "skipped": 39,
+      "durationSeconds": 7.61
+    },
+    "completePublicationAndRoutes": {
+      "source": "cf0cf3b73ad10be19b7214c20dae96c61504112c",
+      "passed": 15,
+      "failed": 0,
+      "files": 3,
+      "durationSeconds": 64.43,
+      "scope": "Complete publication suite, moved-source routes in Chromium and Firefox, and Changesets release fixtures"
+    },
+    "finalExplorerDelta": {
+      "source": "b388d1fb5908c725cb7aa426ee88eed3228346d5",
+      "owner": "Luna",
+      "passed": 1,
+      "skipped": 11,
+      "scope": "Both engines, directed relation/leader mapping, theme contrast, selection/pointer/keyboard highlighting and unchanged body loading",
+      "review": "Sol diff-only; Terra four-capture visual follow-up"
+    },
+    "nativeValidation": {
+      "mode": "default-all",
+      "passed": 24,
+      "failed": 0
+    },
+    "productProvider": {
+      "provider": "openspec",
+      "documents": 72,
+      "current": 693,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 0,
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "visualEvidence": "../../issue-140/evidence/b388d1f/review.json",
+  "hostedBaseline": {
+    "source": "2c71a2f59838277bada3d6989e9ff3322b33a03f",
+    "ci": {
+      "run": 49749043562,
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49749043562",
+      "quality": [
+        {
+          "platform": "ubuntu-latest",
+          "node": 22,
+          "result": "passed",
+          "passed": 589,
+          "skipped": 0,
+          "job": 153255623282,
+          "durationSeconds": 327.73
+        },
+        {
+          "platform": "ubuntu-latest",
+          "node": 24,
+          "result": "passed",
+          "passed": 589,
+          "skipped": 0,
+          "job": 153255623404,
+          "durationSeconds": 188.26
+        },
+        {
+          "platform": "macos-latest",
+          "node": 22,
+          "result": "failed",
+          "passed": 588,
+          "failed": 1,
+          "skipped": 0,
+          "job": 153255623413,
+          "failure": "Partial-profile public CLI fixture exceeded its 5000ms test deadline."
+        },
+        {
+          "platform": "macos-latest",
+          "node": 24,
+          "result": "passed",
+          "passed": 589,
+          "skipped": 0,
+          "job": 153255623379,
+          "durationSeconds": 478.67
+        },
+        {
+          "platform": "windows-latest",
+          "node": 22,
+          "result": "passed",
+          "passed": 576,
+          "skipped": 13,
+          "job": 153255623333,
+          "durationSeconds": 505.13
+        },
+        {
+          "platform": "windows-latest",
+          "node": 24,
+          "result": "failed",
+          "passed": 575,
+          "failed": 1,
+          "skipped": 13,
+          "job": 153255623431,
+          "failure": "Minimal Changesets public CLI fixture exceeded its 5000ms test deadline."
+        }
+      ],
+      "conventions": "passed",
+      "productModel": "passed",
+      "interpretation": "Four quality cells passed; the other two remain recorded failures, pending fresh checks of the named fixture fixes. Skipped Windows cases are not passing evidence."
+    },
+    "other": [
+      {
+        "name": "CodeQL",
+        "run": 49749043636,
+        "result": "passed"
+      },
+      {
+        "name": "Security",
+        "run": 49749043500,
+        "result": "passed"
+      },
+      {
+        "name": "Assurance",
+        "run": 49749043403,
+        "result": "passed"
+      },
+      {
+        "name": "engineering portal",
+        "run": 49749043565,
+        "result": "passed"
+      }
+    ]
+  },
+  "knownOpenWork": {
+    "packedInterruption": "An ordinary installed-package interruption exposed an owned temporary publication state that prevented resume. The proposed repair is not admitted: Sol found mutating recovery before operation ownership, and Luna is correcting it. The original package failure remains a failure.",
+    "queryPerformance": "A separate diagnostic S run with one measured sample per query took 2.6-8.1 seconds and does not meet the targets. Full S/L protocol and performance optimization remain open.",
+    "realReaders": {
+      "required": 6,
+      "recorded": 0
+    },
+    "nativeUpgrade": "Task 2.5 now has genuine current/stale pin preservation evidence. Tasks 3.3 and 3.4 remain open.",
+    "nativePublication": "Moved-source and ordinary loading-retry behavior has new evidence; remaining complete requirements stay open.",
+    "stableEligible": false,
+    "releaseLineMerge": false,
+    "publication": false,
+    "requiredBrowsers": ["Chromium", "Firefox"],
+    "safariWebkit": "excluded by owner choice"
+  }
+}

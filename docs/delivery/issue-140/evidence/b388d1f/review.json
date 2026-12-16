@@ -1,0 +1,67 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "sourceRevision": "b388d1fb5908c725cb7aa426ee88eed3228346d5",
+  "fixture": "Admitted F-CORE selected ADR-0000 neighborhood; four nodes and twelve directed relations",
+  "engines": ["Chromium", "Firefox"],
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "light"
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "dark"
+    }
+  ],
+  "captures": [
+    {
+      "file": "arcshape-140-explorer-chromium-1440-light-selected.png",
+      "bytes": 369900,
+      "sha256": "8426785e18c3c4a30155a7cba62ee5d00d6adbd9ec255ac2b75f54c99583b770"
+    },
+    {
+      "file": "arcshape-140-explorer-chromium-1920-dark-selected.png",
+      "bytes": 478670,
+      "sha256": "d66ca551692cec8c6e8335db9815f31e8cd4620916ab0afb46591e58562e23d9"
+    },
+    {
+      "file": "arcshape-140-explorer-firefox-1440-light-selected.png",
+      "bytes": 313023,
+      "sha256": "61a68c236c55516578ffdc9947655826e35fa28cfe71dd2159434f6363993358"
+    },
+    {
+      "file": "arcshape-140-explorer-firefox-1920-dark-selected.png",
+      "bytes": 388072,
+      "sha256": "ee4e2e962c6072a9f45349be5b4d60fb92129e13feb4ae1483dad5643bf70c61"
+    }
+  ],
+  "functionalEvidence": {
+    "owner": "Luna",
+    "result": "One focused F-CORE test passed in Chromium and Firefox; eleven unrelated cases skipped",
+    "assertions": [
+      "Every directed curve, relation label and matching leader corresponds to manifest endpoints and relation",
+      "Arrow clearance and label separation in the exercised neighborhood",
+      "Computed leader contrast at least 3:1 in both themes",
+      "Selected, pointer and keyboard highlight parity; no additional unit-body requests"
+    ]
+  },
+  "sourceReview": {
+    "owner": "Sol",
+    "result": "Ready; final contrast and highlight delta reviewed without repeating browser tests"
+  },
+  "visualReview": {
+    "owner": "Terra",
+    "result": "All four final captures inspected; earlier leader visibility and association finding resolved for this selected view"
+  },
+  "limits": [
+    "No whole issue #140 acceptance",
+    "Maximum-cap readability and latency not qualified",
+    "No complete accessibility or human-comprehension assessment",
+    "Safari and WebKit excluded by owner choice"
+  ]
+}
