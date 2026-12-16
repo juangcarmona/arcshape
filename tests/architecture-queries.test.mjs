@@ -2545,6 +2545,83 @@ describe("bounded architecture queries", () => {
     }
   });
 
+  impactIntegrationTest(
+    "returns no impact report after current sources keep changing across retry",
+    async () => {
+      const root = await fixture();
+      const sourcePath =
+        "docs/architecture/f-core/artifacts/CTX-product-impact.md";
+      const sourceFile = join(root, sourcePath);
+      try {
+        await writeFile(
+          sourceFile,
+          '---\nid: CTX-product-impact\ntype: context-definition\ntitle: Product-bound impact\nsummary: Repeated source change fixture.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: CON-IMPACT-REPEATED\n---\nOriginal body.\n',
+        );
+        execFileSync("git", ["init", "--quiet"], { cwd: root });
+        execFileSync("git", ["config", "user.name", "ArcShape Test"], {
+          cwd: root,
+        });
+        execFileSync("git", ["config", "user.email", "test@example.invalid"], {
+          cwd: root,
+        });
+        execFileSync(
+          "git",
+          ["add", "--", "docs/architecture/f-core/artifacts"],
+          {
+            cwd: root,
+          },
+        );
+        execFileSync(
+          "git",
+          ["commit", "--quiet", "-m", "impact retry baseline"],
+          {
+            cwd: root,
+          },
+        );
+        const { calls } = await installProductProviderFixture(root, {
+          mutateSource: sourcePath,
+          mutateOn: "inspect",
+        });
+        let output = "";
+        let error = "";
+        const result = await runArchitectureQueryForCLI(
+          [
+            "impact",
+            "--id",
+            "CTX-product-impact",
+            "--include-product",
+            "--against",
+            "HEAD",
+            "--format",
+            "json",
+          ],
+          {
+            root,
+            stdout: { write: (value) => (output += value) },
+            stderr: { write: (value) => (error += value) },
+          },
+        );
+        expect(result.exitCode).toBe(1);
+        expect(output).toBe("");
+        expect(error).toContain("SOURCE_CHANGED");
+        expect(
+          (await readFile(sourceFile, "utf8")).match(
+            /Concurrent provider-time edit\./g,
+          ),
+        ).toHaveLength(2);
+        const operations = (await readFile(calls, "utf8"))
+          .trim()
+          .split("\n")
+          .map((line) => JSON.parse(line));
+        expect(
+          operations.filter(([operation]) => operation === "inspect"),
+        ).toHaveLength(2);
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+  );
+
   impactIntegrationTest("rejects stale impact cursors", async () => {
     const root = await fixture();
     try {
