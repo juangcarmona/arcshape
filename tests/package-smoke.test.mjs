@@ -365,7 +365,7 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
         join(legacyDirectory, "legacy.md"),
         "Legacy architecture note without typed metadata.\n",
       );
-      const list = await runNpm(
+      const tooSmallList = await runNpm(
         [
           "exec",
           "--offline",
@@ -382,8 +382,32 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
         ],
         { cwd: queryRepository, timeout: 30_000 },
       );
+      expect(tooSmallList.exitCode, tooSmallList.stderr).toBe(1);
+      const minimumList = JSON.parse(tooSmallList.stdout);
+      expect(minimumList.diagnostics).toContainEqual(
+        expect.objectContaining({ code: "BUDGET_TOO_SMALL" }),
+      );
+      expect(minimumList.requiredMinimum).toBeGreaterThan(1024);
+
+      const list = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "artifacts",
+          "list",
+          "--format",
+          "json",
+          "--limit",
+          "1",
+          "--max-bytes",
+          "2048",
+        ],
+        { cwd: queryRepository, timeout: 30_000 },
+      );
       expect(list.exitCode, list.stderr).toBe(0);
-      expect(Buffer.byteLength(list.stdout, "utf8")).toBeLessThanOrEqual(1024);
+      expect(Buffer.byteLength(list.stdout, "utf8")).toBeLessThanOrEqual(2048);
       expect(JSON.parse(list.stdout)).toMatchObject({ hasMore: true });
 
       const decision = await runNpm(
