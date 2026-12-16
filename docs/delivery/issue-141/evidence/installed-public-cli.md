@@ -9,7 +9,8 @@ the public command dispatcher. It does not import the exporter modules or link
 the adopter's `node_modules` to the repository workspace.
 
 The package bound by the recorded run was `@arcshape/cli@0.4.0`, packed as
-`arcshape-cli-0.4.0.tgz` (1,080,494 bytes; 411 package files). Its SHA-256 was
+`arcshape-cli-0.4.0.tgz` (1,080,494 compressed bytes; 4,853,288 unpacked bytes;
+411 package files). Its SHA-256 was
 `1abbc8d858beb42f5f17f2c56f1c5fcebc034ffb37587f5ed8df9beb886f801e`.
 The installed public bin resolves from the packed package's declared
 `bin.arcshape` entry.

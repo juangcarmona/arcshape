@@ -105,6 +105,17 @@ describe("packed export compatibility", () => {
     for (const shape of ["F-LEGACY", "F-MIXED", "F-CORE"]) {
       const fixture = join(sandbox, shape.toLowerCase());
       await seedFixture(fixture, shape);
+      const pageId = `page-${shape.toLowerCase()}`;
+      const backupPath = join(
+        fixture,
+        ".arcshape/confluence-sync",
+        `${pageId}.json.backup`,
+      );
+      await mkdir(dirname(backupPath), { recursive: true });
+      await writeFile(
+        backupPath,
+        "Existing local backup remains owned by its user.\n",
+      );
       const architecture = join(fixture, "docs/architecture");
       const consumerPath = join(fixture, "docs/consumer-notes/decision.md");
       await mkdir(dirname(consumerPath), { recursive: true });
@@ -140,6 +151,9 @@ describe("packed export compatibility", () => {
       const vault = join(fixture, "vault");
       await mkdir(vault);
       const initialInventory = await byteInventory(fixture);
+      expect(
+        initialInventory.has(`.arcshape/confluence-sync/${pageId}.json.backup`),
+      ).toBe(true);
       const dryRun = await runInstalledCli(publicBin, fixture, [
         "sync",
         "obsidian",
@@ -187,7 +201,6 @@ describe("packed export compatibility", () => {
       expect(vaultRepresentation).not.toContain("docs/consumer-notes");
       await expectByteInventory(fixture, initialInventory, ["vault/"]);
 
-      const pageId = `page-${shape.toLowerCase()}`;
       const confluenceDryRun = await runInstalledCli(
         publicBin,
         fixture,
@@ -364,11 +377,13 @@ async function byteInventory(root, excludedPaths = []) {
       entries.map(async (entry) => {
         const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
         if (
-          excluded.some(
-            (path) =>
-              relativePath === path.replace(/\/$/, "") ||
-              relativePath.startsWith(path),
-          )
+          excluded.some((path) => {
+            const normalizedPath = path.replace(/\/$/, "");
+            return (
+              relativePath === normalizedPath ||
+              (path.endsWith("/") && relativePath.startsWith(path))
+            );
+          })
         )
           return;
         if (entry.isDirectory()) await visit(directory, relativePath);
