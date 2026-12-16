@@ -79,6 +79,8 @@ describe("architecture publication stable artifact routing", () => {
 
     const unit = manifest.units.find((entry) => entry.source === movedSource);
     expect(unit).toBeDefined();
+    const unitResourcePath = join(folder, "units", `${unit.key}.js`);
+    const unitResource = await readFile(unitResourcePath);
     const route = `#/artifact/${encodeURIComponent(artifactId)}`;
     expect(route).toBe("#/artifact/arcshape%3AIF-RESERVE");
 
@@ -135,21 +137,33 @@ describe("architecture publication stable artifact routing", () => {
         );
         await snapshotPage.close();
 
+        await rm(unitResourcePath);
         const { server, baseUrl } = await serveFolder(folder);
         try {
           const page = await browser.newPage();
           let unitRequests = 0;
-          let failFirstUnit = true;
-          await page.route(`**/units/${unit.key}.js`, async (requestRoute) => {
-            unitRequests += 1;
-            if (failFirstUnit) {
-              failFirstUnit = false;
-              await requestRoute.fulfill({
-                status: 503,
-                body: "temporary fixture response",
-              });
-            } else await requestRoute.continue();
+          const unitStatuses = [];
+          const unitSuffix = `/units/${unit.key}.js`;
+          page.on("request", (request) => {
+            if (new URL(request.url()).pathname.endsWith(unitSuffix))
+              unitRequests += 1;
           });
+          page.on("response", (response) => {
+            if (new URL(response.url()).pathname.endsWith(unitSuffix))
+              unitStatuses.push(response.status());
+          });
+          await page.goto(`${baseUrl}index.html#/explorer?a=light`);
+          await page.evaluate((id) => {
+            location.hash = window.arcshapePublication.artifactRoute(id);
+          }, "arcshape:MISSING");
+          await playwrightExpect(
+            page.getByRole("heading", { name: "Source unavailable" }),
+          ).toBeVisible();
+          await playwrightExpect(page.locator(".doc")).toContainText(
+            "This route is not included in the publication.",
+          );
+          expect(unitRequests).toBe(0);
+
           await page.goto(`${baseUrl}index.html#/explorer?a=light`);
           const target = page.locator(
             '.explorer-node[data-id="arcshape:IF-RESERVE"]',
@@ -162,6 +176,8 @@ describe("architecture publication stable artifact routing", () => {
           await playwrightExpect(
             page.locator(".explorer-detail .detail-body"),
           ).toContainText("This source unit could not be loaded");
+          expect(unitStatuses).toEqual([404]);
+          await writeFile(unitResourcePath, unitResource);
           await page.getByRole("button", { name: "Retry source" }).click();
           await playwrightExpect(
             page.locator(".explorer-detail .detail-body .doc-body"),
@@ -169,6 +185,7 @@ describe("architecture publication stable artifact routing", () => {
             "Evidence: this is an authored synthetic contract example",
           );
           expect(unitRequests).toBe(2);
+          expect(unitStatuses).toEqual([404, 200]);
 
           await page.goto(`${baseUrl}index.html#/`);
           await page.evaluate((id) => {
@@ -181,6 +198,9 @@ describe("architecture publication stable artifact routing", () => {
           await playwrightExpect(page).toHaveURL(/#\/$/);
           await page.goForward();
           await playwrightExpect(page.locator(".doc-body")).toBeVisible();
+          await playwrightExpect(
+            page.locator(".explorer-detail .detail-id"),
+          ).toContainText(artifactId);
           await page.close();
         } finally {
           server.close();
