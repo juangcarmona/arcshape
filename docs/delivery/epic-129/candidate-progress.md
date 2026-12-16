@@ -106,3 +106,40 @@ The separate compact-cache experiment remains excluded: its diagnostic L decode 
 Required browser engines are Chromium and Firefox; Safari/WebKit is excluded by owner choice. The accepted study with three technical and three non-technical real readers has not run. Automated journeys cannot substitute for those results. Feature PRs remain isolated from the release line while #142/#143 eligibility is incomplete.
 
 OpenSpec synchronization/archive, source review, local checks, hosted qualification, main integration and release eligibility remain separate evidence states.
+
+## Verified checkpoint after validation cycle
+
+At exact clean aggregate `f924cad4215c75c3e44cae493f325a8b256832e4`, the complete standard
+pipeline passed **510 tests in 50 files**, schema generation, formatting, lint, typecheck
+and build. This supersedes the earlier failing aggregate runs as current evidence; their
+results remain above for traceability. The obsolete zero-reference provider assertion was
+corrected at source `a7abe485` and independently approved by Sol with both zero-reference
+and required-reference negative paths retained. The separate F-CORE expected-example
+consumer was aligned with its three newly documented `connections` examples; all nine
+family/template checks passed.
+
+The candidate includes the admitted #132 relationship projection at `fbcae723`: 25 F-CORE
+nodes, 44 authored edges and 44 derived edges, qualified product-definition edges, cache
+compiler identity `a03-2`, and distinct endpoint cause preservation in graph/context.
+Its combined graph/history/query/race integration passed **82 tests in four files**.
+The #139 publication producer and renderer closure repair at `fb8f068` are included with
+those external-reference stubs preserved. Actual combined publication/browser/installed
+package checks passed **10 tests in two files**, including renderer mutation and lockfile
+invariance. Full #139 downstream policy integration and S/L accounting remain open.
+
+The native #136 validation change completed **11/11 tasks**, synchronized its five new
+requirements without changing their meaning, and archived under
+`2026-12-16-validate-architecture-artifacts`. The independent dirty-Git probe retained
+143 file/directory/symlink records, index/cache/saved-state and ignored/untracked content
+through five expected-success/failure cases. Sol independently accepted that bounded
+proof. Native validation after archive passed **20/20 items**, and the real current-document
+provider verified **57 documents / 554 current citations**, zero diagnostics. This is native
+source-cycle completion; the issue's broader acceptance and platform qualification remain
+open. An explicit repository product check correctly fails when required references exist
+but the repository permission disables the provider; empty counts are not reported verified.
+
+Upgrade and required product-context runtime implementations remain active in isolated
+worktrees. Generated project-validator startup optimization is also implementing; no
+improved S/L latency result is claimed. #141 has the admitted pure-projection API and a
+prepared runtime checkout; #76/#143 await their actual runtime dependencies. Six real
+readers remain unrun, and stable eligibility remains false.
