@@ -9,8 +9,10 @@ import {
   open,
   readFile,
   readdir,
+  realpath,
   rename,
   rm,
+  symlink,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -38,7 +40,7 @@ async function project() {
   await mkdir(join(root, "docs/architecture/01-introduction"), {
     recursive: true,
   });
-  return root;
+  return realpath(root);
 }
 
 describe("architecture graph inventory and index", () => {
@@ -896,6 +898,82 @@ describe("architecture graph inventory and index", () => {
       await rm(root, { recursive: true, force: true });
     }
   });
+
+  it.runIf(process.platform !== "win32")(
+    "maps proposal paths through a symlinked root without widening containment",
+    async () => {
+      const root = await project();
+      const aliasRoot = `${root}-alias`;
+      const outside = await realpath(
+        await mkdtemp(join(tmpdir(), "arcshape-proposal-outside-")),
+      );
+      try {
+        await symlink(root, aliasRoot, "dir");
+        const basePath = join(root, "docs/architecture/01-introduction/a.md");
+        const proposalPath = join(root, "proposal.md");
+        const outsidePath = join(outside, "proposal.md");
+        await writeFile(basePath, block("a"));
+        const base = await compileArchitectureGraph(root);
+        const digest = base.graph.nodes[0].sourceDigest;
+        const proposal = `---\nid: a\ntype: context-definition\ntitle: Proposed title\nsummary: a summary\narc42-section: "01"\nstatus: proposed\ncategory: purpose\ndefinition: New definition\nreplaces:\n  id: arcshape:a\n  hash: ${digest}\n---\nProposed body\n`;
+        await writeFile(proposalPath, proposal);
+        await writeFile(outsidePath, proposal);
+        const options = {
+          root: aliasRoot,
+          expectBase: [`arcshape:a=${digest}`],
+        };
+
+        for (const candidate of [
+          "proposal.md",
+          join(aliasRoot, "proposal.md"),
+          proposalPath,
+        ]) {
+          const result = await createProposalGraph(
+            base.graph,
+            [candidate],
+            options,
+          );
+          expect(result.diagnostics).toEqual([]);
+          expect(result.graph.nodes[0].title).toBe("Proposed title");
+        }
+
+        const outsideResult = await createProposalGraph(
+          base.graph,
+          [outsidePath],
+          options,
+        );
+        expect(outsideResult.graph).toBeNull();
+        expect(outsideResult.diagnostics.map(({ code }) => code)).toContain(
+          "PROPOSAL_PATH_ESCAPE",
+        );
+
+        const escapingLink = join(root, "escaping-proposal.md");
+        await symlink(outsidePath, escapingLink);
+        const symlinkResult = await createProposalGraph(
+          base.graph,
+          [join(aliasRoot, "escaping-proposal.md")],
+          options,
+        );
+        expect(symlinkResult.graph).toBeNull();
+        expect(symlinkResult.diagnostics.map(({ code }) => code)).toContain(
+          "PROPOSAL_PATH_ESCAPE",
+        );
+
+        const stale = await createProposalGraph(base.graph, [proposalPath], {
+          ...options,
+          expectBase: [`arcshape:a=sha256-v1:${"0".repeat(64)}`],
+        });
+        expect(stale.graph).toBeNull();
+        expect(stale.diagnostics.map(({ code }) => code)).toContain(
+          "PROPOSAL_BASE_STALE",
+        );
+      } finally {
+        await rm(aliasRoot, { recursive: true, force: true });
+        await rm(root, { recursive: true, force: true });
+        await rm(outside, { recursive: true, force: true });
+      }
+    },
+  );
 
   it("shares the base compiler for empty overlays and rechecks scope and guarded bytes", async () => {
     const root = await project();

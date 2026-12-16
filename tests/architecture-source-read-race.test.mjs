@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -11,7 +11,9 @@ describe("architecture source descriptor reads", () => {
   it.runIf(process.platform !== "win32")(
     "rejects a regular-file-to-FIFO replacement without blocking the caller",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "arcshape-read-race-"));
+      const root = await realpath(
+        await mkdtemp(join(tmpdir(), "arcshape-read-race-")),
+      );
       const source = join(root, "docs/architecture/01-introduction/raced.md");
       await mkdir(join(root, "docs/architecture/01-introduction"), {
         recursive: true,
@@ -76,8 +78,12 @@ describe("architecture source descriptor reads", () => {
   it.runIf(process.platform !== "win32")(
     "locates a source replaced by an escaping symlink during a bounded path check",
     async () => {
-      const root = await mkdtemp(join(tmpdir(), "arcshape-path-race-"));
-      const outside = await mkdtemp(join(tmpdir(), "arcshape-outside-"));
+      const root = await realpath(
+        await mkdtemp(join(tmpdir(), "arcshape-path-race-")),
+      );
+      const outside = await realpath(
+        await mkdtemp(join(tmpdir(), "arcshape-outside-")),
+      );
       const source = join(root, "docs/architecture/01-introduction/raced.md");
       const outsideSource = join(outside, "private.md");
       await mkdir(join(root, "docs/architecture/01-introduction"), {

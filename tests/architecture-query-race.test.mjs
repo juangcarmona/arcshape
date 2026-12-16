@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { futimes } from "node:fs";
-import { cp, mkdtemp, mkdir, open, rm } from "node:fs/promises";
+import { cp, mkdtemp, mkdir, open, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -31,7 +31,9 @@ const example = resolve(
 );
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), "arcshape-query-race-"));
+  const root = await realpath(
+    await mkdtemp(join(tmpdir(), "arcshape-query-race-")),
+  );
   await mkdir(join(root, "docs/architecture/f-core"), { recursive: true });
   await cp(
     join(example, "artifacts"),

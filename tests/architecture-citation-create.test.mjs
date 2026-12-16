@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import * as fsPromises from "node:fs/promises";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  mkdtemp,
+  mkdir,
+  readFile,
+  realpath,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createArchitectureCitation } from "../packages/cli/src/architecture-artifacts/citations/create.mjs";
@@ -15,7 +22,9 @@ const artifact = (id, title = id) =>
   `---\nid: ${id}\ntype: context-definition\ntitle: ${JSON.stringify(title)}\nsummary: ${id} summary\narc42-section: "01"\nstatus: proposed\ncategory: purpose\ndefinition: ${id} definition\n---\nBody ${id}\n`;
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), "arcshape-citation-create-"));
+  const root = await realpath(
+    await mkdtemp(join(tmpdir(), "arcshape-citation-create-")),
+  );
   await mkdir(join(root, "docs/architecture/01-introduction"), {
     recursive: true,
   });

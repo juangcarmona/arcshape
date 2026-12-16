@@ -1256,7 +1256,8 @@ export async function createProposalGraph(
         },
       ],
     };
-  const root = await realpath(options.root);
+  const logicalRoot = resolve(options.root);
+  const root = await realpath(logicalRoot);
   const currentSelection = selectArchitectureLifecycle(baseGraph, {
     statuses: ["current"],
   });
@@ -1298,8 +1299,17 @@ export async function createProposalGraph(
   const baseById = new Map(baseGraph.nodes.map((node) => [node.id, node]));
   const overlay = new Map();
   for (const path of proposalFiles) {
-    const candidatePath = resolve(root, path);
-    if (!inside(root, candidatePath)) {
+    const requestedPath = isAbsolute(path)
+      ? resolve(path)
+      : resolve(root, path);
+    const pathRoot = isAbsolute(path)
+      ? inside(logicalRoot, requestedPath)
+        ? logicalRoot
+        : root
+      : root;
+    const requestedRelativePath = relative(pathRoot, requestedPath);
+    const candidatePath = resolve(root, requestedRelativePath);
+    if (!inside(pathRoot, requestedPath) || !inside(root, candidatePath)) {
       diagnostics.push({
         code: "PROPOSAL_PATH_ESCAPE",
         file: path,
