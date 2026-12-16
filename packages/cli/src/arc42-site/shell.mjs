@@ -527,6 +527,7 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-edge[data-kind='deployment'] { stroke-dasharray:2 4; stroke-width:2; }
 .explorer-edge[data-kind='reference'] { stroke-width:1.25; }
 .explorer-edge.is-highlight { stroke:var(--accent); stroke-width:3; }
+.explorer-edge-label-leader { fill:none; stroke:var(--line-strong); stroke-width:1.25; stroke-dasharray:3 3; pointer-events:none; }
 .explorer-edge-label { fill:var(--ink); font:600 12px var(--mono); paint-order:stroke; stroke:var(--raise); stroke-width:4px; stroke-linejoin:round; pointer-events:none; }
 .explorer-node { cursor:pointer; outline:none; }
 .explorer-node rect { fill:var(--panel); stroke:var(--line-strong); stroke-width:1.5; rx:6; }
@@ -1130,7 +1131,7 @@ const script = String.raw`
       var edgeLanes = new Map();
       edgeGroups.forEach(function (indices) {
         indices.forEach(function (index, laneIndex) {
-          edgeLanes.set(index, (laneIndex - (indices.length - 1) / 2) * 14);
+          edgeLanes.set(index, (laneIndex - (indices.length - 1) / 2) * 24);
         });
       });
       var rayPoint = function (origin, toward, clearance) {
@@ -1140,41 +1141,64 @@ const script = String.raw`
         var scale = Math.min(scaleX, scaleY);
         return { x: origin.x + dx * scale, y: origin.y + dy * scale };
       };
-      var labelBoxes = [];
       var nodeBoxes = visible.map(function (node) {
         var point = positions[node.id];
         return { left: point.x - 92, right: point.x + 92, top: point.y - 43, bottom: point.y + 43 };
       });
-      var placeLabel = function (edge, start, control, end) {
-        var half = function (point, toward) { return { x: (point.x + toward.x) / 2, y: (point.y + toward.y) / 2 }; };
-        var midpoint = half(half(start, control), half(control, end));
-        var dx = end.x - start.x; var dy = end.y - start.y;
-        var length = Math.max(1, Math.sqrt(dx * dx + dy * dy));
-        var normal = { x: -dy / length, y: dx / length };
-        var width = Math.max(40, String(edge.relation).length * 7.4 + 10); var height = 24;
-        var chosen = null;
-        var maxRadius = Math.max(graphWidth, graphHeight);
-        for (var radius = 0; radius <= maxRadius && !chosen; radius += 20) {
-          for (var offset = -radius; offset <= radius && !chosen; offset += 20) {
-            var candidates = radius === 0
-              ? [[0, 0]]
-              : [[offset, -radius], [offset, radius], [-radius, offset], [radius, offset]];
-            for (var candidate = 0; candidate < candidates.length && !chosen; candidate += 1) {
-            var x = midpoint.x + candidates[candidate][0];
-            var y = midpoint.y + candidates[candidate][1];
-            x = Math.max(width / 2 + 5, Math.min(graphWidth - width / 2 - 5, x));
-            y = Math.max(height / 2 + 5, Math.min(graphHeight - height / 2 - 5, y));
-            var box = { left: x - width / 2, right: x + width / 2, top: y - height / 2, bottom: y + height / 2 };
-            var hitsNode = nodeBoxes.some(function (other) { return box.right > other.left - 4 && box.left < other.right + 4 && box.bottom > other.top - 4 && box.top < other.bottom + 4; });
-            var hitsLabel = labelBoxes.some(function (other) { return box.right > other.left + 2 && box.left < other.right - 2 && box.bottom > other.top + 2 && box.top < other.bottom - 2; });
-            if (!hitsNode && !hitsLabel) { chosen = { x: x, y: y, box: box }; }
+      var collisionCellSize = 128;
+      var nodeCollisionCells = new Map(); var labelCollisionCells = new Map();
+      var addCollisionBox = function (grid, box) {
+        for (var cellX = Math.floor(box.left / collisionCellSize); cellX <= Math.floor(box.right / collisionCellSize); cellX += 1) {
+          for (var cellY = Math.floor(box.top / collisionCellSize); cellY <= Math.floor(box.bottom / collisionCellSize); cellY += 1) {
+            var key = cellX + ':' + cellY;
+            if (!grid.has(key)) grid.set(key, []);
+            grid.get(key).push(box);
+          }
+        }
+      };
+      var hasCollision = function (grid, box, padding) {
+        for (var cellX = Math.floor((box.left - padding) / collisionCellSize); cellX <= Math.floor((box.right + padding) / collisionCellSize); cellX += 1) {
+          for (var cellY = Math.floor((box.top - padding) / collisionCellSize); cellY <= Math.floor((box.bottom + padding) / collisionCellSize); cellY += 1) {
+            var items = grid.get(cellX + ':' + cellY) || [];
+            for (var item = 0; item < items.length; item += 1) {
+              var other = items[item];
+              if (box.right > other.left - padding && box.left < other.right + padding && box.bottom > other.top - padding && box.top < other.bottom + padding) return true;
             }
           }
         }
-        if (!chosen) chosen = { x: midpoint.x, y: midpoint.y - 100, box: { left: midpoint.x - width / 2, right: midpoint.x + width / 2, top: midpoint.y - 110, bottom: midpoint.y - 90 } };
-        labelBoxes.push(chosen.box);
-        return makeSvg('text', { x: chosen.x, y: chosen.y, class: 'explorer-edge-label', 'data-from': edge.from, 'data-to': edge.to, 'data-relation': edge.relation, 'aria-hidden': 'true', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, edge.relation);
+        return false;
       };
+      nodeBoxes.forEach(function (box) { addCollisionBox(nodeCollisionCells, box); });
+      var placeLabel = function (edge, start, control, end) {
+        var half = function (point, toward) { return { x: (point.x + toward.x) / 2, y: (point.y + toward.y) / 2 }; };
+        var midpoint = half(half(start, control), half(control, end));
+        var width = Math.max(40, String(edge.relation).length * 7.4 + 10); var height = 24;
+        var chosen = null;
+        var labelOffsets = [];
+        // Keep placement search bounded to twelve rings around this relation's curve.
+        for (var radius = 24; radius <= 288; radius += 24) {
+          labelOffsets.push([0, -radius], [radius, -radius], [radius, 0], [radius, radius], [0, radius], [-radius, radius], [-radius, 0], [-radius, -radius]);
+        }
+        for (var candidate = 0; candidate < labelOffsets.length && !chosen; candidate += 1) {
+            var x = midpoint.x + labelOffsets[candidate][0];
+            var y = midpoint.y + labelOffsets[candidate][1];
+            if (x < width / 2 + 5 || x > graphWidth - width / 2 - 5 || y < height / 2 + 5 || y > graphHeight - height / 2 - 5) continue;
+            var box = { left: x - width / 2, right: x + width / 2, top: y - height / 2, bottom: y + height / 2 };
+            var hitsNode = hasCollision(nodeCollisionCells, box, 4);
+            var hitsLabel = hasCollision(labelCollisionCells, box, 4);
+            if (!hitsNode && !hitsLabel) { chosen = { x: x, y: y, box: box }; }
+        }
+        if (!chosen) chosen = { x: midpoint.x, y: midpoint.y - 100, box: { left: midpoint.x - width / 2, right: midpoint.x + width / 2, top: midpoint.y - 110, bottom: midpoint.y - 90 } };
+        addCollisionBox(labelCollisionCells, chosen.box);
+        var labelDx = midpoint.x - chosen.x; var labelDy = midpoint.y - chosen.y;
+        var labelScale = Math.min((width / 2 + 2) / Math.max(0.001, Math.abs(labelDx)), (height / 2 + 2) / Math.max(0.001, Math.abs(labelDy)));
+        var leaderEnd = { x: chosen.x + labelDx * labelScale, y: chosen.y + labelDy * labelScale };
+        var edgeKey = { 'data-from': edge.from, 'data-to': edge.to, 'data-relation': edge.relation };
+        var leader = makeSvg('path', Object.assign({ d: 'M ' + midpoint.x + ' ' + midpoint.y + ' L ' + leaderEnd.x + ' ' + leaderEnd.y, class: 'explorer-edge-label-leader', 'aria-hidden': 'true' }, edgeKey));
+        var label = makeSvg('text', Object.assign({ x: chosen.x, y: chosen.y, class: 'explorer-edge-label', 'aria-hidden': 'true', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, edgeKey), edge.relation);
+        return { leader: leader, label: label };
+      };
+      var edgeLabelLeaders = []; var edgeLabels = [];
       visibleEdges.forEach(function (edge, index) {
         var from = positions[edge.from]; var to = positions[edge.to];
         if (!from || !to) return;
@@ -1187,8 +1211,11 @@ const script = String.raw`
         var path = makeSvg('path', { d: 'M ' + start.x + ' ' + start.y + ' Q ' + control.x + ' ' + control.y + ' ' + end.x + ' ' + end.y, class: 'explorer-edge', 'data-kind': edgeKind(edge), 'data-from': edge.from, 'data-to': edge.to, 'data-relation': edge.relation, 'marker-end': 'url(#explorer-arrow)' });
         var title = makeSvg('title', {}, edge.from + ' ' + edge.relation + ' ' + edge.to + (edge.authored ? ' · authored' : ' · derived'));
         path.appendChild(title); svg.appendChild(path);
-        svg.appendChild(placeLabel(edge, start, control, end));
+        var relationLabel = placeLabel(edge, start, control, end);
+        edgeLabelLeaders.push(relationLabel.leader); edgeLabels.push(relationLabel.label);
       });
+      edgeLabelLeaders.forEach(function (leader) { svg.appendChild(leader); });
+      edgeLabels.forEach(function (label) { svg.appendChild(label); });
       svg.setAttribute('viewBox', '0 0 ' + graphWidth + ' ' + graphHeight);
       var nodeElements = [];
       visible.forEach(function (node, index) {

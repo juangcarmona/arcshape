@@ -1767,6 +1767,9 @@ async function verifyExplorerInteractions(
         .sort();
       const paths = [...document.querySelectorAll(".explorer-edge")];
       const labels = [...document.querySelectorAll(".explorer-edge-label")];
+      const leaders = [
+        ...document.querySelectorAll(".explorer-edge-label-leader"),
+      ];
       const actual = paths
         .map(
           (path) =>
@@ -1779,6 +1782,32 @@ async function verifyExplorerInteractions(
             `${label.dataset.from}\u0000${label.dataset.relation}\u0000${label.dataset.to}`,
         )
         .sort();
+      const leaderRelations = leaders
+        .map(
+          (leader) =>
+            `${leader.dataset.from}\u0000${leader.dataset.relation}\u0000${leader.dataset.to}`,
+        )
+        .sort();
+      const leaderAnchors = leaders.map((leader) => {
+        const key = `${leader.dataset.from}\u0000${leader.dataset.relation}\u0000${leader.dataset.to}`;
+        const edge = paths.find(
+          (path) =>
+            `${path.dataset.from}\u0000${path.dataset.relation}\u0000${path.dataset.to}` ===
+            key,
+        );
+        const anchor = leader.getPointAtLength(0);
+        let nearest = Infinity;
+        for (let sample = 0; sample <= 80; sample += 1) {
+          const point = edge.getPointAtLength(
+            (edge.getTotalLength() * sample) / 80,
+          );
+          nearest = Math.min(
+            nearest,
+            Math.hypot(anchor.x - point.x, anchor.y - point.y),
+          );
+        }
+        return nearest;
+      });
       const labelBoxes = labels.map((label) => label.getBoundingClientRect());
       const labelsOverlap = labelBoxes.some((box, index) =>
         labelBoxes
@@ -1809,11 +1838,23 @@ async function verifyExplorerInteractions(
           marker: path.getAttribute("marker-end"),
         };
       });
-      return { expected, actual, labelRelations, labelsOverlap, boundaries };
+      return {
+        expected,
+        actual,
+        labelRelations,
+        leaderRelations,
+        leaderAnchors,
+        labelsOverlap,
+        boundaries,
+      };
     });
     expect(graphEvidence.expected.length).toBeGreaterThan(8);
     expect(graphEvidence.actual).toEqual(graphEvidence.expected);
     expect(graphEvidence.labelRelations).toEqual(graphEvidence.expected);
+    expect(graphEvidence.leaderRelations).toEqual(graphEvidence.expected);
+    expect(
+      graphEvidence.leaderAnchors.every((distance) => distance < 1.5),
+    ).toBe(true);
     expect(graphEvidence.labelsOverlap).toBe(false);
     expect(
       graphEvidence.boundaries.every(
