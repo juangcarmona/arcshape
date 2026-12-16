@@ -360,25 +360,33 @@ describe("export provenance observations", () => {
     expect(vaultExport.exitCode).toBe(0);
     const vaultTarget = join(vault, "Architecture", basename(root));
     const copiedConsumer = join(vaultTarget, "proposals/export-states.md");
+    const vaultManifest = JSON.parse(
+      await readFile(join(vaultTarget, ".arcshape-sync.json"), "utf8"),
+    );
     const vaultProvenance = await readFile(
       join(vaultTarget, "_arcshape-provenance.md"),
       "utf8",
     );
     expect(await readFile(copiedConsumer)).toEqual(sourceBytes);
+    expect(vaultManifest.provenance.mappings).toContainEqual({
+      source: consumerPath,
+      destination: "proposals/export-states.md",
+      identity: consumerPath,
+    });
     expect(vaultProvenance).toContain(
-      "| proposals/export-states.md | docs/proposals/export-states.md |",
+      "| docs/proposals/export-states.md | docs/proposals/export-states.md |",
     );
     expect(vaultProvenance).toContain(
-      "current / navigation current → arcshape:IF-EXPORT-CURRENT",
+      "current / navigation current → docs/architecture/05-building-block-view/current.md",
     );
     expect(vaultProvenance).toContain(
-      "stale / navigation current → arcshape:IF-EXPORT-STALE",
+      "stale / navigation current → docs/architecture/05-building-block-view/stale.md",
     );
     expect(vaultProvenance).toContain(
       "missing / navigation unavailable → arcshape:IF-EXPORT-MISSING",
     );
     expect(vaultProvenance).toContain(
-      "unavailable / navigation current → arcshape:IF-EXPORT-UNAVAILABLE",
+      "unavailable / navigation current → docs/architecture/05-building-block-view/unavailable.md",
     );
     expect(vaultProvenance).toContain("current → FR-ARC42-DOCUMENTATION");
     expect(vaultProvenance).toContain("stale → FR-CLI-COMMANDS");

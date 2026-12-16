@@ -1907,7 +1907,8 @@ describe("generated publication contract", () => {
     ).toBe(true);
     expect(JSON.parse(dataText).units).toEqual({});
     expect(manifest.coverage).toHaveProperty("citationStates");
-    const snapshotPublication = JSON.parse(dataText).publication;
+    const snapshotHtml = await readFile(snapshot, "utf8");
+    const snapshotPublication = readSnapshotPublication(snapshotHtml);
     for (const publication of [manifest, snapshotPublication]) {
       expect(publication.coverage.citationStates.current).toBeGreaterThan(0);
       expect(publication.coverage.citationStates.stale).toBeGreaterThan(0);
@@ -1935,7 +1936,6 @@ describe("generated publication contract", () => {
         .states.stale,
     ).toBe(1);
     const allFiles = await generatedFileContents(output);
-    const snapshotHtml = await readFile(snapshot, "utf8");
     const snapshotFallbacks = [snapshotHtml].map((html) =>
       [...html.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)]
         .map((match) => match[1])
