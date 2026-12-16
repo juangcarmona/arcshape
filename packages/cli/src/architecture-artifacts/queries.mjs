@@ -697,6 +697,10 @@ function withinBudget(
     const remaining = skippedCount + candidates.length - processed;
     const result = {
       ...base,
+      ...(base.coverage ? { coverage: structuredClone(base.coverage) } : {}),
+      ...(base.edgeOmissions
+        ? { edgeOmissions: structuredClone(base.edgeOmissions) }
+        : {}),
       items,
       omissions: remaining
         ? {

@@ -299,6 +299,20 @@ describe("bounded architecture queries", () => {
         }),
       );
       expect(data.coverage.reviewComplete).toBe(true);
+      const bounded = await query(root, [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--purpose",
+        "decision",
+        "--format",
+        "json",
+        "--max-bytes",
+        "16384",
+      ]);
+      expect(bounded.exitCode, bounded.error).toBe(0);
+      expect(JSON.parse(bounded.output).coverage.reviewComplete).toBe(true);
+      expect(JSON.parse(bounded.output).items.map(({ id }) => id)).toEqual(ids);
     } finally {
       await rm(root, { recursive: true, force: true });
     }
@@ -502,7 +516,7 @@ describe("bounded architecture queries", () => {
         "--limit",
         "1",
         "--max-bytes",
-        "1024",
+        "2048",
       ]);
       expect(listed.exitCode, listed.error).toBe(0);
       expect(JSON.parse(listed.output).hasMore).toBe(true);
