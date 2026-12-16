@@ -128,14 +128,19 @@ describe("arcshape init", () => {
 
   it("adds providers selected during init without dropping earlier providers", async () => {
     const target = await makeTarget();
+    const output = new Writable({
+      write(_chunk, _encoding, callback) {
+        callback();
+      },
+    });
     const first = await runInit(
       ["--target", target, "--providers", "codex", "--yes"],
-      { packageRoot },
+      { packageRoot, output },
     );
     expect(first.exitCode).toBe(0);
     const second = await runInit(
       ["--target", target, "--providers", "claude", "--yes"],
-      { packageRoot },
+      { packageRoot, output },
     );
     expect(second.exitCode).toBe(0);
     const manifest = JSON.parse(
