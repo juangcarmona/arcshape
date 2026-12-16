@@ -6,7 +6,7 @@ not report that readers completed these tasks, and it does not qualify stable
 release eligibility. The fixture labels marked current, proposed, and
 superseded are authored examples, not human approvals or production facts.
 
-<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:ff3d03ebe93668cb0392a672fe63b9925404fab9dc2fb7891931f1f5d2ea799d" -->
+<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
 
 The protocol exercises the standalone publication variant. ProductShape-backed
 provider observations remain optional and are not exercised here. Provider
