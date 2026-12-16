@@ -11,6 +11,7 @@ import {
   readFile,
   readdir,
   rm,
+  rename,
   symlink,
   writeFile,
 } from "node:fs/promises";
@@ -345,6 +346,256 @@ describe("packed export compatibility", () => {
           ".arcshape/upgrades/",
         ]);
         await expectByteInventory(packageDirectory, packageBefore);
+      }),
+    packedUpgradeInterruptionTimeoutMs,
+  );
+
+  it.each(["flat", "directory"])(
+    "applies, recognizes reapplication, and safely rolls back an installed %s legacy layout",
+    (layout) =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin } = packedFixture;
+        const root = join(sandbox, `packed-upgrade-${layout}-legacy`);
+        if (layout === "flat") await seedPackedFlatFixture(root);
+        else await seedPackedDirectoryFixture(root);
+        const git = (args) =>
+          execFileSync("git", args, {
+            cwd: root,
+            stdio: ["ignore", "pipe", "pipe"],
+          });
+        git(["init", "--quiet"]);
+        git(["config", "user.name", "ArcShape Test"]);
+        git(["config", "user.email", "test@example.invalid"]);
+        await writeFile(join(root, ".gitignore"), ".ignored-local.md\n");
+        await mkdir(join(root, ".arcshape/cache"), { recursive: true });
+        await writeFile(
+          join(root, ".arcshape/cache/index-v2.json"),
+          '{"schema":"old-index","preserve":true}\n',
+        );
+        await mkdir(join(root, ".product"), { recursive: true });
+        await writeFile(
+          join(root, ".product/provider-mappings.json"),
+          '{"local":"mapping-remains-authored"}\n',
+        );
+        await writeFile(
+          join(root, ".arcshape/agent-capabilities.json"),
+          '{"capabilities":["local-customization"]}\n',
+        );
+        git(["add", "--all"]);
+        git(["commit", "--quiet", "-m", "seed packed flat adopter"]);
+
+        const readme =
+          layout === "flat"
+            ? join(root, "docs/architecture/README.md")
+            : join(
+                root,
+                "docs/architecture/01-introduction-and-goals/README.md",
+              );
+        await writeFile(
+          readme,
+          `${await readFile(readme, "utf8")}\nLocal unsaved architecture note.\n`,
+        );
+        await writeFile(
+          join(root, "docs/architecture/.local-state"),
+          "hidden local note\n",
+        );
+        await writeFile(
+          join(root, ".ignored-local.md"),
+          "ignored local note\n",
+        );
+        const planPath = join(sandbox, `packed-${layout}-legacy-plan.json`);
+        const beforeDryRun = await byteInventory(root);
+        const dryRun = await runInstalledCli(
+          `packed ${layout} legacy dry run`,
+          publicBin,
+          root,
+          [
+            "upgrade",
+            "--dry-run",
+            "--section-profile",
+            "01,05,09",
+            "--format",
+            "json",
+          ],
+        );
+        expect(dryRun.exitCode, dryRun.stderr).toBe(0);
+        const report = JSON.parse(dryRun.stdout);
+        expect(report).toMatchObject({
+          status: "ready",
+          plan: {
+            source: {
+              layout,
+              config: { exists: false },
+            },
+            operations: [
+              {
+                id: "create-project-config/v1",
+                parameters: { profile: ["01", "05", "09"] },
+                target: ".arcshape/config.yaml",
+                expected: { exists: false },
+              },
+            ],
+          },
+        });
+        if (layout === "flat")
+          expect(report.plan.manualActions).toContainEqual(
+            expect.objectContaining({ code: "FLAT_LAYOUT_REVIEW" }),
+          );
+        await expectByteInventory(root, beforeDryRun);
+        await writeFile(planPath, `${JSON.stringify(report.plan)}\n`);
+        const authoredBeforeApply = await byteInventory(root, [
+          ".arcshape/config.yaml",
+          ".arcshape/upgrades/",
+        ]);
+
+        const apply = await runInstalledCli(
+          `packed ${layout} legacy apply`,
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(apply.exitCode, apply.stderr).toBe(0);
+        expect(apply.stdout).toContain(
+          `Upgrade applied (${report.plan.planId})`,
+        );
+        const configPath = join(root, ".arcshape/config.yaml");
+        const adoptedConfig = await readFile(configPath);
+        expect(JSON.parse(adoptedConfig.toString("utf8"))).toEqual({
+          schema: "arcshape/v1",
+          "section-profile": ["01", "05", "09"],
+        });
+        await expectByteInventory(root, authoredBeforeApply, [
+          ".arcshape/config.yaml",
+          ".arcshape/upgrades/",
+        ]);
+
+        const reapply = await runInstalledCli(
+          `packed ${layout} legacy reapply`,
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(reapply.exitCode, reapply.stderr).toBe(0);
+        expect(reapply.stdout).toContain(
+          `Upgrade already-applied (${report.plan.planId})`,
+        );
+        await expectByteInventory(root, authoredBeforeApply, [
+          ".arcshape/config.yaml",
+          ".arcshape/upgrades/",
+        ]);
+
+        if (layout === "flat") {
+          const localEdit = Buffer.from(`${adoptedConfig}# maintainer edit\n`);
+          await writeFile(configPath, localEdit);
+          const beforeRollback = await byteInventory(root, [
+            ".arcshape/upgrades/",
+          ]);
+          const rollback = await runInstalledCli(
+            "packed flat legacy rollback preserves later config edit",
+            publicBin,
+            root,
+            ["upgrade", "--rollback", planPath],
+          );
+          expect(rollback.exitCode).toBe(1);
+          expect(rollback.stderr).toContain("ROLLBACK_POSTCONDITION_MISMATCH");
+          expect(await readFile(configPath)).toEqual(localEdit);
+          await expectByteInventory(root, beforeRollback, [
+            ".arcshape/upgrades/",
+          ]);
+        } else {
+          const rollback = await runInstalledCli(
+            "packed directory legacy successful rollback",
+            publicBin,
+            root,
+            ["upgrade", "--rollback", planPath],
+          );
+          expect(rollback.exitCode, rollback.stderr).toBe(0);
+          expect(rollback.stdout).toContain(
+            `Upgrade rolled-back (${report.plan.planId})`,
+          );
+          await expect(lstat(configPath)).rejects.toMatchObject({
+            code: "ENOENT",
+          });
+          await expectByteInventory(root, beforeDryRun, [
+            ".arcshape/upgrades/",
+          ]);
+        }
+        expect(git(["status", "--short"]).toString()).toContain(
+          layout === "flat"
+            ? "docs/architecture/README.md"
+            : "docs/architecture/01-introduction-and-goals/README.md",
+        );
+      }),
+    packedUpgradeInterruptionTimeoutMs,
+  );
+
+  it(
+    "reports installed no-op, mixed, and unknown layouts without writes",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin } = packedFixture;
+        const noOpRoot = join(sandbox, "packed-upgrade-v1-noop");
+        await seedFixture(noOpRoot, "F-CORE");
+        const noOpBefore = await byteInventory(noOpRoot);
+        const noOp = await runInstalledCli(
+          "packed existing v1 no-op",
+          publicBin,
+          noOpRoot,
+          ["upgrade", "--dry-run", "--format", "json"],
+        );
+        expect(noOp.exitCode, noOp.stderr).toBe(0);
+        expect(JSON.parse(noOp.stdout)).toMatchObject({
+          status: "no-op",
+          plan: { source: { layout: "v1" }, operations: [] },
+        });
+        await expectByteInventory(noOpRoot, noOpBefore);
+
+        const mixedRoot = join(sandbox, "packed-upgrade-mixed-layout");
+        await seedFixture(mixedRoot, "F-CORE");
+        const docs = join(mixedRoot, "docs/architecture");
+        await cp(
+          join(docs, "01-section-01/README.md"),
+          join(docs, "01-section-01.md"),
+        );
+        const mixedBefore = await byteInventory(mixedRoot);
+        const mixed = await runInstalledCli(
+          "packed mixed layout conflict",
+          publicBin,
+          mixedRoot,
+          ["upgrade", "--dry-run", "--format", "json"],
+        );
+        expect(mixed.exitCode).toBe(1);
+        expect(JSON.parse(mixed.stdout)).toMatchObject({
+          status: "conflict",
+          plan: {
+            source: { layout: "mixed-v1" },
+            conflicts: [
+              expect.objectContaining({ code: "MIXED_LAYOUT_REVIEW_REQUIRED" }),
+            ],
+          },
+        });
+        await expectByteInventory(mixedRoot, mixedBefore);
+
+        const unknownRoot = join(sandbox, "packed-upgrade-unknown-layout");
+        await mkdir(join(unknownRoot, "docs/architecture"), {
+          recursive: true,
+        });
+        await writeFile(
+          join(unknownRoot, "docs/architecture/notes.txt"),
+          "Unclassified authored material remains untouched.\n",
+        );
+        const unknownBefore = await byteInventory(unknownRoot);
+        const unknown = await runInstalledCli(
+          "packed unknown layout conflict",
+          publicBin,
+          unknownRoot,
+          ["upgrade", "--dry-run", "--format", "json"],
+        );
+        expect(unknown.exitCode).toBe(1);
+        expect(JSON.parse(unknown.stdout).diagnostics).toContainEqual(
+          expect.objectContaining({ code: "UNRECOGNIZED_LAYOUT" }),
+        );
+        await expectByteInventory(unknownRoot, unknownBefore);
       }),
     packedUpgradeInterruptionTimeoutMs,
   );
@@ -1944,6 +2195,29 @@ async function seedFixture(root, shape) {
   await writeFile(
     gallery,
     "# Diagram gallery\n\n```mermaid\nflowchart LR\n  A[Fixture Mermaid] --> B[Published]\n```\n",
+  );
+}
+
+async function seedPackedFlatFixture(root) {
+  const docs = join(root, "docs/architecture");
+  await cp(resolve(packageRoot, "assets/architecture"), docs, {
+    recursive: true,
+  });
+  for (const entry of await readdir(docs, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !/^\d{2}-/.test(entry.name)) continue;
+    const directory = join(docs, entry.name);
+    await rename(join(directory, "README.md"), join(docs, `${entry.name}.md`));
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+async function seedPackedDirectoryFixture(root) {
+  await cp(
+    resolve(packageRoot, "assets/architecture"),
+    join(root, "docs/architecture"),
+    {
+      recursive: true,
+    },
   );
 }
 
