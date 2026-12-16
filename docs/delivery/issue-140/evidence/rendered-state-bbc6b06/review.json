@@ -1,0 +1,30 @@
+{
+  "source": "eda87b8a4f06a25fd16ee38335e32b14a0e5e498",
+  "workers": [
+    "c0219258cd247fbd2b5230e6b1b8908d276d45f1",
+    "bbc6b066d2301b907a8969de253a7560560eb8b4"
+  ],
+  "review": "Sol reviewed the complete4.2 source and found it ready. Root verified exact shell/test equality with the frozen source, then independently ran all three focused integration cases.",
+  "results": {
+    "files": 1,
+    "passed": 3,
+    "skipped": 13,
+    "seconds": 57.04,
+    "browsers": ["Chromium", "Firefox"]
+  },
+  "command": "GITHUB_ACTIONS=true PUPPETEER_SKIP_DOWNLOAD=true LD_LIBRARY_PATH=/home/juan/.cache/arcshape-browser-libs/extracted/usr/lib/x86_64-linux-gnu npx vitest run tests/architecture-publication.test.mjs -t 'renders as-of citation and provider observations|renders checked-state boundaries|matches the admitted F-CORE graph' --reporter=verbose",
+  "coverage": [
+    "Native current/stale content pins remain independent of current/stale navigation and authored proposed/current/superseded lifecycle.",
+    "Actual public ProductShape available, absent, unavailable/public-bin-unreadable and not-requested observations retain source, lifecycle, as-of state and exact consumer pins.",
+    "Evidence verification is explicitly not checked; current citation content agreement is not approval.",
+    "ProductShape product intent and local architecture authority remain separate, without copied product-definition fallback."
+  ],
+  "oracleLimit": "The positively seeded product-body sentinel is an HTML comment. Rendered-text absence alone is insufficient to detect copied comments; metadata/index assertions and the producer's body-free field projection independently support body omission.",
+  "limits": "Whole task4.2 only. The full6.2 cross-mode/browser matrix, S/L timing, platform qualification and real readers remain separate.",
+  "raw": [
+    {
+      "file": "integrated-browser.log",
+      "sha256": "dfaca3d8ccf80fd9e2744f4447116789883d17f17fd23daf761a7c4baa9659a1"
+    }
+  ]
+}

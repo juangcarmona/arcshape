@@ -1,0 +1,43 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+ ↓ tests/architecture-publication.test.mjs > architecture publication projection > projects only shared-inventory architecture units in the selected graph
+ ↓ tests/architecture-publication.test.mjs > architecture publication projection > keeps graph identity, separate citation and navigation states, and no source bodies in metadata
+ ↓ tests/architecture-publication.test.mjs > architecture publication projection > orders canonical metadata deterministically and safely encodes executable unit resources
+ ↓ tests/architecture-publication.test.mjs > architecture publication projection > uses unique allowlisted resource paths for every publication unit
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > loads only the sections declared by the shared project profile
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > reports narrative sections even when the graph has no typed artifacts
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > records explicit body-free ProductShape observations and exact consumer pins
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > keeps explicit ProductShape requests disabled without permission and exposes stale pins
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > renders as-of citation and provider observations without changing authority 5904ms
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > renders checked-state boundaries across public ProductShape and native observations 15220ms
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > retries provider-time source races after observations and preserves prior publication on recurrence
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > builds graph and bodies from the selected implicit custom reader root
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > retries one changed-source publication and preserves the prior snapshot after a second race
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.99481341212558,"edgeMinimum":7.14848521040067,"leaderMinimum":6.9360544810674325,"focusMinimum":7.203866738209675,"legendMinimum":7.14848521040067,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"dark","canvasPaint":["#1a2029","rgb(30.8 38.75 51.699999999999996)"],"textMinimum":6.939395539181913,"edgeMinimum":5.30940414210356,"leaderMinimum":5.923943959404653,"focusMinimum":6.313754209659662,"legendMinimum":5.30940414210356,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-special-rendered-states] chromium {"forcedColors":{"selectedStroke":"rgba(5, 0, 73, 0.8)","edgeStroke":"rgb(0, 0, 0)","highlightedStroke":"rgba(5, 0, 73, 0.8)","visibleLabels":12,"relationCount":6,"directionCount":6},"reducedMotion":{"longestMotionMs":0.001,"selectedId":"arcshape:ADR-0000","visibleRelations":6,"directionCount":6,"appearanceToggleRetainedSelection":true},"contrast":{"lightText":6.99481341212558,"lightEdge":7.14848521040067,"darkText":6.939395539181913,"darkEdge":5.30940414210356}}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.99481341212558,"edgeMinimum":7.14848521040067,"leaderMinimum":6.9360544810674325,"focusMinimum":7.203866738209675,"legendMinimum":7.14848521040067,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"dark","canvasPaint":["#1a2029","rgb(30.8 38.75 51.699999999999996)"],"textMinimum":6.939395539181913,"edgeMinimum":5.30940414210356,"leaderMinimum":5.923943959404653,"focusMinimum":6.313754209659662,"legendMinimum":5.30940414210356,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-special-rendered-states] firefox {"forcedColors":{"selectedStroke":"rgb(51, 153, 255)","edgeStroke":"rgb(0, 0, 0)","highlightedStroke":"rgb(51, 153, 255)","visibleLabels":12,"relationCount":6,"directionCount":6},"reducedMotion":{"longestMotionMs":0.001,"selectedId":"arcshape:ADR-0000","visibleRelations":6,"directionCount":6,"appearanceToggleRetainedSelection":true},"contrast":{"lightText":6.99481341212558,"lightEdge":7.14848521040067,"darkText":6.939395539181913,"darkEdge":5.30940414210356}}
+
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes 34560ms
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > keeps rendered neighborhoods within the node and relationship caps
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > keeps a synthetic long-title selection and its lifecycle reachable on mobile at enlarged text
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 13 skipped (16)
+   Start at  12:21:16
+   Duration  57.04s (transform 408ms, setup 0ms, import 1.10s, tests 55.69s, environment 0ms)
+
