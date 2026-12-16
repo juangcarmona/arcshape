@@ -1285,6 +1285,236 @@ describe("packed export compatibility", () => {
   );
 
   it(
+    "replays installed IF-RESERVE and legacy decision stops against independent guidance expectations",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin, packageDirectory } = packedFixture;
+        const root = join(sandbox, "packed-guidance-playbook");
+        await seedFixture(root, "F-CORE");
+        await expect(
+          lstat(join(dirname(dirname(packageDirectory)), "@prodshape/cli")),
+        ).rejects.toMatchObject({ code: "ENOENT" });
+        const legacyPath = "docs/architecture/04-section-04/legacy-notes.md";
+        await writeFile(
+          join(root, legacyPath),
+          "# Unclassified legacy note\n\nPreserve this authored narrative.\n",
+        );
+
+        const installedTemplateRoot = join(
+          packageDirectory,
+          "src/templates/architecture",
+        );
+        const installedGuidance = await import(
+          pathToFileURL(join(installedTemplateRoot, "guidance.mjs")).href
+        );
+        const routeExpectation = JSON.parse(
+          await readFile(
+            resolve(
+              packageRoot,
+              "../../tests/fixtures/architecture-template-routes/if-reserve.expected.json",
+            ),
+            "utf8",
+          ),
+        );
+        const route = installedGuidance.selectTemplateGuidance(
+          routeExpectation.routeId,
+        );
+        expect(route.id).toBe("IF-RESERVE");
+        expect(
+          route.templates.map(({ kind, path: selectedPath }) => ({
+            kind,
+            path: selectedPath,
+          })),
+        ).toEqual(
+          routeExpectation.selected.map(({ kind, path: selectedPath }) => ({
+            kind,
+            path: selectedPath,
+          })),
+        );
+        const readPaths = [];
+        const selectedFiles = await Promise.all(
+          route.templates.map(async ({ path: selectedPath }) => {
+            readPaths.push(selectedPath);
+            const bytes = await readFile(
+              join(installedTemplateRoot, selectedPath),
+            );
+            return { path: selectedPath, bytes: bytes.byteLength };
+          }),
+        );
+        expect(selectedFiles).toEqual(
+          routeExpectation.selected.map(({ path: selectedPath, bytes }) => ({
+            path: selectedPath,
+            bytes,
+          })),
+        );
+        expect(readPaths).toEqual(
+          routeExpectation.selected.map(
+            ({ path: selectedPath }) => selectedPath,
+          ),
+        );
+        for (const omitted of routeExpectation.omitted)
+          expect(readPaths).not.toContain(omitted.path);
+
+        const context = await runInstalledCli(
+          "packed IF-RESERVE decision context",
+          publicBin,
+          root,
+          [
+            "context",
+            "--id",
+            "IF-RESERVE",
+            "--purpose",
+            "decision",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+        );
+        expect(context.exitCode, context.stderr).toBe(0);
+        expect(Buffer.byteLength(context.stdout, "utf8")).toBeLessThanOrEqual(
+          16_384,
+        );
+        const report = JSON.parse(context.stdout);
+        const itemById = new Map(report.items.map((item) => [item.id, item]));
+        expect(itemById.get("arcshape:CONSTRAINT-idempotency")).toMatchObject({
+          type: "constraint",
+          status: "current",
+        });
+        expect(itemById.get("arcshape:ADR-0002")).toMatchObject({
+          type: "architecture-decision",
+          status: "current",
+        });
+        expect(itemById.has("arcshape:ADR-0001")).toBe(false);
+        expect(itemById.has("arcshape:CONCEPT-analytics")).toBe(false);
+        expect(report.coverage.unknownApplicability).toContainEqual({
+          id: "arcshape:CONCEPT-analytics",
+          type: "crosscutting-concept",
+          source:
+            "docs/architecture/08-section-08/artifacts/CONCEPT-analytics.md",
+        });
+        expect(report.coverage.unclassifiedSources).toContainEqual({
+          path: legacyPath,
+          section: "04",
+        });
+        expect(report.coverage.reviewComplete).toBe(false);
+        expect(context.stdout).not.toContain(
+          "An unrelated synthetic concept included to exercise selective context.",
+        );
+
+        const tooSmall = await runInstalledCli(
+          "packed required context omission stop",
+          publicBin,
+          root,
+          [
+            "context",
+            "--id",
+            "IF-RESERVE",
+            "--purpose",
+            "decision",
+            "--format",
+            "json",
+            "--max-bytes",
+            "1024",
+          ],
+        );
+        expect(tooSmall.exitCode).toBe(1);
+        const boundedReport = JSON.parse(tooSmall.stdout);
+        expect(boundedReport.diagnostics).toContainEqual(
+          expect.objectContaining({ code: "BUDGET_TOO_SMALL" }),
+        );
+        expect(boundedReport.requiredMinimum).toBeGreaterThan(1024);
+        expect(boundedReport.items).toEqual([]);
+
+        const consumerPath = "docs/architecture/09-section-09/review.md";
+        const citation = await runInstalledCli(
+          "packed citation pin for drift stop",
+          publicBin,
+          root,
+          [
+            "citations",
+            "create",
+            "--id",
+            "ADR-0002",
+            "--consumer",
+            consumerPath,
+          ],
+        );
+        expect(citation.exitCode, citation.stderr).toBe(0);
+        await writeFile(
+          join(root, consumerPath),
+          `# Review evidence\n\n${citation.stdout.trim()}\n`,
+        );
+        const decisionPath = join(
+          root,
+          "docs/architecture/09-section-09/artifacts/ADR-0002.md",
+        );
+        const decisionSource = await readFile(decisionPath, "utf8");
+        const changedDecision = decisionSource.replace(
+          "A current synthetic decision keeps idempotency keys with reservation outcomes.",
+          "A changed synthetic decision keeps idempotency keys with reservation outcomes.",
+        );
+        expect(changedDecision).not.toBe(decisionSource);
+        await writeFile(decisionPath, changedDecision);
+        const drift = await runInstalledCli(
+          "packed stale citation stop",
+          publicBin,
+          root,
+          [
+            "citations",
+            "verify",
+            "--consumer",
+            consumerPath,
+            "--format",
+            "json",
+          ],
+        );
+        expect(drift.exitCode).toBe(1);
+        expect(JSON.parse(drift.stdout)).toMatchObject({
+          counts: { stale: 1 },
+        });
+
+        const proposalDigest = `sha256-v1:${createHash("sha256")
+          .update(changedDecision.replace(/\r\n?/g, "\n"))
+          .digest("hex")}`;
+        const proposalDirectory = join(root, ".arcshape/proposals");
+        await mkdir(proposalDirectory, { recursive: true });
+        await writeFile(
+          join(proposalDirectory, "ADR-0002.md"),
+          changedDecision
+            .replace(
+              "title: Persist retry identity with reservation outcomes",
+              "title: Reviewed retry identity with reservation outcomes",
+            )
+            .replace(
+              "status: current",
+              `status: current\nreplaces:\n  id: arcshape:ADR-0002\n  hash: ${proposalDigest}`,
+            ),
+        );
+        const validation = await runInstalledCli(
+          "packed guarded proposal validation before maintainer review",
+          publicBin,
+          root,
+          [
+            "validate",
+            "--proposal",
+            ".arcshape/proposals",
+            "--expect-base",
+            `arcshape:ADR-0002=${proposalDigest}`,
+            "--format",
+            "json",
+          ],
+        );
+        expect(validation.exitCode, validation.stderr).toBe(0);
+        expect(JSON.parse(validation.stdout).checks.proposal).toMatchObject({
+          status: "verified",
+          required: true,
+        });
+      }),
+    packedProviderIntegrationTimeoutMs,
+  );
+
+  it(
     "explains packed F-CORE impact across current, historical, guarded, and provider states",
     () =>
       trackFixtureWork(async () => {
