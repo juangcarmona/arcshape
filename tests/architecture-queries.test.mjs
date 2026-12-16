@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import {
   cp,
@@ -12,9 +12,9 @@ import {
   symlink,
   writeFile,
 } from "node:fs/promises";
-import { syncBuiltinESMExports } from "node:module";
+import { createRequire, syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 import {
   appendVerifiedSourceBytes,
@@ -40,6 +40,12 @@ const globalRuleGraphFixtureTimeout =
   process.platform === "win32" ? 60_000 : 30_000;
 const productMetadataFixtureTimeout =
   process.platform === "win32" ? 20_000 : 5_000;
+const actualProductProviderFixtureTimeout =
+  process.platform === "win32" ? 30_000 : 20_000;
+const require = createRequire(import.meta.url);
+const productShapeBin = require.resolve("@prodshape/cli/dist/bin.js");
+const productShapePackageRoot = dirname(dirname(productShapeBin));
+const arcshapeBin = resolve("packages/cli/src/bin/arcshape.mjs");
 // This integration invokes the real query producer repeatedly over a fixture graph.
 const canonicalDecisionBindingsIntegrationTimeoutMs =
   process.platform === "win32" ? 20_000 : 5_000;
@@ -2476,6 +2482,157 @@ describe("bounded architecture queries", () => {
       }
     },
     productMetadataFixtureTimeout,
+  );
+
+  it(
+    "uses the qualified public ProductShape CLI for current impact metadata only",
+    async () => {
+      const root = await fixture();
+      const source =
+        "docs/architecture/f-core/artifacts/CTX-impact-public-product.md";
+      const sourcePath = join(root, source);
+      const productId = "FR-ARCHITECTURE-IMPACT";
+      const providerLink = join(root, "node_modules/@prodshape/cli");
+      try {
+        const packageMetadata = JSON.parse(
+          await readFile(join(productShapePackageRoot, "package.json"), "utf8"),
+        );
+        expect(packageMetadata.version).toBe("0.26.0");
+        await cp(resolve(".product"), join(root, ".product"), {
+          recursive: true,
+        });
+        await cp(
+          resolve("docs/product/model"),
+          join(root, "docs/product/model"),
+          {
+            recursive: true,
+          },
+        );
+        await mkdir(join(root, ".arcshape"), { recursive: true });
+        await writeFile(
+          join(root, ".arcshape/config.yaml"),
+          "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+        );
+        await mkdir(dirname(providerLink), { recursive: true });
+        await symlink(productShapePackageRoot, providerLink, "junction");
+        const sourceText = `---\nid: CTX-IMPACT-PUBLIC-PRODUCT\ntype: context-definition\ntitle: Product-linked impact context\nsummary: Uses a real public ProductShape reference.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: ${productId}\n---\nArchitecture retains its own implementation decision.\n`;
+        await writeFile(sourcePath, sourceText);
+
+        const git = (args) =>
+          execFileSync("git", args, {
+            cwd: root,
+            stdio: ["ignore", "pipe", "pipe"],
+          });
+        git(["init", "--quiet"]);
+        git(["config", "user.name", "ArcShape Test"]);
+        git(["config", "user.email", "test@example.invalid"]);
+        git(["add", "--", ".arcshape/config.yaml", source]);
+        git(["commit", "--quiet", "-m", "seed product-linked impact"]);
+
+        const runImpact = (args) =>
+          spawnSync(
+            process.execPath,
+            [
+              arcshapeBin,
+              "impact",
+              "--id",
+              "CTX-IMPACT-PUBLIC-PRODUCT",
+              ...args,
+            ],
+            { cwd: root, encoding: "utf8", timeout: 15_000 },
+          );
+        const defaultResult = runImpact(["--format", "json"]);
+        expect(defaultResult.error).toBeUndefined();
+        expect(defaultResult.status, defaultResult.stderr).toBe(0);
+        expect(JSON.parse(defaultResult.stdout).coverage.provider).toEqual({
+          state: "not-requested",
+        });
+
+        const currentResult = runImpact([
+          "--include-product",
+          "--format",
+          "json",
+        ]);
+        expect(currentResult.error).toBeUndefined();
+        expect(currentResult.status, currentResult.stderr).toBe(0);
+        const currentReport = JSON.parse(currentResult.stdout);
+        expect(currentReport.coverage.provider).toMatchObject({
+          state: "available",
+          source: "current-product-provider",
+          asOf: "current-working-tree",
+          historical: { state: "not-requested" },
+          observations: [
+            {
+              provider: "productshape",
+              id: productId,
+              availability: "available",
+              packageVersion: "0.26.0",
+              referenceState: "current",
+              reference: {
+                id: productId,
+                type: "functional-requirement",
+                lifecycle: "active",
+                source:
+                  "docs/product/model/requirements/functional/fr-architecture-impact.md",
+              },
+              architectureSources: [
+                {
+                  id: "arcshape:CTX-IMPACT-PUBLIC-PRODUCT",
+                  source,
+                  field: "product-ref",
+                },
+              ],
+            },
+          ],
+        });
+        expect(
+          currentReport.coverage.provider.observations[0].reference,
+        ).not.toHaveProperty("body");
+        expect(JSON.stringify(currentReport)).not.toContain(
+          "ArcShape must identify and explain candidates for review",
+        );
+
+        await writeFile(
+          sourcePath,
+          sourceText.replace(
+            "Architecture retains its own implementation decision.",
+            "The current architecture implementation decision changed.",
+          ),
+        );
+        const historicalResult = runImpact([
+          "--against",
+          "HEAD",
+          "--include-product",
+          "--format",
+          "json",
+        ]);
+        expect(historicalResult.error).toBeUndefined();
+        expect(historicalResult.status, historicalResult.stderr).toBe(1);
+        const historicalReport = JSON.parse(historicalResult.stdout);
+        expect(historicalReport.states.before.state).toBe("available");
+        expect(historicalReport.coverage.provider).toMatchObject({
+          state: "available",
+          source: "current-product-provider",
+          asOf: "current-working-tree",
+          historical: {
+            state: "unavailable",
+            reason:
+              "The public ProductShape adapter resolves current metadata only.",
+          },
+        });
+        expect(
+          historicalReport.coverage.provider.observations[0],
+        ).toMatchObject({
+          provider: "productshape",
+          id: productId,
+          packageVersion: "0.26.0",
+          referenceState: "current",
+        });
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+    actualProductProviderFixtureTimeout,
   );
 
   it("filters graph queries by compiler-emitted endpoint and inverse relation names", async () => {
