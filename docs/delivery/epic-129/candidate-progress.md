@@ -13,8 +13,9 @@ while final qualification and six actual readers remain pending.
 
 The latest Sol-reviewed changes fix Explorer keyboard ownership and avoid HTML
 rendering when syntax-aware discovery finds no native citation candidates.
-Forty integrated contract/init/factory checks pass. The parser/verifier author
-run passes 59 tests; Sol independently passes both new parser regressions.
+Forty integrated contract/init/factory checks pass. A further 105 parser,
+verifier and query tests pass at `62cce45`; Sol independently passes both new
+parser regressions.
 F-CORE keyboard checks pass in Chromium and Firefox. The two-provider init test
 keeps its real installs, assertions and 30-second budget while discarding
 unasserted console output; hosted Windows confirmation is pending.
@@ -36,7 +37,7 @@ optimization. Its separate three-pair source comparison improves impact median
 from 3.18 to 2.46 seconds with identical output and unchanged source/index bytes.
 This remains well above the target and does not establish a cumulative speedup.
 
-Native task reconciliation now records Explorer 6/16, exports 2/13 and final
+Native task reconciliation now records Explorer 6/16, exports 3/13 and final
 qualification preparation 3/3. Final qualification tasks remain 0/3; real reader
 sessions remain 0/6. Detailed keyboard, responsive, state, graph-cap, export,
 provider and browser-matrix gaps remain in their native task lists.

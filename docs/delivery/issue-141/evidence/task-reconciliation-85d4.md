@@ -23,3 +23,21 @@ invalid-encoding unavailability. The exact admitted result is recorded in
 `docs/delivery/epic-129/evidence/query-qualification-followup.json` under
 `sanitizedExportStates`. These results do not alone complete tasks 2.4 or 3.2;
 provider absence and remaining adapter/output cells stay explicit.
+
+## Reviewed follow-up
+
+Sol also admitted complete task 2.2 at
+`7f45bb9dcce0457282d866294758c50fa68e4125`. Six actual public Obsidian adapter
+tests pass. The added cases load an existing v1 files-only manifest without
+converting its bytes during preview, and remove an included source while
+preserving orphan destination bytes and the original ownership digest.
+Existing cases cover the managed sidecar, optional provenance, copies, repeats,
+read-only preview and local-edit conflicts. No new runtime change was needed.
+
+Reviewed `a46d31feed776d31e98aab8a7f6d682ccdf45484` adds actual named
+missing-target and absent-provider assertions to sanitized Confluence output.
+The provider's owned local binding is removed and a fresh fixture resolution
+root confirms absence; it remains distinct from checking not being requested.
+The author passes the actual test in 20.80 seconds. Task 3.2 remains open for its
+narrow public-native-creation fixture requirement; the broad state-set gap is
+resolved. Platform and complete adapter matrices remain separate.

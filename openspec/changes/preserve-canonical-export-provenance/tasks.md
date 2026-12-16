@@ -11,7 +11,7 @@
 ## 2. Destination adapters
 
 - [ ] 2.1 Preserve existing source-to-destination mappings; diagnose collisions, escaping paths and ambiguous include-induced remapping before writes.
-- [ ] 2.2 Extend compatible Obsidian v1 manifest with optional provenance and managed readable sidecar; preserve byte copies, local edit conflicts, non-destructive orphan reporting and write-free dry run.
+- [x] 2.2 Extend compatible Obsidian v1 manifest with optional provenance and managed readable sidecar; preserve byte copies, local edit conflicts, non-destructive orphan reporting and write-free dry run.
 - [x] 2.3 Adapt single/multipage Confluence to escaped readable provenance before actual sanitization, preserving page mappings, version conflicts and canonical source labels.
 - [ ] 2.4 Preserve native/PDaC vocabulary and as-of/unchecked states through the shared #134/#135 adapters; default no product subprocess and no copied product bodies.
 - [ ] 2.5 Preserve legacy section/ADR/native/Mermaid links and add explicit external limitations for unsupported Explorer routes/interaction without authored backlinks.
