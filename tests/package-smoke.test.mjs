@@ -1193,6 +1193,12 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
           .subarray(0, 8)
           .toString("hex"),
       ).toBe("89504e470d0a1a0a");
+      const expectPublishedMermaid = (body) => {
+        expect(body).toContain('<figure class="diagram">');
+        expect(body).toContain("Packed consumer flow");
+        expect(body).not.toContain("flowchart LR");
+      };
+      // Explicit Mermaid mode proves coexistence with the Archify fence below.
       for (const format of ["snapshot", "interactive"]) {
         const out = join(
           repository,
@@ -1210,6 +1216,8 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
             format,
             "--out",
             out,
+            "--diagram-engine",
+            "mermaid",
           ],
           { cwd: repository, timeout: 60000 },
         );
@@ -1227,6 +1235,21 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
               publishedHtml,
             )?.[1] ?? "{}",
           );
+          expect(publicationData.publication.nodes.map(({ id }) => id)).toEqual(
+            ["arcshape:IF-PACKED"],
+          );
+          expect(publicationData.publication.edges).toEqual([]);
+          const runtimeUnit = publicationData.publication.units.find(
+            (unit) =>
+              unit.source === "docs/architecture/06-runtime-view/README.md",
+          );
+          expect(runtimeUnit).toBeDefined();
+          const runtimePayload = publicationData.units[runtimeUnit.key];
+          expect(runtimePayload).toMatchObject({
+            key: runtimeUnit.key,
+            digest: runtimeUnit.digest,
+          });
+          expectPublishedMermaid(runtimePayload.html);
           expect(publicationData.publication.productProvider).toMatchObject({
             requested: false,
             state: "not-requested",
@@ -1236,6 +1259,10 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
           const publication = JSON.parse(
             await readFile(join(out, "publication.json"), "utf8"),
           );
+          expect(publication.nodes.map(({ id }) => id)).toEqual([
+            "arcshape:IF-PACKED",
+          ]);
+          expect(publication.edges).toEqual([]);
           const runtimeUnit = publication.units.find((unit) =>
             unit.source.endsWith("/06-runtime-view/README.md"),
           );
@@ -1247,14 +1274,29 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
             join(out, publication.resources[runtimeUnit.key]),
             "utf8",
           );
+          expect(publication.resources[runtimeUnit.key]).toBe(
+            `units/${runtimeUnit.key}.js`,
+          );
+          const resourcePrefix = `window.arcshapePublicationUnits.register(${JSON.stringify(runtimeUnit.key)},`;
+          expect(resource.startsWith(resourcePrefix)).toBe(true);
+          expect(resource.endsWith(");\n")).toBe(true);
+          const resourcePayload = JSON.parse(
+            resource.slice(resourcePrefix.length, -3),
+          );
+          expect(resourcePayload).toMatchObject({
+            key: runtimeUnit.key,
+            digest: runtimeUnit.digest,
+          });
           const fallback = await readFile(
             join(out, "fallback", "units", `${runtimeUnit.key}.html`),
             "utf8",
           );
+          expectPublishedMermaid(resourcePayload.html);
           for (const body of [resource, fallback]) {
             expect(body).toContain("Confirmar una reserva");
             expect(body).toContain("native-diagram");
           }
+          expectPublishedMermaid(fallback);
         }
       }
       expect(

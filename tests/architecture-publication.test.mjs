@@ -1513,6 +1513,7 @@ describe("generated publication contract", () => {
     expect(await readFile(output)).toEqual(previousOutput);
   }, 120_000);
 
+  // Eight rendered journeys plus fixture builds and reader checks need a separate bounded budget.
   it("matches the admitted F-CORE graph and excludes consumer bodies in both build modes", async () => {
     const root = await makeFcoreRepository();
     const consumerPath = "openspec/a12-review-consumer.md";
@@ -1776,7 +1777,7 @@ describe("generated publication contract", () => {
       manifest,
       manifest.nodes.find((node) => node.id === "arcshape:BLK-reservation").id,
     );
-  }, 120_000);
+  }, 180_000);
 
   it("keeps rendered neighborhoods within the node and relationship caps", async () => {
     const root = await makeFcoreRepository();
@@ -2651,13 +2652,45 @@ async function exerciseGeneratedViews(folder, snapshot, manifest, artifactId) {
           true,
           true,
         );
-        await verifyExplorerInteractions(
-          browser,
-          baseUrl,
-          manifest,
-          browserType === chromium,
-          browserType === firefox,
-        );
+        const journeys = [
+          {
+            name: "folder-file",
+            entryUrl: pathToFileURL(join(folder, "index.html")).href,
+            snapshotMode: false,
+            retrySourceUnit: false,
+          },
+          {
+            name: "folder-static",
+            entryUrl: `${baseUrl}index.html`,
+            snapshotMode: false,
+            retrySourceUnit: true,
+          },
+          {
+            name: "snapshot-file",
+            entryUrl: pathToFileURL(snapshot).href,
+            snapshotMode: true,
+            retrySourceUnit: false,
+          },
+          {
+            name: "snapshot-static",
+            entryUrl: `${baseUrl}snapshot.html`,
+            snapshotMode: true,
+            retrySourceUnit: false,
+          },
+        ];
+        for (const journey of journeys) {
+          await verifyExplorerInteractions(
+            browser,
+            journey.entryUrl,
+            manifest,
+            {
+              ...journey,
+              browserLabel: browserType.name(),
+              captureScreenshots: journey.name === "folder-static",
+              publicationDirectory: folder,
+            },
+          );
+        }
         await verifyReaderPage(
           browser,
           `${pathToFileURL(join(folder, "index.html")).href}`,
@@ -2713,17 +2746,29 @@ async function exerciseGeneratedViews(folder, snapshot, manifest, artifactId) {
 
 async function verifyExplorerInteractions(
   browser,
-  baseUrl,
+  entryUrl,
   manifest,
-  captureScreenshots,
-  captureFirefoxScreenshots = false,
+  {
+    name: journeyName,
+    snapshotMode,
+    retrySourceUnit,
+    captureScreenshots,
+    browserLabel,
+    publicationDirectory,
+  },
 ) {
-  const browserLabel = browser.browserType().name();
+  const screenshot = (state) =>
+    `/tmp/arcshape-140-${journeyName}-${browserLabel}-${state}.png`;
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
   });
   let unitRequests = 0;
-  let unitFailures = 1;
+  let unitFailures = retrySourceUnit ? 1 : 0;
+  const requests = [];
+  const responses = [];
+  const consoleErrors = [];
+  const pageErrors = [];
+  const externalRequests = [];
   const highlightState = async () =>
     page.evaluate(() => {
       const leaders = [
@@ -2924,20 +2969,34 @@ async function verifyExplorerInteractions(
     );
     return measurements;
   };
-  await page.route("**/units/*.js", async (route) => {
-    if (unitFailures > 0) {
-      unitFailures -= 1;
-      await route.fulfill({
-        status: 503,
-        body: "synthetic source-unit failure",
-      });
-    } else await route.continue();
-  });
+  if (retrySourceUnit)
+    await page.route("**/units/*.js", async (route) => {
+      if (unitFailures > 0) {
+        unitFailures -= 1;
+        await route.fulfill({
+          status: 503,
+          body: "synthetic source-unit failure",
+        });
+      } else await route.continue();
+    });
   page.on("request", (request) => {
+    requests.push(request.url());
     if (/\/units\/[a-f0-9]{24}\.js$/.test(request.url())) unitRequests += 1;
+    if (
+      /^https?:/.test(request.url()) &&
+      !request.url().startsWith("http://127.0.0.1:")
+    )
+      externalRequests.push(request.url());
   });
+  page.on("response", (response) =>
+    responses.push({ url: response.url(), status: response.status() }),
+  );
+  page.on("console", (message) => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+  page.on("pageerror", (error) => pageErrors.push(error.message));
   try {
-    await page.goto(`${baseUrl}index.html#/explorer?a=light`, {
+    await page.goto(`${entryUrl}#/explorer?a=light`, {
       waitUntil: "domcontentloaded",
     });
     const workspace = page.locator(".explorer-workspace");
@@ -3093,11 +3152,7 @@ async function verifyExplorerInteractions(
     expect(unitRequests).toBe(0);
     if (captureScreenshots)
       await page.screenshot({
-        path: "/tmp/arcshape-140-explorer-chromium-1440-initial-overview.png",
-      });
-    if (captureFirefoxScreenshots)
-      await page.screenshot({
-        path: "/tmp/arcshape-140-explorer-firefox-1440-initial-overview.png",
+        path: screenshot("1440-initial-overview"),
       });
     await page.locator(".explorer-node").first().focus();
     const contrast = await page.evaluate(() => {
@@ -3247,10 +3302,20 @@ async function verifyExplorerInteractions(
     await playwrightExpect(
       page.locator(".explorer-detail .explorer-citation-observation"),
     ).toContainText("stale 1");
-    await playwrightExpect(
-      page.locator(".explorer-detail .detail-body"),
-    ).toContainText("This source unit could not be loaded");
-    expect(unitRequests).toBe(1);
+    if (retrySourceUnit) {
+      await playwrightExpect(
+        page.locator(".explorer-detail .detail-body"),
+      ).toContainText("This source unit could not be loaded");
+      expect(unitRequests).toBe(1);
+    } else {
+      await playwrightExpect(
+        page.locator(".explorer-detail .detail-body .doc-body"),
+      ).toBeVisible();
+      await playwrightExpect(
+        page.locator(".explorer-detail .detail-body .doc-body"),
+      ).toContainText("Accepts a reservation request");
+      if (snapshotMode) expect(unitRequests).toBe(0);
+    }
     const staleRelationCount = await page.evaluate(
       () =>
         window.arcshapePublication.manifest.edges.filter(
@@ -3266,11 +3331,13 @@ async function verifyExplorerInteractions(
     await expect
       .poll(() => page.locator(".explorer-edge.is-highlight").count())
       .toBeGreaterThan(0);
-    await page.getByRole("button", { name: "Retry source" }).click();
-    await playwrightExpect(
-      page.locator(".explorer-detail .detail-body .doc-body"),
-    ).toBeVisible();
-    expect(unitRequests).toBe(2);
+    if (retrySourceUnit) {
+      await page.getByRole("button", { name: "Retry source" }).click();
+      await playwrightExpect(
+        page.locator(".explorer-detail .detail-body .doc-body"),
+      ).toBeVisible();
+      expect(unitRequests).toBe(2);
+    }
 
     const keyboardNode = page.locator(".explorer-node").first();
     const selectedId = await keyboardNode.getAttribute("data-id");
@@ -3290,7 +3357,8 @@ async function verifyExplorerInteractions(
     await playwrightExpect(
       page.locator(".explorer-detail .detail-body .doc-body"),
     ).toBeVisible();
-    expect(unitRequests).toBeGreaterThanOrEqual(2);
+    if (retrySourceUnit) expect(unitRequests).toBeGreaterThanOrEqual(2);
+    else if (snapshotMode) expect(unitRequests).toBe(0);
     const relationCount = await page.evaluate(
       (id) =>
         window.arcshapePublication.manifest.edges.filter(
@@ -3652,9 +3720,9 @@ async function verifyExplorerInteractions(
     expect(selectedHighlight.allMatch).toBe(true);
     expect(selectedHighlight.highlighted).toBeGreaterThan(0);
     expect(selectedHighlight.plain).toBeGreaterThan(0);
-    if (captureScreenshots || captureFirefoxScreenshots)
+    if (captureScreenshots)
       await page.screenshot({
-        path: `/tmp/arcshape-140-explorer-${browserLabel}-1440-light-dimmed.png`,
+        path: screenshot("1440-light-dimmed"),
       });
     await page.evaluate((id) => {
       location.hash = window.arcshapePublication.artifactRoute(id) + "?a=light";
@@ -3679,11 +3747,7 @@ async function verifyExplorerInteractions(
     expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
     if (captureScreenshots)
       await page.screenshot({
-        path: "/tmp/arcshape-140-explorer-chromium-1440-light-selected.png",
-      });
-    if (captureFirefoxScreenshots)
-      await page.screenshot({
-        path: "/tmp/arcshape-140-explorer-firefox-1440-light-selected.png",
+        path: screenshot("1440-light-selected"),
       });
 
     await page.setViewportSize({ width: 1920, height: 1080 });
@@ -3701,9 +3765,9 @@ async function verifyExplorerInteractions(
     await dimTarget.hover();
     await dimTarget.focus();
     const darkContrast = await assertExplorerContrast("dark");
-    if (captureScreenshots || captureFirefoxScreenshots)
+    if (captureScreenshots)
       await page.screenshot({
-        path: `/tmp/arcshape-140-explorer-${browserLabel}-1920-dark-dimmed.png`,
+        path: screenshot("1920-dark-dimmed"),
       });
     await page.evaluate((id) => {
       location.hash = window.arcshapePublication.artifactRoute(id) + "?a=dark";
@@ -3719,11 +3783,7 @@ async function verifyExplorerInteractions(
     ).toBeVisible();
     if (captureScreenshots)
       await page.screenshot({
-        path: "/tmp/arcshape-140-explorer-chromium-1920-dark-selected.png",
-      });
-    if (captureFirefoxScreenshots)
-      await page.screenshot({
-        path: "/tmp/arcshape-140-explorer-firefox-1920-dark-selected.png",
+        path: screenshot("1920-dark-selected"),
       });
 
     const selectedNode = page.locator(".explorer-node.is-selected");
@@ -3850,9 +3910,9 @@ async function verifyExplorerInteractions(
       expect(forcedColors.legendTypeStyles.composition).toBe("solid");
       expect(forcedColors.legendTypeStyles.runtime).toBe("dashed");
       expect(forcedColors.legendTypeStyles.deployment).toBe("dotted");
-      if (captureScreenshots || captureFirefoxScreenshots)
+      if (captureScreenshots)
         await page.screenshot({
-          path: `/tmp/arcshape-140-explorer-${browserLabel}-forced-colors.png`,
+          path: screenshot("forced-colors"),
         });
     } else {
       console.info(
@@ -3916,9 +3976,9 @@ async function verifyExplorerInteractions(
     expect(reducedMotion.edgeKinds).toEqual(edgeKindsBeforeModes);
     expect(reducedMotion.legendCount).toBe(4);
     expect(reducedMotion.longestMotionMs).toBeLessThanOrEqual(0.001);
-    if (captureScreenshots || captureFirefoxScreenshots)
+    if (captureScreenshots)
       await page.screenshot({
-        path: `/tmp/arcshape-140-explorer-${browserLabel}-reduced-motion.png`,
+        path: screenshot("reduced-motion"),
       });
     const darkLabelColor = await page
       .locator(".explorer-node.is-selected text")
@@ -3991,6 +4051,74 @@ async function verifyExplorerInteractions(
       reducedMotion: "no-preference",
     });
 
+    const previousRelationState = await page.evaluate(() => ({
+      id: document.querySelector(".explorer-node.is-selected")?.dataset.id,
+      search: document.querySelector(".explorer-field input")?.value ?? "",
+      checks: [...document.querySelectorAll('input[type="checkbox"]')].map(
+        (input) => ({ id: input.id, checked: input.checked }),
+      ),
+      appearance: document.documentElement.dataset.appearance,
+    }));
+    expect(previousRelationState.id).toBeTruthy();
+    const relationLink = page
+      .locator(".explorer-relation-list a[data-explorer-link]")
+      .first();
+    await playwrightExpect(relationLink).toBeVisible();
+    const relationTargetId =
+      await relationLink.getAttribute("data-explorer-link");
+    expect(relationTargetId).toBeTruthy();
+    expect(relationTargetId).not.toBe(previousRelationState.id);
+    const relationNode = manifest.nodes.find(
+      ({ id }) => id === relationTargetId,
+    );
+    expect(relationNode).toBeDefined();
+    const relationUnit = manifest.units.find(
+      ({ source }) => source === relationNode.source,
+    );
+    expect(relationUnit).toBeDefined();
+    const relationResource = await readFile(
+      join(publicationDirectory, manifest.resources[relationUnit.key]),
+      "utf8",
+    );
+    const relationPayload = JSON.parse(
+      relationResource
+        .slice(relationResource.indexOf(",") + 1)
+        .trim()
+        .replace(/\);\s*$/, ""),
+    );
+    expect(relationPayload.key).toBe(relationUnit.key);
+    expect(relationPayload.digest).toBe(relationUnit.digest);
+    await relationLink.click();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toHaveText(relationTargetId);
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-title"),
+    ).toHaveText(relationNode.title);
+    await expect
+      .poll(() =>
+        page
+          .locator(".explorer-detail .detail-body .doc-body")
+          .evaluate((body) => body.innerHTML),
+      )
+      .toBe(relationPayload.html);
+    await page.goBack();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toHaveText(previousRelationState.id);
+    await expect
+      .poll(() =>
+        page.evaluate(() => ({
+          id: document.querySelector(".explorer-node.is-selected")?.dataset.id,
+          search: document.querySelector(".explorer-field input")?.value ?? "",
+          checks: [...document.querySelectorAll('input[type="checkbox"]')].map(
+            (input) => ({ id: input.id, checked: input.checked }),
+          ),
+          appearance: document.documentElement.dataset.appearance,
+        })),
+      )
+      .toEqual(previousRelationState);
+
     await page.setViewportSize({ width: 768, height: 1024 });
     const mediumWidth = await page.evaluate(() => ({
       page: document.documentElement.scrollWidth,
@@ -4002,11 +4130,11 @@ async function verifyExplorerInteractions(
     expect(mediumWidth.detail).toBeGreaterThan(500);
     if (captureScreenshots)
       await page.screenshot({
-        path: "/tmp/arcshape-140-explorer-chromium-768-dark-selected.png",
+        path: screenshot("768-dark-selected"),
       });
     if (captureScreenshots)
       await page.locator(".explorer-detail").screenshot({
-        path: "/tmp/arcshape-140-explorer-chromium-768-dark-detail.png",
+        path: screenshot("768-dark-detail"),
       });
     await page.setViewportSize({ width: 360, height: 800 });
     const mobileWidth = await page.evaluate(() => ({
@@ -4018,29 +4146,116 @@ async function verifyExplorerInteractions(
     expect(mobileWidth.page).toBeLessThanOrEqual(mobileWidth.viewport);
     expect(mobileWidth.workspace).toBe("flex");
     await playwrightExpect(page.locator(".explorer-detail")).toBeVisible();
-    if (captureScreenshots) {
+    {
       const touchPage = await browser.newPage({
         viewport: { width: 360, height: 800 },
         hasTouch: true,
       });
+      const touchRequests = [];
+      const touchResponses = [];
+      const touchConsoleErrors = [];
+      const touchPageErrors = [];
+      const touchExternalRequests = [];
       try {
-        await touchPage.goto(`${baseUrl}index.html#/explorer?a=dark`, {
+        touchPage.on("request", (request) => {
+          touchRequests.push(request.url());
+          if (
+            /^https?:/.test(request.url()) &&
+            !request.url().startsWith("http://127.0.0.1:")
+          )
+            touchExternalRequests.push(request.url());
+        });
+        touchPage.on("response", (response) =>
+          touchResponses.push({
+            url: response.url(),
+            status: response.status(),
+          }),
+        );
+        touchPage.on("console", (message) => {
+          if (message.type() === "error")
+            touchConsoleErrors.push(message.text());
+        });
+        touchPage.on("pageerror", (error) =>
+          touchPageErrors.push(error.message),
+        );
+        await touchPage.addInitScript(() => {
+          window.lastExplorerPointerType = null;
+          document.addEventListener(
+            "pointerdown",
+            (event) => {
+              window.lastExplorerPointerType = event.pointerType;
+            },
+            true,
+          );
+        });
+        await touchPage.goto(`${entryUrl}#/explorer?a=dark`, {
           waitUntil: "domcontentloaded",
         });
-        const touchNode = touchPage.locator(".explorer-node").nth(1);
-        await touchNode.waitFor();
-        const touchId = await touchNode.getAttribute("data-id");
-        await touchPage.locator(".explorer-field input").fill(touchId);
-        const filteredTouchNode = touchPage.locator(
-          `.explorer-node[data-id="${touchId}"]`,
+        const touchNodeLocator = touchPage.locator(".explorer-node").first();
+        await playwrightExpect(touchNodeLocator).toBeVisible();
+        const initialTouchNodeCount = await touchPage
+          .locator(".explorer-node")
+          .count();
+        const touchTarget = await touchNodeLocator.getAttribute("data-id");
+        const touchNode = manifest.nodes.find(({ id }) => id === touchTarget);
+        expect(touchNode).toBeDefined();
+        await touchNodeLocator.scrollIntoViewIfNeeded();
+        const touchNodeViewport = await touchNodeLocator.evaluate((node) => {
+          const rect = node.getBoundingClientRect();
+          return {
+            top: rect.top,
+            bottom: rect.bottom,
+            left: rect.left,
+            right: rect.right,
+            width: window.innerWidth,
+            height: window.innerHeight,
+          };
+        });
+        expect(touchNodeViewport.top).toBeGreaterThanOrEqual(0);
+        expect(touchNodeViewport.bottom).toBeLessThanOrEqual(
+          touchNodeViewport.height,
         );
-        await filteredTouchNode.tap();
+        expect(touchNodeViewport.left).toBeGreaterThanOrEqual(0);
+        expect(touchNodeViewport.right).toBeLessThanOrEqual(
+          touchNodeViewport.width,
+        );
+        const touchUnit = manifest.units.find(
+          ({ source }) => source === touchNode.source,
+        );
+        expect(touchUnit).toBeDefined();
+        const touchResourcePath = join(
+          publicationDirectory,
+          manifest.resources[touchUnit.key],
+        );
+        const touchResource = await readFile(touchResourcePath, "utf8");
+        const touchPayload = JSON.parse(
+          touchResource
+            .slice(touchResource.indexOf(",") + 1)
+            .trim()
+            .replace(/\);\s*$/, ""),
+        );
+        await touchPage.evaluate(() => {
+          window.lastExplorerPointerType = null;
+        });
+        await touchNodeLocator.tap();
+        await expect
+          .poll(() => touchPage.evaluate(() => window.lastExplorerPointerType))
+          .toBe("touch");
         await playwrightExpect(
           touchPage.locator(".explorer-detail .detail-id"),
-        ).toContainText(touchId);
+        ).toHaveText(touchTarget);
         await playwrightExpect(
-          touchPage.locator(`.explorer-node[data-id="${touchId}"]`),
+          touchPage.locator(`.explorer-node[data-id="${touchTarget}"]`),
         ).toHaveClass(/is-selected/);
+        await playwrightExpect(
+          touchPage.locator(".explorer-detail .detail-title"),
+        ).toHaveText(touchNode.title);
+        const selectedBody = touchPage.locator(
+          ".explorer-detail .detail-body .doc-body",
+        );
+        await expect
+          .poll(() => selectedBody.evaluate((body) => body.innerHTML))
+          .toBe(touchPayload.html);
         const detailViewport = await touchPage
           .locator(".explorer-detail .detail-title")
           .evaluate((element) => {
@@ -4062,9 +4277,12 @@ async function verifyExplorerInteractions(
         expect(detailViewport.bottom).toBeGreaterThan(0);
         if (captureScreenshots)
           await touchPage.screenshot({
-            path: "/tmp/arcshape-140-explorer-chromium-360-dark-selected.png",
+            path: screenshot("360-dark-touch-selected"),
           });
         await touchPage.getByRole("button", { name: "Close details" }).tap();
+        await expect
+          .poll(() => touchPage.evaluate(() => window.lastExplorerPointerType))
+          .toBe("touch");
         await playwrightExpect(
           touchPage.locator(".explorer-detail h2"),
         ).toHaveText("Choose a node");
@@ -4074,21 +4292,86 @@ async function verifyExplorerInteractions(
               document.activeElement?.getAttribute("data-id"),
             ),
           )
-          .toBe(touchId);
-        await playwrightExpect(
-          touchPage.locator(".explorer-field input"),
-        ).toHaveValue(touchId);
+          .toBe(touchTarget);
         await playwrightExpect(touchPage.locator(".explorer-node")).toHaveCount(
-          1,
+          initialTouchNodeCount,
         );
         if (captureScreenshots)
           await touchPage.screenshot({
-            path: "/tmp/arcshape-140-explorer-chromium-360-dark-center.png",
+            path: screenshot("360-dark-touch-center"),
           });
+        const touchCspMeta = await touchPage
+          .locator('meta[http-equiv="Content-Security-Policy"]')
+          .getAttribute("content");
+        expect(touchCspMeta).toContain("script-src");
+        expect(touchExternalRequests).toEqual([]);
+        expect(touchPageErrors).toEqual([]);
+        expect(
+          touchConsoleErrors.filter((message) =>
+            /Content Security Policy|\bCSP\b/i.test(message),
+          ),
+        ).toEqual([]);
+        console.info(
+          "[explorer-touch-observation]",
+          JSON.stringify({
+            journey: journeyName,
+            browser: browserLabel,
+            browserVersion: browser.version(),
+            requests: touchRequests.length,
+            responses: touchResponses.map(({ status }) => status),
+            consoleErrors: touchConsoleErrors,
+            pageErrors: touchPageErrors,
+            cspMeta: touchCspMeta,
+            externalRequests: touchExternalRequests.length,
+          }),
+        );
       } finally {
         await touchPage.close();
       }
     }
+    const cspMeta = await page
+      .locator('meta[http-equiv="Content-Security-Policy"]')
+      .getAttribute("content");
+    expect(cspMeta).toContain("script-src");
+    expect(externalRequests).toEqual([]);
+    expect(pageErrors).toEqual([]);
+    expect(
+      consoleErrors.filter((message) =>
+        /Content Security Policy|\bCSP\b/i.test(message),
+      ),
+    ).toEqual([]);
+    const expectedRetryConsoleErrors = retrySourceUnit
+      ? consoleErrors.filter((message) =>
+          /503|synthetic source-unit failure/i.test(message),
+        )
+      : [];
+    console.info(
+      "[explorer-6.2-journey]",
+      JSON.stringify({
+        journey: journeyName,
+        transport: entryUrl.startsWith("file:") ? "file" : "static-http",
+        browser: browserLabel,
+        browserVersion: browser.version(),
+        nodeVersion: process.version,
+        manifest: {
+          schema: manifest.schema,
+          nodes: manifest.nodes.length,
+          edges: manifest.edges.length,
+          units: manifest.units.length,
+        },
+        viewports: ["1440x900", "1920x1080", "768x1024", "360x800"],
+        touch: "hasTouch context and real tap interaction",
+        requests: requests.length,
+        unitRequests,
+        responses: responses.map(({ status }) => status),
+        cspMeta,
+        externalRequests: externalRequests.length,
+        consoleErrors,
+        expectedRetryConsoleErrors,
+        pageErrors,
+        timingTargets: "unchanged; not measured by this interaction matrix",
+      }),
+    );
   } finally {
     await page.close();
   }

@@ -63,7 +63,15 @@ jobs:
         run: npx --no -- playwright install chromium firefox
       - name: Cache pinned peer package for offline packed-export test
         run: npm run test:prepare-offline-export-cache
-      - run: npm test -- --maxWorkers=2
+      - name: Run the test suite outside Windows
+        if: runner.os != 'Windows'
+        run: npm test -- --maxWorkers=2
+      - name: Run the Windows test suite except the packed-export fixture
+        if: runner.os == 'Windows'
+        run: npm test -- --maxWorkers=2 --exclude tests/export-compatibility-packed.test.mjs
+      - name: Run the packed-export fixture alone on Windows
+        if: runner.os == 'Windows'
+        run: npm test -- tests/export-compatibility-packed.test.mjs --maxWorkers=1
       - run: npm run build
 
   product-model:

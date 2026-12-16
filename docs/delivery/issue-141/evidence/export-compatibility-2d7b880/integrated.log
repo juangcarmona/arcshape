@@ -1,0 +1,13 @@
+
+> test
+> vitest run tests/export-publication-compatibility.test.mjs tests/canonical-export-projection.test.mjs --maxWorkers=2
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  13:15:55
+   Duration  9.51s (transform 634ms, setup 0ms, import 1.05s, tests 9.74s, environment 1ms)
+
