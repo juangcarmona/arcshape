@@ -86,7 +86,7 @@ Metadata SHALL be body-free. Selected product content SHALL require explicit exp
 #### Scenario: Bounded selected expansion
 
 - **WHEN** a caller explicitly expands a selected product identity
-- **THEN** the adapter returns that selected public content within its capture limits, and the native consumer accounts for complete selected units and omissions within its own total envelope
+- **THEN** the adapter returns the selected public body once with bounded process metadata, counts the complete serialized outcome in the caller's envelope, and reports the minimum required size when the whole selected unit cannot fit without truncation
 
 ### Requirement: Baseline provenance without implied approval
 

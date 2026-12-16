@@ -266,13 +266,55 @@ describe("ProductShape citation validation", () => {
       content: { id: "FR-ARC42-DOCUMENTATION" },
     });
     expect(expanded.content.body).toContain("ArcShape must help maintainers");
-    expect(expanded.coverage.bytes).toBe(
-      Buffer.byteLength(JSON.stringify(expanded.content)),
-    );
-    expect(expanded.coverage.bytes).toBeLessThanOrEqual(64_000);
+    const expandedJson = JSON.stringify(expanded);
+    const expandedBytes = Buffer.byteLength(expandedJson);
+    expect(expanded.coverage.bytes).toBe(expandedBytes);
+    expect(expandedBytes).toBeLessThanOrEqual(64_000);
+    expect(expanded.process).not.toHaveProperty("stdout");
+    expect(
+      expandedJson.split(JSON.stringify(expanded.content.body)).length - 1,
+    ).toBe(1);
     expect(
       expanded.content.related.every((item) => !Object.hasOwn(item, "body")),
     ).toBe(true);
+
+    const probe = await expandProductContext({
+      root,
+      id: "FR-ARC42-DOCUMENTATION",
+      cliPath: productShapeCliPath,
+      maxEnvelopeBytes: 4_537,
+    });
+    if (expandedBytes > 4_537) {
+      expect(probe).toMatchObject({
+        availability: "available",
+        cause: "envelope-overflow",
+        coverage: {
+          minimumEnvelopeBytes: expandedBytes,
+          maxEnvelopeBytes: 4_537,
+        },
+      });
+      expect(probe).not.toHaveProperty("content");
+      expect(probe.process).not.toHaveProperty("stdout");
+    } else {
+      const probeJson = JSON.stringify(probe);
+      expect(Buffer.byteLength(probeJson)).toBe(probe.coverage.bytes);
+      expect(probe.coverage.bytes).toBeLessThanOrEqual(4_537);
+      expect(
+        probeJson.split(JSON.stringify(probe.content.body)).length - 1,
+      ).toBe(1);
+    }
+
+    const tooSmall = await expandProductContext({
+      root,
+      id: "FR-ARC42-DOCUMENTATION",
+      cliPath: productShapeCliPath,
+      maxEnvelopeBytes: expandedBytes - 1,
+    });
+    expect(tooSmall).toMatchObject({
+      availability: "available",
+      cause: "envelope-overflow",
+      coverage: { minimumEnvelopeBytes: expandedBytes },
+    });
   }, 15_000);
 
   it("classifies unknown IDs as missing and stale-only exit-zero reports as stale", async () => {
@@ -299,6 +341,10 @@ describe("ProductShape citation validation", () => {
       referenceState: "stale",
       report: { citations: [{ status: "stale" }] },
     });
+    expect(result.process).not.toHaveProperty("stdout");
+    expect(
+      JSON.stringify(result).split(JSON.stringify(result.report)).length - 1,
+    ).toBe(1);
   }, 15_000);
 
   it("retains mixed provider statuses and diagnostics from a nonzero report", async () => {
@@ -343,6 +389,37 @@ describe("ProductShape citation validation", () => {
         counts: { current: 1, stale: 1, tampered: 1, unresolved: 1 },
       },
     });
+    expect(outcome.process).not.toHaveProperty("stdout");
+    expect(
+      JSON.stringify(outcome).split(JSON.stringify(outcome.report)).length - 1,
+    ).toBe(1);
+  });
+
+  it("bounds process diagnostics without returning captured provider output", async () => {
+    const root = await makeRepository(true);
+    const cliPath = await writeProviderFixture(root, "{}", 9);
+    await writeFile(
+      cliPath,
+      `process.stdout.write(JSON.stringify({id:'FR-ARC42-DOCUMENTATION',type:'requirement',title:'Documentation',status:'current',path:'docs/product/model/requirement.md',digest:'sha256:${"0".repeat(64)}',outgoing:[],incoming:[]}));\nprocess.stderr.write('diagnostic'.repeat(1000));\nprocess.exitCode = 9;\n`,
+    );
+
+    const outcome = await resolveProductMetadata({
+      root,
+      id: "FR-ARC42-DOCUMENTATION",
+      cliPath,
+    });
+
+    expect(outcome).toMatchObject({
+      availability: "available",
+      cause: "process-failure",
+    });
+    expect(outcome.process).not.toHaveProperty("stdout");
+    expect(Buffer.byteLength(outcome.process.stderr)).toBeLessThanOrEqual(
+      2_048,
+    );
+    expect(Buffer.byteLength(outcome.process.message)).toBeLessThanOrEqual(
+      2_048,
+    );
   });
 
   it("keeps a stale report but surfaces its nonzero process failure to legacy callers", async () => {

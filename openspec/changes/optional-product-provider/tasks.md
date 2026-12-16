@@ -22,7 +22,7 @@ pdac-scope: cited
 <!-- pdac:cite id="FR-PRODUCT-DEFINITION-LINKS" digest="sha256:74009436847602c7b25d8c5760d174ba41daf45dd7b0895ae0b9929c123d45fe" -->
 <!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:f39f88a4dd4df9997e4c8f189dc65eb88bd37f85cf2eafc2f612346d4fbdb33e" -->
 
-- [x] 2.2 Implement body-free selected metadata and explicitly bounded selected expansion through public inspect/context; verify configured non-default root, missing ID, no unrelated bodies, caller envelope accounting and zero invocation by default native operations whether the package is absent or installed.
+- [x] 2.2 Implement body-free selected metadata and explicitly bounded selected expansion through public inspect/context; verify configured non-default root, missing ID, no unrelated bodies, the complete serialized response envelope without duplicate raw provider output, truthful minimum-size failures, and zero invocation by default native operations whether the package is absent or installed.
 
 <!-- pdac:cite id="FR-PRODUCT-DEFINITION-LINKS" digest="sha256:74009436847602c7b25d8c5760d174ba41daf45dd7b0895ae0b9929c123d45fe" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
@@ -79,7 +79,7 @@ pdac-scope: cited
 
 ## Qualification evidence
 
-- Provider tests: 24/24 pass after the root-scope and typed-correspondence regressions, including actual qualified public CLI calls, absent/disabled behavior, read-only inventories, failure mapping and inherited-pipe timeout settlement.
+- Provider tests: 28/28 pass, including the root-scope, typed-correspondence, safe permission-file and complete context-envelope regressions; the real qualified 0.26.0 context probe returns a 4,275-byte serialized response under a 4,537-byte limit, includes the selected body once, and omits raw stdout. Below-minimum limits report the full required envelope size.
 - Format, ESLint, TypeScript, build and generated architecture-schema checks pass.
 - The prescribed full `npm run verify` reached tests but exited nonzero: 375/379 passed; four existing 5-second test timeouts occurred in the standalone architecture citation CLI, two Confluence sync cases and explicit example-root reader case. The exact run is recorded at `/tmp/arcshape-135-verify-final.log`; these timeout failures are not reported as passing checks.
 - `prodshape citations verify --provider openspec`: 47 documents, 47 current (44 bound, 3 exempt, 0 unclassified); 402 citations current, 0 stale/tampered/unresolved.

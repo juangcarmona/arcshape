@@ -88,7 +88,7 @@ export async function resolveProductMetadata(options = {}) {
       outgoing: item.outgoing,
       incoming: item.incoming,
     },
-    process: result.process,
+    process: publicProcess(result.process),
     coverage: { checked: 1, empty: false },
   };
 }
@@ -121,13 +121,7 @@ export async function expandProductContext(options = {}) {
     root,
     ["context", id, "--depth", "1", "--format", "json", "--root", root],
     "context",
-    {
-      ...options,
-      maxOutputBytes: Math.min(
-        options.maxOutputBytes ?? PRODUCT_PROVIDER_DEFAULT_OUTPUT_BYTES,
-        maxEnvelopeBytes,
-      ),
-    },
+    options,
   );
   if (isUnknownId(result, id))
     return missingResult("context", provider, id, result.process);
@@ -163,27 +157,37 @@ export async function expandProductContext(options = {}) {
     body: selected.body,
     related,
   };
-  const projectedBytes = Buffer.byteLength(JSON.stringify(projected));
-  if (projectedBytes > maxEnvelopeBytes)
-    return operationFailure(
-      "context",
-      provider,
-      "envelope-overflow",
-      `Selected product content uses ${projectedBytes} bytes, above the ${maxEnvelopeBytes}-byte caller envelope.`,
-    );
-  return {
+  const outcome = {
     ...baseOutcome("context", provider),
     referenceState: "current",
     content: projected,
-    process: result.process,
+    process: publicProcess(result.process),
     coverage: {
       checked: 1 + related.length,
       relatedAvailable: report.related.length,
       relatedReturned: related.length,
       empty: false,
-      bytes: projectedBytes,
+      bytes: 0,
     },
   };
+  const serializedBytes = setSerializedEnvelopeBytes(outcome);
+  if (serializedBytes > maxEnvelopeBytes) {
+    const overflow = operationFailure(
+      "context",
+      provider,
+      "envelope-overflow",
+      `The complete selected context response requires at least ${serializedBytes} serialized bytes; the caller limit is ${maxEnvelopeBytes} bytes.`,
+      result.process,
+    );
+    overflow.coverage = {
+      checked: 0,
+      empty: true,
+      minimumEnvelopeBytes: serializedBytes,
+      maxEnvelopeBytes,
+    };
+    return overflow;
+  }
+  return outcome;
 }
 
 /** Verify PDaC citations in one explicit consumer scope and retain its full report. */
@@ -243,7 +247,7 @@ export async function verifyProductProviderCitations(options = {}) {
     ...(result.process?.cause
       ? { cause: result.process.cause, message: result.process.message }
       : {}),
-    process: result.process,
+    process: publicProcess(result.process),
     coverage: {
       checked: report.citations.length,
       empty: report.citations.length === 0,
@@ -682,8 +686,8 @@ function operationFailure(operation, provider, cause, message, processResult) {
   return {
     ...baseOutcome(operation, provider),
     cause,
-    message,
-    ...(processResult ? { process: processResult } : {}),
+    message: boundedDiagnostic(message),
+    ...(processResult ? { process: publicProcess(processResult) } : {}),
     coverage: { checked: 0, empty: true },
   };
 }
@@ -699,7 +703,7 @@ function missingResult(operation, provider, id, process) {
     referenceState: "missing",
     cause: "unknown-id",
     message: `ProductShape baseline does not contain '${id}'.`,
-    process,
+    process: publicProcess(process),
     coverage: { checked: 1, empty: false },
   };
 }
@@ -710,6 +714,40 @@ function baseOutcome(operation, provider) {
     availability: provider?.packageVersion ? "available" : "unavailable",
     packageVersion: provider?.packageVersion ?? null,
   };
+}
+
+function publicProcess(processResult) {
+  if (!processResult) return undefined;
+  const metadata = { ...processResult };
+  delete metadata.stdout;
+  delete metadata.stderr;
+  const diagnostic = boundedDiagnostic(processResult.stderr);
+  const message = boundedDiagnostic(processResult.message);
+  return {
+    ...metadata,
+    ...(diagnostic ? { stderr: diagnostic } : {}),
+    ...(message ? { message } : {}),
+  };
+}
+
+function boundedDiagnostic(value) {
+  if (typeof value !== "string") return value;
+  const limit = 2_048;
+  if (Buffer.byteLength(value) <= limit) return value;
+  const truncated = Buffer.from(value, "utf8")
+    .subarray(0, limit - Buffer.byteLength("…"))
+    .toString("utf8")
+    .replace(/\uFFFD$/u, "");
+  return `${truncated}…`;
+}
+
+function setSerializedEnvelopeBytes(outcome) {
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const bytes = Buffer.byteLength(JSON.stringify(outcome));
+    if (outcome.coverage.bytes === bytes) return bytes;
+    outcome.coverage.bytes = bytes;
+  }
+  return Buffer.byteLength(JSON.stringify(outcome));
 }
 
 async function findQualifiedPackageMetadata(cliPath) {

@@ -31,10 +31,11 @@ The initial operation table is:
 | Operation                   | Public invocation                                         | Output boundary                                                                                                    |
 | --------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | Selected metadata           | `inspect <ID> --format json`, cwd repository              | Validate id/type/title/status/path/digest and relation arrays; no body                                             |
-| Selected explicit expansion | `context <ID> --depth 1 --format json --root <repo>`      | Require `product-definition-as-code/context/v1alpha1`; project only selected requested bodies and related metadata |
+| Selected explicit expansion | `context <ID> --depth 1 --format json --root <repo>`      | Require `product-definition-as-code/context/v1alpha1`; return the selected body once, related metadata and bounded process metadata |
 | Existing PDaC checks        | `citations verify <consumer> --root <repo> --format json` | Require `product-definition-as-code/citations/v1alpha1`; retain all original per-citation statuses and diagnostics |
 
 `inspect` has no `--root`; cwd is part of its public contract. The provider handles its configured product root; no hardcoded model-path availability test and no draft-directory scanning. Public `graph` is excluded because it writes. Do not claim the public commands avoid internal compilation: ArcShape avoids preloading unrelated bodies into its own result/context.
+The caller's context envelope counts the UTF-8 bytes of the complete serialized adapter outcome, including content, coverage and process metadata. `coverage.bytes` records that complete success envelope. Captured stdout is parsed internally and never copied into the returned process object; citation reports remain structurally present once. If a selected context cannot fit, return `envelope-overflow` with the minimum complete response size instead of truncating the body.
 <!-- pdac:cite id="FR-PRODUCT-DEFINITION-LINKS" digest="sha256:74009436847602c7b25d8c5760d174ba41daf45dd7b0895ae0b9929c123d45fe" -->
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
 
