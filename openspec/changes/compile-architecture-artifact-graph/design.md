@@ -32,7 +32,7 @@ See proposal.md for motivation and specs/architecture-graph-index/spec.md for ob
 
 8. **Protect lightweight command startup.** The current dispatcher statically loads site and rendering handlers. Graph query routes should use per-command dynamic imports, with a fresh cached metadata path isolated from Markdown/browser rendering packages where feasible. Explicit compilation may load its parser dependencies. Do not claim startup or latency results until the admitted #142 seed is used in its measured environment.
 
-9. **Bound source-discovery concurrency without reusing mutable filesystem facts.** For each already-resolved directory, sort entries as today, then resolve child paths through the existing full-component containment check in batches of at most 32. Collect each batch in input order and process its outcomes sequentially in sorted depth-first order so role checks, symlink-alias/cycle ownership, and diagnostic ordering remain deterministic. Keep the existing per-file descriptor-bound read and post-read path/identity check; do not memoize parent resolutions across files or operations, trust Git status, or substitute timestamps for content. This keeps work bounded while overlapping independent filesystem waits. The alternative is to preserve serial entry checks, which is simpler but leaves each directory's independent checks waiting one at a time; a shared mutable path cache would save more calls but risks accepting a replaced ancestor. This changes neither the public graph envelope nor the cache format.
+9. **Bound discovery and stage private inventory optimizations.** Resolve sorted child paths in batches of at most 32, collect outcomes in input order and process sorted depth-first so roles, alias/cycle ownership and diagnostics remain deterministic. Public scope loaders and public/external-evidence readers retain the existing full-component pre/post checks. A private native-current CLI inventory may consolidate only repeated post-read ancestor checks for regular, non-symlink paths: preserve full fresh ancestor resolution and descriptor dev/ino binding before every read, then fresh canonical-target containment and leaf identity checks immediately afterward. Record directory identities immutably within that one inventory attempt and confirm every observed lineage before making its scope or captured bytes available. A changed identity invalidates the whole attempt; never refresh its trusted entry. Symlink/alias/unsupported topology, incomplete lineage or the attempt-local lineage bound restarts the complete existing verified inventory path with retained buffers discarded. Never mix partially optimized and fallback inventories, share observations between A/B or retries, memoize mutable parent resolutions, trust Git status, or substitute timestamps for content. Both complete inventories still enumerate and hash all classified bytes, configuration, roles, exclusions and supplementary selections. This first step does not remove any pre-read ancestor check, change graph/cache formats, or claim latency qualification. A larger discovery-based pre-read optimization requires separate design and implementation admission.
 10. **Coalesce raw and normalized digest work only when normalization is identity.** Inventory loading already computes SHA-256 over every raw byte. When that same byte sequence contains no carriage return (`0x0d`), reuse its raw hex digest for the `sha256-v1:` citation digest because the admitted v1 normalizer leaves every such byte unchanged. If any carriage return exists, call the admitted `computeArchitectureDigestV1` helper unchanged, covering both CRLF and lone-CR conversion. This preserves BOM, binary, subarray, and trailing-byte semantics without changing the helper API or skipping raw content reads. The alternative is to normalize and hash every file independently, which repeats allocation and hashing on the common no-CR path; no cache, timestamps, or Git metadata participate in this optimization.
 11. **Normalize configured roots with fail-closed linear path handling.** Reject absolute, empty, or separator-only roots before canonicalization so trimming cannot turn an unsafe absolute selection into the repository root. Remove valid trailing separators with a single backwards scan, then apply the existing leading `./` normalization and deduplication. Preserve relative-root behavior while making long trailing-separator input linear rather than relying on a backtracking suffix regex.
 
@@ -98,6 +98,27 @@ consumers keep their existing results; they may only reuse lookup data after an
 owner-scoped parity test establishes identical observations, never as cached
 freshness or decision approval.
 
+### Compact representation of the existing v2 cache
+
+Write the existing `.arcshape/cache/index-v2.json` envelope as compact JSON plus
+one final LF. Preserve the current envelope version, key order, field values,
+graph and citation-reference digests, graph/compiler/contract identities, and
+atomic temporary-file replacement. This changes only whitespace in newly
+written cache files; graph, query, validation, and publication output remain
+unchanged. Do not add a cache version, timestamp shortcut, dependency, or new
+serializer.
+
+Keep reading existing pretty-printed v2 files. The current JSON parser and
+semantic digest checks accept either whitespace representation. Both
+`index --check` and cached read-only queries must accept valid old v2 files
+without rewriting them. Preserve all corruption, freshness, source-capture, and
+read-only checks. Prove this through the actual index build, check, and cached
+query paths: compare parsed envelope data and public outputs, retain old-cache
+bytes across check/query, and run the existing malformed-cache regressions.
+Measure the byte difference against the exact prior pretty serialization on a
+small owned fixture as a size diagnostic only; task 6.4 remains the separate
+full S/L performance qualification.
+
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 
 ### Preserve the full validation universe for proposals
@@ -132,7 +153,6 @@ weakened relation rule is introduced.
 
 ## Risks / Trade-offs
 
-
 - [Portable content hashing increases warm-query filesystem work] → Preserve correctness first; use the admitted #142 measurements to target only qualified optimizations, and keep stale output impossible.
 - [Legacy reader discovery and graph discovery may classify files differently] → Extract a shared inventory contract and verify both consumers from the same fixtures, including unsupported typed outputs.
 - [A cache index could accidentally become a second source of truth] → Store only metadata, hashes, citations, and byte offsets; prove missing/corrupt cache recovery from sources.
@@ -151,3 +171,7 @@ Core inventory and graph compilation require the root agent to admit the exact #
 ## Open Questions
 
 None remain in the graph/freshness/overlay approach specified by the supplied R3 analysis. The exact admitted input shapes are gates above, not assumptions to resolve locally.
+
+### Normalized discovery exclusions
+
+For the existing graph source inventory, a normalized POSIX discovery exclusion path may compare only static default subtrees by exact equality or a slash-delimited prefix. Keep custom exclusion comparisons and ignore-pattern semantics unchanged. Supplementary/configured roots with unestablished normalization, other inputs and Windows retain the existing comparator. This is a lexical optimization: every source observation, hash, identity, containment check, discovery order and public result remains unchanged. Verify exact subtree/child, near-prefix sibling, case difference and raw dot/absolute input fallback behavior against the existing scope semantics. It supports no latency claim by itself.

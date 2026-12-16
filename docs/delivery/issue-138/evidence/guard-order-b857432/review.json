@@ -1,0 +1,65 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "reviewedRuntime": "3a1a1e65721c06851dadab419dd2b727b431da59",
+  "integratedRuntime": "b8574323845a7f9e32a44d9f838460c537a99dea",
+  "reviewedTestCorrection": "8d8d845b03b210ffce60c19e8ebbf5bb868ad062",
+  "combinedTestSource": "f4db5573e9000f8eef6af4c2a2395111477e0183",
+  "cliTree": "79e5b62cc5b158745f69b9656b6d725fdf265528",
+  "testsTree": "5c239842c25b3e4f3fe413f97cb1d2fbefdf3372",
+  "behavior": "Verify planned source guards before reconstructing a fresh plan, matching the existing-journal path. Ordinary source drift reports SOURCE_CHANGED; reconstruction and target/later source guards remain.",
+  "independentReview": "Sol READY for runtime3a1a1e and combined test correctionf4db557, conditional on root replay; root replay passes.",
+  "rootVerification": {
+    "fullSuite": {
+      "source": "b8574323845a7f9e32a44d9f838460c537a99dea",
+      "passed": 713,
+      "files": 62,
+      "seconds": 275.06,
+      "workers": 4,
+      "platform": "Linux x64",
+      "node": "22.22.1",
+      "retainedPrivateLog": "/home/juan/.cache/arcshape-138-reviewed-completion/full.log",
+      "sha256": "f0233eeae67d302b59a5e13b5f8a080206a1eef9c6deca2715458ca3bd92f7a5",
+      "countNote": "Fresh checkout before build. The earlier712/63 run included2 generated duplicate tests under dist/tests/check-product-model-status.test.js. No tracked test files were removed; this source adds3 cases to the710 source-case baseline."
+    },
+    "finalTestOnlyReplay": {
+      "source": "f4db5573e9000f8eef6af4c2a2395111477e0183",
+      "passed": 2,
+      "filtered": 16,
+      "files": 1,
+      "seconds": 83.87,
+      "journeys": ["localized non-Git", "localized dirty-Git"],
+      "retainedPrivateLog": "/home/juan/.cache/arcshape-138-reviewed-completion/combined-recovery.log",
+      "sha256": "bc68a74b658f523290fbe10e13773997d5d48d815896b8381e5a4c43094e06a8"
+    },
+    "quality": [
+      "schema generation",
+      "format",
+      "lint",
+      "types",
+      "build",
+      "strict native upgrade change",
+      "commit conventions"
+    ],
+    "citations": {
+      "documents": 69,
+      "current": 644,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 0,
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "observations": [
+    "Installed stale-source plan refuses before reconstruction and preserves observed adopter/package file bytes, with no plan journal.",
+    "Localized dirty-Git and non-Git journeys preserve source bytes through published interruption, resume, reapply and conflict-safe rollback; Git variant additionally binds HEAD, raw index and dirty/untracked status.",
+    "F-MIXED conflict preserves observed file bytes and actual dirty/ignored/untracked Git state.",
+    "Recording provider fixture has a successful direct-invocation positive control; default installed upgrade dry-run/apply do not invoke it. This instrumentation is separate from real qualified0.26 provider acceptance.",
+    "Cache absence is checked through parent directory entries, including files/directories/links, accepting onlyENOENT for a missing parent. File-byte inventory and later stale-cache content assertions remain."
+  ],
+  "sast": "Prior1b2d86f hosted analysis reported3 test-file check/use patterns. This test correction is locally reviewed/replayed; the new hosted analysis must establish its result. No suppression, threshold, timeout or workflow change.",
+  "remaining": "Native upgrade3.3/3.4 remain open for complete installed/platform acceptance. No full issue, performance, six-reader or stable-release qualification is claimed."
+}

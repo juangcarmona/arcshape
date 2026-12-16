@@ -12,7 +12,13 @@ pdac-scope: cited
 - [x] 2.2 Extend fixed expected sets to the bounded context/decision/impact measurement rows and validate actual ordered nonempty pages, explicit byte-budget/discovery omissions and cursor accounting against the fixture contract. Consume #133's actual visited/depth metrics, keep unavailable evidence unqualified and prove an empty, echoed, wrong or over-bound result cannot pass.
 - [x] 2.3 Run reduced installed-package diagnostics on the refined producer/runner with exact source/package/manifest identities. Report the bounded and deep cases separately, preserve earlier reports, and keep the binding S/L protocol and all other final rows open until executed.
 
+- [x] 2.4 Add focused native-current CLI transaction checks for two complete source inventories, retry on source/config/consumer changes, selected external-evidence confirmation after the second inventory, and verified-loader fallback when source capture exceeds its bound. These correctness checks do not qualify latency or replace final packed-package S/L measurements.
+
+- [x] 2.5 Reuse bounded bytes from the default index build's complete initial inventory to compile the whole graph and build citation references only after a matching full second inventory; retain the final scope scan, temporary-file checks, and atomic cache replacement. On incomplete or oversized capture, discard all buffers and restart the complete existing build path. Verify exact cache parity, reduced ordinary per-source reads, real-limit fallback, A/B/C mutation retry, and preservation of the prior cache after exhausted retries. Do not claim #142 latency qualification.
+
 Executed both reduced profiles at clean `85d4d68db0954a3b3fdc436a54cd5d714528c127` against the same packed artifact. See `docs/delivery/epic-129/evidence/installed-bounded-diagnostics-85d4.json` and its raw reports. The five fixed-oracle rows verify on each profile; three broad/deep rows remain unqualified diagnostics. Thresholds were not compared and final qualification below remains open.
+
+The focused transaction checks are in `tests/architecture-queries.test.mjs`; they verify behavior only and make no performance claim. Full qualification remains open under section 3.
 
 ## 3. Final #142 qualification
 

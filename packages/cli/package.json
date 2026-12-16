@@ -5,6 +5,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
+    "./src/architecture-artifacts/graph-core.mjs": null,
     "./*": "./*",
     "./architecture-artifacts": "./src/architecture-artifacts/index.mjs",
     "./architecture-artifacts/registry": "./src/architecture-artifacts/registry.mjs",

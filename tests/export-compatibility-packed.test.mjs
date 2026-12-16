@@ -378,6 +378,499 @@ describe("packed export compatibility", () => {
     packedUpgradeInterruptionTimeoutMs,
   );
 
+  it.each([
+    ["non-Git", false],
+    ["dirty Git", true],
+  ])(
+    "recovers a localized %s adopter without overwriting later edits",
+    (variant, withGit) =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin, packageDirectory } = packedFixture;
+        const root = join(
+          sandbox,
+          `packed-upgrade-localized-${withGit ? "dirty-git" : "non-git"}`,
+        );
+        await seedFixture(root, "F-CORE");
+        const docsRoot = "docs/arquitectura-local";
+        await cp(
+          resolve(packageRoot, "../../examples/starwars-deathstar/es"),
+          join(root, docsRoot),
+          { recursive: true },
+        );
+        const readmePath = join(root, docsRoot, "README.md");
+        const seededReadme = await readFile(readmePath);
+        const outOf09AdrPath = join(root, "docs/adr/ADR-2026-12-existing.md");
+        const outOf09Adr = Buffer.from(
+          "# Existing decision\n\nStatus: Accepted\n\nKeep this record unchanged.\n",
+        );
+        await mkdir(dirname(outOf09AdrPath), { recursive: true });
+        await writeFile(outOf09AdrPath, outOf09Adr);
+        const pins = await seedPackedUpgradeCitationStates(root, publicBin);
+        await assertPackedUpgradeCitationStates(root, publicBin, pins);
+        const git = (args) =>
+          execFileSync("git", args, {
+            cwd: root,
+            stdio: ["ignore", "pipe", "pipe"],
+          });
+        if (withGit) {
+          await writeFile(
+            join(root, ".gitignore"),
+            "node_modules/\n.arcshape/cache/\n",
+          );
+          git(["init", "--quiet"]);
+          git(["config", "user.name", "ArcShape Test"]);
+          git(["config", "user.email", "test@example.invalid"]);
+          git(["add", "--all"]);
+          git(["commit", "--quiet", "-m", "seed localized adopter"]);
+        }
+        const dirtyReadme = Buffer.concat([
+          seededReadme,
+          Buffer.from("\nLocal unsaved architecture note.\n"),
+        ]);
+        await writeFile(readmePath, dirtyReadme);
+        const untrackedNotePath = join(root, docsRoot, ".local-state");
+        const untrackedNote = Buffer.from(
+          "Authored outside the migration operation.\n",
+        );
+        await writeFile(untrackedNotePath, untrackedNote);
+        const staleCachePath = join(root, ".arcshape/cache/index-v2.json");
+        const staleCache = Buffer.from('{"schema":"old-index"}\n');
+        if (!withGit)
+          await expect(lstat(join(root, ".git"))).rejects.toMatchObject({
+            code: "ENOENT",
+          });
+        const captureGitState = async () => ({
+          head: git(["rev-parse", "HEAD"]).toString().trim(),
+          status: git([
+            "status",
+            "--porcelain=v1",
+            "--untracked-files=all",
+            "--ignored=matching",
+          ]).toString(),
+          index: await readFile(join(root, ".git/index")),
+        });
+        const assertGitPreserved = async (expected) => {
+          if (!withGit) return;
+          const current = await captureGitState();
+          expect(current.head).toBe(expected.head);
+          expect(current.index).toEqual(expected.index);
+          const unrelatedStatus = (status) =>
+            status
+              .split("\n")
+              .filter(Boolean)
+              .filter((line) => {
+                const path = line.slice(3);
+                return (
+                  path !== ".arcshape/config.yaml" &&
+                  !path.startsWith(".arcshape/upgrades/")
+                );
+              });
+          expect(unrelatedStatus(current.status)).toEqual(
+            unrelatedStatus(expected.status),
+          );
+          expect(await readFile(readmePath)).toEqual(dirtyReadme);
+          expect(await readFile(untrackedNotePath)).toEqual(untrackedNote);
+        };
+        const dirtyGitBaseline = withGit ? await captureGitState() : null;
+        if (withGit) {
+          expect(dirtyGitBaseline.status).toContain(` M ${docsRoot}/README.md`);
+          expect(dirtyGitBaseline.status).toContain(
+            `?? ${docsRoot}/.local-state`,
+          );
+        }
+        const planPath = join(
+          sandbox,
+          `localized-${withGit ? "dirty-git" : "non-git"}-plan.json`,
+        );
+        const absentCacheBefore = await byteInventory(root, ["node_modules/"]);
+        let cacheParentEntries = [];
+        try {
+          cacheParentEntries = await readdir(dirname(staleCachePath));
+        } catch (error) {
+          if (error.code !== "ENOENT") throw error;
+        }
+        expect(
+          cacheParentEntries.some(
+            (entry) => entry.toLowerCase() === "index-v2.json",
+          ),
+        ).toBe(false);
+        expect(absentCacheBefore.has(".arcshape/cache/index-v2.json")).toBe(
+          false,
+        );
+        const absentCacheDryRun = await runInstalledCli(
+          `localized ${variant} dry run with absent cache`,
+          publicBin,
+          root,
+          [
+            "upgrade",
+            "--dry-run",
+            "--docs",
+            docsRoot,
+            "--section-profile",
+            "01,05,09",
+            "--format",
+            "json",
+          ],
+        );
+        expect(absentCacheDryRun.exitCode, absentCacheDryRun.stderr).toBe(0);
+        expect(await byteInventory(root, ["node_modules/"])).toEqual(
+          absentCacheBefore,
+        );
+        await assertGitPreserved(dirtyGitBaseline);
+        await expect(
+          lstat(join(root, ".arcshape/upgrades")),
+        ).rejects.toMatchObject({
+          code: "ENOENT",
+        });
+
+        await mkdir(dirname(staleCachePath), { recursive: true });
+        await writeFile(staleCachePath, staleCache);
+        const staleCacheGitState = withGit ? await captureGitState() : null;
+        const staleCacheBefore = await byteInventory(root, ["node_modules/"]);
+        const dryRun = await runInstalledCli(
+          `localized ${variant} dry run with stale cache`,
+          publicBin,
+          root,
+          [
+            "upgrade",
+            "--dry-run",
+            "--docs",
+            docsRoot,
+            "--section-profile",
+            "01,05,09",
+            "--format",
+            "json",
+          ],
+        );
+        expect(dryRun.exitCode, dryRun.stderr).toBe(0);
+        const plan = JSON.parse(dryRun.stdout).plan;
+        expect(plan.source.docs).toBe(docsRoot);
+        expect(plan.operations).toEqual([
+          expect.objectContaining({
+            id: "append-section-profile/v1",
+            target: ".arcshape/config.yaml",
+          }),
+        ]);
+        const adrLocationReview = plan.manualActions.find(
+          ({ code }) => code === "ADR_LOCATION_REVIEW",
+        );
+        expect(adrLocationReview).toMatchObject({
+          files: expect.arrayContaining(["docs/adr/ADR-2026-12-existing.md"]),
+          message:
+            "ADR-like files outside section 09 need an explicit reviewed mapping; no relocation is planned.",
+        });
+        await expectByteInventory(root, staleCacheBefore, ["node_modules/"]);
+        await assertGitPreserved(staleCacheGitState);
+        expect(await readFile(staleCachePath)).toEqual(staleCache);
+        await assertGitPreserved(staleCacheGitState);
+        await writeFile(planPath, `${JSON.stringify(plan)}\n`);
+
+        const unrelatedBefore = await byteInventory(root, [
+          "node_modules/",
+          ".arcshape/config.yaml",
+          ".arcshape/upgrades/",
+        ]);
+        const packageBefore = await byteInventory(packageDirectory);
+        const instrumentation = await writeUpgradeCheckpointInstrumentation(
+          sandbox,
+          publicBin,
+          "localized-non-git-published",
+        );
+        const apply = spawnInstrumentedInstalledCli(
+          root,
+          planPath,
+          "published",
+          instrumentation,
+        );
+        expect(await waitForUpgradeCheckpoint(apply, "published")).toEqual({
+          type: "upgrade-checkpoint",
+          phase: "published",
+        });
+        const configPath = join(root, ".arcshape/config.yaml");
+        const originalConfig = Buffer.from(
+          "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+        );
+        const expectedConfig = Buffer.concat([
+          originalConfig,
+          Buffer.from(plan.operations[0].parameters.suffix),
+        ]);
+        expect(await readFile(configPath)).toEqual(expectedConfig);
+        await assertGitPreserved(staleCacheGitState);
+        const journal = join(root, ".arcshape/upgrades", plan.planId);
+        const preimage = JSON.parse(
+          await readFile(join(journal, "preimages/0.json"), "utf8"),
+        );
+        expect(preimage).toMatchObject({
+          exists: true,
+          digest: plan.operations[0].expected.digest,
+        });
+        expect(Buffer.from(preimage.bytes, "base64")).toEqual(
+          Buffer.from(
+            "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+          ),
+        );
+        const interrupted = await interruptPackedCliChild(apply);
+        expect(interrupted.code === 0 && interrupted.signal === null).toBe(
+          false,
+        );
+        await expectByteInventory(root, unrelatedBefore, [
+          "node_modules/",
+          ".arcshape/config.yaml",
+          ".arcshape/upgrades/",
+        ]);
+        expect(await readFile(configPath)).toEqual(expectedConfig);
+
+        const resumed = await runInstalledCli(
+          `localized ${variant} resume after published interruption`,
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(resumed.exitCode, resumed.stderr).toBe(0);
+        expect(resumed.stdout).toContain(`Upgrade applied (${plan.planId})`);
+        expect(await readFile(configPath)).toEqual(expectedConfig);
+        await assertGitPreserved(staleCacheGitState);
+        const reapplied = await runInstalledCli(
+          `localized ${variant} recognizes completed reapplication`,
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(reapplied.exitCode, reapplied.stderr).toBe(0);
+        expect(reapplied.stdout).toContain(
+          `Upgrade already-applied (${plan.planId})`,
+        );
+        expect(await readFile(configPath)).toEqual(expectedConfig);
+        await assertGitPreserved(staleCacheGitState);
+
+        const laterEdit = Buffer.concat([
+          expectedConfig,
+          Buffer.from("# Kept later adopter edit\n"),
+        ]);
+        await writeFile(configPath, laterEdit);
+        const rollback = await runInstalledCli(
+          `localized ${variant} rollback preserves later target edit`,
+          publicBin,
+          root,
+          ["upgrade", "--rollback", planPath],
+        );
+        expect(rollback.exitCode).toBe(1);
+        expect(rollback.stderr).toContain("ROLLBACK_POSTCONDITION_MISMATCH");
+        expect(await readFile(configPath)).toEqual(laterEdit);
+        await assertGitPreserved(staleCacheGitState);
+        await assertPackedUpgradeCitationStates(root, publicBin, pins);
+        await expectByteInventory(root, unrelatedBefore, [
+          "node_modules/",
+          ".arcshape/config.yaml",
+          ".arcshape/upgrades/",
+        ]);
+        expect(await readFile(readmePath)).toEqual(dirtyReadme);
+        expect(await readFile(untrackedNotePath)).toEqual(untrackedNote);
+        expect(await readFile(outOf09AdrPath)).toEqual(outOf09Adr);
+        expect(await readFile(staleCachePath)).toEqual(staleCache);
+        await expectByteInventory(packageDirectory, packageBefore);
+      }),
+    packedCitationLifecycleTimeoutMs,
+  );
+
+  it(
+    "refuses an installed upgrade plan after a selected source changes",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin, packageDirectory } = packedFixture;
+        const root = join(sandbox, "packed-upgrade-stale-source");
+        await seedFixture(root, "F-CORE");
+        const configPath = join(root, ".arcshape/config.yaml");
+        const originalConfig = Buffer.from("schema: arcshape/v1\n");
+        await writeFile(configPath, originalConfig);
+        const sourcePath = join(
+          root,
+          "docs/architecture/01-section-01/README.md",
+        );
+        const planPath = join(sandbox, "packed-upgrade-stale-source-plan.json");
+        const packageBefore = await byteInventory(packageDirectory);
+        const planned = await runInstalledCli(
+          "packed upgrade plan before a selected source edit",
+          publicBin,
+          root,
+          [
+            "upgrade",
+            "--dry-run",
+            "--section-profile",
+            "01,05,09",
+            "--format",
+            "json",
+          ],
+        );
+        expect(planned.exitCode, planned.stderr).toBe(0);
+        const plan = JSON.parse(planned.stdout).plan;
+        expect(plan.source.inventory).toContainEqual(
+          expect.objectContaining({
+            path: "docs/architecture/01-section-01/README.md",
+          }),
+        );
+        expect(plan.operations).toContainEqual(
+          expect.objectContaining({
+            id: "append-section-profile/v1",
+            target: ".arcshape/config.yaml",
+          }),
+        );
+        await writeFile(planPath, `${JSON.stringify(plan)}\n`);
+
+        const changedSource = Buffer.concat([
+          await readFile(sourcePath),
+          Buffer.from("\nAn authored edit after planning.\n"),
+        ]);
+        await writeFile(sourcePath, changedSource);
+        const beforeApply = await byteInventory(root);
+        const apply = await runInstalledCli(
+          "packed upgrade refuses the stale selected source plan",
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(apply.exitCode).toBe(1);
+        expect(`${apply.stderr}\n${apply.stdout}`).toContain("SOURCE_CHANGED");
+        await expectByteInventory(root, beforeApply);
+        await expectByteInventory(packageDirectory, packageBefore);
+        expect(await readFile(sourcePath)).toEqual(changedSource);
+        expect(await readFile(configPath)).toEqual(originalConfig);
+        await expect(
+          lstat(join(root, ".arcshape/upgrades", plan.planId)),
+        ).rejects.toMatchObject({ code: "ENOENT" });
+      }),
+    packedUpgradeInterruptionTimeoutMs,
+  );
+
+  it(
+    "refuses an installed plan when an absent configuration target collides",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin, packageDirectory } = packedFixture;
+        const root = join(sandbox, "packed-upgrade-target-collision");
+        await seedFixture(root, "F-CORE");
+        const configPath = join(root, ".arcshape/config.yaml");
+        await rm(configPath);
+        const cachePath = join(root, ".arcshape/cache/index-v2.json");
+        const cacheBytes = Buffer.from('{"schema":"stale-cache"}\n');
+        await mkdir(dirname(cachePath), { recursive: true });
+        await writeFile(cachePath, cacheBytes);
+        const planPath = join(
+          sandbox,
+          "packed-upgrade-target-collision-plan.json",
+        );
+        const packageBefore = await byteInventory(packageDirectory);
+        const authoredBeforePlan = await byteInventory(root);
+
+        const planned = await runInstalledCli(
+          "packed upgrade plan with an absent configuration target",
+          publicBin,
+          root,
+          ["upgrade", "--dry-run", "--format", "json"],
+        );
+        expect(planned.exitCode, planned.stderr).toBe(0);
+        const plan = JSON.parse(planned.stdout).plan;
+        expect(plan.operations).toEqual([
+          expect.objectContaining({
+            id: "create-project-config/v1",
+            target: ".arcshape/config.yaml",
+            expected: { exists: false },
+          }),
+        ]);
+        await expectByteInventory(root, authoredBeforePlan);
+        expect(await readFile(cachePath)).toEqual(cacheBytes);
+        await writeFile(planPath, `${JSON.stringify(plan)}\n`);
+
+        const collisionBytes = Buffer.from("owner data\n");
+        await writeFile(configPath, collisionBytes);
+        const beforeApply = await byteInventory(root);
+        const apply = await runInstalledCli(
+          "packed upgrade refuses the unexpected configuration target",
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(apply.exitCode).toBe(1);
+        expect(`${apply.stderr}\n${apply.stdout}`).toContain("TARGET_CHANGED");
+        await expectByteInventory(root, beforeApply);
+        await expectByteInventory(packageDirectory, packageBefore);
+        expect(await readFile(configPath)).toEqual(collisionBytes);
+        expect(await readFile(cachePath)).toEqual(cacheBytes);
+        await expect(
+          lstat(join(root, ".arcshape/upgrades", plan.planId)),
+        ).rejects.toMatchObject({ code: "ENOENT" });
+      }),
+    packedUpgradeInterruptionTimeoutMs,
+  );
+
+  it(
+    "keeps an installed qualified provider uninvoked during default upgrade planning and apply",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin, packageDirectory } = packedFixture;
+        const root = join(sandbox, "packed-upgrade-default-provider");
+        await seedFixture(root, "F-CORE");
+        const configPath = join(root, ".arcshape/config.yaml");
+        await writeFile(
+          configPath,
+          "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+        );
+        const providerFixture = await writeInvocationRecordingProvider(root);
+        const packageBefore = await byteInventory(packageDirectory);
+        const markerAbsent = async () =>
+          expect(lstat(providerFixture.markerPath)).rejects.toMatchObject({
+            code: "ENOENT",
+          });
+
+        const directInvocation = await runCommand(
+          process.execPath,
+          [providerFixture.bin, "inspect", "FR-ARC42-DOCUMENTATION"],
+          { cwd: root, timeoutMs: 10_000 },
+        );
+        expect(directInvocation.exitCode, directInvocation.stderr).toBe(0);
+        expect(await readFile(providerFixture.markerPath, "utf8")).toBe(
+          "invoked\n",
+        );
+        await rm(providerFixture.markerPath);
+
+        const planPath = join(
+          sandbox,
+          "packed-upgrade-default-provider-plan.json",
+        );
+        const dryRun = await runInstalledCli(
+          "packed default upgrade with qualified provider installed",
+          publicBin,
+          root,
+          [
+            "upgrade",
+            "--dry-run",
+            "--section-profile",
+            "01,05,09",
+            "--format",
+            "json",
+          ],
+        );
+        expect(dryRun.exitCode, dryRun.stderr).toBe(0);
+        const report = JSON.parse(dryRun.stdout);
+        expect(report.plan.provider).toBe("not-requested");
+        expect(report).not.toHaveProperty("providerValidation");
+        await markerAbsent();
+        await writeFile(planPath, `${JSON.stringify(report.plan)}\n`);
+
+        const apply = await runInstalledCli(
+          "packed default upgrade apply with qualified provider installed",
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(apply.exitCode, apply.stderr).toBe(0);
+        expect(apply.stdout).toContain("Upgrade applied");
+        await markerAbsent();
+        await expectByteInventory(packageDirectory, packageBefore);
+      }),
+    packedProviderIntegrationTimeoutMs,
+  );
+
   it(
     "preserves current and stale public pins through packed upgrade recovery",
     () =>
@@ -386,6 +879,15 @@ describe("packed export compatibility", () => {
         const root = join(sandbox, "packed-upgrade-citation-lifecycle");
         await seedFixture(root, "F-CORE");
         const pins = await seedPackedUpgradeCitationStates(root, publicBin);
+        await mkdir(join(root, ".product"), { recursive: true });
+        await writeFile(
+          join(root, ".product/provider-mappings.json"),
+          '{"externalMappings":[{"name":"shared","path":"../shared"}]}\n',
+        );
+        await writeFile(
+          join(root, ".arcshape/agent-capabilities.json"),
+          '{"schema":"arcshape/agent-capabilities-v1","capabilities":[]}\n',
+        );
         const configPath = join(root, ".arcshape/config.yaml");
         const originalConfig = await readFile(configPath);
         const planPath = join(sandbox, "packed-upgrade-citation-plan.json");
@@ -396,6 +898,18 @@ describe("packed export compatibility", () => {
           ".arcshape/config.yaml",
           ".arcshape/upgrades/",
         ]);
+        expect(preservedBefore.has(".product/provider-mappings.json")).toBe(
+          true,
+        );
+        expect(preservedBefore.has(".arcshape/agent-capabilities.json")).toBe(
+          true,
+        );
+        const expectAuthoredBytesUnchanged = () =>
+          expectByteInventory(root, preservedBefore, [
+            "node_modules/",
+            ".arcshape/config.yaml",
+            ".arcshape/upgrades/",
+          ]);
         await assertPackedUpgradeCitationStates(root, publicBin, pins);
         const dryRun = await runInstalledCli(
           "packed citation-bearing upgrade dry run",
@@ -444,12 +958,14 @@ describe("packed export compatibility", () => {
           phase: "published",
         });
         expect(await readFile(configPath)).toEqual(expectedConfig);
+        await expectAuthoredBytesUnchanged();
 
         const interrupted = await interruptPackedCliChild(apply);
         expect(interrupted.code === 0 && interrupted.signal === null).toBe(
           false,
         );
         expect(await readFile(configPath)).toEqual(expectedConfig);
+        await expectAuthoredBytesUnchanged();
 
         const resumed = await runInstalledCli(
           "plain packed CLI resumes citation-bearing upgrade",
@@ -462,6 +978,7 @@ describe("packed export compatibility", () => {
           `Upgrade applied (${report.plan.planId})`,
         );
         expect(await readFile(configPath)).toEqual(expectedConfig);
+        await expectAuthoredBytesUnchanged();
 
         const reapplied = await runInstalledCli(
           "plain packed CLI recognizes citation-bearing reapplication",
@@ -473,6 +990,7 @@ describe("packed export compatibility", () => {
         expect(reapplied.stdout).toContain(
           `Upgrade already-applied (${report.plan.planId})`,
         );
+        await expectAuthoredBytesUnchanged();
 
         const rolledBack = await runInstalledCli(
           "plain packed CLI rolls back citation-bearing upgrade",
@@ -483,11 +1001,7 @@ describe("packed export compatibility", () => {
         expect(rolledBack.exitCode, rolledBack.stderr).toBe(0);
         expect(await readFile(configPath)).toEqual(originalConfig);
         await assertPackedUpgradeCitationStates(root, publicBin, pins);
-        await expectByteInventory(root, preservedBefore, [
-          "node_modules/",
-          ".arcshape/config.yaml",
-          ".arcshape/upgrades/",
-        ]);
+        await expectAuthoredBytesUnchanged();
         await expectByteInventory(packageDirectory, packageBefore);
         expect(await realpath(pins.providerLink)).toBe(
           pins.providerPackageRoot,
@@ -704,7 +1218,53 @@ describe("packed export compatibility", () => {
           join(docs, "01-section-01/README.md"),
           join(docs, "01-section-01.md"),
         );
+        const git = (args) =>
+          execFileSync("git", args, {
+            cwd: mixedRoot,
+            stdio: ["ignore", "pipe", "pipe"],
+          });
+        await writeFile(
+          join(mixedRoot, ".gitignore"),
+          ".ignored-local.md\n.arcshape/cache/\n",
+        );
+        git(["init", "--quiet"]);
+        git(["config", "user.name", "ArcShape Test"]);
+        git(["config", "user.email", "test@example.invalid"]);
+        git(["add", "--all"]);
+        git(["commit", "--quiet", "-m", "seed mixed layout conflict"]);
+        const trackedReadme = join(docs, "01-section-01/README.md");
+        await writeFile(
+          trackedReadme,
+          `${await readFile(trackedReadme, "utf8")}\nLocal unsaved note.\n`,
+        );
+        await writeFile(
+          join(docs, ".local-state"),
+          "Hidden untracked architecture content.\n",
+        );
+        await writeFile(
+          join(mixedRoot, ".ignored-local.md"),
+          "Ignored local content.\n",
+        );
+        await mkdir(join(mixedRoot, ".arcshape/cache"), { recursive: true });
+        await writeFile(
+          join(mixedRoot, ".arcshape/cache/index-v2.json"),
+          '{"schema":"stale-cache"}\n',
+        );
         const mixedBefore = await byteInventory(mixedRoot);
+        const mixedHead = git(["rev-parse", "HEAD"]).toString().trim();
+        const mixedStatus = git([
+          "status",
+          "--porcelain=v1",
+          "--untracked-files=all",
+          "--ignored=matching",
+        ]).toString();
+        const mixedIndex = await readFile(join(mixedRoot, ".git/index"));
+        expect(mixedStatus).toContain(
+          " M docs/architecture/01-section-01/README.md",
+        );
+        expect(mixedStatus).toContain("?? docs/architecture/.local-state");
+        expect(mixedStatus).toContain("!! .ignored-local.md");
+        expect(mixedStatus).toContain("!! .arcshape/cache/");
         const mixed = await runInstalledCli(
           "packed mixed layout conflict",
           publicBin,
@@ -722,6 +1282,21 @@ describe("packed export compatibility", () => {
           },
         });
         await expectByteInventory(mixedRoot, mixedBefore);
+        expect(git(["rev-parse", "HEAD"]).toString().trim()).toBe(mixedHead);
+        expect(await readFile(join(mixedRoot, ".git/index"))).toEqual(
+          mixedIndex,
+        );
+        expect(
+          git([
+            "status",
+            "--porcelain=v1",
+            "--untracked-files=all",
+            "--ignored=matching",
+          ]).toString(),
+        ).toBe(mixedStatus);
+        await expect(
+          lstat(join(mixedRoot, ".arcshape/upgrades")),
+        ).rejects.toMatchObject({ code: "ENOENT" });
 
         const unknownRoot = join(sandbox, "packed-upgrade-unknown-layout");
         await mkdir(join(unknownRoot, "docs/architecture"), {
@@ -2500,6 +3075,40 @@ async function expectByteInventory(root, expected, excludedPaths = []) {
     expect(actual.get(path), `unchanged adopter bytes: ${path}`).toEqual(
       content,
     );
+}
+
+async function writeInvocationRecordingProvider(root) {
+  const packageRoot = join(root, "node_modules/@prodshape/cli");
+  const bin = join(packageRoot, "dist/bin.js");
+  const markerPath = join(packageRoot, "provider-invoked.txt");
+  await mkdir(dirname(bin), { recursive: true });
+  await writeFile(
+    join(packageRoot, "package.json"),
+    `${JSON.stringify(
+      {
+        name: "@prodshape/cli",
+        version: "0.26.0",
+        type: "module",
+        engines: { node: ">=22.0.0" },
+        bin: { prodshape: "dist/bin.js" },
+      },
+      null,
+      2,
+    )}\n`,
+  );
+  await writeFile(
+    bin,
+    [
+      'import { writeFile } from "node:fs/promises";',
+      'import { dirname, join } from "node:path";',
+      'import { fileURLToPath } from "node:url";',
+      "const packageRoot = dirname(dirname(fileURLToPath(import.meta.url)));",
+      'await writeFile(join(packageRoot, "provider-invoked.txt"), "invoked\\n");',
+      'process.stdout.write("{}\\n");',
+      "",
+    ].join("\n"),
+  );
+  return { bin, markerPath };
 }
 
 async function seedPackedUpgradeCitationStates(root, publicBin) {

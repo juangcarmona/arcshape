@@ -1,0 +1,63 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "measuredWorker": "6e554095b01a53d602d3c9851908eba289c29af1",
+  "integratedSource": "8f4a012257008eb970b7866b75512aae944ab310",
+  "cliGitTree": "98a11fdd95c9a20955775995f963d5f1a67d0940",
+  "sourceBinding": "Integrated CLI package tree equals measured worker CLI package tree. Source checkout, actual npm tarball and environment are separately recorded in raw report; integrated root was not repacked for this run.",
+  "kind": "ineligible reduced diagnostic",
+  "qualificationEligible": false,
+  "warmups": 1,
+  "samplesPerQuery": 1,
+  "buildSamplesPerProfile": 1,
+  "S": {
+    "artifacts": 1000,
+    "seedFiles": 1202,
+    "sourceBytes": 7564087,
+    "buildMilliseconds": 3399.476,
+    "queryMillisecondsRange": [
+      1013.24,
+      1432.566
+    ],
+    "inventoriesMatch": true
+  },
+  "L": {
+    "artifacts": 10000,
+    "seedFiles": 12002,
+    "sourceBytes": 64536604,
+    "buildMilliseconds": 24657.231,
+    "queryMillisecondsRange": [
+      7293.618,
+      9374.876
+    ],
+    "inventoriesMatch": true
+  },
+  "limits": [
+    "Shared concurrent host; minimum resources checked but isolation not established.",
+    "One fresh-process sample per query; no qualifying p95 or threshold comparison.",
+    "Five fixed oracle rows verified per profile; three broad/deep rows remain unqualified diagnostics.",
+    "No statistically proven paired speedup is inferred from older unpaired samples.",
+    "Query and absent-cache build objectives remain open; no stable eligibility, real-reader outcome or full-epic completion."
+  ],
+  "files": {
+    "report.json": {
+      "bytes": 92983,
+      "sha256": "0cf15b97476468df945ef911f5b814569cd5293c9eada27be1562f29e259302b"
+    }
+  },
+  "retainedPrivateCopies": {
+    "run.log": {
+      "bytes": 93067,
+      "sha256": "d891f76636d5a7cd76f8d9782604681220cffcf1b884ff821dd624a54dfdc72a",
+      "path": "/home/juan/.cache/arcshape-142-index-diagnostic/run.log"
+    },
+    "summary.json": {
+      "bytes": 12489,
+      "sha256": "9da07576997cf494029874bb120859400ba6d3ea1c876511525a4784b32513fd",
+      "path": "/home/juan/.cache/arcshape-142-index-diagnostic/summary.json"
+    }
+  },
+  "retention": "Commit the full raw report once; its stdout copy and extracted summary remain private to avoid duplicating the same measurements."
+}

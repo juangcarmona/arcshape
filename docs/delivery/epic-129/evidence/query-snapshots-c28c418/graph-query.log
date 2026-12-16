@@ -1,0 +1,13 @@
+
+> test
+> vitest run tests/architecture-graph.test.mjs tests/architecture-queries.test.mjs
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-142-reviewed-query-integration/arcshape
+
+
+ Test Files  2 passed (2)
+      Tests  110 passed (110)
+   Start at  18:50:52
+   Duration  67.79s (transform 734ms, setup 0ms, import 1.23s, tests 73.36s, environment 0ms)
+

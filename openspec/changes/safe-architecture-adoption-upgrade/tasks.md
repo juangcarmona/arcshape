@@ -39,3 +39,7 @@
 
 - Sync/archive only actual completed delivery tasks after review and preserve exact canonical spec history through the native OpenSpec workflow.
 - Keep isolated candidate integration distinct from issue closure, #142/#143 qualification, real-reader stable eligibility, release-line merge and package publication.
+
+## Installed functional follow-up — 2026-12-16
+
+Sol accepted the source-guard ordering fix and strengthened cache-absence observation. Root passes 713 source tests in a fresh checkout, the two localized Git/non-Git journeys after the final test-only correction, quality checks, strict native validation and 644 current active citations. [Exact sources, oracles and limits](../../../docs/delivery/issue-138/evidence/guard-order-b857432/review.json) distinguish the recording-provider instrument from real qualified provider acceptance. Tasks 3.3 and 3.4 stay open for complete installed/platform acceptance and current hosted analysis; this is a bounded functional increment.

@@ -1,0 +1,43 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "source": "162a034e0df4b291c4d78dc4e337426c566b81a1",
+  "reviewedWorker": "6e554095b01a53d602d3c9851908eba289c29af1",
+  "packageTreeBinding": "git diff worker -- packages/cli is empty; dispatcher and public async API unchanged.",
+  "review": "Sol READY6e55409 after initial inventory SOURCE_CHANGED retry regression was fixed.",
+  "rootReplay": {
+    "passed": 114,
+    "files": 3,
+    "seconds": 84.02,
+    "coverage": [
+      "full graph and query suites",
+      "actual installed package smoke"
+    ],
+    "environment": "Linux Node22.22.1, two workers; existing Firefox library directory and repository CI browser policy"
+  },
+  "meaningfulProof": [
+    "Exact cache-byte and citation-order parity against the previous path.",
+    "Real64MiB+1 capture overflow restarts wholly through verified legacy path.",
+    "Default capture reuse reduces redundant reads; custom loader and --check retain old behavior.",
+    "A/B/C guards and atomic publication preserve old cache on source changes.",
+    "Owned atomic replacement during initial inventory is red onb017 and green on6e; one replacement retries, repeated replacements fail SOURCE_CHANGED without temp/cache damage."
+  ],
+  "files": {
+    "root.log": {
+      "bytes": 404,
+      "sha256": "05cc8d350dd4c41a406c21ba0b68241d445cf89e44dcc563d31c24e62598c29e"
+    },
+    "author-red.log": {
+      "bytes": 1268,
+      "sha256": "55e8b0ba753f0d5041b45c3a29f955ffab4c546a539e4f6b6ab06532bb81ac66"
+    }
+  },
+  "limits": [
+    "Runtime correctness checks, not S/L latency qualification.",
+    "Earlier701-case full local suite qualifies query-only source; this incremental114-case replay qualifies the combined changed graph/query/index/package paths.",
+    "Required hosted CI and final platform/adopter/reader qualification remain separate.",
+    "Stable release146 held; six actual readers0/6."
+  ]
+}

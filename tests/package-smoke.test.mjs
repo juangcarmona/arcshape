@@ -97,8 +97,12 @@ describe("packed ArcShape package", () => {
           "./architecture-artifacts/graph",
           "./architecture-artifacts/queries",
           "./product-provider-v1",
+          "./src/architecture-artifacts/graph-core.mjs",
         ].sort(),
       );
+      expect(
+        packageJson.exports["./src/architecture-artifacts/graph-core.mjs"],
+      ).toBeNull();
       expect(
         packageJson.exports["./architecture-artifacts/evidence/digest"],
       ).toBe("./src/architecture-artifacts/evidence/digest.mjs");
@@ -231,6 +235,10 @@ const projectSchema = await import("@arcshape/cli/architecture-artifacts/schemas
 const citationDigest = await import("@arcshape/cli/architecture-artifacts/citations/digest-v1");
 const evidenceDigest = await import("@arcshape/cli/architecture-artifacts/evidence/digest");
 const graphApi = await import("@arcshape/cli/architecture-artifacts/graph");
+const graphSourceApi = await import("@arcshape/cli/src/architecture-artifacts/graph.mjs");
+let privateGraphImportCode;
+try { await import("@arcshape/cli/src/architecture-artifacts/graph-core.mjs"); }
+catch (error) { privateGraphImportCode = error.code; }
 const citationsApi = await import("@arcshape/cli/architecture-artifacts/citations");
 const queryApi = await import("@arcshape/cli/architecture-artifacts/queries");
 const productProviderApi = await import("@arcshape/cli/product-provider-v1");
@@ -246,6 +254,8 @@ if (citationDigest.computeArchitectureDigestV1(new Uint8Array()).length !== 74) 
 const coverage = api.sectionCoverageFor({ schema: "arcshape/v1", "section-profile": ["05", "01"] }, ["12", "05"]);
 if (coverage.profileSource !== "declared" || coverage.expectedSections.join(",") !== "01,05" || coverage.unlistedSections.join(",") !== "12") process.exit(6);
 if (!graphResult.graph || graphResult.graph.nodes.length !== 0 || graphResult.diagnostics.length !== 0 || graphResult.source !== "memory" || !graphResult.scope?.root) process.exit(7);
+const graphExports = ["architectureGraphMatchesScope", "compileArchitectureGraph", "compileArchitectureGraphFromSources", "createProposalGraph", "isPathWithin", "loadFreshArchitectureGraph", "loadProjectScope", "readRepositoryEvidence", "readScopedSource", "runArchitectureIndex", "selectArchitectureLifecycle", "verifyArchitectureGraphSnapshot"];
+if (JSON.stringify(Object.keys(graphApi).sort()) !== JSON.stringify(graphExports) || JSON.stringify(Object.keys(graphSourceApi).sort()) !== JSON.stringify(graphExports) || privateGraphImportCode !== "ERR_PACKAGE_PATH_NOT_EXPORTED") process.exit(13);
 if (typeof queryApi.runArchitectureQuery !== "function") process.exit(8);
 if (citationsResult.schema !== "arcshape/citations-v1" || citationsResult.exitCode !== 0 || !citationsResult.coverage.empty || citationsApi.parseArchitectureCitations("plain text").length !== 0) process.exit(9);
 if (productProviderResult.schema !== "arcshape/product-provider-v1" || !["disabled", "absent"].includes(productProviderResult.availability) || productProviderResult.process) process.exit(10);

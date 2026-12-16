@@ -1,0 +1,101 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "reviewedSource": "4271b0f4ce49468fdfc0acbad35eda797c5fb273",
+  "rootFullSuiteSource": "99ac6e9a07b485259bc2892ef5abd39161295169",
+  "cliTree": "13d093aa457c5c5f2a02602514f0a8a86f6c6fc5",
+  "scope": "Private synchronous native-current queries only. Full pre-read checks, post-read leaf/canonical checks, final immutable bounded lineage and complete verified fallback remain. Public/custom/async index readers are unchanged.",
+  "independentReview": "Sol READY at exact 4271b0f after correction of stable-file-symlink fallback and a meaningful final-lineage-only directory replacement test that preserves selected file identity.",
+  "rootVerification": {
+    "fullLocalSuite": {
+      "passed": 710,
+      "files": 63,
+      "seconds": 248.28,
+      "workers": 4,
+      "node": "22.22.1",
+      "platform": "Linux x64",
+      "vite": "8.3.7",
+      "retainedPrivateLog": "/home/juan/.cache/arcshape-142-reviewed-integration/full-99ac6e9.log",
+      "sha256": "31175e3a9436ec1845eaec42d13dd6d29319e50f7bf52ce02d93c023fd8eec31",
+      "environment": {
+        "GITHUB_ACTIONS": "true",
+        "PUPPETEER_SKIP_DOWNLOAD": "true",
+        "LD_LIBRARY_PATH": "/home/juan/.cache/arcshape-browser-libs/extracted/usr/lib/x86_64-linux-gnu"
+      }
+    },
+    "limits": "Local full suite only; required hosted current-head CI and main integration remain separate.",
+    "quality": [
+      "generated schema check",
+      "format",
+      "lint",
+      "typecheck",
+      "build"
+    ],
+    "nativeStrict": {
+      "passed": 1,
+      "failed": 0,
+      "change": "compile-architecture-artifact-graph"
+    },
+    "citations": {
+      "documents": 72,
+      "bound": 69,
+      "exempt": 3,
+      "current": 698,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 0,
+      "errors": 0,
+      "warnings": 0,
+      "unclassified": 0
+    },
+    "routing": {
+      "reviewedSource": "a582c3d4f33ed9d68cf47ffeeb05ebb2e4416914",
+      "integratedSource": "ccc1dafbb0c88e7b5ce06ae3cbe7b1c51d7b27a4",
+      "independentReview": "Sol READY after correcting the no-request oracle to count every generated unit script.",
+      "passed": 1,
+      "browsers": [
+        "Chromium",
+        "Firefox"
+      ],
+      "seconds": 14.36,
+      "observations": [
+        "Unknown artifact route requests no generated unit resource.",
+        "An actually removed resource returns 404; restoring identical bytes and Retry returns 200.",
+        "Back/Forward selects the exact moved artifact identity."
+      ],
+      "retainedPrivateLog": "/home/juan/.cache/arcshape-142-reviewed-integration/routing-final.log",
+      "sha256": "9629f162902070ec08f29ce8c668214d8d5b3701968563d814e4191366e1780d",
+      "limit": "Test-only changes after the complete suite; CLI package tree remains identical."
+    }
+  },
+  "authorFocusedVerification": {
+    "passed": 120,
+    "files": 4,
+    "suites": [
+      "graph",
+      "queries",
+      "query-race",
+      "performance-query-rows"
+    ],
+    "retainedPrivateLog": "/home/juan/.cache/arcshape-142-inventory/frozen-suites.log",
+    "sha256": "42fb31c5fea56371304171197168dc4d19b21aca9e00753e823d584121004611"
+  },
+  "diagnostic": {
+    "file": "diagnostic.json",
+    "sha256": "52432168f163c97b837f9f9be37f53d41bbff1c203665a1a6826d0e43350e52b",
+    "source": "4271b0f4ce49468fdfc0acbad35eda797c5fb273",
+    "tarballSha256": "d2f987d3defc61da17e4fe8ce7eae0cf21805d716cdc2f687be31de1555f84ab",
+    "status": "diagnostic-only",
+    "qualificationEligible": false,
+    "protocol": "One warmup, one spawned sample per query, one build sample per S/L profile; shared host; no qualifying p95 or threshold pass.",
+    "limits": [
+      "Five fixed-oracle rows verify per profile; three broad/deep rows remain unqualified.",
+      "No statistically proven paired speedup is inferred.",
+      "The earlier pre-freeze run is not used as final evidence.",
+      "Both source inventories match and final indexes are current.",
+      "Full sampling protocol, latency objectives and six real readers remain open."
+    ]
+  }
+}

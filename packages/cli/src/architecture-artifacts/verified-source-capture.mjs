@@ -8,6 +8,7 @@ export function createVerifiedSourceByteCollector(limits = {}) {
     failed: false,
     maxBytes: limits.maxBytes ?? DEFAULT_MAX_BYTES,
     maxEntries: limits.maxEntries ?? DEFAULT_MAX_ENTRIES,
+    roles: limits.roles ?? ["architecture", "consumer"],
   };
 }
 
@@ -15,7 +16,7 @@ export function appendVerifiedSourceBytes(collector, item, bytes) {
   if (
     !collector ||
     collector.failed ||
-    !item.roles.some((role) => ["architecture", "consumer"].includes(role))
+    !item.roles.some((role) => collector.roles.includes(role))
   )
     return;
   const totalBytes = collector.totalBytes + bytes.length;

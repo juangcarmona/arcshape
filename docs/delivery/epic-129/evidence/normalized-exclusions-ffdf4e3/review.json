@@ -1,0 +1,65 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "reviewedSource": "d2e80f76e2c91aff930e133bb3aaec66ad615423",
+  "integratedSource": "ffdf4e3e14a665f08c422f17306ef8b1eb0495bd",
+  "cliTree": "0855efff14a933a33c18d83b5a5c7638afcf90d5",
+  "scope": "Static default exclusion comparisons at normalized POSIX discovery paths only; custom/raw/Windows paths retain the comparator. All filesystem observations, hashing and identity/containment checks remain.",
+  "independentReview": "Sol READY at exact d2e80f76 after fixing case-insensitive directory creation and moving per-path eligibility outside the default-root loop.",
+  "rootVerification": {
+    "fullSuite": {
+      "passed": 712,
+      "files": 63,
+      "seconds": 240.44,
+      "workers": 4,
+      "node": "22.22.1",
+      "platform": "Linux x64",
+      "sha256": "b4d30e96fbb1ef32da493275f7d2c52a47e607f7881884066288e78ee35acd96",
+      "retainedPrivateLog": "/home/juan/.cache/arcshape-142-reviewed-integration/full-ffdf4e3.log"
+    },
+    "quality": ["schema generation", "format", "lint", "typecheck", "build"],
+    "nativeStrict": "compile-architecture-artifact-graph valid",
+    "citations": {
+      "documents": 72,
+      "current": 698,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 0,
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "workObservation": {
+    "oldSource": "4271b0f4ce49468fdfc0acbad35eda797c5fb273",
+    "newSource": "d2e80f76e2c91aff930e133bb3aaec66ad615423",
+    "samplesPerSource": 1,
+    "mode": "Native-source canonical list query; exact source archives with shared donor dependencies; exported node:path wrappers call original functions and synchronize builtin ESM exports; startup included.",
+    "old": {
+      "resolve": 1010676,
+      "relative": 449116
+    },
+    "new": {
+      "resolve": 569636,
+      "relative": 228596
+    },
+    "identicalOutputSha256": "906966134a34a05ac1a567e1ac7c3ea83406d007859e8e0c79ea38ba313c0620",
+    "manifestFiles": 12002,
+    "manifestBytes": 64536604,
+    "unchangedManifestInventorySha256": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46",
+    "cacheCurrentBeforeAndAfter": true,
+    "unchangedCacheSha256": "a9ef75fdba0cff561b1d528ca5607b12c76a4c70de8e7c299084ce91c0c72278",
+    "instrumentationSha256": "f402c5f7453a685d7c31ec9cd1f1e90fb19a177bb4e9578b7eefa7db6ff73441",
+    "rawCountHashes": {
+      "old-count.json": "1beb6f00f86200135691fc32f6c6cb02a54287eea17bcf7c47ab857a91ab22e8",
+      "new-count.json": "bd4f125b7feb272f78ce083558dcf5ed2d4c36856f9227c19f61909e6072fcd8"
+    },
+    "retainedPrivateEvidence": "/home/juan/.cache/arcshape-142-path-count",
+    "limits": "Near-L fixture has13 extra architecture READMEs and2 manifest helpers outside graph inventory; shared host, one instrumented observation per source. Function calls are not syscalls. No latency, paired speedup, canonical S/L qualification or threshold pass is claimed."
+  },
+  "remaining": "Historical preimplementation admission chronology and full performance qualification remain open; hosted CI, main merge, broader adopter acceptance and six real-reader sessions are separate.",
+  "publishedEquivalentSource": "07bbdc7da74c05fae0cc83cdac4e329e87041f66",
+  "sourceNormalization": "One unpublished commit body was wrapped to satisfy the existing100-character limit. The published equivalent source has the identical whole Git tree as the original root-tested ffdf4e3; runtime and test bytes are unchanged.",
+  "testsTree": "19e1853da1b7d5c581dbe3a4b8084042540b7ba2"
+}

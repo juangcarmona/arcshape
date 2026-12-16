@@ -1,0 +1,33 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "source": "4efe71325e8a3cba9a053cd413d84fbfeb1db492",
+  "workerSource": "c01a60ce0d7069266e2a2c152cbc44368809755f",
+  "review": "Sol READY c01a60c after config post-resume/reapply, cache absence and exactADR diagnostic assertions were strengthened.",
+  "rootReplay": {
+    "passed": 15,
+    "files": 1,
+    "seconds": 206.24,
+    "scope": "complete installed packed compatibility fixture, not a name-filtered run",
+    "node": "v22.22.1",
+    "platform": "Linux x64",
+    "workers": 1,
+    "log": "packed.log",
+    "sha256": "5faf35d8916b247f44df0affdd13c149df8d9d5742431ae8c79dee53b2459d00"
+  },
+  "journey": [
+    "Repository Spanish example under a configured localized architecture root; existing out-of-section09 ADR; no Git repository.",
+    "Full byte inventories verify no-write dry-run with explicitly absent and then stale cache.",
+    "Actual installed child pauses at published checkpoint; normal CLI resumes and reapplies.",
+    "Actual config bytes equal expected migrated config after resume and again after reapply, before later edit.",
+    "Later config edit survives rollback; precise conflict is reported, source and package bytes preserved."
+  ],
+  "pinScope": "Current/stale native and public ProductShape pins are supplementary preservation checks in a separate canonical F-CORE root. They are not selected Spanish-root pin migration evidence.",
+  "limits": [
+    "Controlled documented repository example, not independent customer-adopter or human acceptance.",
+    "This supplies the combined AC7/AC9 functional journey. Whole138 matrix/current-head hosted qualification and main integration remain open.",
+    "Stable release146 held; six actual readers0/6."
+  ]
+}
