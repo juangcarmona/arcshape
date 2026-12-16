@@ -1911,7 +1911,7 @@ function serialize(result, format) {
     lines.push(
       `Omitted: ${result.omissions.count} (${result.omissions.reason})`,
     );
-  if (result.coverage)
+  if (result.coverage?.reviewComplete !== undefined)
     lines.push(`reviewComplete: ${result.coverage.reviewComplete}`);
   if (result.coverage?.traversal) {
     lines.push(

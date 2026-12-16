@@ -460,6 +460,19 @@ describe("bounded architecture queries", () => {
       expect(text.output).toContain(
         `Traversal: distinctVisitedIdentities=${data.coverage.traversal.distinctVisitedIdentities}; maximumDiscoveredDepth=${data.coverage.traversal.maximumDiscoveredDepth}`,
       );
+      expect(text.output).toContain("reviewComplete: false");
+      const graphText = await query(root, [
+        "graph",
+        "--id",
+        "IF-RESERVE",
+        "--format",
+        "text",
+      ]);
+      expect(graphText.exitCode, graphText.error).toBe(0);
+      expect(graphText.output).toContain(
+        "Traversal: distinctVisitedIdentities=",
+      );
+      expect(graphText.output).not.toContain("reviewComplete:");
     } finally {
       await rm(root, { recursive: true, force: true });
     }
