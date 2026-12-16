@@ -488,9 +488,9 @@ async function renderPage(
     renderer.link = (token) => {
       const localPage = resolvePageLink(page.source, token.href, pageBySource);
       if (!localPage) return renderLink(token);
-      const target = pageRecords[localPage.source];
+      const target = pageRecords[localPage.page.source];
       if (!target?.pageId) return renderLink(token);
-      return `<a href="${escapeHtml(pageUrl(baseUrl, target.pageId))}"${token.title ? ` title="${escapeHtml(token.title)}"` : ""}>${token.text}</a>`;
+      return `<a href="${escapeHtml(`${pageUrl(baseUrl, target.pageId)}${localPage.fragment}`)}"${token.title ? ` title="${escapeHtml(token.title)}"` : ""}>${token.text}</a>`;
     };
     parts.push(await marked.parse(page.body, { renderer }));
   }
@@ -540,7 +540,8 @@ function resolvePageLink(source, href, pageBySource) {
   )
     return null;
   const target = decodeURIComponent(url.pathname).replace(/^\/+/, "");
-  return pageBySource.get(target) ?? null;
+  const page = pageBySource.get(target);
+  return page ? { page, fragment: url.hash } : null;
 }
 
 async function getPage(baseUrl, pageId, auth) {

@@ -107,9 +107,30 @@ describe("architecture exports after the supported upgrade", () => {
           join(vaultRoot, "01-introduction-and-goals/README.md"),
           "utf8",
         ),
-      ).toContain("../08-crosscutting-concepts/diagram-gallery.md");
+      ).toContain(
+        "../08-crosscutting-concepts/diagram-gallery.md#diagram-source",
+      );
+      expect(
+        await readFile(
+          join(vaultRoot, "01-introduction-and-goals/README.md"),
+          "utf8",
+        ),
+      ).toContain(
+        "../09-architecture-decisions/ADR-0042-preserved.md#decision-record",
+      );
+      expect(
+        await readFile(join(vaultRoot, "_arcshape-provenance.md"), "utf8"),
+      ).toContain("does not implement qualified ArcShape Explorer routes");
 
       const confluencePages = new Map();
+      confluencePages.set("single", {
+        id: "single",
+        title: "Single-page architecture",
+        spaceId: "space",
+        status: "current",
+        version: { number: 1 },
+        body: { storage: { value: "<p></p>" } },
+      });
       vi.stubGlobal("fetch", async (input, init = {}) => {
         const url = new URL(input);
         expect(url.origin).toBe("https://example.atlassian.net");
@@ -146,6 +167,28 @@ describe("architecture exports after the supported upgrade", () => {
       });
       process.env.CONFLUENCE_EMAIL = "fixture@example.invalid";
       process.env.CONFLUENCE_API_TOKEN = "local-only-token";
+      const singlePage = await runSync([
+        "confluence",
+        "--base-url",
+        "https://example.atlassian.net/wiki",
+        "--page-id",
+        "single",
+      ]);
+      expect(singlePage.exitCode).toBe(0);
+      const singleHtml = confluencePages.get("single").body.storage.value;
+      expect(singleHtml).toContain(
+        '<a href="../09-architecture-decisions/ADR-0042-preserved.md#decision-record">Decision heading</a>',
+      );
+      expect(singleHtml).toContain(
+        '<a href="../08-crosscutting-concepts/diagram-gallery.md#diagram-source">Diagram source</a>',
+      );
+      expect(singleHtml).toContain(
+        "Single-page Confluence preserves authored file-relative links and heading fragments",
+      );
+      expect(singleHtml).toContain(
+        "External exports do not implement qualified ArcShape Explorer artifact routes",
+      );
+
       const confluence = await runSync([
         "confluence",
         "--base-url",
@@ -189,11 +232,17 @@ describe("architecture exports after the supported upgrade", () => {
       expect(percentTargetOutcome?.pageId).toBeTruthy();
       const includedHtml = confluencePages.get(includedSourceOutcome.pageId)
         .body.storage.value;
-      expect(includedHtml).toContain(`pageId=${hashTargetOutcome.pageId}`);
-      expect(includedHtml).toContain(`pageId=${percentTargetOutcome.pageId}`);
+      expect(includedHtml).toContain(
+        `<a href="https://example.atlassian.net/wiki/pages/viewpage.action?pageId=${hashTargetOutcome.pageId}#hash-heading">Relative to hash target</a>`,
+      );
+      expect(includedHtml).toContain(
+        `<a href="https://example.atlassian.net/wiki/pages/viewpage.action?pageId=${percentTargetOutcome.pageId}#root-heading">Root-relative to percent target</a>`,
+      );
       const percentHtml = confluencePages.get(percentSourceOutcome.pageId).body
         .storage.value;
-      expect(percentHtml).toContain(`pageId=${percentTargetOutcome.pageId}`);
+      expect(percentHtml).toContain(
+        `<a href="https://example.atlassian.net/wiki/pages/viewpage.action?pageId=${percentTargetOutcome.pageId}#percent-heading">Relative to percent target</a>`,
+      );
       const adrOutcome = confluence.outcomes.find(
         (outcome) => outcome.source === `docs/architecture/${adrPath}`,
       );
@@ -209,8 +258,12 @@ describe("architecture exports after the supported upgrade", () => {
       expect(diagramOutcome?.pageId).toBeTruthy();
       const introductionHtml = confluencePages.get(introductionOutcome.pageId)
         .body.storage.value;
-      expect(introductionHtml).toContain(`pageId=${adrOutcome.pageId}`);
-      expect(introductionHtml).toContain(`pageId=${diagramOutcome.pageId}`);
+      expect(introductionHtml).toContain(
+        `<a href="https://example.atlassian.net/wiki/pages/viewpage.action?pageId=${adrOutcome.pageId}#decision-record">Decision heading</a>`,
+      );
+      expect(introductionHtml).toContain(
+        `<a href="https://example.atlassian.net/wiki/pages/viewpage.action?pageId=${diagramOutcome.pageId}#diagram-source">Diagram source</a>`,
+      );
       const pageBodies = [...confluencePages.values()].map(
         (page) => page.body.storage.value,
       );
@@ -221,6 +274,27 @@ describe("architecture exports after the supported upgrade", () => {
       expect(pageBodies.some((body) => body.includes("Fixture Mermaid"))).toBe(
         true,
       );
+      expect(
+        pageBodies.some((body) =>
+          body.includes(
+            "External exports do not implement qualified ArcShape Explorer artifact routes",
+          ),
+        ),
+      ).toBe(true);
+      expect(
+        pageBodies.some((body) =>
+          body.includes(
+            "Native and Mermaid source documents remain readable references",
+          ),
+        ),
+      ).toBe(true);
+      expect(
+        pageBodies.some((body) =>
+          body.includes(
+            "Confluence link fragments are preserved from Markdown; heading-anchor conventions and remote fragment resolution are not verified.",
+          ),
+        ),
+      ).toBe(true);
       expect(
         pageBodies.some((body) => body.includes("ArcShape source provenance")),
       ).toBe(true);
@@ -271,7 +345,7 @@ async function seedUpgradeFixture(root) {
   );
   await writeFile(
     join(docs, "01-introduction-and-goals/README.md"),
-    `---\ntitle: introduction and goals\narc42-section: "01"\ndescription: Upgrade compatibility fixture.\n---\n\n# Introduction and goals\n\n[Decision](../09-architecture-decisions/ADR-0042-preserved.md)\n\n[Diagram](../08-crosscutting-concepts/diagram-gallery.md)\n`,
+    `---\ntitle: introduction and goals\narc42-section: "01"\ndescription: Upgrade compatibility fixture.\n---\n\n# Introduction and goals\n\n[Decision heading](../09-architecture-decisions/ADR-0042-preserved.md#decision-record)\n\n[Diagram source](../08-crosscutting-concepts/diagram-gallery.md#diagram-source)\n`,
   );
   await writeFile(
     join(docs, "08-crosscutting-concepts/diagram-gallery.md"),
@@ -293,12 +367,12 @@ async function seedIncludedLinks(directory) {
   await Promise.all([
     writeFile(
       join(hashDirectory, "starting-note.md"),
-      "# Hash path\n\n[Relative target](target.md)\n\n[Root-relative target](/docs/extra/a%23b/target.md)\n\n[Encoded percent target](/docs/extra/literal%252F/target.md)\n",
+      "# Hash path\n\n[Relative to hash target](target.md#hash-heading)\n\n[Root-relative to percent target](/docs/extra/literal%252F/target.md#root-heading)\n",
     ),
     writeFile(join(hashDirectory, "target.md"), "# Hash target\n"),
     writeFile(
       join(percentDirectory, "starting-note.md"),
-      "# Percent path\n\n[Relative target](target.md)\n",
+      "# Percent path\n\n[Relative to percent target](target.md#percent-heading)\n",
     ),
     writeFile(join(percentDirectory, "target.md"), "# Percent target\n"),
   ]);

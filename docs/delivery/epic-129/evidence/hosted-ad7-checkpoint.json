@@ -1,0 +1,138 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "sourceRevision": "ad7a0b95b9ddd41c24f5e9ce9fba6c4e492d4b7d",
+  "runs": [
+    {
+      "id": 49786780848,
+      "name": "Security",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49786780848"
+    },
+    {
+      "id": 49786781013,
+      "name": "Publish ArcShape engineering portal",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49786781013"
+    },
+    {
+      "id": 49786781045,
+      "name": "CodeQL",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49786781045"
+    },
+    {
+      "id": 49786781086,
+      "name": "Assurance",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49786781086"
+    },
+    {
+      "id": 49786780978,
+      "name": "CI",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49786780978"
+    }
+  ],
+  "qualityJobs": [
+    {
+      "id": 153383774269,
+      "name": "Product model",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49786780978/job/153383774269"
+    },
+    {
+      "id": 153383774632,
+      "name": "Quality / windows-latest / Node 24",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49786780978/job/153383774632"
+    },
+    {
+      "id": 153383774727,
+      "name": "Quality / macos-latest / Node 22",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49786780978/job/153383774727"
+    },
+    {
+      "id": 153383774752,
+      "name": "Quality / ubuntu-latest / Node 24",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49786780978/job/153383774752"
+    },
+    {
+      "id": 153383774792,
+      "name": "Repository conventions",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49786780978/job/153383774792"
+    },
+    {
+      "id": 153383774830,
+      "name": "Quality / ubuntu-latest / Node 22",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49786780978/job/153383774830"
+    },
+    {
+      "id": 153383774921,
+      "name": "Quality / windows-latest / Node 22",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49786780978/job/153383774921"
+    },
+    {
+      "id": 153383774954,
+      "name": "Quality / macos-latest / Node 24",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49786780978/job/153383774954"
+    }
+  ],
+  "failures": [
+    {
+      "job": 153383774632,
+      "scope": "Windows Node24",
+      "cases": [
+        {
+          "file": "tests/architecture-publication.test.mjs",
+          "line": 1223,
+          "error": "Expected long-title selection detail was absent after immediate search reset; 5000ms assertion timeout."
+        },
+        {
+          "file": "tests/export-compatibility-packed.test.mjs",
+          "line": 37,
+          "error": "Whole test exceeded120000ms; cleanup also reported EBUSY while the adopter directory remained in use."
+        }
+      ],
+      "passed": 628,
+      "failed": 2,
+      "skipped": 13
+    },
+    {
+      "job": 153383774921,
+      "scope": "Windows Node22",
+      "cases": [
+        {
+          "file": "tests/export-compatibility-packed.test.mjs",
+          "line": 37,
+          "error": "Whole test exceeded120000ms; cleanup also reported EBUSY while the adopter directory remained in use."
+        }
+      ],
+      "passed": 629,
+      "failed": 1,
+      "skipped": 13
+    }
+  ],
+  "scope": "Exact hosted checkpoint. Linux and macOS Node22/24 pass. Security, CodeQL, assurance and portal pass. Windows logs no longer report ENOTCACHED, but the packed-install timeout prevents an offline-install qualification claim. The committed TLS-key finding from a362 is resolved by the passing scan. Windows remains failed. Later local fixes need a new hosted run."
+}

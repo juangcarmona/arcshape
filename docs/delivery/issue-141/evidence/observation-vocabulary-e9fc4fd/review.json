@@ -1,0 +1,16 @@
+{
+  "source": "6f6643d22d3303c7f6d8d4323de68344f30f762e",
+  "reviewedWorker": "e9fc4fdf22fc3d8901725fbbc348ef943e289092",
+  "task": "2.4",
+  "review": "Sol confirmed the whole task from actual adapter source plus executed public-provider state evidence. Root independently passed the focused integration test.",
+  "results": {
+    "passed": 1,
+    "seconds": 27.12
+  },
+  "defaultProviderEvidence": "The real installed, permitted public provider is present during the successful default projection. Source tracing confirms its only verification call is guarded by includeProduct. This is an exercised default plus source-path confirmation; subprocess counts are not instrumented.",
+  "scope": "Native and PDaC vocabulary, causes, availability, as-of and unchecked states remain independent through actual sanitized output. Public CLI fixtures establish states. Product body text is absent; source bytes remain unchanged. No live-service or hosted platform qualification.",
+  "raw": {
+    "file": "integrated-state.log",
+    "sha256": "c66d1a61af49ac68e2d1a5fe598eafb00e40332d9e830450e1379cc7ccd69a3c"
+  }
+}

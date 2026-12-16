@@ -333,11 +333,22 @@ describe("export provenance observations", () => {
     expect(html).toContain("unavailable / navigation current");
     expect(html).toContain("as of memory");
     expect(html).toContain("as of current-working-tree");
+    expect(html).toContain(
+      "availability available; as of current-working-tree",
+    );
     expect(html).toContain("current → FR-ARC42-DOCUMENTATION");
     expect(html).toContain("stale → FR-CLI-COMMANDS");
     expect(html).toContain("unresolved → FR-EXPORT-UNRESOLVED");
     expect(html).not.toContain("<!-- pdac:cite");
     expect(html).not.toContain("ArcShape must help maintainers");
+    expect(await readFile(join(root, consumerPath))).toEqual(sourceBytes);
+
+    const defaultWithProvider = await sync("default");
+    expect(defaultWithProvider.exitCode).toBe(0);
+    const defaultHtml = pages.get("default").body.storage.value;
+    expect(defaultHtml).toContain("not-requested");
+    expect(defaultHtml).not.toContain("availability available");
+    expect(defaultHtml).not.toContain("ArcShape must help maintainers");
     expect(await readFile(join(root, consumerPath))).toEqual(sourceBytes);
 
     await rm(providerPackage, { recursive: true, force: true });
@@ -362,13 +373,6 @@ describe("export provenance observations", () => {
     );
     expect(absentProviderHtml).not.toContain("<!-- pdac:cite");
     expect(absentProviderHtml).not.toContain("ArcShape must help maintainers");
-    expect(await readFile(join(root, consumerPath))).toEqual(sourceBytes);
-
-    const standalone = await sync("default");
-    expect(standalone.exitCode).toBe(0);
-    const defaultHtml = pages.get("default").body.storage.value;
-    expect(defaultHtml).toContain("not-requested");
-    expect(defaultHtml).not.toContain("availability absent");
     expect(await readFile(join(root, consumerPath))).toEqual(sourceBytes);
   }, 60_000);
 });

@@ -1,0 +1,13 @@
+
+> test
+> vitest run --run tests/export-compatibility-packed.test.mjs
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-141-final-cold-cache
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  11:34:26
+   Duration  40.82s (transform 54ms, setup 0ms, import 108ms, tests 40.45s, environment 0ms)
+

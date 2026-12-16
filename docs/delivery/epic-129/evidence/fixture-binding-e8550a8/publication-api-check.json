@@ -1,0 +1,71 @@
+{
+  "sourceRevision": "ad7a0b95b9ddd41c24f5e9ce9fba6c4e492d4b7d",
+  "profiles": {
+    "S": {
+      "manifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+      "inventorySha256": "4b95d27da3b9ef87d30213ea6634d2f3374e6048fff05e7ba48c0e2ebdacc2dd",
+      "generatorVersion": "1.2.0",
+      "seed": "arcshape-a14-perf-seed-v1",
+      "fileCount": 1202,
+      "artifactCount": 1000,
+      "authoredRelationshipCount": 5000,
+      "consumerCount": 200,
+      "authoredUtf8Bytes": 7564087,
+      "graphTypedArtifactCount": 1000,
+      "graphInventoryFileCount": 1200,
+      "sourceLifecycle": {
+        "current": 1000,
+        "proposed": 0,
+        "superseded": 0
+      },
+      "reviewPublication": {
+        "schema": "arcshape/publication-v1",
+        "selectedStatuses": [
+          "current",
+          "proposed",
+          "superseded"
+        ],
+        "typedArtifactCount": 1000,
+        "nodeLifecycle": {
+          "current": 1000,
+          "proposed": 0,
+          "superseded": 0
+        },
+        "unitBodyCount": 0
+      }
+    },
+    "L": {
+      "manifestSha256": "e38899b3e9cd97d49a2c7d754c0082d82224d2343ff94acd5ec33748c1764447",
+      "inventorySha256": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46",
+      "generatorVersion": "1.2.0",
+      "seed": "arcshape-a14-perf-seed-v1",
+      "fileCount": 12002,
+      "artifactCount": 10000,
+      "authoredRelationshipCount": 50000,
+      "consumerCount": 2000,
+      "authoredUtf8Bytes": 64536604,
+      "graphTypedArtifactCount": 10000,
+      "graphInventoryFileCount": 12000,
+      "sourceLifecycle": {
+        "current": 10000,
+        "proposed": 0,
+        "superseded": 0
+      },
+      "reviewPublication": {
+        "schema": "arcshape/publication-v1",
+        "selectedStatuses": [
+          "current",
+          "proposed",
+          "superseded"
+        ],
+        "typedArtifactCount": 10000,
+        "nodeLifecycle": {
+          "current": 10000,
+          "proposed": 0,
+          "superseded": 0
+        },
+        "unitBodyCount": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+
+> test
+> vitest run --run tests/export-compatibility-packed.test.mjs
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  12:02:05
+   Duration  40.63s (transform 42ms, setup 0ms, import 78ms, tests 40.32s, environment 0ms)
+

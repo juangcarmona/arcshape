@@ -1,0 +1,18 @@
+{
+  "profile": "S",
+  "artifactCount": 1000,
+  "authoredRelationshipCount": 5000,
+  "consumerDocumentCount": 200,
+  "authoredUtf8Bytes": {
+    "total": 7564087,
+    "architectureArtifacts": 7438290,
+    "consumerDocuments": 116250,
+    "selectedSourceEvidence": 9547,
+    "artifactFrontmatter": 477034,
+    "artifactBodies": 6961256,
+    "syntheticEvidenceNoteBytes": 253740,
+    "syntheticEvidenceNoteIsIncludedInArtifactBodies": true
+  },
+  "inventorySha256": "4b95d27da3b9ef87d30213ea6634d2f3374e6048fff05e7ba48c0e2ebdacc2dd",
+  "manifestPath": "/tmp/arcshape-140-full-producer-fixture/S/manifest.json"
+}

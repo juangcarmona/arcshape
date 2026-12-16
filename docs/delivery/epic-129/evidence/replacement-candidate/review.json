@@ -38,7 +38,82 @@
     }
   },
   "scope": "Each raw file is bound to its own source revision. Current package/source integration is not a full hosted platform, performance, human or stable-release qualification.",
-  "coldCache": "A separate retained cold-cache replay is pending on frozen integrated source; the current local packed run alone does not prove a fresh cache.",
+  "coldCache": {
+    "source": "2ad026b4fe9e5761d542ac549415255b768fbc86",
+    "freshCache": "/tmp/arcshape-141-final-cold-cache.nHyIK6",
+    "steps": [
+      {
+        "name": "npm-ci",
+        "exitCode": 0,
+        "wallSeconds": 192.73
+      },
+      {
+        "name": "peer-cache-prep",
+        "exitCode": 0,
+        "wallSeconds": 1.16
+      },
+      {
+        "name": "packed-test",
+        "exitCode": 0,
+        "wallSeconds": 41.84
+      }
+    ],
+    "scope": "New empty-cache npm ci, exact pinned peer preparation, then actual packed offline adopter install and exports for F-LEGACY/F-MIXED/F-CORE. The installed ProductShape absence assertion passes. Local Linux evidence; hosted platform and full qualification remain separate.",
+    "raw": [
+      {
+        "file": "cold-cache-2ad026b/npm-ci.status",
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      {
+        "file": "cold-cache-2ad026b/npm-ci.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "cold-cache-2ad026b/npm-ci.stdout",
+        "sha256": "1c82fa560a4e6d1f1c97ce2149d47011e9ce879e86ca5ebad60f2c22e33f0417"
+      },
+      {
+        "file": "cold-cache-2ad026b/npm-ci.time",
+        "sha256": "6224ace244f594dd1807e8bacebd6bd30c0cad5b0baae6c370426a7f1be31c08"
+      },
+      {
+        "file": "cold-cache-2ad026b/packed-test.status",
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      {
+        "file": "cold-cache-2ad026b/packed-test.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "cold-cache-2ad026b/packed-test.stdout",
+        "sha256": "ff1c29ce85d346e0f8a433cda9c06cbf46194dfee88ca27a946ef89ba3bb6216"
+      },
+      {
+        "file": "cold-cache-2ad026b/packed-test.time",
+        "sha256": "1a32155fc2008d8fe06aef2d5dc93a023868da031203b8446a60f7719f55578a"
+      },
+      {
+        "file": "cold-cache-2ad026b/peer-cache-prep.status",
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      {
+        "file": "cold-cache-2ad026b/peer-cache-prep.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "cold-cache-2ad026b/peer-cache-prep.stdout",
+        "sha256": "430cbdcc791685f3f40db435ace1efa7eaddb1a98bc45d3a26636f94f53d3f46"
+      },
+      {
+        "file": "cold-cache-2ad026b/peer-cache-prep.time",
+        "sha256": "f287aa13cd10a4363e2be50220922435272d0d6059069b1e31889b9d389ab5c4"
+      },
+      {
+        "file": "cold-cache-2ad026b/provenance.txt",
+        "sha256": "faf0a1542b931e8e4c731f4bc4a7da7eeaccc9e4d0217af1420edce76bb089fc"
+      }
+    ]
+  },
   "raw": [
     {
       "file": "packed-2ad026b.log",

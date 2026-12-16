@@ -39,22 +39,23 @@ optimization. Its separate three-pair source comparison improves impact median
 from 3.18 to 2.46 seconds with identical output and unchanged source/index bytes.
 This remains well above the target and does not establish a cumulative speedup.
 
-Native task reconciliation now records Explorer 8/16, exports 7/13 and final
+Native task reconciliation now records Explorer 10/16, exports 10/13 and final
 qualification preparation 3/3. Final qualification tasks remain 0/3; real reader
 sessions remain 0/6. Detailed keyboard, responsive, state, graph-cap, export,
 provider and browser-matrix gaps remain in their native task lists.
 
-At public `a36207d`, Ubuntu and macOS Node 22/24 pass. Both Windows jobs pass
-the repaired init fixture, then fail only the packed-export offline install:
-required registry metadata is missing from the cache. CodeQL, assurance and
-portal pass. Security flags the committed test TLS key. The reviewed correction
-generates that key in the owned temporary directory while keeping HTTPS
-verification enabled. Offline adopter installation now reuses the root lock and
-its declared override policy, prunes dev tools and explicitly verifies that
-ProductShape is absent. CI prepares one pinned peer before the offline install.
-Fresh hosted results are required on the replacement candidate. Safari/WebKit is
-excluded by owner choice.
+At public `ad7a0b9`, Linux and macOS pass on Node 22/24. Security,
+CodeQL, assurance and portal pass. Both Windows jobs still fail the packed
+fixture's total deadline; Node 24 also exposes an initial mobile-selection race.
+The reviewed UI correction waits for actual selection before clearing search.
+The reviewed packed fixture now separates bounded setup and independent shape cases,
+requires offline installation to succeed and settles work before cleanup. Its five
+checks pass locally; new hosted evidence is required. The retained fresh-cache Linux replay passes
+with ProductShape absent. Safari/WebKit remains excluded by owner choice.
 
+- [Latest packed checks and the explicit strict-validation conflict](evidence/batch-06215b5/review.json).
+- [Partial fixture binding, source states and limits](evidence/explorer-producer-fixture-binding.json).
+- [Hosted ad7 checkpoint and exact Windows failures](evidence/hosted-ad7-checkpoint.json).
 - [Integrated local checks and exact source-bound raw results](evidence/replacement-candidate/review.json).
 - [Installed package, workload identities, raw S/L results and limits](evidence/installed-bounded-diagnostics-85d4.json).
 - [Parser comparison and raw output parity](evidence/citation-parser-source-comparison/README.md).

@@ -1,0 +1,4 @@
+
+> test:prepare-offline-export-cache
+> node scripts/prepare-offline-export-cache.mjs
+

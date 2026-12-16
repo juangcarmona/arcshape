@@ -17,7 +17,7 @@
 <!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
 
 - [x] 2.1 Implement the Explorer shell within existing publication routes and appearance tokens; document workspace navigation and verify a single 240px rail, flexible center and 360px detail remain visible together at 1440x900 and 1920x1080 with no stacked reader rail.
-- [ ] 2.2 Implement used-section overview tiles, kind counts and metadata-only search/filters; verify real counts, OR-within/AND-across behavior, included-state disclosure, no initial/hover body requests and distinct no-match/empty/legacy-unclassified states.
+- [x] 2.2 Implement used-section overview tiles, kind counts and metadata-only search/filters; verify real counts, OR-within/AND-across behavior, included-state disclosure, no initial/hover body requests and distinct no-match/empty/legacy-unclassified states.
 
 ## 3. Render bounded typed neighborhoods
 
@@ -25,7 +25,7 @@
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 <!-- pdac:cite id="UC-EXPLORE-ARCHITECTURE" digest="sha256:2a0962c46c93fa18a607690cdcd44577cc9733390524e063d8de668278f41e03" -->
 
-- [ ] 3.1 Implement deterministic adjacency/layout from the admitted graph and a useful initial subset within 120 nodes/300 edges; verify source parity, runtime/composition/deployment labels/directions, hidden/filtered counts and expansion without impact-completeness claims.
+- [x] 3.1 Implement deterministic adjacency/layout from the admitted graph and a useful initial subset within 120 nodes/300 edges; verify source parity, runtime/composition/deployment labels/directions, hidden/filtered counts and expansion without impact-completeness claims.
 - [x] 3.2 Implement neon adjacency preview for pointer/focus and persistent click/tap selection; document relation cues and verify equivalent neighbors through pointer, keyboard, touch and the complete text relation list without new body requests on preview.
 
 ## 4. Connect detail, authority and navigation
@@ -63,7 +63,8 @@
 
 - The source/evidence reconciliation at `4438a24df0e2f62e7f8af55e6a842c5a84ed530d`, reviewed by Sol on 2026-12-16, admits tasks 2.1, 3.2, 4.1 and 4.3. See `docs/delivery/issue-140/evidence/task-reconciliation-4438.md` for exact evidence and remaining criteria. It ran no new tests and does not complete the cross-mode/browser matrix in 6.2.
 - Sol also admitted task 5.1 at `e46773684b1ad7da8db0a36ada11ad8047682b49`: the existing F-CORE publication journey passes in Chromium and Firefox with explicit Tab exit, Escape/return focus, search cursor and shortcut-isolation assertions. This fixes an actual document-shortcut ownership gap; it does not complete 6.2.
-- Sol admitted task 5.3 at `ff97f19ffec3fa241030746e6b3c3b946e816738` after source/oracle review and root visual inspection. Both engines exercised light/dark dimmed states, forced colors and reduced motion; [screenshots and scope](../../../docs/delivery/issue-140/evidence/rendered-ff97f19/review.json) retain the evidence. Initial overview overlap remains in 3.1; full matrix, performance and real readers remain separate.
+- Sol admitted task 5.3 at `ff97f19ffec3fa241030746e6b3c3b946e816738` after source/oracle review and root visual inspection. Both engines exercised light/dark dimmed states, forced colors and reduced motion; [screenshots and scope](../../../docs/delivery/issue-140/evidence/rendered-ff97f19/review.json) retain the evidence. The initial overview was subsequently bounded in task 3.1; full matrix, performance and real readers remain separate.
+- Sol admitted tasks 2.2 and 3.1 at `0db48c1aa03e4b19c18a1e1f3d053612500a5b18` after the Close-focus and test-synchronization corrections. Root independently passes five affected browser/routing cases at `6f6643d`; [raw results and screenshots](../../../docs/delivery/issue-140/evidence/bounded-overview-0db48c1/review.json) distinguish the bounded initial view from the dense cap-stress graph and preserve remaining matrix/performance/human limits.
 - Sol reviews exact implementation and evidence; fix findings before synchronization/archive.
 - Synchronize only implemented requirements; preserve existing canonical purposes and diagram contracts.
 - Hand real-reader protocol/outcomes to #142 and stable eligibility to #143; missing human evidence remains visible and blocks stable eligibility under accepted Q2.

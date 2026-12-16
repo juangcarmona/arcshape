@@ -349,6 +349,52 @@ describe("generated publication contract", () => {
       /^sha256:[a-f0-9]{64}$/,
     );
 
+    const interactive = join(root, "published-reader");
+    buildSite(root, ["--format", "interactive", "--out", interactive]);
+    const interactiveHtml = await readFile(
+      join(interactive, "index.html"),
+      "utf8",
+    );
+    const payloadMatch = interactiveHtml.match(
+      /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
+    );
+    const pageData = JSON.parse(payloadMatch[1]);
+    expect(
+      pageData.publication.coverage.untypedArchitectureSourceCount,
+    ).toBeGreaterThan(0);
+    const browser = await chromium.launch({
+      headless: true,
+      args: ["--no-sandbox"],
+    });
+    try {
+      const page = await browser.newPage();
+      await page.setContent(interactiveHtml);
+      await page.evaluate(() => {
+        location.hash = "#/explorer";
+      });
+      await playwrightExpect(page.locator(".explorer-empty")).toContainText(
+        "legacy or unclassified architecture sources remain in the narrative sections",
+      );
+      const trulyEmpty = structuredClone(pageData);
+      trulyEmpty.publication.nodes = [];
+      trulyEmpty.publication.edges = [];
+      trulyEmpty.publication.coverage.typedArtifactCount = 0;
+      trulyEmpty.publication.coverage.untypedArchitectureSourceCount = 0;
+      const emptyHtml = interactiveHtml.replace(
+        payloadMatch[0],
+        `<script id="arc42-data" type="application/json">${encodePublicationJson(trulyEmpty)}</script>`,
+      );
+      await page.setContent(emptyHtml);
+      await page.evaluate(() => {
+        location.hash = "#/explorer";
+      });
+      await playwrightExpect(page.locator(".explorer-empty")).toHaveText(
+        "This publication contains no typed artifacts or unclassified architecture sources.",
+      );
+    } finally {
+      await browser.close();
+    }
+
     const sectionPath = join(root, "docs/architecture/01-section-01/README.md");
     await writeFile(
       sectionPath,
@@ -1107,6 +1153,140 @@ describe("generated publication contract", () => {
     );
   }, 120_000);
 
+  it("keeps rendered neighborhoods within the node and relationship caps", async () => {
+    const root = await makeFcoreRepository();
+    await addLargeFcoreNeighborhood(root, 150);
+    const output = join(root, "bounded-overview");
+    buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      output,
+      "--site-base",
+      "/",
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+    ]);
+    const manifest = JSON.parse(
+      await readFile(join(output, "publication.json"), "utf8"),
+    );
+    expect(manifest.nodes.length).toBeGreaterThan(120);
+    expect(manifest.edges.length).toBeGreaterThan(300);
+
+    const server = createServer(async (request, response) => {
+      const requestPath = new URL(request.url, "http://127.0.0.1").pathname;
+      const file = resolve(output, `.${requestPath}`);
+      if (file !== output && !file.startsWith(`${output}${sep}`)) {
+        response.writeHead(404);
+        response.end();
+        return;
+      }
+      try {
+        const body = await readFile(file);
+        const type = file.endsWith(".js")
+          ? "text/javascript"
+          : file.endsWith(".json")
+            ? "application/json"
+            : "text/html";
+        response.writeHead(200, { "Content-Type": `${type}; charset=utf-8` });
+        response.end(body);
+      } catch {
+        response.writeHead(404);
+        response.end();
+      }
+    });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const pageUrl = `http://127.0.0.1:${server.address().port}/index.html#/explorer`;
+    try {
+      for (const browserType of [chromium, firefox]) {
+        const browser = await browserType.launch({
+          headless: true,
+          args: browserType === chromium ? ["--no-sandbox"] : [],
+        });
+        try {
+          const page = await browser.newPage({
+            viewport: { width: 1440, height: 900 },
+          });
+          await page.goto(pageUrl);
+          await expect
+            .poll(() => page.locator(".explorer-node").count())
+            .toBe(8);
+          const overview = await page
+            .locator(".explorer-center > .explorer-count")
+            .evaluate((element) => ({ ...element.dataset }));
+          expect(overview).toMatchObject({
+            matchingArtifacts: String(manifest.nodes.length),
+            visibleArtifacts: "8",
+            offViewArtifacts: String(manifest.nodes.length - 8),
+            matchingRelationships: String(manifest.edges.length),
+            filteredArtifacts: "0",
+            filteredRelationships: "0",
+          });
+          await page
+            .locator('.explorer-node[data-id="arcshape:BLK-platform"]')
+            .click();
+          await expect
+            .poll(() => page.locator(".explorer-node").count())
+            .toBe(120);
+          await expect
+            .poll(() => page.locator(".explorer-edge").count())
+            .toBe(300);
+          const bounded = await page.evaluate(() => {
+            const count = document.querySelector(
+              ".explorer-center > .explorer-count",
+            );
+            const ids = [...document.querySelectorAll(".explorer-node")].map(
+              (node) => node.dataset.id,
+            );
+            const edges = [...document.querySelectorAll(".explorer-edge")].map(
+              (edge) => [
+                edge.dataset.from,
+                edge.dataset.relation,
+                edge.dataset.to,
+              ],
+            );
+            return { ids, edges, counts: { ...count.dataset } };
+          });
+          expect(bounded.ids).toHaveLength(120);
+          expect(new Set(bounded.ids).size).toBe(120);
+          expect(bounded.edges).toHaveLength(300);
+          expect(bounded.counts).toMatchObject({
+            matchingArtifacts: String(manifest.nodes.length),
+            visibleArtifacts: "120",
+            offViewArtifacts: String(manifest.nodes.length - 120),
+            matchingRelationships: String(manifest.edges.length),
+            visibleRelationships: "300",
+            offViewRelationships: String(manifest.edges.length - 300),
+            filteredArtifacts: "0",
+            filteredRelationships: "0",
+          });
+          const expected = manifest.edges
+            .filter(
+              (edge) =>
+                bounded.ids.includes(edge.from) &&
+                bounded.ids.includes(edge.to),
+            )
+            .slice(0, 300)
+            .map((edge) => [edge.from, edge.relation, edge.to]);
+          expect(bounded.edges).toEqual(expected);
+          await page.screenshot({
+            path: `/tmp/arcshape-140-explorer-${browserType.name()}-bounded-neighborhood.png`,
+          });
+        } finally {
+          await browser.close();
+        }
+      }
+    } finally {
+      server.close();
+      await once(server, "close");
+    }
+  }, 120_000);
+
   it("keeps a synthetic long-title selection and its lifecycle reachable on mobile at enlarged text", async () => {
     const root = await makeFcoreRepository();
     const canonicalPath = join(
@@ -1215,10 +1395,16 @@ describe("generated publication contract", () => {
             '.explorer-node[data-id="arcshape:IF-MOBILE-LONG-TITLE"]',
           );
           await playwrightExpect(node).toBeVisible();
+          const detailId = page.locator(".explorer-detail .detail-id");
           await node.click();
+          await playwrightExpect(detailId).toHaveText(
+            "arcshape:IF-MOBILE-LONG-TITLE",
+          );
+          await playwrightExpect
+            .poll(() => page.evaluate(() => location.hash))
+            .toContain("IF-MOBILE-LONG-TITLE");
           await search.fill("");
 
-          const detailId = page.locator(".explorer-detail .detail-id");
           const detailTitle = page.locator(".explorer-detail .detail-title");
           await playwrightExpect(detailId).toHaveText(
             "arcshape:IF-MOBILE-LONG-TITLE",
@@ -1535,13 +1721,37 @@ describe("generated publication contract", () => {
           await playwrightExpect(
             page.locator(".explorer-detail h2"),
           ).toHaveText("Choose a node");
-          await expect
-            .poll(() =>
-              page.evaluate(() =>
-                document.activeElement?.getAttribute("data-id"),
-              ),
-            )
-            .toBe("arcshape:IF-MOBILE-LONG-TITLE");
+          const readReturnedFocus = () =>
+            page.evaluate(() => {
+              const active = document.activeElement;
+              const rect = active.getBoundingClientRect();
+              return {
+                id: active.getAttribute("data-id"),
+                isGraphEntry: active.matches(".explorer-node"),
+                isRovingEntry: active.matches('.explorer-node[tabindex="0"]'),
+                visibleInViewport:
+                  rect.bottom > 0 &&
+                  rect.top < window.innerHeight &&
+                  rect.right > 0 &&
+                  rect.left < window.innerWidth,
+              };
+            });
+          await playwrightExpect
+            .poll(async () => {
+              const focus = await readReturnedFocus();
+              return (
+                focus.isGraphEntry &&
+                focus.isRovingEntry &&
+                focus.visibleInViewport &&
+                focus.id !== "arcshape:IF-MOBILE-LONG-TITLE"
+              );
+            })
+            .toBe(true);
+          const returnedFocus = await readReturnedFocus();
+          expect(returnedFocus.isGraphEntry).toBe(true);
+          expect(returnedFocus.isRovingEntry).toBe(true);
+          expect(returnedFocus.visibleInViewport).toBe(true);
+          expect(returnedFocus.id).not.toBe("arcshape:IF-MOBILE-LONG-TITLE");
           expect(await page.evaluate(() => location.hash)).not.toContain(
             "IF-MOBILE-LONG-TITLE",
           );
@@ -1606,6 +1816,18 @@ async function makeFcoreRepository() {
     "consumer-body-secret\n",
   );
   return root;
+}
+
+async function addLargeFcoreNeighborhood(root, count = 150) {
+  const directory = join(root, "docs/architecture/05-section-05/f-core");
+  for (let index = 0; index < count; index += 1) {
+    const suffix = String(index).padStart(3, "0");
+    const id = `BLK-SCALE-${suffix}`;
+    await writeFile(
+      join(directory, `${id}.md`),
+      `---\nid: ${id}\ntype: building-block\ntitle: Scale block ${suffix}\nsummary: Synthetic block for rendered neighborhood limits.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nresponsibility: Exercises graph bounds in a deterministic fixture.\npart-of: BLK-platform\nimplements-interfaces:\n  - IF-RESERVE\n---\n\n# Scale block ${suffix}\n\nSynthetic fixture only.\n`,
+    );
+  }
 }
 
 async function writeReaderFixture(
@@ -1807,6 +2029,7 @@ async function exerciseGeneratedViews(folder, snapshot, manifest, artifactId) {
         await verifyExplorerInteractions(
           browser,
           baseUrl,
+          manifest,
           browserType === chromium,
           browserType === firefox,
         );
@@ -1866,6 +2089,7 @@ async function exerciseGeneratedViews(folder, snapshot, manifest, artifactId) {
 async function verifyExplorerInteractions(
   browser,
   baseUrl,
+  manifest,
   captureScreenshots,
   captureFirefoxScreenshots = false,
 ) {
@@ -2120,11 +2344,135 @@ async function verifyExplorerInteractions(
     await playwrightExpect(
       page.locator(".explorer-node").first(),
     ).toBeVisible();
-    await expect.poll(() => page.locator(".explorer-node").count()).toBe(25);
+    const initialGraph = await page.evaluate(() => {
+      const visibleIds = [...document.querySelectorAll(".explorer-node")].map(
+        (node) => node.dataset.id,
+      );
+      const labels = [...document.querySelectorAll(".explorer-edge-label")].map(
+        (label) => label.getBoundingClientRect(),
+      );
+      const visibleEdges = [...document.querySelectorAll(".explorer-edge")].map(
+        (edge) => ({
+          from: edge.dataset.from,
+          relation: edge.dataset.relation,
+          to: edge.dataset.to,
+          kind: edge.dataset.kind,
+          marker: edge.getAttribute("marker-end"),
+        }),
+      );
+      const labelsOverlap = labels.some((box, index) =>
+        labels
+          .slice(index + 1)
+          .some(
+            (other) =>
+              box.right > other.left + 1 &&
+              box.left < other.right - 1 &&
+              box.bottom > other.top + 1 &&
+              box.top < other.bottom - 1,
+          ),
+      );
+      const counts = document.querySelector(
+        ".explorer-center > .explorer-count",
+      );
+      return {
+        visibleIds: visibleIds.sort(),
+        visibleEdges,
+        labelsOverlap,
+        counts: { ...counts.dataset },
+      };
+    });
+    const initialIds = [
+      "arcshape:BLK-reservation",
+      "arcshape:CONCEPT-idempotency",
+      "arcshape:CONN-reservation",
+      "arcshape:DEP-reservation",
+      "arcshape:IF-RESERVE",
+      "arcshape:VIEW-deployment",
+      "arcshape:VIEW-runtime",
+      "arcshape:VIEW-structure",
+    ];
+    expect(initialGraph.visibleIds).toEqual(initialIds);
+    expect(initialGraph.labelsOverlap).toBe(false);
+    const expectedInitialEdges = manifest.edges
+      .filter(
+        (edge) =>
+          initialIds.includes(edge.from) && initialIds.includes(edge.to),
+      )
+      .map((edge) => [edge.from, edge.relation, edge.to])
+      .sort((left, right) => left.join("\0").localeCompare(right.join("\0")));
+    const actualInitialEdges = initialGraph.visibleEdges
+      .map((edge) => [edge.from, edge.relation, edge.to])
+      .sort((left, right) => left.join("\0").localeCompare(right.join("\0")));
+    expect(actualInitialEdges).toEqual(expectedInitialEdges);
+    expect(new Set(initialGraph.visibleEdges.map((edge) => edge.kind))).toEqual(
+      new Set(["composition", "deployment", "reference", "runtime"]),
+    );
+    const kindsByRelation = {
+      "part-of": "composition",
+      contains: "composition",
+      owner: "composition",
+      interfaces: "composition",
+      "implements-interfaces": "composition",
+      "implemented-by": "composition",
+      software: "deployment",
+      target: "deployment",
+      environment: "deployment",
+      "deployment-assignments": "deployment",
+      "deployed-software": "deployment",
+      assignments: "deployment",
+      source: "runtime",
+      destination: "runtime",
+      "destination.interface": "runtime",
+      "source.interface": "runtime",
+      connections: "runtime",
+      "uses-interfaces": "runtime",
+      "used-by-scenario": "runtime",
+      relationship: "runtime",
+      "uses-scenario": "runtime",
+      "used-by-quality-scenario": "runtime",
+    };
+    expect(
+      initialGraph.visibleEdges.map((edge) => [
+        edge.relation,
+        edge.kind,
+        kindsByRelation[edge.relation] || "reference",
+      ]),
+    ).toEqual(
+      initialGraph.visibleEdges.map((edge) => [
+        edge.relation,
+        kindsByRelation[edge.relation] || "reference",
+        kindsByRelation[edge.relation] || "reference",
+      ]),
+    );
+    expect(
+      initialGraph.visibleEdges.every(
+        (edge) => edge.marker === "url(#explorer-arrow)",
+      ),
+    ).toBe(true);
+    expect(initialGraph.counts).toMatchObject({
+      matchingArtifacts: "25",
+      visibleArtifacts: "8",
+      offViewArtifacts: "17",
+      matchingRelationships: "88",
+      visibleRelationships: "28",
+      offViewRelationships: "60",
+      filteredArtifacts: "0",
+      filteredRelationships: "0",
+    });
+    await expect.poll(() => page.locator(".explorer-node").count()).toBe(8);
+    const includedStates = page.locator(".explorer-included");
+    await playwrightExpect(includedStates).toContainText("25 typed artifacts");
+    await playwrightExpect(includedStates).toContainText("current 23");
+    await playwrightExpect(includedStates).toContainText("proposed 1");
+    await playwrightExpect(includedStates).toContainText("superseded 1");
     expect(unitRequests).toBe(0);
     if (captureScreenshots)
       await page.screenshot({
-        path: "/tmp/arcshape-140-explorer-chromium-1440-light.png",
+        path: "/tmp/arcshape-140-explorer-chromium-1440-initial-overview.png",
+      });
+    if (captureFirefoxScreenshots)
+      await page.screenshot({
+        path: "/tmp/arcshape-140-explorer-firefox-1440-initial-overview.png",
       });
     await page.locator(".explorer-node").first().focus();
     const contrast = await page.evaluate(() => {
@@ -2200,6 +2548,13 @@ async function verifyExplorerInteractions(
     await playwrightExpect(page.locator(".explorer-empty")).toContainText(
       "No artifacts match",
     );
+    await expect
+      .poll(() =>
+        page
+          .locator(".explorer-center > .explorer-count")
+          .getAttribute("data-filtered-artifacts"),
+      )
+      .toBe("25");
     await page.locator(".explorer-field input").fill("reserve resource");
     await playwrightExpect(page.locator(".explorer-empty")).toContainText(
       "No artifacts match",
@@ -2207,6 +2562,59 @@ async function verifyExplorerInteractions(
     await page.locator(".explorer-field input").fill("review-interface-tag");
     await playwrightExpect(page.locator(".explorer-node")).toHaveCount(1);
     await page.locator(".explorer-field input").fill("");
+    const setExplorerFilter = async (group, value, checked) => {
+      const input = page.locator(`${group} input[value="${value}"]`);
+      if ((await input.isChecked()) !== checked)
+        await input.setChecked(checked);
+    };
+    await setExplorerFilter("#explorer-status-filter", "superseded", false);
+    const kindValues = await page
+      .locator("#explorer-kind-filter input")
+      .evaluateAll((inputs) => inputs.map((input) => input.value));
+    for (const kind of kindValues)
+      if (kind !== "architecture-decision")
+        await setExplorerFilter("#explorer-kind-filter", kind, false);
+    await expect
+      .poll(() =>
+        page
+          .locator(".explorer-center > .explorer-count")
+          .getAttribute("data-matching-artifacts"),
+      )
+      .toBe("2");
+    await setExplorerFilter("#explorer-kind-filter", "building-block", true);
+    await expect
+      .poll(() =>
+        page
+          .locator(".explorer-center > .explorer-count")
+          .getAttribute("data-matching-artifacts"),
+      )
+      .toBe("4");
+    await setExplorerFilter("#explorer-status-filter", "current", false);
+    await expect
+      .poll(() =>
+        page
+          .locator(".explorer-center > .explorer-count")
+          .getAttribute("data-matching-artifacts"),
+      )
+      .toBe("1");
+    await page.locator('[data-explorer-section="09"]').click();
+    await expect
+      .poll(() =>
+        page
+          .locator(".explorer-center > .explorer-count")
+          .getAttribute("data-matching-artifacts"),
+      )
+      .toBe("1");
+    await page.locator('[data-explorer-section="09"]').click();
+    await setExplorerFilter("#explorer-status-filter", "current", true);
+    await setExplorerFilter("#explorer-status-filter", "superseded", true);
+    for (const kind of kindValues)
+      await setExplorerFilter("#explorer-kind-filter", kind, true);
+    const stableInitialIds = await page
+      .locator(".explorer-node")
+      .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sort());
+    expect(stableInitialIds).toEqual(initialIds);
+    expect(unitRequests).toBe(0);
     await page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]').click();
     await playwrightExpect(
       page.locator(".explorer-detail .detail-id"),
@@ -2312,7 +2720,9 @@ async function verifyExplorerInteractions(
     await page.evaluate(() => {
       location.hash = "#/explorer?q=arcshape&a=light";
     });
-    await expect.poll(() => page.locator(".explorer-node").count()).toBe(25);
+    await expect
+      .poll(() => page.locator(".explorer-node").count())
+      .toBe(initialIds.length);
     const branchId = await page.evaluate(() => {
       const { nodes, edges } = window.arcshapePublication.manifest;
       return nodes.find((node) => {
@@ -2368,7 +2778,7 @@ async function verifyExplorerInteractions(
       .poll(() =>
         page.evaluate(() => document.activeElement?.getAttribute("data-id")),
       )
-      .toBe(branchId);
+      .toBe(branchOrder[0]);
     await page.keyboard.press("ArrowUp");
     await expect
       .poll(() =>
@@ -2416,7 +2826,7 @@ async function verifyExplorerInteractions(
       .poll(() =>
         page.evaluate(() => document.activeElement?.getAttribute("data-id")),
       )
-      .toBe(branchId);
+      .toBe(initialIds[0]);
     await page.locator('.explorer-node[tabindex="0"]').focus();
     await page.keyboard.press("Shift+Tab");
     await expect
@@ -2561,19 +2971,50 @@ async function verifyExplorerInteractions(
       ),
     ).toBe(true);
     expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
+    const oneHopCount = await page.locator(".explorer-node").count();
+    await page.getByRole("button", { name: "Expand neighborhood" }).click();
+    await playwrightExpect(
+      page.getByRole("button", { name: "Show one hop" }),
+    ).toBeVisible();
+    await expect
+      .poll(() => page.locator(".explorer-node").count())
+      .toBeGreaterThan(oneHopCount);
+    expect(await page.locator(".explorer-node").count()).toBeLessThanOrEqual(
+      120,
+    );
+    expect(await page.locator(".explorer-edge").count()).toBeLessThanOrEqual(
+      300,
+    );
+    await page.getByRole("button", { name: "Show one hop" }).click();
+    await expect
+      .poll(() => page.locator(".explorer-node").count())
+      .toBe(oneHopCount);
+    expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
     await page.evaluate(() => {
       location.hash = "#/explorer?a=light";
     });
-    await expect.poll(() => page.locator(".explorer-node").count()).toBe(25);
+    await expect
+      .poll(() => page.locator(".explorer-node").count())
+      .toBe(initialIds.length);
     const dimTargetId = await page.evaluate(() => {
       const { nodes, edges } = window.arcshapePublication.manifest;
+      const visibleIds = new Set(
+        [...document.querySelectorAll(".explorer-node")].map(
+          (node) => node.dataset.id,
+        ),
+      );
       return nodes.find((node) => {
         const neighbors = new Set(
           edges
             .filter((edge) => edge.from === node.id || edge.to === node.id)
             .map((edge) => (edge.from === node.id ? edge.to : edge.from)),
         );
-        return neighbors.size < nodes.length - 1;
+        const visibleNeighborCount = [...neighbors].filter((id) =>
+          visibleIds.has(id),
+        ).length;
+        return (
+          visibleIds.has(node.id) && visibleNeighborCount < visibleIds.size - 1
+        );
       })?.id;
     });
     expect(dimTargetId).toBeTruthy();
@@ -2629,7 +3070,9 @@ async function verifyExplorerInteractions(
     await page.evaluate(() => {
       location.hash = "#/explorer?a=dark";
     });
-    await expect.poll(() => page.locator(".explorer-node").count()).toBe(25);
+    await expect
+      .poll(() => page.locator(".explorer-node").count())
+      .toBe(initialIds.length);
     await dimTarget.hover();
     await dimTarget.focus();
     const darkContrast = await assertExplorerContrast("dark");

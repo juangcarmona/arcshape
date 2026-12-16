@@ -1,0 +1,41 @@
+{
+  "reviewedSource": "06215b591c28dc28f2cca3ce1f8309fdc1fe3050",
+  "review": "Sol confirmed the current-root fixture repair preserves successful offline install, dependency isolation, all source/mapping assertions, and tracked work/child settlement before cleanup. Root independently ran the actual packed fixture.",
+  "packedResults": {
+    "passed": 5,
+    "durationSeconds": 40.63,
+    "scope": "Three actual installed export shapes and two ordinary fixture lifecycle checks. Hosted Windows remains pending."
+  },
+  "staticAtA6107d4": "Schemas, formatting, ESLint, TypeScript and build pass.",
+  "strictAtA6107d4": {
+    "passed": 23,
+    "failed": 1,
+    "cause": "Four long-requirement warnings in the pre-existing interactive-architecture-diagrams spec count PDaC citation comments. Explicit configuration requires those citations before the first scenario. No citation relocation, rule change or strict waiver was admitted."
+  },
+  "citationsAtA6107d4": {
+    "documents": 72,
+    "current": 698,
+    "stale": 0,
+    "unresolved": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+  "limits": "No whole-platform, full performance, real-reader or stable-release qualification. Historical strict failure is preserved rather than rewritten.",
+  "raw": [
+    {
+      "file": "packed-lifecycle.log",
+      "source": "06215b591c28dc28f2cca3ce1f8309fdc1fe3050",
+      "sha256": "29c5e6df3016892b69e3c1fd293b63218fbe8e795ac47af463645f7c83df13c8"
+    },
+    {
+      "file": "strict-a6107d4.json",
+      "source": "a6107d4309b669fbba8478e786287f8392dfe218",
+      "sha256": "288ed9655ab550d360e6921f7d36ecc262e4bb793cdaf476df27c4d72cf2b2a3"
+    },
+    {
+      "file": "citations-a6107d4.json",
+      "source": "a6107d4309b669fbba8478e786287f8392dfe218",
+      "sha256": "ece864f7dd8d5634afbbdf010e467512ccaf5bd3cb05acf970f22a8dcc03daa8"
+    }
+  ]
+}

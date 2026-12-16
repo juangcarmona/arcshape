@@ -1,0 +1,76 @@
+{
+  "sourceRevision": "ad7a0b95b9ddd41c24f5e9ce9fba6c4e492d4b7d",
+  "commands": [
+    [
+      "/usr/bin/node",
+      "packages/cli/src/bin/arcshape.mjs",
+      "site",
+      "build",
+      "--docs",
+      "docs/architecture",
+      "--format",
+      "interactive",
+      "--out",
+      "/tmp/arcshape-140-full-producer-fixture/fcore-retry-2/folder",
+      "--site-base",
+      "/preview/docs/",
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+      "--diagram-engine",
+      "mermaid"
+    ],
+    [
+      "/usr/bin/node",
+      "packages/cli/src/bin/arcshape.mjs",
+      "site",
+      "build",
+      "--docs",
+      "docs/architecture",
+      "--format",
+      "snapshot",
+      "--out",
+      "/tmp/arcshape-140-full-producer-fixture/fcore-retry-2/snapshot.html",
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+      "--diagram-engine",
+      "mermaid"
+    ]
+  ],
+  "independentExpectedRelationsSha256": "e972a516c29b9ee3a555e1727c4fc517cb549b50af425f5344d1ba1b542c7b4b",
+  "output": {
+    "schema": "arcshape/publication-v1",
+    "selectedStatuses": [
+      "proposed",
+      "current",
+      "superseded"
+    ],
+    "nodeCount": 25,
+    "lifecycleCounts": {
+      "current": 23,
+      "proposed": 1,
+      "superseded": 1
+    },
+    "expectedAuthoredEdgeCount": 44,
+    "folderAuthoredEdgeCount": 44,
+    "snapshotAuthoredEdgeCount": 44,
+    "folderUnitCount": 38,
+    "folderUnitResourceFileCount": 38,
+    "snapshotUnitCount": 38,
+    "folderAndSnapshotIdentitySetsEqual": true,
+    "folderAndSnapshotLifecycleCountsEqual": true,
+    "folderPublicationSha256": "231921bdd2f5144248af86d9b2dc5143293a648c9522ddf4ce9d77547a1b18f4",
+    "snapshotHtmlSha256": "1573e039ab8dde897722652ce08ffa261d9ab8bc6ed13eaa2b3d6d89d5e2d1a6",
+    "buildLogs": [
+      "arc42-snapshot: 12 sections, 0 mermaid diagram(s)\npublication-bodies: 38 unit(s), 17580 UTF-8 source-body byte(s), 38 folder unit resource(s)/27921 byte(s), 38 folder fallback page(s)/49178 byte(s), 2 snapshot-unit-map byte(s), 9273 no-script index byte(s), 86374 total generated representation byte(s)\narc42-snapshot: interactive site written to /tmp/arcshape-140-full-producer-fixture/fcore-retry-2/folder\n",
+      "arc42-snapshot: 12 sections, 0 mermaid diagram(s)\npublication-bodies: 38 unit(s), 17580 UTF-8 source-body byte(s), 0 folder unit resource(s)/0 byte(s), 0 folder fallback page(s)/0 byte(s), 26288 snapshot-unit-map byte(s), 30763 no-script index byte(s), 57051 total generated representation byte(s)\narc42-snapshot: snapshot written to /tmp/arcshape-140-full-producer-fixture/fcore-retry-2/snapshot.html\n"
+    ]
+  }
+}
