@@ -142,6 +142,8 @@ function validateBindingExpectations(options) {
       && (typeof expectedIdentity?.device !== 'bigint'
         || typeof expectedIdentity?.inode !== 'bigint'
         || expectedIdentity.inode === 0n))
+    || (options.maxBytes !== undefined
+      && (!Number.isSafeInteger(options.maxBytes) || options.maxBytes < 0))
     || typeof options.includeContent !== 'boolean'
     || !validExpectedLinks(options.expectedLinks)) {
     return relation('unknown', 'invalid-regular-file-binding-expectation');
@@ -206,6 +208,7 @@ function inspectRegularFileDescriptor({
   identity,
   subject,
   expectedLinks,
+  maxBytes,
   phase,
   includeContent = false,
 }) {
@@ -251,6 +254,13 @@ function inspectRegularFileDescriptor({
       filePath,
       expectedLinks,
       currentLinks: beforeHandle.nlink.toString(),
+    });
+  }
+  if (maxBytes !== undefined && beforeHandle.size > BigInt(maxBytes)) {
+    return relation('unsupported', `${subject}-too-large`, {
+      filePath,
+      maxBytes,
+      currentBytes: beforeHandle.size.toString(),
     });
   }
   content = descriptorDigest(
@@ -306,6 +316,7 @@ export function captureRegularFileBinding(filePath, {
   expectedMode,
   expectedIdentity,
   expectedLinks = 1,
+  maxBytes,
   includeContent = false,
 } = {}) {
   const options = {
@@ -314,6 +325,7 @@ export function captureRegularFileBinding(filePath, {
     expectedMode,
     expectedIdentity,
     expectedLinks,
+    maxBytes,
     includeContent,
   };
   const invalid = validateBindingExpectations(options);
@@ -365,6 +377,7 @@ export function captureRegularFileBinding(filePath, {
     identity,
     subject,
     expectedLinks,
+    maxBytes,
     phase: 'inspection',
     includeContent,
   });
@@ -407,6 +420,7 @@ export function captureRegularFileBinding(filePath, {
     filePath: resolvedPath,
     subject,
     expectedLinks,
+    maxBytes,
     cleanupGroup,
     identity,
     mode,
@@ -441,6 +455,7 @@ export function verifyRegularFileBinding(binding, { filePath, expectedLinks } = 
     identity: captured.identity,
     subject: captured.subject,
     expectedLinks: links,
+    maxBytes: captured.maxBytes,
     phase: 'verification',
   });
   if (inspected.status !== 'inspected') return inspected;

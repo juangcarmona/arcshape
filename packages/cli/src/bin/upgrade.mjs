@@ -20,6 +20,7 @@ import {
   captureAtomicOutput,
   captureRegularFileBinding,
   publishRegularFileBinding,
+  quarantineRemoveRegularFileBinding,
   releaseRegularFileBinding,
   removeOwnedRegularFile,
   verifyRegularFileBinding,
@@ -28,6 +29,7 @@ import {
 const PLAN_SCHEMA = "arcshape/upgrade-plan-v1";
 const CONFIG_PATH = ".arcshape/config.yaml";
 const MAX_PLAN_BYTES = 1024 * 1024;
+const MAX_OWNER_RECORD_BYTES = 16 * 1024;
 const CLI_PACKAGE_VERSION = createRequire(import.meta.url)(
   "../../package.json",
 ).version;
@@ -1447,66 +1449,83 @@ async function claimOwner(lockPath, owner) {
     } catch (error) {
       if (error.code !== "EEXIST") throw error;
       let existing;
-      let before;
+      let ownerBinding;
       try {
-        before = await lstat(lockPath);
-        if (!before.isFile() || before.isSymbolicLink())
-          throw new Error("owner is not a regular file");
-        const flags =
-          process.platform === "win32"
-            ? "r"
-            : fsConstants.O_RDONLY |
-              (fsConstants.O_NOFOLLOW ?? 0) |
-              (fsConstants.O_NONBLOCK ?? 0);
-        const reader = await open(lockPath, flags);
-        try {
-          const opened = await reader.stat();
-          if (opened.dev !== before.dev || opened.ino !== before.ino)
-            throw new Error("owner changed while reading");
-          existing = JSON.parse((await reader.readFile("utf8")).trim());
-        } finally {
-          await reader.close();
-        }
+        const captured = captureRegularFileBinding(lockPath, {
+          subject: "upgrade-owner",
+          maxBytes: MAX_OWNER_RECORD_BYTES,
+          includeContent: true,
+        });
+        if (captured.status !== "captured")
+          throw new Error(
+            "owner is missing, oversized, or not a stable regular file",
+          );
+        ownerBinding = captured.binding;
+        existing = JSON.parse(captured.content.buffer.toString("utf8").trim());
       } catch {
+        if (ownerBinding) releaseRegularFileBinding(ownerBinding);
         throw failure(
           "UPGRADE_OWNER_UNKNOWN",
           "The operation owner record is missing, malformed, or unsafe; manual recovery is required.",
         );
       }
-      if (
-        existing.schema !== "arcshape/upgrade-owner-v1" ||
-        existing.host !== hostname() ||
-        !Number.isSafeInteger(existing.pid) ||
-        existing.pid < 1
-      )
-        throw failure(
-          "UPGRADE_OWNER_UNKNOWN",
-          "The operation owner cannot be proven to be a dead process on this host.",
-        );
-      let ownerIsAlive = false;
       try {
-        process.kill(existing.pid, 0);
-        ownerIsAlive = true;
-      } catch (probeError) {
-        if (probeError.code !== "ESRCH")
+        if (
+          existing.schema !== "arcshape/upgrade-owner-v1" ||
+          existing.host !== hostname() ||
+          !Number.isSafeInteger(existing.pid) ||
+          existing.pid < 1
+        )
           throw failure(
             "UPGRADE_OWNER_UNKNOWN",
-            "The recorded operation owner liveness is unknown.",
+            "The operation owner cannot be proven to be a dead process on this host.",
           );
+        let ownerIsAlive = false;
+        try {
+          process.kill(existing.pid, 0);
+          ownerIsAlive = true;
+        } catch (probeError) {
+          if (probeError.code !== "ESRCH")
+            throw failure(
+              "UPGRADE_OWNER_UNKNOWN",
+              "The recorded operation owner liveness is unknown.",
+            );
+        }
+        if (ownerIsAlive)
+          throw failure(
+            "UPGRADE_OWNED",
+            "The recorded operation owner is still running.",
+          );
+        const removal = quarantineRemoveRegularFileBinding(
+          ownerBinding,
+          lockPath,
+          { subject: "upgrade-owner" },
+        );
+        const released = releaseRegularFileBinding(ownerBinding);
+        ownerBinding = undefined;
+        if (released.status !== "released")
+          throw failure(
+            "UPGRADE_OWNER_UNKNOWN",
+            "The operation owner record could not be safely released; manual recovery is required.",
+          );
+        if (removal.status !== "removed") {
+          if (
+            removal.status === "different" ||
+            removal.status === "unsupported"
+          )
+            throw failure(
+              "UPGRADE_OWNER_CHANGED",
+              "The owner record changed during recovery.",
+            );
+          throw failure(
+            "UPGRADE_OWNER_UNKNOWN",
+            "The owner record could not be safely removed; manual recovery is required.",
+          );
+        }
+        handle = await open(lockPath, "wx", 0o600);
+      } finally {
+        if (ownerBinding) releaseRegularFileBinding(ownerBinding);
       }
-      if (ownerIsAlive)
-        throw failure(
-          "UPGRADE_OWNED",
-          "The recorded operation owner is still running.",
-        );
-      const after = await lstat(lockPath);
-      if (after.dev !== before.dev || after.ino !== before.ino)
-        throw failure(
-          "UPGRADE_OWNER_CHANGED",
-          "The owner record changed during recovery.",
-        );
-      await rm(lockPath);
-      handle = await open(lockPath, "wx", 0o600);
     }
     try {
       await handle.writeFile(`${JSON.stringify(owner)}\n`);
@@ -1522,64 +1541,36 @@ async function claimOwner(lockPath, owner) {
 
 async function readBoundedPlan(path) {
   if (!path) throw failure("INVALID_INVOCATION", "A plan path is required.");
-  const info = await lstat(path, { bigint: true });
-  if (
-    !info.isFile() ||
-    info.isSymbolicLink() ||
-    info.size > BigInt(MAX_PLAN_BYTES)
-  )
-    throw failure(
-      "PLAN_INVALID",
-      "Plan must be a regular file no larger than 1 MiB.",
-    );
-  const flags =
-    process.platform === "win32"
-      ? "r"
-      : fsConstants.O_RDONLY |
-        (fsConstants.O_NOFOLLOW ?? 0) |
-        (fsConstants.O_NONBLOCK ?? 0);
-  const handle = await open(path, flags);
-  let bytes;
-  try {
-    const opened = await handle.stat({ bigint: true });
+  const captured = captureRegularFileBinding(path, {
+    subject: "upgrade-plan",
+    maxBytes: MAX_PLAN_BYTES,
+    includeContent: true,
+  });
+  if (captured.status !== "captured") {
+    const reason = captured.reason ?? {};
     if (
-      !opened.isFile() ||
-      opened.dev !== info.dev ||
-      opened.ino !== info.ino ||
-      opened.size > BigInt(MAX_PLAN_BYTES)
+      reason.code === "upgrade-plan-too-large" ||
+      reason.code === "upgrade-plan-not-regular-file" ||
+      reason.systemCode === "ELOOP"
     )
-      throw failure("PLAN_CHANGED", "Plan file changed while opening.");
-    const buffer = Buffer.alloc(MAX_PLAN_BYTES + 1);
-    let total = 0;
-    while (total < buffer.length) {
-      const { bytesRead } = await handle.read(
-        buffer,
-        total,
-        buffer.length - total,
-        total,
+      throw failure(
+        "PLAN_INVALID",
+        "Plan must be a regular file no larger than 1 MiB.",
       );
-      if (bytesRead === 0) break;
-      total += bytesRead;
-    }
-    if (total > MAX_PLAN_BYTES)
-      throw failure("PLAN_INVALID", "Plan exceeds the 1 MiB input limit.");
-    const after = await handle.stat({ bigint: true });
-    const pathAfter = await lstat(path, { bigint: true });
-    if (
-      after.dev !== opened.dev ||
-      after.ino !== opened.ino ||
-      after.size !== opened.size ||
-      after.mtimeNs !== opened.mtimeNs ||
-      after.ctimeNs !== opened.ctimeNs ||
-      pathAfter.dev !== opened.dev ||
-      pathAfter.ino !== opened.ino
-    )
+    if (reason.code === "upgrade-plan-changed-during-inspection")
       throw failure("PLAN_CHANGED", "Plan changed while being read.");
-    bytes = buffer.subarray(0, total);
-  } finally {
-    await handle.close();
+    if (reason.message) {
+      const error = new Error(reason.message);
+      error.code = reason.systemCode ?? "UPGRADE_FAILED";
+      throw error;
+    }
+    throw failure("PLAN_INVALID", "Plan must be a readable regular file.");
   }
-  return bytes;
+  try {
+    return Buffer.from(captured.content.buffer);
+  } finally {
+    releaseRegularFileBinding(captured.binding);
+  }
 }
 
 function validatePlanShape(plan, root) {

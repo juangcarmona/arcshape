@@ -72,6 +72,13 @@ afterEach(async () => {
   );
 });
 
+async function expectInterruptedChild(child, markerPath, checkpoint) {
+  expect(await readFile(markerPath, "utf8")).toBe(checkpoint);
+  expect(child.stdout).not.toContain("NORMAL-COMPLETION");
+  if (process.platform === "win32") expect(child.status).not.toBe(0);
+  else expect(child.signal).toBe("SIGKILL");
+}
+
 describe("native architecture upgrade", () => {
   it("creates a deterministic content-bound plan without writing, then applies, recognizes reapply, and rolls back", async () => {
     const root = await adopter();
@@ -993,6 +1000,28 @@ describe("native architecture upgrade", () => {
     },
   );
 
+  it("rejects a plan over 1 MiB before parsing or applying it", async () => {
+    const root = await adopter();
+    const oversizedPlan = resolve(root, "oversized-plan.json");
+    await writeFile(oversizedPlan, Buffer.alloc(1024 * 1024 + 1, 0x20));
+    const result = await runUpgrade(["--apply", oversizedPlan], {
+      cwd: root,
+      emit: false,
+    });
+    expect(result).toMatchObject({
+      exitCode: 2,
+      diagnostics: [
+        {
+          code: "PLAN_INVALID",
+          message: "Plan must be a regular file no larger than 1 MiB.",
+        },
+      ],
+    });
+    await expect(
+      readFile(resolve(root, ".arcshape/config.yaml")),
+    ).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
   it.each(["prepared", "published"])(
     "resumes a real child interruption after the %s checkpoint",
     async (phase) => {
@@ -1045,15 +1074,21 @@ describe("native architecture upgrade", () => {
       const moduleUrl = pathToFileURL(
         resolve("packages/cli/src/bin/upgrade.mjs"),
       ).href;
+      const interruptionMarker = resolve(root, `${phase}-checkpoint.txt`);
       const script = `
+        const { writeFileSync } = await import("node:fs");
         const { runUpgrade } = await import(${JSON.stringify(moduleUrl)});
         await runUpgrade(["--apply", process.env.PLAN_FILE], {
           cwd: process.env.ADOPTER_ROOT,
           emit: false,
           onCheckpoint: (name) => {
-            if (name === process.env.CRASH_PHASE) process.kill(process.pid, "SIGKILL");
+            if (name === process.env.CRASH_PHASE) {
+              writeFileSync(process.env.INTERRUPTION_MARKER, name);
+              process.kill(process.pid, "SIGKILL");
+            }
           },
         });
+        process.stdout.write("NORMAL-COMPLETION\\n");
       `;
       const child = spawnSync(
         process.execPath,
@@ -1065,11 +1100,12 @@ describe("native architecture upgrade", () => {
             PLAN_FILE: planFile,
             ADOPTER_ROOT: root,
             CRASH_PHASE: phase,
+            INTERRUPTION_MARKER: interruptionMarker,
           },
           encoding: "utf8",
         },
       );
-      expect(child.signal).toBe("SIGKILL");
+      await expectInterruptedChild(child, interruptionMarker, phase);
       await expectAuthoredSourcesUnchanged();
       expect(
         await runUpgrade(["--apply", planFile], { cwd: root, emit: false }),
@@ -1106,15 +1142,21 @@ describe("native architecture upgrade", () => {
     const moduleUrl = pathToFileURL(
       resolve("packages/cli/src/bin/upgrade.mjs"),
     ).href;
+    const interruptionMarker = resolve(root, "published-checkpoint.txt");
     const script = `
+      const { writeFileSync } = await import("node:fs");
       const { runUpgrade } = await import(${JSON.stringify(moduleUrl)});
       await runUpgrade(["--apply", process.env.PLAN_FILE], {
         cwd: process.env.ADOPTER_ROOT,
         emit: false,
         onCheckpoint: (name) => {
-          if (name === "published") process.kill(process.pid, "SIGKILL");
+          if (name === "published") {
+            writeFileSync(process.env.INTERRUPTION_MARKER, name);
+            process.kill(process.pid, "SIGKILL");
+          }
         },
       });
+      process.stdout.write("NORMAL-COMPLETION\\n");
     `;
     const child = spawnSync(
       process.execPath,
@@ -1125,11 +1167,12 @@ describe("native architecture upgrade", () => {
           ...process.env,
           PLAN_FILE: planFile,
           ADOPTER_ROOT: root,
+          INTERRUPTION_MARKER: interruptionMarker,
         },
         encoding: "utf8",
       },
     );
-    expect(child.signal).toBe("SIGKILL");
+    await expectInterruptedChild(child, interruptionMarker, "published");
     expect(
       await runUpgrade(["--apply", planFile], { cwd: root, emit: false }),
     ).toMatchObject({ exitCode: 0, status: "applied" });
@@ -1418,14 +1461,19 @@ describe("native architecture upgrade", () => {
       cwd: root,
       emit: false,
     });
-    const journal = resolve(root, ".arcshape", "upgrades", report.plan.planId);
+    const journal = resolve(
+      report.plan.root.path,
+      ".arcshape",
+      "upgrades",
+      report.plan.planId,
+    );
     await mkdir(journal, { recursive: true });
     await writeFile(
       resolve(journal, "manifest.json"),
       JSON.stringify({
         schema: "arcshape/upgrade-journal-v1",
         planId: report.plan.planId,
-        root,
+        root: report.plan.root.path,
         phase: "prepared",
         owner: null,
         operations: [],
@@ -1516,14 +1564,18 @@ describe("native architecture upgrade", () => {
       cwd: root,
       emit: false,
     });
-    const journal = resolve(root, ".arcshape/upgrades", report.plan.planId);
+    const journal = resolve(
+      report.plan.root.path,
+      ".arcshape/upgrades",
+      report.plan.planId,
+    );
     await mkdir(journal, { recursive: true });
     await writeFile(
       resolve(journal, "manifest.json"),
       JSON.stringify({
         schema: "arcshape/upgrade-journal-v1",
         planId: report.plan.planId,
-        root,
+        root: report.plan.root.path,
         phase: "prepared",
         owner: null,
         operations: [],
