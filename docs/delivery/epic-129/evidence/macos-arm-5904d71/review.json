@@ -1,0 +1,63 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "source": "5904d71f33f7b0be944d1a5e67ef9d2a69430280",
+  "worker": "280c37e91aa32b67ed6a8c7770fb58dc29281e22",
+  "review": "Sol READY exact worker; root integrated and replayed the existing repository-root provider assertion.",
+  "runtimeBinding": "No CLI package difference from cf93aa1; only runner mapping, native target documentation and assertion failure metadata change.",
+  "precedingHosted": {
+    "head": "cf93aa1c8eac7bb3da942d270bc7701e8abb6b22",
+    "run": 49874365371,
+    "linux22And24": "both success;694 tests each",
+    "windows22And24": "both success;14 packed plus667 ordinary tests each,13 platform-specific skipped",
+    "macos26Intel22": {
+      "job": 153692833491,
+      "passed": 673,
+      "failed": 21,
+      "timeouts": 20,
+      "remainingFailure": "Root-consumer provider assertion omitted expected current/report fields. Exact cause absent in retained failure diff; do not call it a proven provider timeout."
+    },
+    "macos26Intel24": {
+      "job": 153692833420,
+      "passed": 666,
+      "failed": 28,
+      "observation": "Broad existing test deadline failures; packed upgrade resume reports ETIMEDOUT."
+    }
+  },
+  "correction": "Restore original macos-latest ARM target; preserve all six logical contexts, worker counts, assertions and every test/runtime/SLO deadline. Unacquired runner is infrastructure nonqualification, not justification to adapt product limits to Intel.",
+  "diagnostic": "Existing root-consumer assertion adds selected availability/referenceState/cause and process cause/exitCode/signal/timeoutMs metadata only; excludes raw stdout/stderr/report/environment. Assertion semantics unchanged.",
+  "rootReplay": {
+    "passed": 1,
+    "filtered": 37,
+    "log": "focused.log",
+    "sha256": "b8f733f67f9d40d0ab7fb7cd20358a5ebba90a2a8fd0d59b588bf97f15cd7fd3",
+    "nativeStrictPassed": true,
+    "commitConventionsPassed": true
+  },
+  "workerChecks": [
+    "full repository formatting",
+    "ESLint",
+    "TypeScript",
+    "same focused provider case",
+    "strict native change",
+    "current OpenSpec citations",
+    "diff whitespace"
+  ],
+  "rawHostedLogs": [
+    {
+      "path": "/home/juan/.cache/arcshape-151-macos-failures/cf93-node22.log",
+      "sha256": "4b2253ec0ecd8efa3cf6f7b9950d698c0397372e0a20f84063164f5527e953b7"
+    },
+    {
+      "path": "/home/juan/.cache/arcshape-151-macos-failures/cf93-node24.log",
+      "sha256": "3c1d13a639c31c4f00e79f7591ca0f48a9641db54d95d6e696cb80c532a22b7b"
+    }
+  ],
+  "remaining": [
+    "Required exact-head hosted CI on restored ARM target.",
+    "No main integration or whole-component closure yet.",
+    "Final performance/adopter/reader qualification and stable release146 remain held."
+  ]
+}
