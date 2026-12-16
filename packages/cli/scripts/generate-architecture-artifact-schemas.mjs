@@ -1,4 +1,6 @@
 import { writeOrCheck } from "./schema-output.mjs";
+import Ajv2020 from "ajv/dist/2020.js";
+import standaloneCode from "ajv/dist/standalone/index.js";
 import {
   ARTIFACT_TYPES,
   FIELD_SCHEMAS,
@@ -179,11 +181,20 @@ const project = {
   },
   additionalProperties: false,
 };
+const projectSchemaPath = new URL(
+  "../src/architecture-artifacts/schemas/v1/project.schema.json",
+  import.meta.url,
+);
+// The project JSON Schema and its runtime validator share registry-derived
+// inputs and are generated together; use --check to verify both artifacts.
+writeOrCheck(projectSchemaPath, `${JSON.stringify(project, null, 2)}\n`, mode);
+const projectAjv = new Ajv2020({ allErrors: true, code: { source: true } });
+const projectValidator = projectAjv.compile(project);
 writeOrCheck(
   new URL(
-    "../src/architecture-artifacts/schemas/v1/project.schema.json",
+    "../src/architecture-artifacts/schemas/v1/project.schema.cjs",
     import.meta.url,
   ),
-  `${JSON.stringify(project, null, 2)}\n`,
+  `/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-unused-vars */\n${standaloneCode(projectAjv, projectValidator)}`,
   mode,
 );

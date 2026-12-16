@@ -1,6 +1,7 @@
 import * as yaml from "js-yaml";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 export { digestEvidenceBytes } from "./evidence/digest.mjs";
 import {
   ARC42_SECTIONS,
@@ -35,15 +36,14 @@ function getArtifactSchemaValidator() {
 }
 function getProjectSchemaValidator() {
   if (!validateProjectSchema) {
+    // The generator owns the validator beside the canonical project schema;
+    // keep the public validation wrapper lazy and independent of AJV's compiler.
     const require = createRequire(import.meta.url);
-    const Ajv2020 = require("ajv/dist/2020.js").default;
-    const schema = JSON.parse(
-      readFileSync(
-        new URL("./schemas/v1/project.schema.json", import.meta.url),
-        "utf8",
+    validateProjectSchema = require(
+      fileURLToPath(
+        new URL("./schemas/v1/project.schema.cjs", import.meta.url),
       ),
-    );
-    validateProjectSchema = new Ajv2020({ allErrors: true }).compile(schema);
+    ).default;
   }
   return validateProjectSchema;
 }

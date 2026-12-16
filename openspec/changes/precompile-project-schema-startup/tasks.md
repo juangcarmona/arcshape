@@ -8,17 +8,17 @@
 
 ## 1. Generate from the existing authority
 
-- [ ] 1.1 Extend the existing registry-backed generator to emit deterministic CommonJS standalone project-validator code with current AJV options; verify two generation runs are byte-identical, `--check` covers schema and code, and a deliberately stale generated sibling is rejected without changing sources.
-- [ ] 1.2 Switch only the lazy project-validator getter to that generated function; verify independently expected valid and invalid configurations and exact old/new public diagnostic arrays, retaining wrapper-only rules, locations and lazy artifact-schema behavior. Document ownership and regeneration beside the generator/API.
+- [x] 1.1 Extend the existing registry-backed generator to emit deterministic CommonJS standalone project-validator code with current AJV options; verify two generation runs are byte-identical, `--check` covers schema and code, and a deliberately stale generated sibling is rejected without changing sources.
+- [x] 1.2 Switch only the lazy project-validator getter to that generated function; verify independently expected valid and invalid configurations and exact old/new public diagnostic arrays, retaining wrapper-only rules, locations and lazy artifact-schema behavior. Document ownership and regeneration beside the generator/API.
 
 ## 2. Verify startup and distribution
 
-- [ ] 2.1 Measure fresh-process complete public-wrapper and CLI behavior on the same fixtures before/after; record exact source/schema/Node/host, samples, bytes and module loading, and verify no AJV compiler or browser/publication dependency loads on the fresh cached metadata route. Keep exploratory observations separate from accepted full S/L performance qualification.
-- [ ] 2.2 Verify the actual packed tarball includes and resolves the generated sibling with its existing lightweight runtime dependencies and public API; record bytes/files under current finite package guards and ensure the installed configuration checks retain the same success/error behavior.
+- [x] 2.1 Measure fresh-process complete public-wrapper and CLI behavior on the same fixtures before/after; record exact source/schema/Node/host, samples, bytes and module loading, and verify no AJV compiler or browser/publication dependency loads on the fresh cached metadata route. Keep exploratory observations separate from accepted full S/L performance qualification.
+- [x] 2.2 Verify the actual packed tarball includes and resolves the generated sibling with its existing lightweight runtime dependencies and public API; record bytes/files under current finite package guards and ensure the installed configuration checks retain the same success/error behavior.
 
 ## 3. Integrate and record
 
-- [ ] 3.1 Run applicable schema-generation, formatting, lint, type, build and focused conformance checks, strict native validation and current PDaC provider enumeration; refresh only consumption pins changed by this work and record actual results without claiming full epic eligibility.
+- [x] 3.1 Run applicable schema-generation, formatting, lint, type, build and focused conformance checks, strict native validation and current PDaC provider enumeration; refresh only consumption pins changed by this work and record actual results without claiming full epic eligibility.
 
 ## Workflow follow-up
 

@@ -553,6 +553,275 @@ describe("architecture artifact v1 contract", () => {
     });
   });
 
+  it("preserves exact public project-config diagnostics from the compiler baseline", () => {
+    const file = "fixture/config.yml";
+    const cases = [
+      {
+        name: "null root",
+        config: null,
+        expected: [
+          {
+            code: "PROJECT_CONFIG_INVALID",
+            file,
+            field: "config",
+            message: "Project configuration must be a mapping.",
+          },
+        ],
+      },
+      {
+        name: "array root",
+        config: [],
+        expected: [
+          {
+            code: "PROJECT_CONFIG_INVALID",
+            file,
+            field: "config",
+            message: "Project configuration must be a mapping.",
+          },
+        ],
+      },
+      {
+        name: "missing schema and malformed roots",
+        config: { "architecture-roots": [""] },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "schema",
+            message: "must have required property 'schema'",
+          },
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "architecture-roots.0",
+            message: "must NOT have fewer than 1 characters",
+          },
+          {
+            code: "ARTIFACT_VERSION_UNSUPPORTED",
+            file,
+            field: "schema",
+            message:
+              "Unsupported schema ''. Supported: arcshape/v1; see docs/architecture/08-crosscutting-concepts/artifact-contract.md.",
+          },
+          {
+            code: "PROJECT_CONFIG_PATHS_INVALID",
+            file,
+            field: "architecture-roots",
+            message:
+              "'architecture-roots' must be a list of non-empty repository-relative paths or patterns.",
+          },
+        ],
+      },
+      {
+        name: "unsupported schema, malformed and duplicate roots",
+        config: {
+          schema: "arcshape/v9",
+          "architecture-roots": ["", "docs", "docs"],
+        },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "schema",
+            message: "must be equal to constant",
+          },
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "architecture-roots.0",
+            message: "must NOT have fewer than 1 characters",
+          },
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "architecture-roots",
+            message:
+              "must NOT have duplicate items (items ## 2 and 1 are identical)",
+          },
+          {
+            code: "ARTIFACT_VERSION_UNSUPPORTED",
+            file,
+            field: "schema",
+            message:
+              "Unsupported schema 'arcshape/v9'. Supported: arcshape/v1; see docs/architecture/08-crosscutting-concepts/artifact-contract.md.",
+          },
+          {
+            code: "PROJECT_CONFIG_PATHS_INVALID",
+            file,
+            field: "architecture-roots",
+            message:
+              "'architecture-roots' must be a list of non-empty repository-relative paths or patterns.",
+          },
+          {
+            code: "PROJECT_CONFIG_PATHS_INVALID",
+            file,
+            field: "architecture-roots",
+            message:
+              "'architecture-roots' must not contain duplicate paths or patterns.",
+          },
+        ],
+      },
+      {
+        name: "malformed exclusions",
+        config: { schema: "arcshape/v1", exclusions: ["", 3] },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "exclusions.0",
+            message: "must NOT have fewer than 1 characters",
+          },
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "exclusions.1",
+            message: "must be string",
+          },
+          {
+            code: "PROJECT_CONFIG_PATHS_INVALID",
+            file,
+            field: "exclusions",
+            message:
+              "'exclusions' must be a list of non-empty repository-relative paths or patterns.",
+          },
+        ],
+      },
+      {
+        name: "duplicate exclusions",
+        config: { schema: "arcshape/v1", exclusions: ["a", "a"] },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "exclusions",
+            message:
+              "must NOT have duplicate items (items ## 1 and 0 are identical)",
+          },
+          {
+            code: "PROJECT_CONFIG_PATHS_INVALID",
+            file,
+            field: "exclusions",
+            message:
+              "'exclusions' must not contain duplicate paths or patterns.",
+          },
+        ],
+      },
+      {
+        name: "empty, duplicate and unsupported section profiles",
+        config: { schema: "arcshape/v1", "section-profile": [] },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "section-profile",
+            message: "must NOT have fewer than 1 items",
+          },
+        ],
+      },
+      {
+        name: "duplicate section profile",
+        config: { schema: "arcshape/v1", "section-profile": ["01", "01"] },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "section-profile",
+            message:
+              "must NOT have duplicate items (items ## 0 and 1 are identical)",
+          },
+        ],
+      },
+      {
+        name: "unsupported section profile",
+        config: { schema: "arcshape/v1", "section-profile": ["13"] },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "section-profile.0",
+            message: "must be equal to one of the allowed values",
+          },
+        ],
+      },
+      {
+        name: "invalid provider and unknown nested property",
+        config: {
+          schema: "arcshape/v1",
+          "product-provider": { enabled: "yes", extra: true },
+        },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "product-provider.extra",
+            message: "must NOT have additional properties",
+          },
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "product-provider.enabled",
+            message: "must be boolean",
+          },
+          {
+            code: "PROJECT_CONFIG_PRODUCT_PROVIDER_INVALID",
+            file,
+            field: "product-provider",
+            message: "product-provider requires a boolean enabled field.",
+          },
+        ],
+      },
+      {
+        name: "unknown property",
+        config: { schema: "arcshape/v1", unknown: "x" },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "unknown",
+            message: "must NOT have additional properties",
+          },
+          {
+            code: "PROJECT_CONFIG_FIELD_UNKNOWN",
+            file,
+            field: "unknown",
+            message: "Unknown project configuration field 'unknown'.",
+          },
+        ],
+      },
+      {
+        name: "prototype-sensitive unknown property",
+        config: JSON.parse(
+          '{"schema":"arcshape/v1","__proto__":{"polluted":true}}',
+        ),
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "__proto__",
+            message: "must NOT have additional properties",
+          },
+          {
+            code: "PROJECT_CONFIG_FIELD_UNKNOWN",
+            file,
+            field: "__proto__",
+            message: "Unknown project configuration field '__proto__'.",
+          },
+        ],
+      },
+      {
+        name: "Unicode code-point boundary",
+        config: { schema: "arcshape/v1", exclusions: ["😀"] },
+        expected: [],
+      },
+    ];
+
+    for (const example of cases)
+      expect(
+        validateProjectConfig(example.config, { file }),
+        example.name,
+      ).toEqual(example.expected);
+  });
+
   it("rejects malformed section profiles in both config validation and the helper", () => {
     const invalidProfiles = [[], ["01", "01"], ["13"]];
     for (const sectionProfile of invalidProfiles) {
