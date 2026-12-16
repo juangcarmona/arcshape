@@ -1,0 +1,767 @@
+#!/usr/bin/env node
+
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { mkdtemp, mkdir, readFile, rm, stat } from "node:fs/promises";
+import { execFileSync, spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { generatePerformanceSeed } from "./architecture-performance-seed.mjs";
+import {
+  assertQueryResult,
+  minimumReferenceResourcesVerified,
+} from "./architecture-performance-contract.mjs";
+
+const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const packageRoot = join(repositoryRoot, "packages/cli");
+const DEFAULTS = Object.freeze({
+  profiles: ["S", "L"],
+  warmups: 5,
+  samples: 100,
+  buildSamples: 10,
+});
+const MAX_OUTPUT = 32 * 1024 * 1024;
+
+function parseArgs(args) {
+  const options = { profiles: [...DEFAULTS.profiles], ...DEFAULTS };
+  let profilesSpecified = false;
+  let diagnostic = false;
+  for (let index = 0; index < args.length; index += 1) {
+    const key = args[index];
+    if (key === "--diagnostic") {
+      diagnostic = true;
+      continue;
+    }
+    if (key === "--help" || key === "-h") return { help: true };
+    if (
+      ![
+        "--profile",
+        "--warmups",
+        "--samples",
+        "--build-samples",
+        "--seed",
+      ].includes(key)
+    )
+      throw new Error(`Unknown argument: ${key}`);
+    const value = args[index + 1];
+    if (!value || value.startsWith("--"))
+      throw new Error(`Missing value for ${key}`);
+    index += 1;
+    if (key === "--profile") {
+      profilesSpecified = true;
+      options.profiles = value === "both" ? ["S", "L"] : value.split(",");
+      if (
+        !options.profiles.length ||
+        options.profiles.some((profile) => !["S", "L"].includes(profile))
+      )
+        throw new Error("--profile must be S, L, S,L or both.");
+      if (new Set(options.profiles).size !== options.profiles.length)
+        throw new Error("--profile values must be unique.");
+    } else if (key === "--seed") {
+      options.seed = value;
+    } else {
+      if (!/^\d+$/.test(value))
+        throw new Error(`${key} must be a nonnegative integer.`);
+      const count = Number(value);
+      if (!Number.isSafeInteger(count) || count < 1)
+        throw new Error(`${key} must be a positive safe integer.`);
+      options[
+        {
+          "--warmups": "warmups",
+          "--samples": "samples",
+          "--build-samples": "buildSamples",
+        }[key]
+      ] = count;
+    }
+  }
+  const reduced =
+    options.warmups !== DEFAULTS.warmups ||
+    options.samples !== DEFAULTS.samples ||
+    options.buildSamples !== DEFAULTS.buildSamples ||
+    (profilesSpecified && options.profiles.length !== DEFAULTS.profiles.length);
+  if (reduced && !diagnostic)
+    throw new Error(
+      "Reduced query/build counts or a single profile require --diagnostic; such runs are never qualifying.",
+    );
+  return {
+    ...options,
+    diagnostic,
+    qualificationEligible: !diagnostic && !reduced,
+  };
+}
+
+function sha256(bytes) {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+function run(command, args, { cwd, timeout = 180_000 } = {}) {
+  const result = spawnSync(command, args, {
+    cwd,
+    encoding: "utf8",
+    maxBuffer: MAX_OUTPUT,
+    timeout,
+    windowsHide: true,
+  });
+  if (result.error) throw result.error;
+  return {
+    exitCode: result.status,
+    signal: result.signal,
+    stdout: result.stdout ?? "",
+    stderr: result.stderr ?? "",
+  };
+}
+
+function runChecked(command, args, options) {
+  const result = run(command, args, options);
+  if (result.exitCode !== 0)
+    throw new Error(
+      `${command} ${args.join(" ")} failed (${result.exitCode ?? result.signal}): ${result.stderr}\n${result.stdout}`,
+    );
+  return result;
+}
+
+function percentile(samples, percentileValue) {
+  const sorted = [...samples].sort((left, right) => left - right);
+  return sorted[Math.ceil(percentileValue * sorted.length) - 1];
+}
+
+function summarize(samples) {
+  return {
+    count: samples.length,
+    rawMilliseconds: samples,
+    medianMilliseconds: percentile(samples, 0.5),
+    p95Milliseconds: percentile(samples, 0.95),
+    maximumMilliseconds: Math.max(...samples),
+  };
+}
+
+function cgroupCpuQuota() {
+  try {
+    const entry = readFileSync("/proc/self/cgroup", "utf8")
+      .split("\n")
+      .find((line) => line.startsWith("0::"));
+    if (!entry) return { state: "unavailable" };
+    const relative = entry.slice(3).replace(/^\/+/, "");
+    let directory = "/sys/fs/cgroup";
+    if (relative) directory = join(directory, relative);
+    const sourcePath = join(directory, "cpu.max");
+    const rawValue = readFileSync(sourcePath, "utf8").trim();
+    const [quota, period] = rawValue.split(/\s+/);
+    return quota === "max"
+      ? {
+          state: "unlimited",
+          sourcePath,
+          rawValue,
+          periodMicroseconds: Number(period),
+        }
+      : {
+          state: "limited",
+          sourcePath,
+          rawValue,
+          quotaMicroseconds: Number(quota),
+          periodMicroseconds: Number(period),
+          cores: Number(quota) / Number(period),
+        };
+  } catch {
+    return { state: "unavailable" };
+  }
+}
+
+function hostFacts(workloadPath) {
+  const facts = {
+    hostname: execFileSync("hostname", { encoding: "utf8" }).trim(),
+    platform: process.platform,
+    architecture: process.arch,
+    osRelease: execFileSync("uname", ["-srmo"], { encoding: "utf8" }).trim(),
+    nodeVersion: process.version,
+    availableLogicalCpus: null,
+    logicalCpus: undefined,
+    totalMemoryBytes: undefined,
+    availableMemoryBytes: undefined,
+    cpuQuota: cgroupCpuQuota(),
+    loadAverage: process.getBuiltinModule("node:os").loadavg(),
+    hostIsolation:
+      "not independently established; concurrent host workloads may affect timings",
+    storage: null,
+  };
+  const os = process.getBuiltinModule("node:os");
+  facts.availableLogicalCpus = os.availableParallelism();
+  facts.logicalCpus = os.cpus().length;
+  facts.totalMemoryBytes = os.totalmem();
+  facts.availableMemoryBytes = os.freemem();
+  try {
+    const mount = execFileSync(
+      "findmnt",
+      ["-T", workloadPath, "-n", "-o", "SOURCE,FSTYPE,TARGET"],
+      { encoding: "utf8" },
+    ).trim();
+    const [source, filesystem, target] = mount.split(/\s+/);
+    const devices = execFileSync(
+      "lsblk",
+      ["-s", "-n", "-o", "NAME,ROTA,TYPE", source],
+      { encoding: "utf8" },
+    )
+      .trim()
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => {
+        const [name, rota, type] = line.trim().split(/\s+/);
+        return { name, rotational: rota === "1", type };
+      });
+    const disks = devices.filter((device) => device.type === "disk");
+    facts.storage = {
+      mountSource: source,
+      filesystem,
+      mountTarget: target,
+      backingDevices: devices,
+      localSsdVerified:
+        disks.length > 0 && disks.every((device) => !device.rotational),
+    };
+  } catch (error) {
+    facts.storage = {
+      localSsdVerified: false,
+      verificationError: error.message,
+    };
+  }
+  facts.minimumReferenceResourcesVerified =
+    minimumReferenceResourcesVerified(facts);
+  return facts;
+}
+
+async function verifyManifestFiles(root, manifest) {
+  let total = 0;
+  const rows = [];
+  for (const file of manifest.files) {
+    const bytes = await readFile(join(root, file.path));
+    const digest = sha256(bytes);
+    if (bytes.byteLength !== file.bytes || digest !== file.sha256)
+      throw new Error(`Seed file changed from its manifest: ${file.path}`);
+    total += bytes.byteLength;
+    rows.push(`${file.path}\0${bytes.byteLength}\0${digest}\n`);
+  }
+  if (
+    total !== manifest.authoredUtf8Bytes.total ||
+    sha256(Buffer.from(rows.join(""))) !== manifest.inventorySha256
+  )
+    throw new Error("Seed inventory differs from the admitted manifest.");
+  return {
+    sourceBytes: total,
+    inventorySha256: manifest.inventorySha256,
+    fileCount: manifest.fileCount,
+  };
+}
+
+function queryRows(manifest) {
+  const list = manifest.fixedQueries.find(
+    (query) => query.id === "list-architecture-views",
+  );
+  const show = manifest.fixedQueries.find(
+    (query) => query.id === "show-first-artifact",
+  );
+  const decision = manifest.files
+    .filter((file) => file.type === "architecture-decision")
+    .sort((left, right) => left.id.localeCompare(right.id))[0];
+  const cycleConnection = manifest.files.find(
+    (file) => file.id === manifest.runtimeCallCycle.connectionIds[0],
+  );
+  if (!list || !show || !decision || !cycleConnection)
+    throw new Error(
+      "The admitted seed manifest is missing fixed query identities.",
+    );
+  return [
+    {
+      id: list.id,
+      category: "discovery",
+      command: [
+        "artifacts",
+        "list",
+        "--type",
+        list.input.type,
+        "--limit",
+        String(list.expectedArtifactIds.length),
+        "--format",
+        "json",
+        "--max-bytes",
+        "16384",
+      ],
+      expectedIdentity: list.expectedArtifactIds[0],
+      expectedIdentities: list.expectedArtifactIds,
+      depth: 0,
+      candidateLimit: list.expectedArtifactIds.length,
+    },
+    {
+      id: show.id,
+      category: "show",
+      command: [
+        "artifacts",
+        "show",
+        show.input.id,
+        "--format",
+        "json",
+        "--max-bytes",
+        "16384",
+      ],
+      expectedIdentity: show.input.id,
+      depth: 0,
+      candidateLimit: 1,
+    },
+    {
+      id: "bounded-context-architecture-view",
+      category: "bounded-context",
+      command: [
+        "context",
+        "--id",
+        list.expectedArtifactIds[0],
+        "--depth",
+        "2",
+        "--limit",
+        "100",
+        "--format",
+        "json",
+        "--max-bytes",
+        "16384",
+      ],
+      expectedIdentity: list.expectedArtifactIds[0],
+      depth: 2,
+      candidateLimit: 100,
+    },
+    {
+      id: "decision-context",
+      category: "decision-context",
+      command: [
+        "context",
+        "--id",
+        decision.id,
+        "--purpose",
+        "decision",
+        "--depth",
+        "2",
+        "--limit",
+        "100",
+        "--format",
+        "json",
+        "--max-bytes",
+        "16384",
+      ],
+      expectedIdentity: decision.id,
+      depth: 2,
+      candidateLimit: 100,
+    },
+    {
+      id: "impact-depth-two",
+      category: "impact",
+      command: [
+        "impact",
+        "--id",
+        cycleConnection.id,
+        "--depth",
+        "2",
+        "--limit",
+        "100",
+        "--format",
+        "json",
+        "--max-bytes",
+        "16384",
+      ],
+      expectedIdentity: cycleConnection.id,
+      depth: 2,
+      candidateLimit: 500,
+    },
+  ];
+}
+
+function cliBinary(consumerRoot) {
+  return join(
+    consumerRoot,
+    "node_modules",
+    ".bin",
+    process.platform === "win32" ? "arcshape.cmd" : "arcshape",
+  );
+}
+
+function invokeCli(binary, args, cwd) {
+  const started = process.hrtime.bigint();
+  const result = run(binary, args, { cwd, timeout: 180_000 });
+  const elapsedMilliseconds = Number(process.hrtime.bigint() - started) / 1e6;
+  if (result.exitCode !== 0)
+    throw new Error(
+      `arcshape ${args.join(" ")} failed (${result.exitCode ?? result.signal}): ${result.stderr}\n${result.stdout}`,
+    );
+  return { ...result, elapsedMilliseconds };
+}
+
+async function packAndInstall(temporaryRoot) {
+  const tarballDirectory = join(temporaryRoot, "tarball");
+  const consumerRoot = join(temporaryRoot, "consumer");
+  await Promise.all([mkdir(tarballDirectory), mkdir(consumerRoot)]);
+  const packed = runChecked(
+    "npm",
+    [
+      "pack",
+      "--json",
+      "--silent",
+      "--ignore-scripts",
+      "--pack-destination",
+      tarballDirectory,
+    ],
+    { cwd: packageRoot, timeout: 120_000 },
+  );
+  const metadata = JSON.parse(packed.stdout.trim())[0];
+  const packageJson = JSON.parse(
+    await readFile(join(packageRoot, "package.json"), "utf8"),
+  );
+  if (
+    metadata.name !== "@arcshape/cli" ||
+    metadata.version !== packageJson.version
+  )
+    throw new Error(
+      "npm pack returned a package identity different from packages/cli/package.json.",
+    );
+  const tarballPath = join(tarballDirectory, metadata.filename);
+  const tarballBytes = await readFile(tarballPath);
+  await runChecked(
+    "npm",
+    [
+      "install",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--package-lock=false",
+      tarballPath,
+    ],
+    { cwd: consumerRoot, timeout: 180_000 },
+  );
+  const binary = cliBinary(consumerRoot);
+  const version = invokeCli(binary, ["--version"], consumerRoot);
+  if (version.stdout.trim() !== packageJson.version)
+    throw new Error(
+      "Installed public CLI version differs from the packed package.",
+    );
+  return {
+    binary,
+    consumerRoot,
+    package: {
+      name: metadata.name,
+      version: metadata.version,
+      tarball: metadata.filename,
+      tarballSha256: sha256(tarballBytes),
+      unpackedBytes: metadata.unpackedSize,
+      fileCount: metadata.files.length,
+      installMode:
+        "local npm pack tarball; npm install --ignore-scripts --no-audit --no-fund",
+      installedCliVersion: version.stdout.trim(),
+      npmVersion: runChecked("npm", ["--version"], {
+        cwd: consumerRoot,
+      }).stdout.trim(),
+    },
+  };
+}
+
+async function measureProfile(profile, options, binary, temporaryRoot) {
+  const seedRoot = join(temporaryRoot, `seed-${profile}`);
+  await mkdir(seedRoot);
+  const { manifest, manifestPath } = await generatePerformanceSeed({
+    profile,
+    outputDir: seedRoot,
+    ...(options.seed ? { seed: options.seed } : {}),
+  });
+  const manifestBytes = await readFile(manifestPath);
+  const manifestIdentity = {
+    path: "manifest.json",
+    sha256: sha256(manifestBytes),
+    generatorVersion: manifest.generatorVersion,
+    seed: manifest.seed,
+    profile: manifest.profile,
+    inventorySha256: manifest.inventorySha256,
+    authoredSourceBytes: manifest.authoredUtf8Bytes.total,
+    fileCount: manifest.fileCount,
+    artifactCount: manifest.artifactCount,
+    relationshipCount: manifest.authoredRelationshipCount,
+    consumerCount: manifest.consumerDocumentCount,
+  };
+  const sourceInventoryBefore = await verifyManifestFiles(seedRoot, manifest);
+  const binaryArgs = ["--root", seedRoot];
+  const cachePath = join(seedRoot, ".arcshape/cache/index-v2.json");
+  const buildSamples = [];
+  const buildOutputBytes = [];
+  const cacheBytes = [];
+  const osCacheState =
+    "warm: generator validation and manifest inventory read precede timing; no OS cache flush was attempted";
+  for (let sample = 0; sample < options.buildSamples; sample += 1) {
+    await rm(cachePath, { force: true });
+    const result = invokeCli(binary, ["index", ...binaryArgs], seedRoot);
+    buildSamples.push(result.elapsedMilliseconds);
+    buildOutputBytes.push(Buffer.byteLength(result.stdout, "utf8"));
+    cacheBytes.push((await stat(cachePath)).size);
+    const checked = invokeCli(
+      binary,
+      ["index", "--check", ...binaryArgs],
+      seedRoot,
+    );
+    if (!checked.stdout.includes("current"))
+      throw new Error(
+        `${profile} cache did not validate after build ${sample + 1}.`,
+      );
+  }
+  const queryResults = [];
+  for (const query of queryRows(manifest)) {
+    const warmups = [];
+    for (let index = 0; index < options.warmups; index += 1) {
+      const result = invokeCli(binary, query.command, seedRoot);
+      const validated = assertQueryResult(query, result.stdout, profile);
+      warmups.push({
+        elapsedMilliseconds: result.elapsedMilliseconds,
+        ...validated,
+      });
+    }
+    const rawSamples = [];
+    for (let index = 0; index < options.samples; index += 1) {
+      const result = invokeCli(binary, query.command, seedRoot);
+      const validated = assertQueryResult(query, result.stdout, profile);
+      rawSamples.push({
+        elapsedMilliseconds: result.elapsedMilliseconds,
+        ...validated,
+      });
+    }
+    const oracleObservations = [...warmups, ...rawSamples];
+    const qualificationIssues = [
+      ...new Set(
+        oracleObservations.flatMap(
+          (observation) => observation.qualificationIssues ?? [],
+        ),
+      ),
+    ];
+    queryResults.push({
+      id: query.id,
+      category: query.category,
+      oracleStatus: qualificationIssues.length ? "unqualified" : "verified",
+      qualificationIssues,
+      command: ["arcshape", ...query.command],
+      depth: query.depth,
+      maximumCandidates: query.candidateLimit,
+      expectedIdentity: query.expectedIdentity,
+      expectedIdentities: query.expectedIdentities,
+      warmups,
+      summary: summarize(
+        rawSamples.map((sample) => sample.elapsedMilliseconds),
+      ),
+      rawSamples,
+      cacheState:
+        "derived index verified current before query batch; unchanged source manifest reverified after batch",
+    });
+  }
+  const checkedAtEnd = invokeCli(
+    binary,
+    ["index", "--check", ...binaryArgs],
+    seedRoot,
+  );
+  if (!checkedAtEnd.stdout.includes("current"))
+    throw new Error(`${profile} cache became stale during query sampling.`);
+  const sourceInventoryAfter = await verifyManifestFiles(seedRoot, manifest);
+  if (
+    JSON.stringify(sourceInventoryBefore) !==
+    JSON.stringify(sourceInventoryAfter)
+  )
+    throw new Error(`${profile} source inventory changed during measurement.`);
+  return {
+    workload: manifestIdentity,
+    sourceBytes: sourceInventoryAfter.sourceBytes,
+    sourceInventoryBefore: sourceInventoryBefore.inventorySha256,
+    sourceInventoryAfter: sourceInventoryAfter.inventorySha256,
+    osCacheState,
+    absentCacheBuild: {
+      summary: summarize(buildSamples),
+      raw: buildSamples.map((milliseconds, index) => ({
+        sample: index + 1,
+        elapsedMilliseconds: milliseconds,
+        commandOutputBytes: buildOutputBytes[index],
+        resultingCacheBytes: cacheBytes[index],
+        cacheStateBefore: "absent",
+        cacheStateAfter: "written",
+        osCacheState,
+      })),
+    },
+    queries: queryResults,
+    qualificationIssues: queryResults.flatMap((query) =>
+      query.oracleStatus === "unqualified"
+        ? query.qualificationIssues.map((issue) => `${query.id}: ${issue}`)
+        : [],
+    ),
+    cacheBytesAfterQueryBatch: (await stat(cachePath)).size,
+    finalIndexCheck: checkedAtEnd.stdout.trim(),
+  };
+}
+
+async function main() {
+  const options = parseArgs(process.argv.slice(2));
+  if (options.help) {
+    process.stdout.write(
+      "Usage: node scripts/architecture-performance-qualification.mjs [--profile S|L|S,L|both] [--seed <seed>] [--diagnostic --warmups N --samples N --build-samples N]\nDefault: both admitted profiles, 5 warmups, 100 spawned samples per query and 10 absent-cache builds. Any reduced or single-profile run requires --diagnostic and is never qualifying.\n",
+    );
+    return;
+  }
+  const temporaryRoot = await mkdtemp(join(tmpdir(), "arcshape-a142-perf-"));
+  try {
+    const installed = await packAndInstall(temporaryRoot);
+    const facts = hostFacts(temporaryRoot);
+    const profiles = {};
+    for (const profile of options.profiles)
+      profiles[profile] = await measureProfile(
+        profile,
+        options,
+        installed.binary,
+        temporaryRoot,
+      );
+    const report = {
+      schema: "arcshape/performance-qualification-run-v1",
+      status:
+        options.qualificationEligible &&
+        facts.minimumReferenceResourcesVerified &&
+        Object.values(profiles).every(
+          (profile) => profile.qualificationIssues.length === 0,
+        )
+          ? "executed-reference-protocol"
+          : "diagnostic-only",
+      qualificationEligible:
+        options.qualificationEligible &&
+        facts.minimumReferenceResourcesVerified &&
+        Object.values(profiles).every(
+          (profile) => profile.qualificationIssues.length === 0,
+        ),
+      diagnostic: options.diagnostic,
+      source: {
+        repository: "juangcarmona/arcshape",
+        revision: execFileSync("git", ["rev-parse", "HEAD"], {
+          cwd: repositoryRoot,
+          encoding: "utf8",
+        }).trim(),
+        workingTreeDirty:
+          execFileSync("git", ["status", "--porcelain"], {
+            cwd: repositoryRoot,
+            encoding: "utf8",
+          }).trim().length > 0,
+        workingTreePaths: execFileSync(
+          "git",
+          ["status", "--porcelain", "--untracked-files=all"],
+          { cwd: repositoryRoot, encoding: "utf8" },
+        )
+          .trim()
+          .split("\n")
+          .filter(Boolean),
+        runnerSha256: sha256(await readFile(fileURLToPath(import.meta.url))),
+        packageSource: "packages/cli",
+      },
+      package: installed.package,
+      environment: facts,
+      protocol: {
+        scope:
+          "installed public CLI performance protocol; this is not the complete final qualification matrix",
+        profiles: options.profiles,
+        profileStatus: Object.fromEntries(
+          DEFAULTS.profiles.map((profile) => [
+            profile,
+            options.profiles.includes(profile)
+              ? options.qualificationEligible
+                ? "executed-full-protocol"
+                : "executed-diagnostic"
+              : "unrun; omitted by selected diagnostic scope",
+          ]),
+        ),
+        warmups: options.warmups,
+        spawnedSamplesPerQuery: options.samples,
+        absentCacheBuildSamplesPerProfile: options.buildSamples,
+        timingIncludesProcessStartup: true,
+        directInProcessLookup: {
+          status: "unrun",
+          reason:
+            "This runner measures the required end-to-end installed CLI protocol only.",
+        },
+        smallRepositoryAndFirstQueryAfterEdit: { status: "unrun" },
+        packageProviderBrowserPlatformSafetyAndReaderRows: {
+          status: "unrun by this performance runner",
+        },
+      },
+      thresholds: {
+        discoveryShowBoundedContextP95Milliseconds: { S: 250, L: 750 },
+        decisionImpactP95Milliseconds: { S: 500, L: 1000 },
+        absentCacheBuildP95Milliseconds: { S: 3000, L: 15000 },
+        qualificationCompared:
+          options.qualificationEligible &&
+          facts.minimumReferenceResourcesVerified &&
+          Object.values(profiles).every(
+            (profile) => profile.qualificationIssues.length === 0,
+          ),
+      },
+      profiles,
+    };
+    report.thresholdResults = Object.fromEntries(
+      Object.entries(profiles).map(([profile, result]) => [
+        profile,
+        {
+          queryRows: result.queries.map((query) => ({
+            id: query.id,
+            category: query.category,
+            oracleStatus: query.oracleStatus,
+            qualificationIssues: query.qualificationIssues,
+            candidateCount: query.rawSamples.at(-1)?.candidateCount ?? null,
+            returnedRecordCount:
+              query.rawSamples.at(-1)?.returnedRecordCount ?? null,
+            omittedRecordCount:
+              query.rawSamples.at(-1)?.omittedRecordCount ?? null,
+            returnedGraphMaximumDepth:
+              query.rawSamples.at(-1)?.returnedGraphMaximumDepth ?? null,
+            maximumReturnedCandidatePathDepth:
+              query.rawSamples.at(-1)?.maximumReturnedCandidatePathDepth ??
+              null,
+            p95Milliseconds: query.summary.p95Milliseconds,
+            targetMilliseconds:
+              query.category === "decision-context" ||
+              query.category === "impact"
+                ? report.thresholds.decisionImpactP95Milliseconds[profile]
+                : report.thresholds.discoveryShowBoundedContextP95Milliseconds[
+                    profile
+                  ],
+            comparison:
+              report.thresholds.qualificationCompared &&
+              query.oracleStatus === "verified" &&
+              query.summary.p95Milliseconds <=
+                (query.category === "decision-context" ||
+                query.category === "impact"
+                  ? report.thresholds.decisionImpactP95Milliseconds[profile]
+                  : report.thresholds
+                      .discoveryShowBoundedContextP95Milliseconds[profile])
+                ? "pass"
+                : report.thresholds.qualificationCompared &&
+                    query.oracleStatus === "verified"
+                  ? "fail"
+                  : "not-compared",
+          })),
+          absentCacheBuild: {
+            p95Milliseconds: result.absentCacheBuild.summary.p95Milliseconds,
+            targetMilliseconds:
+              report.thresholds.absentCacheBuildP95Milliseconds[profile],
+            comparison:
+              report.thresholds.qualificationCompared &&
+              result.qualificationIssues.length === 0
+                ? result.absentCacheBuild.summary.p95Milliseconds <=
+                  report.thresholds.absentCacheBuildP95Milliseconds[profile]
+                  ? "pass"
+                  : "fail"
+                : "not-compared",
+          },
+        },
+      ]),
+    );
+    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+  } finally {
+    await rm(temporaryRoot, { recursive: true, force: true });
+  }
+}
+
+try {
+  await main();
+} catch (error) {
+  process.stderr.write(`${error.message}\n`);
+  process.exitCode = 1;
+}
