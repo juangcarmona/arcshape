@@ -1426,6 +1426,104 @@ async function verifyExplorerInteractions(
   });
   let unitRequests = 0;
   let unitFailures = 1;
+  const highlightState = async () =>
+    page.evaluate(() => {
+      const leaders = [
+        ...document.querySelectorAll(".explorer-edge-label-leader"),
+      ];
+      const paths = [...document.querySelectorAll(".explorer-edge")];
+      const matches = paths.map((path) => {
+        const leader = leaders.find(
+          (item) =>
+            item.dataset.from === path.dataset.from &&
+            item.dataset.to === path.dataset.to &&
+            item.dataset.relation === path.dataset.relation,
+        );
+        return (
+          Boolean(leader) &&
+          path.classList.contains("is-highlight") ===
+            leader.classList.contains("is-highlight")
+        );
+      });
+      return {
+        allMatch: matches.every(Boolean),
+        highlighted: leaders.filter((item) =>
+          item.classList.contains("is-highlight"),
+        ).length,
+        plain: leaders.filter(
+          (item) => !item.classList.contains("is-highlight"),
+        ).length,
+      };
+    });
+  const assertLeaderContrast = async () => {
+    const measurements = await page.evaluate(() => {
+      const parse = (value) => {
+        const color = value.trim();
+        if (color.startsWith("#")) {
+          let hex = color.slice(1);
+          if (hex.length === 3)
+            hex = hex
+              .split("")
+              .map((part) => part + part)
+              .join("");
+          return [0, 2, 4].map((index) =>
+            Number.parseInt(hex.slice(index, index + 2), 16),
+          );
+        }
+        return color
+          .match(/[\d.]+/g)
+          .slice(0, 3)
+          .map(Number);
+      };
+      const luminance = (value) => {
+        const [r, g, b] = parse(value)
+          .map((channel) => channel / 255)
+          .map((channel) =>
+            channel <= 0.04045
+              ? channel / 12.92
+              : ((channel + 0.055) / 1.055) ** 2.4,
+          );
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const ratio = (foreground, background) => {
+        const first = luminance(foreground);
+        const second = luminance(background);
+        return (
+          (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05)
+        );
+      };
+      const leaders = [
+        ...document.querySelectorAll(".explorer-edge-label-leader"),
+      ];
+      const surface = getComputedStyle(document.documentElement)
+        .getPropertyValue("--raise")
+        .trim();
+      const tokens = getComputedStyle(document.documentElement);
+      return {
+        ratios: leaders.map((leader) =>
+          ratio(getComputedStyle(leader).stroke, surface),
+        ),
+        mutedMatches: leaders
+          .filter((leader) => !leader.classList.contains("is-highlight"))
+          .every(
+            (leader) =>
+              parse(getComputedStyle(leader).stroke).join(",") ===
+              parse(tokens.getPropertyValue("--muted")).join(","),
+          ),
+        accentMatches: leaders
+          .filter((leader) => leader.classList.contains("is-highlight"))
+          .every(
+            (leader) =>
+              parse(getComputedStyle(leader).stroke).join(",") ===
+              parse(tokens.getPropertyValue("--accent")).join(","),
+          ),
+      };
+    });
+    expect(measurements.ratios.length).toBeGreaterThan(8);
+    expect(Math.min(...measurements.ratios)).toBeGreaterThanOrEqual(3);
+    expect(measurements.mutedMatches).toBe(true);
+    expect(measurements.accentMatches).toBe(true);
+  };
   await page.route("**/units/*.js", async (route) => {
     if (unitFailures > 0) {
       unitFailures -= 1;
@@ -1867,6 +1965,27 @@ async function verifyExplorerInteractions(
       ),
     ).toBe(true);
     expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
+    await assertLeaderContrast();
+    const selectedHighlight = await highlightState();
+    expect(selectedHighlight.allMatch).toBe(true);
+    expect(selectedHighlight.highlighted).toBeGreaterThan(0);
+    expect(selectedHighlight.plain).toBeGreaterThan(0);
+    await page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]').hover();
+    const hoverHighlight = await highlightState();
+    expect(hoverHighlight.allMatch).toBe(true);
+    expect(hoverHighlight.highlighted).toBeGreaterThan(0);
+    await page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]').focus();
+    await page.keyboard.press("ArrowRight");
+    const keyboardFocusedId = await page.evaluate(() =>
+      document.activeElement?.getAttribute("data-id"),
+    );
+    expect(keyboardFocusedId).toBeTruthy();
+    expect(keyboardFocusedId).not.toBe("arcshape:IF-RESERVE");
+    const keyboardHighlight = await highlightState();
+    expect(keyboardHighlight.allMatch).toBe(true);
+    expect(keyboardHighlight.highlighted).toBeGreaterThan(0);
+    await page.locator('.explorer-node[data-id="arcshape:ADR-0000"]').focus();
+    expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
     if (captureScreenshots)
       await page.screenshot({
         path: "/tmp/arcshape-140-explorer-chromium-1440-light-selected.png",
@@ -1882,6 +2001,9 @@ async function verifyExplorerInteractions(
       "data-appearance",
       "dark",
     );
+    await assertLeaderContrast();
+    const darkHighlight = await highlightState();
+    expect(darkHighlight.allMatch).toBe(true);
     await playwrightExpect(
       page.locator(".explorer-detail .detail-title"),
     ).toBeVisible();

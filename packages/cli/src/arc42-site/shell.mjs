@@ -527,7 +527,8 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-edge[data-kind='deployment'] { stroke-dasharray:2 4; stroke-width:2; }
 .explorer-edge[data-kind='reference'] { stroke-width:1.25; }
 .explorer-edge.is-highlight { stroke:var(--accent); stroke-width:3; }
-.explorer-edge-label-leader { fill:none; stroke:var(--line-strong); stroke-width:1.25; stroke-dasharray:3 3; pointer-events:none; }
+.explorer-edge-label-leader { fill:none; stroke:var(--muted); stroke-width:1.5; stroke-dasharray:3 3; pointer-events:none; }
+.explorer-edge-label-leader.is-highlight { stroke:var(--accent); stroke-width:2; }
 .explorer-edge-label { fill:var(--ink); font:600 12px var(--mono); paint-order:stroke; stroke:var(--raise); stroke-width:4px; stroke-linejoin:round; pointer-events:none; }
 .explorer-node { cursor:pointer; outline:none; }
 .explorer-node rect { fill:var(--panel); stroke:var(--line-strong); stroke-width:1.5; rx:6; }
@@ -1263,7 +1264,7 @@ const script = String.raw`
           item.classList.toggle('is-preview', nodeId === id || (id && related.has(nodeId) && nodeId !== selectedId));
           item.classList.toggle('is-dimmed', !!id && !related.has(nodeId));
         });
-        var lines = svg.querySelectorAll('.explorer-edge');
+        var lines = svg.querySelectorAll('.explorer-edge, .explorer-edge-label-leader');
         for (var lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
           var line = lines[lineIndex];
           var touchesPreview = id && (line.getAttribute('data-from') === id || line.getAttribute('data-to') === id);
