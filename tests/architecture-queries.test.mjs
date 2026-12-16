@@ -48,6 +48,12 @@ const require = createRequire(import.meta.url);
 const productShapeBin = require.resolve("@prodshape/cli/dist/bin.js");
 const productShapePackageRoot = dirname(dirname(productShapeBin));
 const arcshapeBin = resolve("packages/cli/src/bin/arcshape.mjs");
+const realpathForSourceObservation =
+  process.platform === "win32" ? fs.realpathSync.native : fs.realpathSync;
+function sourceObservationPathDiagnostic(expectedPath, observedPaths) {
+  const observed = [...new Set(observedPaths)].slice(0, 8);
+  return `expected opened source ${expectedPath}; observed candidate paths: ${observed.join(", ") || "(none)"}`;
+}
 // This integration invokes the real query producer repeatedly over a fixture graph.
 // Repeated graph-query fixtures exceed the short unit-test budget on Windows
 // and macOS CI; Linux keeps its existing bound. This is not a query SLO.
@@ -377,16 +383,15 @@ describe("bounded architecture queries", () => {
       : ["file", "directory"]) {
       for (const repeated of [false, true]) {
         const root = await fixture();
-        const directory = fs.realpathSync(
+        const directory = realpathForSourceObservation(
           join(root, "docs/architecture/f-core/artifacts"),
         );
         const lastFile = fs
           .readdirSync(directory)
           .sort((a, b) => a.localeCompare(b, "en"))
           .at(-1);
-        const source = join(
-          directory,
-          kind === "directory" ? lastFile : "ADR-0000.md",
+        const source = realpathForSourceObservation(
+          join(directory, kind === "directory" ? lastFile : "ADR-0000.md"),
         );
         const originalOpen = fs.openSync;
         const originalRead = fs.readFileSync;
@@ -441,7 +446,10 @@ describe("bounded architecture queries", () => {
               stderr: { write: (value) => (error += value) },
             },
           );
-          expect(mutations).toBe(repeated ? 2 : 1);
+          expect(
+            mutations,
+            sourceObservationPathDiagnostic(source, opened.values()),
+          ).toBe(repeated ? 2 : 1);
           expect(await readFile(cachePath)).toEqual(cacheBefore);
           if (repeated) {
             expect(result.exitCode).toBe(1);
@@ -464,7 +472,7 @@ describe("bounded architecture queries", () => {
 
   it("retries a source-derived not-found when snapshot B changes", async () => {
     const root = await fixture();
-    const sourcePath = fs.realpathSync(
+    const sourcePath = realpathForSourceObservation(
       join(root, "docs/architecture/f-core/artifacts/ADR-0000.md"),
     );
     const changedPath = join(
@@ -513,8 +521,14 @@ describe("bounded architecture queries", () => {
           stderr: { write: (value) => (error += value) },
         },
       );
-      expect(changed).toBe(true);
-      expect(sourceReads).toBe(4);
+      expect(
+        changed,
+        sourceObservationPathDiagnostic(sourcePath, openedPaths.values()),
+      ).toBe(true);
+      expect(
+        sourceReads,
+        sourceObservationPathDiagnostic(sourcePath, openedPaths.values()),
+      ).toBe(4);
       expect(result.exitCode, `${error} ${output}`).toBe(1);
       expect(output).toBe("");
       expect(error).toContain("ARTIFACT_NOT_FOUND");
@@ -545,7 +559,7 @@ describe("bounded architecture queries", () => {
       if (change === "consumer-removed")
         await writeFile(existingConsumer, "Existing consumer bytes.\n");
 
-      const sourcePath = fs.realpathSync(
+      const sourcePath = realpathForSourceObservation(
         join(root, "docs/architecture/f-core/artifacts/ADR-0000.md"),
       );
       const originalOpenSync = fs.openSync;
@@ -591,8 +605,14 @@ describe("bounded architecture queries", () => {
             stderr: { write: (value) => (error += value) },
           },
         );
-        expect(changed).toBe(true);
-        expect(sourceReads).toBe(4);
+        expect(
+          changed,
+          sourceObservationPathDiagnostic(sourcePath, openedPaths.values()),
+        ).toBe(true);
+        expect(
+          sourceReads,
+          sourceObservationPathDiagnostic(sourcePath, openedPaths.values()),
+        ).toBe(4);
         expect(result.exitCode, `${error}\n${output}`).toBe(0);
         expect(error).toBe("");
         expect(JSON.parse(output).scope.consumer).toEqual(["design-readers"]);
@@ -609,7 +629,7 @@ describe("bounded architecture queries", () => {
     for (const repeatedChange of [false, true]) {
       const root = await fixture();
       const evidencePath = join(root, "evidence/decision-proof.bin");
-      const sourcePath = fs.realpathSync(
+      const sourcePath = realpathForSourceObservation(
         join(root, "docs/architecture/f-core/artifacts/ADR-0000.md"),
       );
       const artifactPath = join(
@@ -666,7 +686,10 @@ describe("bounded architecture queries", () => {
             stderr: { write: (value) => (error += value) },
           },
         );
-        expect(sourceReads).toBe(4);
+        expect(
+          sourceReads,
+          sourceObservationPathDiagnostic(sourcePath, openedPaths.values()),
+        ).toBe(4);
         expect(mutations).toBe(repeatedChange ? 2 : 1);
         if (repeatedChange) {
           expect(result.exitCode).toBe(1);
@@ -840,7 +863,7 @@ describe("bounded architecture queries", () => {
 
   it("retries capture fallback when the verified loader cannot return an A/B scope", async () => {
     const root = await fixture();
-    const sourcePath = fs.realpathSync(
+    const sourcePath = realpathForSourceObservation(
       join(root, "docs/architecture/f-core/artifacts/ADR-0000.md"),
     );
     const originalOpenSync = fs.openSync;
@@ -848,6 +871,7 @@ describe("bounded architecture queries", () => {
     const originalWriteFileSync = fs.writeFileSync;
     const mutationOpens = new Set([3, 5, 8, 10]);
     const mutations = [];
+    const observedSourcePaths = [];
     let currentSourceBytes = originalReadFileSync(sourcePath);
     let sourceOpens = 0;
     try {
@@ -862,6 +886,7 @@ describe("bounded architecture queries", () => {
         Buffer.alloc(64 * 1024 * 1024 + 1, 0x61),
       );
       fs.openSync = (path, ...args) => {
+        observedSourcePaths.push(String(path));
         if (String(path) === sourcePath) {
           sourceOpens++;
           if (mutationOpens.has(sourceOpens)) {
@@ -893,7 +918,10 @@ describe("bounded architecture queries", () => {
       expect(output).toBe("");
       expect(error).toContain("SOURCE_CHANGED");
       expect(error).not.toContain("QUERY_FAILED");
-      expect(mutations).toEqual([3, 5]);
+      expect(
+        mutations,
+        sourceObservationPathDiagnostic(sourcePath, observedSourcePaths),
+      ).toEqual([3, 5]);
       expect(sourceOpens).toBeGreaterThanOrEqual(5);
     } finally {
       fs.openSync = originalOpenSync;

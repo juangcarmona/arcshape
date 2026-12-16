@@ -55,6 +55,12 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
+      - name: Run bounded Windows source-retry regressions
+        if: runner.os == 'Windows'
+        run: >-
+          npm test -- tests/architecture-graph.test.mjs
+          tests/architecture-queries.test.mjs --maxWorkers=1
+          -t 'keeps CLI sync inventory observations byte-identical and detects replacement|retries atomic replacements during the initial inventory and preserves the cache on exhaustion|retries atomic file and directory replacements before emitting a result|retries a source-derived not-found when snapshot B changes|retries when config or consumer inventory changes between observations|rechecks selected external evidence after snapshot B and retries once|retries capture fallback when the verified loader cannot return an A/B scope'
       - name: Install Chromium and Firefox for browser-backed tests
         if: runner.os == 'Linux'
         run: npx --no -- playwright install --with-deps chromium firefox
