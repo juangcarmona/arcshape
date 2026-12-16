@@ -269,6 +269,7 @@ async function loadProjectScopeWithInventoryReader(
   root,
   options,
   readInventoryBytes,
+  resolveTraversalPath = resolveContainedPath,
 ) {
   root = await realpath(root);
   const configPath = resolve(root, ".arcshape/config.yaml");
@@ -401,7 +402,7 @@ async function loadProjectScopeWithInventoryReader(
   async function visit(current, role, ancestry = []) {
     let resolvedCurrent;
     try {
-      resolvedCurrent = await resolveContainedPath(root, current);
+      resolvedCurrent = await resolveTraversalPath(root, current);
     } catch (error) {
       traversalFailure(
         error.message === "PATH_ESCAPE"
@@ -481,7 +482,7 @@ async function loadProjectScopeWithInventoryReader(
       const checked = await Promise.all(
         batch.map(async ({ path }) => {
           try {
-            return { path, candidate: await resolveContainedPath(root, path) };
+            return { path, candidate: await resolveTraversalPath(root, path) };
           } catch (error) {
             return { path, error };
           }
@@ -550,7 +551,7 @@ async function loadProjectScopeWithInventoryReader(
       }
       let candidate;
       try {
-        candidate = await resolveContainedPath(root, path);
+        candidate = await resolveTraversalPath(root, path);
       } catch (error) {
         traversalFailure(
           error.message === "PATH_ESCAPE"
@@ -583,7 +584,7 @@ async function loadProjectScopeWithInventoryReader(
       continue;
     }
     try {
-      const candidate = await resolveContainedPath(root, path, {
+      const candidate = await resolveTraversalPath(root, path, {
         rejectSymlinks: true,
       });
       if (!candidate.info || !candidate.targetInfo?.isFile()) {
@@ -1709,8 +1710,17 @@ export async function loadFreshArchitectureGraph(
     internalOptions.inventoryReadMode === "sync"
       ? readContainedBytesSync
       : readContainedBytes;
+  const resolveTraversalPath =
+    internalOptions.inventoryReadMode === "sync"
+      ? resolveContainedPathSync
+      : resolveContainedPath;
   const loadScope = (scopeRoot, options) =>
-    loadProjectScopeWithInventoryReader(scopeRoot, options, readInventoryBytes);
+    loadProjectScopeWithInventoryReader(
+      scopeRoot,
+      options,
+      readInventoryBytes,
+      resolveTraversalPath,
+    );
   for (let attempt = 0; attempt < 2; attempt++) {
     const scope = await loadScope(root, scopeOptions);
     if (scopeDiagnostics(scope).length)
@@ -1804,10 +1814,15 @@ export async function verifyArchitectureGraphSnapshot(
     internalOptions.inventoryReadMode === "sync"
       ? readContainedBytesSync
       : readContainedBytes;
+  const resolveTraversalPath =
+    internalOptions.inventoryReadMode === "sync"
+      ? resolveContainedPathSync
+      : resolveContainedPath;
   const current = await loadProjectScopeWithInventoryReader(
     root,
     scopeOptions,
     readInventoryBytes,
+    resolveTraversalPath,
   );
   const diagnostics = scopeDiagnostics(current);
   if (diagnostics.length) return { fresh: false, scope: current, diagnostics };

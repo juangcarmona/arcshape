@@ -532,6 +532,8 @@ describe("architecture graph inventory and index", () => {
   it("keeps CLI sync inventory observations byte-identical and detects replacement", async () => {
     const root = await project();
     const source = join(root, "docs/architecture/01-introduction/current.md");
+    const supplementaryDirectory = join(root, "docs/notes/nested");
+    const supplementarySource = join(supplementaryDirectory, "guide.md");
     const replacement = join(
       root,
       "docs/architecture/01-introduction/replaced.md",
@@ -542,6 +544,8 @@ describe("architecture graph inventory and index", () => {
     );
     try {
       await writeFile(source, block("current").replaceAll("\n", "\r\n"));
+      await mkdir(supplementaryDirectory, { recursive: true });
+      await writeFile(supplementarySource, block("guide"));
       const asyncScope = await loadProjectScope(root);
       const asyncSnapshot = await loadFreshArchitectureGraph(root);
       const syncSnapshot = await loadFreshArchitectureGraph(
@@ -564,6 +568,19 @@ describe("architecture graph inventory and index", () => {
           diagnostics: [],
         },
       );
+      const scopeOptions = {
+        supplementaryFiles: ["docs/notes/nested/guide.md"],
+      };
+      const asyncSupplementary = await loadFreshArchitectureGraph(root, {
+        scopeOptions,
+      });
+      const syncSupplementary = await loadFreshArchitectureGraph(
+        root,
+        { scopeOptions },
+        { inventoryReadMode: "sync" },
+      );
+      expect(syncSupplementary.scope).toEqual(asyncSupplementary.scope);
+      expect(syncSupplementary.graph).toEqual(asyncSupplementary.graph);
 
       const originalOpenSync = fs.openSync;
       let replacedDuringOpen = false;
