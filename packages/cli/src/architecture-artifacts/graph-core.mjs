@@ -1308,14 +1308,33 @@ function isCitationReferences(value, graph) {
   );
 }
 
-async function buildCitationReferences(scope, graph) {
+async function buildCitationReferences(scope, graph, sourceCapture) {
   const { parseArchitectureCitations } = await import("./citations/parser.mjs");
+  if (
+    sourceCapture &&
+    (sourceCapture.scopeFingerprint !== graph.scopeFingerprint ||
+      sourceCapture.inventoryFingerprint !== graph.inventoryFingerprint)
+  )
+    throw new Error("SOURCE_CAPTURE_INVALID");
   const sources = [];
   for (const item of graph.inventory.filter(
     (entry) =>
       entry.roles.includes("architecture") || entry.roles.includes("consumer"),
   )) {
-    const bytes = await readScopedSource(scope, item);
+    const captured = sourceCapture?.entries.get(item.path);
+    if (
+      sourceCapture &&
+      (!captured ||
+        captured.rawDigest !== item.rawDigest ||
+        captured.byteLength !== item.bytes ||
+        JSON.stringify(captured.roles) !== JSON.stringify(item.roles) ||
+        !Buffer.isBuffer(captured.bytes) ||
+        captured.bytes.length !== item.bytes)
+    )
+      throw new Error("SOURCE_CAPTURE_INVALID");
+    const bytes = sourceCapture
+      ? captured.bytes
+      : await readScopedSource(scope, item);
     let markdown;
     try {
       markdown = new TextDecoder("utf-8", {
@@ -1375,7 +1394,7 @@ async function buildCitationReferences(scope, graph) {
   };
 }
 
-async function writeCache(scope, graph, isCurrentScope) {
+async function writeCache(scope, graph, isCurrentScope, sourceCapture) {
   const path = cachePath(scope);
   let current = scope.root;
   for (const part of [".arcshape", "cache"]) {
@@ -1406,7 +1425,11 @@ async function writeCache(scope, graph, isCurrentScope) {
   }
   let citationReferences;
   try {
-    citationReferences = await buildCitationReferences(scope, graph);
+    citationReferences = await buildCitationReferences(
+      scope,
+      graph,
+      sourceCapture,
+    );
   } catch (error) {
     if (error.message === "SOURCE_CHANGED") return { sourceChanged: true };
     throw error;
@@ -1474,6 +1497,142 @@ function sourceChangedDiagnostic(root) {
       "Architecture sources changed while writing the index; retry after edits settle.",
   };
 }
+
+async function runLegacyArchitectureIndexBuild(root, scopeOptions, loadScope) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const result = await compileArchitectureGraph(root, scopeOptions);
+    if (!result.graph) {
+      const sourceChanged = result.diagnostics.some(
+        ({ code }) => code === "SOURCE_CHANGED",
+      );
+      if (sourceChanged && attempt === 0) continue;
+      return { exitCode: 1, diagnostics: result.diagnostics };
+    }
+    const written = await writeCache(result.scope, result.graph, async () => {
+      const after = await loadScope(root, scopeOptions);
+      const diagnostics = [
+        ...(after.configDiagnostics ?? []),
+        ...(after.traversalDiagnostics ?? []),
+      ];
+      return {
+        current:
+          diagnostics.length === 0 && sameScopeInputs(result.scope, after),
+        diagnostics,
+      };
+    });
+    if (written.sourceChanged) {
+      if (attempt === 0) continue;
+      return {
+        exitCode: 1,
+        diagnostics: [
+          ...(written.diagnostics ?? []),
+          sourceChangedDiagnostic(root),
+        ],
+      };
+    }
+    return { exitCode: 0, path: written.path, graph: result.graph };
+  }
+  return {
+    exitCode: 1,
+    diagnostics: [sourceChangedDiagnostic(root)],
+  };
+}
+
+async function runCapturedArchitectureIndexBuild(root, scopeOptions) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const collector = createVerifiedSourceByteCollector();
+    let sourceCapture;
+    try {
+      const scope = await loadProjectScopeWithInventoryReader(
+        root,
+        scopeOptions,
+        readContainedBytes,
+        resolveContainedPath,
+        collector,
+      );
+      const initialDiagnostics = scopeDiagnostics(scope);
+      if (initialDiagnostics.length)
+        return { exitCode: 1, diagnostics: initialDiagnostics };
+
+      if (collector.failed) {
+        collector.entries.clear();
+        return await runLegacyArchitectureIndexBuild(
+          root,
+          scopeOptions,
+          loadProjectScope,
+        );
+      }
+
+      const result = compileArchitectureGraphFromSources(
+        scope,
+        collector.entries,
+      );
+      const after = await loadProjectScope(root, scopeOptions);
+      const afterDiagnostics = scopeDiagnostics(after);
+      if (afterDiagnostics.length) {
+        if (attempt === 0) continue;
+        return { exitCode: 1, diagnostics: afterDiagnostics };
+      }
+      if (!scopesMatch(scope, after)) {
+        if (attempt === 0) continue;
+        return {
+          exitCode: 1,
+          diagnostics: [sourceChangedDiagnostic(root)],
+        };
+      }
+      if (!result.graph)
+        return { exitCode: 1, diagnostics: result.diagnostics };
+
+      sourceCapture = createVerifiedSourceCapture(
+        result.graph,
+        scope,
+        collector.entries,
+      );
+      if (!sourceCapture) {
+        collector.entries.clear();
+        return await runLegacyArchitectureIndexBuild(
+          root,
+          scopeOptions,
+          loadProjectScope,
+        );
+      }
+
+      const written = await writeCache(
+        scope,
+        result.graph,
+        async () => {
+          const currentScope = await loadProjectScope(root, scopeOptions);
+          const diagnostics = scopeDiagnostics(currentScope);
+          return {
+            current:
+              diagnostics.length === 0 && sameScopeInputs(scope, currentScope),
+            diagnostics,
+          };
+        },
+        sourceCapture,
+      );
+      if (written.sourceChanged) {
+        if (attempt === 0) continue;
+        return {
+          exitCode: 1,
+          diagnostics: [
+            ...(written.diagnostics ?? []),
+            sourceChangedDiagnostic(root),
+          ],
+        };
+      }
+      return { exitCode: 0, path: written.path, graph: result.graph };
+    } finally {
+      collector.entries.clear();
+      clearVerifiedSourceCapture(sourceCapture);
+    }
+  }
+  return {
+    exitCode: 1,
+    diagnostics: [sourceChangedDiagnostic(root)],
+  };
+}
+
 async function readCache(scope) {
   try {
     const cache = JSON.parse(
@@ -1881,43 +2040,9 @@ export async function runArchitectureIndex(
       ],
     };
   }
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const result = await compileArchitectureGraph(root, scopeOptions);
-    if (!result.graph) {
-      const sourceChanged = result.diagnostics.some(
-        ({ code }) => code === "SOURCE_CHANGED",
-      );
-      if (sourceChanged && attempt === 0) continue;
-      return { exitCode: 1, diagnostics: result.diagnostics };
-    }
-    const written = await writeCache(result.scope, result.graph, async () => {
-      const after = await loadScope(root, scopeOptions);
-      const diagnostics = [
-        ...(after.configDiagnostics ?? []),
-        ...(after.traversalDiagnostics ?? []),
-      ];
-      return {
-        current:
-          diagnostics.length === 0 && sameScopeInputs(result.scope, after),
-        diagnostics,
-      };
-    });
-    if (written.sourceChanged) {
-      if (attempt === 0) continue;
-      return {
-        exitCode: 1,
-        diagnostics: [
-          ...(written.diagnostics ?? []),
-          sourceChangedDiagnostic(root),
-        ],
-      };
-    }
-    return { exitCode: 0, path: written.path, graph: result.graph };
-  }
-  return {
-    exitCode: 1,
-    diagnostics: [sourceChangedDiagnostic(root)],
-  };
+  if (loadScope === loadProjectScope)
+    return runCapturedArchitectureIndexBuild(root, scopeOptions);
+  return runLegacyArchitectureIndexBuild(root, scopeOptions, loadScope);
 }
 
 export function selectArchitectureLifecycle(

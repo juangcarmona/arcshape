@@ -53,18 +53,16 @@ async function project() {
   return realpath(root);
 }
 
-async function withCitationReadHook(path, hook, run) {
+async function withSourceReadHook(path, hook, run) {
   const originalOpen = fsPromises.open;
   fsPromises.open = async (target, ...args) => {
     const handle = await originalOpen(target, ...args);
     const originalRead = handle.readFile.bind(handle);
     handle.readFile = async (...readArgs) => {
-      const citationCapture =
-        String(target) === path &&
-        new Error().stack?.includes("buildCitationReferences");
-      if (citationCapture) await hook("before-read");
+      const selectedSource = String(target) === path;
+      if (selectedSource) await hook("before-read");
       const bytes = await originalRead(...readArgs);
-      if (citationCapture) await hook("after-read");
+      if (selectedSource) await hook("after-read", bytes);
       return bytes;
     };
     return handle;
@@ -1281,6 +1279,141 @@ describe("architecture graph inventory and index", () => {
     }
   });
 
+  it("reuses complete inventory bytes for graph and citation output", async () => {
+    const root = await project();
+    const baselineRoot = await project();
+    const sourcePath = join(root, "docs/architecture/01-introduction/a.md");
+    const consumerPath = join(root, "openspec/consumer.md");
+    const baselineSourcePath = join(
+      baselineRoot,
+      "docs/architecture/01-introduction/a.md",
+    );
+    const baselineConsumerPath = join(baselineRoot, "openspec/consumer.md");
+    const source = `${block("a")}<!-- arcshape:cite id="a" hash="sha256-v1:${"a".repeat(64)}" -->\n`;
+    const consumer = "Consumer source with no citation.\n";
+    try {
+      await mkdir(join(root, "openspec"), { recursive: true });
+      await mkdir(join(baselineRoot, "openspec"), { recursive: true });
+      await writeFile(sourcePath, source);
+      await writeFile(consumerPath, consumer);
+      await writeFile(baselineSourcePath, source);
+      await writeFile(baselineConsumerPath, consumer);
+
+      const reads = new Map([
+        [sourcePath, 0],
+        [consumerPath, 0],
+      ]);
+      const built = await withSourceReadHook(
+        sourcePath,
+        async (phase) => {
+          if (phase === "after-read")
+            reads.set(sourcePath, reads.get(sourcePath) + 1);
+        },
+        () =>
+          withSourceReadHook(
+            consumerPath,
+            async (phase) => {
+              if (phase === "after-read")
+                reads.set(consumerPath, reads.get(consumerPath) + 1);
+            },
+            () => runArchitectureIndex([], { root }),
+          ),
+      );
+      const baselineReads = new Map([
+        [baselineSourcePath, 0],
+        [baselineConsumerPath, 0],
+      ]);
+      const baseline = await withSourceReadHook(
+        baselineSourcePath,
+        async (phase) => {
+          if (phase === "after-read")
+            baselineReads.set(
+              baselineSourcePath,
+              baselineReads.get(baselineSourcePath) + 1,
+            );
+        },
+        () =>
+          withSourceReadHook(
+            baselineConsumerPath,
+            async (phase) => {
+              if (phase === "after-read")
+                baselineReads.set(
+                  baselineConsumerPath,
+                  baselineReads.get(baselineConsumerPath) + 1,
+                );
+            },
+            () =>
+              runArchitectureIndex([], {
+                root: baselineRoot,
+                loadScope: (scopeRoot, options) =>
+                  loadProjectScope(scopeRoot, options),
+              }),
+          ),
+      );
+      expect(built.exitCode).toBe(0);
+      expect(baseline.exitCode).toBe(0);
+      expect(built.graph).toEqual(baseline.graph);
+      expect(await readFile(built.path)).toEqual(await readFile(baseline.path));
+      expect(reads.get(sourcePath)).toBe(3);
+      expect(reads.get(consumerPath)).toBe(3);
+      expect(baselineReads.get(baselineSourcePath)).toBe(5);
+      expect(baselineReads.get(baselineConsumerPath)).toBe(4);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+      await rm(baselineRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("restarts the complete legacy build when the real capture limit is exceeded", async () => {
+    const root = await project();
+    const sourcePath = join(root, "docs/architecture/01-introduction/a.md");
+    const consumerPath = join(root, "openspec/oversized.md");
+    const oversized = Buffer.alloc(64 * 1024 * 1024 + 1, 0xff);
+    const expectedDigest = `sha256:${createHash("sha256").update(oversized).digest("hex")}`;
+    try {
+      await mkdir(join(root, "openspec"), { recursive: true });
+      await writeFile(sourcePath, block("a"));
+      await writeFile(consumerPath, oversized);
+      let architectureReads = 0;
+      let consumerReads = 0;
+      const built = await withSourceReadHook(
+        sourcePath,
+        async (phase) => {
+          if (phase === "after-read") architectureReads += 1;
+        },
+        () =>
+          withSourceReadHook(
+            consumerPath,
+            async (phase) => {
+              if (phase === "after-read") consumerReads += 1;
+            },
+            () => runArchitectureIndex([], { root }),
+          ),
+      );
+      expect(built.exitCode).toBe(0);
+      expect(architectureReads).toBe(6);
+      expect(consumerReads).toBe(5);
+      const capturedFallbackCache = await readFile(built.path);
+      const citationSources = JSON.parse(capturedFallbackCache.toString("utf8"))
+        .citationReferences.sources;
+      expect(citationSources).toContainEqual({
+        source: "openspec/oversized.md",
+        sourceDigest: expectedDigest,
+        state: "unavailable",
+        diagnostics: [{ code: "INVALID_UTF8", line: 1, column: 1 }],
+      });
+
+      const legacy = await runArchitectureIndex([], {
+        root,
+        loadScope: (scopeRoot, options) => loadProjectScope(scopeRoot, options),
+      });
+      expect(legacy.exitCode).toBe(0);
+      expect(await readFile(legacy.path)).toEqual(capturedFallbackCache);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 30_000);
+
   it("indexes complete located citation observations in the independent v2 cache", async () => {
     const root = await project();
     const architectureDirectory = join(
@@ -1616,7 +1749,7 @@ describe("architecture graph inventory and index", () => {
     }
   });
 
-  it("retries citation capture races before replacing the owned cache", async () => {
+  it("retries inventory and final-scan races before replacing the owned cache", async () => {
     const root = await project();
     const architecturePath = join(
       root,
@@ -1637,20 +1770,24 @@ describe("architecture graph inventory and index", () => {
       expect((await runArchitectureIndex([], { root })).exitCode).toBe(0);
 
       let captures = 0;
-      const retried = await withCitationReadHook(
-        consumerPath,
+      const retried = await withSourceReadHook(
+        architecturePath,
         async (phase) => {
           if (phase !== "after-read") return;
           captures += 1;
           if (captures === 1) {
             await writeFile(architecturePath, `${block("a")}After capture.\n`);
             await writeFile(addedConsumerPath, "Added during capture.\n");
+            await writeFile(
+              join(root, ".arcshape/config.yaml"),
+              "schema: arcshape/v1\narchitecture-roots: [docs/architecture]\nconsumer-roots: [openspec]\n",
+            );
           }
         },
         () => runArchitectureIndex([], { root }),
       );
       expect(retried.exitCode).toBe(0);
-      expect(captures).toBe(2);
+      expect(captures).toBe(5);
       const coherentCache = await readFile(cachePath);
       const coherent = JSON.parse(coherentCache.toString("utf8"));
       const architectureBytes = await readFile(architecturePath);
@@ -1670,9 +1807,32 @@ describe("architecture graph inventory and index", () => {
       expect(await readUnrelated()).toBe("Keep these bytes.\n");
       expect(await cacheFiles()).toEqual([".gitignore", "index-v2.json"]);
 
-      captures = 0;
-      const exhausted = await withCitationReadHook(
+      const beforeExhaustedFinalScan = await readFile(cachePath);
+      let exhaustedConsumerReads = 0;
+      const exhaustedFinalScan = await withSourceReadHook(
         consumerPath,
+        async (phase) => {
+          if (phase !== "before-read") return;
+          exhaustedConsumerReads += 1;
+          if ([3, 6].includes(exhaustedConsumerReads))
+            await writeFile(
+              consumerPath,
+              `Changed before final scan ${exhaustedConsumerReads}.\n`,
+            );
+        },
+        () => runArchitectureIndex([], { root }),
+      );
+      expect(exhaustedFinalScan.exitCode).toBe(1);
+      expect(exhaustedFinalScan.diagnostics).toContainEqual(
+        expect.objectContaining({ code: "SOURCE_CHANGED", field: "source" }),
+      );
+      expect(exhaustedConsumerReads).toBe(6);
+      expect(await readFile(cachePath)).toEqual(beforeExhaustedFinalScan);
+      expect(await cacheFiles()).toEqual([".gitignore", "index-v2.json"]);
+
+      captures = 0;
+      const exhausted = await withSourceReadHook(
+        architecturePath,
         async (phase) => {
           if (phase !== "after-read") return;
           captures += 1;
@@ -1687,13 +1847,13 @@ describe("architecture graph inventory and index", () => {
       expect(exhausted.diagnostics).toContainEqual(
         expect.objectContaining({ code: "SOURCE_CHANGED", field: "source" }),
       );
-      expect(captures).toBe(2);
+      expect(captures).toBe(4);
       expect(await readFile(cachePath)).toEqual(coherentCache);
       expect(await readUnrelated()).toBe("Keep these bytes.\n");
       expect(await cacheFiles()).toEqual([".gitignore", "index-v2.json"]);
 
       captures = 0;
-      const captureRetried = await withCitationReadHook(
+      const captureRetried = await withSourceReadHook(
         consumerPath,
         async (phase) => {
           if (phase !== "before-read" || captures > 0) return;
@@ -1715,6 +1875,33 @@ describe("architecture graph inventory and index", () => {
         }),
       );
       expect(await readUnrelated()).toBe("Keep these bytes.\n");
+      expect(await cacheFiles()).toEqual([".gitignore", "index-v2.json"]);
+
+      const beforeFinalScanMutation = await readFile(cachePath);
+      let consumerReads = 0;
+      const finalScanRetried = await withSourceReadHook(
+        consumerPath,
+        async (phase) => {
+          if (phase === "before-read" && ++consumerReads === 3)
+            await writeFile(consumerPath, "Changed before final scan.\n");
+        },
+        () => runArchitectureIndex([], { root }),
+      );
+      expect(finalScanRetried.exitCode).toBe(0);
+      expect(consumerReads).toBe(6);
+      const afterFinalScanRetry = await readFile(cachePath);
+      expect(afterFinalScanRetry).not.toEqual(beforeFinalScanMutation);
+      expect(
+        JSON.parse(afterFinalScanRetry.toString("utf8")).citationReferences
+          .sources,
+      ).toContainEqual(
+        expect.objectContaining({
+          source: "openspec/z.md",
+          sourceDigest: `sha256:${createHash("sha256")
+            .update(await readFile(consumerPath))
+            .digest("hex")}`,
+        }),
+      );
       expect(await cacheFiles()).toEqual([".gitignore", "index-v2.json"]);
     } finally {
       await rm(root, { recursive: true, force: true });
