@@ -527,7 +527,7 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-edge[data-kind='deployment'] { stroke-dasharray:2 4; stroke-width:2; }
 .explorer-edge[data-kind='reference'] { stroke-width:1.25; }
 .explorer-edge.is-highlight { stroke:var(--accent); stroke-width:3; }
-.explorer-edge-label { fill:var(--muted); font:9px var(--mono); paint-order:stroke; stroke:var(--raise); stroke-width:3px; stroke-linejoin:round; }
+.explorer-edge-label { fill:var(--ink); font:600 12px var(--mono); paint-order:stroke; stroke:var(--raise); stroke-width:4px; stroke-linejoin:round; pointer-events:none; }
 .explorer-node { cursor:pointer; outline:none; }
 .explorer-node rect { fill:var(--panel); stroke:var(--line-strong); stroke-width:1.5; rx:6; }
 .explorer-node[data-kind='building-block'] rect,.explorer-node[data-kind='architecture-decision'] rect { stroke:var(--cat-concepts); }
@@ -1084,7 +1084,7 @@ const script = String.raw`
       mapHead.appendChild(expansion); center.appendChild(mapHead);
       var canvas = el('div', 'explorer-canvas');
       var svg = makeSvg('svg', { viewBox: '0 0 392 226', class: 'explorer-svg', role: 'group', 'aria-label': 'Architecture relationship graph. Use arrow keys to move between visible artifacts, Enter to open details, and Escape to close details.' });
-      var defs = makeSvg('defs'); var marker = makeSvg('marker', { id: 'explorer-arrow', viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '5', markerHeight: '5', orient: 'auto-start-reverse' });
+      var defs = makeSvg('defs'); var marker = makeSvg('marker', { id: 'explorer-arrow', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '9', markerHeight: '9', markerUnits: 'userSpaceOnUse', orient: 'auto' });
       marker.appendChild(makeSvg('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: 'context-stroke' })); defs.appendChild(marker); svg.appendChild(defs);
       var currentSet = new Map(filtered.map(function (node) { return [node.id, node]; }));
       var seed = allNodes.find(function (node) { return node.id === selectedId; }) || filtered[0];
@@ -1110,8 +1110,8 @@ const script = String.raw`
       var cols = Math.max(1, Math.min(5, Math.ceil(Math.sqrt(visible.length))));
       var rows = Math.ceil(visible.length / cols);
       var graphWidth = 1120;
+      var xGap = cols > 1 ? Math.min(250, (graphWidth - 210) / (cols - 1)) : 156;
       var rowGap = 118;
-      var xGap = cols > 1 ? Math.min(214, (graphWidth - 210) / (cols - 1)) : 156;
       var xStart = (graphWidth - (cols - 1) * xGap) / 2;
       var graphHeight = Math.max(680, rows * rowGap + 70);
       var yStart = (graphHeight - (rows - 1) * rowGap) / 2;
@@ -1121,16 +1121,73 @@ const script = String.raw`
         positions[node.id] = { x: xStart + (index % cols) * xGap, y: yStart + Math.floor(index / cols) * rowGap };
       });
       var nodeById = new Map(allNodes.map(function (node) { return [node.id, node]; }));
-      visibleEdges.forEach(function (edge) {
+      var edgeGroups = new Map();
+      visibleEdges.forEach(function (edge, index) {
+        var pair = [edge.from, edge.to].sort(); var key = pair[0] + '\u0000' + pair[1];
+        if (!edgeGroups.has(key)) edgeGroups.set(key, []);
+        edgeGroups.get(key).push(index);
+      });
+      var edgeLanes = new Map();
+      edgeGroups.forEach(function (indices) {
+        indices.forEach(function (index, laneIndex) {
+          edgeLanes.set(index, (laneIndex - (indices.length - 1) / 2) * 14);
+        });
+      });
+      var rayPoint = function (origin, toward, clearance) {
+        var dx = toward.x - origin.x; var dy = toward.y - origin.y;
+        var scaleX = Math.abs(dx) < 0.001 ? Infinity : (92 + clearance) / Math.abs(dx);
+        var scaleY = Math.abs(dy) < 0.001 ? Infinity : (43 + clearance) / Math.abs(dy);
+        var scale = Math.min(scaleX, scaleY);
+        return { x: origin.x + dx * scale, y: origin.y + dy * scale };
+      };
+      var labelBoxes = [];
+      var nodeBoxes = visible.map(function (node) {
+        var point = positions[node.id];
+        return { left: point.x - 92, right: point.x + 92, top: point.y - 43, bottom: point.y + 43 };
+      });
+      var placeLabel = function (edge, start, control, end) {
+        var half = function (point, toward) { return { x: (point.x + toward.x) / 2, y: (point.y + toward.y) / 2 }; };
+        var midpoint = half(half(start, control), half(control, end));
+        var dx = end.x - start.x; var dy = end.y - start.y;
+        var length = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+        var normal = { x: -dy / length, y: dx / length };
+        var width = Math.max(40, String(edge.relation).length * 7.4 + 10); var height = 24;
+        var chosen = null;
+        var maxRadius = Math.max(graphWidth, graphHeight);
+        for (var radius = 0; radius <= maxRadius && !chosen; radius += 20) {
+          for (var offset = -radius; offset <= radius && !chosen; offset += 20) {
+            var candidates = radius === 0
+              ? [[0, 0]]
+              : [[offset, -radius], [offset, radius], [-radius, offset], [radius, offset]];
+            for (var candidate = 0; candidate < candidates.length && !chosen; candidate += 1) {
+            var x = midpoint.x + candidates[candidate][0];
+            var y = midpoint.y + candidates[candidate][1];
+            x = Math.max(width / 2 + 5, Math.min(graphWidth - width / 2 - 5, x));
+            y = Math.max(height / 2 + 5, Math.min(graphHeight - height / 2 - 5, y));
+            var box = { left: x - width / 2, right: x + width / 2, top: y - height / 2, bottom: y + height / 2 };
+            var hitsNode = nodeBoxes.some(function (other) { return box.right > other.left - 4 && box.left < other.right + 4 && box.bottom > other.top - 4 && box.top < other.bottom + 4; });
+            var hitsLabel = labelBoxes.some(function (other) { return box.right > other.left + 2 && box.left < other.right - 2 && box.bottom > other.top + 2 && box.top < other.bottom - 2; });
+            if (!hitsNode && !hitsLabel) { chosen = { x: x, y: y, box: box }; }
+            }
+          }
+        }
+        if (!chosen) chosen = { x: midpoint.x, y: midpoint.y - 100, box: { left: midpoint.x - width / 2, right: midpoint.x + width / 2, top: midpoint.y - 110, bottom: midpoint.y - 90 } };
+        labelBoxes.push(chosen.box);
+        return makeSvg('text', { x: chosen.x, y: chosen.y, class: 'explorer-edge-label', 'data-from': edge.from, 'data-to': edge.to, 'data-relation': edge.relation, 'aria-hidden': 'true', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, edge.relation);
+      };
+      visibleEdges.forEach(function (edge, index) {
         var from = positions[edge.from]; var to = positions[edge.to];
         if (!from || !to) return;
-        var line = makeSvg('line', { x1: from.x, y1: from.y, x2: to.x, y2: to.y, class: 'explorer-edge', 'data-kind': edgeKind(edge), 'data-from': edge.from, 'data-to': edge.to });
+        var canonicalFrom = edge.from < edge.to ? from : to; var canonicalTo = edge.from < edge.to ? to : from;
+        var pairDx = canonicalTo.x - canonicalFrom.x; var pairDy = canonicalTo.y - canonicalFrom.y;
+        var pairLength = Math.max(1, Math.sqrt(pairDx * pairDx + pairDy * pairDy));
+        var lane = edgeLanes.get(index) || 0;
+        var control = { x: (from.x + to.x) / 2 - pairDy / pairLength * lane, y: (from.y + to.y) / 2 + pairDx / pairLength * lane };
+        var start = rayPoint(from, control, 1); var end = rayPoint(to, control, 9);
+        var path = makeSvg('path', { d: 'M ' + start.x + ' ' + start.y + ' Q ' + control.x + ' ' + control.y + ' ' + end.x + ' ' + end.y, class: 'explorer-edge', 'data-kind': edgeKind(edge), 'data-from': edge.from, 'data-to': edge.to, 'data-relation': edge.relation, 'marker-end': 'url(#explorer-arrow)' });
         var title = makeSvg('title', {}, edge.from + ' ' + edge.relation + ' ' + edge.to + (edge.authored ? ' · authored' : ' · derived'));
-        line.appendChild(title); svg.appendChild(line);
-        if (visibleEdges.length <= 8) {
-          var label = makeSvg('text', { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 + 17, class: 'explorer-edge-label' }, edge.relation);
-          svg.appendChild(label);
-        }
+        path.appendChild(title); svg.appendChild(path);
+        svg.appendChild(placeLabel(edge, start, control, end));
       });
       svg.setAttribute('viewBox', '0 0 ' + graphWidth + ' ' + graphHeight);
       var nodeElements = [];

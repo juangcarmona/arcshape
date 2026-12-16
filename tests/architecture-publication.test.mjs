@@ -1360,6 +1360,7 @@ async function exerciseGeneratedViews(folder, snapshot, manifest, artifactId) {
           browser,
           baseUrl,
           browserType === chromium,
+          browserType === firefox,
         );
         await verifyReaderPage(
           browser,
@@ -1418,6 +1419,7 @@ async function verifyExplorerInteractions(
   browser,
   baseUrl,
   captureScreenshots,
+  captureFirefoxScreenshots = false,
 ) {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
@@ -1746,6 +1748,93 @@ async function verifyExplorerInteractions(
     );
     await page.locator(".explorer-field input").fill("");
 
+    const bodyRequestsBeforeGraphCheck = unitRequests;
+    await page.evaluate((id) => {
+      location.hash = window.arcshapePublication.artifactRoute(id) + "?a=light";
+    }, "arcshape:ADR-0000");
+    await playwrightExpect(
+      page.locator('.explorer-node[data-id="arcshape:ADR-0000"]'),
+    ).toHaveClass(/is-selected/);
+    const graphEvidence = await page.evaluate(() => {
+      const visibleIds = new Set(
+        [...document.querySelectorAll(".explorer-node")].map((node) =>
+          node.getAttribute("data-id"),
+        ),
+      );
+      const expected = window.arcshapePublication.manifest.edges
+        .filter((edge) => visibleIds.has(edge.from) && visibleIds.has(edge.to))
+        .map((edge) => `${edge.from}\u0000${edge.relation}\u0000${edge.to}`)
+        .sort();
+      const paths = [...document.querySelectorAll(".explorer-edge")];
+      const labels = [...document.querySelectorAll(".explorer-edge-label")];
+      const actual = paths
+        .map(
+          (path) =>
+            `${path.dataset.from}\u0000${path.dataset.relation}\u0000${path.dataset.to}`,
+        )
+        .sort();
+      const labelRelations = labels
+        .map(
+          (label) =>
+            `${label.dataset.from}\u0000${label.dataset.relation}\u0000${label.dataset.to}`,
+        )
+        .sort();
+      const labelBoxes = labels.map((label) => label.getBoundingClientRect());
+      const labelsOverlap = labelBoxes.some((box, index) =>
+        labelBoxes
+          .slice(index + 1)
+          .some(
+            (other) =>
+              box.right > other.left + 1 &&
+              box.left < other.right - 1 &&
+              box.bottom > other.top + 1 &&
+              box.top < other.bottom - 1,
+          ),
+      );
+      const boundaries = paths.map((path) => {
+        const start = path.getPointAtLength(0);
+        const end = path.getPointAtLength(path.getTotalLength());
+        const extent = (point, id) => {
+          const rect = document
+            .querySelector(`.explorer-node[data-id="${CSS.escape(id)}"] rect`)
+            .getBBox();
+          return Math.max(
+            Math.abs(point.x - (rect.x + rect.width / 2)) / (rect.width / 2),
+            Math.abs(point.y - (rect.y + rect.height / 2)) / (rect.height / 2),
+          );
+        };
+        return {
+          source: extent(start, path.dataset.from),
+          target: extent(end, path.dataset.to),
+          marker: path.getAttribute("marker-end"),
+        };
+      });
+      return { expected, actual, labelRelations, labelsOverlap, boundaries };
+    });
+    expect(graphEvidence.expected.length).toBeGreaterThan(8);
+    expect(graphEvidence.actual).toEqual(graphEvidence.expected);
+    expect(graphEvidence.labelRelations).toEqual(graphEvidence.expected);
+    expect(graphEvidence.labelsOverlap).toBe(false);
+    expect(
+      graphEvidence.boundaries.every(
+        ({ source, target, marker }) =>
+          source >= 0.99 &&
+          source <= 1.05 &&
+          target > 1.06 &&
+          target < 1.25 &&
+          marker === "url(#explorer-arrow)",
+      ),
+    ).toBe(true);
+    expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
+    if (captureScreenshots)
+      await page.screenshot({
+        path: "/tmp/arcshape-140-explorer-chromium-1440-light-selected.png",
+      });
+    if (captureFirefoxScreenshots)
+      await page.screenshot({
+        path: "/tmp/arcshape-140-explorer-firefox-1440-light-selected.png",
+      });
+
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.getByRole("button", { name: "Dark", exact: true }).click();
     await playwrightExpect(page.locator("html")).toHaveAttribute(
@@ -1758,6 +1847,10 @@ async function verifyExplorerInteractions(
     if (captureScreenshots)
       await page.screenshot({
         path: "/tmp/arcshape-140-explorer-chromium-1920-dark-selected.png",
+      });
+    if (captureFirefoxScreenshots)
+      await page.screenshot({
+        path: "/tmp/arcshape-140-explorer-firefox-1920-dark-selected.png",
       });
 
     await page.setViewportSize({ width: 768, height: 1024 });
