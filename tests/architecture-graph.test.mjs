@@ -56,10 +56,11 @@ async function project() {
 async function withSourceReadHook(path, hook, run) {
   const originalOpen = fsPromises.open;
   fsPromises.open = async (target, ...args) => {
+    const selectedSource = String(target) === path;
+    if (selectedSource) await hook("before-open");
     const handle = await originalOpen(target, ...args);
     const originalRead = handle.readFile.bind(handle);
     handle.readFile = async (...readArgs) => {
-      const selectedSource = String(target) === path;
       if (selectedSource) await hook("before-read");
       const bytes = await originalRead(...readArgs);
       if (selectedSource) await hook("after-read", bytes);
@@ -2205,12 +2206,14 @@ describe("architecture graph inventory and index", () => {
       let replacementCount = 0;
       let replacementAttempts = 0;
       const replacementErrors = [];
-      let initialReads = 0;
+      let selectedOpens = 0;
+      let selectedReads = 0;
       const retried = await withSourceReadHook(
         architecturePath,
         async (phase) => {
-          if (phase !== "before-read") return;
-          initialReads += 1;
+          if (phase === "before-open") selectedOpens += 1;
+          if (phase === "before-read") selectedReads += 1;
+          if (phase !== "before-open") return;
           if (replacementAttempts === 0) {
             replacementAttempts += 1;
             try {
@@ -2244,7 +2247,8 @@ describe("architecture graph inventory and index", () => {
       expect(retried.exitCode).toBe(0);
       expect(replacementAttempts).toBe(1);
       expect(replacementCount).toBe(1);
-      expect(initialReads).toBe(4);
+      expect(selectedOpens).toBe(4);
+      expect(selectedReads).toBe(3);
       const retriedCache = await readFile(cachePath);
       const retriedCacheDocument = JSON.parse(retriedCache.toString("utf8"));
       const retriedCacheInventory = retriedCacheDocument.graph.inventory.find(
@@ -2257,7 +2261,8 @@ describe("architecture graph inventory and index", () => {
         exitCode: retried.exitCode,
         diagnostics: retried.diagnostics,
         replacementCount,
-        initialReads,
+        selectedOpens,
+        selectedReads,
         originalCache: {
           bytes: originalCache.length,
           digest: `sha256:${createHash("sha256").update(originalCache).digest("hex")}`,
@@ -2288,11 +2293,15 @@ describe("architecture graph inventory and index", () => {
 
       let repeatedReplacements = 0;
       let repeatedReplacementAttempts = 0;
+      let repeatedSelectedOpens = 0;
+      let repeatedSelectedReads = 0;
       const repeatedReplacementErrors = [];
       const exhausted = await withSourceReadHook(
         architecturePath,
         async (phase) => {
-          if (phase !== "before-read") return;
+          if (phase === "before-open") repeatedSelectedOpens += 1;
+          if (phase === "before-read") repeatedSelectedReads += 1;
+          if (phase !== "before-open") return;
           repeatedReplacementAttempts += 1;
           try {
             await replaceSource(repeatedReplacementAttempts);
@@ -2328,6 +2337,8 @@ describe("architecture graph inventory and index", () => {
         expect.objectContaining({ code: "SOURCE_CHANGED" }),
       );
       expect(repeatedReplacementAttempts).toBe(2);
+      expect(repeatedSelectedOpens).toBe(2);
+      expect(repeatedSelectedReads).toBe(0);
       expect(await readFile(cachePath)).toEqual(retriedCache);
       expect(await cacheFiles()).toEqual([".gitignore", "index-v2.json"]);
     } finally {
