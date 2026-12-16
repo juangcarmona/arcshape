@@ -1443,9 +1443,8 @@ async function claimOwner(lockPath, owner) {
     await claim?.close();
   }
   try {
-    let handle;
     try {
-      handle = await open(lockPath, "wx", 0o600);
+      await writeJsonCreateSync(lockPath, owner);
     } catch (error) {
       if (error.code !== "EEXIST") throw error;
       let existing;
@@ -1522,17 +1521,10 @@ async function claimOwner(lockPath, owner) {
             "The owner record could not be safely removed; manual recovery is required.",
           );
         }
-        handle = await open(lockPath, "wx", 0o600);
+        await writeJsonCreateSync(lockPath, owner);
       } finally {
         if (ownerBinding) releaseRegularFileBinding(ownerBinding);
       }
-    }
-    try {
-      await handle.writeFile(`${JSON.stringify(owner)}\n`);
-      await handle.sync();
-      await syncDirectory(dirname(lockPath));
-    } finally {
-      await handle.close();
     }
   } finally {
     await rm(claimPath, { force: true });
