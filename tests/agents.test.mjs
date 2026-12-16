@@ -57,6 +57,119 @@ describe("portable agent capability package", () => {
     expect(new Set(names).size).toBe(4);
   });
 
+  it("keeps every entry and the task router within byte budgets with local routes", async () => {
+    for (const capability of knownCapabilities) {
+      const path = join(
+        packageRoot,
+        "assets/capabilities/skills",
+        capability,
+        "SKILL.md",
+      );
+      const skill = await readFile(path, "utf8");
+      expect(Buffer.byteLength(skill, "utf8"), capability).toBeLessThanOrEqual(
+        4096,
+      );
+      expect(skill).not.toContain("architecture-docs skill");
+      expect(skill).not.toContain("agent-toolkit");
+      for (const [, reference] of skill.matchAll(/\]\(([^)#]+\.md)\)/g)) {
+        expect(reference, `${capability}: ${reference}`).not.toMatch(
+          /^https?:/,
+        );
+        await expect(
+          readFile(join(dirname(path), reference), "utf8"),
+        ).resolves.toContain("---");
+      }
+    }
+    const routerPath = join(
+      packageRoot,
+      "assets/capabilities/skills/arc-architecture/references/tasks/README.md",
+    );
+    const router = await readFile(routerPath, "utf8");
+    expect(Buffer.byteLength(router, "utf8")).toBeLessThanOrEqual(2048);
+    for (const [, reference] of router.matchAll(/\]\(([^)#]+\.md)\)/g)) {
+      await expect(
+        readFile(join(dirname(routerPath), reference), "utf8"),
+      ).resolves.toContain("kind: task-guide");
+    }
+  });
+
+  it("keeps graph guidance aligned with query, citation, and layout contracts", async () => {
+    const skillRoot = join(packageRoot, "assets/capabilities/skills");
+    const architecture = await readFile(
+      join(skillRoot, "arc-architecture/SKILL.md"),
+      "utf8",
+    );
+    const evidence = await readFile(
+      join(
+        skillRoot,
+        "arc-architecture/references/tasks/evidence-and-context.md",
+      ),
+      "utf8",
+    );
+    const citations = await readFile(
+      join(
+        skillRoot,
+        "arc-architecture/references/tasks/citations-and-validation.md",
+      ),
+      "utf8",
+    );
+    const adr = await readFile(join(skillRoot, "arc-adr/SKILL.md"), "utf8");
+    const arc42 = await readFile(
+      join(skillRoot, "arc-architecture/references/arc42/README.md"),
+      "utf8",
+    );
+
+    expect(architecture).toContain("system boundaries");
+    expect(evidence).toContain("`artifacts show` accepts one identity");
+    expect(evidence).toContain("list-only filters and cursors are invalid");
+    expect(citations).toContain("## Native ArcShape citations");
+    expect(citations).toContain("arcshape citations create --id");
+    expect(citations).toContain("arcshape citations verify --format json");
+    for (const status of [
+      "current",
+      "stale",
+      "missing",
+      "malformed",
+      "unsupported",
+      "unavailable",
+    ]) {
+      expect(citations).toContain(`\`${status}\``);
+    }
+    expect(citations).toContain("## Optional ProductShape citations");
+    expect(adr).toContain("both ADR filenames and the section 09 index");
+    expect(adr).toContain("without loading every body");
+    expect(arc42).toContain("canonical numbered section directories");
+    expect(arc42).toContain("legacy flat section files");
+    expect(arc42).toContain("without `section-profile`");
+  });
+
+  it("keeps C4 guidance aligned with the current native-default decision", async () => {
+    const skill = await readFile(
+      join(packageRoot, "assets/capabilities/skills/arc-c4/SKILL.md"),
+      "utf8",
+    );
+    const requirements = await readFile(
+      join(
+        repositoryRoot,
+        "docs/product/model/requirements/functional/fr-interactive-diagrams.md",
+      ),
+      "utf8",
+    );
+    const decision = await readFile(
+      join(
+        repositoryRoot,
+        "docs/architecture/09-architecture-decisions/ADR-0003-enhance-mermaid-with-native-diagrams.md",
+      ),
+      "utf8",
+    );
+    expect(requirements).toMatch(/default diagram-authoring workflow/i);
+    expect(requirements).toMatch(/canonical editable Archify JSON source/i);
+    expect(decision).toMatch(/native JSON.*default/i);
+    expect(skill).toMatch(/current default.*Archify JSON/i);
+    expect(skill).toMatch(/explicit Mermaid choice/i);
+    expect(skill).toMatch(/Mermaid companions.*derived alternatives/i);
+  });
+
   it("validates provider IDs and records supported shared discovery roots", async () => {
     const registry = await loadRegistry(packageRoot);
     expect(registry.providers.map(({ id }) => id)).toEqual([
@@ -524,6 +637,26 @@ describe("managed capability lifecycle", () => {
   it("installs nested references and preserves edited and untracked extension files", async () => {
     const target = await makeTarget();
     const registry = await loadRegistry(packageRoot);
+    const architectureReadme = join(target, "docs/architecture/README.md");
+    const adrPath = join(
+      target,
+      "docs/architecture/09-architecture-decisions/ADR-0001-local.md",
+    );
+    const providerCustomization = join(
+      target,
+      ".claude/skills/project-helper/SKILL.md",
+    );
+    await mkdir(dirname(adrPath), { recursive: true });
+    await mkdir(dirname(providerCustomization), { recursive: true });
+    await writeFile(architectureReadme, "Authored architecture bytes\n");
+    await writeFile(adrPath, "Authored decision history bytes\n");
+    await writeFile(providerCustomization, "Unmanaged provider extension\n");
+    const preservedFiles = await Promise.all(
+      [architectureReadme, adrPath, providerCustomization].map(async (path) => [
+        path,
+        await readFile(path),
+      ]),
+    );
     const sectionPath = join(
       target,
       ".agents/skills/arc-architecture/references/arc42/02-constraints/README.md",
@@ -574,6 +707,8 @@ describe("managed capability lifecycle", () => {
     expect(await readFile(extensionPath, "utf8")).toBe(
       "Project-specific extension\n",
     );
+    for (const [path, original] of preservedFiles)
+      expect(await readFile(path), path).toEqual(original);
 
     const uninstall = await makePlan({
       packageRoot,

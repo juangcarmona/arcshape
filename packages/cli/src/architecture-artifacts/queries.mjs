@@ -1550,24 +1550,44 @@ function decisionContext(graph, root, query) {
   const { nodes, incoming, outgoing, relationCounts } = buildAdjacency(graph);
   const selected = new Map([[root.id, root]]);
   const edges = new Map();
+  const typedInputTypes = new Set([
+    "architecture-decision",
+    "constraint",
+    "crosscutting-concept",
+    "quality-scenario",
+    "risk",
+    "technical-debt",
+  ]);
+  const selectedTypes = new Set([
+    ...typedInputTypes,
+    "context-definition",
+    "building-block",
+    "participant",
+    "interface",
+    "infrastructure-node",
+    "deployment-environment",
+    "deployment",
+  ]);
   const queue = [root.id];
   const visited = new Set(queue);
   while (queue.length) {
     const id = queue.shift();
     const candidates = [
       ...(incoming.get(id) ?? []).filter((edge) =>
-        ["applies-to", "decides-for"].includes(edge.relation),
+        ["applies-to", "decides-for", "affects", "concerns"].includes(
+          edge.relation,
+        ),
       ),
       ...(outgoing.get(id) ?? []).filter(
         (edge) =>
           edge.relation === "part-of" ||
+          (edge.relation === "owner" && nodes.get(id)?.type === "interface") ||
           ((edge.relation === "supersedes" ||
             edge.relation === "applies-to" ||
             edge.relation === "decides-for") &&
             [
               "architecture-decision",
               "constraint",
-              "concept",
               "crosscutting-concept",
             ].includes(nodes.get(id)?.type)),
       ),
@@ -1580,22 +1600,10 @@ function decisionContext(graph, root, query) {
       visited.add(other);
       // Decision roots may include only decision-bearing inputs and their
       // ancestry. Compact global applicability is applied within this set.
-      if (
-        [
-          "architecture-decision",
-          "constraint",
-          "concept",
-          "quality-scenario",
-          "risk",
-          "context-definition",
-          "building-block",
-          "interface",
-          "environment",
-          "deployment",
-        ].includes(node.type)
-      )
+      if (selectedTypes.has(node.type)) {
         selected.set(other, node);
-      queue.push(other);
+        queue.push(other);
+      }
     }
   }
   const globalIds = new Set(
@@ -1609,7 +1617,9 @@ function decisionContext(graph, root, query) {
     if (
       node.status !== "current" ||
       !globalIds.has(node.id) ||
-      !["architecture-decision", "constraint", "concept"].includes(node.type)
+      !["architecture-decision", "constraint", "crosscutting-concept"].includes(
+        node.type,
+      )
     )
       continue;
     selected.set(node.id, node);
@@ -1622,18 +1632,34 @@ function decisionContext(graph, root, query) {
       (query.filters.status.length || node.status === "current") &&
       matches(node, query),
   );
-  const unknownApplicability = items
+  const unknownFor = (node) => {
+    if (
+      ["architecture-decision", "constraint", "crosscutting-concept"].includes(
+        node.type,
+      )
+    )
+      return (
+        node.applicability.appliesTo.state === "unknown" &&
+        node.applicability.decidesFor.state === "unknown"
+      );
+    if (node.type === "quality-scenario")
+      return (
+        !Array.isArray(node.metadata.concerns) ||
+        node.metadata.concerns.length === 0
+      );
+    if (["risk", "technical-debt"].includes(node.type))
+      return (
+        !Array.isArray(node.metadata.affects) ||
+        node.metadata.affects.length === 0
+      );
+    return false;
+  };
+  const unknownApplicability = graph.nodes
     .filter(
       (node) =>
-        [
-          "architecture-decision",
-          "constraint",
-          "concept",
-          "quality-scenario",
-          "risk",
-        ].includes(node.type) &&
-        node.applicability.appliesTo.state === "unknown" &&
-        node.applicability.decidesFor.state === "unknown",
+        node.status === "current" &&
+        typedInputTypes.has(node.type) &&
+        unknownFor(node),
     )
     .map(({ id, type, source }) => ({ id, type, source }));
   const unknownSections = new Set(["02", "04", "08", "09", "10", "11"]);

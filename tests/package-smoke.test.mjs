@@ -285,6 +285,29 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
       ).toBe(0);
       expect(initialized.stdout).toContain("CLI-only setup");
 
+      const strictValidation = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "validate",
+          "--strict",
+          "--links",
+          "--format",
+          "json",
+        ],
+        { cwd: repository, timeout: 60_000 },
+      );
+      expect(strictValidation.exitCode, strictValidation.stderr).toBe(0);
+      expect(JSON.parse(strictValidation.stdout)).toMatchObject({
+        valid: true,
+        checks: {
+          links: { status: "verified" },
+          structure: { status: "verified" },
+        },
+      });
+
       await writeFile(
         join(
           repository,
@@ -404,7 +427,9 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
         { cwd: repository, timeout: 60_000 },
       );
       expect(folderBuild.exitCode, folderBuild.stderr).toBe(0);
-      expect(folderBuild.stdout).toMatch(/folder-resource byte/);
+      expect(folderBuild.stdout).toMatch(
+        /publication-bodies: \d+ unit\(s\), \d+ UTF-8 source-body byte\(s\), \d+ folder unit resource\(s\)\/\d+ byte\(s\), \d+ folder fallback page\(s\)\/\d+ byte\(s\), \d+ snapshot-unit-map byte\(s\), \d+ no-script index byte\(s\), \d+ total generated representation byte\(s\)/,
+      );
       const folderManifest = JSON.parse(
         await readFile(join(packedFolder, "publication.json"), "utf8"),
       );
@@ -976,7 +1001,14 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
           "--target",
           repository,
           "--providers",
-          "codex,claude",
+          JSON.parse(
+            await readFile(
+              join(packageRoot, "assets/capabilities/providers.json"),
+              "utf8",
+            ),
+          )
+            .providers.map(({ id }) => id)
+            .join(","),
           "--yes",
         ],
         { cwd: repository, timeout: 30_000 },
@@ -987,7 +1019,32 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
           join(repository, ".agents/skills/arc-architecture/SKILL.md"),
           "utf8",
         ),
-      ).resolves.toContain("ArcShape architecture documentation");
+      ).resolves.toContain("# ArcShape architecture workflow");
+      const installedProviderRoots = [".agents", ".claude"];
+      for (const providerRoot of installedProviderRoots) {
+        for (const capability of [
+          "arc-architecture",
+          "arc-adr",
+          "arc-c4",
+          "arc-docs-sync",
+        ]) {
+          const entryPath = join(
+            repository,
+            providerRoot,
+            "skills",
+            capability,
+            "SKILL.md",
+          );
+          const entry = await readFile(entryPath, "utf8");
+          expect(Buffer.byteLength(entry, "utf8")).toBeLessThanOrEqual(4096);
+          for (const [, reference] of entry.matchAll(/\]\(([^)#]+\.md)\)/g)) {
+            expect(reference).not.toMatch(/^https?:/);
+            await expect(
+              readFile(join(dirname(entryPath), reference), "utf8"),
+            ).resolves.toContain("---");
+          }
+        }
+      }
       await expect(
         readFile(
           join(
@@ -1162,9 +1219,9 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
           format === "snapshot" ? out : join(out, "index.html"),
           "utf8",
         );
-        expect(publishedHtml).toContain("Confirmar una reserva");
-        expect(publishedHtml).toContain("native-diagram");
         if (format === "snapshot") {
+          expect(publishedHtml).toContain("Confirmar una reserva");
+          expect(publishedHtml).toContain("native-diagram");
           const publicationData = JSON.parse(
             /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/.exec(
               publishedHtml,
@@ -1174,6 +1231,30 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
             requested: false,
             state: "not-requested",
           });
+        } else {
+          expect(publishedHtml).not.toContain("Confirmar una reserva");
+          const publication = JSON.parse(
+            await readFile(join(out, "publication.json"), "utf8"),
+          );
+          const runtimeUnit = publication.units.find((unit) =>
+            unit.source.endsWith("/06-runtime-view/README.md"),
+          );
+          expect(runtimeUnit).toBeDefined();
+          expect(publishedHtml).toContain(
+            `fallback/units/${runtimeUnit.key}.html`,
+          );
+          const resource = await readFile(
+            join(out, publication.resources[runtimeUnit.key]),
+            "utf8",
+          );
+          const fallback = await readFile(
+            join(out, "fallback", "units", `${runtimeUnit.key}.html`),
+            "utf8",
+          );
+          for (const body of [resource, fallback]) {
+            expect(body).toContain("Confirmar una reserva");
+            expect(body).toContain("native-diagram");
+          }
         }
       }
       expect(

@@ -1,13 +1,12 @@
 ---
 name: arc-c4
-description: Create and maintain evidence-grounded C4-style architecture diagrams in Markdown, with native interactive output or Mermaid. Use when a maintainer asks for context, container, component, or code views.
+description: Create or revise evidence-grounded C4 architecture views in ArcShape's native JSON or explicitly authored Mermaid formats.
 ---
 
-# ArcShape C4 diagram workflow
+# C4 diagram workflow
 
-1. Inspect current documentation, repository structure, runtime configuration, deployment, interfaces, and tests. Ask the maintainer about external actors or intended boundaries that evidence cannot establish.
-2. Choose the smallest useful C4 level: context, container, component, or code. Do not produce every level by default.
-3. For new context, container or component views, read the [diagram guide](../arc-architecture/references/diagrams/README.md). Author native architecture JSON with explicitly labeled abstraction levels and boundaries; generate SVG, PNG and fenced Mermaid Markdown companions with `arcshape site diagrams`. Markdown displays the PNG and interactive publication displays the native viewer. Keep Mermaid `C4Context`, `C4Container`, or `C4Component` when strict C4 notation or unsupported features matter. Keep names and relationship labels concise.
-4. Ground nodes and relationships in evidence. Mark inferred boundaries and unknown relationships for review; do not imply that a planned component exists.
-5. Preserve existing correct diagrams and propose focused edits. When evidence changes, update only affected nodes, relationships, and adjacent explanation; leave unrelated authored content unchanged and show the diff. Do not overwrite diagrams from external sources without review.
-6. Run `arcshape site build` and inspect the rendered diagram. For native output, also build with `--format interactive --out <new-directory>` and inspect the embed and dedicated page at desktop and narrow widths. Capture screenshots before committing visual changes. Report render failures and unresolved assumptions; invalid native input is not a reason to silently switch engines.
+1. Inspect relevant docs, runtime configuration, deployment, interfaces and tests. Ask the maintainer about boundaries or intent evidence cannot establish. Choose the smallest useful C4 level: context, container, component or code.
+2. The current default is an Archify JSON source in the owning section's `diagrams/` directory. JSON is source authority; generate SVG, PNG and a faithful fenced Mermaid companion with `arcshape site diagrams`. Markdown uses PNG; interactive publication uses the native viewer. Follow [`references/diagrams/README.md`](../arc-architecture/references/diagrams/README.md) for families, source pairing and output limits.
+3. Keep an explicit Mermaid choice and supported Mermaid documents. Preserve their meaning; do not silently migrate or replace them. Mermaid companions for native JSON are derived alternatives, not authority. If a family cannot be represented faithfully, report the limitation rather than fabricate equivalence.
+4. Ground nodes and relationships in evidence. Label inference and unknowns. Keep names and edge labels concise. Preserve correct authored content and propose focused changes; never imply planned components exist.
+5. Run `arcshape site diagrams --check`, build the reader (`arcshape site build`), and inspect generated output. For native diagrams inspect interactive output as well. Report render errors and unresolved assumptions. A successful render does not prove architectural claims.

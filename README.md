@@ -40,4 +40,4 @@ SITE_BASE=/arcshape/ npm --prefix src/engineering-portal run build
 npm run test:e2e
 ```
 
-The publishable `@arcshape/cli` package retains its existing package name, `arcshape` command, version, and CLI behavior. Package metadata and distributable files are in [`packages/cli/`](packages/cli/README.md).
+The publishable `@arcshape/cli` package retains its existing package name, `arcshape` command, version, and CLI behavior. Package metadata and distributable files are in [`packages/cli/`](packages/cli/README.md). Existing projects can follow the packaged [adoption guide](packages/cli/ADOPTION.md).
