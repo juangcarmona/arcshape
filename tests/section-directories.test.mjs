@@ -104,7 +104,9 @@ describe("architecture section directories", () => {
     await loadDocs(fixture.docsDir, { root: fixture.root });
 
     expect(loadProjectScopeCalls).toHaveBeenCalledTimes(1);
-    expect(loadProjectScopeCalls).toHaveBeenCalledWith(fixture.root, {});
+    expect(loadProjectScopeCalls).toHaveBeenCalledWith(fixture.root, {
+      readerDocsDir: fixture.docsDir,
+    });
   });
 
   it("keeps canonical reader paths relative to a symlinked project root", async () => {
@@ -174,15 +176,15 @@ describe("architecture section directories", () => {
   });
 
   // Multiple full-root loads need cross-platform CI headroom; this is not an SLO sample.
-  it("loads an explicit example reader root outside the default architecture scope", async () => {
+  it("loads an explicit example reader root as the selected source scope", async () => {
     const docsDir = join(packageRoot, "examples", "starwars-deathstar", "en");
     loadProjectScopeCalls.mockClear();
 
     const docs = await loadDocs(docsDir, { root: packageRoot });
 
-    expect(loadProjectScopeCalls).toHaveBeenCalledTimes(2);
+    expect(loadProjectScopeCalls).toHaveBeenCalledTimes(1);
     expect(loadProjectScopeCalls).toHaveBeenLastCalledWith(packageRoot, {
-      roots: ["examples/starwars-deathstar/en"],
+      readerDocsDir: docsDir,
     });
     expect(docs.sections).toHaveLength(12);
     expect(docs.readme.title).toBe("Death Star architecture overview");
