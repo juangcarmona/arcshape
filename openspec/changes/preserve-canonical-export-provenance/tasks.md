@@ -22,8 +22,10 @@
 - [ ] 3.1 Run actual F-LEGACY/F-MIXED/F-CORE local-vault and mocked Confluence cases; verify unchanged repository byte inventories, destination conflict preservation and readable mapping.
 - [x] 3.2 Exercise native current/stale/unavailable/moved-navigation and optional product current/stale/unresolved/absent cases through public APIs and actual sanitized output; assert nonempty coverage.
 - [ ] 3.3 Compare ordinary Markdown and admitted #139 folder/snapshot provenance; test excluded caches/private consumers/unselected proposals, typed units outside old layout and hostile metadata.
-- [ ] 3.4 Apply actual #138 fixture upgrade and verify ADR/diagram/navigation preservation or explicit unsupported mapping conflicts; do not simulate authored moves the producer does not support.
+- [x] 3.4 Apply actual #138 fixture upgrade and verify ADR/diagram/navigation preservation or explicit unsupported mapping conflicts; do not simulate authored moves the producer does not support.
 - [ ] 3.5 Run full verification, strict native validation and complete current OpenSpec citation population; document supported adapter behavior and precise target limitations. No real vault/service publication, #142 qualification or stable-release eligibility claim.
+
+Task 3.4 was admitted by Sol at `c603fb87c5bcf83a69c18cb9785e12fdca2608c5` over `17e08c74cfb822b21382904796bf0d14ce33d481`. The actual supported profile-append upgrade preserves authored ADR, Mermaid and navigation bytes through Obsidian and mocked multipage Confluence; relative links include literal `#` and `%2F` directory names. Root independently passes 11/11 affected tests at `a2aa6bf`. This is config-only upgrade compatibility, not evidence of authored artifact moves or real service publication; heading fragments remain in 2.5.
 
 Task 2.1 was admitted by Sol at `ac1e1c6d84c0de051d22896098034c292bd20261` over `28fae7ea11985643fa0e7576c28e61e89f90dd61`. Actual Obsidian mapping/manifest fixtures pass 13/13 independently at integrated `914ac4b`; existing Confluence preflight preserves fixed-page and canonical-source mappings before destination writes. This does not complete the upgrade or installed conflict matrix.
 
