@@ -483,9 +483,9 @@ describe("packed export compatibility", () => {
           `localized-${withGit ? "dirty-git" : "non-git"}-plan.json`,
         );
         const absentCacheBefore = await byteInventory(root, ["node_modules/"]);
-        await expect(lstat(staleCachePath)).rejects.toMatchObject({
-          code: "ENOENT",
-        });
+        expect(absentCacheBefore.has(".arcshape/cache/index-v2.json")).toBe(
+          false,
+        );
         const absentCacheDryRun = await runInstalledCli(
           `localized ${variant} dry run with absent cache`,
           publicBin,
