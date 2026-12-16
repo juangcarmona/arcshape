@@ -223,6 +223,30 @@ describe("architecture citation verification", () => {
     }
   });
 
+  it("requires the candidate link to render as an anchor in the full consumer", async () => {
+    const root = await fixture();
+    try {
+      const target = block("IF-RAW-HTML-NAVIGATION");
+      await writeTarget(root, "raw-html-navigation", target);
+      const link =
+        "[Navigation](<../architecture/01-introduction/raw-html-navigation.md>)";
+      const rawMarker = marker("IF-RAW-HTML-NAVIGATION", hash(target));
+      await writeFile(
+        join(root, "docs/proposals/raw-html-navigation.md"),
+        `${link}\n\nARCSHAPE-NAVIGATION-CANDIDATE-\uE000\n\n<div>\n${link}\n${rawMarker}\n</div>`,
+      );
+
+      const result = await verifyArchitectureCitations({ root });
+      expect(result.citations).toHaveLength(1);
+      expect(result.citations[0]).toMatchObject({
+        status: "current",
+        navigationStatus: "missing",
+      });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("counts stale pins after CRLF paragraph whitespace instead of returning empty coverage", async () => {
     const root = await fixture();
     try {

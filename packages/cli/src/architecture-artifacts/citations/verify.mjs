@@ -1,5 +1,7 @@
 import { marked } from "marked";
+import { randomUUID } from "node:crypto";
 import { posix } from "node:path";
+import { parse as parseHtml } from "parse5";
 import { CURRENT_STATUSES } from "../registry.mjs";
 import {
   loadFreshArchitectureGraph,
@@ -184,9 +186,14 @@ async function verifyAttempt(root, requestedConsumers) {
       );
       continue;
     }
-    for (const citation of parseArchitectureCitations(text, {
+    const parsedCitations = parseArchitectureCitations(text, {
       path: consumerPath,
-    })) {
+    });
+    const navigationByCitation = renderedNavigationCandidates(
+      text,
+      parsedCitations,
+    );
+    for (const citation of parsedCitations) {
       citations.push(
         resolveCitation({
           citation,
@@ -195,7 +202,7 @@ async function verifyAttempt(root, requestedConsumers) {
           targetDigests,
           targetReadErrors,
           cyclicPins,
-          consumerText: text,
+          navigationCandidate: navigationByCitation.get(citation.startOffset),
         }),
       );
     }
@@ -293,7 +300,7 @@ function resolveCitation({
   targetDigests,
   targetReadErrors,
   cyclicPins,
-  consumerText,
+  navigationCandidate,
 }) {
   const diagnostics = citation.diagnostics.map((item) => ({
     ...item,
@@ -366,8 +373,7 @@ function resolveCitation({
     }
   }
   const navigation = inspectNavigation(
-    consumerText,
-    citation,
+    navigationCandidate,
     consumerPath,
     target,
   );
@@ -400,9 +406,8 @@ function resolveCitation({
   };
 }
 
-function inspectNavigation(text, citation, consumerPath, target) {
-  const prefix = text.slice(0, citation.startOffset);
-  const rawDestination = immediatelyPrecedingLink(prefix);
+function inspectNavigation(navigationCandidate, consumerPath, target) {
+  const rawDestination = navigationCandidate;
   if (!rawDestination) return { status: "missing" };
   if (!target)
     return {
@@ -442,7 +447,78 @@ function inspectNavigation(text, citation, consumerPath, target) {
       };
 }
 
-function immediatelyPrecedingLink(prefix) {
+function renderedNavigationCandidates(text, citations) {
+  const candidatesByCitation = new Map();
+  const candidatesByOffset = new Map();
+  for (const citation of citations) {
+    const candidate = immediatelyPrecedingLink(text, citation.startOffset);
+    if (!candidate) continue;
+    candidatesByCitation.set(citation.startOffset, candidate);
+    candidatesByOffset.set(candidate.destinationOffset, candidate.destination);
+  }
+  if (candidatesByOffset.size === 0) return new Map();
+
+  const sentinelPrefix = createNavigationSentinelPrefix(text);
+  const sentinelToOffset = new Map();
+  const insertions = [...candidatesByOffset.entries()].sort(
+    ([left], [right]) => left - right,
+  );
+  const parts = [];
+  let cursor = 0;
+  insertions.forEach(([offset], index) => {
+    const sentinel = `${sentinelPrefix}${index}-`;
+    parts.push(text.slice(cursor, offset), sentinel);
+    cursor = offset;
+    sentinelToOffset.set(sentinel, offset);
+  });
+  parts.push(text.slice(cursor));
+
+  const rendered = marked.parse(parts.join(""));
+  if (typeof rendered !== "string") return new Map();
+  const document = parseHtml(rendered);
+  const liveOffsets = new Set();
+  visitRenderedNodes(document, (node) => {
+    if (node.tagName !== "a") return;
+    const href = node.attrs?.find(({ name }) => name === "href")?.value;
+    if (typeof href !== "string") return;
+    if (!href.startsWith(sentinelPrefix)) return;
+    const sentinelEnd = href.indexOf("-", sentinelPrefix.length);
+    if (sentinelEnd < 0) return;
+    const sentinel = href.slice(0, sentinelEnd + 1);
+    const offset = sentinelToOffset.get(sentinel);
+    if (offset !== undefined) liveOffsets.add(offset);
+  });
+
+  for (const [citationOffset, candidate] of candidatesByCitation) {
+    if (!liveOffsets.has(candidate.destinationOffset)) {
+      candidatesByCitation.delete(citationOffset);
+    }
+  }
+  return new Map(
+    [...candidatesByCitation].map(([citationOffset, candidate]) => [
+      citationOffset,
+      candidate.destination,
+    ]),
+  );
+}
+
+function createNavigationSentinelPrefix(source) {
+  let prefix;
+  do {
+    prefix = `ARCSHAPE-NAVIGATION-${randomUUID()}-`;
+  } while (source.includes(prefix));
+  return prefix;
+}
+
+function visitRenderedNodes(node, visit) {
+  visit(node);
+  for (const child of node.childNodes ?? []) visitRenderedNodes(child, visit);
+  for (const child of node.content?.childNodes ?? [])
+    visitRenderedNodes(child, visit);
+}
+
+function immediatelyPrecedingLink(text, citationOffset) {
+  const prefix = text.slice(0, citationOffset);
   let end = prefix.length;
   if (prefix.endsWith("\r\n")) end -= 2;
   else if (prefix.endsWith("\r") || prefix.endsWith("\n")) end -= 1;
@@ -455,21 +531,10 @@ function immediatelyPrecedingLink(prefix) {
 
   const destination = immediateLinkDestination(line);
   if (!destination) return null;
-
-  // Marked distinguishes a readable link from identical-looking code spans
-  // and indented code blocks. The linear scanner above keeps the supported
-  // created-link grammar bounded before consulting the Markdown token.
-  const tokens = marked.lexer(line);
-  if (tokens.length !== 1 || tokens[0].type !== "paragraph") return null;
-  const inlineTokens = tokens[0].tokens ?? [];
-  if (
-    inlineTokens.length !== 1 ||
-    inlineTokens[0].type !== "link" ||
-    inlineTokens[0].raw !== line.trim()
-  ) {
-    return null;
-  }
-  return destination;
+  return {
+    destination: destination.value,
+    destinationOffset: lineStart + destination.offset,
+  };
 }
 
 // Scan the supported created-link line in one pass. Escaped label brackets
@@ -512,7 +577,10 @@ function immediateLinkDestination(block) {
   ) {
     return null;
   }
-  return block.slice(destinationStart, destinationEnd);
+  return {
+    value: block.slice(destinationStart, destinationEnd),
+    offset: destinationStart,
+  };
 }
 
 function findCyclicPins(nodes, edges) {
