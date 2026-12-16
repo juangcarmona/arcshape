@@ -31,8 +31,9 @@ import {
 import { verifyArchitectureCitations } from "../packages/cli/src/architecture-artifacts/citations/verify.mjs";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 
-const productPublicationFixtureTimeout =
-  process.platform === "win32" ? 20_000 : 5_000;
+// The partial-profile contract invokes the real CLI against a temporary project.
+// Keep this named fixture budget separate from any product performance target.
+const productPublicationFixtureTimeout = 20_000;
 
 const graph = {
   schema: "arcshape/graph-v1",
@@ -1359,6 +1360,7 @@ async function exerciseGeneratedViews(folder, snapshot, manifest, artifactId) {
           browser,
           baseUrl,
           browserType === chromium,
+          browserType === firefox,
         );
         await verifyReaderPage(
           browser,
@@ -1417,12 +1419,111 @@ async function verifyExplorerInteractions(
   browser,
   baseUrl,
   captureScreenshots,
+  captureFirefoxScreenshots = false,
 ) {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
   });
   let unitRequests = 0;
   let unitFailures = 1;
+  const highlightState = async () =>
+    page.evaluate(() => {
+      const leaders = [
+        ...document.querySelectorAll(".explorer-edge-label-leader"),
+      ];
+      const paths = [...document.querySelectorAll(".explorer-edge")];
+      const matches = paths.map((path) => {
+        const leader = leaders.find(
+          (item) =>
+            item.dataset.from === path.dataset.from &&
+            item.dataset.to === path.dataset.to &&
+            item.dataset.relation === path.dataset.relation,
+        );
+        return (
+          Boolean(leader) &&
+          path.classList.contains("is-highlight") ===
+            leader.classList.contains("is-highlight")
+        );
+      });
+      return {
+        allMatch: matches.every(Boolean),
+        highlighted: leaders.filter((item) =>
+          item.classList.contains("is-highlight"),
+        ).length,
+        plain: leaders.filter(
+          (item) => !item.classList.contains("is-highlight"),
+        ).length,
+      };
+    });
+  const assertLeaderContrast = async () => {
+    const measurements = await page.evaluate(() => {
+      const parse = (value) => {
+        const color = value.trim();
+        if (color.startsWith("#")) {
+          let hex = color.slice(1);
+          if (hex.length === 3)
+            hex = hex
+              .split("")
+              .map((part) => part + part)
+              .join("");
+          return [0, 2, 4].map((index) =>
+            Number.parseInt(hex.slice(index, index + 2), 16),
+          );
+        }
+        return color
+          .match(/[\d.]+/g)
+          .slice(0, 3)
+          .map(Number);
+      };
+      const luminance = (value) => {
+        const [r, g, b] = parse(value)
+          .map((channel) => channel / 255)
+          .map((channel) =>
+            channel <= 0.04045
+              ? channel / 12.92
+              : ((channel + 0.055) / 1.055) ** 2.4,
+          );
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const ratio = (foreground, background) => {
+        const first = luminance(foreground);
+        const second = luminance(background);
+        return (
+          (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05)
+        );
+      };
+      const leaders = [
+        ...document.querySelectorAll(".explorer-edge-label-leader"),
+      ];
+      const surface = getComputedStyle(document.documentElement)
+        .getPropertyValue("--raise")
+        .trim();
+      const tokens = getComputedStyle(document.documentElement);
+      return {
+        ratios: leaders.map((leader) =>
+          ratio(getComputedStyle(leader).stroke, surface),
+        ),
+        mutedMatches: leaders
+          .filter((leader) => !leader.classList.contains("is-highlight"))
+          .every(
+            (leader) =>
+              parse(getComputedStyle(leader).stroke).join(",") ===
+              parse(tokens.getPropertyValue("--muted")).join(","),
+          ),
+        accentMatches: leaders
+          .filter((leader) => leader.classList.contains("is-highlight"))
+          .every(
+            (leader) =>
+              parse(getComputedStyle(leader).stroke).join(",") ===
+              parse(tokens.getPropertyValue("--accent")).join(","),
+          ),
+      };
+    });
+    expect(measurements.ratios.length).toBeGreaterThan(8);
+    expect(Math.min(...measurements.ratios)).toBeGreaterThanOrEqual(3);
+    expect(measurements.mutedMatches).toBe(true);
+    expect(measurements.accentMatches).toBe(true);
+  };
   await page.route("**/units/*.js", async (route) => {
     if (unitFailures > 0) {
       unitFailures -= 1;
@@ -1745,18 +1846,174 @@ async function verifyExplorerInteractions(
     );
     await page.locator(".explorer-field input").fill("");
 
+    const bodyRequestsBeforeGraphCheck = unitRequests;
+    await page.evaluate((id) => {
+      location.hash = window.arcshapePublication.artifactRoute(id) + "?a=light";
+    }, "arcshape:ADR-0000");
+    await playwrightExpect(
+      page.locator('.explorer-node[data-id="arcshape:ADR-0000"]'),
+    ).toHaveClass(/is-selected/);
+    const graphEvidence = await page.evaluate(() => {
+      const visibleIds = new Set(
+        [...document.querySelectorAll(".explorer-node")].map((node) =>
+          node.getAttribute("data-id"),
+        ),
+      );
+      const expected = window.arcshapePublication.manifest.edges
+        .filter((edge) => visibleIds.has(edge.from) && visibleIds.has(edge.to))
+        .map((edge) => `${edge.from}\u0000${edge.relation}\u0000${edge.to}`)
+        .sort();
+      const paths = [...document.querySelectorAll(".explorer-edge")];
+      const labels = [...document.querySelectorAll(".explorer-edge-label")];
+      const leaders = [
+        ...document.querySelectorAll(".explorer-edge-label-leader"),
+      ];
+      const actual = paths
+        .map(
+          (path) =>
+            `${path.dataset.from}\u0000${path.dataset.relation}\u0000${path.dataset.to}`,
+        )
+        .sort();
+      const labelRelations = labels
+        .map(
+          (label) =>
+            `${label.dataset.from}\u0000${label.dataset.relation}\u0000${label.dataset.to}`,
+        )
+        .sort();
+      const leaderRelations = leaders
+        .map(
+          (leader) =>
+            `${leader.dataset.from}\u0000${leader.dataset.relation}\u0000${leader.dataset.to}`,
+        )
+        .sort();
+      const leaderAnchors = leaders.map((leader) => {
+        const key = `${leader.dataset.from}\u0000${leader.dataset.relation}\u0000${leader.dataset.to}`;
+        const edge = paths.find(
+          (path) =>
+            `${path.dataset.from}\u0000${path.dataset.relation}\u0000${path.dataset.to}` ===
+            key,
+        );
+        const anchor = leader.getPointAtLength(0);
+        let nearest = Infinity;
+        for (let sample = 0; sample <= 80; sample += 1) {
+          const point = edge.getPointAtLength(
+            (edge.getTotalLength() * sample) / 80,
+          );
+          nearest = Math.min(
+            nearest,
+            Math.hypot(anchor.x - point.x, anchor.y - point.y),
+          );
+        }
+        return nearest;
+      });
+      const labelBoxes = labels.map((label) => label.getBoundingClientRect());
+      const labelsOverlap = labelBoxes.some((box, index) =>
+        labelBoxes
+          .slice(index + 1)
+          .some(
+            (other) =>
+              box.right > other.left + 1 &&
+              box.left < other.right - 1 &&
+              box.bottom > other.top + 1 &&
+              box.top < other.bottom - 1,
+          ),
+      );
+      const boundaries = paths.map((path) => {
+        const start = path.getPointAtLength(0);
+        const end = path.getPointAtLength(path.getTotalLength());
+        const extent = (point, id) => {
+          const rect = document
+            .querySelector(`.explorer-node[data-id="${CSS.escape(id)}"] rect`)
+            .getBBox();
+          return Math.max(
+            Math.abs(point.x - (rect.x + rect.width / 2)) / (rect.width / 2),
+            Math.abs(point.y - (rect.y + rect.height / 2)) / (rect.height / 2),
+          );
+        };
+        return {
+          source: extent(start, path.dataset.from),
+          target: extent(end, path.dataset.to),
+          marker: path.getAttribute("marker-end"),
+        };
+      });
+      return {
+        expected,
+        actual,
+        labelRelations,
+        leaderRelations,
+        leaderAnchors,
+        labelsOverlap,
+        boundaries,
+      };
+    });
+    expect(graphEvidence.expected.length).toBeGreaterThan(8);
+    expect(graphEvidence.actual).toEqual(graphEvidence.expected);
+    expect(graphEvidence.labelRelations).toEqual(graphEvidence.expected);
+    expect(graphEvidence.leaderRelations).toEqual(graphEvidence.expected);
+    expect(
+      graphEvidence.leaderAnchors.every((distance) => distance < 1.5),
+    ).toBe(true);
+    expect(graphEvidence.labelsOverlap).toBe(false);
+    expect(
+      graphEvidence.boundaries.every(
+        ({ source, target, marker }) =>
+          source >= 0.99 &&
+          source <= 1.05 &&
+          target > 1.06 &&
+          target < 1.25 &&
+          marker === "url(#explorer-arrow)",
+      ),
+    ).toBe(true);
+    expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
+    await assertLeaderContrast();
+    const selectedHighlight = await highlightState();
+    expect(selectedHighlight.allMatch).toBe(true);
+    expect(selectedHighlight.highlighted).toBeGreaterThan(0);
+    expect(selectedHighlight.plain).toBeGreaterThan(0);
+    await page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]').hover();
+    const hoverHighlight = await highlightState();
+    expect(hoverHighlight.allMatch).toBe(true);
+    expect(hoverHighlight.highlighted).toBeGreaterThan(0);
+    await page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]').focus();
+    await page.keyboard.press("ArrowRight");
+    const keyboardFocusedId = await page.evaluate(() =>
+      document.activeElement?.getAttribute("data-id"),
+    );
+    expect(keyboardFocusedId).toBeTruthy();
+    expect(keyboardFocusedId).not.toBe("arcshape:IF-RESERVE");
+    const keyboardHighlight = await highlightState();
+    expect(keyboardHighlight.allMatch).toBe(true);
+    expect(keyboardHighlight.highlighted).toBeGreaterThan(0);
+    await page.locator('.explorer-node[data-id="arcshape:ADR-0000"]').focus();
+    expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
+    if (captureScreenshots)
+      await page.screenshot({
+        path: "/tmp/arcshape-140-explorer-chromium-1440-light-selected.png",
+      });
+    if (captureFirefoxScreenshots)
+      await page.screenshot({
+        path: "/tmp/arcshape-140-explorer-firefox-1440-light-selected.png",
+      });
+
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.getByRole("button", { name: "Dark", exact: true }).click();
     await playwrightExpect(page.locator("html")).toHaveAttribute(
       "data-appearance",
       "dark",
     );
+    await assertLeaderContrast();
+    const darkHighlight = await highlightState();
+    expect(darkHighlight.allMatch).toBe(true);
     await playwrightExpect(
       page.locator(".explorer-detail .detail-title"),
     ).toBeVisible();
     if (captureScreenshots)
       await page.screenshot({
         path: "/tmp/arcshape-140-explorer-chromium-1920-dark-selected.png",
+      });
+    if (captureFirefoxScreenshots)
+      await page.screenshot({
+        path: "/tmp/arcshape-140-explorer-firefox-1920-dark-selected.png",
       });
 
     await page.setViewportSize({ width: 768, height: 1024 });

@@ -6,6 +6,35 @@ status: partial
 
 # Epic #129 isolated candidate
 
+The Explorer now shows directed arrows and named relations, with visible label
+leaders that follow pointer, keyboard and selection highlights. Sol reviewed
+the source; Terra accepted the bounded visual correction in Chromium and
+Firefox at both desktop sizes. Four source-bound captures are preserved in
+[the visual record](../issue-140/evidence/b388d1f/review.json).
+
+Moved artifacts retain their qualified routes in both engines, including local
+file opening, non-root hosting and retry after an ordinary loading failure.
+The complete affected publication, routing and release-fixture run passed
+15/15 before the final contrast delta; that delta passed its focused browser
+test. Real current and stale native/product pins now have lifecycle preservation
+evidence. Upgrade task 2.5 is supported; complete packed acceptance remains open.
+
+At `2c71a2f`, CodeQL, Security, Assurance and portal checks passed. Four of six
+platform/runtime cells passed; the other two failed five-second integration
+fixture deadlines. Their named fixture fixes retain every assertion and the
+product SLOs; fresh hosted results are required.
+
+The installed upgrade interruption repair remains under review after a
+concurrency finding. Query performance, complete qualification and six real
+readers remain open. ProductShape remains optional. This draft stays outside
+the release line until #142/#143 eligibility; no stable release is claimed.
+[Exact revisions, results and remaining work](evidence/recovery-explorer-followup.json)
+are recorded together.
+
+## Previous checkpoints
+
+### Guidance and adoption
+
 The latest batch adds bounded authoring and adoption guides, corrects canonical
 decision coverage, unifies durable upgrade owner publication, and aligns reader
 and export consumers with lazy source loading. ProductShape remains optional.
@@ -23,8 +52,6 @@ are recorded together. The stronger current/stale native/product pin preservatio
 requirement is still open; a rejected evidence-based closure was excluded.
 Performance qualification and six real readers remain open. This draft stays
 outside the release line until #142/#143 eligibility; no stable release is claimed.
-
-## Previous checkpoints
 
 The latest follow-up integrates Sol-reviewed upgrade repair `62a2242` and reader
 format repair `1f49ab4` (plus its custom-root test correction `472ac76`). Imported
