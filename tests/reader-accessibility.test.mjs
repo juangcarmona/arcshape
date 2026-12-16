@@ -27,17 +27,19 @@ beforeAll(async () => {
       "--source-ref",
       "main",
     ],
-    { cwd: process.cwd(), encoding: "utf8" },
+    { cwd: process.cwd(), encoding: "utf8", timeout: 90_000 },
   );
-  if (generated.status !== 0) {
-    throw new Error(generated.stderr || generated.stdout);
+  if (generated.error || generated.status !== 0) {
+    throw new Error(
+      generated.error?.message || generated.stderr || generated.stdout,
+    );
   }
   readerHtml = await readFile(output, "utf8");
   browser = await puppeteer.launch({
     headless: true,
     ...getPuppeteerLaunchOptions(),
   });
-}, 60_000);
+}, 120_000);
 
 afterAll(async () => {
   await browser?.close();
