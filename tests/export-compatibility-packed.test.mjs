@@ -21,10 +21,6 @@ const packageRoot = resolve(
   dirname(fileURLToPath(import.meta.url)),
   "../packages/cli",
 );
-const exportFixtureRoot = resolve(
-  dirname(fileURLToPath(import.meta.url)),
-  "fixtures/export-compatibility",
-);
 const temporaryDirectories = [];
 const activeServers = [];
 
@@ -46,8 +42,11 @@ describe("packed export compatibility", () => {
     temporaryDirectories.push(sandbox);
     const tarballs = join(sandbox, "tarballs");
     const adopter = join(sandbox, "adopter");
+    const tlsDirectory = join(sandbox, "mock-confluence-tls");
     await mkdir(tarballs, { recursive: true });
     await mkdir(adopter, { recursive: true });
+    await mkdir(tlsDirectory, { recursive: true });
+    const tls = await createMockTlsFixtures(tlsDirectory);
     const packed = await execFileAsync(
       process.execPath,
       [
@@ -100,7 +99,7 @@ describe("packed export compatibility", () => {
     );
     await access(publicBinShim);
     const publicBin = join(packageDirectory, installedPackage.bin.arcshape);
-    const endpoint = await startMockConfluence();
+    const endpoint = await startMockConfluence(tls);
 
     for (const shape of ["F-LEGACY", "F-MIXED", "F-CORE"]) {
       const fixture = join(sandbox, shape.toLowerCase());
@@ -213,7 +212,7 @@ describe("packed export compatibility", () => {
           pageId,
           "--dry-run",
         ],
-        confluenceEnvironment(),
+        confluenceEnvironment(tls.certificatePath),
       );
       expect(confluenceDryRun.exitCode, `${shape} Confluence dry run`).toBe(0);
       expect(JSON.parse(confluenceDryRun.stdout).action).toBe("dry-run-update");
@@ -230,7 +229,7 @@ describe("packed export compatibility", () => {
           "--page-id",
           pageId,
         ],
-        confluenceEnvironment(),
+        confluenceEnvironment(tls.certificatePath),
       );
       expect(confluence.exitCode, `${shape} mocked Confluence sync`).toBe(0);
       const confluenceResult = JSON.parse(confluence.stdout);
@@ -299,21 +298,96 @@ async function runInstalledCli(publicBin, cwd, args, extraEnvironment = {}) {
   }
 }
 
-function confluenceEnvironment() {
+function confluenceEnvironment(certificatePath) {
   return {
     CONFLUENCE_EMAIL: "fixture@example.invalid",
     CONFLUENCE_API_TOKEN: "local-test-token",
-    NODE_EXTRA_CA_CERTS: join(exportFixtureRoot, "localhost.crt"),
+    NODE_EXTRA_CA_CERTS: certificatePath,
   };
 }
 
-async function startMockConfluence() {
+async function createMockTlsFixtures(directory) {
+  const openssl = await findOpenSsl();
+  const configPath = join(directory, "openssl.cnf");
+  const certificatePath = join(directory, "localhost.crt");
+  const keyPath = join(directory, "localhost.key");
+  await writeFile(
+    configPath,
+    [
+      "[req]",
+      "prompt = no",
+      "distinguished_name = subject",
+      "x509_extensions = server_extensions",
+      "[subject]",
+      "CN = localhost",
+      "[server_extensions]",
+      "basicConstraints = critical,CA:TRUE",
+      "keyUsage = critical,digitalSignature,keyEncipherment,keyCertSign",
+      "subjectAltName = @subject_alt_names",
+      "[subject_alt_names]",
+      "DNS.1 = localhost",
+      "IP.1 = 127.0.0.1",
+      "",
+    ].join("\n"),
+  );
+  await execFileAsync(
+    openssl,
+    [
+      "req",
+      "-batch",
+      "-x509",
+      "-newkey",
+      "rsa:2048",
+      "-nodes",
+      "-sha256",
+      "-days",
+      "1",
+      "-config",
+      configPath,
+      "-keyout",
+      keyPath,
+      "-out",
+      certificatePath,
+    ],
+    { encoding: "utf8", timeout: 30_000 },
+  );
+  return { certificatePath, keyPath };
+}
+
+async function findOpenSsl() {
+  const candidates = ["openssl"];
+  if (process.platform === "win32") {
+    for (const root of [
+      process.env.ProgramFiles,
+      process.env["ProgramFiles(x86)"],
+      process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, "Programs"),
+    ]) {
+      if (root) candidates.push(join(root, "Git", "usr", "bin", "openssl.exe"));
+    }
+  }
+  for (const candidate of candidates) {
+    try {
+      await execFileAsync(candidate, ["version"], {
+        encoding: "utf8",
+        timeout: 5_000,
+      });
+      return candidate;
+    } catch {
+      // Try the next standard executable location without exposing command output.
+    }
+  }
+  throw new Error(
+    "OpenSSL is required to create an ephemeral certificate for the local HTTPS fixture.",
+  );
+}
+
+async function startMockConfluence(tls) {
   const pages = new Map();
   const requests = [];
   const server = createServer(
     {
-      cert: await readFile(join(exportFixtureRoot, "localhost.crt")),
-      key: await readFile(join(exportFixtureRoot, "localhost.key")),
+      cert: await readFile(tls.certificatePath),
+      key: await readFile(tls.keyPath),
     },
     async (request, response) => {
       const path = new URL(request.url, `https://${request.headers.host}`)

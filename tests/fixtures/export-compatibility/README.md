@@ -1,7 +1,9 @@
-# Loopback Confluence fixture certificate
+# Loopback Confluence TLS fixture
 
-`localhost.crt` and `localhost.key` are a test-only self-signed TLS fixture.
-The certificate is valid from 2026-12-16 through 2036-12-13 and has `127.0.0.1`
-and `localhost` subject alternative names. The packed-export test trusts this
-certificate only in the child process that contacts its loopback HTTPS server.
-The key has no production use or authority outside that test fixture.
+The packed-export integration test creates a short-lived self-signed
+certificate and private key in its owned temporary directory for the mock
+Confluence HTTPS endpoint. It passes only that certificate to the installed
+CLI through `NODE_EXTRA_CA_CERTS`, retaining normal certificate verification.
+The certificate has `127.0.0.1` and `localhost` subject alternative names and
+is trusted only by the child process that contacts the loopback server. The
+key is temporary test data with no production use or authority.
