@@ -4,6 +4,7 @@ import { posix } from "node:path";
 import { parse as parseHtml } from "parse5";
 import { CURRENT_STATUSES } from "../registry.mjs";
 import {
+  architectureGraphMatchesScope,
   loadFreshArchitectureGraph,
   readScopedSource,
   verifyArchitectureGraphSnapshot,
@@ -168,6 +169,14 @@ export function evaluateArchitectureCitationSources({
         "VERIFICATION_UNAVAILABLE",
         "<state>",
         "Citation evaluation requires one compiled graph, inventory and source-byte map.",
+      ),
+    ]);
+  if (!architectureGraphMatchesScope(graph, scope))
+    return unavailableResult([
+      diagnostic(
+        "SOURCE_CHANGED",
+        "<state>",
+        "Compiled graph and evaluated source inventory do not describe the same snapshot.",
       ),
     ]);
   const consumerPaths = selectConsumers(scope.inventory, consumers);

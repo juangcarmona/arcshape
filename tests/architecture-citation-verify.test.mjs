@@ -99,7 +99,10 @@ describe("architecture citation verification", () => {
 
       const targetPath = "docs/architecture/01-introduction/state.md";
       const changedTarget = Buffer.from(
-        target.replace("summary: Summary IF-STATE", "summary: Revised IF-STATE"),
+        target.replace(
+          "summary: Summary IF-STATE",
+          "summary: Revised IF-STATE",
+        ),
       );
       const changedBytes = new Map(sourceBytes);
       changedBytes.set(targetPath, changedTarget);
@@ -121,6 +124,16 @@ describe("architecture citation verification", () => {
         changedBytes,
       );
       expect(changedGraph.graph).toBeTruthy();
+      expect(
+        evaluateArchitectureCitationSources({
+          graph: loaded.graph,
+          scope: changedScope,
+          sourceBytes: changedBytes,
+        }),
+      ).toMatchObject({
+        exitCode: 1,
+        diagnostics: [expect.objectContaining({ code: "SOURCE_CHANGED" })],
+      });
       expect(
         evaluateArchitectureCitationSources({
           graph: changedGraph.graph,

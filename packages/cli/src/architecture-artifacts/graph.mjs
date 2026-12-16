@@ -973,6 +973,11 @@ function graphMatchesScope(graph, scope) {
   );
 }
 
+/** Purely check that one compiled graph belongs to the supplied source inventory. */
+export function architectureGraphMatchesScope(graph, scope) {
+  return graphMatchesScope(graph, scope);
+}
+
 export async function runArchitectureIndex(
   args = [],
   { root = process.cwd(), loadScope = loadProjectScope } = {},
