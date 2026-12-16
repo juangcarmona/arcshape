@@ -35,6 +35,11 @@ import {
   createSourceExclusionMatcher,
   DEFAULT_SOURCE_EXCLUSIONS,
 } from "./source-exclusions.mjs";
+import {
+  appendVerifiedSourceBytes,
+  createVerifiedSourceByteCollector,
+  createVerifiedSourceCapture,
+} from "./verified-source-capture.mjs";
 
 const CACHE_VERSION = 2;
 const CITATION_REFERENCES_VERSION = 1;
@@ -281,6 +286,7 @@ async function loadProjectScopeWithInventoryReader(
   options,
   readInventoryBytes,
   resolveTraversalPath = resolveContainedPath,
+  sourceByteCollector,
 ) {
   root = await realpath(root);
   const configPath = resolve(root, ".arcshape/config.yaml");
@@ -647,7 +653,7 @@ async function loadProjectScopeWithInventoryReader(
           return null;
         }
         const rawHash = sha256(bytes);
-        return {
+        const item = {
           path: slash(relative(root, path)),
           bytes: bytes.length,
           digest: architectureDigestFromRawBytes(bytes, rawHash),
@@ -657,6 +663,10 @@ async function loadProjectScopeWithInventoryReader(
             ? "architecture-source"
             : "consumer-source",
         };
+        if (sourceByteCollector && item.roles.length) {
+          appendVerifiedSourceBytes(sourceByteCollector, item, bytes);
+        }
+        return item;
       }),
     );
     inventory.push(...batch.filter(Boolean));
@@ -1064,8 +1074,9 @@ export async function compileArchitectureGraph(
       ...after.configDiagnostics,
       ...(after.traversalDiagnostics ?? []),
     ];
-    if (afterDiagnostics.length)
+    if (afterDiagnostics.length) {
       return { graph: null, diagnostics: afterDiagnostics, scope: after };
+    }
     const sameInputs =
       JSON.stringify(inventoryIdentity(result.scope.inventory)) ===
         JSON.stringify(inventoryIdentity(after.inventory)) &&
@@ -1733,13 +1744,22 @@ export async function loadFreshArchitectureGraph(
     internalOptions.inventoryReadMode === "sync"
       ? resolveContainedPathSync
       : resolveContainedPath;
-  const loadScope = (scopeRoot, options) =>
+  const loadScope = (scopeRoot, options, sourceByteCollector) =>
     loadProjectScopeWithInventoryReader(
       scopeRoot,
       options,
       readInventoryBytes,
       resolveTraversalPath,
+      sourceByteCollector,
     );
+  const captureFromInventory = (graph, scope, collector) => {
+    if (!collector) return undefined;
+    const capture = collector.failed
+      ? undefined
+      : createVerifiedSourceCapture(graph, scope, collector.entries);
+    collector.entries.clear();
+    return capture;
+  };
   for (let attempt = 0; attempt < 2; attempt++) {
     const scope = await loadScope(root, scopeOptions);
     if (scopeDiagnostics(scope).length)
@@ -1750,32 +1770,56 @@ export async function loadFreshArchitectureGraph(
       };
     const cached = await readCache(scope);
     if (cached) {
-      const after = await loadScope(root, scopeOptions);
-      if (scopeDiagnostics(after).length)
+      const sourceByteCollector =
+        internalOptions.captureArchitectureSourceBytes === true
+          ? createVerifiedSourceByteCollector()
+          : undefined;
+      const after = await loadScope(root, scopeOptions, sourceByteCollector);
+      if (scopeDiagnostics(after).length) {
+        sourceByteCollector?.entries.clear();
         return {
           graph: null,
           source: "cache",
           diagnostics: scopeDiagnostics(after),
         };
+      }
       if (scopesMatch(scope, after)) {
         const selected = selectArchitectureLifecycle(cached, selection);
-        return { ...selected, source: "cache", scope };
+        const sourceByteCapture = captureFromInventory(
+          cached,
+          after,
+          sourceByteCollector,
+        );
+        return { ...selected, source: "cache", scope, sourceByteCapture };
       }
+      sourceByteCollector?.entries.clear();
       continue;
     }
     const result = await compileArchitectureGraph(root, scopeOptions);
     if (!result.graph) return { ...result, source: "memory" };
-    const after = await loadScope(root, scopeOptions);
-    if (scopeDiagnostics(after).length)
+    const sourceByteCollector =
+      internalOptions.captureArchitectureSourceBytes === true
+        ? createVerifiedSourceByteCollector()
+        : undefined;
+    const after = await loadScope(root, scopeOptions, sourceByteCollector);
+    if (scopeDiagnostics(after).length) {
+      sourceByteCollector?.entries.clear();
       return {
         graph: null,
         source: "memory",
         diagnostics: scopeDiagnostics(after),
       };
+    }
     if (scopesMatch(result.scope, after)) {
       const selected = selectArchitectureLifecycle(result.graph, selection);
-      return { ...result, ...selected, source: "memory" };
+      const sourceByteCapture = captureFromInventory(
+        result.graph,
+        after,
+        sourceByteCollector,
+      );
+      return { ...result, ...selected, source: "memory", sourceByteCapture };
     }
+    sourceByteCollector?.entries.clear();
   }
   return {
     graph: null,
