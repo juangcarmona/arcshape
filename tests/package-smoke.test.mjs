@@ -99,6 +99,9 @@ describe("packed ArcShape package", () => {
           "./product-provider-v1",
         ].sort(),
       );
+      expect(
+        packageJson.exports["./architecture-artifacts/evidence/digest"],
+      ).toBe("./src/architecture-artifacts/evidence/digest.mjs");
       const packageFileList = packageMetadata.files.map(({ path }) => path);
       // See docs/engineering/package-budget.md for the finite package allowance.
       expect(packageFileList.length).toBeLessThan(420);
@@ -245,7 +248,9 @@ if (coverage.profileSource !== "declared" || coverage.expectedSections.join(",")
 if (!graphResult.graph || graphResult.graph.nodes.length !== 0 || graphResult.diagnostics.length !== 0 || graphResult.source !== "memory" || !graphResult.scope?.root) process.exit(7);
 if (typeof queryApi.runArchitectureQuery !== "function") process.exit(8);
 if (citationsResult.schema !== "arcshape/citations-v1" || citationsResult.exitCode !== 0 || !citationsResult.coverage.empty || citationsApi.parseArchitectureCitations("plain text").length !== 0) process.exit(9);
-if (productProviderResult.schema !== "arcshape/product-provider-v1" || !["disabled", "absent"].includes(productProviderResult.availability) || productProviderResult.process) process.exit(10);`,
+if (productProviderResult.schema !== "arcshape/product-provider-v1" || !["disabled", "absent"].includes(productProviderResult.availability) || productProviderResult.process) process.exit(10);
+if (evidenceDigest.digestEvidenceBytes(new Uint8Array([0, 255])) !== "sha256:06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8") process.exit(11);
+if (!api.validateArtifact({ ...artifact, evidence: [{ path: "../storage.ts" }] }).some(({ field }) => field === "evidence[0].path")) process.exit(12);`,
         ],
         { cwd: repository, timeout: 30_000 },
       );
