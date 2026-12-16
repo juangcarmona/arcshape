@@ -61,14 +61,14 @@ pdac-scope: cited
 
 ### Remaining context integration within 3.4
 
-- [ ] 3.5 Retain located required CTX product bindings in ordinary and decision-purpose
+- [x] 3.5 Retain located required CTX product bindings in ordinary and decision-purpose
       context, including filtered/omitted coverage; verify unchecked bindings prevent
       reviewComplete while standalone local definitions and optional navigation remain distinct.
-- [ ] 3.6 Add explicit context --include-product through the existing adapter and permission,
+- [x] 3.6 Add explicit context --include-product through the existing adapter and permission,
       selected expansion once per identity, public per-consumer citation verification and honest
       missing/stale/disabled/unavailable outcomes; verify current metadata and unrelated pins
       cannot satisfy a required binding, with no default subprocess or private PDaC grammar.
-- [ ] 3.7 Enforce complete native-plus-product success/error text and JSON byte budgets,
+- [x] 3.7 Enforce complete native-plus-product success/error text and JSON byte budgets,
       whole-unit omissions, cursor identity and final source guards after awaited provider work;
       exercise real qualified public operations, source mutation retry, UTF-8/error overflow,
       absent-provider and actual packed CLI cases, preserving all newer impact behavior.
@@ -103,3 +103,10 @@ pdac-scope: cited
 
 - Sol reviews actual implementation and evidence before API admission; sync only implemented, reviewed requirements and preserve existing main specs.
 - Archive only completed bounded work. Keep final candidate qualification and six real-reader outcomes in their owning change; no fabricated human approval or automatic publication.
+
+## Reviewed context integration checkpoint
+
+- Source `36c536ba0a3c324b9d59eee049d1e6ab981e37f0` is Sol-admitted after independent failed-context, failed-citation, wrong-consumer and nine-reference omission probes. Seven focused checks include actual public ProductShape 0.26 integration; the actual packed-CLI test passed after the final reporting fix.
+- Integration `afa5505079102c68316c00c5f4b7fd0ab97658dd` passes the complete standard pipeline: 518 tests in 50 files, schema generation, formatting, lint, typecheck and build. Current native provider enumeration remains 57 documents / 554 current citations, zero diagnostics.
+- Required bindings need successful selected expansion and the exact consumer's current public pin; failed operations retain their original bounded diagnostics. Operation and reference omission counts remain separate. Default context never invokes the provider and cannot clear unchecked required bindings.
+- Tasks 3.4 and 4.2 remain open for complete downstream publication integration and current hosted/packed platform qualification. This checkpoint does not archive the whole change, close the issue, prove S/L targets or authorize release.
