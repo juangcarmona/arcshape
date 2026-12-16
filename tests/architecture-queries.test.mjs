@@ -4337,6 +4337,61 @@ describe("bounded architecture queries", () => {
         expect(repeatedReport.coverage.traversal).toEqual(
           report.coverage.traversal,
         );
+
+        const cursorArgs = [
+          "impact",
+          "--id",
+          "CYCLE-A",
+          "--direction",
+          "both",
+          "--depth",
+          "3",
+          "--relation",
+          "destination",
+          "--relation",
+          "source",
+        ];
+        const firstPage = await query(root, [
+          ...cursorArgs,
+          "--limit",
+          "1",
+          "--format",
+          "json",
+        ]);
+        expect(firstPage.exitCode, firstPage.error).toBe(0);
+        const firstPageReport = JSON.parse(firstPage.output);
+        expect(firstPageReport.cursor).toBeTruthy();
+        const canonicalizedPage = await query(root, [
+          ...cursorArgs,
+          "--relation",
+          "destination",
+          "--limit",
+          "1",
+          "--cursor",
+          firstPageReport.cursor,
+          "--format",
+          "json",
+        ]);
+        expect(canonicalizedPage.exitCode, canonicalizedPage.error).toBe(0);
+        expect(JSON.parse(canonicalizedPage.output).candidates).toHaveLength(1);
+
+        for (const changedFilter of [
+          ["--type", "participant"],
+          ["--search", "Cycle callee"],
+        ]) {
+          const changedQuery = await query(root, [
+            ...cursorArgs,
+            ...changedFilter,
+            "--limit",
+            "1",
+            "--cursor",
+            firstPageReport.cursor,
+            "--format",
+            "json",
+          ]);
+          expect(changedQuery.exitCode).toBe(1);
+          expect(changedQuery.error).toContain("CURSOR_INVALID");
+        }
       } finally {
         await rm(root, { recursive: true, force: true });
       }
