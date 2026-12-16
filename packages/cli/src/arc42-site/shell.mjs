@@ -989,7 +989,7 @@ const script = String.raw`
       var relation = String(edge.relation || '');
       if (['part-of', 'contains', 'owner', 'interfaces', 'implements-interfaces', 'implemented-by'].indexOf(relation) >= 0) return 'composition';
       if (['software', 'target', 'environment', 'deployment-assignments', 'deployed-software', 'assignments'].indexOf(relation) >= 0) return 'deployment';
-      if (['source', 'destination', 'uses-interfaces', 'used-by-scenario', 'relationship', 'uses-scenario', 'used-by-quality-scenario'].indexOf(relation) >= 0) return 'runtime';
+      if (['source', 'destination', 'destination.interface', 'source.interface', 'connections', 'uses-interfaces', 'used-by-scenario', 'relationship', 'uses-scenario', 'used-by-quality-scenario'].indexOf(relation) >= 0) return 'runtime';
       return 'reference';
     };
     var writeState = function (id, useHistory) {
@@ -1093,26 +1093,50 @@ const script = String.raw`
       var defs = makeSvg('defs'); var marker = makeSvg('marker', { id: 'explorer-arrow', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '9', markerHeight: '9', markerUnits: 'userSpaceOnUse', orient: 'auto' });
       marker.appendChild(makeSvg('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: 'context-stroke' })); defs.appendChild(marker); svg.appendChild(defs);
       var currentSet = new Map(filtered.map(function (node) { return [node.id, node]; }));
-      var seed = allNodes.find(function (node) { return node.id === selectedId; }) || filtered[0];
+      var sourceEdges = publication.edges || [];
+      var scopedEdges = sourceEdges.filter(function (edge) { return currentSet.has(edge.from) && currentSet.has(edge.to); });
+      var scopedNeighbors = new Map(filtered.map(function (node) { return [node.id, new Set()]; }));
+      scopedEdges.forEach(function (edge) { scopedNeighbors.get(edge.from).add(edge.to); scopedNeighbors.get(edge.to).add(edge.from); });
+      var seed = allNodes.find(function (node) { return node.id === selectedId; });
+      if (!seed && filtered.length) {
+        seed = filtered.slice().sort(function (left, right) {
+          var degreeDifference = scopedNeighbors.get(right.id).size - scopedNeighbors.get(left.id).size;
+          return degreeDifference || left.id.localeCompare(right.id, 'en');
+        })[0];
+      }
       var visible = [];
       var visibleIds = new Set();
       var addVisible = function (node) { if (node && !visibleIds.has(node.id) && visible.length < 120) { visibleIds.add(node.id); visible.push(node); } };
-      if (selectedId && seed && currentSet.has(seed.id)) {
+      if (seed && currentSet.has(seed.id)) {
         addVisible(seed);
-        var frontier = [seed.id]; var steps = state.expanded ? 2 : 1;
-        for (var depth = 0; depth < steps; depth += 1) {
-          var nextFrontier = [];
-          (publication.edges || []).forEach(function (edge) {
-            if (frontier.indexOf(edge.from) >= 0 && currentSet.has(edge.to) && !visibleIds.has(edge.to)) { addVisible(currentSet.get(edge.to)); nextFrontier.push(edge.to); }
-            if (frontier.indexOf(edge.to) >= 0 && currentSet.has(edge.from) && !visibleIds.has(edge.from)) { addVisible(currentSet.get(edge.from)); nextFrontier.push(edge.from); }
+        if (!selectedId) {
+          var overviewNeighbors = Array.from(scopedNeighbors.get(seed.id)).sort(function (left, right) {
+            var degreeDifference = scopedNeighbors.get(right).size - scopedNeighbors.get(left).size;
+            return degreeDifference || left.localeCompare(right, 'en');
           });
-          frontier = nextFrontier;
+          overviewNeighbors.slice(0, 7).forEach(function (id) { addVisible(currentSet.get(id)); });
+        } else {
+          var frontier = [seed.id]; var steps = state.expanded ? 2 : 1;
+          for (var depth = 0; depth < steps; depth += 1) {
+            var nextFrontier = [];
+            frontier.forEach(function (id) {
+              var neighbors = Array.from(scopedNeighbors.get(id) || []).sort(function (left, right) {
+                var degreeDifference = scopedNeighbors.get(right).size - scopedNeighbors.get(left).size;
+                return degreeDifference || left.localeCompare(right, 'en');
+              });
+              neighbors.forEach(function (neighbor) {
+                if (!visibleIds.has(neighbor) && visible.length < 120) { addVisible(currentSet.get(neighbor)); nextFrontier.push(neighbor); }
+              });
+            });
+            frontier = nextFrontier;
+          }
         }
-      } else {
+      } else if (!seed) {
         filtered.slice(0, 120).forEach(addVisible);
       }
       if (selectedId && !visibleIds.has(selectedId)) addVisible(allNodes.find(function (node) { return node.id === selectedId; }));
-      var visibleEdges = (publication.edges || []).filter(function (edge) { return visibleIds.has(edge.from) && visibleIds.has(edge.to); }).slice(0, 300);
+      var candidateEdges = scopedEdges.filter(function (edge) { return visibleIds.has(edge.from) && visibleIds.has(edge.to); });
+      var visibleEdges = candidateEdges.slice(0, 300);
       var cols = Math.max(1, Math.min(5, Math.ceil(Math.sqrt(visible.length))));
       var rows = Math.ceil(visible.length / cols);
       var graphWidth = 1120;
@@ -1248,7 +1272,7 @@ const script = String.raw`
         group.addEventListener('blur', function () { preview(null); });
         group.addEventListener('keydown', function (event) {
           if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); location.hash = explorerHash(node.id, state); }
-          else if (event.key === 'Escape' && selectedId) { event.preventDefault(); event.stopPropagation(); location.hash = explorerHash(null, state); setTimeout(function () { var target = doc.querySelector('.explorer-node[data-id="' + selectedId.replace(/"/g, '') + '"]'); if (target) target.focus(); }, 0); }
+          else if (event.key === 'Escape' && selectedId) { event.preventDefault(); event.stopPropagation(); location.hash = explorerHash(null, state); setTimeout(function () { var target = doc.querySelector('.explorer-node[data-id="' + selectedId.replace(/"/g, '') + '"]') || doc.querySelector('.explorer-node'); if (target) target.focus(); }, 0); }
           else if (/^Arrow(Up|Down|Left|Right)$/.test(event.key)) {
             event.preventDefault(); event.stopPropagation();
             var direction = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
@@ -1278,9 +1302,26 @@ const script = String.raw`
       }
       preview(null);
       canvas.appendChild(svg); center.appendChild(canvas);
-      var mapCount = el('p', 'explorer-count', 'Showing ' + visible.length + ' of ' + filtered.length + ' matching artifacts · ' + visibleEdges.length + ' of ' + (publication.edges || []).length + ' relationships in this bounded view');
+      var matchingVisibleCount = visible.filter(function (node) { return currentSet.has(node.id); }).length;
+      var mapCount = el('p', 'explorer-count', 'Showing ' + matchingVisibleCount + ' of ' + filtered.length + ' matching artifacts · ' + visibleEdges.length + ' of ' + scopedEdges.length + ' matching relationships shown · ' + (filtered.length - matchingVisibleCount) + ' matching artifacts and ' + (scopedEdges.length - visibleEdges.length) + ' matching relationships outside this view · ' + (allNodes.length - filtered.length) + ' artifacts and ' + (sourceEdges.length - scopedEdges.length) + ' relationships filtered out');
+      mapCount.dataset.matchingArtifacts = String(filtered.length);
+      mapCount.dataset.visibleArtifacts = String(matchingVisibleCount);
+      mapCount.dataset.offViewArtifacts = String(filtered.length - matchingVisibleCount);
+      mapCount.dataset.matchingRelationships = String(scopedEdges.length);
+      mapCount.dataset.visibleRelationships = String(visibleEdges.length);
+      mapCount.dataset.offViewRelationships = String(scopedEdges.length - visibleEdges.length);
+      mapCount.dataset.filteredArtifacts = String(allNodes.length - filtered.length);
+      mapCount.dataset.filteredRelationships = String(sourceEdges.length - scopedEdges.length);
       mapCount.setAttribute('aria-live', 'polite'); center.appendChild(mapCount);
-      if (!filtered.length) center.insertBefore(el('p', 'explorer-empty', allNodes.length ? 'No artifacts match these filters. Clear a filter or search term to continue.' : 'This publication contains no typed artifacts.'), canvas);
+      if (!filtered.length) {
+        var unclassifiedSources = publication.coverage && publication.coverage.untypedArchitectureSourceCount || 0;
+        var emptyMessage = allNodes.length
+          ? 'No artifacts match these filters. Clear a filter or search term to continue.'
+          : unclassifiedSources
+            ? 'No typed artifacts are available; ' + unclassifiedSources + ' legacy or unclassified architecture sources remain in the narrative sections.'
+            : 'This publication contains no typed artifacts or unclassified architecture sources.';
+        center.insertBefore(el('p', 'explorer-empty', emptyMessage), canvas);
+      }
       var legend = el('div', 'explorer-legend'); legend.setAttribute('aria-label', 'Relationship types');
       [['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference']].forEach(function (entry) { var item = el('span'); var sample = el('i'); sample.setAttribute('data-kind', entry[0]); item.appendChild(sample); item.appendChild(doc.createTextNode(entry[1])); legend.appendChild(item); }); center.appendChild(legend);
       var detail = el('aside', 'explorer-detail'); detail.setAttribute('aria-label', 'Artifact details');
@@ -1302,7 +1343,7 @@ const script = String.raw`
         detail.appendChild(el('p', 'detail-id', selected.id));
         detail.appendChild(el('p', 'detail-summary', selected.summary || 'No summary is recorded.'));
         var actions = el('div', 'explorer-actions');
-        var close = doc.createElement('button'); close.type = 'button'; close.textContent = 'Close details'; close.addEventListener('click', function () { location.hash = explorerHash(null, state); setTimeout(function () { var origin = doc.querySelector('.explorer-node[data-id="' + selectedId.replace(/"/g, '') + '"]'); if (origin) origin.focus(); }, 0); }); actions.appendChild(close);
+        var close = doc.createElement('button'); close.type = 'button'; close.textContent = 'Close details'; close.addEventListener('click', function () { location.hash = explorerHash(null, state); setTimeout(function () { var origin = doc.querySelector('.explorer-node[data-id="' + selectedId.replace(/"/g, '') + '"]') || doc.querySelector('.explorer-node'); if (origin) origin.focus(); }, 0); }); actions.appendChild(close);
         if (unit && unit.sourceLink) { var sourceLink = doc.createElement('a'); sourceLink.href = unit.sourceLink; sourceLink.textContent = 'Open source'; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer'; actions.appendChild(sourceLink); }
         detail.appendChild(actions);
         var meta = el('dl');
