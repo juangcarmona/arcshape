@@ -586,6 +586,46 @@ describe("ProductShape citation validation", () => {
     ).toBe(1);
   }, 15_000);
 
+  it("preserves the public unknown-ID result when the configured model is empty", async () => {
+    const root = await makeRepository(false);
+    const configuredRoot = join(root, ".product");
+    await mkdir(configuredRoot, { recursive: true });
+    await cp(
+      join(packageRoot, ".product", "config.yaml"),
+      join(configuredRoot, "config.yaml"),
+    );
+    await expect(readdir(join(root, "docs", "product"))).rejects.toMatchObject({
+      code: "ENOENT",
+    });
+
+    const packageMetadata = JSON.parse(
+      await readFile(
+        join(dirname(dirname(productShapeCliPath)), "package.json"),
+        "utf8",
+      ),
+    );
+    expect(packageMetadata.version).toBe("0.26.0");
+    const result = await resolveProductMetadata({
+      root,
+      id: "FR-ARC42-DOCUMENTATION",
+      cliPath: productShapeCliPath,
+    });
+    expect(result).toMatchObject({
+      availability: "available",
+      packageVersion: "0.26.0",
+      referenceState: "missing",
+      cause: "unknown-id",
+      message:
+        "ProductShape baseline does not contain 'FR-ARC42-DOCUMENTATION'.",
+      process: {
+        exitCode: 1,
+        cause: "process-failure",
+        message: "error: Unknown artifact ID 'FR-ARC42-DOCUMENTATION'",
+      },
+      coverage: { checked: 1, empty: false },
+    });
+  }, 15_000);
+
   it("retains mixed provider statuses and diagnostics from a nonzero report", async () => {
     const root = await makeRepository(true);
     const report = {

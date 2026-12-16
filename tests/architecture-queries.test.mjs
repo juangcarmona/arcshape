@@ -3117,6 +3117,33 @@ describe("bounded architecture queries", () => {
           `import { appendFileSync } from "node:fs";\nimport { dirname, join } from "node:path";\nimport { fileURLToPath } from "node:url";\nconst args = process.argv.slice(2);\nappendFileSync(join(dirname(fileURLToPath(import.meta.url)), "../calls.log"), args.join(" ") + "\\n");\nprocess.stdout.write(JSON.stringify({ id: args[1], type: "constraint", title: "Provider metadata", status: "current", digest: "sha256:${"a".repeat(64)}", path: "docs/product/model/CON-IMPACT-PRODUCT.md", outgoing: [], incoming: [] }));\n`,
         );
 
+        const defaultMetadata = await query(root, [
+          "artifacts",
+          "list",
+          "--format",
+          "json",
+        ]);
+        expect(defaultMetadata.exitCode).toBe(0);
+        await expect(readFile(callsPath, "utf8")).rejects.toMatchObject({
+          code: "ENOENT",
+        });
+
+        const defaultImpactAfterProviderInstall = await query(root, [
+          "impact",
+          "--id",
+          "CTX-product-impact",
+          "--format",
+          "json",
+        ]);
+        expect(defaultImpactAfterProviderInstall.exitCode).toBe(0);
+        expect(
+          JSON.parse(defaultImpactAfterProviderInstall.output).coverage
+            .provider,
+        ).toEqual({ state: "not-requested" });
+        await expect(readFile(callsPath, "utf8")).rejects.toMatchObject({
+          code: "ENOENT",
+        });
+
         const currentResult = await query(root, [
           "impact",
           "--id",
