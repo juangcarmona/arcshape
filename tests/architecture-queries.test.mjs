@@ -1718,6 +1718,23 @@ describe("bounded architecture queries", () => {
         sourceFile,
         `---\nid: CTX-product-impact\ntype: context-definition\ntitle: Product-bound impact\nsummary: Product provider retry fixture.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: ${productId}\n---\nOriginal body.\n`,
       );
+      execFileSync("git", ["init", "--quiet"], { cwd: root });
+      execFileSync("git", ["config", "user.name", "ArcShape Test"], {
+        cwd: root,
+      });
+      execFileSync("git", ["config", "user.email", "test@example.invalid"], {
+        cwd: root,
+      });
+      execFileSync("git", ["add", "--", "docs/architecture/f-core/artifacts"], {
+        cwd: root,
+      });
+      execFileSync(
+        "git",
+        ["commit", "--quiet", "-m", "impact retry baseline"],
+        {
+          cwd: root,
+        },
+      );
       const { calls } = await installProductProviderFixture(root, {
         mutateSource: sourcePath,
         mutateOnce: true,
@@ -1731,6 +1748,8 @@ describe("bounded architecture queries", () => {
           "--id",
           "CTX-product-impact",
           "--include-product",
+          "--against",
+          "HEAD",
           "--format",
           "json",
         ],
@@ -1740,11 +1759,16 @@ describe("bounded architecture queries", () => {
           stderr: { write: (value) => (error += value) },
         },
       );
-      expect(result.exitCode).toBe(0);
+      expect(result.exitCode, `${error}\n${output}`).toBe(1);
       expect(error).toBe("");
       expect(output).toContain(
         '"sourceSnapshotFreshness":"verified-before-emission"',
       );
+      const report = JSON.parse(output);
+      expect(report.states.before.state).toBe("available");
+      expect(
+        report.changes.history.artifacts["arcshape:CTX-product-impact"],
+      ).toMatchObject({ content: { kind: "body-change" } });
       expect(await readFile(sourceFile, "utf8")).toContain(
         "Concurrent provider-time edit.",
       );
@@ -1757,6 +1781,124 @@ describe("bounded architecture queries", () => {
       ).toHaveLength(2);
     } finally {
       await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects impact cursors after current, proposal, or historical provenance changes", async () => {
+    const root = await fixture();
+    try {
+      const baseArgs = ["impact", "--id", "IF-RESERVE", "--limit", "1"];
+      const firstCurrent = await query(root, [...baseArgs, "--format", "json"]);
+      expect(firstCurrent.exitCode, firstCurrent.error).toBe(0);
+      const currentCursor = JSON.parse(firstCurrent.output).cursor;
+      expect(currentCursor).toBeTruthy();
+
+      const changedCurrentPath = join(
+        root,
+        "docs/architecture/f-core/artifacts/IF-RESERVE.md",
+      );
+      await writeFile(
+        changedCurrentPath,
+        `${await readFile(changedCurrentPath, "utf8")}\nCurrent inventory edit.\n`,
+      );
+      const changedCurrent = await query(root, [
+        ...baseArgs,
+        "--cursor",
+        currentCursor,
+        "--format",
+        "json",
+      ]);
+      expect(changedCurrent.exitCode).toBe(1);
+      expect(changedCurrent.error).toContain("CURSOR_STALE");
+
+      const targetPath = join(
+        root,
+        "docs/architecture/f-core/artifacts/ADR-0002.md",
+      );
+      const currentText = await readFile(targetPath, "utf8");
+      const baseDigest = computeArchitectureDigestV1(Buffer.from(currentText));
+      const proposalPath = join(root, "private/proposals/ADR-0002.md");
+      await mkdir(dirname(proposalPath), { recursive: true });
+      const makeProposal = (title) =>
+        currentText
+          .replace(
+            "status: current\n",
+            `status: current\nreplaces:\n  id: arcshape:ADR-0002\n  hash: ${baseDigest}\n`,
+          )
+          .replace("Persist retry identity with reservation outcomes", title);
+      await writeFile(proposalPath, makeProposal("Proposed retry identity"));
+      const proposalArgs = [
+        ...baseArgs,
+        "--proposal",
+        proposalPath,
+        "--expect-base",
+        `arcshape:ADR-0002=${baseDigest}`,
+      ];
+      const firstProposal = await query(root, [
+        ...proposalArgs,
+        "--format",
+        "json",
+      ]);
+      expect(firstProposal.exitCode, firstProposal.error).toBe(0);
+      const proposalCursor = JSON.parse(firstProposal.output).cursor;
+      expect(proposalCursor).toBeTruthy();
+      await writeFile(proposalPath, makeProposal("Reviewed retry identity"));
+      const changedProposal = await query(root, [
+        ...proposalArgs,
+        "--cursor",
+        proposalCursor,
+        "--format",
+        "json",
+      ]);
+      expect(changedProposal.exitCode, changedProposal.error).toBe(1);
+      expect(changedProposal.error).toContain("CURSOR_INVALID");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+
+    const historicalRoot = await fixture();
+    try {
+      const git = (args) =>
+        execFileSync("git", args, {
+          cwd: historicalRoot,
+          stdio: ["ignore", "pipe", "pipe"],
+        });
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git(["add", "--", "docs/architecture/f-core/artifacts"]);
+      git(["commit", "--quiet", "-m", "impact cursor history baseline"]);
+      const historyArgs = [
+        "impact",
+        "--id",
+        "IF-RESERVE",
+        "--against",
+        "HEAD",
+        "--limit",
+        "1",
+        "--format",
+        "json",
+      ];
+      const firstHistory = await query(historicalRoot, historyArgs);
+      expect(firstHistory.exitCode, firstHistory.error).toBe(0);
+      const historyCursor = JSON.parse(firstHistory.output).cursor;
+      expect(historyCursor).toBeTruthy();
+      await writeFile(
+        join(historicalRoot, "README.md"),
+        "A commit outside the architecture inventory.\n",
+      );
+      git(["add", "--", "README.md"]);
+      git(["commit", "--quiet", "-m", "advance historical base"]);
+      const changedHistory = await query(historicalRoot, [
+        ...historyArgs.slice(0, -2),
+        "--cursor",
+        historyCursor,
+        ...historyArgs.slice(-2),
+      ]);
+      expect(changedHistory.exitCode, changedHistory.error).toBe(1);
+      expect(changedHistory.error).toContain("CURSOR_INVALID");
+    } finally {
+      await rm(historicalRoot, { recursive: true, force: true });
     }
   });
 
