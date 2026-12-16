@@ -3732,6 +3732,118 @@ describe("bounded architecture queries", () => {
     }
   }, 20_000);
 
+  it("retains before-only incoming paths and removed pinned consumers in history", async () => {
+    const root = await mkdtemp(
+      join(tmpdir(), "arcshape-impact-before-only-incoming-"),
+    );
+    const git = (args) =>
+      execFileSync("git", args, {
+        cwd: root,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    const artifacts = "docs/architecture/f-core/artifacts";
+    const targetPath = `${artifacts}/BLK-HISTORY-TARGET.md`;
+    const referrerPath = `${artifacts}/BLK-HISTORY-INCOMING.md`;
+    const consumerPath = "docs/consumers/historical-interface.md";
+    const target =
+      '---\nid: BLK-HISTORY-TARGET\ntype: building-block\ntitle: Historical target block\nsummary: Block retained after its incoming edge is removed.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nresponsibility: Retains its current identity after the incoming edge is removed.\n---\nThe authored block remains current.\n';
+    const referrer =
+      '---\nid: BLK-HISTORY-INCOMING\ntype: building-block\ntitle: Historical referrer\nsummary: Refers to the historical target block.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nresponsibility: Owns the historical incoming relationship.\npart-of: BLK-HISTORY-TARGET\n---\nThe referrer belongs to the target block.\n';
+    const digest = `sha256-v1:${createHash("sha256")
+      .update(target)
+      .digest("hex")}`;
+    try {
+      await mkdir(join(root, artifacts), { recursive: true });
+      await mkdir(join(root, "docs/consumers"), { recursive: true });
+      await writeFile(join(root, targetPath), target);
+      await writeFile(join(root, referrerPath), referrer);
+      await writeFile(
+        join(root, consumerPath),
+        `<!-- arcshape:cite id="BLK-HISTORY-TARGET" hash="${digest}" -->\n`,
+      );
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git(["add", "--", targetPath, referrerPath, consumerPath]);
+      git(["commit", "--quiet", "-m", "seed historical incoming citation"]);
+      const base = git(["rev-parse", "HEAD"]).toString().trim();
+
+      await writeFile(
+        join(root, referrerPath),
+        referrer
+          .replace(
+            "responsibility: Owns the historical incoming relationship.",
+            "responsibility: No longer belongs to the target block.",
+          )
+          .replace("part-of: BLK-HISTORY-TARGET\n", ""),
+      );
+      await rm(join(root, consumerPath));
+
+      const result = await query(root, [
+        "impact",
+        "--id",
+        "BLK-HISTORY-TARGET",
+        "--direction",
+        "incoming",
+        "--against",
+        "HEAD",
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode, result.error).toBe(0);
+      const report = JSON.parse(result.output);
+      expect(report.states).toMatchObject({
+        before: { state: "available", provenance: { revision: base } },
+        current: { state: "current" },
+      });
+
+      const incomingPaths = (state) =>
+        report.candidates.flatMap((candidate) =>
+          (candidate.paths ?? [])
+            .filter((path) => path.state === state)
+            .map((path) => [
+              candidate.id,
+              path.steps.map((step) => [
+                step.from,
+                step.relation,
+                step.to,
+                step.source,
+              ]),
+            ]),
+        );
+      expect(incomingPaths("before")).toContainEqual([
+        "arcshape:BLK-HISTORY-INCOMING",
+        [
+          [
+            "arcshape:BLK-HISTORY-INCOMING",
+            "part-of",
+            "arcshape:BLK-HISTORY-TARGET",
+            referrerPath,
+          ],
+        ],
+      ]);
+      expect(incomingPaths("current")).toEqual([]);
+
+      expect(report.citations.before.observations).toContainEqual(
+        expect.objectContaining({
+          consumer: consumerPath,
+          targetId: "arcshape:BLK-HISTORY-TARGET",
+          status: "current",
+          targetPath,
+          targetLifecycle: "current",
+        }),
+      );
+      expect(report.citations.current.coverage.consumers).not.toContain(
+        consumerPath,
+      );
+      expect(report.citations.current.observations).not.toContainEqual(
+        expect.objectContaining({ consumer: consumerPath }),
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 20_000);
+
   it("retains independently expected F-CORE paths and consumers when a guarded proposal removes an interface", async () => {
     const root = await fixture();
     const git = (args) =>
