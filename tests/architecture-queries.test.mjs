@@ -4195,6 +4195,147 @@ describe("bounded architecture queries", () => {
     }
   }, 20_000); // Multi-page impact/citation fixture on slower runners.
 
+  impactIntegrationTest(
+    "bounds typed impact paths through a runtime call cycle with stable omissions",
+    async () => {
+      const root = await mkdtemp(join(tmpdir(), "arcshape-impact-cycle-"));
+      const directory = join(root, "cycle");
+      const connections = [
+        ...Array.from({ length: 5 }, (_, index) => ({
+          id: `CONN-call-${String(index + 1).padStart(2, "0")}`,
+          source: "CYCLE-A",
+          destination: "CYCLE-B",
+        })),
+        {
+          id: "CONN-call-return",
+          source: "CYCLE-B",
+          destination: "CYCLE-A",
+        },
+      ];
+      try {
+        await mkdir(directory, { recursive: true });
+        await mkdir(join(root, ".arcshape"), { recursive: true });
+        await mkdir(join(root, "consumers"), { recursive: true });
+        await writeFile(
+          join(root, ".arcshape/config.yaml"),
+          "schema: arcshape/v1\narchitecture-roots: [cycle]\nconsumer-roots: [consumers]\n",
+        );
+        for (const [id, title] of [
+          ["CYCLE-A", "Cycle caller"],
+          ["CYCLE-B", "Cycle callee"],
+        ])
+          await writeFile(
+            join(directory, `${id}.md`),
+            `---\nid: ${id}\ntype: participant\ntitle: ${title}\nsummary: Runtime call-cycle endpoint.\narc42-section: "05"\nstatus: current\ncategory: actor\nboundary: internal\n---\n${title}.\n`,
+          );
+        for (const connection of connections)
+          await writeFile(
+            join(directory, `${connection.id}.md`),
+            `---\nid: ${connection.id}\ntype: connection\ntitle: ${connection.id}\nsummary: Typed runtime call edge for impact traversal.\narc42-section: "05"\nstatus: current\nsource:\n  element: ${connection.source}\ndestination:\n  element: ${connection.destination}\ninteraction: calls\n---\nCall-cycle fixture.\n`,
+          );
+
+        const filters = ["--relation", "destination", "--relation", "source"];
+        const depthOne = await query(root, [
+          "impact",
+          "--id",
+          "CYCLE-A",
+          "--direction",
+          "both",
+          "--depth",
+          "1",
+          ...filters,
+          "--format",
+          "json",
+        ]);
+        expect(depthOne.exitCode, depthOne.error).toBe(0);
+        const depthOneReport = JSON.parse(depthOne.output);
+        expect(depthOneReport.request.depth).toBe(1);
+        expect(depthOneReport.candidates.map(({ id }) => id)).toEqual([
+          "arcshape:CONN-call-01",
+          "arcshape:CONN-call-02",
+          "arcshape:CONN-call-03",
+          "arcshape:CONN-call-04",
+          "arcshape:CONN-call-05",
+          "arcshape:CONN-call-return",
+        ]);
+        expect(
+          depthOneReport.candidates.every(
+            (candidate) => candidate.type === "connection",
+          ),
+        ).toBe(true);
+        expect(
+          depthOneReport.candidates.some(({ id }) => id === "arcshape:CYCLE-B"),
+        ).toBe(false);
+
+        const args = [
+          "impact",
+          "--id",
+          "CYCLE-A",
+          "--direction",
+          "both",
+          "--depth",
+          "3",
+          ...filters,
+          "--format",
+          "json",
+        ];
+        const first = await query(root, args);
+        expect(first.exitCode, first.error).toBe(0);
+        const report = JSON.parse(first.output);
+        const reservation = report.candidates.find(
+          ({ id }) => id === "arcshape:CYCLE-B",
+        );
+        expect(reservation.type).toBe("participant");
+        expect(reservation.paths).toHaveLength(4);
+        expect(reservation.alternativesOmitted).toBe(2);
+        const canonicalCallPath = reservation.paths.find(
+          ({ steps }) => steps[0].from === "arcshape:CONN-call-01",
+        );
+        expect(canonicalCallPath).toBeDefined();
+        expect(canonicalCallPath.steps).toEqual([
+          expect.objectContaining({
+            from: "arcshape:CONN-call-01",
+            to: "arcshape:CYCLE-A",
+            relation: "source",
+            source: "cycle/CONN-call-01.md",
+            field: "source",
+            authored: true,
+          }),
+          expect.objectContaining({
+            from: "arcshape:CONN-call-01",
+            to: "arcshape:CYCLE-B",
+            relation: "destination",
+            source: "cycle/CONN-call-01.md",
+            field: "destination",
+            authored: true,
+          }),
+        ]);
+        expect(report.coverage.traversal.cycleEdgesSkipped).toBeGreaterThan(0);
+        expect(
+          report.coverage.traversal.filteredEdgesConsidered,
+        ).toBeGreaterThan(0);
+        expect(report.coverage.traversal.alternativePathsOmitted).toBe(2);
+        expect(
+          report.candidates
+            .flatMap(({ paths }) => paths)
+            .flatMap(({ steps }) => steps)
+            .every(({ relation }) =>
+              ["destination", "source"].includes(relation),
+            ),
+        ).toBe(true);
+        const repeated = await query(root, args);
+        expect(repeated.exitCode, repeated.error).toBe(0);
+        const repeatedReport = JSON.parse(repeated.output);
+        expect(repeatedReport.candidates).toEqual(report.candidates);
+        expect(repeatedReport.coverage.traversal).toEqual(
+          report.coverage.traversal,
+        );
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+  );
+
   it("caps unique impact identities across current and historical graphs", async () => {
     const root = await fixture();
     const git = (args) =>
