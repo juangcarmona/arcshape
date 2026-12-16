@@ -1,0 +1,19 @@
+{
+  "testedSource": "badd91cd96c682c8d6869cda2f51c50d47a0c102",
+  "integratedSource": "0446368c41dd23b1c8434932d0966968d15bff15",
+  "runtimePackageTree": "edc9fd1032f8e245bcf74c54d0784123ce2b719a",
+  "testBlob": "09f28eeaf8c10baa1f49c3ffd80a520dfbadc93a",
+  "equivalence": "git diff --quiet verifies exact runtime package and affected test equality between frozen tested source and the integration. No duplicate integration rerun was needed.",
+  "review": "Sol confirmed whole task3.1 after source/oracle review; root ran the frozen actual installed-CLI fixture.",
+  "task": "3.1",
+  "results": {
+    "passed": 5,
+    "durationSeconds": 53.76
+  },
+  "coverage": "F-LEGACY/F-MIXED/F-CORE offline installed package: local vault and mocked Confluence positive/dry-run/source/mapping cases, then real owned destination edits, specific conflicts, unchanged complete vault/ownership manifests, remote content/version and source inventories. Two ordinary process lifecycle checks remain passing.",
+  "limits": "No live vault/service publication, hosted Windows result, full performance or stable qualification.",
+  "raw": {
+    "file": "packed-conflicts.log",
+    "sha256": "74522b12b8b4d9dc71af0fefc7d07dcdb99a4ec5332c518675f97bddcdf24ffb"
+  }
+}

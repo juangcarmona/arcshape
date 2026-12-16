@@ -1,0 +1,172 @@
+{
+  "items": [
+    {
+      "id": "adopt-changesets-release-flow",
+      "type": "change",
+      "valid": true,
+      "issues": [
+        {
+          "level": "INFO",
+          "path": "file",
+          "message": "skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted"
+        }
+      ],
+      "durationMs": 34
+    },
+    {
+      "id": "align-arcshape-public-site-with-productshape",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 85
+    },
+    {
+      "id": "architecture-final-qualification",
+      "type": "change",
+      "valid": true,
+      "issues": [
+        {
+          "level": "INFO",
+          "path": "file",
+          "message": "skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted"
+        }
+      ],
+      "durationMs": 35
+    },
+    {
+      "id": "bounded-architecture-context",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 62
+    },
+    {
+      "id": "compile-architecture-artifact-graph",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 62
+    },
+    {
+      "id": "desktop-architecture-explorer",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 63
+    },
+    {
+      "id": "explainable-architecture-impact",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 49
+    },
+    {
+      "id": "graph-backed-architecture-publication",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 48
+    },
+    {
+      "id": "hierarchical-reader-navigation",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 38
+    },
+    {
+      "id": "improve-reader-readability-public-site-header",
+      "type": "change",
+      "valid": true,
+      "issues": [
+        {
+          "level": "INFO",
+          "path": "file",
+          "message": "skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted"
+        }
+      ],
+      "durationMs": 22
+    },
+    {
+      "id": "optional-product-provider",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 38
+    },
+    {
+      "id": "preserve-canonical-export-provenance",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 30
+    },
+    {
+      "id": "publish-arcshape-public-site-and-engineering-portal",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 40
+    },
+    {
+      "id": "qualified-architecture-adoption-rollout",
+      "type": "change",
+      "valid": true,
+      "issues": [
+        {
+          "level": "INFO",
+          "path": "file",
+          "message": "skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted"
+        }
+      ],
+      "durationMs": 14
+    },
+    {
+      "id": "safe-architecture-adoption-upgrade",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 32
+    },
+    {
+      "id": "standalone-graph-aware-guidance",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 22
+    },
+    {
+      "id": "visual-architecture-reader",
+      "type": "change",
+      "valid": true,
+      "issues": [
+        {
+          "level": "INFO",
+          "path": "file",
+          "message": "skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted"
+        }
+      ],
+      "durationMs": 15
+    }
+  ],
+  "summary": {
+    "totals": {
+      "items": 17,
+      "passed": 17,
+      "failed": 0
+    },
+    "byType": {
+      "change": {
+        "items": 17,
+        "passed": 17,
+        "failed": 0
+      }
+    }
+  },
+  "version": "1.0",
+  "root": {
+    "path": "/home/juan/.codex/worktrees/arcshape-129-completion/arcshape",
+    "source": "nearest"
+  }
+}

@@ -20,7 +20,7 @@
 
 - [ ] 2.1 Implement versioned publication metadata and a shared allowed-source unit map; document projection fields and verify F-CORE qualified node/edge/citation parity against the admitted graph/report, including legacy narrative and diagrams without synthetic topology.
 - [ ] 2.2 Enforce architecture-role selection, current/default lifecycle and repeatable --status selection on the existing build command, effective roots/exclusions and partial-profile coverage; verify proposal/cache/private/consumer bodies are absent from every generated representation and invalid graph/unsupported units return truthful located diagnostics.
-- [ ] 2.3 Bind graph/config/compiler/renderer and actual source-content identity to deterministic provenance; verify repeated byte-identical builds, dirty-source changes under unchanged Git HEAD and no canonical wall-clock metadata.
+- [x] 2.3 Bind graph/config/compiler/renderer and actual source-content identity to deterministic provenance; verify repeated byte-identical builds, dirty-source changes under unchanged Git HEAD and no canonical wall-clock metadata.
 
 ## 3. Share resource loading and stable routes
 
@@ -56,6 +56,7 @@
 
 ## Workflow follow-up
 
+- Sol admitted task 2.3 at `5b0f0f25c7be1d0f1e8247b4b5847afdd9aa52a5`; root independently passes its actual CLI fixture at `fc6d663`. [Exact results and scope](../../../docs/delivery/issue-139/evidence/determinism-5b0f0f2/review.json) verify complete repeated output bytes and dirty-source/config provenance under unchanged Git HEAD.
 - Sol reviews exact implementation and evidence; fix findings before synchronization and archive.
 - Synchronize only implemented requirements and archive only after tracked work is complete; preserve existing canonical purposes and diagram contracts.
 - Integrate reviewed source only in the isolated candidate while #142/#143 eligibility is pending; no feature release-line merge or publication is implied.
