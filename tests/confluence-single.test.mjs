@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runConfluenceSync } from "../packages/cli/src/bin/confluence.mjs";
@@ -14,14 +14,26 @@ let writeSpy;
 
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "arcshape-confluence-single-"));
-  await mkdir(join(root, "docs"), { recursive: true });
-  await cp(
-    join(originalCwd, "docs/architecture"),
-    join(root, "docs/architecture"),
-    {
-      recursive: true,
-    },
-  );
+  const docs = join(root, "docs/architecture");
+  const section = join(docs, "01-introduction-and-goals");
+  await Promise.all([
+    mkdir(section, { recursive: true }),
+    mkdir(join(root, ".arcshape"), { recursive: true }),
+  ]);
+  await Promise.all([
+    writeFile(
+      join(docs, "README.md"),
+      "# Architecture\n\nFocused single-page sync fixture.\n",
+    ),
+    writeFile(
+      join(section, "README.md"),
+      '---\ntitle: Introduction and Goals\narc42-section: "01"\ndescription: Focused single-page sync fixture\n---\n\n# Introduction and Goals\n\nBaseline architecture content.\n',
+    ),
+    writeFile(
+      join(root, ".arcshape/config.yaml"),
+      'schema: arcshape/v1\nsection-profile: ["01"]\n',
+    ),
+  ]);
   process.chdir(root);
   process.env.CONFLUENCE_EMAIL = "docs@example.com";
   process.env.CONFLUENCE_API_TOKEN = "not-a-real-token";
