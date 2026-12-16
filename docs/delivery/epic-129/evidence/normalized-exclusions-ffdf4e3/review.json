@@ -58,5 +58,8 @@
     "retainedPrivateEvidence": "/home/juan/.cache/arcshape-142-path-count",
     "limits": "Near-L fixture has13 extra architecture READMEs and2 manifest helpers outside graph inventory; shared host, one instrumented observation per source. Function calls are not syscalls. No latency, paired speedup, canonical S/L qualification or threshold pass is claimed."
   },
-  "remaining": "Historical preimplementation admission chronology and full performance qualification remain open; hosted CI, main merge, broader adopter acceptance and six real-reader sessions are separate."
+  "remaining": "Historical preimplementation admission chronology and full performance qualification remain open; hosted CI, main merge, broader adopter acceptance and six real-reader sessions are separate.",
+  "publishedEquivalentSource": "07bbdc7da74c05fae0cc83cdac4e329e87041f66",
+  "sourceNormalization": "One unpublished commit body was wrapped to satisfy the existing100-character limit. The published equivalent source has the identical whole Git tree as the original root-tested ffdf4e3; runtime and test bytes are unchanged.",
+  "testsTree": "19e1853da1b7d5c581dbe3a4b8084042540b7ba2"
 }
