@@ -65,6 +65,7 @@ describe("architecture graph inventory and index", () => {
 
       const rootPath = "docs/architecture/01-introduction";
       const script = `
+        import { relative, sep } from 'node:path';
         const { loadProjectScope } = await import(${JSON.stringify(
           new URL(
             "../packages/cli/src/architecture-artifacts/graph.mjs",
@@ -76,7 +77,7 @@ describe("architecture graph inventory and index", () => {
         });
         process.stdout.write(JSON.stringify({
           roots: scope.roots,
-          files: scope.files.map((file) => file.slice(${root.length + 1})),
+          files: scope.files.map((file) => relative(scope.root, file).split(sep).join('/')),
           diagnostics: scope.traversalDiagnostics,
         }));
       `;
