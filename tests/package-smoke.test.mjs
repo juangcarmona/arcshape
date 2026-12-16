@@ -1236,11 +1236,17 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
             ["arcshape:IF-PACKED"],
           );
           expect(publicationData.publication.edges).toEqual([]);
-          const mermaidUnit = Object.values(publicationData.units).find(
-            (unit) => unit.html.includes("native-diagram"),
+          const runtimeUnit = publicationData.publication.units.find(
+            (unit) =>
+              unit.source === "docs/architecture/06-runtime-view/README.md",
           );
-          expect(mermaidUnit).toBeDefined();
-          expectPublishedMermaid(mermaidUnit.html);
+          expect(runtimeUnit).toBeDefined();
+          const runtimePayload = publicationData.units[runtimeUnit.key];
+          expect(runtimePayload).toMatchObject({
+            key: runtimeUnit.key,
+            digest: runtimeUnit.digest,
+          });
+          expectPublishedMermaid(runtimePayload.html);
           expect(publicationData.publication.productProvider).toMatchObject({
             requested: false,
             state: "not-requested",
@@ -1265,15 +1271,29 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
             join(out, publication.resources[runtimeUnit.key]),
             "utf8",
           );
+          expect(publication.resources[runtimeUnit.key]).toBe(
+            `units/${runtimeUnit.key}.js`,
+          );
+          const resourcePrefix = `window.arcshapePublicationUnits.register(${JSON.stringify(runtimeUnit.key)},`;
+          expect(resource.startsWith(resourcePrefix)).toBe(true);
+          expect(resource.endsWith(");\n")).toBe(true);
+          const resourcePayload = JSON.parse(
+            resource.slice(resourcePrefix.length, -3),
+          );
+          expect(resourcePayload).toMatchObject({
+            key: runtimeUnit.key,
+            digest: runtimeUnit.digest,
+          });
           const fallback = await readFile(
             join(out, "fallback", "units", `${runtimeUnit.key}.html`),
             "utf8",
           );
+          expectPublishedMermaid(resourcePayload.html);
           for (const body of [resource, fallback]) {
             expect(body).toContain("Confirmar una reserva");
             expect(body).toContain("native-diagram");
-            expectPublishedMermaid(body);
           }
+          expectPublishedMermaid(fallback);
         }
       }
       expect(
