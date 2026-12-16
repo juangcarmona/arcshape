@@ -1232,10 +1232,10 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
               publishedHtml,
             )?.[1] ?? "{}",
           );
-          expect(publicationData.nodes.map(({ id }) => id)).toEqual([
-            "arcshape:IF-PACKED",
-          ]);
-          expect(publicationData.edges).toEqual([]);
+          expect(publicationData.publication.nodes.map(({ id }) => id)).toEqual(
+            ["arcshape:IF-PACKED"],
+          );
+          expect(publicationData.publication.edges).toEqual([]);
           const mermaidUnit = Object.values(publicationData.units).find(
             (unit) => unit.html.includes("native-diagram"),
           );
