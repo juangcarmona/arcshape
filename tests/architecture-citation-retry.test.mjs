@@ -7,6 +7,7 @@ vi.mock(
     const actual = await importOriginal();
     return {
       ...actual,
+      architectureGraphMatchesScope: vi.fn(() => true),
       loadFreshArchitectureGraph: vi.fn(),
       readScopedSource: vi.fn(),
       verifyArchitectureGraphSnapshot: vi.fn(),
@@ -23,22 +24,24 @@ const digest = `sha256-v1:${createHash("sha256")
   .digest("hex")}`;
 const consumer = `<!-- arcshape:cite id="IF-RETRY" hash="${digest}" -->\n`;
 
+function inventoryItem(path, roles, sourceText) {
+  const bytes = Buffer.from(sourceText);
+  return {
+    path,
+    roles,
+    bytes: bytes.length,
+    rawDigest: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
+  };
+}
+
 describe("architecture citation snapshot retry", () => {
   let loaded;
 
   beforeEach(() => {
     vi.clearAllMocks();
     const inventory = [
-      {
-        path: "docs/architecture/target.md",
-        roles: ["architecture"],
-        rawDigest: "sha256:target",
-      },
-      {
-        path: "docs/proposals/consumer.md",
-        roles: ["consumer"],
-        rawDigest: "sha256:consumer",
-      },
+      inventoryItem("docs/architecture/target.md", ["architecture"], target),
+      inventoryItem("docs/proposals/consumer.md", ["consumer"], consumer),
     ];
     loaded = {
       graph: {
@@ -111,11 +114,7 @@ describe("architecture citation snapshot retry", () => {
       scope: {
         ...loaded.scope,
         inventory: [
-          {
-            path: movedPath,
-            roles: ["architecture"],
-            rawDigest: "sha256:moved",
-          },
+          inventoryItem(movedPath, ["architecture"], target),
           loaded.scope.inventory.find(({ roles }) =>
             roles.includes("consumer"),
           ),

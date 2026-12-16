@@ -250,7 +250,7 @@ describe("architecture citation verification", () => {
       expect(replaced.scope.inventory).toContainEqual(
         expect.objectContaining({
           path: "private/proposals/replacement.md",
-          roles: ["architecture"],
+          roles: ["architecture", "consumer"],
         }),
       );
       const replacementBytes = new Map(currentBytes);

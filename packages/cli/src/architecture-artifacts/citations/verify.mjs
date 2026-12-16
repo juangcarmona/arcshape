@@ -135,7 +135,7 @@ async function verifyAttempt(root, requestedConsumers, scopeOptions) {
     graph: loaded.graph,
     scope,
     sourceBytes,
-    consumers: requestedConsumers,
+    consumers: consumerPaths.paths,
     source: loaded.source,
   });
 
