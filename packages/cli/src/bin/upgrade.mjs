@@ -691,8 +691,16 @@ async function rollbackPlan(root, plan) {
             "ROLLBACK_POSTCONDITION_MISMATCH",
             `Rollback preserved ${operation.target}: its owned postcondition changed during recovery.`,
           );
-        await rm(resolve(root, operation.target));
-        await syncDirectory(dirname(resolve(root, operation.target)));
+        const target = resolve(root, operation.target);
+        const removal = removeOwnedRegularFile(target, latest.identity, {
+          subject: "upgrade-rollback",
+        });
+        if (removal.status !== "removed" && removal.status !== "absent")
+          throw failure(
+            "ROLLBACK_POSTCONDITION_MISMATCH",
+            `Rollback preserved ${operation.target}: its owned postcondition changed during recovery (${removal.reason?.code ?? removal.status}).`,
+          );
+        if (removal.status === "removed") await syncDirectory(dirname(target));
       }
     }
     manifest.phase = "recovered";
@@ -1369,7 +1377,11 @@ async function safeRead(root, target, allowAbsent = false) {
         "PATH_CHANGED",
         `File changed while reading: ${slash(rel)}`,
       );
-    return { exists: true, bytes: captured.content.buffer };
+    return {
+      exists: true,
+      bytes: captured.content.buffer,
+      identity: captured.identity,
+    };
   } finally {
     releaseRegularFileBinding(captured.binding);
   }
