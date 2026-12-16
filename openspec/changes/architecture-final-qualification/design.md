@@ -26,6 +26,16 @@ The seed change supplies deterministic, schema-valid S/L workloads and manifests
 
 Run against the exact feature-complete #142 candidate. Record repository identity, full source revision, package/version and packed artifact digest where applicable, command, package install mode, platform image/build/kernel, Node exact version, browser build, provider version/root where applicable, workload/profile/manifest digests, and raw evidence location. Each row has one of `planned`, `executed`, `blocked`, `failed`, or `not applicable`; only actual evidence may move a row from `planned`. A passing row does not imply a passing related row, successful publication, human approval, deployment, or adopter acceptance.
 
+### Bounded workload and independent result oracles
+
+The original connected decision case remains a diagnostic workload. Its requested depth is not evidence of actual traversal depth: decision-purpose lookup preserves applicable inputs and ancestry beyond a requested neighborhood depth. A case that exceeds two discovered hops or 500 visited identities is ineligible for the bounded decision target, regardless of returned page size.
+
+Prepare a separately declared nontrivial decision neighborhood within each full S/L corpus. Its fixed construction includes a real decision and applicable constraints or quality/risk inputs around an owned interface or building block, with independently specified identities and expected paths. Keep unrelated corpus relationships outside that neighborhood so its scope is known by construction. Preserve the required total artifacts, authored relationships, consumers, kind coverage, nonempty bodies, evidence and byte ranges. Bump the generator version; never rewrite a historical report or reuse an earlier manifest identity for changed inputs. Retain the large connected case and report its observed work separately.
+
+The fixture producer owns fixed expected identity sets and paths independently of the CLI under test. The runner checks actual nonempty returned identities, order, schema, source/freshness, serialized budget and exact omission/pagination accounting against those expectations. An intentional 16 KiB page may omit later records and remain a valid latency observation; this does not make `reviewComplete` true. Neither the requested root nor every expected result must appear on the first ID-sorted page. Unknown traversal telemetry or an absent independent oracle keeps the affected row unqualified.
+
+The #133 query implementation owns additive actual traversal metrics before filtering and pagination. Count distinct existing visited identities and maximum first-discovered depth, with the root at zero; count compact global selections separately. These describe traversal work, not the complete cost of source freshness or graph-wide coverage scans. Preserve decision completeness, source guards and all freshness observations. The runner consumes observed metrics without imposing a new runtime depth or candidate cap.
+
 ### Platform and security matrix
 
 The repository CI workflow declares the following quality rows; declarations do not prove execution. The security workflow's Node 22.23.3 row remains separate.
