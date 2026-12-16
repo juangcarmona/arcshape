@@ -44,15 +44,16 @@ qualification preparation 3/3. Final qualification tasks remain 0/3; real reader
 sessions remain 0/6. Detailed keyboard, responsive, state, graph-cap, export,
 provider and browser-matrix gaps remain in their native task lists.
 
-At public `ad7a0b9`, Linux and macOS pass on Node 22/24. Security,
-CodeQL, assurance and portal pass. Both Windows jobs still fail the packed
-fixture's total deadline; Node 24 also exposes an initial mobile-selection race.
-The reviewed UI correction waits for actual selection before clearing search.
-The reviewed packed fixture now separates bounded setup and independent shape cases,
-requires offline installation to succeed and settles work before cleanup. Its five
-checks pass locally; new hosted evidence is required. The retained fresh-cache Linux replay passes
-with ProductShape absent. Safari/WebKit remains excluded by owner choice.
+At public `3b2e1de`, Linux Node 22/24 and macOS Node 24 pass; the other
+platform jobs are still running. Security and portal pass. CodeQL flagged an
+unused executable evidence helper with fixed temporary output paths. That helper
+is removed from the next candidate; its hashes, commands and results remain,
+with no scanner exclusion or rule change. The reviewed installed conflict matrix
+passes all three shapes. Fresh hosted results remain necessary. Safari/WebKit
+remains excluded by owner choice.
 
+- [Current native checks and citation-population parity](evidence/prepublish-817b9a2/review.json).
+- [Installed destination-conflict evidence](../issue-141/evidence/packed-conflicts-badd91c/review.json).
 - [Latest packed checks and the explicit strict-validation conflict](evidence/batch-06215b5/review.json).
 - [Partial fixture binding, source states and limits](evidence/explorer-producer-fixture-binding.json).
 - [Hosted ad7 checkpoint and exact Windows failures](evidence/hosted-ad7-checkpoint.json).
