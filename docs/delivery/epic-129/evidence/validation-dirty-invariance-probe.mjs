@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { constants as fsConstants } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { cp, mkdir, mkdtemp, writeFile, readFile, readdir, lstat, readlink, rm, symlink } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, writeFile, readFile, open, readdir, lstat, readlink, rm, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
@@ -19,10 +20,10 @@ async function inventory(){
  const rows=[];
  async function visit(path=''){
   for(const name of (await readdir(join(root,path))).sort()){
-   const relative=path?`${path}/${name}`:name;const full=join(root,relative);const info=await lstat(full);
+   const relative=path?`${path}/${name}`:name;const full=join(root,relative);const info=await lstat(full,{bigint:true});
    if(info.isSymbolicLink()) rows.push({path:relative,type:'symlink',target:await readlink(full)});
-   else if(info.isDirectory()){rows.push({path:relative,type:'directory',mode:info.mode});await visit(relative);}
-   else {assert(info.isFile());rows.push({path:relative,type:'file',mode:info.mode,bytes:info.size,sha256:hash(await readFile(full))});}
+   else if(info.isDirectory()){rows.push({path:relative,type:'directory',mode:Number(info.mode)});await visit(relative);}
+   else {assert(info.isFile());rows.push({path:relative,type:'file',mode:Number(info.mode),bytes:Number(info.size),sha256:hash(await readInventoryFile(full,info))});}
   }
  }
  await visit();return rows;
@@ -62,3 +63,45 @@ try{
  assert.equal(execFileSync('git',['rev-parse','HEAD'],{cwd:candidate,encoding:'utf8'}).trim(),candidateRuntime,'candidate changed during probe');
  console.log(JSON.stringify({candidateRuntime,node:process.version,platform:process.platform,observedAt:new Date().toISOString(),fixture:'actual Git repository with staged/unstaged tracked edits, hidden saved state, real graph cache, ignored binary, untracked source and symlink; no provider installed',beforeInventorySHA256:beforeHash,cases:outcomes,claims:'five controlled native validation cases only; no provider/platform/performance/release qualification'},null,2));
 }finally{await rm(root,{recursive:true,force:true});}
+
+// Descriptor-bound inventory reader matches the independently reviewed test helper.
+async function readInventoryFile(path, pathStat) {
+  const flags =
+    fsConstants.O_RDONLY |
+    (fsConstants.O_NOFOLLOW ?? 0) |
+    (fsConstants.O_NONBLOCK ?? 0);
+  const handle = await open(path, flags);
+  try {
+    const before = await handle.stat({ bigint: true });
+    assertSameInventoryFile(path, pathStat, before);
+
+    const pathBeforeRead = await lstat(path, { bigint: true });
+    assertSameInventoryFile(path, pathStat, pathBeforeRead);
+    const bytes = await handle.readFile();
+
+    const after = await handle.stat({ bigint: true });
+    const pathAfterRead = await lstat(path, { bigint: true });
+    assertSameInventoryFile(path, before, after);
+    assertSameInventoryFile(path, before, pathAfterRead);
+    if (BigInt(bytes.length) !== after.size)
+      throw new Error(`File changed while inventorying '${path}'.`);
+
+    return bytes;
+  } finally {
+    await handle.close();
+  }
+}
+
+function assertSameInventoryFile(path, expected, actual) {
+  const sameFile =
+    !actual.isSymbolicLink() &&
+    actual.isFile() &&
+    expected.dev === actual.dev &&
+    expected.ino === actual.ino;
+  const sameVersion =
+    expected.size === actual.size &&
+    expected.mtimeNs === actual.mtimeNs &&
+    expected.ctimeNs === actual.ctimeNs;
+  if (!sameFile || !sameVersion)
+    throw new Error(`File changed while inventorying '${path}'.`);
+}
