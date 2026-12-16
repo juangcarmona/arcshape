@@ -1,5 +1,5 @@
 import { marked } from "marked";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { posix } from "node:path";
 import { parse as parseHtml } from "parse5";
 import { CURRENT_STATUSES } from "../registry.mjs";
@@ -182,12 +182,18 @@ export function evaluateArchitectureCitationSources({
   ])) {
     const item = inventory.get(path);
     const bytes = sourceBytes.get(path);
-    if (!item || !Buffer.isBuffer(bytes))
+    if (
+      !item ||
+      !Buffer.isBuffer(bytes) ||
+      bytes.length !== item.bytes ||
+      `sha256:${createHash("sha256").update(bytes).digest("hex")}` !==
+        item.rawDigest
+    )
       return unavailableResult([
         diagnostic(
-          "SOURCE_UNAVAILABLE",
+          "SOURCE_CHANGED",
           path,
-          "Selected source bytes are missing from the evaluated state.",
+          "Selected source bytes do not match the evaluated inventory snapshot.",
         ),
       ]);
     try {
@@ -200,9 +206,7 @@ export function evaluateArchitectureCitationSources({
     } catch {
       documentDiagnostics.push(
         diagnostic(
-          item.roles.includes("consumer")
-            ? "CONSUMER_ENCODING_INVALID"
-            : "SOURCE_ENCODING_INVALID",
+          "SOURCE_ENCODING_INVALID",
           path,
           "Source is not valid UTF-8 and could not be parsed as Markdown.",
         ),
@@ -235,7 +239,16 @@ export function evaluateArchitectureCitationSources({
   const citations = [];
   for (const consumerPath of consumerPaths.paths) {
     const text = sourceText.get(consumerPath);
-    if (text === undefined) continue;
+    if (text === undefined) {
+      documentDiagnostics.push(
+        diagnostic(
+          "CONSUMER_ENCODING_INVALID",
+          consumerPath,
+          "Consumer is not valid UTF-8.",
+        ),
+      );
+      continue;
+    }
     const parsed = parseArchitectureCitations(text, { path: consumerPath });
     const navigationByCitation = renderedNavigationCandidates(text, parsed);
     for (const citation of parsed)

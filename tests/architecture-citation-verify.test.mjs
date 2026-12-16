@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import {
+  compileArchitectureGraphFromSources,
   loadFreshArchitectureGraph,
   readScopedSource,
   runArchitectureIndex,
@@ -37,6 +38,8 @@ const block = (
 const marker = (id, hash) => `<!-- arcshape:cite id="${id}" hash="${hash}" -->`;
 const hash = (text) =>
   `sha256-v1:${createHash("sha256").update(text.replace(/\r\n?/g, "\n")).digest("hex")}`;
+const rawHash = (bytes) =>
+  `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "arcshape-citation-verify-"));
@@ -78,6 +81,120 @@ describe("architecture citation verification", () => {
       });
       const fromFilesystem = await verifyArchitectureCitations({ root });
       expect(fromBytes).toEqual(fromFilesystem);
+
+      const consumerPath = "docs/proposals/state.md";
+      const mismatch = new Map(sourceBytes);
+      mismatch.set(consumerPath, Buffer.from("different selected state"));
+      expect(
+        evaluateArchitectureCitationSources({
+          graph: loaded.graph,
+          scope: loaded.scope,
+          sourceBytes: mismatch,
+          source: loaded.source,
+        }),
+      ).toMatchObject({
+        exitCode: 1,
+        diagnostics: [expect.objectContaining({ code: "SOURCE_CHANGED" })],
+      });
+
+      const targetPath = "docs/architecture/01-introduction/state.md";
+      const changedTarget = Buffer.from(
+        target.replace("summary: Summary IF-STATE", "summary: Revised IF-STATE"),
+      );
+      const changedBytes = new Map(sourceBytes);
+      changedBytes.set(targetPath, changedTarget);
+      const changedScope = {
+        ...loaded.scope,
+        inventory: loaded.scope.inventory.map((item) =>
+          item.path === targetPath
+            ? {
+                ...item,
+                bytes: changedTarget.length,
+                digest: computeArchitectureDigestV1(changedTarget),
+                rawDigest: rawHash(changedTarget),
+              }
+            : item,
+        ),
+      };
+      const changedGraph = compileArchitectureGraphFromSources(
+        changedScope,
+        changedBytes,
+      );
+      expect(changedGraph.graph).toBeTruthy();
+      expect(
+        evaluateArchitectureCitationSources({
+          graph: changedGraph.graph,
+          scope: changedScope,
+          sourceBytes: changedBytes,
+        }).citations[0],
+      ).toMatchObject({ status: "stale", navigationStatus: "missing" });
+
+      const removedScope = {
+        ...loaded.scope,
+        inventory: loaded.scope.inventory.filter(
+          (item) => item.path !== targetPath,
+        ),
+      };
+      const removedBytes = new Map(sourceBytes);
+      removedBytes.delete(targetPath);
+      const removedGraph = compileArchitectureGraphFromSources(
+        removedScope,
+        removedBytes,
+      );
+      expect(removedGraph.graph).toBeTruthy();
+      expect(
+        evaluateArchitectureCitationSources({
+          graph: removedGraph.graph,
+          scope: removedScope,
+          sourceBytes: removedBytes,
+        }).citations[0],
+      ).toMatchObject({ status: "missing", navigationStatus: "missing" });
+
+      const invalidTarget = Buffer.concat([
+        Buffer.from(target),
+        Buffer.from([0xff]),
+      ]);
+      const invalidBytes = new Map(sourceBytes);
+      invalidBytes.set(targetPath, invalidTarget);
+      const invalidScope = {
+        ...loaded.scope,
+        inventory: loaded.scope.inventory.map((item) =>
+          item.path === targetPath
+            ? {
+                ...item,
+                bytes: invalidTarget.length,
+                digest: computeArchitectureDigestV1(invalidTarget),
+                rawDigest: rawHash(invalidTarget),
+              }
+            : item,
+        ),
+      };
+      const invalidGraph = compileArchitectureGraphFromSources(
+        invalidScope,
+        invalidBytes,
+      );
+      expect(invalidGraph.graph).toBeTruthy();
+      expect(
+        evaluateArchitectureCitationSources({
+          graph: invalidGraph.graph,
+          scope: invalidScope,
+          sourceBytes: invalidBytes,
+        }).citations[0],
+      ).toMatchObject({ status: "unavailable" });
+
+      const missing = new Map(sourceBytes);
+      missing.delete(consumerPath);
+      expect(
+        evaluateArchitectureCitationSources({
+          graph: loaded.graph,
+          scope: loaded.scope,
+          sourceBytes: missing,
+          source: loaded.source,
+        }),
+      ).toMatchObject({
+        exitCode: 1,
+        diagnostics: [expect.objectContaining({ code: "SOURCE_CHANGED" })],
+      });
     } finally {
       await rm(root, { recursive: true, force: true });
     }
