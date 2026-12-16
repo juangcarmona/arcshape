@@ -845,14 +845,14 @@ async function loadProjectScopeWithInventoryReader(
     configRawDigest,
     configDiagnostics,
     traversalDiagnostics,
+    files: ordered
+      .filter(({ absolutePath }) => files.get(absolutePath).has("architecture"))
+      .map(({ absolutePath }) => absolutePath),
     inventory,
     roots,
     consumerRoots,
     supplementaryRoots,
     supplementaryFiles,
-    files: ordered
-      .filter(({ absolutePath }) => files.get(absolutePath).has("architecture"))
-      .map(({ absolutePath }) => absolutePath),
     blockedSupplementaryPaths: [...blockedSupplementaryPaths].sort((a, b) =>
       a.localeCompare(b, "en"),
     ),
