@@ -8,6 +8,20 @@ Supports metadata-first architecture discovery and explicit bounded detail/conte
 
 ## ADDED Requirements
 
+### Requirement: Traversal coverage reports observed work
+Bounded graph and context results MUST report distinct visited identities and maximum discovered depth from actual traversal, separately from selection and other coverage counts.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
+<!-- pdac:cite id="QR-ARCHITECTURE-QUERY-LATENCY" digest="sha256:dbb3e42ea4cab77ead09050c97e84d50a3556213fc09673c9a2232dd78563711" -->
+
+#### Scenario: Traversal coverage precedes filters and pagination
+- **WHEN** a bounded graph or context traversal discovers existing qualified identities that are later filtered, paginated, or omitted by the serialized byte budget
+- **THEN** `coverage.traversal.distinctVisitedIdentities` counts the distinct visited identities including roots, and `maximumDiscoveredDepth` reports the greatest discovered BFS depth with roots at depth zero; cycles do not increase the count
+
+#### Scenario: Decision coverage observes complete closure
+- **WHEN** a decision-purpose context is requested with an ordinary depth smaller than its declared applicability and ancestry closure
+- **THEN** decision selection and traversal remain complete under the existing profile, observed depth is not inferred from the requested depth or returned page, encountered existing identities are counted even when not expanded, and selected compact global rules are counted separately from graph-wide uncertainty scans
+
 ### Requirement: Discovery returns metadata before narrative
 Discovery MUST return descriptive metadata and bounded relation summaries without serializing artifact bodies or unrelated narrative.
 

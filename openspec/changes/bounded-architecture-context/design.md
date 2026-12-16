@@ -68,6 +68,14 @@ Native operations neither import/invoke/install ProductShape nor fetch its bodie
 Use #131's single F-CORE source and independently authored expected paths. #142 A14-PERF-SEED supplies S/L and manifests only after its exact producer revision is reviewed. This gates measurements, not evidence-carrier or query implementation. On proven Linux x86_64/four logical CPUs/>=8GiB/localSSD/Node22 exact environment, use five warmups then one hundred fresh processes with warm OS cache/fresh index; report all samples, median/p95/max, input/output bytes and cache/freshness state. Query p95 targets are250/750ms S/L; depth<=2 decision visits<=500 targets500/1000ms. Secondary in-process10/25ms does not replace spawned timings. Separate missing/stale/first-after-edit/provider work. If targets miss, optimize and rerun or record the unresolved failure; never disable freshness or lower the threshold.
 <!-- pdac:cite id="QR-ARCHITECTURE-QUERY-LATENCY" digest="sha256:dbb3e42ea4cab77ead09050c97e84d50a3556213fc09673c9a2232dd78563711" -->
 
+### Observed traversal coverage
+
+Expose additive `coverage.traversal.distinctVisitedIdentities` and `maximumDiscoveredDepth` from the actual bounded breadth-first work, before type/metadata filtering, pagination, or byte-budget omission. Depth is zero for each requested root. Count only existing qualified graph identities admitted to the traversal's visited set; for decision context, record an encountered identity even when its type is not expanded, while continuing to expand only the existing decision-profile types. Decision traversal remains the full declared applicability/decision/ancestry closure regardless of the ordinary `--depth` option. Report the number of selected compact global rules separately because they are admitted outside that BFS. Keep graph-wide unknown-applicability and unclassified-source scans distinct from traversal counts. These observations describe work, not completeness, freshness, or a new traversal limit.
+
+Derive the counters from existing visited state instead of rescanning the graph or inferring depth from returned records. Preserve the existing filtering, global selection, omissions, cursor, source identity checks, required completeness fields, and 16384-byte default envelope. Tests should compare the same traversal counters across filtered and paginated responses and exercise cycles and decision ancestry deeper than the requested ordinary depth.
+<!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
+<!-- pdac:cite id="QR-ARCHITECTURE-QUERY-LATENCY" digest="sha256:dbb3e42ea4cab77ead09050c97e84d50a3556213fc09673c9a2232dd78563711" -->
+
 ## Risks / Trade-offs
 
 - Complete byte envelopes and unknown-coverage diagnostics can leave fewer than twenty useful items; explicit continuation and BUDGET_TOO_SMALL preserve truth.

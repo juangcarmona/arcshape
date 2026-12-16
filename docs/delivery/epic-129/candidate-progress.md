@@ -6,6 +6,33 @@ status: partial
 
 # Epic #129 isolated candidate
 
+Bounded queries now report actual visited identities and discovered depth before
+filtering and pagination. Decision context retains its complete applicability
+closure; a requested depth does not conceal deeper work. Text output keeps
+review completeness separate from traversal observations.
+
+Generator 1.2.0 adds an independently specified six-artifact decision neighborhood
+within the full S/L datasets. It retains the deep connected workload, exact
+artifact/relationship/consumer counts, source-byte ranges, schema validity and
+evidence pins. Sol reviewed the producer and independently passed its S check.
+Runner integration and installed-package diagnostics for this case remain open.
+
+At `c6261c7`, CodeQL, Security, Assurance, portal and both Ubuntu cells pass.
+macOS Node 22/24 and Windows Node 24 expose one test counter comparing logical
+and canonical paths; output equality already passes. The reviewed fixture repair
+retains the exact three-read assertion. Windows Node 22 is still running at this
+checkpoint, and the repair requires fresh hosted verification.
+
+[Traversal, dataset and hosted-check evidence](evidence/traversal-bounded-seed-followup.json)
+records exact revisions and limits. Formatting, lint, types and native validation
+pass; the current provider reports 72 documents and 698 current citations with
+no diagnostics. Performance qualification and six real readers remain open.
+The PR stays draft and outside the release line until #142/#143 eligibility.
+
+## Previous checkpoints
+
+### Query diagnostics and reviewed fixture corrections
+
 The query CLI now uses the checked synchronous reader and resolver in all three
 complete source observations. Public library defaults remain asynchronous.
 The last local three-sample comparison improved one metadata command from 1,881
@@ -39,8 +66,6 @@ are recorded together. Current OpenSpec validation passes 24/24 and the provider
 reports 694 current citations with no diagnostics. ProductShape remains optional.
 Complete qualification and six real readers remain open. This draft stays outside
 the release line until #142/#143 eligibility; no stable release is claimed.
-
-## Previous checkpoints
 
 ### Guidance and adoption
 
