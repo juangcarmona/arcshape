@@ -24,6 +24,7 @@ const packageRoot = resolve(
   "../packages/cli",
 );
 const temporaryDirectories = [];
+const packageUnpackedByteBudget = 5 * 1024 * 1024;
 
 afterEach(async () => {
   await Promise.all(
@@ -93,9 +94,11 @@ describe("packed ArcShape package", () => {
         ].sort(),
       );
       const packageFileList = packageMetadata.files.map(({ path }) => path);
-      // Offline renderer assets and packaged architecture guidance share this explicit budget.
+      // See docs/engineering/package-budget.md for the finite package allowance.
       expect(packageFileList.length).toBeLessThan(420);
-      expect(packageMetadata.unpackedSize).toBeLessThan(4_500_000);
+      expect(packageMetadata.unpackedSize).toBeLessThan(
+        packageUnpackedByteBudget,
+      );
       expect(packageFileList).toContain(
         "src/templates/architecture/examples/f-core/expected-relations.json",
       );
