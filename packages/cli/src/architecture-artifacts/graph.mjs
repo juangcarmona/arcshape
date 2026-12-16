@@ -1317,12 +1317,96 @@ export async function createProposalGraph(
     };
   const logicalRoot = resolve(options.root);
   const root = await realpath(logicalRoot);
-  const currentSelection = selectArchitectureLifecycle(baseGraph, {
+  if (
+    !baseGraph ||
+    !Array.isArray(baseGraph.roots?.architecture) ||
+    typeof baseGraph.scopeFingerprint !== "string" ||
+    typeof baseGraph.inventoryFingerprint !== "string"
+  )
+    return {
+      graph: null,
+      diagnostics: [
+        {
+          code: "PROPOSAL_SNAPSHOT_INSUFFICIENT",
+          file: "<graph>",
+          field: "graph",
+          message:
+            "Proposal evaluation requires a scoped graph snapshot with source inventory fingerprints.",
+        },
+      ],
+    };
+  const validationSnapshot = await loadFreshArchitectureGraph(root, {
+    scopeOptions: { roots: baseGraph.roots.architecture },
+    statuses: CURRENT_STATUSES,
+  });
+  if (!validationSnapshot.graph)
+    return {
+      graph: null,
+      diagnostics: validationSnapshot.diagnostics,
+    };
+  if (validationSnapshot.graph.scopeFingerprint !== baseGraph.scopeFingerprint)
+    return {
+      graph: null,
+      diagnostics: [
+        {
+          code: "PROPOSAL_SCOPE_STALE",
+          file: String(root),
+          field: "scope",
+          message:
+            "The supplied graph does not describe the current complete source snapshot.",
+        },
+      ],
+    };
+  const fullGraph = validationSnapshot.graph;
+  if (fullGraph.inventoryFingerprint !== baseGraph.inventoryFingerprint) {
+    const oldInventory = new Map(
+      (baseGraph.inventory ?? []).map((item) => [item.path, item]),
+    );
+    const newInventory = new Map(
+      fullGraph.inventory.map((item) => [item.path, item]),
+    );
+    const changedPath = [
+      ...new Set([...oldInventory.keys(), ...newInventory.keys()]),
+    ]
+      .sort((left, right) => left.localeCompare(right, "en"))
+      .find((path) => {
+        const before = oldInventory.get(path);
+        const after = newInventory.get(path);
+        return (
+          !before ||
+          !after ||
+          before.bytes !== after.bytes ||
+          before.rawDigest !== after.rawDigest ||
+          JSON.stringify(before.roles) !== JSON.stringify(after.roles)
+        );
+      });
+    const previousNode = baseGraph.nodes.find(
+      (node) => node.source === changedPath,
+    );
+    const currentNode = fullGraph.nodes.find(
+      (node) => node.source === changedPath && node.id === previousNode?.id,
+    );
+    const staleArtifact = previousNode && currentNode;
+    return {
+      graph: null,
+      diagnostics: [
+        {
+          code: staleArtifact ? "PROPOSAL_BASE_STALE" : "SOURCE_CHANGED",
+          file: changedPath ?? String(root),
+          field: staleArtifact ? "replaces" : "source",
+          message: staleArtifact
+            ? `Base '${previousNode.id}' has changed; expected ${previousNode.sourceDigest}, found ${currentNode.sourceDigest}.`
+            : "The supplied graph does not describe the current complete source snapshot.",
+        },
+      ],
+    };
+  }
+  const currentSelection = selectArchitectureLifecycle(fullGraph, {
     statuses: ["current"],
   });
   if (!currentSelection.graph)
     return { graph: null, diagnostics: currentSelection.diagnostics };
-  baseGraph = currentSelection.graph;
+  const currentGraph = currentSelection.graph;
   const expectedBases = new Map();
   const guardedBaseIds = new Set();
   const removalValues = options.removals ?? [];
@@ -1356,7 +1440,7 @@ export async function createProposalGraph(
       });
     else expectedBases.set(match[1], match[2]);
   }
-  const baseById = new Map(baseGraph.nodes.map((node) => [node.id, node]));
+  const baseById = new Map(fullGraph.nodes.map((node) => [node.id, node]));
   const overlay = new Map();
   for (const path of proposalFiles) {
     const requestedPath = isAbsolute(path)
@@ -1537,7 +1621,7 @@ export async function createProposalGraph(
       message: `Base guard '${id}' was unused.`,
     });
   const current = await loadProjectScope(root, {
-    roots: baseGraph.roots.architecture,
+    roots: fullGraph.roots.architecture,
   });
   if (current.configDiagnostics.length || current.traversalDiagnostics.length) {
     diagnostics.push(
@@ -1545,7 +1629,7 @@ export async function createProposalGraph(
       ...current.traversalDiagnostics,
     );
   } else {
-    if (scopeFingerprint(current) !== baseGraph.scopeFingerprint)
+    if (scopeFingerprint(current) !== fullGraph.scopeFingerprint)
       diagnostics.push({
         code: "PROPOSAL_SCOPE_STALE",
         file: ".arcshape/config.yaml",
@@ -1555,7 +1639,7 @@ export async function createProposalGraph(
       });
     if (
       JSON.stringify(inventoryIdentity(current.inventory)) !==
-      JSON.stringify(inventoryIdentity(baseGraph.inventory))
+      JSON.stringify(inventoryIdentity(fullGraph.inventory))
     )
       diagnostics.push({
         code: "SOURCE_CHANGED",
@@ -1613,15 +1697,15 @@ export async function createProposalGraph(
   }));
   if (overlay.size === 0 && removals.size === 0)
     return {
-      graph: baseGraph,
-      scope: { ...current, inventory: baseGraph.inventory },
+      graph: currentGraph,
+      scope: { ...current, inventory: fullGraph.inventory },
       baseScope: current,
       sourceBytes: proposalSourceBytes,
       sourceGuards,
       diagnostics: [],
     };
 
-  const artifacts = baseGraph.nodes
+  const artifacts = fullGraph.nodes
     .filter((node) => !removals.has(node.id) && !overlay.has(node.id))
     .map((node) => node.metadata);
   artifacts.push(...overlay.values());
@@ -1631,7 +1715,7 @@ export async function createProposalGraph(
       .filter(Boolean),
   );
   const inventoryByPath = new Map(
-    baseGraph.inventory
+    fullGraph.inventory
       .filter((item) => !supersededSources.has(item.path))
       .map((item) => [item.path, { ...item }]),
   );
@@ -1653,7 +1737,7 @@ export async function createProposalGraph(
   );
   const proposalScope = { ...current, inventory };
   const bodyRanges = new Map(
-    baseGraph.nodes.map((node) => [node.source, node.bodyByteRange]),
+    fullGraph.nodes.map((node) => [node.source, node.bodyByteRange]),
   );
   for (const artifact of overlay.values())
     bodyRanges.set(artifact.file, artifact.bodyByteRange);
@@ -1667,6 +1751,11 @@ export async function createProposalGraph(
     sourceDigests,
   );
   if (compiled.diagnostics.length) return compiled;
+  const presentation = selectArchitectureLifecycle(compiled.graph, {
+    statuses: ["current", "proposed"],
+  });
+  if (!presentation.graph)
+    return { graph: null, diagnostics: presentation.diagnostics };
   const overlayFingerprint = sha256(
     Buffer.from(
       JSON.stringify({
@@ -1678,7 +1767,7 @@ export async function createProposalGraph(
     ),
   );
   return {
-    graph: { ...compiled.graph, overlayFingerprint },
+    graph: { ...presentation.graph, overlayFingerprint },
     scope: proposalScope,
     baseScope: current,
     sourceBytes: proposalSourceBytes,
