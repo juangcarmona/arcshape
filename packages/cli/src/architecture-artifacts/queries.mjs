@@ -2225,7 +2225,7 @@ async function confirmSnapshot(snapshot, scope, graph, items = []) {
   await confirmSelectedBytes(scope, graph, items);
 }
 
-async function executeAttempt(root, command, query) {
+async function executeAttempt(root, command, query, internalOptions = {}) {
   const statuses = query.filters.status.length
     ? query.filters.status
     : ["current"];
@@ -2243,9 +2243,11 @@ async function executeAttempt(root, command, query) {
           : command === "context" && query.purpose === "decision"
             ? ["draft", "proposed", "current", "superseded", "retired"]
             : statuses;
-  const loaded = await loadFreshArchitectureGraph(root, {
-    statuses: graphStatuses,
-  });
+  const loaded = await loadFreshArchitectureGraph(
+    root,
+    { statuses: graphStatuses },
+    internalOptions,
+  );
   if (!loaded.graph)
     return {
       error: loaded.diagnostics ?? [
@@ -3261,13 +3263,14 @@ async function executeAttempt(root, command, query) {
   });
 }
 
-export async function runArchitectureQuery(
+async function runArchitectureQueryInternal(
   args,
   {
     root = process.cwd(),
     stdout = process.stdout,
     stderr = process.stderr,
   } = {},
+  internalOptions = {},
 ) {
   const [command, ...tail] = args;
   let query;
@@ -3279,7 +3282,12 @@ export async function runArchitectureQuery(
     query = parseOptions(tail, command);
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const result = await executeAttempt(root, command, query);
+        const result = await executeAttempt(
+          root,
+          command,
+          query,
+          internalOptions,
+        );
         if (result.output) stdout.write(result.output);
         else if (result.error)
           writeBoundedDiagnostics(stderr, result.error, query.maxBytes);
@@ -3334,6 +3342,18 @@ export async function runArchitectureQuery(
     return { exitCode: error.exitCode ?? 2 };
   }
   return { exitCode: 1 };
+}
+
+export async function runArchitectureQuery(args, options = {}) {
+  return runArchitectureQueryInternal(args, options);
+}
+
+// Used only by the CLI entry point. The public async library function above
+// retains nonblocking inventory reads unless a future API review says otherwise.
+export async function runArchitectureQueryForCLI(args, options = {}) {
+  return runArchitectureQueryInternal(args, options, {
+    inventoryReadMode: "sync",
+  });
 }
 
 export function architectureQueryHelp() {

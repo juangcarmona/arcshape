@@ -15,7 +15,10 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 import { loadHistoricalArchitectureGraph } from "../packages/cli/src/architecture-artifacts/history.mjs";
-import { runArchitectureQuery } from "../packages/cli/src/architecture-artifacts/queries.mjs";
+import {
+  runArchitectureQuery,
+  runArchitectureQueryForCLI,
+} from "../packages/cli/src/architecture-artifacts/queries.mjs";
 import { runValidate } from "../packages/cli/src/bin/validate.mjs";
 
 const example = resolve(
@@ -145,6 +148,24 @@ if (operation === "inspect") {
 }
 
 describe("bounded architecture queries", () => {
+  it("keeps CLI sync inventory output equal to the async library query", async () => {
+    const root = await fixture();
+    try {
+      const args = ["artifacts", "list", "--format", "json"];
+      const library = await query(root, args);
+      let output = "";
+      let error = "";
+      const cli = await runArchitectureQueryForCLI(args, {
+        root,
+        stdout: { write: (value) => (output += value) },
+        stderr: { write: (value) => (error += value) },
+      });
+      expect({ ...cli, output, error }).toEqual(library);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("keeps metadata discovery body-free and applies repeatable filters as OR within AND across", async () => {
     const root = await fixture();
     try {

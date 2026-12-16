@@ -1,5 +1,13 @@
 import { createHash } from "node:crypto";
-import { constants as fsConstants } from "node:fs";
+import {
+  closeSync,
+  constants as fsConstants,
+  fstatSync,
+  lstatSync,
+  openSync,
+  readFileSync,
+  realpathSync,
+} from "node:fs";
 import {
   lstat,
   mkdir,
@@ -173,6 +181,72 @@ async function readContainedBytes(root, path, options = {}) {
   return bytes;
 }
 
+function resolveContainedPathSync(root, path, { rejectSymlinks = false } = {}) {
+  const absolute = resolve(path);
+  if (!inside(root, absolute)) throw new Error("PATH_ESCAPE");
+  const parts = relative(root, absolute).split(sep).filter(Boolean);
+  let current = root;
+  let realPath = root;
+  let info = lstatSync(root);
+  let targetInfo = info;
+  for (const [index, part] of parts.entries()) {
+    current = resolve(current, part);
+    try {
+      info = lstatSync(current);
+    } catch (error) {
+      if (error.code === "ENOENT")
+        return { absolute, realPath: null, info: null };
+      throw error;
+    }
+    if (info.isSymbolicLink() && rejectSymlinks)
+      throw new Error("PATH_SYMLINK");
+    realPath = realpathSync(current);
+    if (!inside(root, realPath)) throw new Error("PATH_ESCAPE");
+    targetInfo = lstatSync(realPath);
+    if (index < parts.length - 1 && !targetInfo.isDirectory())
+      throw new Error("PATH_NOT_DIRECTORY");
+  }
+  return { absolute, realPath, info, targetInfo };
+}
+
+// The standalone CLI can opt into this blocking reader for inventory loads.
+// Public library callers keep the asynchronous reader by default.
+function readContainedBytesSync(root, path, options = {}) {
+  const before = resolveContainedPathSync(root, path, options);
+  if (!before.info || !before.targetInfo?.isFile() || !before.realPath)
+    throw new Error("PATH_MISSING_OR_NOT_FILE");
+  const flags =
+    process.platform === "win32"
+      ? "r"
+      : fsConstants.O_RDONLY |
+        (fsConstants.O_NONBLOCK ?? 0) |
+        (fsConstants.O_NOFOLLOW ?? 0);
+  const descriptor = openSync(before.realPath, flags);
+  let bytes;
+  let opened;
+  try {
+    opened = fstatSync(descriptor);
+    if (!opened.isFile()) throw new Error("PATH_NOT_FILE");
+    if (
+      opened.dev !== before.targetInfo.dev ||
+      opened.ino !== before.targetInfo.ino
+    )
+      throw new Error("PATH_CHANGED_DURING_READ");
+    bytes = readFileSync(descriptor);
+  } finally {
+    closeSync(descriptor);
+  }
+  const after = resolveContainedPathSync(root, path, options);
+  if (
+    after.realPath !== before.realPath ||
+    !after.targetInfo ||
+    after.targetInfo.dev !== opened.dev ||
+    after.targetInfo.ino !== opened.ino
+  )
+    throw new Error("PATH_CHANGED_DURING_READ");
+  return bytes;
+}
+
 function parseArgs(args) {
   const values = new Map();
   for (let i = 0; i < args.length; i++) {
@@ -191,7 +265,11 @@ function parseArgs(args) {
   return values;
 }
 
-export async function loadProjectScope(root = process.cwd(), options = {}) {
+async function loadProjectScopeWithInventoryReader(
+  root,
+  options,
+  readInventoryBytes,
+) {
   root = await realpath(root);
   const configPath = resolve(root, ".arcshape/config.yaml");
   let config = { schema: "arcshape/v1" };
@@ -545,7 +623,7 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
       ordered.slice(start, start + 32).map(async (path) => {
         let bytes;
         try {
-          bytes = await readContainedBytes(root, path);
+          bytes = await readInventoryBytes(root, path);
         } catch (error) {
           traversalFailure(
             error.message === "PATH_ESCAPE"
@@ -587,6 +665,10 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
       a.localeCompare(b, "en"),
     ),
   };
+}
+
+export async function loadProjectScope(root = process.cwd(), options = {}) {
+  return loadProjectScopeWithInventoryReader(root, options, readContainedBytes);
 }
 
 function normalizeSourceFiles(values, diagnostics) {
@@ -1620,10 +1702,17 @@ export function selectArchitectureLifecycle(
 export async function loadFreshArchitectureGraph(
   root = process.cwd(),
   selection = {},
+  internalOptions = {},
 ) {
   const scopeOptions = selection.scopeOptions ?? {};
+  const readInventoryBytes =
+    internalOptions.inventoryReadMode === "sync"
+      ? readContainedBytesSync
+      : readContainedBytes;
+  const loadScope = (scopeRoot, options) =>
+    loadProjectScopeWithInventoryReader(scopeRoot, options, readInventoryBytes);
   for (let attempt = 0; attempt < 2; attempt++) {
-    const scope = await loadProjectScope(root, scopeOptions);
+    const scope = await loadScope(root, scopeOptions);
     if (scopeDiagnostics(scope).length)
       return {
         graph: null,
@@ -1632,7 +1721,7 @@ export async function loadFreshArchitectureGraph(
       };
     const cached = await readCache(scope);
     if (cached) {
-      const after = await loadProjectScope(root, scopeOptions);
+      const after = await loadScope(root, scopeOptions);
       if (scopeDiagnostics(after).length)
         return {
           graph: null,
@@ -1647,7 +1736,7 @@ export async function loadFreshArchitectureGraph(
     }
     const result = await compileArchitectureGraph(root, scopeOptions);
     if (!result.graph) return { ...result, source: "memory" };
-    const after = await loadProjectScope(root, scopeOptions);
+    const after = await loadScope(root, scopeOptions);
     if (scopeDiagnostics(after).length)
       return {
         graph: null,

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { execFileSync, spawn } from "node:child_process";
 import { futimes } from "node:fs";
+import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import fsPromises from "node:fs/promises";
 import {
@@ -523,6 +524,101 @@ describe("architecture graph inventory and index", () => {
       ).toBe(
         "6c75c74632932d3da7c7aec692013f0088617ef14af1063d5f4f5398f909a361",
       );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps CLI sync inventory observations byte-identical and detects replacement", async () => {
+    const root = await project();
+    const source = join(root, "docs/architecture/01-introduction/current.md");
+    const replacement = join(
+      root,
+      "docs/architecture/01-introduction/replaced.md",
+    );
+    const replacementAfterRead = join(
+      root,
+      "docs/architecture/01-introduction/replaced-after-read.md",
+    );
+    try {
+      await writeFile(source, block("current").replaceAll("\n", "\r\n"));
+      const asyncScope = await loadProjectScope(root);
+      const asyncSnapshot = await loadFreshArchitectureGraph(root);
+      const syncSnapshot = await loadFreshArchitectureGraph(
+        root,
+        {},
+        { inventoryReadMode: "sync" },
+      );
+      expect(syncSnapshot.scope.inventory).toEqual(asyncScope.inventory);
+      expect(syncSnapshot.scope.configDiagnostics).toEqual(
+        asyncScope.configDiagnostics,
+      );
+      expect(syncSnapshot.scope.traversalDiagnostics).toEqual(
+        asyncScope.traversalDiagnostics,
+      );
+      expect(syncSnapshot.graph.nodes).toEqual(asyncSnapshot.graph.nodes);
+      expect(syncSnapshot.graph.edges).toEqual(asyncSnapshot.graph.edges);
+      expect(await verifyArchitectureGraphSnapshot(syncSnapshot)).toMatchObject(
+        {
+          fresh: true,
+          diagnostics: [],
+        },
+      );
+
+      const originalOpenSync = fs.openSync;
+      let replacedDuringOpen = false;
+      fs.openSync = (path, ...args) => {
+        if (path === source && !replacedDuringOpen) {
+          replacedDuringOpen = true;
+          fs.renameSync(source, replacement);
+          fs.writeFileSync(source, block("replacement"));
+        }
+        return originalOpenSync(path, ...args);
+      };
+      syncBuiltinESMExports();
+      try {
+        const raced = await loadFreshArchitectureGraph(
+          root,
+          {},
+          { inventoryReadMode: "sync" },
+        );
+        expect(replacedDuringOpen).toBe(true);
+        expect(raced.graph).toBeNull();
+        expect(raced.diagnostics).toEqual([
+          expect.objectContaining({ code: "SOURCE_CHANGED" }),
+        ]);
+      } finally {
+        fs.openSync = originalOpenSync;
+        syncBuiltinESMExports();
+      }
+
+      const originalReadFileSync = fs.readFileSync;
+      let replacedAfterRead = false;
+      fs.readFileSync = (descriptor, ...args) => {
+        const bytes = originalReadFileSync(descriptor, ...args);
+        if (!replacedAfterRead) {
+          replacedAfterRead = true;
+          fs.renameSync(source, replacementAfterRead);
+          fs.writeFileSync(source, block("changed after read"));
+        }
+        return bytes;
+      };
+      syncBuiltinESMExports();
+      try {
+        const raced = await loadFreshArchitectureGraph(
+          root,
+          {},
+          { inventoryReadMode: "sync" },
+        );
+        expect(replacedAfterRead).toBe(true);
+        expect(raced.graph).toBeNull();
+        expect(raced.diagnostics).toEqual([
+          expect.objectContaining({ code: "SOURCE_CHANGED" }),
+        ]);
+      } finally {
+        fs.readFileSync = originalReadFileSync;
+        syncBuiltinESMExports();
+      }
     } finally {
       await rm(root, { recursive: true, force: true });
     }
