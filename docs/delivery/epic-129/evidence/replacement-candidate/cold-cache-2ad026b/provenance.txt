@@ -1,0 +1,6 @@
+source_revision=2ad026b4fe9e5761d542ac549415255b768fbc86
+worktree=/home/juan/.codex/worktrees/arcshape-141-final-cold-cache
+cache_dir=/tmp/arcshape-141-final-cold-cache.nHyIK6
+step1=npm ci --ignore-scripts --cache /tmp/arcshape-141-final-cold-cache.nHyIK6
+step2=npm_config_cache=/tmp/arcshape-141-final-cold-cache.nHyIK6 npm run test:prepare-offline-export-cache
+step3=npm_config_cache=/tmp/arcshape-141-final-cold-cache.nHyIK6 npm test -- --run tests/export-compatibility-packed.test.mjs
