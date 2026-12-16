@@ -16,7 +16,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const packageRoot = resolve(
@@ -33,6 +33,8 @@ const npmInstallOutputLimitChars = 4_000;
 const packedProviderIntegrationTimeoutMs =
   process.platform === "win32" ? 120_000 : 60_000;
 const packedImpactIntegrationTimeoutMs =
+  process.platform === "win32" ? 90_000 : 45_000;
+const packedUpgradeInterruptionTimeoutMs =
   process.platform === "win32" ? 90_000 : 45_000;
 // Windows phase ceilings total 485s (seven OpenSSL probes, TLS, pack, and npm
 // ci); leave additional time for child termination and setup cleanup.
@@ -173,6 +175,169 @@ describe("packed export compatibility", () => {
         packedFixture.endpoint = await startMockConfluence(tls);
       }),
     packedSetupTimeoutMs,
+  );
+
+  it.each(["prepared", "published"])(
+    "resumes, reapplies, and rolls back an installed CLI interruption at %s",
+    (phase) =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin, packageDirectory } = packedFixture;
+        const root = join(sandbox, `packed-upgrade-${phase}`);
+        await seedFixture(root, "F-CORE");
+        const configPath = join(root, ".arcshape/config.yaml");
+        await writeFile(configPath, "schema: arcshape/v1\n# local profile\n");
+        const originalConfig = await readFile(configPath);
+        const planPath = join(sandbox, `packed-upgrade-${phase}-plan.json`);
+        const planResult = await runInstalledCli(
+          `packed upgrade ${phase} plan`,
+          publicBin,
+          root,
+          [
+            "upgrade",
+            "--dry-run",
+            "--section-profile",
+            "01,05,09",
+            "--format",
+            "json",
+          ],
+        );
+        expect(planResult.exitCode, planResult.stderr).toBe(0);
+        const plan = JSON.parse(planResult.stdout).plan;
+        expect(plan.operations).toHaveLength(1);
+        const [operation] = plan.operations;
+        expect(operation).toMatchObject({
+          id: "append-section-profile/v1",
+          target: ".arcshape/config.yaml",
+          expected: { exists: true },
+        });
+        await writeFile(planPath, JSON.stringify(plan));
+
+        const authoredBefore = await byteInventory(root, [
+          "node_modules/",
+          ".arcshape/upgrades/",
+          ".arcshape/config.yaml",
+        ]);
+        const completeBefore = await byteInventory(root, [
+          "node_modules/",
+          ".arcshape/upgrades/",
+        ]);
+        const packageBefore = await byteInventory(packageDirectory);
+        const instrumentation = await writeUpgradeCheckpointInstrumentation(
+          sandbox,
+          publicBin,
+          phase,
+        );
+        const apply = spawnInstrumentedInstalledCli(
+          publicBin,
+          root,
+          planPath,
+          phase,
+          instrumentation,
+        );
+        const checkpoint = await waitForUpgradeCheckpoint(apply, phase);
+        expect(checkpoint).toEqual({ type: "upgrade-checkpoint", phase });
+
+        const journal = join(root, ".arcshape/upgrades", plan.planId);
+        const manifest = JSON.parse(
+          await readFile(join(journal, "manifest.json"), "utf8"),
+        );
+        expect(manifest).toMatchObject({
+          schema: "arcshape/upgrade-journal-v1",
+          planId: plan.planId,
+          phase: "prepared",
+          operations: [
+            {
+              target: operation.target,
+              resultDigest: operation.resultDigest,
+              phase: "prepared",
+            },
+          ],
+        });
+        const preimage = JSON.parse(
+          await readFile(join(journal, "preimages/0.json"), "utf8"),
+        );
+        expect(preimage).toMatchObject({
+          exists: true,
+          digest: operation.expected.digest,
+          bytes: originalConfig.toString("base64"),
+        });
+
+        const expectedPublishedConfig = Buffer.concat([
+          originalConfig,
+          Buffer.from(operation.parameters.suffix),
+        ]);
+        if (phase === "prepared")
+          expect(await readFile(configPath)).toEqual(originalConfig);
+        else {
+          expect(await readFile(configPath)).toEqual(expectedPublishedConfig);
+          expect(sha256Digest(expectedPublishedConfig)).toBe(
+            operation.resultDigest,
+          );
+        }
+
+        const interrupted = await interruptPackedCliChild(apply);
+        expect(interrupted.code === 0 && interrupted.signal === null).toBe(
+          false,
+        );
+        await expectByteInventory(root, authoredBefore, [
+          "node_modules/",
+          ".arcshape/upgrades/",
+          ".arcshape/config.yaml",
+        ]);
+        if (phase === "prepared")
+          expect(await readFile(configPath)).toEqual(originalConfig);
+        else
+          expect(await readFile(configPath)).toEqual(expectedPublishedConfig);
+
+        const resumed = await runInstalledCli(
+          `plain installed CLI resume after ${phase}`,
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(resumed.exitCode, resumed.stderr).toBe(0);
+        expect(resumed.stdout).toContain(`Upgrade applied (${plan.planId})`);
+        expect(await readFile(configPath)).toEqual(expectedPublishedConfig);
+        await expectByteInventory(root, authoredBefore, [
+          "node_modules/",
+          ".arcshape/upgrades/",
+          ".arcshape/config.yaml",
+        ]);
+
+        const reapplied = await runInstalledCli(
+          `plain installed CLI reapply after ${phase}`,
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(reapplied.exitCode, reapplied.stderr).toBe(0);
+        expect(reapplied.stdout).toContain(
+          `Upgrade already-applied (${plan.planId})`,
+        );
+        await expectByteInventory(root, authoredBefore, [
+          "node_modules/",
+          ".arcshape/upgrades/",
+          ".arcshape/config.yaml",
+        ]);
+
+        const rolledBack = await runInstalledCli(
+          `plain installed CLI rollback after ${phase}`,
+          publicBin,
+          root,
+          ["upgrade", "--rollback", planPath],
+        );
+        expect(rolledBack.exitCode, rolledBack.stderr).toBe(0);
+        expect(rolledBack.stdout).toContain(
+          `Upgrade rolled-back (${plan.planId})`,
+        );
+        expect(await readFile(configPath)).toEqual(originalConfig);
+        await expectByteInventory(root, completeBefore, [
+          "node_modules/",
+          ".arcshape/upgrades/",
+        ]);
+        await expectByteInventory(packageDirectory, packageBefore);
+      }),
+    packedUpgradeInterruptionTimeoutMs,
   );
 
   it.each(["F-LEGACY", "F-MIXED", "F-CORE"])(
@@ -1265,6 +1430,139 @@ function runCommand(executable, args, options) {
       exitCode: code === 0 ? 0 : (code ?? signal),
     };
   });
+}
+
+async function writeUpgradeCheckpointInstrumentation(
+  sandbox,
+  publicBin,
+  phase,
+) {
+  const directory = join(sandbox, `upgrade-checkpoint-${phase}-hook`);
+  await mkdir(directory, { recursive: true });
+  const loaderPath = join(directory, "loader.mjs");
+  const preloadPath = join(directory, "preload.mjs");
+  const wrapperPath = join(directory, "upgrade-wrapper.mjs");
+  await writeFile(
+    loaderPath,
+    `let target;\nexport function initialize(data) { target = data; }\nexport async function resolve(specifier, context, nextResolve) {\n  if (specifier === "./upgrade.mjs" && context.parentURL === target.cliUrl)\n    return { url: target.wrapperUrl, shortCircuit: true };\n  return nextResolve(specifier, context);\n}\n`,
+  );
+  await writeFile(
+    preloadPath,
+    `import { register } from "node:module";\nregister(process.env.ARCSHAPE_TEST_UPGRADE_LOADER, import.meta.url, {\n  data: {\n    cliUrl: process.env.ARCSHAPE_TEST_UPGRADE_CLI_URL,\n    wrapperUrl: process.env.ARCSHAPE_TEST_UPGRADE_WRAPPER_URL,\n  },\n});\n`,
+  );
+  await writeFile(
+    wrapperPath,
+    `const { runUpgrade: runInstalledUpgrade } = await import(process.env.ARCSHAPE_TEST_UPGRADE_MODULE_URL);\nexport function runUpgrade(args) {\n  return runInstalledUpgrade(args, {\n    onCheckpoint: async (phase) => {\n      if (phase !== process.env.ARCSHAPE_TEST_UPGRADE_CHECKPOINT) return;\n      if (!process.send) throw new Error("Upgrade checkpoint IPC is unavailable.");\n      const released = new Promise((resolve) => {\n        const onMessage = (message) => {\n          if (message?.type !== "release-upgrade-checkpoint" || message.phase !== phase) return;\n          process.off("message", onMessage);\n          resolve();\n        };\n        process.on("message", onMessage);\n      });\n      process.send({ type: "upgrade-checkpoint", phase });\n      await released;\n    },\n  });\n}\n`,
+  );
+  return {
+    loaderUrl: pathToFileURL(loaderPath).href,
+    preloadPath,
+    wrapperUrl: pathToFileURL(wrapperPath).href,
+    upgradeModuleUrl: new URL("./upgrade.mjs", pathToFileURL(publicBin)).href,
+    cliUrl: pathToFileURL(publicBin).href,
+    phase,
+  };
+}
+
+function spawnInstrumentedInstalledCli(
+  publicBin,
+  cwd,
+  planPath,
+  phase,
+  instrumentation,
+) {
+  if (teardownStarted)
+    throw new Error("A packed fixture command cannot start during teardown.");
+  const child = spawn(
+    process.execPath,
+    [
+      "--import",
+      instrumentation.preloadPath,
+      publicBin,
+      "upgrade",
+      "--apply",
+      planPath,
+    ],
+    {
+      cwd,
+      env: {
+        ...process.env,
+        ARCSHAPE_TEST_UPGRADE_LOADER: instrumentation.loaderUrl,
+        ARCSHAPE_TEST_UPGRADE_CLI_URL: instrumentation.cliUrl,
+        ARCSHAPE_TEST_UPGRADE_WRAPPER_URL: instrumentation.wrapperUrl,
+        ARCSHAPE_TEST_UPGRADE_MODULE_URL: instrumentation.upgradeModuleUrl,
+        ARCSHAPE_TEST_UPGRADE_CHECKPOINT: phase,
+      },
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe", "ipc"],
+    },
+  );
+  let stdout = "";
+  let stderr = "";
+  let checkpointResolve;
+  let checkpointReject;
+  const checkpointPromise = new Promise((resolve, reject) => {
+    checkpointResolve = resolve;
+    checkpointReject = reject;
+  });
+  const record = {
+    child,
+    closed: false,
+    closePromise: null,
+    terminationPromise: null,
+    checkpointPromise,
+  };
+  child.stdout.setEncoding("utf8").on("data", (chunk) => {
+    stdout = appendCapturedOutput(stdout, chunk, 32_768);
+  });
+  child.stderr.setEncoding("utf8").on("data", (chunk) => {
+    stderr = appendCapturedOutput(stderr, chunk, 32_768);
+  });
+  child.once("error", checkpointReject);
+  child.on("message", (message) => {
+    if (message?.type === "upgrade-checkpoint" && message.phase === phase)
+      checkpointResolve(message);
+  });
+  record.closePromise = new Promise((resolveClose) => {
+    child.once("close", (code, signal) => {
+      record.closed = true;
+      activeChildren.delete(record);
+      resolveClose({ code, signal, stdout, stderr });
+    });
+  });
+  activeChildren.add(record);
+  return record;
+}
+
+async function waitForUpgradeCheckpoint(record, phase) {
+  let timeout;
+  try {
+    return await Promise.race([
+      record.checkpointPromise,
+      record.closePromise.then((result) => {
+        throw new Error(
+          `Installed CLI exited before the ${phase} checkpoint: ${JSON.stringify(result)}`,
+        );
+      }),
+      new Promise((_, reject) => {
+        timeout = setTimeout(
+          () => reject(new Error(`Installed CLI did not reach ${phase}.`)),
+          30_000,
+        );
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function interruptPackedCliChild(record) {
+  await terminateChild(record);
+  return record.closePromise;
+}
+
+function sha256Digest(bytes) {
+  return `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
 }
 
 function terminateChild(record) {
