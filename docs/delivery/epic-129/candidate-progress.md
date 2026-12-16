@@ -39,6 +39,12 @@ optimization. Its separate three-pair source comparison improves impact median
 from 3.18 to 2.46 seconds with identical output and unchanged source/index bytes.
 This remains well above the target and does not establish a cumulative speedup.
 
+A later three-pair comparison of confirming-inventory byte reuse lowers impact
+median from 2.46 to 1.97 seconds with identical responses and unchanged source
+and index bytes. Sol reviewed the bounded capture and fallback; three focused
+tests and integrated format, lint, type and build checks pass. This remains a
+source diagnostic above the latency target, with no installed or p95 claim.
+
 Native task reconciliation now records Explorer 11/16, exports 11/13 and final
 qualification preparation 3/3. Final qualification tasks remain 0/3; real reader
 sessions remain 0/6. Detailed keyboard, responsive, state, graph-cap, export,
@@ -67,6 +73,7 @@ Windows results remain necessary. Safari/WebKit remains excluded by owner choice
 - [Integrated local checks and exact source-bound raw results](evidence/replacement-candidate/review.json).
 - [Installed package, workload identities, raw S/L results and limits](evidence/installed-bounded-diagnostics-85d4.json).
 - [Parser comparison and raw output parity](evidence/citation-parser-source-comparison/README.md).
+- [Confirming-inventory reuse comparison and observation limits](evidence/impact-capture-c86e6d1/review.json).
 - [Earlier impact read comparison](evidence/impact-sync-source-comparison/README.md).
 - [Explorer task reconciliation](../issue-140/evidence/task-reconciliation-4438.md) and [export task reconciliation](../issue-141/evidence/task-reconciliation-85d4.md).
 - [Rendered appearance evidence](../issue-140/evidence/rendered-ff97f19/review.json).
