@@ -1719,7 +1719,7 @@ async function writeUpgradeCheckpointInstrumentation(
   );
   return {
     loaderUrl: pathToFileURL(loaderPath).href,
-    preloadPath,
+    preloadPath: pathToFileURL(preloadPath).href,
     wrapperUrl: pathToFileURL(wrapperPath).href,
     upgradeModuleUrl: new URL(
       "./upgrade.mjs",
