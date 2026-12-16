@@ -361,7 +361,10 @@ describe("architecture graph inventory and index", () => {
     try {
       const readerRoot = join(root, "examples/custom-reader");
       await mkdir(join(readerRoot, "01-purpose"), { recursive: true });
-      await writeFile(join(readerRoot, "01-purpose/current.md"), block("custom"));
+      await writeFile(
+        join(readerRoot, "01-purpose/current.md"),
+        block("custom"),
+      );
       const snapshot = await loadFreshArchitectureGraph(root, {
         scopeOptions: { readerDocsDir: readerRoot },
       });

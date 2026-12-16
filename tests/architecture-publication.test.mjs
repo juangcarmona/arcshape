@@ -26,12 +26,8 @@ import {
   encodePublicationJson,
   sourceUnitKey,
 } from "../packages/cli/src/arc42-site/publication.mjs";
-import {
-  verifyArchitectureCitations,
-} from "../packages/cli/src/architecture-artifacts/citations/verify.mjs";
-import {
-  computeArchitectureDigestV1,
-} from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
+import { verifyArchitectureCitations } from "../packages/cli/src/architecture-artifacts/citations/verify.mjs";
+import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 
 const graph = {
   schema: "arcshape/graph-v1",
@@ -604,7 +600,9 @@ async function exerciseGeneratedViews(folder, snapshot, manifest, artifactId) {
 async function verifyAnchorAndStaleRoute(browser, baseUrl) {
   const page = await browser.newPage();
   try {
-    await page.goto(`${baseUrl}index.html#/`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${baseUrl}index.html#/`, {
+      waitUntil: "domcontentloaded",
+    });
     await page.locator(".section-card strong").first().waitFor();
     await page.evaluate(() => {
       location.hash = "#/section/01/deep-anchor";
@@ -622,7 +620,9 @@ async function verifyAnchorAndStaleRoute(browser, baseUrl) {
     await playwrightExpect(page.locator("#content .doc-title")).toHaveText(
       "Section 02",
     );
-    expect(await page.locator("#main").evaluate((main) => main.scrollTop)).toBe(0);
+    expect(await page.locator("#main").evaluate((main) => main.scrollTop)).toBe(
+      0,
+    );
 
     await page.evaluate(() => {
       location.hash = "#/section/01/deep-anchor";

@@ -13,7 +13,6 @@ import {
   relative,
   resolve,
   isAbsolute,
-  posix,
 } from "node:path";
 import * as yaml from "js-yaml";
 import { isGeneratedCompanion } from "./bundle-format.mjs";

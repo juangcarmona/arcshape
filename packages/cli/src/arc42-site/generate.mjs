@@ -462,10 +462,14 @@ async function main() {
       `${JSON.stringify(publication.manifest, null, 2)}\n`,
     );
   }
-  const finalSnapshot = await verifyArchitectureGraphSnapshot({
-    graph: selected.graph,
-    scope: selected.scope,
-  }, projectRoot, { readerDocsDir: docsDir });
+  const finalSnapshot = await verifyArchitectureGraphSnapshot(
+    {
+      graph: selected.graph,
+      scope: selected.scope,
+    },
+    projectRoot,
+    { readerDocsDir: docsDir },
+  );
   if (!finalSnapshot.fresh)
     throw new Diagnostic(
       `Architecture sources changed while publishing; retry after edits settle (${(finalSnapshot.diagnostics ?? []).map((item) => item.code).join(", ") || "SOURCE_CHANGED"}).`,

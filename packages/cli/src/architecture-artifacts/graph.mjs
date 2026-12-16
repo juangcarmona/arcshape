@@ -496,7 +496,9 @@ async function implicitReaderRoot(root, readerDocsDir) {
   try {
     const docsPath = await realpath(readerDocsDir);
     const docsRelative = relative(root, docsPath).split(sep).join("/");
-    return docsRelative && docsRelative !== ".." && !docsRelative.startsWith("../")
+    return docsRelative &&
+      docsRelative !== ".." &&
+      !docsRelative.startsWith("../")
       ? docsRelative
       : "docs/architecture";
   } catch {
