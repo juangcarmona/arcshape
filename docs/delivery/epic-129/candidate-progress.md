@@ -6,30 +6,31 @@ status: partial
 
 # Epic #129 isolated candidate
 
-The Explorer now shows directed arrows and named relations, with visible label
-leaders that follow pointer, keyboard and selection highlights. Sol reviewed
-the source; Terra accepted the bounded visual correction in Chromium and
-Firefox at both desktop sizes. Four source-bound captures are preserved in
-[the visual record](../issue-140/evidence/b388d1f/review.json).
+Upgrade now records and recovers its exact staging files, and claims existing
+journals before cleanup. The integrated suite passes 43/43; Sol independently
+passes five ownership and interruption checks. The exact packed CLI also
+resumed, repeated and rolled back an interrupted publication. Full upgrade
+qualification remains open.
 
-Moved artifacts retain their qualified routes in both engines, including local
-file opening, non-root hosting and retry after an ordinary loading failure.
-The complete affected publication, routing and release-fixture run passed
-15/15 before the final contrast delta; that delta passed its focused browser
-test. Real current and stale native/product pins now have lifecycle preservation
-evidence. Upgrade task 2.5 is supported; complete packed acceptance remains open.
+The CLI inventory-read change preserves all source observations and guards.
+One S command's three-sample smoke comparison improved from 2,454 to 2,151 ms
+with identical output. This is diagnostic evidence, not SLO qualification;
+performance remains a delivery gap.
 
-At `2c71a2f`, CodeQL, Security, Assurance and portal checks passed. Four of six
-platform/runtime cells passed; the other two failed five-second integration
-fixture deadlines. Their named fixture fixes retain every assertion and the
-product SLOs; fresh hosted results are required.
+The Explorer's directed, named relations and matching pointer/keyboard highlights
+are reviewed. Moved artifacts retain their routes in Chromium and Firefox.
+[The prior browser and pin-preservation evidence](evidence/recovery-explorer-followup.json)
+remains valid within its recorded scope.
 
-The installed upgrade interruption repair remains under review after a
-concurrency finding. Query performance, complete qualification and six real
-readers remain open. ProductShape remains optional. This draft stays outside
-the release line until #142/#143 eligibility; no stable release is claimed.
-[Exact revisions, results and remaining work](evidence/recovery-explorer-followup.json)
-are recorded together.
+At `5d5adc9`, Security, Assurance and portal checks passed. Three platform/runtime
+cells passed; the other three exposed test-fixture path and timeout issues.
+Those corrections and the two CodeQL temporary-file findings are fixed in source
+and reviewed, with fresh hosted results pending.
+
+[Exact source, tests, package, diagnostic samples and remaining work](evidence/runtime-performance-followup.json)
+are recorded together. ProductShape remains optional. Complete platform, upgrade
+and performance qualification and six real readers remain open. This draft stays
+outside the release line until #142/#143 eligibility; no stable release is claimed.
 
 ## Previous checkpoints
 

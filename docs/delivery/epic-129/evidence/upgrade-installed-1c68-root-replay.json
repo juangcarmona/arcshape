@@ -1,0 +1,39 @@
+{
+  "planId": "61537ae8482deb254603d3242d7ce0eded8f4c82e5019d8e2ea0b83498ea3ede",
+  "operations": 1,
+  "interruptedAt": "published staging alias",
+  "killed": {
+    "code": null,
+    "signal": "SIGKILL"
+  },
+  "observed": {
+    "op": {
+      "target": ".arcshape/config.yaml",
+      "resultDigest": "sha256:32b92788ffb3db3ccfb9c5769c25e3d7b89a94105cbdb5dfa1788a04e2e5f4e5",
+      "phase": "prepared",
+      "staging": {
+        "path": ".arcshape/.arcshape-upgrade-472633f9-2c77-45fb-b0da-112b9dcdd9c3.tmp",
+        "state": "captured",
+        "device": "44",
+        "inode": "24089793",
+        "mode": 384
+      }
+    },
+    "stage": "/tmp/root-arcshape-138-replay-C5lMtT/.arcshape/.arcshape-upgrade-472633f9-2c77-45fb-b0da-112b9dcdd9c3.tmp",
+    "target": "/tmp/root-arcshape-138-replay-C5lMtT/.arcshape/config.yaml",
+    "device": "44",
+    "inode": "24089793",
+    "nlink": 2
+  },
+  "resume": "Upgrade applied (61537ae8482deb254603d3242d7ce0eded8f4c82e5019d8e2ea0b83498ea3ede)\nFull plan details: rerun with --format json (maximum report size is not limited).",
+  "repeat": "Upgrade already-applied (61537ae8482deb254603d3242d7ce0eded8f4c82e5019d8e2ea0b83498ea3ede)\nFull plan details: rerun with --format json (maximum report size is not limited).",
+  "rollback": "Upgrade rolled-back (61537ae8482deb254603d3242d7ce0eded8f4c82e5019d8e2ea0b83498ea3ede)\nFull plan details: rerun with --format json (maximum report size is not limited).",
+  "root": "/tmp/root-arcshape-138-replay-C5lMtT",
+  "rootVerification": {
+    "expectedLifecycleStates": true,
+    "preservedArchitectureFiles": 13,
+    "createdTargetAbsentAfterRollback": true,
+    "recordedStageAbsentAfterRollback": true,
+    "scope": "one-operation legacy fixture, exact 1c68 installed package; not the complete A09 matrix"
+  }
+}
