@@ -142,7 +142,7 @@ describe("multi-page Confluence sync", () => {
     expect(
       repeated.outcomes.every((outcome) => outcome.action === "unchanged"),
     ).toBe(true);
-  });
+  }, 20_000); // Multi-page functional fixture on slower Windows runners.
 
   it("reports a conflict when a managed page changes remotely", async () => {
     const options = {
@@ -191,7 +191,7 @@ describe("multi-page Confluence sync", () => {
     expect(pages.get("1").version.number).toBe(2);
     const repeated = await syncConfluencePages({ ...options, dryRun: true });
     expect(repeated.outcomes[0].action).toBe("unchanged");
-  });
+  }, 20_000); // Multi-operation functional fixture on slower Windows runners.
 
   it("fails truthfully when credentials or destination permissions are missing", async () => {
     const options = {

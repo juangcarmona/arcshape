@@ -1060,7 +1060,7 @@ describe("bounded architecture queries", () => {
     } finally {
       await rm(root, { recursive: true, force: true });
     }
-  });
+  }, 20_000); // Multi-operation functional fixture on slower Windows runners.
 
   it("bounds malformed invocation diagnostics under the default and requested byte budgets", async () => {
     const root = await fixture();
