@@ -11,7 +11,7 @@ Architecture validation and the reader currently interpret section-oriented Mark
 ## What Changes
 
 - Discover configured architecture sources once and expose the same classified inventory to graph compilation and reader/export selection, preserving untyped narrative and reporting unsupported typed output.
-- Compile deterministic, scoped graph snapshots with stable identities, authored and derived relations, locations, lifecycle, diagnostics, and global rules.
+- Compile deterministic, scoped graph snapshots with stable identities, authored and derived relations, locations, lifecycle, diagnostics, and global rules. Complete the documented endpoint `connections` inverses and preserve declared `product-ref` bindings as qualified external edges in that same projection.
 - Add explicit disposable index creation/checking and content-bound freshness; read-only callers rebuild in memory or fail without writing managed state.
 - Add complete-file virtual proposal replacements, additions, and removals guarded by admitted digest contracts and expected base content; keep current and proposed graphs distinct.
 - Preserve existing `loadDocs` behavior for legacy section documents while allowing typed supporting artifacts to carry section membership.
@@ -38,3 +38,11 @@ Core inventory and graph compilation start when the #130 registry/graph-envelope
 This change implements `FR-ARCHITECTURE-GRAPH` from the applied `CHG-ARCHITECTURE-ARTIFACTS` Product Change. `prodshape impact FR-ARCHITECTURE-GRAPH` reported four direct neighbors—`TERM-ARCHITECTURE-ARTIFACT`, `TERM-ARCHITECTURE-DOCUMENTATION`, `UC-DEFINE-ARCHITECTURE-ARTIFACTS`, and `UC-TRACE-ARCHITECTURE-CHANGES`—and thirteen transitive neighbors: `ACT-AI-ASSISTANT`, `ACT-REPOSITORY-MAINTAINER`, `BC-ARCHITECTURE-KNOWLEDGE`, `BR-PRODUCT-DEFINITION-AUTHORITY`, `TERM-APPROVED-PRODUCT-DEFINITION`, `UC-CREATE-ADRS`, `UC-CREATE-ARCHITECTURE-DIAGRAMS`, `UC-CREATE-ARCHITECTURE-DOCS`, `UC-CREATE-C4-DIAGRAMS`, `UC-LINK-PRODUCT-DEFINITION`, `UC-MAINTAIN-ARCHITECTURE-DOCS`, `UC-REVERSE-ENGINEER-ARCHITECTURE`, and `TERM-ARCHITECTURE-VIEW`. The direct terms and use cases are already reflected in the graph requirement. The transitive neighbors were checked and are excluded from this slice because graph construction does not change their product behavior; impact reachability is not a semantic claim.
 
 No product-definition drift was found: the graph, index, shared inventory, and proposal overlay are explicitly covered by `FR-ARCHITECTURE-GRAPH`. The broader impact path through product authority does not make ProductShape a runtime requirement.
+
+### Relationship completeness refinement
+
+The integrated source audit found two omissions within accepted intent: documented endpoint `connections` inverses are absent from the registry/compiler, and a valid context `product-ref` survives in internal metadata but disappears from graph edges and public native context. This refinement completes the shared projection rather than adding a second product resolver or a new authored relationship format. The existing external-reference boundary remains: no provider invocation, imported product body, external-owned inverse, or inferred product approval.
+
+<!-- pdac:cite id="FR-PRODUCT-DEFINITION-LINKS" digest="sha256:74009436847602c7b25d8c5760d174ba41daf45dd7b0895ae0b9929c123d45fe" -->
+
+The current public product impact for `FR-PRODUCT-DEFINITION-LINKS` identifies `BR-PRODUCT-DEFINITION-AUTHORITY`, `TERM-APPROVED-PRODUCT-DEFINITION` and `UC-LINK-PRODUCT-DEFINITION` directly. Their authority and standalone semantics remain unchanged. The product requirement already requires unavailable explicit references to remain distinguishable; no product baseline edit is needed. Implementation remains in Luna's apply phase after exact plan review.

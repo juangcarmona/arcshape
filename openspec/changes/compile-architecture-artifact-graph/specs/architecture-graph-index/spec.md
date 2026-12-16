@@ -68,6 +68,23 @@ ArcShape MUST preserve distinct composition, interface ownership and implementat
 - **WHEN** a rule applies globally or applicability is absent
 - **THEN** the graph represents one scoped global rule or explicit unknown applicability without expanding all artifacts into synthetic edges
 
+#### Scenario: Endpoint inverse reasons
+
+- **WHEN** a connection declares source/destination elements and optional endpoint interfaces
+- **THEN** the shared graph derives the documented `connections` reverse edges from those exact targets to the connection, retaining each authored field, endpoint and source line without inferring interface delegation
+
+#### Scenario: Product binding remains visible without provider access
+
+- **WHEN** a context artifact declares a valid `product-ref` and the optional provider is absent or not requested
+- **THEN** the shared graph and native context preserve that qualified external relationship and its source location; checking remains unavailable or unrequested, with no copied product body, external-owned inverse or inferred approval
+
+<!-- pdac:cite id="FR-PRODUCT-DEFINITION-LINKS" digest="sha256:74009436847602c7b25d8c5760d174ba41daf45dd7b0895ae0b9929c123d45fe" -->
+
+#### Scenario: Complete relationships invalidate older projections
+
+- **WHEN** a cache was produced by a compiler that omitted declared endpoint inverses or product binding edges
+- **THEN** the updated compiler rejects that cache as its current projection and rebuilds in memory for read-only callers or reports an explicit failure without writing
+
 ### Requirement: Section and narrative compatibility
 
 ArcShape MUST preserve legacy section and untyped narrative behavior while indexing typed supporting artifacts under their declared section without creating duplicate section declarations.
