@@ -6,6 +6,26 @@ status: partial
 
 # Epic #129 isolated candidate
 
+The latest batch adds bounded authoring and adoption guides, corrects canonical
+decision coverage, unifies durable upgrade owner publication, and aligns reader
+and export consumers with lazy source loading. ProductShape remains optional.
+Sol reviewed the source slices and the follow-up fixture contracts.
+
+The final affected run passes **83 tests in seven files**. It covers managed
+agent installation/update, ADR/arc42/C4 guidance, upgrade, single-page Confluence
+and actual packed export modules. Existing unmanaged repository skill copies
+remain preserved as conflicts. The earlier complete run remains recorded as
+585 passed / four failed; its guide failures were repaired and checked in this
+focused run. A fresh complete hosted suite and CodeQL result are still required.
+
+[Exact revisions, failed attempts, package evidence and limits](evidence/guidance-adoption-followup.json)
+are recorded together. The stronger current/stale native/product pin preservation
+requirement is still open; a rejected evidence-based closure was excluded.
+Performance qualification and six real readers remain open. This draft stays
+outside the release line until #142/#143 eligibility; no stable release is claimed.
+
+## Previous checkpoints
+
 The latest follow-up integrates Sol-reviewed upgrade repair `62a2242` and reader
 format repair `1f49ab4` (plus its custom-root test correction `472ac76`). Imported
 plans and recovery records use bounded held-file bindings; recovery retains the
