@@ -85,8 +85,11 @@ actual hosted failures at remote `8937b75`: macOS rejected an alias of the same 
 Windows exceeded a fixture-setup deadline; CodeQL found the old test helper's race.
 At that remote revision Ubuntu22/24, product/conventions, Security, Assurance and portal
 passed, but macOS22/24, Windows22/24 and CodeQL failed. Fresh hosted results are required;
-the older green `bef24eb` does not qualify these changes. A full local pipeline is running
-at exact runtime `ac8e0f415464917c1ccfba8767d2143b68ebc706`; no result is claimed yet.
+the older green `bef24eb` does not qualify these changes. The first full aggregate run at `ac8e0f415464917c1ccfba8767d2143b68ebc706` failed:
+452 tests passed and 51 failed across 50 files. Root had omitted the admitted parser helper
+and export needed by the validator. Exact approved dependency bytes were restored at
+`049ebe6cf16f02c0f011c052d0e405278301eda5`; actual API import and 116 parser/validator
+tests then passed. The full pipeline is being repeated; no full success is claimed yet.
 
 The #132 relationship-completeness follow-up has implemented canonical endpoint inverses,
 qualified product-definition edges and independent manual oracles. Sol exposed a consumer
