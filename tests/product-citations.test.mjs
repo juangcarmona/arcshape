@@ -13,8 +13,8 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
-import { dirname, join, resolve } from "node:path";
-import { spawnSync } from "node:child_process";
+import { dirname, join, relative, resolve } from "node:path";
+import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -35,6 +35,7 @@ import { runValidate } from "../packages/cli/src/bin/validate.mjs";
 import { compileArchitectureGraph } from "../packages/cli/src/architecture-artifacts/graph.mjs";
 import {
   expandProductContext,
+  readProductProviderPermission,
   resolveProductMetadata,
   verifyProductProviderCitations,
 } from "../packages/cli/src/product-provider-v1.mjs";
@@ -53,6 +54,85 @@ afterEach(async () => {
 });
 
 describe("ProductShape citation validation", () => {
+  it("reads provider permission through the guarded repository reader", async () => {
+    const root = await makeRepository(false);
+    const relativeRoot = relative(process.cwd(), root);
+
+    await expect(readProductProviderPermission(root)).resolves.toBe(true);
+    await expect(readProductProviderPermission(relativeRoot)).resolves.toBe(
+      true,
+    );
+
+    const missingRoot = await makeRepository(false, { permission: false });
+    await expect(readProductProviderPermission(missingRoot)).resolves.toBe(
+      false,
+    );
+  });
+
+  it.runIf(process.platform !== "win32")(
+    "fails closed for an external permission symlink without invoking ProductShape",
+    async () => {
+      const root = await makeRepository(true);
+      const outside = await mkdtemp(
+        join(tmpdir(), "arcshape-permission-outside-"),
+      );
+      temporaryDirectories.push(outside);
+      const target = join(outside, "config.yaml");
+      const config = join(root, ".arcshape", "config.yaml");
+      const invoked = join(outside, "provider-invoked.txt");
+      await writeFile(
+        target,
+        "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+      );
+      await rm(config);
+      await symlink(target, config);
+      const cliPath = await writeProviderFixture(
+        root,
+        `await import('node:fs/promises').then(({ writeFile }) => writeFile(${JSON.stringify(invoked)}, 'invoked'));`,
+        0,
+      );
+
+      await expect(readProductProviderPermission(root)).resolves.toBe(false);
+      await expect(
+        resolveProductMetadata({
+          root,
+          id: "FR-ARC42-DOCUMENTATION",
+          cliPath,
+        }),
+      ).resolves.toMatchObject({
+        availability: "disabled",
+        cause: "provider-disabled",
+      });
+      await expect(readFile(invoked, "utf8")).rejects.toMatchObject({
+        code: "ENOENT",
+      });
+    },
+  );
+
+  it.runIf(process.platform !== "win32")(
+    "returns disabled promptly when the permission path is a FIFO",
+    async () => {
+      const root = await makeRepository(false, { permission: false });
+      const config = join(root, ".arcshape", "config.yaml");
+      await mkdir(join(root, ".arcshape"), { recursive: true });
+      execFileSync("mkfifo", [config]);
+      const moduleUrl = new URL(
+        "../packages/cli/src/product-provider-v1.mjs",
+        import.meta.url,
+      ).href;
+      const script = `import { readProductProviderPermission } from ${JSON.stringify(moduleUrl)}; console.log(await readProductProviderPermission(${JSON.stringify(root)}));`;
+      const result = spawnSync(
+        process.execPath,
+        ["--input-type=module", "-e", script],
+        { encoding: "utf8", timeout: 1_500, killSignal: "SIGKILL" },
+      );
+
+      expect(result.error).toBeUndefined();
+      expect(result.status).toBe(0);
+      expect(result.stdout.trim()).toBe("false");
+    },
+  );
+
   it("reports an explicitly requested absent ProductShape provider", async () => {
     const root = await makeRepository(false);
 

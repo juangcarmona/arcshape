@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
-import { readFile } from "node:fs/promises";
+import { readFile, realpath } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
+import { readRepositoryEvidence } from "./architecture-artifacts/graph.mjs";
 
 export const PRODUCT_PROVIDER_SCHEMA = "arcshape/product-provider-v1";
 export const PRODUCT_PROVIDER_QUALIFIED_VERSION = "0.26.0";
@@ -25,12 +26,15 @@ const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
  */
 export async function readProductProviderPermission(root) {
   try {
-    const yaml = await import("js-yaml");
-    const source = await readFile(
-      resolve(root, ".arcshape/config.yaml"),
-      "utf8",
+    const canonicalRoot = await realpath(root);
+    const source = await readRepositoryEvidence(
+      { root: canonicalRoot },
+      ".arcshape/config.yaml",
     );
-    const config = yaml.load(source, { schema: yaml.JSON_SCHEMA });
+    const yaml = await import("js-yaml");
+    const config = yaml.load(source.toString("utf8"), {
+      schema: yaml.JSON_SCHEMA,
+    });
     return (
       config?.schema === "arcshape/v1" &&
       config?.["product-provider"]?.enabled === true
