@@ -1,13 +1,17 @@
-import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { execFileSync, spawn } from "node:child_process";
 import { createServer } from "node:https";
 import {
   access,
+  cp,
   lstat,
   mkdir,
   mkdtemp,
+  realpath,
   readFile,
   readdir,
   rm,
+  symlink,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -26,6 +30,10 @@ const activeWork = new Set();
 const packedFixture = {};
 let teardownStarted = false;
 const npmInstallOutputLimitChars = 4_000;
+const packedProviderIntegrationTimeoutMs =
+  process.platform === "win32" ? 120_000 : 60_000;
+const packedImpactIntegrationTimeoutMs =
+  process.platform === "win32" ? 90_000 : 45_000;
 // Windows phase ceilings total 485s (seven OpenSSL probes, TLS, pack, and npm
 // ci); leave additional time for child termination and setup cleanup.
 const packedSetupTimeoutMs = process.platform === "win32" ? 600_000 : 300_000;
@@ -160,6 +168,7 @@ describe("packed export compatibility", () => {
           packageDirectory,
           installedPackage.bin.arcshape,
         );
+        packedFixture.packageDirectory = packageDirectory;
         packedFixture.tls = tls;
         packedFixture.endpoint = await startMockConfluence(tls);
       }),
@@ -446,6 +455,619 @@ describe("packed export compatibility", () => {
         ]);
       }),
     210_000,
+  );
+
+  it(
+    "uses the qualified public provider through the installed packed CLI only when requested",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin, packageDirectory } = packedFixture;
+        const root = join(sandbox, "packed-provider-present");
+        await mkdir(join(root, "node_modules/@arcshape"), { recursive: true });
+        await mkdir(join(root, "node_modules/@prodshape"), { recursive: true });
+        await writeFile(
+          join(root, "package.json"),
+          JSON.stringify({ name: "packed-provider-present", private: true }),
+        );
+        await symlink(
+          packageDirectory,
+          join(root, "node_modules/@arcshape/cli"),
+          process.platform === "win32" ? "junction" : "dir",
+        );
+        const packedBin = join(
+          root,
+          "node_modules/@arcshape/cli",
+          relative(packageDirectory, publicBin),
+        );
+        const providerPackageRoot = await realpath(
+          resolve(packageRoot, "../../node_modules/@prodshape/cli"),
+        );
+        const providerPackage = JSON.parse(
+          await readFile(join(providerPackageRoot, "package.json"), "utf8"),
+        );
+        expect(providerPackage).toMatchObject({
+          name: "@prodshape/cli",
+          version: "0.26.0",
+        });
+        const providerBin = join(
+          providerPackageRoot,
+          providerPackage.bin.prodshape,
+        );
+
+        await seedFixture(root, "F-CORE");
+        await cp(
+          resolve(packageRoot, "../../docs/product/model"),
+          join(root, "docs/product/model"),
+          { recursive: true },
+        );
+        await cp(
+          resolve(packageRoot, "../../.product"),
+          join(root, ".product"),
+          {
+            recursive: true,
+          },
+        );
+        const configPath = join(root, ".arcshape/config.yaml");
+        await writeFile(
+          configPath,
+          `${await readFile(configPath, "utf8")}product-provider:\n  enabled: true\n`,
+        );
+        const consumerRelative =
+          "docs/architecture/01-section-01/CTX-packed-product.md";
+        const consumerPath = join(root, consumerRelative);
+        const sourceInventory = () => byteInventory(root, ["node_modules/"]);
+
+        const consumer = `---\nid: CTX-PACKED-PRODUCT\ntype: context-definition\ntitle: Packed product context\nsummary: Architecture context bound to the public packed provider.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: FR-ARC42-DOCUMENTATION\n---\nThe packed consumer owns its architecture decision.\n`;
+        await writeFile(consumerPath, consumer);
+        const beforeDefault = await sourceInventory();
+        await expect(
+          lstat(join(root, "node_modules/@prodshape/cli")),
+        ).rejects.toMatchObject({ code: "ENOENT" });
+        const defaultAbsent = await runInstalledCli(
+          "packed provider absent default context",
+          packedBin,
+          root,
+          [
+            "context",
+            "--id",
+            "CTX-PACKED-PRODUCT",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+        );
+        expect(defaultAbsent.exitCode, defaultAbsent.stderr).toBe(0);
+        expect(JSON.parse(defaultAbsent.stdout).productProvider).toMatchObject({
+          state: "not-requested",
+          observations: [],
+        });
+        expect(
+          JSON.parse(defaultAbsent.stdout).requiredProductBindings[0].state,
+        ).toBe("not-requested");
+        await expectByteInventory(root, beforeDefault, ["node_modules/"]);
+
+        const explicitAbsent = await runCommand(
+          process.execPath,
+          [
+            packedBin,
+            "context",
+            "--id",
+            "CTX-PACKED-PRODUCT",
+            "--include-product",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+          { cwd: root, timeoutMs: 30_000 },
+        );
+        expect(explicitAbsent.exitCode).toBe(1);
+        const absentReport = JSON.parse(explicitAbsent.stdout);
+        expect(absentReport.productProvider).toMatchObject({
+          state: "unavailable",
+          observations: [expect.objectContaining({ cause: "provider-absent" })],
+        });
+        expect(absentReport.requiredProductBindings[0].state).toBe(
+          "unavailable",
+        );
+        await expect(
+          lstat(join(root, "node_modules/@prodshape/cli")),
+        ).rejects.toMatchObject({ code: "ENOENT" });
+        await expectByteInventory(root, beforeDefault, ["node_modules/"]);
+
+        const providerLink = join(root, "node_modules/@prodshape/cli");
+        await symlink(
+          providerPackageRoot,
+          providerLink,
+          process.platform === "win32" ? "junction" : "dir",
+        );
+        const providerRootIdentity = await realpath(providerLink);
+        const beforeProviderReads = await sourceInventory();
+        const defaultInstalled = await runInstalledCli(
+          "packed installed provider default context",
+          packedBin,
+          root,
+          [
+            "context",
+            "--id",
+            "CTX-PACKED-PRODUCT",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+        );
+        expect(defaultInstalled.exitCode, defaultInstalled.stderr).toBe(0);
+        expect(
+          JSON.parse(defaultInstalled.stdout).productProvider,
+        ).toMatchObject({
+          state: "not-requested",
+          observations: [],
+        });
+        expect(
+          JSON.parse(defaultInstalled.stdout).requiredProductBindings[0].state,
+        ).toBe("not-requested");
+        await expectByteInventory(root, beforeProviderReads, ["node_modules/"]);
+        expect(await realpath(providerLink)).toBe(providerRootIdentity);
+
+        const inspected = await runPhase(
+          "packed public ProductShape inspect",
+          () =>
+            runCommand(
+              process.execPath,
+              [
+                providerBin,
+                "inspect",
+                "FR-ARC42-DOCUMENTATION",
+                "--format",
+                "json",
+              ],
+              {
+                cwd: root,
+                timeoutMs: 30_000,
+                maxCapturedOutputChars: 1_048_576,
+              },
+            ),
+        );
+        expect(inspected.exitCode, inspected.stderr).toBe(0);
+        expect(Buffer.byteLength(inspected.stdout, "utf8")).toBeLessThanOrEqual(
+          1_048_576,
+        );
+        const productMetadata = JSON.parse(inspected.stdout);
+        expect(productMetadata).toMatchObject({
+          id: "FR-ARC42-DOCUMENTATION",
+          status: "active",
+        });
+        await expectByteInventory(root, beforeProviderReads, ["node_modules/"]);
+
+        const cited = await runPhase("packed public ProductShape cite", () =>
+          runCommand(
+            process.execPath,
+            [
+              providerBin,
+              "cite",
+              "--id",
+              productMetadata.id,
+              "--digest",
+              productMetadata.digest,
+            ],
+            { cwd: root, timeoutMs: 30_000, maxCapturedOutputChars: 1_048_576 },
+          ),
+        );
+        expect(cited.exitCode, cited.stderr).toBe(0);
+        expect(Buffer.byteLength(cited.stdout, "utf8")).toBeLessThanOrEqual(
+          1_048_576,
+        );
+        await writeFile(
+          consumerPath,
+          `${consumer}\n<!-- ${cited.stdout.trim()} -->\n`,
+        );
+        const beforeExplicitContext = await sourceInventory();
+        const explicitContext = await runInstalledCli(
+          "packed provider explicit context",
+          packedBin,
+          root,
+          [
+            "context",
+            "--id",
+            "CTX-PACKED-PRODUCT",
+            "--include-product",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+        );
+        expect(explicitContext.exitCode, explicitContext.stderr).toBe(0);
+        const reportBytes = Buffer.byteLength(explicitContext.stdout, "utf8");
+        expect(reportBytes).toBeLessThanOrEqual(16_384);
+        const report = JSON.parse(explicitContext.stdout);
+        expect(report.productProvider).toMatchObject({
+          state: "available",
+          packageVersion: "0.26.0",
+          operations: expect.arrayContaining([
+            expect.objectContaining({
+              operation: "context",
+              status: "succeeded",
+              process: expect.objectContaining({ exitCode: 0 }),
+            }),
+            expect.objectContaining({
+              operation: "citations",
+              status: "succeeded",
+              referenceState: "current",
+              process: expect.objectContaining({ exitCode: 0 }),
+            }),
+          ]),
+        });
+        expect(report.requiredProductBindings).toEqual([
+          expect.objectContaining({
+            qualifiedId: "productshape:FR-ARC42-DOCUMENTATION",
+            state: "current-by-pin",
+          }),
+        ]);
+        expect(report.coverage.requiredProductBindings).toEqual([
+          expect.objectContaining({
+            qualifiedId: "productshape:FR-ARC42-DOCUMENTATION",
+            state: "current-by-pin",
+          }),
+        ]);
+        const body = report.items[0].productBindings[0].productContent.body;
+        expect(body).toContain("ArcShape must help maintainers");
+        expect(explicitContext.stdout.split(JSON.stringify(body))).toHaveLength(
+          2,
+        );
+        for (const operation of report.productProvider.operations) {
+          expect(operation.process.stdoutBytes).toBeLessThanOrEqual(
+            operation.process.maxOutputBytes,
+          );
+          expect(operation.process.capturedBytes).toBeLessThanOrEqual(
+            operation.process.maxOutputBytes,
+          );
+          expect(operation.process).not.toHaveProperty("stdout");
+          expect(operation.process).not.toHaveProperty("stderr");
+        }
+        await expectByteInventory(root, beforeExplicitContext, [
+          "node_modules/",
+        ]);
+        expect(await realpath(providerLink)).toBe(providerRootIdentity);
+      }),
+    packedProviderIntegrationTimeoutMs,
+  );
+
+  it(
+    "explains packed F-CORE impact across current, historical, guarded, and provider states",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin } = packedFixture;
+        const root = join(sandbox, "packed-impact");
+        await seedFixture(root, "F-CORE");
+        const configPath = join(root, ".arcshape/config.yaml");
+        await writeFile(
+          configPath,
+          `${await readFile(configPath, "utf8")}product-provider:\n  enabled: true\n`,
+        );
+        await cp(
+          resolve(packageRoot, "../../docs/product/model"),
+          join(root, "docs/product/model"),
+          { recursive: true },
+        );
+        await cp(
+          resolve(packageRoot, "../../.product"),
+          join(root, ".product"),
+          {
+            recursive: true,
+          },
+        );
+        const productContext = `---\nid: CTX-PACKED-IMPACT-PRODUCT\ntype: context-definition\ntitle: Packed impact product context\nsummary: Product metadata is optional for architecture impact.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: FR-ARC42-DOCUMENTATION\n---\nThe architecture remains locally authoritative.\n`;
+        await writeFile(
+          join(
+            root,
+            "docs/architecture/01-section-01/artifacts/CTX-PACKED-IMPACT-PRODUCT.md",
+          ),
+          productContext,
+        );
+
+        const git = (args) =>
+          execFileSync("git", args, {
+            cwd: root,
+            stdio: ["ignore", "pipe", "pipe"],
+          });
+        git(["init", "--quiet"]);
+        git(["config", "user.name", "ArcShape Test"]);
+        git(["config", "user.email", "test@example.invalid"]);
+        git(["add", "--", ".arcshape/config.yaml", ".product", "docs"]);
+        git(["commit", "--quiet", "-m", "seed packed F-CORE impact fixture"]);
+        const base = git(["rev-parse", "HEAD"]).toString().trim();
+        const initialIndex = await readFile(join(root, ".git/index"));
+        const baseInventory = await byteInventory(root, [".git/"]);
+
+        const current = await runInstalledCli(
+          "packed current F-CORE impact",
+          publicBin,
+          root,
+          [
+            "impact",
+            "--id",
+            "IF-RESERVE",
+            "--direction",
+            "incoming",
+            "--depth",
+            "1",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+        );
+        expect(current.exitCode, current.stderr).toBe(0);
+        expect(Buffer.byteLength(current.stdout, "utf8")).toBeLessThanOrEqual(
+          16_384,
+        );
+        const currentReport = JSON.parse(current.stdout);
+        expect(currentReport).toMatchObject({
+          schema: "arcshape/impact-v1",
+          states: { current: { state: "current" } },
+          coverage: { provider: { state: "not-requested" } },
+        });
+        const currentPaths = currentReport.candidates
+          .flatMap((candidate) => candidate.paths ?? [])
+          .filter((path) => path.steps.length === 1)
+          .map((path) => [
+            path.steps[0].from,
+            path.steps[0].relation,
+            path.steps[0].to,
+            path.steps[0].source,
+          ]);
+        const expectedIncomingPaths = [
+          [
+            "arcshape:BLK-reservation",
+            "implements-interfaces",
+            "arcshape:IF-RESERVE",
+            "docs/architecture/05-section-05/artifacts/BLK-reservation.md",
+          ],
+          [
+            "arcshape:CONN-reservation",
+            "destination.interface",
+            "arcshape:IF-RESERVE",
+            "docs/architecture/05-section-05/artifacts/CONN-reservation.md",
+          ],
+        ];
+        for (const expected of expectedIncomingPaths)
+          expect(currentPaths).toContainEqual(expected);
+        expect(
+          currentReport.candidates.every((candidate) => !("body" in candidate)),
+        ).toBe(true);
+
+        const interfacePath = join(
+          root,
+          "docs/architecture/05-section-05/artifacts/IF-RESERVE.md",
+        );
+        const initialInterface = await readFile(interfacePath, "utf8");
+        await writeFile(
+          interfacePath,
+          initialInterface.replace(
+            "Inference: the documented relationship and behavior follow from the synthetic contract above.",
+            "Inference: the reviewed relationship and behavior follow from the synthetic contract above.",
+          ),
+        );
+        const workingInterface = await readFile(interfacePath, "utf8");
+        const comparison = await runInstalledCli(
+          "packed F-CORE historical comparison",
+          publicBin,
+          root,
+          [
+            "impact",
+            "--id",
+            "IF-RESERVE",
+            "--against",
+            base,
+            "--depth",
+            "1",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+        );
+        expect(comparison.exitCode, comparison.stderr).toBe(0);
+        const comparisonReport = JSON.parse(comparison.stdout);
+        expect(comparisonReport.states.before).toMatchObject({
+          state: "available",
+          provenance: { revision: base },
+        });
+        expect(
+          comparisonReport.changes.history.artifacts["arcshape:IF-RESERVE"]
+            .content,
+        ).toEqual({ kind: "body-change" });
+
+        const expectedBaseDigest = `sha256-v1:${createHash("sha256")
+          .update(workingInterface.replace(/\r\n?/g, "\n"))
+          .digest("hex")}`;
+        const removal = await runCommand(
+          process.execPath,
+          [
+            publicBin,
+            "impact",
+            "--id",
+            "IF-RESERVE",
+            "--against",
+            base,
+            "--remove",
+            "arcshape:IF-RESERVE",
+            "--expect-base",
+            `arcshape:IF-RESERVE=${expectedBaseDigest}`,
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+          { cwd: root, timeoutMs: 30_000 },
+        );
+        expect(removal.exitCode).toBe(1);
+        expect(Buffer.byteLength(removal.stdout, "utf8")).toBeLessThanOrEqual(
+          16_384,
+        );
+        const removalReport = JSON.parse(removal.stdout);
+        expect(removalReport.states).toMatchObject({
+          before: { state: "available", provenance: { revision: base } },
+          current: { state: "current" },
+          proposed: { state: "invalid" },
+        });
+        expect(removalReport.diagnostics).toContainEqual(
+          expect.objectContaining({ code: "RELATIONSHIP_TARGET_MISSING" }),
+        );
+        expect(removalReport.diagnostics).not.toContainEqual(
+          expect.objectContaining({ code: "PROPOSAL_STALE_GUARD" }),
+        );
+        const beforePaths = removalReport.candidates.flatMap((candidate) =>
+          (candidate.paths ?? [])
+            .filter((path) => path.state === "before")
+            .map((path) => [
+              path.steps[0]?.from,
+              path.steps[0]?.relation,
+              path.steps[0]?.to,
+              path.steps[0]?.source,
+            ]),
+        );
+        for (const expected of expectedIncomingPaths)
+          expect(beforePaths).toContainEqual(expected);
+        expect(removalReport.coverage.provider).toEqual({
+          state: "not-requested",
+        });
+
+        const providerPackageRoot = await realpath(
+          resolve(packageRoot, "../../node_modules/@prodshape/cli"),
+        );
+        const providerPackage = JSON.parse(
+          await readFile(join(providerPackageRoot, "package.json"), "utf8"),
+        );
+        expect(providerPackage).toMatchObject({
+          name: "@prodshape/cli",
+          version: "0.26.0",
+        });
+        const providerLink = join(root, "node_modules/@prodshape/cli");
+        await expect(lstat(providerLink)).rejects.toMatchObject({
+          code: "ENOENT",
+        });
+        const absentProduct = await runCommand(
+          process.execPath,
+          [
+            publicBin,
+            "impact",
+            "--id",
+            "CTX-PACKED-IMPACT-PRODUCT",
+            "--include-product",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+          { cwd: root, timeoutMs: 30_000 },
+        );
+        expect(absentProduct.exitCode).toBe(1);
+        expect(
+          JSON.parse(absentProduct.stdout).coverage.provider,
+        ).toMatchObject({
+          state: "unavailable",
+          observations: [expect.objectContaining({ cause: "provider-absent" })],
+        });
+        await expect(lstat(providerLink)).rejects.toMatchObject({
+          code: "ENOENT",
+        });
+        await mkdir(dirname(providerLink), { recursive: true });
+        await symlink(
+          providerPackageRoot,
+          providerLink,
+          process.platform === "win32" ? "junction" : "dir",
+        );
+        const providerRootIdentity = await realpath(providerLink);
+        const defaultWithProvider = await runInstalledCli(
+          "packed impact leaves installed provider unrequested by default",
+          publicBin,
+          root,
+          [
+            "impact",
+            "--id",
+            "CTX-PACKED-IMPACT-PRODUCT",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+        );
+        expect(defaultWithProvider.exitCode, defaultWithProvider.stderr).toBe(
+          0,
+        );
+        expect(
+          JSON.parse(defaultWithProvider.stdout).coverage.provider,
+        ).toEqual({ state: "not-requested" });
+        const explicitProduct = await runInstalledCli(
+          "packed impact explicitly requests public ProductShape metadata",
+          publicBin,
+          root,
+          [
+            "impact",
+            "--id",
+            "CTX-PACKED-IMPACT-PRODUCT",
+            "--include-product",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+        );
+        expect(explicitProduct.exitCode, explicitProduct.stderr).toBe(0);
+        const productReport = JSON.parse(explicitProduct.stdout);
+        expect(productReport.coverage.provider).toMatchObject({
+          state: "available",
+          source: "current-product-provider",
+          asOf: "current-working-tree",
+          observations: [
+            expect.objectContaining({
+              provider: "productshape",
+              id: "FR-ARC42-DOCUMENTATION",
+              availability: "available",
+              reference: expect.objectContaining({
+                type: "functional-requirement",
+                lifecycle: "active",
+              }),
+            }),
+          ],
+          historical: { state: "not-requested" },
+        });
+        expect(JSON.stringify(productReport)).not.toContain(
+          "ArcShape must help maintainers",
+        );
+        expect(await realpath(providerLink)).toBe(providerRootIdentity);
+
+        const afterInventory = await byteInventory(root, [
+          ".git/",
+          "node_modules/",
+        ]);
+        const expectedInventory = new Map(
+          [...baseInventory]
+            .map(([path, bytes]) => [
+              path,
+              path === "docs/architecture/05-section-05/artifacts/IF-RESERVE.md"
+                ? Buffer.from(workingInterface)
+                : bytes,
+            ])
+            .sort(([left], [right]) => left.localeCompare(right)),
+        );
+        expect([...afterInventory.keys()]).toEqual([
+          ...expectedInventory.keys(),
+        ]);
+        for (const [path, bytes] of expectedInventory)
+          expect(
+            afterInventory.get(path),
+            `authored bytes after impact: ${path}`,
+          ).toEqual(bytes);
+        expect(await readFile(join(root, ".git/index"))).toEqual(initialIndex);
+        expect(git(["rev-parse", "HEAD"]).toString().trim()).toBe(base);
+        expect(await realpath(providerLink)).toBe(providerRootIdentity);
+      }),
+    packedImpactIntegrationTimeoutMs,
   );
 });
 

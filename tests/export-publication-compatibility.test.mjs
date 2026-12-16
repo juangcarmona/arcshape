@@ -4,6 +4,7 @@ import {
   mkdtemp,
   lstat,
   readFile,
+  realpath,
   readdir,
   rm,
   writeFile,
@@ -176,7 +177,7 @@ describe("publication source compatibility", () => {
 });
 
 async function fixtureRoot(prefix) {
-  const root = await mkdtemp(join(tmpdir(), prefix));
+  const root = await realpath(await mkdtemp(join(tmpdir(), prefix)));
   tempRoots.push(root);
   const architecture = join(root, "docs/architecture");
   await mkdir(architecture, { recursive: true });

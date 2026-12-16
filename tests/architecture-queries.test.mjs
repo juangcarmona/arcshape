@@ -14,7 +14,7 @@ import {
 } from "node:fs/promises";
 import { createRequire, syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 import {
   appendVerifiedSourceBytes,
@@ -49,6 +49,8 @@ const arcshapeBin = resolve("packages/cli/src/bin/arcshape.mjs");
 // This integration invokes the real query producer repeatedly over a fixture graph.
 const canonicalDecisionBindingsIntegrationTimeoutMs =
   process.platform === "win32" ? 20_000 : 5_000;
+const impactIntegrationTest = (title, run) =>
+  it(title, run, canonicalDecisionBindingsIntegrationTimeoutMs);
 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "arcshape-query-"));
@@ -856,6 +858,180 @@ describe("bounded architecture queries", () => {
         "arcshape:BLK-untracked",
       );
       expect(await fileSnapshot(root)).toEqual(before);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  impactIntegrationTest("checks read-only impact files", async () => {
+    const root = await fixture();
+    const git = (args) =>
+      execFileSync("git", args, {
+        cwd: root,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    try {
+      await mkdir(join(root, ".hidden-impact/untracked"), {
+        recursive: true,
+      });
+      await mkdir(join(root, ".arcshape/cache"), { recursive: true });
+      await mkdir(join(root, ".arcshape/checkpoints"), { recursive: true });
+      await writeFile(join(root, ".gitignore"), "ignored.txt\n");
+      await writeFile(join(root, "ignored.txt"), "Ignored fixture bytes.\n");
+      await writeFile(
+        join(root, ".hidden-impact/untracked/note.md"),
+        "Hidden untracked fixture bytes.\n",
+      );
+      await writeFile(
+        join(root, ".arcshape/cache/index.json"),
+        "Cache fixture bytes.\n",
+      );
+      await writeFile(
+        join(root, ".arcshape/checkpoints/query.json"),
+        "Checkpoint fixture bytes.\n",
+      );
+      const untrackedArtifact = join(
+        root,
+        "docs/architecture/f-core/artifacts/BLK-untracked-inventory.md",
+      );
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git(["add", "--", ".gitignore", "docs/architecture/f-core/artifacts"]);
+      git(["commit", "--quiet", "-m", "seed read-only impact inventory"]);
+      git(["tag", "inventory-baseline"]);
+      await writeFile(
+        untrackedArtifact,
+        '---\nid: BLK-untracked-inventory\ntype: building-block\ntitle: Untracked inventory input\nsummary: Remains discoverable without staging.\narc42-section: "05"\nstatus: current\nresponsibility: Query fixture for untracked architecture input.\n---\nUntracked architecture bytes.\n',
+      );
+
+      const proposalSource = join(
+        root,
+        "docs/architecture/f-core/artifacts/ADR-0002.md",
+      );
+      const currentProposalSource = await readFile(proposalSource, "utf8");
+      const baseDigest = computeArchitectureDigestV1(
+        Buffer.from(currentProposalSource),
+      );
+      const proposalPath = join(root, "private/proposals/ADR-0002.md");
+      await mkdir(dirname(proposalPath), { recursive: true });
+      await writeFile(
+        proposalPath,
+        currentProposalSource
+          .replace(
+            "status: current\n",
+            `status: current\nreplaces:\n  id: arcshape:ADR-0002\n  hash: ${baseDigest}\n`,
+          )
+          .replace(
+            "Persist retry identity with reservation outcomes",
+            "Proposed retry identity for inventory check",
+          ),
+      );
+
+      const before = await fileSnapshot(root);
+      const beforePaths = before.map(([path]) => path.split(sep).join("/"));
+      for (const path of [
+        ".git/HEAD",
+        ".git/index",
+        ".git/refs/tags/inventory-baseline",
+        ".gitignore",
+        "ignored.txt",
+        ".hidden-impact/untracked/note.md",
+        ".arcshape/cache/index.json",
+        ".arcshape/checkpoints/query.json",
+        "docs/architecture/f-core/artifacts/BLK-untracked-inventory.md",
+        "private/proposals/ADR-0002.md",
+      ])
+        expect(beforePaths, path).toContain(path);
+
+      const operations = [
+        {
+          args: ["impact", "--id", "IF-RESERVE", "--format", "json"],
+          verify(result) {
+            expect(result.exitCode, result.error).toBe(0);
+            expect(JSON.parse(result.output).states.current.state).toBe(
+              "current",
+            );
+          },
+        },
+        {
+          args: [
+            "impact",
+            "--id",
+            "IF-RESERVE",
+            "--against",
+            "HEAD",
+            "--format",
+            "json",
+          ],
+          verify(result) {
+            expect(result.exitCode, result.error).toBe(0);
+            expect(JSON.parse(result.output).states.before.state).toBe(
+              "available",
+            );
+          },
+        },
+        {
+          args: [
+            "impact",
+            "--id",
+            "IF-RESERVE",
+            "--proposal",
+            proposalPath,
+            "--expect-base",
+            `arcshape:ADR-0002=${baseDigest}`,
+            "--format",
+            "json",
+          ],
+          verify(result) {
+            expect(result.exitCode, result.error).toBe(0);
+            expect(JSON.parse(result.output).states.proposed.state).toBe(
+              "available",
+            );
+          },
+        },
+        {
+          args: [
+            "impact",
+            "--id",
+            "IF-RESERVE",
+            "--against",
+            "missing-history-object",
+            "--format",
+            "json",
+          ],
+          verify(result) {
+            expect(result.exitCode).toBe(1);
+            expect(JSON.parse(result.output).states.before.state).toBe(
+              "unavailable",
+            );
+          },
+        },
+      ];
+      for (const { args, verify } of operations) {
+        const result = await query(root, args);
+        verify(result);
+        expect(await fileSnapshot(root)).toEqual(before);
+      }
+
+      const nonGitRoot = await fixture();
+      try {
+        const nonGitBefore = await fileSnapshot(nonGitRoot);
+        const nonGitCurrent = await query(nonGitRoot, [
+          "impact",
+          "--id",
+          "IF-RESERVE",
+          "--format",
+          "json",
+        ]);
+        expect(nonGitCurrent.exitCode, nonGitCurrent.error).toBe(0);
+        expect(JSON.parse(nonGitCurrent.output).states.current.state).toBe(
+          "current",
+        );
+        expect(await fileSnapshot(nonGitRoot)).toEqual(nonGitBefore);
+      } finally {
+        await rm(nonGitRoot, { recursive: true, force: true });
+      }
     } finally {
       await rm(root, { recursive: true, force: true });
     }
@@ -1707,7 +1883,7 @@ describe("bounded architecture queries", () => {
     }
   });
 
-  it("retries impact from a fresh graph after a provider-time source edit", async () => {
+  impactIntegrationTest("retries impact after provider edit", async () => {
     const root = await fixture();
     const sourcePath =
       "docs/architecture/f-core/artifacts/CTX-product-impact.md";
@@ -1717,6 +1893,23 @@ describe("bounded architecture queries", () => {
       await writeFile(
         sourceFile,
         `---\nid: CTX-product-impact\ntype: context-definition\ntitle: Product-bound impact\nsummary: Product provider retry fixture.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: ${productId}\n---\nOriginal body.\n`,
+      );
+      execFileSync("git", ["init", "--quiet"], { cwd: root });
+      execFileSync("git", ["config", "user.name", "ArcShape Test"], {
+        cwd: root,
+      });
+      execFileSync("git", ["config", "user.email", "test@example.invalid"], {
+        cwd: root,
+      });
+      execFileSync("git", ["add", "--", "docs/architecture/f-core/artifacts"], {
+        cwd: root,
+      });
+      execFileSync(
+        "git",
+        ["commit", "--quiet", "-m", "impact retry baseline"],
+        {
+          cwd: root,
+        },
       );
       const { calls } = await installProductProviderFixture(root, {
         mutateSource: sourcePath,
@@ -1731,6 +1924,8 @@ describe("bounded architecture queries", () => {
           "--id",
           "CTX-product-impact",
           "--include-product",
+          "--against",
+          "HEAD",
           "--format",
           "json",
         ],
@@ -1740,11 +1935,16 @@ describe("bounded architecture queries", () => {
           stderr: { write: (value) => (error += value) },
         },
       );
-      expect(result.exitCode).toBe(0);
+      expect(result.exitCode, `${error}\n${output}`).toBe(1);
       expect(error).toBe("");
       expect(output).toContain(
         '"sourceSnapshotFreshness":"verified-before-emission"',
       );
+      const report = JSON.parse(output);
+      expect(report.states.before.state).toBe("available");
+      expect(
+        report.changes.history.artifacts["arcshape:CTX-product-impact"],
+      ).toMatchObject({ content: { kind: "body-change" } });
       expect(await readFile(sourceFile, "utf8")).toContain(
         "Concurrent provider-time edit.",
       );
@@ -1757,6 +1957,124 @@ describe("bounded architecture queries", () => {
       ).toHaveLength(2);
     } finally {
       await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  impactIntegrationTest("rejects stale impact cursors", async () => {
+    const root = await fixture();
+    try {
+      const baseArgs = ["impact", "--id", "IF-RESERVE", "--limit", "1"];
+      const firstCurrent = await query(root, [...baseArgs, "--format", "json"]);
+      expect(firstCurrent.exitCode, firstCurrent.error).toBe(0);
+      const currentCursor = JSON.parse(firstCurrent.output).cursor;
+      expect(currentCursor).toBeTruthy();
+
+      const changedCurrentPath = join(
+        root,
+        "docs/architecture/f-core/artifacts/IF-RESERVE.md",
+      );
+      await writeFile(
+        changedCurrentPath,
+        `${await readFile(changedCurrentPath, "utf8")}\nCurrent inventory edit.\n`,
+      );
+      const changedCurrent = await query(root, [
+        ...baseArgs,
+        "--cursor",
+        currentCursor,
+        "--format",
+        "json",
+      ]);
+      expect(changedCurrent.exitCode).toBe(1);
+      expect(changedCurrent.error).toContain("CURSOR_STALE");
+
+      const targetPath = join(
+        root,
+        "docs/architecture/f-core/artifacts/ADR-0002.md",
+      );
+      const currentText = await readFile(targetPath, "utf8");
+      const baseDigest = computeArchitectureDigestV1(Buffer.from(currentText));
+      const proposalPath = join(root, "private/proposals/ADR-0002.md");
+      await mkdir(dirname(proposalPath), { recursive: true });
+      const makeProposal = (title) =>
+        currentText
+          .replace(
+            "status: current\n",
+            `status: current\nreplaces:\n  id: arcshape:ADR-0002\n  hash: ${baseDigest}\n`,
+          )
+          .replace("Persist retry identity with reservation outcomes", title);
+      await writeFile(proposalPath, makeProposal("Proposed retry identity"));
+      const proposalArgs = [
+        ...baseArgs,
+        "--proposal",
+        proposalPath,
+        "--expect-base",
+        `arcshape:ADR-0002=${baseDigest}`,
+      ];
+      const firstProposal = await query(root, [
+        ...proposalArgs,
+        "--format",
+        "json",
+      ]);
+      expect(firstProposal.exitCode, firstProposal.error).toBe(0);
+      const proposalCursor = JSON.parse(firstProposal.output).cursor;
+      expect(proposalCursor).toBeTruthy();
+      await writeFile(proposalPath, makeProposal("Reviewed retry identity"));
+      const changedProposal = await query(root, [
+        ...proposalArgs,
+        "--cursor",
+        proposalCursor,
+        "--format",
+        "json",
+      ]);
+      expect(changedProposal.exitCode, changedProposal.error).toBe(1);
+      expect(changedProposal.error).toContain("CURSOR_INVALID");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+
+    const historicalRoot = await fixture();
+    try {
+      const git = (args) =>
+        execFileSync("git", args, {
+          cwd: historicalRoot,
+          stdio: ["ignore", "pipe", "pipe"],
+        });
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git(["add", "--", "docs/architecture/f-core/artifacts"]);
+      git(["commit", "--quiet", "-m", "impact cursor history baseline"]);
+      const historyArgs = [
+        "impact",
+        "--id",
+        "IF-RESERVE",
+        "--against",
+        "HEAD",
+        "--limit",
+        "1",
+        "--format",
+        "json",
+      ];
+      const firstHistory = await query(historicalRoot, historyArgs);
+      expect(firstHistory.exitCode, firstHistory.error).toBe(0);
+      const historyCursor = JSON.parse(firstHistory.output).cursor;
+      expect(historyCursor).toBeTruthy();
+      await writeFile(
+        join(historicalRoot, "README.md"),
+        "A commit outside the architecture inventory.\n",
+      );
+      git(["add", "--", "README.md"]);
+      git(["commit", "--quiet", "-m", "advance historical base"]);
+      const changedHistory = await query(historicalRoot, [
+        ...historyArgs.slice(0, -2),
+        "--cursor",
+        historyCursor,
+        ...historyArgs.slice(-2),
+      ]);
+      expect(changedHistory.exitCode, changedHistory.error).toBe(1);
+      expect(changedHistory.error).toContain("CURSOR_INVALID");
+    } finally {
+      await rm(historicalRoot, { recursive: true, force: true });
     }
   });
 
@@ -3298,6 +3616,233 @@ describe("bounded architecture queries", () => {
           (item) => item.targetId === "arcshape:CTX-impact",
         ).status,
       ).toBe("missing");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 20_000);
+
+  it("keeps citation status, navigation and lifecycle observations independent across impact states", async () => {
+    const root = await mkdtemp(
+      join(tmpdir(), "arcshape-impact-citation-asof-"),
+    );
+    const git = (args) =>
+      execFileSync("git", args, {
+        cwd: root,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    const targetPath = "docs/architecture/01-introduction/CTX-impact-asof.md";
+    const targetFile = join(root, targetPath);
+    const target =
+      '---\nid: CTX-impact-asof\ntype: context-definition\ntitle: As-of context\nsummary: Stable citation target.\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: Historical and current observations are separate.\n---\nStable body.\n';
+    const digest = `sha256-v1:${createHash("sha256")
+      .update(target)
+      .digest("hex")}`;
+    const consumers = {
+      malformed: "docs/consumers/malformed.md",
+      unsupported: "docs/consumers/unsupported.md",
+      unavailable: "docs/consumers/unavailable.md",
+    };
+    const link =
+      "[As-of context](<../architecture/01-introduction/CTX-impact-asof.md>)\n";
+    try {
+      await mkdir(join(root, "docs/architecture/01-introduction"), {
+        recursive: true,
+      });
+      await mkdir(join(root, "docs/consumers"), { recursive: true });
+      await writeFile(targetFile, target);
+      for (const consumerPath of Object.values(consumers))
+        await writeFile(
+          join(root, consumerPath),
+          `${link}<!-- arcshape:cite id="CTX-impact-asof" hash="${digest}" -->\n`,
+        );
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git(["add", "--", targetPath, ...Object.values(consumers)]);
+      git(["commit", "--quiet", "-m", "seed citation as-of observations"]);
+      const base = git(["rev-parse", "HEAD"]).toString().trim();
+
+      await writeFile(
+        join(root, consumers.malformed),
+        `${link}<!-- arcshape:cite id="CTX-impact-asof" hash="${digest}" extra="unsupported" -->\n`,
+      );
+      await writeFile(
+        join(root, consumers.unsupported),
+        `${link}<!-- arcshape:cite id="CTX-impact-asof" hash="sha512-v1:${"0".repeat(64)}" -->\n`,
+      );
+      await writeFile(
+        targetFile,
+        Buffer.concat([Buffer.from(target), Buffer.from([0xff])]),
+      );
+
+      const result = await query(root, [
+        "impact",
+        "--id",
+        "CTX-impact-asof",
+        "--against",
+        "HEAD",
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode).toBe(0);
+      const report = JSON.parse(result.output);
+      expect(report.states).toMatchObject({
+        before: { state: "available", provenance: { revision: base } },
+        current: { state: "current" },
+      });
+
+      const observation = (state, path) =>
+        report.citations[state].observations.find(
+          (item) => item.consumer === path,
+        );
+      for (const consumerPath of Object.values(consumers)) {
+        expect(observation("before", consumerPath)).toMatchObject({
+          targetId: "arcshape:CTX-impact-asof",
+          status: "current",
+          targetPath,
+          targetLifecycle: "current",
+          navigationStatus: "current",
+          navigationPath: "../architecture/01-introduction/CTX-impact-asof.md",
+        });
+      }
+      expect(observation("current", consumers.malformed)).toMatchObject({
+        status: "malformed",
+        targetLifecycle: "current",
+        navigationStatus: "current",
+        navigationPath: "../architecture/01-introduction/CTX-impact-asof.md",
+        diagnostics: expect.arrayContaining(["UNKNOWN_ATTRIBUTE"]),
+      });
+      expect(observation("current", consumers.unsupported)).toMatchObject({
+        status: "unsupported",
+        targetLifecycle: "current",
+        navigationStatus: "current",
+        navigationPath: "../architecture/01-introduction/CTX-impact-asof.md",
+        diagnostics: expect.arrayContaining(["UNSUPPORTED_HASH_VERSION"]),
+      });
+      expect(observation("current", consumers.unavailable)).toMatchObject({
+        status: "unavailable",
+        targetLifecycle: "current",
+        navigationStatus: "current",
+        navigationPath: "../architecture/01-introduction/CTX-impact-asof.md",
+        diagnostics: expect.arrayContaining(["TARGET_ENCODING_INVALID"]),
+      });
+      expect(report.citations.before.source).toBe("git-objects");
+      expect(report.citations.current.source).toBe("memory");
+      expect(Buffer.byteLength(result.output, "utf8")).toBeLessThanOrEqual(
+        16 * 1024,
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 20_000);
+
+  it("retains before-only incoming paths and removed pinned consumers in history", async () => {
+    const root = await mkdtemp(
+      join(tmpdir(), "arcshape-impact-before-only-incoming-"),
+    );
+    const git = (args) =>
+      execFileSync("git", args, {
+        cwd: root,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    const artifacts = "docs/architecture/f-core/artifacts";
+    const targetPath = `${artifacts}/BLK-HISTORY-TARGET.md`;
+    const referrerPath = `${artifacts}/BLK-HISTORY-INCOMING.md`;
+    const consumerPath = "docs/consumers/historical-interface.md";
+    const target =
+      '---\nid: BLK-HISTORY-TARGET\ntype: building-block\ntitle: Historical target block\nsummary: Block retained after its incoming edge is removed.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nresponsibility: Retains its current identity after the incoming edge is removed.\n---\nThe authored block remains current.\n';
+    const referrer =
+      '---\nid: BLK-HISTORY-INCOMING\ntype: building-block\ntitle: Historical referrer\nsummary: Refers to the historical target block.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nresponsibility: Owns the historical incoming relationship.\npart-of: BLK-HISTORY-TARGET\n---\nThe referrer belongs to the target block.\n';
+    const digest = `sha256-v1:${createHash("sha256")
+      .update(target)
+      .digest("hex")}`;
+    try {
+      await mkdir(join(root, artifacts), { recursive: true });
+      await mkdir(join(root, "docs/consumers"), { recursive: true });
+      await writeFile(join(root, targetPath), target);
+      await writeFile(join(root, referrerPath), referrer);
+      await writeFile(
+        join(root, consumerPath),
+        `<!-- arcshape:cite id="BLK-HISTORY-TARGET" hash="${digest}" -->\n`,
+      );
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git(["add", "--", targetPath, referrerPath, consumerPath]);
+      git(["commit", "--quiet", "-m", "seed historical incoming citation"]);
+      const base = git(["rev-parse", "HEAD"]).toString().trim();
+
+      await writeFile(
+        join(root, referrerPath),
+        referrer
+          .replace(
+            "responsibility: Owns the historical incoming relationship.",
+            "responsibility: No longer belongs to the target block.",
+          )
+          .replace("part-of: BLK-HISTORY-TARGET\n", ""),
+      );
+      await rm(join(root, consumerPath));
+
+      const result = await query(root, [
+        "impact",
+        "--id",
+        "BLK-HISTORY-TARGET",
+        "--direction",
+        "incoming",
+        "--against",
+        "HEAD",
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode, result.error).toBe(0);
+      const report = JSON.parse(result.output);
+      expect(report.states).toMatchObject({
+        before: { state: "available", provenance: { revision: base } },
+        current: { state: "current" },
+      });
+
+      const incomingPaths = (state) =>
+        report.candidates.flatMap((candidate) =>
+          (candidate.paths ?? [])
+            .filter((path) => path.state === state)
+            .map((path) => [
+              candidate.id,
+              path.steps.map((step) => [
+                step.from,
+                step.relation,
+                step.to,
+                step.source,
+              ]),
+            ]),
+        );
+      expect(incomingPaths("before")).toContainEqual([
+        "arcshape:BLK-HISTORY-INCOMING",
+        [
+          [
+            "arcshape:BLK-HISTORY-INCOMING",
+            "part-of",
+            "arcshape:BLK-HISTORY-TARGET",
+            referrerPath,
+          ],
+        ],
+      ]);
+      expect(incomingPaths("current")).toEqual([]);
+
+      expect(report.citations.before.observations).toContainEqual(
+        expect.objectContaining({
+          consumer: consumerPath,
+          targetId: "arcshape:BLK-HISTORY-TARGET",
+          status: "current",
+          targetPath,
+          targetLifecycle: "current",
+        }),
+      );
+      expect(report.citations.current.coverage.consumers).not.toContain(
+        consumerPath,
+      );
+      expect(report.citations.current.observations).not.toContainEqual(
+        expect.objectContaining({ consumer: consumerPath }),
+      );
     } finally {
       await rm(root, { recursive: true, force: true });
     }

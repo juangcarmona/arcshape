@@ -1,0 +1,21 @@
+{
+  "source": "9b8b4ab8fd5191acdeb8724177613c95929b5367",
+  "parent": "3bedd9af0f9745835ec5004c9ec1103511c6df64",
+  "integratedSource": "e6c0ce8edea3223a9c6c72c3e36a2d3282d74d79",
+  "review": "Sol admits whole task 3.3 after the Windows path projection correction and integrated PASS; fulfilled.",
+  "passed": 3,
+  "log": "integrated.log",
+  "logSha256": "e9001a7898a0fd6d3926bccfaee03304fa5df42965c2fc1119bcfacf1bf294b3",
+  "coverage": [
+    "Recursive regular-file byte inventories include hidden, ignored, untracked authored, cache/checkpoint files and the complete Git directory, with explicit HEAD/index/tag ref membership.",
+    "Inventories unchanged after current, historical, guarded proposal and unavailable-history impact calls; non-Git current-only operation also preserves bytes.",
+    "Only diagnostic path membership normalizes Windows separators; recursive before/after byte tuples stay unchanged.",
+    "Static Git callsites and existing documentation support the no fetch/checkout/stash/reset/stage contract; no independent process invocation trace is claimed.",
+    "Existing bounded integration fixture budget applies to exactly three multistep tests; CLI and latency targets remain unchanged."
+  ],
+  "limits": [
+    "Whole task 3.2 remains open for history-read mutation and repeated SOURCE_CHANGED observations.",
+    "Linux integrated results do not establish hosted Windows results for these new cases.",
+    "No packed/platform, performance, human or stable qualification is implied."
+  ]
+}

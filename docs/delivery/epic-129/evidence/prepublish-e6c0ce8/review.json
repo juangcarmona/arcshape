@@ -1,0 +1,84 @@
+{
+  "sourceBase": "e6c0ce8edea3223a9c6c72c3e36a2d3282d74d79",
+  "verifiedWorkingTree": "Includes task 3.3 admission and delivery evidence committed with this record.",
+  "sourceParity": "Production packages, scripts, workflows, package/lock and TypeScript config exactly equal ee856e5 / public 5be9b95; type/build reuse their hosted passing evidence.",
+  "static": {
+    "format": "pass",
+    "lint": "pass"
+  },
+  "nativeAll": {
+    "totals": {
+      "items": 24,
+      "passed": 24,
+      "failed": 0
+    },
+    "byType": {
+      "change": {
+        "items": 17,
+        "passed": 17,
+        "failed": 0
+      },
+      "spec": {
+        "items": 7,
+        "passed": 7,
+        "failed": 0
+      }
+    }
+  },
+  "strictCurrentChanges": {
+    "totals": {
+      "items": 17,
+      "passed": 17,
+      "failed": 0
+    },
+    "byType": {
+      "change": {
+        "items": 17,
+        "passed": 17,
+        "failed": 0
+      }
+    }
+  },
+  "citations": {
+    "totalDocuments": 72,
+    "currentDocuments": 72,
+    "bound": 69,
+    "exempt": 3,
+    "unclassified": 0,
+    "totalCitations": 698,
+    "current": 698,
+    "stale": 0,
+    "tampered": 0,
+    "unresolved": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+  "citationPopulationParity": "Complete current result matches prepublish-9eb2a2c/citations-current.json after ignoring line numbers and ordering; multiplicity preserved.",
+  "impactProgress": {
+    "total": 14,
+    "complete": 9,
+    "remaining": 5
+  },
+  "raw": [
+    {
+      "kind": "nativeAll",
+      "privatePath": "/tmp/epic129-next-native-all.json",
+      "sha256": "9abfca9158ceb4b391d2cd33c6cf8681e566cf2764f609f8ec9472b8810f1ec4"
+    },
+    {
+      "kind": "strictCurrentChanges",
+      "privatePath": "/tmp/epic129-next-native-strict.json",
+      "sha256": "d83e7aa1f22636c65ecc72a84021b52076196994aba2e7669e9d6c63271d42fe"
+    },
+    {
+      "kind": "citations",
+      "privatePath": "/tmp/epic129-next-pins.json",
+      "sha256": "593328161397e8ff84b011de594fdf7a2637b98ff6d9fd921abd738926db59b1"
+    }
+  ],
+  "limits": [
+    "Known canonical global strict requirement/citation length conflict remains; all current changes pass strict validation.",
+    "New test-only platform matrix pending; prior 5be Windows packed tests pass but do not cover the new provider/impact cases.",
+    "Full performance protocol is still running; six real readers remain unrun."
+  ]
+}

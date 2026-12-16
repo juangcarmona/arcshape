@@ -1,0 +1,17 @@
+
+> test
+> vitest run tests/architecture-queries.test.mjs -t checks read-only impact files|retries impact after provider edit|rejects stale impact cursors --reporter=default
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+ ✓ tests/architecture-queries.test.mjs (56 tests | 53 skipped) 5175ms
+     ✓ checks read-only impact files  2246ms
+     ✓ retries impact after provider edit  827ms
+     ✓ rejects stale impact cursors  2097ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 53 skipped (56)
+   Start at  14:37:24
+   Duration  6.29s (transform 559ms, setup 0ms, import 776ms, tests 5.17s, environment 0ms)
+

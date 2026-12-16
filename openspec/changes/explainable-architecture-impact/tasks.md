@@ -17,7 +17,7 @@
 - [x] 2.1 Factor the existing shared compiler byte-source boundary only as needed for historical input; verify F-CORE filesystem output remains byte-equivalent and invalid partial projections never become valid cached graphs; document historical adapter support.
 - [ ] 2.2 Implement bounded argv-only Git-object reading with literal/NUL-safe paths, replacement objects disabled and verified no-lazy-fetch capability; verify historical config/roots/exclusions, missing shallow/promisor objects, unknown contracts, unsupported symlink/gitlink modes, resource limits and no historical code/filter execution or repository writes.
 - [x] 2.3 Build deterministic F-HISTORY commits plus a dirty working proposal and separately authored expected change/path manifests; verify additions, body/field modifications, stable-ID moves, removals and changed deployment/runtime/composition edges remain distinct.
-- [ ] 2.4 Preserve before-only incoming paths and native citation consumers across deletion/edge removal using the actual shared #134 logic; verify current/stale/missing/malformed/unsupported/unavailable observations and independent navigation/lifecycle provenance; document as-of-state semantics.
+- [x] 2.4 Preserve before-only incoming paths and native citation consumers across deletion/edge removal using the actual shared #134 logic; verify current/stale/missing/malformed/unsupported/unavailable observations and independent navigation/lifecycle provenance; document as-of-state semantics.
 
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-IMPACT" digest="sha256:4de961e25c2fc3d492a941598883157f44ab9d88eedcc20affaf6717112a1c49" -->
@@ -27,7 +27,7 @@
 
 - [x] 3.1 Integrate actual #132 replacements/removals/absence guards with bounded base/proposed explanations; verify stale/missing guards, colliding additions and invalid after-state return exit 1 with useful partial evidence; document immediate revalidation before manual incorporation without promotion or auto-refresh.
 - [ ] 3.2 Use shared selected-byte/final-snapshot checks and whole-operation retry; verify actual concurrent current changes during history/selected reads cause consistent retry or repeated SOURCE_CHANGED, and cursors reject changed current/proposal/base provenance.
-- [ ] 3.3 Verify recursive hidden/ignored/untracked/file/cache/checkpoint and Git HEAD/index/ref inventories before/after current/history/proposal and unavailable-history paths; document current-only non-Git operation and zero fetch/checkout/stash/reset/stage behavior.
+- [x] 3.3 Verify recursive hidden/ignored/untracked/file/cache/checkpoint and Git HEAD/index/ref inventories before/after current/history/proposal and unavailable-history paths; document current-only non-Git operation and zero fetch/checkout/stash/reset/stage behavior.
 - [x] 3.4 Integrate explicit optional #135 public provider paths with accurate current-provider versus historical-product provenance; verify standalone installed/absent default loads no provider and unavailable requested checks remain unavailable without copied definitions.
 
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
@@ -53,3 +53,7 @@ Task 3.1 is admitted after Sol reviewed `33b2c4e` and root passed its focused pu
 Task 3.4 is admitted after Sol reviewed `4db0c21` and its frozen public-CLI test passed with actual ProductShape 0.26.0. [Source binding and result](../../../docs/delivery/issue-137/evidence/public-provider-4db0c21/review.json) distinguish current metadata from unavailable historical product state. Earlier absence/disabled/default cases supply the remaining boundary checks; packed/platform qualification remains separate.
 
 Task 2.3 is admitted after Sol reviewed `b3b65008` and root passed the merged three-case impact run. [Exact evidence](../../../docs/delivery/issue-137/evidence/history-manifest-b3b6500/review.json) binds reproducible Git fixture inputs, the complete independent change manifest, dirty/guarded proposals and literal before/current/proposed deployment paths. An unrelated old-test direction edit was excluded. Other history and qualification tasks remain open.
+
+Task 2.4 is admitted after Sol reviewed `a4b6a57` and root passed its merged historical-only incoming path and consumer case. [Exact evidence](../../../docs/delivery/issue-137/evidence/before-only-a4b6a57/review.json) complements the six-state citation cases and as-of guidance. Historical paths and consumers remain visible after their current counterparts disappear.
+
+Task 3.3 is admitted after Sol reviewed `9b8b4ab` and root passed the three integrated inventory/retry/cursor cases. [Exact evidence](../../../docs/delivery/issue-137/evidence/readonly-9b8b4ab/review.json) retains recursive file and Git byte comparisons across each requested query mode and non-Git current operation. No process-invocation trace or completion of task 3.2 is claimed.

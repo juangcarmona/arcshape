@@ -1,0 +1,16 @@
+
+> test
+> vitest run tests/architecture-queries.test.mjs -t retries impact from a fresh graph|rejects impact cursors after current, proposal, or historical provenance changes --reporter=default --disableConsoleIntercept
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-137-impact-source-retry-cursor
+
+ ✓ tests/architecture-queries.test.mjs (53 tests | 51 skipped) 3567ms
+     ✓ retries impact from a fresh graph after a provider-time source edit  1217ms
+     ✓ rejects impact cursors after current, proposal, or historical provenance changes  2347ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 51 skipped (53)
+   Start at  14:24:24
+   Duration  5.07s (transform 941ms, setup 0ms, import 1.23s, tests 3.57s, environment 0ms)
+
