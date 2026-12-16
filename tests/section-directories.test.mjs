@@ -373,22 +373,33 @@ describe("architecture section directories", () => {
     });
   });
 
-  it("reports a missing proposed relation endpoint through runValidate", async () => {
+  it("reports a proposed interface with an invalid owner kind through runValidate", async () => {
     const fixture = await makeFixture();
+    await writeGraphArtifact(
+      fixture.root,
+      "docs/architecture/01-introduction-and-goals/wrong-owner.md",
+      "CTX-WRONG-OWNER",
+      "context-definition",
+      "01",
+      [
+        "category: purpose",
+        "definition: A context definition cannot own an interface.",
+      ],
+    );
     const proposalDirectory = join(fixture.root, "docs", "proposals");
     await mkdir(proposalDirectory, { recursive: true });
     await writeFile(
-      join(proposalDirectory, "orphan.md"),
+      join(proposalDirectory, "invalid-interface.md"),
       [
         "---",
-        "id: BLK-ORPHAN",
-        "type: building-block",
-        "title: Orphan block",
-        "summary: Orphan block proposal.",
-        'arc42-section: "05"',
+        "id: IF-INVALID-OWNER",
+        "type: interface",
+        "title: Invalid owner interface",
+        "summary: Interface proposal whose owner has the wrong kind.",
+        'arc42-section: "06"',
         "status: proposed",
-        "responsibility: Owns an isolated block.",
-        "part-of: BLK-MISSING",
+        "owner: CTX-WRONG-OWNER",
+        "interface-contract: A bounded interface contract.",
         "---",
         "",
       ].join("\n"),
@@ -403,7 +414,11 @@ describe("architecture section directories", () => {
     expect(result.result.checks.proposal).toMatchObject({
       status: "invalid",
       diagnostics: [
-        expect.objectContaining({ code: "RELATIONSHIP_TARGET_MISSING" }),
+        expect.objectContaining({
+          code: "RELATIONSHIP_TARGET_KIND_INVALID",
+          file: "docs/proposals/invalid-interface.md",
+          field: "owner",
+        }),
       ],
     });
   });
