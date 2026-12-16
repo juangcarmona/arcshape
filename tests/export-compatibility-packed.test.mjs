@@ -255,6 +255,35 @@ describe("packed export compatibility", () => {
         expect(vaultRepresentation).not.toContain("docs/consumer-notes");
         await expectByteInventory(fixture, initialInventory, ["vault/"]);
 
+        const vaultManifestPath = join(vaultTarget, ".arcshape-sync.json");
+        const vaultManifestBeforeConflict = await readFile(vaultManifestPath);
+        const editedReadmePath = join(vaultTarget, "README.md");
+        const localReadmeEdit = Buffer.from(
+          "# Local vault edit\n\nOwned by the vault user.\n",
+        );
+        await writeFile(editedReadmePath, localReadmeEdit);
+        const vaultBeforeConflict = await byteInventory(vault);
+        const vaultConflict = await runInstalledCli(
+          `${shape} Obsidian local edit conflict`,
+          publicBin,
+          fixture,
+          ["sync", "obsidian", "--vault", vault],
+        );
+        expect(vaultConflict.exitCode).toBe(1);
+        expect(JSON.parse(vaultConflict.stdout).conflicts).toContainEqual(
+          expect.objectContaining({
+            path: "README.md",
+            reason:
+              "vault copy has local edits; review or reconcile it manually",
+          }),
+        );
+        await expectByteInventory(vault, vaultBeforeConflict);
+        expect(await readFile(editedReadmePath)).toEqual(localReadmeEdit);
+        expect(await readFile(vaultManifestPath)).toEqual(
+          vaultManifestBeforeConflict,
+        );
+        await assertArchitectureUnchanged("after Obsidian edit conflict");
+
         const confluenceDryRun = await runInstalledCli(
           `${shape} Confluence dry run`,
           publicBin,
@@ -337,6 +366,69 @@ describe("packed export compatibility", () => {
             path: `/wiki/api/v2/pages/${pageId}`,
           }),
         ]);
+
+        const confluenceManifestPath = join(
+          fixture,
+          ".arcshape/confluence-sync",
+          `${pageId}.json`,
+        );
+        const confluenceManifestBeforeConflict = await readFile(
+          confluenceManifestPath,
+        );
+        const localPageEdit = "<p>Local Confluence edit remains owned.</p>";
+        const remotePage = endpoint.pages.get(pageId);
+        remotePage.body.storage.value = localPageEdit;
+        remotePage.version.number += 1;
+        const requestsBeforeConflict = endpoint.requests.filter(
+          (request) => request.pageId === pageId,
+        ).length;
+        const confluenceConflict = await runInstalledCli(
+          `${shape} Confluence remote edit conflict`,
+          publicBin,
+          fixture,
+          [
+            "sync",
+            "confluence",
+            "--base-url",
+            endpoint.baseUrl,
+            "--page-id",
+            pageId,
+          ],
+          confluenceEnvironment(tls.certificatePath),
+        );
+        expect(confluenceConflict.exitCode).toBe(1);
+        expect(JSON.parse(confluenceConflict.stdout)).toEqual(
+          expect.objectContaining({
+            action: "conflict",
+            pageId,
+            reason: expect.stringContaining(
+              "changed since ArcShape last synchronized it",
+            ),
+          }),
+        );
+        expect(remotePage.body.storage.value).toBe(localPageEdit);
+        expect(remotePage.version.number).toBe(3);
+        expect(
+          endpoint.requests.filter((request) => request.pageId === pageId),
+        ).toHaveLength(requestsBeforeConflict + 1);
+        expect(
+          endpoint.requests
+            .filter((request) => request.pageId === pageId)
+            .at(-1),
+        ).toEqual(
+          expect.objectContaining({
+            method: "GET",
+            path: `/wiki/api/v2/pages/${pageId}`,
+          }),
+        );
+        expect(await readFile(confluenceManifestPath)).toEqual(
+          confluenceManifestBeforeConflict,
+        );
+        await assertArchitectureUnchanged("after Confluence edit conflict");
+        await expectByteInventory(fixture, initialInventory, [
+          "vault/",
+          `.arcshape/confluence-sync/${pageId}.json`,
+        ]);
       }),
     210_000,
   );
@@ -393,7 +485,7 @@ async function runInstalledCli(
       runCommand(process.execPath, [publicBin, ...args], {
         cwd,
         env: { ...process.env, ...extraEnvironment },
-        timeoutMs: 45_000,
+        timeoutMs: 30_000,
       }),
     );
   } catch (error) {
