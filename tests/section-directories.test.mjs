@@ -288,6 +288,163 @@ describe("architecture section directories", () => {
     expect(result.result.coverage.typedArtifacts.nodes).toBe(0);
   });
 
+  it("keeps validator checks truthful with an empty configured architecture source and corrupt cache", async () => {
+    const fixture = await makeFixture();
+    await mkdir(join(fixture.root, "design"), { recursive: true });
+    await writeFile(join(fixture.root, "design", "README.md"), "# Design\n");
+    await mkdir(join(fixture.root, ".arcshape", "cache"), {
+      recursive: true,
+    });
+    await writeFile(
+      join(fixture.root, ".arcshape", "config.yaml"),
+      "schema: arcshape/v1\narchitecture-roots: [design]\nconsumer-roots: [design]\n",
+    );
+    await writeFile(
+      join(fixture.root, ".arcshape", "cache", "index-v2.json"),
+      "{corrupt cache",
+    );
+
+    const result = await runValidate(["--strict"], {
+      cwd: fixture.root,
+      emit: false,
+    });
+
+    expect(result.exitCode).toBe(1);
+    expect(result.result.checks).toMatchObject({
+      graph: { status: "verified", coverage: { nodes: 0, edges: 0 } },
+      structure: { status: "invalid" },
+      nativeCitations: {
+        status: "unavailable",
+        required: true,
+        diagnostics: [
+          expect.objectContaining({ code: "CITATION_SCOPE_UNAVAILABLE" }),
+        ],
+      },
+      sourceSnapshot: { status: "verified" },
+    });
+    expect(result.result.coverage.typedArtifacts).toEqual({
+      nodes: 0,
+      edges: 0,
+    });
+  });
+
+  it("reports a stale expected proposal base through runValidate", async () => {
+    const fixture = await makeFixture();
+    await writeGraphArtifact(
+      fixture.root,
+      "docs/architecture/01-introduction-and-goals/base.md",
+      "CTX-PROPOSAL-BASE",
+      "context-definition",
+      "01",
+      ["category: purpose", "definition: Existing proposal base."],
+    );
+    const base = await compileArchitectureGraph(fixture.root);
+    const baseNode = base.graph.nodes.find(
+      ({ id }) => id === "arcshape:CTX-PROPOSAL-BASE",
+    );
+    const proposalDirectory = join(fixture.root, "docs", "proposals");
+    await mkdir(proposalDirectory, { recursive: true });
+    await writeFile(
+      join(proposalDirectory, "addition.md"),
+      nativeArtifact("CTX-PROPOSAL-BASE", "Proposal replacement", "proposed", [
+        "replaces:",
+        `  id: ${baseNode.id}`,
+        `  hash: ${baseNode.sourceDigest}`,
+      ]),
+    );
+
+    const result = await runValidate(
+      [
+        "--proposal",
+        "docs/proposals",
+        "--expect-base",
+        `${baseNode.id}=sha256-v1:${"0".repeat(64)}`,
+        "--format",
+        "json",
+      ],
+      { cwd: fixture.root, emit: false },
+    );
+
+    expect(result.exitCode).toBe(1);
+    expect(result.result.checks.proposal).toMatchObject({
+      status: "invalid",
+      required: true,
+      diagnostics: [expect.objectContaining({ code: "PROPOSAL_BASE_STALE" })],
+    });
+  });
+
+  it("reports a missing proposed relation endpoint through runValidate", async () => {
+    const fixture = await makeFixture();
+    const proposalDirectory = join(fixture.root, "docs", "proposals");
+    await mkdir(proposalDirectory, { recursive: true });
+    await writeFile(
+      join(proposalDirectory, "orphan.md"),
+      [
+        "---",
+        "id: BLK-ORPHAN",
+        "type: building-block",
+        "title: Orphan block",
+        "summary: Orphan block proposal.",
+        'arc42-section: "05"',
+        "status: proposed",
+        "responsibility: Owns an isolated block.",
+        "part-of: BLK-MISSING",
+        "---",
+        "",
+      ].join("\n"),
+    );
+
+    const result = await runValidate(
+      ["--proposal", "docs/proposals", "--format", "json"],
+      { cwd: fixture.root, emit: false },
+    );
+
+    expect(result.exitCode).toBe(1);
+    expect(result.result.checks.proposal).toMatchObject({
+      status: "invalid",
+      diagnostics: [
+        expect.objectContaining({ code: "RELATIONSHIP_TARGET_MISSING" }),
+      ],
+    });
+  });
+
+  it("reports a cited target removed by a guarded proposal through runValidate", async () => {
+    const fixture = await makeFixture();
+    const section = join(fixture.docsDir, "01-introduction-and-goals");
+    const targetPath = join(section, "removable-target.md");
+    await writeFile(
+      targetPath,
+      nativeArtifact("CTX-REMOVABLE-TARGET", "Removable target"),
+    );
+    const digest = computeArchitectureDigestV1(await readFile(targetPath));
+    await writeFile(
+      join(section, "citing-consumer.md"),
+      `# Citing consumer\n\n<!-- arcshape:cite id="CTX-REMOVABLE-TARGET" hash="${digest}" -->\n`,
+    );
+    const base = await compileArchitectureGraph(fixture.root);
+    const target = base.graph.nodes.find(
+      ({ id }) => id === "arcshape:CTX-REMOVABLE-TARGET",
+    );
+
+    const result = await runValidate(
+      [
+        "--strict",
+        "--remove",
+        target.id,
+        "--expect-base",
+        `${target.id}=${target.sourceDigest}`,
+      ],
+      { cwd: fixture.root, emit: false },
+    );
+
+    expect(result.exitCode).toBe(1);
+    expect(result.result.checks.proposal).toMatchObject({ status: "verified" });
+    expect(result.result.checks.proposalCitations).toMatchObject({
+      status: "invalid",
+      diagnostics: [expect.objectContaining({ code: "TARGET_MISSING" })],
+    });
+  });
+
   it.each([
     ["strict, no marker", ["--strict"], false],
     ["strict, marker", ["--strict"], true],

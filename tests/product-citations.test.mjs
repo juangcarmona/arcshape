@@ -293,6 +293,73 @@ describe("ProductShape citation validation", () => {
     15_000,
   );
 
+  it.each([
+    ["compatibility", [], 0, "warning"],
+    ["strict", ["--strict"], 1, "error"],
+  ])(
+    "reports a stale ProductShape pin through runValidate in %s mode and both output formats",
+    async (mode, modeArgs, expectedExit, severity) => {
+      const root = await makeRepository(true);
+      await writeCitation(root, "FR-ARC42-DOCUMENTATION", "0".repeat(64));
+
+      for (const format of ["json", "text"]) {
+        const expectedStream =
+          format === "json" || expectedExit === 0 ? "stdout" : "stderr";
+        const output = { stdout: "", stderr: "" };
+        const result = await runValidate(
+          [...modeArgs, "--citations", "--format", format],
+          {
+            cwd: root,
+            productShapeCliPath,
+            stdout: { write: (chunk) => (output.stdout += chunk) },
+            stderr: { write: (chunk) => (output.stderr += chunk) },
+          },
+        );
+
+        expect(result.exitCode, `${mode}/${format}`).toBe(expectedExit);
+        expect(result.result.valid, `${mode}/${format}`).toBe(
+          expectedExit === 0,
+        );
+        expect(result.result.checks.productCitations).toMatchObject({
+          status: "stale",
+          required: true,
+          diagnostics: [
+            expect.objectContaining({ severity, code: "PRODUCT061" }),
+          ],
+        });
+        expect(result.result.productCitations.summary).toMatchObject({
+          total: 1,
+          stale: 1,
+        });
+        if (format === "json") {
+          const rendered = JSON.parse(output[expectedStream]);
+          expect(rendered).toMatchObject({
+            valid: expectedExit === 0,
+            mode,
+            checks: {
+              productCitations: {
+                status: "stale",
+                required: true,
+              },
+            },
+          });
+        } else {
+          expect(output[expectedStream]).toContain(
+            `${expectedExit === 0 ? "Valid" : "Invalid"} arc42 documentation`,
+          );
+          expect(output[expectedStream]).toContain(
+            "stale            productCitations",
+          );
+          expect(output[expectedStream]).toContain(`${severity} PRODUCT061`);
+        }
+        expect(output[expectedStream]).not.toMatch(
+          /verified\s+productCitations|"productCitations"\s*:\s*\{\s*"status"\s*:\s*"verified"/,
+        );
+      }
+    },
+    30_000,
+  );
+
   it("requires the absent optional verifier for live PDaC citations", async () => {
     const root = await makeRepository(true);
     await writeCitation(root, "FR-ARC42-DOCUMENTATION");
