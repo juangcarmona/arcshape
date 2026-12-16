@@ -4373,7 +4373,12 @@ describe("bounded architecture queries", () => {
           "json",
         ]);
         expect(canonicalizedPage.exitCode, canonicalizedPage.error).toBe(0);
-        expect(JSON.parse(canonicalizedPage.output).candidates).toHaveLength(1);
+        const nextPageReport = JSON.parse(canonicalizedPage.output);
+        expect(nextPageReport.candidates).toHaveLength(1);
+        expect(firstPageReport.candidates).toHaveLength(1);
+        expect(nextPageReport.candidates[0].id).not.toBe(
+          firstPageReport.candidates[0].id,
+        );
 
         for (const changedFilter of [
           ["--type", "participant"],
