@@ -101,7 +101,10 @@ export function isPathWithin(
   path,
   pathApi = { relative, isAbsolute, sep },
 ) {
-  const rel = pathApi.relative(root, path);
+  return isRelativePathWithin(pathApi.relative(root, path), pathApi);
+}
+
+function isRelativePathWithin(rel, pathApi = { isAbsolute, sep }) {
   const separator = pathApi.sep ?? sep;
   return (
     !pathApi.isAbsolute(rel) &&
@@ -109,6 +112,30 @@ export function isPathWithin(
   );
 }
 const inside = (root, path) => isPathWithin(root, path);
+
+function canonicalPathWithin(root, path) {
+  if (sep !== "/") return inside(root, path);
+  if (root === sep) return path.startsWith(sep);
+  const prefix = root.endsWith(sep) ? root : `${root}${sep}`;
+  return path === root || path.startsWith(prefix);
+}
+
+function containedPathPlan(root, path) {
+  const absolute = resolve(path);
+  const relativePath = relative(root, absolute);
+  if (!isRelativePathWithin(relativePath)) throw new Error("PATH_ESCAPE");
+  const components = relativePath.split(sep).filter(Boolean);
+  const componentPaths = [];
+  let current = root;
+  for (const component of components) {
+    current = current.endsWith(sep)
+      ? `${current}${component}`
+      : `${current}${sep}${component}`;
+    componentPaths.push(current);
+  }
+  return { absolute, componentPaths };
+}
+
 const usePortableSyncRealpath =
   process.platform === "linux" &&
   !process.report?.getReport?.()?.header?.glibcVersionRuntime;
@@ -126,33 +153,29 @@ async function resolveContainedPath(
   path,
   { rejectSymlinks = false } = {},
 ) {
-  const absolute = resolve(path);
-  if (!inside(root, absolute)) throw new Error("PATH_ESCAPE");
-  const parts = relative(root, absolute).split(sep).filter(Boolean);
-  let current = root;
+  const plan = containedPathPlan(root, path);
   let realPath = root;
   let info = await lstat(root);
   let targetInfo = info;
-  for (const [index, part] of parts.entries()) {
-    current = resolve(current, part);
+  for (const [index, current] of plan.componentPaths.entries()) {
     try {
       info = await lstat(current);
     } catch (error) {
       if (error.code === "ENOENT")
-        return { absolute, realPath: null, info: null };
+        return { absolute: plan.absolute, realPath: null, info: null };
       throw error;
     }
     if (info.isSymbolicLink()) {
       if (rejectSymlinks) throw new Error("PATH_SYMLINK");
     }
     realPath = await realpath(current);
-    if (!inside(root, realPath)) throw new Error("PATH_ESCAPE");
+    if (!canonicalPathWithin(root, realPath)) throw new Error("PATH_ESCAPE");
     targetInfo = await lstat(realPath);
-    if (index < parts.length - 1) {
+    if (index < plan.componentPaths.length - 1) {
       if (!targetInfo.isDirectory()) throw new Error("PATH_NOT_DIRECTORY");
     }
   }
-  return { absolute, realPath, info, targetInfo };
+  return { absolute: plan.absolute, realPath, info, targetInfo };
 }
 
 // Resolving and checking every ancestor before and after the read detects
@@ -198,31 +221,27 @@ async function readContainedBytes(root, path, options = {}) {
 }
 
 function resolveContainedPathSync(root, path, { rejectSymlinks = false } = {}) {
-  const absolute = resolve(path);
-  if (!inside(root, absolute)) throw new Error("PATH_ESCAPE");
-  const parts = relative(root, absolute).split(sep).filter(Boolean);
-  let current = root;
+  const plan = containedPathPlan(root, path);
   let realPath = root;
   let info = lstatSync(root);
   let targetInfo = info;
-  for (const [index, part] of parts.entries()) {
-    current = resolve(current, part);
+  for (const [index, current] of plan.componentPaths.entries()) {
     try {
       info = lstatSync(current);
     } catch (error) {
       if (error.code === "ENOENT")
-        return { absolute, realPath: null, info: null };
+        return { absolute: plan.absolute, realPath: null, info: null };
       throw error;
     }
     if (info.isSymbolicLink() && rejectSymlinks)
       throw new Error("PATH_SYMLINK");
     realPath = realpathSyncForResolver(current);
-    if (!inside(root, realPath)) throw new Error("PATH_ESCAPE");
+    if (!canonicalPathWithin(root, realPath)) throw new Error("PATH_ESCAPE");
     targetInfo = lstatSync(realPath);
-    if (index < parts.length - 1 && !targetInfo.isDirectory())
+    if (index < plan.componentPaths.length - 1 && !targetInfo.isDirectory())
       throw new Error("PATH_NOT_DIRECTORY");
   }
-  return { absolute, realPath, info, targetInfo };
+  return { absolute: plan.absolute, realPath, info, targetInfo };
 }
 
 // The standalone CLI can opt into this blocking reader for inventory loads.

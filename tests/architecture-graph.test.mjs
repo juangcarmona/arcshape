@@ -1012,7 +1012,7 @@ describe("architecture graph inventory and index", () => {
     const root = await project();
     const { symlink } = await import("node:fs/promises");
     try {
-      const privateDir = join(root, "private");
+      const privateDir = join(root, "docs/architecture-private");
       await mkdir(privateDir, { recursive: true });
       await writeFile(join(privateDir, "private.md"), block("private"));
       await mkdir(join(root, ".arcshape"), { recursive: true });
@@ -1029,7 +1029,7 @@ describe("architecture graph inventory and index", () => {
         "SOURCE_SCOPE_ESCAPE",
       );
       expect(result.scope.inventory.map(({ path }) => path)).not.toContain(
-        "private/private.md",
+        "docs/architecture-private/private.md",
       );
     } finally {
       await rm(root, { recursive: true, force: true });
