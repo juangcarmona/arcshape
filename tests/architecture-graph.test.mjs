@@ -1433,6 +1433,109 @@ describe("architecture graph inventory and index", () => {
     }
   });
 
+  it("writes compact v2 JSON and reads prior pretty caches without rewriting", async () => {
+    const root = await project();
+    const sourcePath = join(root, "docs/architecture/01-introduction/a.md");
+    const cachePath = join(root, ".arcshape/cache/index-v2.json");
+    const runImpact = async () => {
+      let output = "";
+      let error = "";
+      const result = await runArchitectureQuery(
+        ["impact", "--id", "a", "--format", "json"],
+        {
+          root,
+          stdout: { write: (value) => (output += value) },
+          stderr: { write: (value) => (error += value) },
+        },
+      );
+      expect(result.exitCode, error).toBe(0);
+      return JSON.parse(output);
+    };
+    const withoutSnapshotSource = (report) => {
+      const normalized = structuredClone(report);
+      for (const state of Object.values(normalized.states))
+        if (state.provenance) state.provenance.source = "<snapshot-source>";
+      normalized.citations.current.source = "<snapshot-source>";
+      return normalized;
+    };
+
+    try {
+      await writeFile(sourcePath, block("a"));
+      const memoryQuery = await runImpact();
+      expect(memoryQuery.states.current.provenance.source).toBe("memory");
+
+      const built = await runArchitectureIndex([], { root });
+      expect(built.exitCode).toBe(0);
+      const compactBytes = await readFile(cachePath);
+      const cache = JSON.parse(compactBytes.toString("utf8"));
+      expect(Object.keys(cache)).toEqual([
+        "cacheVersion",
+        "graphDigest",
+        "citationReferencesDigest",
+        "graph",
+        "citationReferences",
+      ]);
+      expect(cache.graph).toEqual(built.graph);
+      expect(cache.graphDigest).toBe(
+        `sha256:${createHash("sha256")
+          .update(JSON.stringify(cache.graph))
+          .digest("hex")}`,
+      );
+      expect(cache.citationReferencesDigest).toBe(
+        `sha256:${createHash("sha256")
+          .update(JSON.stringify(cache.citationReferences))
+          .digest("hex")}`,
+      );
+      expect(compactBytes).toEqual(
+        Buffer.from(`${JSON.stringify(cache)}\n`, "utf8"),
+      );
+
+      const previousPrettyBytes = Buffer.from(
+        `${JSON.stringify(cache, null, 2)}\n`,
+        "utf8",
+      );
+      const bytesSaved = previousPrettyBytes.length - compactBytes.length;
+      expect(bytesSaved).toBeGreaterThan(0);
+
+      expect((await runArchitectureIndex(["--check"], { root })).status).toBe(
+        "current",
+      );
+      expect(await readFile(cachePath)).toEqual(compactBytes);
+      const cachedQuery = await runImpact();
+      expect(cachedQuery.states.current.provenance.source).toBe("cache");
+      expect(withoutSnapshotSource(cachedQuery)).toEqual(
+        withoutSnapshotSource(memoryQuery),
+      );
+      expect(await readFile(cachePath)).toEqual(compactBytes);
+
+      await writeFile(cachePath, previousPrettyBytes);
+      expect((await runArchitectureIndex(["--check"], { root })).status).toBe(
+        "current",
+      );
+      expect(await readFile(cachePath)).toEqual(previousPrettyBytes);
+      const prettyCachedQuery = await runImpact();
+      expect(prettyCachedQuery.states.current.provenance.source).toBe("cache");
+      expect(withoutSnapshotSource(prettyCachedQuery)).toEqual(
+        withoutSnapshotSource(memoryQuery),
+      );
+      expect(await readFile(cachePath)).toEqual(previousPrettyBytes);
+
+      const corruptBytes = Buffer.from("not-json\n", "utf8");
+      await writeFile(cachePath, corruptBytes);
+      expect((await runArchitectureIndex(["--check"], { root })).status).toBe(
+        "stale-or-corrupt",
+      );
+      const fallbackQuery = await runImpact();
+      expect(fallbackQuery.states.current.provenance.source).toBe("memory");
+      expect(withoutSnapshotSource(fallbackQuery)).toEqual(
+        withoutSnapshotSource(memoryQuery),
+      );
+      expect(await readFile(cachePath)).toEqual(corruptBytes);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("reuses complete inventory bytes for graph and citation output", async () => {
     const root = await project();
     const baselineRoot = await project();

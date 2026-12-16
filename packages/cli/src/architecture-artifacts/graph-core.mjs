@@ -1582,17 +1582,13 @@ async function writeCache(scope, graph, isCurrentScope, sourceCapture) {
     Buffer.from(JSON.stringify(citationReferences)),
   )}`;
   const document =
-    JSON.stringify(
-      {
-        cacheVersion: CACHE_VERSION,
-        graphDigest,
-        citationReferencesDigest,
-        graph,
-        citationReferences,
-      },
-      null,
-      2,
-    ) + "\n";
+    JSON.stringify({
+      cacheVersion: CACHE_VERSION,
+      graphDigest,
+      citationReferencesDigest,
+      graph,
+      citationReferences,
+    }) + "\n";
   const temporary = `${path}.${process.pid}.${Date.now()}.tmp`;
   let temporaryCreated = false;
   try {
