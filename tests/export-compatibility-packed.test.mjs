@@ -483,6 +483,17 @@ describe("packed export compatibility", () => {
           `localized-${withGit ? "dirty-git" : "non-git"}-plan.json`,
         );
         const absentCacheBefore = await byteInventory(root, ["node_modules/"]);
+        let cacheParentEntries = [];
+        try {
+          cacheParentEntries = await readdir(dirname(staleCachePath));
+        } catch (error) {
+          if (error.code !== "ENOENT") throw error;
+        }
+        expect(
+          cacheParentEntries.some(
+            (entry) => entry.toLowerCase() === "index-v2.json",
+          ),
+        ).toBe(false);
         expect(absentCacheBefore.has(".arcshape/cache/index-v2.json")).toBe(
           false,
         );
