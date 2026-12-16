@@ -10,11 +10,14 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve, sep } from "node:path";
+import { dirname, join, posix, resolve, sep, win32 } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { loadDocs } from "../packages/cli/src/arc42-site/loadDocs.mjs";
+import {
+  isOutsideRoot,
+  loadDocs,
+} from "../packages/cli/src/arc42-site/loadDocs.mjs";
 import { loadProjectScope } from "../packages/cli/src/architecture-artifacts/graph.mjs";
 import {
   buildNavigationTree,
@@ -51,6 +54,21 @@ afterEach(async () => {
 });
 
 describe("architecture section directories", () => {
+  it("checks normalized and native Windows paths with their own separators", () => {
+    const requestedPath = win32
+      .relative("C:\\work\\project", "C:\\work\\outside\\architecture")
+      .split(win32.sep)
+      .join("/");
+    const physicalPath = win32.relative(
+      "C:\\work\\project",
+      "C:\\work\\outside\\architecture",
+    );
+
+    expect(isOutsideRoot(requestedPath, posix)).toBe(true);
+    expect(isOutsideRoot(physicalPath, win32)).toBe(true);
+    expect(isOutsideRoot("docs/architecture", posix)).toBe(false);
+  });
+
   it("loads all twelve canonical sections and supporting documents", async () => {
     const fixture = await makeFixture({ supporting: true });
     const docs = await loadDocs(fixture.docsDir);

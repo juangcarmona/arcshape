@@ -13,6 +13,7 @@ import {
   relative,
   resolve,
   isAbsolute,
+  posix,
 } from "node:path";
 import * as yaml from "js-yaml";
 import { isGeneratedCompanion } from "./bundle-format.mjs";
@@ -40,12 +41,16 @@ export class Diagnostic extends Error {
   }
 }
 
-function isOutsideRoot(path) {
-  return path === ".." || path.startsWith(`..${sep}`) || isAbsolute(path);
+export function isOutsideRoot(path, pathApi = { sep, isAbsolute }) {
+  return (
+    path === ".." ||
+    path.startsWith(`..${pathApi.sep}`) ||
+    pathApi.isAbsolute(path)
+  );
 }
 
 async function resolveDocsRelative(scope, docsDir, requestedPath) {
-  if (!isOutsideRoot(requestedPath)) return requestedPath;
+  if (!isOutsideRoot(requestedPath, posix)) return requestedPath;
 
   let realDocsDir;
   try {
