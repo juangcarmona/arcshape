@@ -6,6 +6,7 @@
 
 - [ ] 1.1 Record exact reviewed #131/#134/#139 source and public projection/routes/observation contracts; keep #135/#138 integrated completion inputs explicit.
 - [ ] 1.2 Complete executable consumer inventory across reader, diagram bundles/native previews, ADR section09/template, Obsidian and single/multipage Confluence; record supported mapping and target limitations.
+  - Source inventory prepared for review: [executable consumer inventory](../../../docs/delivery/issue-141/evidence/executable-consumer-inventory.md). Task remains open pending review.
 - [x] 1.3 Reuse or factor one pure allowed-source projection, safe include selection and coherent snapshot/selected-byte retry; remove independent source walker bypasses without invoking a writing site build.
 
 ## 2. Destination adapters
