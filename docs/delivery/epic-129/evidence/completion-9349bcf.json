@@ -25,7 +25,12 @@
       "passed": 584,
       "failed": 0,
       "files": 53,
-      "durationSeconds": 289.94
+      "durationSeconds": 289.94,
+      "sourceTests": 582,
+      "sourceFiles": 52,
+      "compiledDuplicateTests": 2,
+      "compiledDuplicateFiles": 1,
+      "discoveryNote": "Local discovery included dist/tests/check-product-model-status.test.js; clean hosted checkout correctly executes582 source tests in52 files."
     },
     "unconstrainedAttempts": [
       {

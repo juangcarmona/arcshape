@@ -6,6 +6,25 @@ status: partial
 
 # Epic #129 isolated candidate
 
+The latest follow-up integrates Sol-reviewed upgrade repair `62a2242` and reader
+format repair `1f49ab4` (plus its custom-root test correction `472ac76`). Imported
+plans and recovery records use bounded held-file bindings; recovery retains the
+captured owner bytes through removal. Windows interruption fixtures check actual
+checkpoint recovery, and CI runs the same suite with two workers.
+
+The full upgrade suite passes 40/40; Sol independently passes eight selected cases.
+The publication suite passed eleven cases, then its obsolete inline-body assertion
+was corrected and the affected case passed. Chromium/Firefox fallback navigation
+passed. Fresh complete CI and CodeQL remain pending; these focused admissions do
+not turn the failed `6450a2b` checks into passes.
+
+At `6450a2b`, Linux Node22/24, Assurance, Security, portal and conventions/product
+checks passed. macOS/Windows failed recovery fixture assumptions and deadlines;
+raw CodeQL reported three upgrade check/open paths. Those failures remain recorded.
+The repaired source needs fresh hosted verification. [Reader S/L measurements](../issue-139/evidence/fperf-folder-publication.json)
+are indicative local samples, not qualification: the folder overview transfers no
+unit body, but the large initial metadata page remains 43.6 MB.
+
 The candidate now includes the repaired upgrade and canonical export workflows,
 metadata-only citation references in the derived index, optional product observations
 in the reader, and additional historical-impact qualification. ArcShape remains
@@ -13,8 +32,9 @@ standalone. Eight ordinary installed-package adopter scenarios pass. Upgrade
 previews preserve all bytes; applicable scenarios also pass apply, repeat and
 rollback without changing adopter content.
 
-At source `9349bcf` the complete suite passes **584 tests / 53 files** with two
-workers. Schemas, formatting, lint, typecheck, build and native validation (22/22)
+At source `9349bcf` the complete local suite passes **584 tests / 53 files** with
+two workers. This includes 582 source tests in 52 files and two compiled duplicate
+tests under `dist/`; the clean hosted checkout runs the 582 source tests. Schemas, formatting, lint, typecheck, build and native validation (22/22)
 also pass. The current provider reports 65 documents and 624 current citations with
 zero diagnostics. Package inventory remains within the existing guards:
 4,817,902 unpacked bytes / 405 files. The integration merge has the identical tree.

@@ -1,0 +1,69 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "integratedSource": "06ffeabcc0697bab181e0b82c5f266137650930f",
+  "upgradeSource": "62a22426f4fba4a4b3783605092142c85ae77859",
+  "readerSources": [
+    "1f49ab48d21cea888ce4f53834776c5a21371bc0",
+    "472ac7670d226a9e3636a6f4e845f5e0040434c3"
+  ],
+  "sourceAdmissions": {
+    "upgrade": {
+      "fullUpgradeTests": {
+        "passed": 40,
+        "failed": 0
+      },
+      "independentSolFunctionalTests": {
+        "passed": 8,
+        "skipped": 32
+      },
+      "sourceReview": "ready for bounded ordinary functional scope; Linux execution only"
+    },
+    "reader": {
+      "independentSolFCoreTests": {
+        "passed": 1,
+        "skipped": 11
+      },
+      "combinedPublicationAttempt": {
+        "passed": 11,
+        "failed": 1,
+        "failure": "Custom-root assertion expected body in overview, contrary to intentional lazy-body format. Test corrected to inspect lazy unit resource and fallback page; affected case passed."
+      },
+      "affectedCorrectedTest": {
+        "passed": 1,
+        "failed": 0
+      },
+      "browsers": ["Chromium", "Firefox"]
+    }
+  },
+  "failedHostedBaseline": {
+    "source": "6450a2b2ab9fcbb06ab52a68e8dee0891bb7c053",
+    "ciRun": 49739254590,
+    "codeqlRun": 49739255298,
+    "linux22": "passed582sourceTests",
+    "linux24": "passed",
+    "mac22": "failed2recoveryFixtures",
+    "mac24": "failed2recoveryFixtures1ConfluenceDeadline1Screenshot",
+    "windows22": "failed26casesMostlyDeadlinesPlusRecoveryFixturesAndSignalAssertion",
+    "windows24": "failed23casesMostlyDeadlinesPlusRecoveryFixturesAndSignalAssertion",
+    "rawSast": {
+      "rule": "js/file-system-race",
+      "file": "packages/cli/src/bin/upgrade.mjs",
+      "locations": [1461, 1509, 1541],
+      "count": 3
+    },
+    "otherWorkflows": {
+      "Assurance": "passed",
+      "Security": "passed",
+      "engineeringPortal": "passed"
+    }
+  },
+  "limits": [
+    "Fresh complete CI/CodeQL and actual Windows/macOS confirmation remain pending.",
+    "The interrupted broad security review is unperformed; bounded ordinary functional reviews do not complete it.",
+    "Reader performance values are indicative, not accepted SLO qualification.",
+    "Guidance, rollout, remaining acceptance and six real readers are open. Stable eligibility is false."
+  ]
+}
