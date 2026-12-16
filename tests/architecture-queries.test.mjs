@@ -194,6 +194,61 @@ describe("bounded architecture queries", () => {
     }
   });
 
+  it("keeps CLI impact citation reads synchronous and equal to the async API", async () => {
+    const root = await fixture();
+    const citationSource = fs.realpathSync(
+      join(root, "docs/architecture/f-core/artifacts/CONCEPT-analytics.md"),
+    );
+    const originalOpenSync = fs.openSync;
+    let citationSourceSyncReads = 0;
+    fs.openSync = (path, ...args) => {
+      if (typeof path === "string" && resolve(path) === citationSource)
+        citationSourceSyncReads++;
+      return originalOpenSync(path, ...args);
+    };
+    syncBuiltinESMExports();
+    try {
+      const impactArgs = [
+        "impact",
+        "--id",
+        "IF-RESERVE",
+        "--depth",
+        "2",
+        "--format",
+        "json",
+      ];
+      const library = await query(root, impactArgs);
+      expect(citationSourceSyncReads).toBe(0);
+
+      const runCli = async (args) => {
+        citationSourceSyncReads = 0;
+        let output = "";
+        let error = "";
+        const result = await runArchitectureQueryForCLI(args, {
+          root,
+          stdout: { write: (value) => (output += value) },
+          stderr: { write: (value) => (error += value) },
+        });
+        return { ...result, output, error, citationSourceSyncReads };
+      };
+      const inventory = await runCli(["artifacts", "list", "--format", "json"]);
+      const impact = await runCli(impactArgs);
+
+      expect(impact.citationSourceSyncReads).toBe(
+        inventory.citationSourceSyncReads + 1,
+      );
+      expect({
+        exitCode: impact.exitCode,
+        output: impact.output,
+        error: impact.error,
+      }).toEqual(library);
+    } finally {
+      fs.openSync = originalOpenSync;
+      syncBuiltinESMExports();
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("keeps metadata discovery body-free and applies repeatable filters as OR within AND across", async () => {
     const root = await fixture();
     try {
