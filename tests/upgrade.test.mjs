@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import {
   cp,
+  link,
+  lstat,
   mkdir,
   mkdtemp,
   readFile,
@@ -9,6 +11,7 @@ import {
   rename,
   rm,
   symlink,
+  unlink,
   writeFile,
 } from "node:fs/promises";
 import { spawn, spawnSync } from "node:child_process";
@@ -26,6 +29,11 @@ import { verifyProductProviderCitations } from "../packages/cli/src/product-prov
 const roots = [];
 const require = createRequire(import.meta.url);
 const productShapeCliPath = require.resolve("@prodshape/cli/dist/bin.js");
+// Three real child processes contend for one journal on slower CI hosts.
+const concurrentStaleOwnerRecoveryTimeout =
+  process.platform === "win32" || process.platform === "darwin"
+    ? 20_000
+    : 5_000;
 const sortObject = (value) =>
   Array.isArray(value)
     ? value.map(sortObject)
@@ -195,6 +203,264 @@ async function expectInterruptedChild(child, markerPath, checkpoint) {
 }
 
 describe("native architecture upgrade", () => {
+  it(
+    "resumes a real child interruption while a recorded publication link is still staged",
+    async () => {
+      let interrupted;
+      for (let attempt = 0; attempt < 8 && !interrupted; attempt += 1) {
+        const root = await adopter();
+        const report = await runUpgrade(["--format", "json"], {
+          cwd: root,
+          emit: false,
+        });
+        const planFile = resolve(root, "staged-publication-plan.json");
+        await writeFile(planFile, JSON.stringify(report.plan));
+        const journal = resolve(root, ".arcshape/upgrades", report.plan.planId);
+        const manifestPath = resolve(journal, "manifest.json");
+        const configPath = resolve(root, ".arcshape/config.yaml");
+        const moduleUrl = pathToFileURL(
+          resolve("packages/cli/src/bin/upgrade.mjs"),
+        ).href;
+        const script = `
+          const { runUpgrade } = await import(${JSON.stringify(moduleUrl)});
+          await runUpgrade(["--apply", process.env.PLAN_FILE], {
+            cwd: process.env.ADOPTER_ROOT,
+            emit: false,
+          });
+          process.stdout.write("NORMAL-COMPLETION\\n");
+        `;
+        const child = spawn(
+          process.execPath,
+          ["--input-type=module", "-e", script],
+          {
+            cwd: process.cwd(),
+            env: { ...process.env, PLAN_FILE: planFile, ADOPTER_ROOT: root },
+            stdio: ["ignore", "pipe", "pipe"],
+          },
+        );
+        let stdout = "";
+        let stderr = "";
+        child.stdout.setEncoding("utf8").on("data", (chunk) => {
+          stdout += chunk;
+        });
+        child.stderr.setEncoding("utf8").on("data", (chunk) => {
+          stderr += chunk;
+        });
+        const closed = new Promise((resolveExit, reject) => {
+          child.once("error", reject);
+          child.once("close", (code, signal) => resolveExit({ code, signal }));
+        });
+
+        const deadline = Date.now() + 10_000;
+        let staging;
+        while (Date.now() < deadline && child.exitCode === null) {
+          try {
+            const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+            staging = manifest.operations?.[0]?.staging;
+            if (staging) {
+              const stagePath = resolve(root, staging.path);
+              const [targetInfo, stageInfo] = await Promise.all([
+                lstat(configPath).catch(() => null),
+                lstat(stagePath).catch(() => null),
+              ]);
+              if (
+                targetInfo &&
+                stageInfo &&
+                targetInfo.dev === stageInfo.dev &&
+                targetInfo.ino === stageInfo.ino &&
+                targetInfo.nlink === 2
+              ) {
+                child.kill("SIGKILL");
+                const exit = await closed;
+                if (
+                  exit.code !== 0 ||
+                  exit.signal !== null ||
+                  stdout.includes("NORMAL-COMPLETION")
+                ) {
+                  const stageAfterExit = await lstat(stagePath).catch(
+                    () => null,
+                  );
+                  if (stageAfterExit?.nlink === 2) {
+                    interrupted = { root, planFile, configPath, stagePath };
+                    break;
+                  }
+                }
+              }
+            }
+          } catch {
+            // The journal is created before the child publishes its first record.
+          }
+          await new Promise((resolveDelay) => setTimeout(resolveDelay, 1));
+        }
+        if (!interrupted && child.exitCode === null) {
+          child.kill("SIGKILL");
+          await closed;
+        } else if (!interrupted) {
+          await closed;
+        }
+        if (interrupted) {
+          expect(stderr).toBe("");
+          expect(stdout).not.toContain("NORMAL-COMPLETION");
+        }
+      }
+
+      expect(interrupted).toBeTruthy();
+      const { root, planFile, configPath, stagePath } = interrupted;
+      const [targetAfterCrash, stageAfterCrash] = await Promise.all([
+        lstat(configPath),
+        lstat(stagePath),
+      ]);
+      expect(targetAfterCrash.ino).toBe(stageAfterCrash.ino);
+      expect(targetAfterCrash.nlink).toBe(2);
+
+      expect(
+        await runUpgrade(["--apply", planFile], { cwd: root, emit: false }),
+      ).toMatchObject({
+        exitCode: 0,
+        status: "applied",
+        validation: { valid: true },
+      });
+      await expect(lstat(stagePath)).rejects.toMatchObject({ code: "ENOENT" });
+      expect((await lstat(configPath)).nlink).toBe(1);
+      expect(
+        await runUpgrade(["--apply", planFile], { cwd: root, emit: false }),
+      ).toMatchObject({ exitCode: 0, status: "already-applied" });
+      expect(
+        await runUpgrade(["--rollback", planFile], {
+          cwd: root,
+          emit: false,
+        }),
+      ).toMatchObject({ exitCode: 0, status: "rolled-back" });
+      await expect(readFile(configPath)).rejects.toMatchObject({
+        code: "ENOENT",
+      });
+    },
+    process.platform === "win32" ? 60_000 : 30_000,
+  );
+
+  it(
+    "cleans a recorded reserved candidate when a child stops before its identity is journaled",
+    async () => {
+      let interrupted;
+      const expectedBytes = Buffer.byteLength(
+        `${JSON.stringify({ schema: "arcshape/v1" }, null, 2)}\n`,
+      );
+      for (let attempt = 0; attempt < 8 && !interrupted; attempt += 1) {
+        const root = await adopter();
+        const report = await runUpgrade(["--format", "json"], {
+          cwd: root,
+          emit: false,
+        });
+        const planFile = resolve(root, "reserved-candidate-plan.json");
+        await writeFile(planFile, JSON.stringify(report.plan));
+        const manifestPath = resolve(
+          root,
+          ".arcshape/upgrades",
+          report.plan.planId,
+          "manifest.json",
+        );
+        const configPath = resolve(root, ".arcshape/config.yaml");
+        const moduleUrl = pathToFileURL(
+          resolve("packages/cli/src/bin/upgrade.mjs"),
+        ).href;
+        const script = `
+          const { runUpgrade } = await import(${JSON.stringify(moduleUrl)});
+          await runUpgrade(["--apply", process.env.PLAN_FILE], {
+            cwd: process.env.ADOPTER_ROOT,
+            emit: false,
+          });
+          process.stdout.write("NORMAL-COMPLETION\\n");
+        `;
+        const child = spawn(
+          process.execPath,
+          ["--input-type=module", "-e", script],
+          {
+            cwd: process.cwd(),
+            env: { ...process.env, PLAN_FILE: planFile, ADOPTER_ROOT: root },
+            stdio: ["ignore", "pipe", "pipe"],
+          },
+        );
+        let stdout = "";
+        let stderr = "";
+        child.stdout.setEncoding("utf8").on("data", (chunk) => {
+          stdout += chunk;
+        });
+        child.stderr.setEncoding("utf8").on("data", (chunk) => {
+          stderr += chunk;
+        });
+        const closed = new Promise((resolveExit, reject) => {
+          child.once("error", reject);
+          child.once("close", (code, signal) => resolveExit({ code, signal }));
+        });
+
+        const deadline = Date.now() + 10_000;
+        while (Date.now() < deadline && child.exitCode === null) {
+          try {
+            const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+            const staging = manifest.operations?.[0]?.staging;
+            if (staging?.state === "reserved") {
+              const stagePath = resolve(root, staging.path);
+              const stageInfo = await lstat(stagePath).catch(() => null);
+              const targetInfo = await lstat(configPath).catch(() => null);
+              if (
+                stageInfo?.nlink === 1 &&
+                stageInfo.size === expectedBytes &&
+                !targetInfo
+              ) {
+                child.kill("SIGKILL");
+                const exit = await closed;
+                const stageAfterExit = await lstat(stagePath).catch(() => null);
+                if (
+                  (exit.code !== 0 || exit.signal !== null) &&
+                  !stdout.includes("NORMAL-COMPLETION") &&
+                  stageAfterExit?.nlink === 1 &&
+                  !stderr
+                ) {
+                  interrupted = { root, planFile, configPath, stagePath };
+                  break;
+                }
+              }
+            }
+          } catch {
+            // The journal is created before the child publishes its first record.
+          }
+          await new Promise((resolveDelay) => setTimeout(resolveDelay, 1));
+        }
+        if (!interrupted && child.exitCode === null) {
+          child.kill("SIGKILL");
+          await closed;
+        } else if (!interrupted) {
+          await closed;
+        }
+      }
+
+      expect(interrupted).toBeTruthy();
+      const { root, planFile, configPath, stagePath } = interrupted;
+      expect((await lstat(stagePath)).nlink).toBe(1);
+      expect(
+        await runUpgrade(["--apply", planFile], { cwd: root, emit: false }),
+      ).toMatchObject({
+        exitCode: 0,
+        status: "applied",
+        validation: { valid: true },
+      });
+      await expect(lstat(stagePath)).rejects.toMatchObject({ code: "ENOENT" });
+      expect(
+        await runUpgrade(["--apply", planFile], { cwd: root, emit: false }),
+      ).toMatchObject({ exitCode: 0, status: "already-applied" });
+      expect(
+        await runUpgrade(["--rollback", planFile], {
+          cwd: root,
+          emit: false,
+        }),
+      ).toMatchObject({ exitCode: 0, status: "rolled-back" });
+      await expect(readFile(configPath)).rejects.toMatchObject({
+        code: "ENOENT",
+      });
+    },
+    process.platform === "win32" ? 60_000 : 30_000,
+  );
+
   it("creates a deterministic content-bound plan without writing, then applies, recognizes reapply, and rolls back", async () => {
     const root = await adopter();
     const architectureRoot = resolve(root, "docs/architecture");
@@ -1584,6 +1850,150 @@ describe("native architecture upgrade", () => {
     ).toContain("arcshape/v1");
   });
 
+  it("leaves a live owner's staged publication untouched when another apply contends", async () => {
+    const root = await adopter();
+    const report = await runUpgrade(["--format", "json"], {
+      cwd: root,
+      emit: false,
+    });
+    const planFile = resolve(root, "staged-owner-plan.json");
+    await writeFile(planFile, JSON.stringify(report.plan));
+    const journal = resolve(root, ".arcshape/upgrades", report.plan.planId);
+    const manifestPath = resolve(journal, "manifest.json");
+    const operation = report.plan.operations[0];
+    const output = Buffer.from(
+      `${JSON.stringify({ schema: "arcshape/v1" }, null, 2)}\n`,
+    );
+    expect(createHash("sha256").update(output).digest("hex")).toBe(
+      operation.resultDigest.slice("sha256:".length),
+    );
+    const moduleUrl = pathToFileURL(
+      resolve("packages/cli/src/bin/upgrade.mjs"),
+    ).href;
+    const markerPath = resolve(root, "active-apply-prepared.txt");
+    const continuePath = resolve(root, "continue-active-apply.txt");
+    const script = `
+      const { existsSync, writeFileSync } = await import("node:fs");
+      const { runUpgrade } = await import(${JSON.stringify(moduleUrl)});
+      const result = await runUpgrade(["--apply", process.env.PLAN_FILE], {
+        cwd: process.env.ADOPTER_ROOT,
+        emit: false,
+        onCheckpoint: async (name) => {
+          if (name === "prepared") {
+            writeFileSync(process.env.READY_FILE, "ready");
+            while (!existsSync(process.env.CONTINUE_FILE))
+              await new Promise((resolve) => setTimeout(resolve, 5));
+          }
+        },
+      });
+      process.stdout.write(JSON.stringify(result) + "\\n");
+    `;
+    const child = spawn(
+      process.execPath,
+      ["--input-type=module", "-e", script],
+      {
+        cwd: process.cwd(),
+        env: {
+          ...process.env,
+          PLAN_FILE: planFile,
+          ADOPTER_ROOT: root,
+          READY_FILE: markerPath,
+          CONTINUE_FILE: continuePath,
+        },
+        stdio: ["ignore", "pipe", "pipe"],
+      },
+    );
+    let stdout = "";
+    let stderr = "";
+    child.stdout.setEncoding("utf8").on("data", (chunk) => {
+      stdout += chunk;
+    });
+    child.stderr.setEncoding("utf8").on("data", (chunk) => {
+      stderr += chunk;
+    });
+    const childClosed = new Promise((resolveExit, reject) => {
+      child.once("error", reject);
+      child.once("close", (code, signal) => resolveExit({ code, signal }));
+    });
+    const stageRelative =
+      ".arcshape/.arcshape-upgrade-00000000-0000-4000-8000-000000000001.tmp";
+    const stagePath = resolve(root, stageRelative);
+    const targetPath = resolve(root, operation.target);
+    const deadline = Date.now() + 10_000;
+    let originalManifest;
+    let manifestBeforeContender;
+    let stageBeforeContender;
+    let identityBeforeContender;
+    try {
+      while (
+        Date.now() < deadline &&
+        !(await lstat(markerPath).then(
+          () => true,
+          () => false,
+        ))
+      )
+        await new Promise((resolveDelay) => setTimeout(resolveDelay, 5));
+      expect(await readFile(markerPath, "utf8")).toBe("ready");
+      originalManifest = await readFile(manifestPath);
+      const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+      await writeFile(stagePath, output, { mode: 0o600 });
+      await link(stagePath, targetPath);
+      const stageInfo = await lstat(stagePath);
+      manifest.operations[0] = {
+        target: operation.target,
+        resultDigest: operation.resultDigest,
+        phase: "prepared",
+        staging: {
+          path: stageRelative,
+          state: "captured",
+          device: String(stageInfo.dev),
+          inode: String(stageInfo.ino),
+          mode: stageInfo.mode & 0o777,
+        },
+      };
+      await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+      manifestBeforeContender = await readFile(manifestPath);
+      stageBeforeContender = await readFile(stagePath);
+      identityBeforeContender = await lstat(stagePath);
+
+      const contender = await runUpgrade(["--apply", planFile], {
+        cwd: root,
+        emit: false,
+      });
+      expect(contender).toMatchObject({ exitCode: 1 });
+      expect(["UPGRADE_OWNED", "UPGRADE_CLAIMED"]).toContain(
+        contender.diagnostics[0].code,
+      );
+      expect(await readFile(manifestPath)).toEqual(manifestBeforeContender);
+      expect(await readFile(stagePath)).toEqual(stageBeforeContender);
+      const identityAfterContender = await lstat(stagePath);
+      expect(identityAfterContender.dev).toBe(identityBeforeContender.dev);
+      expect(identityAfterContender.ino).toBe(identityBeforeContender.ino);
+      expect(identityAfterContender.nlink).toBe(2);
+    } finally {
+      await unlink(targetPath).catch(() => {});
+      await unlink(stagePath).catch(() => {});
+      if (originalManifest) await writeFile(manifestPath, originalManifest);
+      await writeFile(continuePath, "continue");
+    }
+    const winner = await childClosed;
+    expect(winner).toEqual({ code: 0, signal: null });
+    expect(stderr).toBe("");
+    expect(stdout).toContain('"status":"applied"');
+    expect(
+      await runUpgrade(["--apply", planFile], { cwd: root, emit: false }),
+    ).toMatchObject({ exitCode: 0, status: "already-applied" });
+    expect(
+      await runUpgrade(["--rollback", planFile], {
+        cwd: root,
+        emit: false,
+      }),
+    ).toMatchObject({ exitCode: 0, status: "rolled-back" });
+    await expect(readFile(targetPath)).rejects.toMatchObject({
+      code: "ENOENT",
+    });
+  });
+
   it("refuses rollback while an apply child owns the journal", async () => {
     const root = await adopter();
     const report = await runUpgrade(["--format", "json"], {
@@ -1748,7 +2158,7 @@ describe("native architecture upgrade", () => {
         true,
       );
     },
-    process.platform === "win32" ? 20_000 : 5_000,
+    concurrentStaleOwnerRecoveryTimeout,
   );
 
   it("fails closed on an owner record whose liveness cannot be proven", async () => {

@@ -1,6 +1,14 @@
 import { createHash, randomUUID } from "node:crypto";
 import { constants as fsConstants } from "node:fs";
-import { lstat, mkdir, open, realpath, rename, rm } from "node:fs/promises";
+import {
+  lstat,
+  mkdir,
+  open,
+  readdir,
+  realpath,
+  rename,
+  rm,
+} from "node:fs/promises";
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { hostname } from "node:os";
 import { createRequire } from "node:module";
@@ -443,41 +451,61 @@ async function applyPlan(root, plan, runtime) {
   await mkdir(dirname(journal), { recursive: true });
   await ensureSafeParents(root, dirname(journal));
   const lockPath = resolve(journal, "owner.json");
-  const existingJournal = await exists(journal);
-  let initialManifest;
-  if (existingJournal) {
-    const journalInfo = await lstat(journal);
-    if (!journalInfo.isDirectory() || journalInfo.isSymbolicLink())
-      throw failure(
-        "JOURNAL_UNSAFE",
-        "The upgrade journal path is not a real directory.",
-      );
-    initialManifest = await readJson(root, resolve(journal, "manifest.json"));
-    validateJournalManifest(initialManifest, plan, root);
-  }
-  if (existingJournal)
-    await assertExistingPlanReconstructs(
-      root,
-      plan,
-      journal,
-      initialManifest,
-      runtime,
-    );
-  else await assertPlanReconstructs(root, plan, runtime);
-  await verifySourcesAndTargets(root, plan, existingJournal);
-  const beforeValidation = await validateBefore(root, plan, runtime);
-  await verifySourcesAndTargets(root, plan, existingJournal);
-  await assertSafeAncestors(root, journal);
-  await mkdir(journal, { recursive: true });
-  await ensureSafeParents(root, journal);
   const owner = {
     schema: "arcshape/upgrade-owner-v1",
     host: hostname(),
     pid: process.pid,
     nonce: randomUUID(),
   };
-  await claimOwner(lockPath, owner);
+  let ownerClaimed = false;
+  let existingJournal = await exists(journal);
+  let initialManifest;
   try {
+    if (existingJournal) {
+      const journalInfo = await lstat(journal);
+      if (!journalInfo.isDirectory() || journalInfo.isSymbolicLink())
+        throw failure(
+          "JOURNAL_UNSAFE",
+          "The upgrade journal path is not a real directory.",
+        );
+      await claimOwner(lockPath, owner);
+      ownerClaimed = true;
+      const manifestPath = resolve(journal, "manifest.json");
+      if (await exists(manifestPath)) {
+        initialManifest = await readJson(root, manifestPath);
+        validateJournalManifest(initialManifest, plan, root);
+      } else {
+        const journalEntries = await readdir(journal);
+        if (journalEntries.some((name) => name !== "owner.json"))
+          throw failure(
+            "JOURNAL_INVALID",
+            "The incomplete upgrade journal contains recovery files without a manifest.",
+          );
+        existingJournal = false;
+      }
+    }
+    if (existingJournal) await verifyPlannedSources(root, plan);
+    if (existingJournal)
+      await cleanupRecordedStaging(root, journal, plan, initialManifest);
+    if (existingJournal)
+      await assertExistingPlanReconstructs(
+        root,
+        plan,
+        journal,
+        initialManifest,
+        runtime,
+      );
+    else await assertPlanReconstructs(root, plan, runtime);
+    await verifySourcesAndTargets(root, plan, existingJournal);
+    const beforeValidation = await validateBefore(root, plan, runtime);
+    await verifySourcesAndTargets(root, plan, existingJournal);
+    await assertSafeAncestors(root, journal);
+    await mkdir(journal, { recursive: true });
+    await ensureSafeParents(root, journal);
+    if (!ownerClaimed) {
+      await claimOwner(lockPath, owner);
+      ownerClaimed = true;
+    }
     await mkdir(resolve(journal, "preimages"), { recursive: true });
     await ensureSafeParents(root, resolve(journal, "preimages"));
     const manifestPath = resolve(journal, "manifest.json");
@@ -556,7 +584,30 @@ async function applyPlan(root, plan, runtime) {
         await runtime.onCheckpoint?.("prepared", { index, operation });
       }
       await runtime.onCheckpoint?.("before-publish", { index, operation });
-      await publishFile(root, dest, expectedOut, current);
+      await publishFile(
+        root,
+        dest,
+        expectedOut,
+        current,
+        async (candidate) => {
+          manifest.operations[index].staging = {
+            path: slash(relative(root, candidate.path)),
+            state: "captured",
+            device: String(candidate.identity.device),
+            inode: String(candidate.identity.inode),
+            mode: candidate.identity.mode,
+          };
+          await writeJsonAtomic(manifestPath, manifest);
+        },
+        async (candidate) => {
+          manifest.operations[index].staging = {
+            path: slash(relative(root, candidate.path)),
+            state: "reserved",
+          };
+          await writeJsonAtomic(manifestPath, manifest);
+        },
+      );
+      await cleanupRecordedStaging(root, journal, plan, manifest);
       await runtime.onCheckpoint?.("published", { index, operation });
       manifest.operations[index].phase = "applied";
       manifest.phase = "applied";
@@ -589,7 +640,7 @@ async function applyPlan(root, plan, runtime) {
       manualActions: plan.manualActions,
     };
   } finally {
-    await rm(lockPath, { force: true });
+    if (ownerClaimed) await rm(lockPath, { force: true });
   }
 }
 
@@ -911,7 +962,7 @@ function validateJournalManifest(manifest, plan, root) {
       !item ||
       typeof item !== "object" ||
       Object.keys(item).some(
-        (key) => !["target", "resultDigest", "phase"].includes(key),
+        (key) => !["target", "resultDigest", "phase", "staging"].includes(key),
       ) ||
       item.target !== operation.target ||
       item.resultDigest !== operation.resultDigest ||
@@ -921,6 +972,220 @@ function validateJournalManifest(manifest, plan, root) {
         "JOURNAL_INVALID",
         `Journal operation ${index} does not match the closed plan.`,
       );
+    if (item.staging !== undefined) validateStagingRecord(item.staging);
+  }
+}
+
+function validateStagingRecord(staging) {
+  if (
+    !staging ||
+    typeof staging !== "object" ||
+    Array.isArray(staging) ||
+    Object.keys(staging).some(
+      (key) => !["path", "state", "device", "inode", "mode"].includes(key),
+    ) ||
+    typeof staging.path !== "string" ||
+    !/^\.arcshape\/\.arcshape-upgrade-[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.tmp$/i.test(
+      staging.path,
+    ) ||
+    !["reserved", "captured"].includes(staging.state) ||
+    (staging.state === "reserved" &&
+      (staging.device !== undefined ||
+        staging.inode !== undefined ||
+        staging.mode !== undefined)) ||
+    (staging.state === "captured" &&
+      (typeof staging.device !== "string" ||
+        !/^\d+$/.test(staging.device) ||
+        String(BigInt(staging.device)) !== staging.device ||
+        typeof staging.inode !== "string" ||
+        !/^\d+$/.test(staging.inode) ||
+        String(BigInt(staging.inode)) !== staging.inode ||
+        !Number.isSafeInteger(staging.mode) ||
+        staging.mode < 0 ||
+        staging.mode > 0o777))
+  )
+    throw failure(
+      "JOURNAL_INVALID",
+      "The recorded upgrade staging identity is malformed.",
+    );
+}
+
+async function cleanupRecordedStaging(root, journal, plan, manifest) {
+  for (const [index, record] of manifest.operations.entries()) {
+    const staging = record?.staging;
+    if (!staging) continue;
+    validateStagingRecord(staging);
+    const operation = plan.operations[index];
+    const preimagePath = resolve(journal, `preimages/${index}.json`);
+    if (!operation || !(await exists(preimagePath)))
+      throw failure(
+        "PREIMAGE_INVALID",
+        `The journal cannot bind staged output for ${record.target} to its preimage.`,
+      );
+    const preimage = validatePreimageRecord(
+      operation,
+      await readJson(root, preimagePath),
+    );
+    assertOperationMatchesPreimage(operation, preimage);
+    const bytes = buildOutput(
+      operation,
+      preimage.exists ? preimage.bytes : Buffer.alloc(0),
+    );
+    const stagePath = resolve(root, staging.path);
+    const clearStagingRecord = async () => {
+      delete record.staging;
+      await writeJsonAtomic(resolve(journal, "manifest.json"), manifest);
+    };
+    if (!(await exists(stagePath))) {
+      await clearStagingRecord();
+      continue;
+    }
+
+    if (staging.state === "reserved") {
+      const current = await safeRead(
+        root,
+        resolve(root, operation.target),
+        true,
+      );
+      const stillPreimage =
+        current.exists === preimage.exists &&
+        (!current.exists || digest(current.bytes) === preimage.digest);
+      if (!stillPreimage)
+        throw failure(
+          "TARGET_CHANGED",
+          `The target changed before staged output for ${operation.target} was identified.`,
+        );
+      const reserved = captureRegularFileBinding(stagePath, {
+        subject: "upgrade-candidate",
+        expectedLinks: 1,
+        includeContent: true,
+      });
+      if (
+        reserved.status !== "captured" ||
+        (process.platform !== "win32" && reserved.mode !== 0o600) ||
+        reserved.content.bytes > bytes.length ||
+        !bytes
+          .subarray(0, reserved.content.bytes)
+          .equals(reserved.content.buffer)
+      ) {
+        if (reserved.status === "captured")
+          releaseRegularFileBinding(reserved.binding);
+        throw failure(
+          "JOURNAL_INVALID",
+          `The reserved staged output for ${operation.target} is not an owned partial or complete write.`,
+        );
+      }
+      try {
+        const removed = quarantineRemoveRegularFileBinding(
+          reserved.binding,
+          stagePath,
+          { subject: "upgrade-candidate", expectedLinks: 1 },
+        );
+        if (removed.status !== "removed" && removed.status !== "absent")
+          throw failure(
+            "JOURNAL_INVALID",
+            `The reserved staged output for ${operation.target} could not be retired safely.`,
+          );
+      } finally {
+        const released = releaseRegularFileBinding(reserved.binding);
+        if (released.status !== "released")
+          throw failure(
+            "JOURNAL_INVALID",
+            `The reserved staged output for ${operation.target} could not be released safely.`,
+          );
+      }
+      await clearStagingRecord();
+      continue;
+    }
+
+    const identity = {
+      device: BigInt(staging.device),
+      inode: BigInt(staging.inode),
+    };
+    const captureOptions = {
+      subject: "upgrade-candidate",
+      expectedIdentity: identity,
+      expectedSha256: sha(bytes),
+      expectedBytes: bytes.length,
+      expectedMode: staging.mode,
+    };
+    let expectedLinks = 1;
+    let captured = captureRegularFileBinding(stagePath, {
+      ...captureOptions,
+      expectedLinks,
+    });
+    if (
+      captured.status === "unsupported" &&
+      captured.reason?.code === "upgrade-candidate-hardlinked" &&
+      captured.reason.links === "2"
+    ) {
+      expectedLinks = 2;
+      captured = captureRegularFileBinding(stagePath, {
+        ...captureOptions,
+        expectedLinks,
+      });
+    }
+    if (captured.status !== "captured")
+      throw failure(
+        "JOURNAL_INVALID",
+        `The recorded staged output for ${operation.target} no longer matches its file identity and bytes.`,
+      );
+
+    try {
+      if (expectedLinks === 2) {
+        const target = captureRegularFileBinding(
+          resolve(root, operation.target),
+          {
+            subject: "upgrade-target",
+            expectedIdentity: identity,
+            expectedSha256: sha(bytes),
+            expectedBytes: bytes.length,
+            expectedLinks: 2,
+          },
+        );
+        if (target.status !== "captured")
+          throw failure(
+            "JOURNAL_INVALID",
+            `The staged output for ${operation.target} is linked to an unrecognized target.`,
+          );
+        const released = releaseRegularFileBinding(target.binding);
+        if (released.status !== "released")
+          throw failure(
+            "JOURNAL_INVALID",
+            `The published staged output for ${operation.target} could not be released safely.`,
+          );
+      } else {
+        const current = await safeRead(
+          root,
+          resolve(root, operation.target),
+          true,
+        );
+        const expectedPreimage =
+          current.exists === operation.expected.exists &&
+          (!current.exists ||
+            digest(current.bytes) === operation.expected.digest);
+        const expectedOutput =
+          current.exists && digest(current.bytes) === operation.resultDigest;
+        if (!expectedPreimage && !expectedOutput)
+          throw failure(
+            "TARGET_CHANGED",
+            `The target changed while staged output for ${operation.target} awaited recovery.`,
+          );
+      }
+      const removed = quarantineRemoveRegularFileBinding(
+        captured.binding,
+        stagePath,
+        { subject: "upgrade-candidate", expectedLinks },
+      );
+      if (removed.status !== "removed" && removed.status !== "absent")
+        throw failure(
+          "JOURNAL_INVALID",
+          `The recorded staged output for ${operation.target} could not be retired safely.`,
+        );
+    } finally {
+      releaseRegularFileBinding(captured.binding);
+    }
+    await clearStagingRecord();
   }
 }
 
@@ -1223,12 +1488,20 @@ async function allPostconditionsMatch(root, plan) {
   return true;
 }
 
-async function publishFile(root, target, bytes, expectedCurrent) {
+async function publishFile(
+  root,
+  target,
+  bytes,
+  expectedCurrent,
+  onCandidateReady,
+  onCandidatePlanned,
+) {
   const parent = dirname(target);
   await assertSafeAncestors(root, parent);
   await mkdir(parent, { recursive: true });
   await ensureSafeParents(root, parent);
   const temp = resolve(parent, `.arcshape-upgrade-${randomUUID()}.tmp`);
+  await onCandidatePlanned?.({ path: temp });
   const handle = await open(temp, "wx", 0o600);
   let candidateBinding;
   let candidateIdentity;
@@ -1296,6 +1569,7 @@ async function publishFile(root, target, bytes, expectedCurrent) {
       );
     candidateBinding = candidate.binding;
     candidateIdentity = candidate.identity;
+    await onCandidateReady?.({ path: temp, identity: candidateIdentity });
     const publication = publishRegularFileBinding(
       candidateBinding,
       temp,

@@ -1,0 +1,141 @@
+{
+  "epic": 129,
+  "status": "partial",
+  "releaseEligible": false,
+  "upgradeRecovery": {
+    "reviewedSource": "1c68b2dc192160c09a64dd7a4ba4ae5e20a6bf9c",
+    "integrationCommit": "2dae1f7",
+    "runtimeSha256": "d01b89d04fb344687f8a4db940b012ce2ac3e8158eb6a2cd6eccde5859974493",
+    "fixes": [
+      "Journal the exact staging name before creation and its file identity before publication.",
+      "Recover only the recorded candidate with matching operation, bytes, identity and link count.",
+      "Claim an existing journal before staging cleanup or manifest mutation."
+    ],
+    "authorUpgradeSuite": {
+      "passed": 43,
+      "failed": 0
+    },
+    "independentSolChecks": {
+      "passed": 5,
+      "skipped": 38,
+      "seconds": 13.37,
+      "scope": "ordinary crash-window, live-owner contention, concurrent apply and owned rollback"
+    },
+    "integratedUpgradeSuite": {
+      "passed": 43,
+      "failed": 0,
+      "seconds": 80.46,
+      "source": "2dae1f7 parent working tree; only the approved two-file delta was uncommitted during the run"
+    },
+    "installedPackage": {
+      "source": "1c68b2dc192160c09a64dd7a4ba4ae5e20a6bf9c",
+      "name": "@arcshape/cli",
+      "version": "0.4.0",
+      "files": 411,
+      "unpackedBytes": 4841084,
+      "tarballSha256": "85ca5ab31632e89e3ebb995f28b7187eb9255eef5cca0aae0ac88554588f706e",
+      "producer": "Luna author",
+      "publicCliReplay": "SIGKILL at the captured published staging alias; resume=applied, repeat=already-applied, rollback=rolled-back; all exit 0",
+      "independentlyReplayed": true,
+      "independentReplay": {
+        "producer": "root",
+        "hostNode": "v22.22.1",
+        "hostPlatform": "Linux x64",
+        "rawEvidence": "upgrade-installed-1c68-root-replay.json",
+        "scope": "one-operation legacy fixture, exact 1c68 installed package; not the complete A09 matrix",
+        "expectedStatesVerified": true,
+        "preservedArchitectureFiles": 13,
+        "targetAndRecordedStageAbsentAfterRollback": true
+      }
+    },
+    "remaining": [
+      "Full task 3.3/A09 matrix",
+      "Task 3.4 qualification",
+      "Cross-platform results for this repair"
+    ],
+    "pinPreservation": "Task 2.5 remains supported by the separately admitted genuine current/stale native and product pin tests."
+  },
+  "queryInventoryReads": {
+    "reviewedSource": "a1c6f94525e666f77cac0a51a1387f1a72a319be",
+    "integrationCommit": "3c5ab2a",
+    "scope": "Only the standalone CLI opts into portable synchronous held-file inventory reads for the first two full observations. Final snapshot confirmation and public library defaults remain asynchronous.",
+    "authorAffectedSuites": {
+      "passed": 90,
+      "failed": 0
+    },
+    "independentSolParity": {
+      "passed": 1,
+      "skipped": 44
+    },
+    "rawSmokeReports": [
+      "cli-inventory-read-baseline.json",
+      "cli-inventory-read-candidate.json"
+    ],
+    "medianMilliseconds": {
+      "baseline": 2454.38,
+      "candidate": 2151.04
+    },
+    "qualification": false,
+    "limits": [
+      "One warm-up and three fresh-process samples of one S command.",
+      "No complete S/L protocol, direct-call rows, large traversal bounds, platform qualification or reference-environment isolation.",
+      "The final full source observation, selected-byte reads, hashes, guards and retries are preserved."
+    ]
+  },
+  "citationFixtureOwnership": {
+    "integrationCommit": "5cfecb8",
+    "reason": "CodeQL on 5d5adc9 reported two insecure temporary-file flows through the manually created test parent.",
+    "fix": "Use mkdtemp to create the owned parent atomically while retaining literal spaces and shell metacharacters.",
+    "namedFunctionalCheck": {
+      "passed": 1,
+      "skipped": 34,
+      "seconds": 1.76
+    },
+    "solReview": "ready; source only",
+    "codeqlClearance": "pending fresh hosted analysis"
+  },
+  "hostedPreviousRevision": {
+    "source": "5d5adc92798214d1be00277e5a395cac6c64b8cb",
+    "ciRun": 49756308700,
+    "platformCells": {
+      "ubuntuNode22": "passed",
+      "ubuntuNode24": "passed",
+      "windowsNode22": "passed",
+      "windowsNode24": "failed: named decision-binding integration fixture exceeded 5 seconds",
+      "macosNode22": "failed: routing fixture used the /var symlink alias",
+      "macosNode24": "failed: routing /var alias and named stale-owner recovery fixture exceeded 5 seconds"
+    },
+    "assurance": "passed",
+    "security": "passed",
+    "portal": "passed",
+    "codeql": "failed: two temporary-file findings in tests/product-citations.test.mjs"
+  },
+  "humanComprehension": {
+    "completed": 0,
+    "required": 6
+  },
+  "stableRelease": "blocked pending complete upgrade/platform/performance qualification and the required six human sessions; no release or merge to main authorized by this record",
+  "platformFixtureCorrections": {
+    "reviewedSources": [
+      "40bc15df014d645e8edd93ce9c34ca49b6ef40aa",
+      "9e95353caef114c2395284c889a55aafd9e9d95a"
+    ],
+    "integrationCommits": [
+      "45944c3",
+      "44b8004"
+    ],
+    "fixes": [
+      "Canonicalize the newly created routing fixture root before deriving publication outputs.",
+      "Budget 20 seconds for the named three-child stale-owner recovery test on macOS and Windows.",
+      "Budget 20 seconds for the named decision-binding integration test on Windows."
+    ],
+    "authorNamedChecks": {
+      "routingChromiumAndFirefox": "passed",
+      "staleOwnerRecovery": "passed",
+      "decisionBindings": "passed"
+    },
+    "solReview": "ready; exact source diff only",
+    "hostedResult": "pending fresh matrix",
+    "unchanged": "Every assertion, production output guard and product latency target."
+  }
+}

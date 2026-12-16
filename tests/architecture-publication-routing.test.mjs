@@ -3,6 +3,7 @@ import {
   copyFile,
   mkdir,
   mkdtemp,
+  realpath,
   readFile,
   readdir,
   rename,
@@ -193,7 +194,10 @@ describe("architecture publication stable artifact routing", () => {
 });
 
 async function makeFcoreRepository() {
-  const root = await mkdtemp(join(tmpdir(), "arcshape-139-routing-fcore-"));
+  const createdRoot = await mkdtemp(
+    join(tmpdir(), "arcshape-139-routing-fcore-"),
+  );
+  const root = await realpath(createdRoot);
   tempRoots.push(root);
   const architecture = join(root, "docs/architecture");
   await mkdir(architecture, { recursive: true });

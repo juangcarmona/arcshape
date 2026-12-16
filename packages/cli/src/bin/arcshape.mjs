@@ -107,9 +107,9 @@ if (command === "--version" || command === "-v") {
   }
 } else if (["artifacts", "graph", "context", "impact"].includes(command)) {
   try {
-    const { runArchitectureQuery } =
+    const { runArchitectureQueryForCLI } =
       await import("../architecture-artifacts/queries.mjs");
-    const result = await runArchitectureQuery([command, ...args]);
+    const result = await runArchitectureQueryForCLI([command, ...args]);
     process.exitCode = result.exitCode;
   } catch (error) {
     process.stderr.write(`arcshape ${command}: ${error.message}\n`);

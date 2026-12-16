@@ -15,7 +15,10 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 import { loadHistoricalArchitectureGraph } from "../packages/cli/src/architecture-artifacts/history.mjs";
-import { runArchitectureQuery } from "../packages/cli/src/architecture-artifacts/queries.mjs";
+import {
+  runArchitectureQuery,
+  runArchitectureQueryForCLI,
+} from "../packages/cli/src/architecture-artifacts/queries.mjs";
 import { runValidate } from "../packages/cli/src/bin/validate.mjs";
 
 const example = resolve(
@@ -25,6 +28,9 @@ const example = resolve(
 const globalRuleGraphFixtureTimeout =
   process.platform === "win32" ? 60_000 : 30_000;
 const productMetadataFixtureTimeout =
+  process.platform === "win32" ? 20_000 : 5_000;
+// This integration invokes the real query producer repeatedly over a fixture graph.
+const canonicalDecisionBindingsIntegrationTimeoutMs =
   process.platform === "win32" ? 20_000 : 5_000;
 
 async function fixture() {
@@ -145,6 +151,24 @@ if (operation === "inspect") {
 }
 
 describe("bounded architecture queries", () => {
+  it("keeps CLI sync inventory output equal to the async library query", async () => {
+    const root = await fixture();
+    try {
+      const args = ["artifacts", "list", "--format", "json"];
+      const library = await query(root, args);
+      let output = "";
+      let error = "";
+      const cli = await runArchitectureQueryForCLI(args, {
+        root,
+        stdout: { write: (value) => (output += value) },
+        stderr: { write: (value) => (error += value) },
+      });
+      expect({ ...cli, output, error }).toEqual(library);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("keeps metadata discovery body-free and applies repeatable filters as OR within AND across", async () => {
     const root = await fixture();
     try {
@@ -962,6 +986,7 @@ describe("bounded architecture queries", () => {
     }
   });
 
+  // prettier-ignore
   it("keeps canonical decision bindings and unknown scope visible", async () => {
     const root = await fixture();
     const directory = join(root, "docs/architecture/f-core/artifacts");
@@ -1118,7 +1143,7 @@ describe("bounded architecture queries", () => {
     } finally {
       await rm(root, { recursive: true, force: true });
     }
-  });
+  }, canonicalDecisionBindingsIntegrationTimeoutMs);
 
   it("caps interactive graph edges while keeping bulk as the explicit full export", async () => {
     const root = await fixture();
