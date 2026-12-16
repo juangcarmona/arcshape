@@ -743,6 +743,67 @@ describe("packed export compatibility", () => {
   );
 
   it(
+    "refuses an installed plan when an absent configuration target collides",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin, packageDirectory } = packedFixture;
+        const root = join(sandbox, "packed-upgrade-target-collision");
+        await seedFixture(root, "F-CORE");
+        const configPath = join(root, ".arcshape/config.yaml");
+        await rm(configPath);
+        const cachePath = join(root, ".arcshape/cache/index-v2.json");
+        const cacheBytes = Buffer.from('{"schema":"stale-cache"}\n');
+        await mkdir(dirname(cachePath), { recursive: true });
+        await writeFile(cachePath, cacheBytes);
+        const planPath = join(
+          sandbox,
+          "packed-upgrade-target-collision-plan.json",
+        );
+        const packageBefore = await byteInventory(packageDirectory);
+        const authoredBeforePlan = await byteInventory(root);
+
+        const planned = await runInstalledCli(
+          "packed upgrade plan with an absent configuration target",
+          publicBin,
+          root,
+          ["upgrade", "--dry-run", "--format", "json"],
+        );
+        expect(planned.exitCode, planned.stderr).toBe(0);
+        const plan = JSON.parse(planned.stdout).plan;
+        expect(plan.operations).toEqual([
+          expect.objectContaining({
+            id: "create-project-config/v1",
+            target: ".arcshape/config.yaml",
+            expected: { exists: false },
+          }),
+        ]);
+        await expectByteInventory(root, authoredBeforePlan);
+        expect(await readFile(cachePath)).toEqual(cacheBytes);
+        await writeFile(planPath, `${JSON.stringify(plan)}\n`);
+
+        const collisionBytes = Buffer.from("owner data\n");
+        await writeFile(configPath, collisionBytes);
+        const beforeApply = await byteInventory(root);
+        const apply = await runInstalledCli(
+          "packed upgrade refuses the unexpected configuration target",
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(apply.exitCode).toBe(1);
+        expect(`${apply.stderr}\n${apply.stdout}`).toContain("TARGET_CHANGED");
+        await expectByteInventory(root, beforeApply);
+        await expectByteInventory(packageDirectory, packageBefore);
+        expect(await readFile(configPath)).toEqual(collisionBytes);
+        expect(await readFile(cachePath)).toEqual(cacheBytes);
+        await expect(
+          lstat(join(root, ".arcshape/upgrades", plan.planId)),
+        ).rejects.toMatchObject({ code: "ENOENT" });
+      }),
+    packedUpgradeInterruptionTimeoutMs,
+  );
+
+  it(
     "keeps an installed qualified provider uninvoked during default upgrade planning and apply",
     () =>
       trackFixtureWork(async () => {

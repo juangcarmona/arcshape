@@ -484,7 +484,8 @@ async function applyPlan(root, plan, runtime) {
         existingJournal = false;
       }
     }
-    await verifyPlannedSources(root, plan);
+    if (existingJournal) await verifyPlannedSources(root, plan);
+    else await verifySourcesAndTargets(root, plan, false);
     if (existingJournal)
       await cleanupRecordedStaging(root, journal, plan, initialManifest);
     if (existingJournal)
