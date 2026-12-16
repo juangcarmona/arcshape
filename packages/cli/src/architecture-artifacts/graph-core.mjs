@@ -796,34 +796,37 @@ async function loadProjectScopeWithInventoryReader(
     }
   }
   resolvedRoots.consumer = [...new Set(resolvedRoots.consumer)];
-  const ordered = [...files.keys()].sort((a, b) =>
-    slash(relative(root, a)).localeCompare(slash(relative(root, b)), "en"),
-  );
+  const ordered = [...files.keys()]
+    .map((absolutePath) => ({
+      absolutePath,
+      path: slash(relative(root, absolutePath)),
+    }))
+    .sort((left, right) => left.path.localeCompare(right.path, "en"));
   const inventory = [];
   for (let start = 0; start < ordered.length; start += 32) {
     const batch = await Promise.all(
-      ordered.slice(start, start + 32).map(async (path) => {
+      ordered.slice(start, start + 32).map(async ({ absolutePath, path }) => {
         let bytes;
         try {
-          bytes = await readInventoryBytes(root, path);
+          bytes = await readInventoryBytes(root, absolutePath);
         } catch (error) {
           traversalFailure(
             error.message === "PATH_ESCAPE"
               ? "SOURCE_SYMLINK_ESCAPE"
               : "SOURCE_CHANGED",
-            path,
+            absolutePath,
             `Source file could not be read safely (${error.message}).`,
           );
           return null;
         }
         const rawHash = sha256(bytes);
         const item = {
-          path: slash(relative(root, path)),
+          path,
           bytes: bytes.length,
           digest: architectureDigestFromRawBytes(bytes, rawHash),
           rawDigest: `sha256:${rawHash}`,
-          roles: [...files.get(path)].sort(),
-          classification: files.get(path).has("architecture")
+          roles: [...files.get(absolutePath)].sort(),
+          classification: files.get(absolutePath).has("architecture")
             ? "architecture-source"
             : "consumer-source",
         };
@@ -842,12 +845,14 @@ async function loadProjectScopeWithInventoryReader(
     configRawDigest,
     configDiagnostics,
     traversalDiagnostics,
-    files: ordered.filter((path) => files.get(path).has("architecture")),
     inventory,
     roots,
     consumerRoots,
     supplementaryRoots,
     supplementaryFiles,
+    files: ordered
+      .filter(({ absolutePath }) => files.get(absolutePath).has("architecture"))
+      .map(({ absolutePath }) => absolutePath),
     blockedSupplementaryPaths: [...blockedSupplementaryPaths].sort((a, b) =>
       a.localeCompare(b, "en"),
     ),
