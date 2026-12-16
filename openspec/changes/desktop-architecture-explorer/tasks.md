@@ -36,7 +36,7 @@
 <!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
 
 - [x] 4.1 Connect selected source detail and incoming/outgoing relations through #139's shared unit loader; verify full title/source/qualified identity, no duplicate corpus, resource failure/retry and retained selected metadata.
-- [ ] 4.2 Render independent authored lifecycle, as-of pin/provider/evidence states and actual product/local authority; verify current never means approval, stale requires review, unchecked evidence is not current and unavailable product intent is not copied into fallback definitions.
+- [x] 4.2 Render independent authored lifecycle, as-of pin/provider/evidence states and actual product/local authority; verify current never means approval, stale requires review, unchecked evidence is not current and unavailable product intent is not copied into fallback definitions.
 - [x] 4.3 Implement shared qualified-ID deep links, breadcrumbs and filter/history preservation; verify source moves, Back/Forward, theme changes, selection outside filters, closing detail/return focus and existing narrative/diagram routes.
 
 ## 5. Qualify input and responsive access
@@ -61,6 +61,7 @@
 
 ## Workflow follow-up
 
+- Sol admitted task 4.2 at `bbc6b066d2301b907a8969de253a7560560eb8b4`; root independently passes three focused cases in Chromium and Firefox against identical integrated shell/test source at `eda87b8`. [Exact results and limits](../../../docs/delivery/issue-140/evidence/rendered-state-bbc6b06/review.json) preserve the independent lifecycle, citation/navigation, provider and unchecked-evidence states. Full cross-mode qualification remains separate.
 - The source/evidence reconciliation at `4438a24df0e2f62e7f8af55e6a842c5a84ed530d`, reviewed by Sol on 2026-12-16, admits tasks 2.1, 3.2, 4.1 and 4.3. See `docs/delivery/issue-140/evidence/task-reconciliation-4438.md` for exact evidence and remaining criteria. It ran no new tests and does not complete the cross-mode/browser matrix in 6.2.
 - Sol also admitted task 5.1 at `e46773684b1ad7da8db0a36ada11ad8047682b49`: the existing F-CORE publication journey passes in Chromium and Firefox with explicit Tab exit, Escape/return focus, search cursor and shortcut-isolation assertions. This fixes an actual document-shortcut ownership gap; it does not complete 6.2.
 - Sol admitted task 5.3 at `ff97f19ffec3fa241030746e6b3c3b946e816738` after source/oracle review and root visual inspection. Both engines exercised light/dark dimmed states, forced colors and reduced motion; [screenshots and scope](../../../docs/delivery/issue-140/evidence/rendered-ff97f19/review.json) retain the evidence. The initial overview was subsequently bounded in task 3.1; full matrix, performance and real readers remain separate.

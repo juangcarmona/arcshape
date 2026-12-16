@@ -25,6 +25,9 @@ const activeChildren = new Set();
 const activeWork = new Set();
 const packedFixture = {};
 let teardownStarted = false;
+// Windows phase ceilings total 485s (seven OpenSSL probes, TLS, pack, and npm
+// ci); leave additional time for child termination and setup cleanup.
+const packedSetupTimeoutMs = process.platform === "win32" ? 600_000 : 300_000;
 
 afterAll(async () => {
   await settleFixtureWork();
@@ -103,6 +106,10 @@ describe("packed export compatibility", () => {
           packRecord,
           adopterPackage,
         );
+        // Windows package extraction and integrity checks are slower, so give
+        // this one offline installation a bounded, platform-specific budget.
+        const offlineInstallTimeoutMs =
+          process.platform === "win32" ? 300_000 : 120_000;
         const installed = await runPhase("offline adopter install", () =>
           runCommand(
             process.execPath,
@@ -114,7 +121,7 @@ describe("packed export compatibility", () => {
               "--no-fund",
               "--offline",
             ],
-            { cwd: adopter, timeoutMs: 120_000 },
+            { cwd: adopter, timeoutMs: offlineInstallTimeoutMs },
           ),
         );
         expect(installed.exitCode, `offline npm ci: ${installed.stderr}`).toBe(
@@ -148,7 +155,7 @@ describe("packed export compatibility", () => {
         packedFixture.tls = tls;
         packedFixture.endpoint = await startMockConfluence(tls);
       }),
-    300_000,
+    packedSetupTimeoutMs,
   );
 
   it.each(["F-LEGACY", "F-MIXED", "F-CORE"])(
@@ -438,10 +445,17 @@ describe("packed fixture process lifecycle", () => {
   it("waits for timed-out child processes to close", async () => {
     const command = runCommand(
       process.execPath,
-      ["-e", "setTimeout(() => {}, 30000)"],
-      { timeoutMs: 20 },
+      [
+        "-e",
+        "process.stdout.write('fixture stdout'); process.stderr.write('fixture stderr'); setTimeout(() => {}, 30000)",
+      ],
+      { timeoutMs: 1_000 },
     );
-    await expect(command).rejects.toMatchObject({ code: "ETIMEDOUT" });
+    await expect(command).rejects.toMatchObject({
+      code: "ETIMEDOUT",
+      stdout: "fixture stdout",
+      stderr: "fixture stderr",
+    });
     expect(activeChildren.size).toBe(0);
   });
 
@@ -559,7 +573,15 @@ function runCommand(executable, args, options) {
     if (spawnError) throw spawnError;
     if (timedOut) {
       const error = new Error(
-        `Command exceeded ${timeoutMs}ms and exited after termination`,
+        [
+          `Command exceeded ${timeoutMs}ms and exited after termination.`,
+          stdout
+            ? `stdout (last 4000 chars):\n${stdout.slice(-4000)}`
+            : "stdout: <empty>",
+          stderr
+            ? `stderr (last 4000 chars):\n${stderr.slice(-4000)}`
+            : "stderr: <empty>",
+        ].join("\n"),
       );
       error.code = "ETIMEDOUT";
       error.stdout = stdout;
@@ -733,7 +755,10 @@ async function findOpenSsl() {
       process.env["ProgramFiles(x86)"],
       process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, "Programs"),
     ]) {
-      if (root) candidates.push(join(root, "Git", "usr", "bin", "openssl.exe"));
+      if (root) {
+        candidates.push(join(root, "Git", "usr", "bin", "openssl.exe"));
+        candidates.push(join(root, "Git", "mingw64", "bin", "openssl.exe"));
+      }
     }
   }
   for (const candidate of candidates) {

@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import {
+  cp,
   mkdir,
   mkdtemp,
+  rename,
   realpath,
   readFile,
   readdir,
@@ -658,6 +660,606 @@ describe("generated publication contract", () => {
       consumers: [{ source, pinState: "unavailable" }],
     });
   }, 90_000);
+
+  it("renders as-of citation and provider observations without changing authority", async () => {
+    const root = await createCanonicalTempDirectory("arcshape-140-authority-");
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Authority fixture");
+    const source = "docs/architecture/01-section-01/CTX-product.md";
+    const sourcePath = join(root, source);
+    const artifactId = "CTX-PRODUCT-LINK";
+    await writeFile(
+      sourcePath,
+      `---\nid: ${artifactId}\ntype: context-definition\ntitle: Product-linked context\nsummary: Architecture links to an authoritative product source.\narc42-section: "01"\nstatus: current\nschema: arcshape/v1\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: FR-PUBLICATION-INTENT\n---\n\n# Product-linked context\n\nThis architecture source records the link; it does not copy the product definition.\n`,
+    );
+    const localSource = join(
+      root,
+      "docs/architecture/01-section-01/CTX-LOCAL.md",
+    );
+    await writeFile(
+      localSource,
+      '---\nid: CTX-LOCAL\ntype: context-definition\ntitle: Local context\nsummary: Architecture-owned local context.\narc42-section: "01"\nstatus: current\nschema: arcshape/v1\ncategory: capability\ndefinition: This local definition is the context authority.\n---\n\n# Local context\n\nThe local architecture definition remains authoritative.\n',
+    );
+    await mkdir(join(root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(root, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+
+    const cli = join(repository, "packages/cli/src/bin/arcshape.mjs");
+    const consumer = "openspec/architecture-authority-pin.md";
+    await mkdir(join(root, "openspec"), { recursive: true });
+    const pin = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [
+          cli,
+          "citations",
+          "create",
+          "--root",
+          root,
+          "--id",
+          artifactId,
+          "--consumer",
+          consumer,
+          "--format",
+          "json",
+        ],
+        { cwd: root, encoding: "utf8" },
+      ),
+    );
+    expect(pin.ok).toBe(true);
+    await writeFile(
+      join(root, consumer),
+      `# Native citation fixture\n\n${pin.text}\n`,
+    );
+    await writeFile(
+      sourcePath,
+      `${await readFile(sourcePath, "utf8")}\nAuthored after the pin was created.\n`,
+    );
+    const output = join(root, "published");
+    buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      output,
+      "--site-base",
+      "/",
+      "--include-product",
+    ]);
+    const manifest = JSON.parse(
+      await readFile(join(output, "publication.json"), "utf8"),
+    );
+    expect(
+      manifest.nodes.find((node) => node.id === `arcshape:${artifactId}`),
+    ).toMatchObject({ citations: { states: { stale: 1 } } });
+    expect(manifest.productProvider).toMatchObject({
+      requested: true,
+      state: "absent",
+      asOf: "publication-build",
+      references: [
+        {
+          id: "productshape:FR-PUBLICATION-INTENT",
+          availability: "absent",
+          cause: "provider-absent",
+        },
+      ],
+    });
+    expect(JSON.stringify(manifest.productProvider)).not.toContain(
+      "PRODUCT_BODY_SECRET",
+    );
+
+    const server = createServer(async (request, response) => {
+      const path = resolve(
+        output,
+        decodeURIComponent(
+          new URL(request.url, "http://127.0.0.1").pathname.slice(1),
+        ),
+      );
+      if (path !== output && !path.startsWith(`${output}${sep}`)) {
+        response.writeHead(404);
+        response.end("Not found");
+        return;
+      }
+      try {
+        const body = await readFile(path);
+        response.writeHead(200, {
+          "Content-Type": path.endsWith(".js")
+            ? "text/javascript; charset=utf-8"
+            : path.endsWith(".json")
+              ? "application/json; charset=utf-8"
+              : "text/html; charset=utf-8",
+        });
+        response.end(body);
+      } catch {
+        response.writeHead(404);
+        response.end("Not found");
+      }
+    });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    try {
+      for (const browserType of [chromium, firefox]) {
+        const browser = await browserType.launch({
+          headless: true,
+          args: browserType === chromium ? ["--no-sandbox"] : [],
+        });
+        try {
+          const page = await browser.newPage({
+            viewport: { width: 1440, height: 900 },
+          });
+          await page.goto(
+            `http://127.0.0.1:${server.address().port}/index.html#/explorer?a=light`,
+          );
+          const search = page.getByRole("searchbox", {
+            name: "Search artifact metadata",
+          });
+          await search.fill(artifactId);
+          await playwrightExpect(
+            page.locator(`.explorer-node[data-id="arcshape:${artifactId}"]`),
+          ).toHaveCount(1);
+          await page
+            .locator(`.explorer-node[data-id="arcshape:${artifactId}"]`)
+            .click();
+          const detail = page.locator(".explorer-detail");
+          await playwrightExpect(detail.locator(".detail-title")).toHaveText(
+            "Product-linked context",
+          );
+          await playwrightExpect(
+            detail.locator(".explorer-citation-observation"),
+          ).toContainText("stale 1");
+          await playwrightExpect(
+            detail.locator(".explorer-citation-observation"),
+          ).toContainText("Stale pins need review");
+          await playwrightExpect(
+            detail.locator(".explorer-citation-observation"),
+          ).toContainText("Navigation targets: current 1");
+          await playwrightExpect(
+            detail.locator(".explorer-provider-observation"),
+          ).toContainText(
+            "ProductShape provider: absent · as of publication-build",
+          );
+          await playwrightExpect(
+            detail.locator(".explorer-product-references li"),
+          ).toContainText("cause provider-absent");
+          await playwrightExpect(
+            detail.locator(".explorer-product-references li"),
+          ).toContainText("not a fallback product definition");
+          await playwrightExpect(
+            detail.locator(".detail-body .doc-body"),
+          ).toContainText("it does not copy the product definition");
+          await playwrightExpect(detail).not.toContainText(
+            "PRODUCT_BODY_SECRET",
+          );
+
+          await detail.getByRole("button", { name: "Close details" }).click();
+          await page.waitForFunction(
+            () => location.hash.split("?")[0] === "#/explorer",
+          );
+          await search.fill("CTX-LOCAL");
+          await playwrightExpect(
+            page.locator('.explorer-node[data-id="arcshape:CTX-LOCAL"]'),
+          ).toHaveCount(1);
+          await page
+            .locator('.explorer-node[data-id="arcshape:CTX-LOCAL"]')
+            .click();
+          await playwrightExpect(
+            page.locator(".explorer-authority-note"),
+          ).toContainText("owned by its architecture source");
+          await playwrightExpect(
+            page.locator(".explorer-detail .detail-body .doc-body"),
+          ).toContainText(
+            "local architecture definition remains authoritative",
+          );
+          await playwrightExpect(
+            page.locator(".explorer-product-references"),
+          ).toHaveCount(0);
+        } finally {
+          await browser.close();
+        }
+      }
+    } finally {
+      server.close();
+      await once(server, "close");
+    }
+  }, 120_000);
+
+  it("renders checked-state boundaries across public ProductShape and native observations", async () => {
+    const root = await createCanonicalTempDirectory(
+      "arcshape-140-state-matrix-",
+    );
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "State matrix fixture");
+    await cp(
+      join(repository, "docs/product/model"),
+      join(root, "docs/product/model"),
+      { recursive: true },
+    );
+    await cp(join(repository, ".product"), join(root, ".product"), {
+      recursive: true,
+    });
+    await mkdir(join(root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(root, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+
+    const productShapeBin = join(
+      repository,
+      "node_modules/@prodshape/cli/dist/bin.js",
+    );
+    const productPackage = join(repository, "node_modules/@prodshape/cli");
+    const adopterPackage = join(root, "node_modules/@prodshape/cli");
+    await mkdir(dirname(adopterPackage), { recursive: true });
+    await symlink(
+      productPackage,
+      adopterPackage,
+      process.platform === "win32" ? "junction" : "dir",
+    );
+
+    const productId = "FR-ARC42-DOCUMENTATION";
+    const firstInspect = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [productShapeBin, "inspect", productId, "--format", "json"],
+        { cwd: root, encoding: "utf8" },
+      ),
+    );
+    const productSource = join(root, firstInspect.path);
+    await writeFile(
+      productSource,
+      `${await readFile(productSource, "utf8")}\n<!-- PRODUCT_BODY_SECRET -->\n`,
+    );
+    const inspected = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [productShapeBin, "inspect", productId, "--format", "json"],
+        { cwd: root, encoding: "utf8" },
+      ),
+    );
+    const productPayload = execFileSync(
+      process.execPath,
+      [
+        productShapeBin,
+        "cite",
+        "--id",
+        productId,
+        "--digest",
+        inspected.digest,
+      ],
+      { cwd: root, encoding: "utf8" },
+    ).trim();
+    expect(productPayload).toMatch(
+      /^pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:[a-f0-9]{64}"$/,
+    );
+
+    const evidenceBytes = Buffer.from(
+      "# Authored evidence reference\nThis source is intentionally not fetched by the site build.\n",
+    );
+    await mkdir(join(root, "evidence"), { recursive: true });
+    await writeFile(join(root, "evidence/observation.md"), evidenceBytes);
+    const evidenceDigest = `sha256:${createHash("sha256").update(evidenceBytes).digest("hex")}`;
+    const originalProductContext =
+      "docs/architecture/01-section-01/CTX-PRODUCT.md";
+    const movedProductContext =
+      "docs/architecture/01-section-01/CTX-PRODUCT-MOVED.md";
+    const productContext = `---\nid: CTX-PRODUCT\ntype: context-definition\ntitle: Product-linked proposed context\nsummary: Architecture retains a product reference and authored evidence link.\narc42-section: "01"\nstatus: proposed\nschema: arcshape/v1\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: ${productId}\nevidence:\n  - path: evidence/observation.md\n    digest: ${evidenceDigest}\n---\n\n# Product-linked proposed context\n\nThis architecture source links to product intent without copying its definition.\n\n<!-- ${productPayload} -->\n`;
+    await writeFile(join(root, originalProductContext), productContext);
+
+    const supersededPath = "docs/architecture/01-section-01/CTX-SUPERSEDED.md";
+    await writeFile(
+      join(root, supersededPath),
+      '---\nid: CTX-SUPERSEDED\ntype: context-definition\ntitle: Superseded local context\nsummary: This authored architecture context is superseded.\narc42-section: "01"\nstatus: superseded\nschema: arcshape/v1\ncategory: capability\ndefinition: Architecture-owned historical context.\n---\n\n# Superseded local context\n\nThe authored lifecycle is not a citation state.\n',
+    );
+
+    const arcshapeBin = join(repository, "packages/cli/src/bin/arcshape.mjs");
+    const createNativePin = (id, consumer) =>
+      JSON.parse(
+        execFileSync(
+          process.execPath,
+          [
+            arcshapeBin,
+            "citations",
+            "create",
+            "--root",
+            root,
+            "--id",
+            id,
+            "--consumer",
+            consumer,
+            "--format",
+            "json",
+          ],
+          { cwd: root, encoding: "utf8" },
+        ),
+      );
+    const proposedConsumer = "openspec/proposed-context.md";
+    const supersededConsumer = "openspec/superseded-context.md";
+    await mkdir(join(root, "openspec"), { recursive: true });
+    const proposedPin = createNativePin("CTX-PRODUCT", proposedConsumer);
+    const supersededPin = createNativePin("CTX-SUPERSEDED", supersededConsumer);
+    expect(proposedPin.ok).toBe(true);
+    expect(supersededPin.ok).toBe(true);
+    await writeFile(
+      join(root, proposedConsumer),
+      `# Proposed context review\n\n${proposedPin.text}\n`,
+    );
+    await writeFile(
+      join(root, supersededConsumer),
+      `# Superseded context review\n\n${supersededPin.text}\n`,
+    );
+    await mkdir(dirname(join(root, movedProductContext)), { recursive: true });
+    await rename(
+      join(root, originalProductContext),
+      join(root, movedProductContext),
+    );
+    await writeFile(
+      join(root, supersededPath),
+      `${await readFile(join(root, supersededPath), "utf8")}\nAuthored after pin creation.\n`,
+    );
+
+    const outputAvailable = join(root, "published-available");
+    const outputNotRequested = join(root, "published-not-requested");
+    const outputUnavailable = join(root, "published-unavailable");
+    const common = [
+      "--format",
+      "interactive",
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+    ];
+    buildSite(root, [
+      ...common,
+      "--out",
+      outputAvailable,
+      "--site-base",
+      "/available/",
+      "--include-product",
+    ]);
+    buildSite(root, [
+      ...common,
+      "--out",
+      outputNotRequested,
+      "--site-base",
+      "/not-requested/",
+    ]);
+
+    const availableManifest = JSON.parse(
+      await readFile(join(outputAvailable, "publication.json"), "utf8"),
+    );
+    expect(availableManifest.productProvider).toMatchObject({
+      requested: true,
+      state: "available",
+      packageVersion: "0.26.0",
+      asOf: "publication-build",
+    });
+    expect(availableManifest.productProvider.references[0]).toMatchObject({
+      id: `productshape:${productId}`,
+      availability: "available",
+      referenceState: "current",
+      reference: {
+        lifecycle: inspected.status,
+        source: inspected.path,
+        digest: inspected.digest,
+      },
+      consumers: [{ source: movedProductContext, pinState: "current" }],
+    });
+    expect(
+      availableManifest.nodes.find(
+        (node) => node.id === "arcshape:CTX-PRODUCT",
+      ),
+    ).toMatchObject({
+      status: "proposed",
+      citations: { states: { current: 1 }, navigationStates: { stale: 1 } },
+    });
+    expect(
+      availableManifest.nodes.find(
+        (node) => node.id === "arcshape:CTX-SUPERSEDED",
+      ),
+    ).toMatchObject({
+      status: "superseded",
+      citations: { states: { stale: 1 }, navigationStates: { current: 1 } },
+    });
+    expect(
+      await readFile(join(outputAvailable, "index.html"), "utf8"),
+    ).not.toContain("PRODUCT_BODY_SECRET");
+
+    const copiedManifest = JSON.parse(
+      await readFile(join(productPackage, "package.json"), "utf8"),
+    );
+    await rm(adopterPackage, { recursive: true, force: true });
+    await mkdir(adopterPackage, { recursive: true });
+    await writeFile(
+      join(adopterPackage, "package.json"),
+      JSON.stringify(copiedManifest),
+    );
+    buildSite(root, [
+      ...common,
+      "--out",
+      outputUnavailable,
+      "--site-base",
+      "/unavailable/",
+      "--include-product",
+    ]);
+    const unavailableManifest = JSON.parse(
+      await readFile(join(outputUnavailable, "publication.json"), "utf8"),
+    );
+    expect(unavailableManifest.productProvider).toMatchObject({
+      requested: true,
+      state: "unavailable",
+      asOf: "publication-build",
+    });
+    expect(unavailableManifest.productProvider.references[0]).toMatchObject({
+      availability: "unavailable",
+      cause: "public-bin-unreadable",
+    });
+    const notRequestedManifest = JSON.parse(
+      await readFile(join(outputNotRequested, "publication.json"), "utf8"),
+    );
+    expect(notRequestedManifest.productProvider).toMatchObject({
+      requested: false,
+      state: "not-requested",
+      referencesReported: 0,
+    });
+
+    const outputs = new Map([
+      ["available", outputAvailable],
+      ["not-requested", outputNotRequested],
+      ["unavailable", outputUnavailable],
+    ]);
+    const server = createServer(async (request, response) => {
+      const segments = new URL(request.url, "http://127.0.0.1").pathname
+        .split("/")
+        .filter(Boolean);
+      const output = outputs.get(segments[0]);
+      if (!output) {
+        response.writeHead(404);
+        response.end("Not found");
+        return;
+      }
+      const relative = segments.slice(1).join("/") || "index.html";
+      const path = resolve(output, decodeURIComponent(relative));
+      if (path !== output && !path.startsWith(`${output}${sep}`)) {
+        response.writeHead(404);
+        response.end("Not found");
+        return;
+      }
+      try {
+        const body = await readFile(path);
+        response.writeHead(200, {
+          "Content-Type": path.endsWith(".js")
+            ? "text/javascript; charset=utf-8"
+            : path.endsWith(".json")
+              ? "application/json; charset=utf-8"
+              : "text/html; charset=utf-8",
+        });
+        response.end(body);
+      } catch {
+        response.writeHead(404);
+        response.end("Not found");
+      }
+    });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    try {
+      for (const browserType of [chromium, firefox]) {
+        const browser = await browserType.launch({
+          headless: true,
+          args: browserType === chromium ? ["--no-sandbox"] : [],
+        });
+        try {
+          const page = await browser.newPage({
+            viewport: { width: 1440, height: 900 },
+          });
+          const visitArtifact = async (base, id) => {
+            await page.goto(
+              `http://127.0.0.1:${server.address().port}/${base}/index.html#/explorer?a=light`,
+            );
+            const search = page.getByRole("searchbox", {
+              name: "Search artifact metadata",
+            });
+            await search.fill(id);
+            const node = page.locator(
+              `.explorer-node[data-id="arcshape:${id}"]`,
+            );
+            await playwrightExpect(node).toHaveCount(1);
+            await node.click();
+            return page.locator(".explorer-detail");
+          };
+          const detail = await visitArtifact("available", "CTX-PRODUCT");
+          await playwrightExpect(detail.locator("dl")).toContainText(
+            "proposed",
+          );
+          await playwrightExpect(
+            detail.locator(".explorer-citation-observation"),
+          ).toContainText("current 1");
+          await playwrightExpect(
+            detail.locator(".explorer-citation-observation"),
+          ).toContainText("Navigation targets: stale 1");
+          await playwrightExpect(
+            detail.locator(".explorer-evidence-observation"),
+          ).toContainText("not checked as of this publication build");
+          await playwrightExpect(
+            detail.locator(".explorer-provider-observation"),
+          ).toContainText(
+            "ProductShape provider: available · as of publication-build",
+          );
+          await playwrightExpect(
+            detail.locator(".explorer-product-references li"),
+          ).toContainText("ProductShape lifecycle active");
+          await playwrightExpect(
+            detail.locator(".explorer-product-references li"),
+          ).toContainText(inspected.path);
+          await playwrightExpect(
+            detail.locator(".explorer-product-references li"),
+          ).toContainText("consumer pin current");
+          await playwrightExpect(detail).not.toContainText(
+            "PRODUCT_BODY_SECRET",
+          );
+          await playwrightExpect(detail).toContainText(
+            "not a fallback product definition",
+          );
+
+          const unavailableDetail = await visitArtifact(
+            "unavailable",
+            "CTX-PRODUCT",
+          );
+          await playwrightExpect(
+            unavailableDetail.locator(".explorer-provider-observation"),
+          ).toContainText(
+            "ProductShape provider: unavailable · as of publication-build",
+          );
+          await playwrightExpect(
+            unavailableDetail.locator(".explorer-product-references li"),
+          ).toContainText("cause public-bin-unreadable");
+          await playwrightExpect(unavailableDetail).toContainText(
+            "not a fallback product definition",
+          );
+
+          const notRequestedDetail = await visitArtifact(
+            "not-requested",
+            "CTX-PRODUCT",
+          );
+          await playwrightExpect(
+            notRequestedDetail.locator(".explorer-provider-observation"),
+          ).toContainText(
+            "ProductShape provider: not-requested · as of not requested",
+          );
+          await playwrightExpect(
+            notRequestedDetail.locator(".explorer-product-references li"),
+          ).toContainText("not requested");
+
+          const supersededDetail = await visitArtifact(
+            "available",
+            "CTX-SUPERSEDED",
+          );
+          await playwrightExpect(supersededDetail.locator("dl")).toContainText(
+            "superseded",
+          );
+          await playwrightExpect(
+            supersededDetail.locator(".explorer-citation-observation"),
+          ).toContainText("stale 1");
+          await playwrightExpect(
+            supersededDetail.locator(".explorer-citation-observation"),
+          ).toContainText("Stale pins need review");
+          await playwrightExpect(
+            supersededDetail.locator(".explorer-citation-observation"),
+          ).toContainText("Navigation targets: current 1");
+          await playwrightExpect(
+            supersededDetail.locator(".explorer-evidence-observation"),
+          ).toContainText("not checked as of this publication build");
+        } finally {
+          await browser.close();
+        }
+      }
+    } finally {
+      server.close();
+      await once(server, "close");
+    }
+  }, 180_000);
 
   it("retries provider-time source races after observations and preserves prior publication on recurrence", async () => {
     const root = await createCanonicalTempDirectory(
@@ -2620,7 +3222,7 @@ async function verifyExplorerInteractions(
       page.locator(".explorer-detail .detail-id"),
     ).toContainText("arcshape:IF-RESERVE");
     await playwrightExpect(
-      page.locator(".explorer-detail .detail-note"),
+      page.locator(".explorer-detail .explorer-citation-observation"),
     ).toContainText("stale 1");
     await playwrightExpect(
       page.locator(".explorer-detail .detail-body"),

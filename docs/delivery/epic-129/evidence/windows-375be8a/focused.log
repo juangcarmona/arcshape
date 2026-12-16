@@ -1,0 +1,61 @@
+
+> test
+> vitest run tests/upgrade.test.mjs tests/export-compatibility-packed.test.mjs -t resumes a real child interruption while a recorded publication link is still staged|waits for timed-out child processes to close|settles in-flight fixture work --reporter=verbose
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+ ↓ tests/export-compatibility-packed.test.mjs > packed export compatibility > preserves F-LEGACY sources in local vault and mocked Confluence exports
+ ↓ tests/export-compatibility-packed.test.mjs > packed export compatibility > preserves F-MIXED sources in local vault and mocked Confluence exports
+ ↓ tests/export-compatibility-packed.test.mjs > packed export compatibility > preserves F-CORE sources in local vault and mocked Confluence exports
+ ✓ tests/export-compatibility-packed.test.mjs > packed fixture process lifecycle > waits for timed-out child processes to close 1029ms
+ ✓ tests/export-compatibility-packed.test.mjs > packed fixture process lifecycle > settles in-flight fixture work and blocks new commands at teardown 3ms
+ ✓ tests/upgrade.test.mjs > native architecture upgrade > resumes a real child interruption while a recorded publication link is still staged 2694ms
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > cleans a recorded reserved candidate when a child stops before its identity is journaled
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > creates a deterministic content-bound plan without writing, then applies, recognizes reapply, and rolls back
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > rejects a rehashed operation and forged journal without writing its target
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > rejects an already-applied plan after a selected source is changed
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > rejects an already-applied plan after a selected source is added
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > reports directory-backed typed v1 adoption from shared graph metadata
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > detects the supported flat legacy layout without inferring a profile
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > keeps an explicit localized reader root and profile in the plan
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > accepts the documented full JSON dry-run report as an apply input
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > runs the actual ProductShape adapter only for an explicit citation request
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > retains a recoverable journal when post-validation loses its explicit provider
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > detects mixed legacy and directory layouts and refuses their conflicted plan
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > fails closed for an unknown selected documentation layout
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > keeps ignored, hidden, untracked, dirty, and stale cache files untouched while planning
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > reports out-of-section-09 ADRs and caps text output at whole UTF-8 lines
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > appends only an explicitly requested profile and refuses a different existing profile
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > recognizes an equal profile and refuses unsupported configuration contracts
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > repairs only legacy missing-section coverage declared by a profile plan
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > rejects edited and root-mismatched plans before authored writes
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > rejects a target collision introduced after planning
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > rejects a reidentified plan with unknown operation before writes
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > rejects a reidentified plan with unknown operation version before writes
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > rejects a reidentified plan with arbitrary target before writes
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > rejects changed source bytes before creating the declared target
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > refuses an external symlink at the declared configuration parent
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > rejects invalid plan encoding and traversal roots before writes
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > rejects a FIFO plan path without opening or blocking on it
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > rejects a plan over 1 MiB before parsing or applying it
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > resumes a real child interruption after the prepared checkpoint
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > resumes a real child interruption after the published checkpoint
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > resumes an interrupted profile append after target publication
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > preserves a later target edit when rollback detects a lost postcondition
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > rejects a corrupt rollback preimage before changing any target
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > rolls back a prepared journal whose target has not been published
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > allows rollback after unrelated authored documentation changes
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > serializes concurrent apply processes against the same journal
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > leaves a live owner's staged publication untouched when another apply contends
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > refuses rollback while an apply child owns the journal
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > serializes concurrent recovery of one stale owner record
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > fails closed on an owner record whose liveness cannot be proven
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > refuses a redirected owned journal path before target writes
+ ↓ tests/upgrade.test.mjs > native architecture upgrade > rechecks an existing target binding immediately before profile publication
+
+ Test Files  2 passed (2)
+      Tests  3 passed | 45 skipped (48)
+   Start at  12:25:36
+   Duration  4.31s (transform 1.14s, setup 0ms, import 1.48s, tests 3.73s, environment 0ms)
+
