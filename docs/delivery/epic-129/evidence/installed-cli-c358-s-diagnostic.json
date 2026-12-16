@@ -1,0 +1,706 @@
+{
+  "schema": "arcshape/performance-qualification-run-v1",
+  "status": "diagnostic-only",
+  "qualificationEligible": false,
+  "diagnostic": true,
+  "source": {
+    "repository": "juangcarmona/arcshape",
+    "revision": "c3584e3eeadb81b0214dd8623915dd02c6c34595",
+    "workingTreeDirty": false,
+    "workingTreePaths": [],
+    "runnerSha256": "e569e1dcf5e5ea0e48304bccf92317e5e927d82b0a402a67c820de6590f9ee8f",
+    "packageSource": "packages/cli"
+  },
+  "package": {
+    "name": "@arcshape/cli",
+    "version": "0.4.0",
+    "tarball": "arcshape-cli-0.4.0.tgz",
+    "tarballSha256": "8b201338371ae8fcf01afa2277d10053a699490724c6ef940123f6fdddb713a3",
+    "unpackedBytes": 4851274,
+    "fileCount": 411,
+    "installMode": "local npm pack tarball; npm install --ignore-scripts --no-audit --no-fund",
+    "installedCliVersion": "0.4.0",
+    "npmVersion": "9.2.0"
+  },
+  "environment": {
+    "hostname": "bastion",
+    "platform": "linux",
+    "architecture": "x64",
+    "osRelease": "Linux 7.0.0-38-generic x86_64 GNU/Linux",
+    "nodeVersion": "v22.22.1",
+    "availableLogicalCpus": 20,
+    "logicalCpus": 20,
+    "totalMemoryBytes": 132340465664,
+    "availableMemoryBytes": 45130268672,
+    "cpuQuota": {
+      "state": "unlimited",
+      "sourcePath": "/sys/fs/cgroup/user.slice/user-1000.slice/session-11.scope/cpu.max",
+      "rawValue": "max 100000",
+      "periodMicroseconds": 100000
+    },
+    "loadAverage": [
+      3.8,
+      3.61,
+      4.23
+    ],
+    "hostIsolation": "not independently established; concurrent host workloads may affect timings",
+    "storage": {
+      "mountSource": "/dev/mapper/ubuntu--vg-ubuntu--lv",
+      "filesystem": "ext4",
+      "mountTarget": "/",
+      "backingDevices": [
+        {
+          "name": "ubuntu--vg-ubuntu--lv",
+          "rotational": false,
+          "type": "lvm"
+        },
+        {
+          "name": "\u2514\u2500nvme0n1p3",
+          "rotational": false,
+          "type": "part"
+        },
+        {
+          "name": "\u2514\u2500nvme0n1",
+          "rotational": false,
+          "type": "disk"
+        }
+      ],
+      "localSsdVerified": true
+    },
+    "minimumReferenceResourcesVerified": true
+  },
+  "protocol": {
+    "scope": "installed public CLI performance protocol; this is not the complete final qualification matrix",
+    "profiles": [
+      "S"
+    ],
+    "profileStatus": {
+      "S": "executed-diagnostic",
+      "L": "unrun; omitted by selected diagnostic scope"
+    },
+    "warmups": 1,
+    "spawnedSamplesPerQuery": 1,
+    "absentCacheBuildSamplesPerProfile": 1,
+    "timingIncludesProcessStartup": true,
+    "directInProcessLookup": {
+      "status": "unrun",
+      "reason": "This runner measures the required end-to-end installed CLI protocol only."
+    },
+    "smallRepositoryAndFirstQueryAfterEdit": {
+      "status": "unrun"
+    },
+    "packageProviderBrowserPlatformSafetyAndReaderRows": {
+      "status": "unrun by this performance runner"
+    }
+  },
+  "thresholds": {
+    "discoveryShowBoundedContextP95Milliseconds": {
+      "S": 250,
+      "L": 750
+    },
+    "decisionImpactP95Milliseconds": {
+      "S": 500,
+      "L": 1000
+    },
+    "absentCacheBuildP95Milliseconds": {
+      "S": 3000,
+      "L": 15000
+    },
+    "qualificationCompared": false
+  },
+  "profiles": {
+    "S": {
+      "workload": {
+        "path": "manifest.json",
+        "sha256": "79bb134c384f4af82ac019ddf6636b567ee68adba6af06b93e1d15e81d02c2de",
+        "generatorVersion": "1.1.0",
+        "seed": "arcshape-a14-perf-seed-v1",
+        "profile": "S",
+        "inventorySha256": "30d981234c39757cdc9ee26d321b98a8ee04151af2db5ac81b429a1466eae14c",
+        "authoredSourceBytes": 7564094,
+        "fileCount": 1202,
+        "artifactCount": 1000,
+        "relationshipCount": 5000,
+        "consumerCount": 200
+      },
+      "sourceBytes": 7564094,
+      "sourceInventoryBefore": "30d981234c39757cdc9ee26d321b98a8ee04151af2db5ac81b429a1466eae14c",
+      "sourceInventoryAfter": "30d981234c39757cdc9ee26d321b98a8ee04151af2db5ac81b429a1466eae14c",
+      "osCacheState": "warm: generator validation and manifest inventory read precede timing; no OS cache flush was attempted",
+      "absentCacheBuild": {
+        "summary": {
+          "count": 1,
+          "rawMilliseconds": [
+            9811.392436
+          ],
+          "medianMilliseconds": 9811.392436,
+          "p95Milliseconds": 9811.392436,
+          "maximumMilliseconds": 9811.392436
+        },
+        "raw": [
+          {
+            "sample": 1,
+            "elapsedMilliseconds": 9811.392436,
+            "commandOutputBytes": 124,
+            "resultingCacheBytes": 6400294,
+            "cacheStateBefore": "absent",
+            "cacheStateAfter": "written",
+            "osCacheState": "warm: generator validation and manifest inventory read precede timing; no OS cache flush was attempted"
+          }
+        ]
+      },
+      "queries": [
+        {
+          "id": "list-architecture-views",
+          "category": "discovery",
+          "oracleStatus": "verified",
+          "qualificationIssues": [],
+          "command": [
+            "arcshape",
+            "artifacts",
+            "list",
+            "--type",
+            "architecture-view",
+            "--limit",
+            "20",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "depth": 0,
+          "maximumCandidates": 20,
+          "expectedIdentity": "A14-ARCHITECTURE-VIEW-000002",
+          "expectedIdentities": [
+            "A14-ARCHITECTURE-VIEW-000002",
+            "A14-ARCHITECTURE-VIEW-000021",
+            "A14-ARCHITECTURE-VIEW-000040",
+            "A14-ARCHITECTURE-VIEW-000059",
+            "A14-ARCHITECTURE-VIEW-000078",
+            "A14-ARCHITECTURE-VIEW-000097",
+            "A14-ARCHITECTURE-VIEW-000116",
+            "A14-ARCHITECTURE-VIEW-000135",
+            "A14-ARCHITECTURE-VIEW-000154",
+            "A14-ARCHITECTURE-VIEW-000173",
+            "A14-ARCHITECTURE-VIEW-000192",
+            "A14-ARCHITECTURE-VIEW-000211",
+            "A14-ARCHITECTURE-VIEW-000230",
+            "A14-ARCHITECTURE-VIEW-000249",
+            "A14-ARCHITECTURE-VIEW-000268",
+            "A14-ARCHITECTURE-VIEW-000287",
+            "A14-ARCHITECTURE-VIEW-000306",
+            "A14-ARCHITECTURE-VIEW-000325",
+            "A14-ARCHITECTURE-VIEW-000344",
+            "A14-ARCHITECTURE-VIEW-000363"
+          ],
+          "warmups": [
+            {
+              "elapsedMilliseconds": 2465.858058,
+              "resultDigest": "0e96eca816c207937a3d88ff516da380ae16ed02bd8731338e8ab010dc540249",
+              "outputBytes": 10879,
+              "sourceFreshness": "verified-before-emission",
+              "snapshot": "46ebf9ff535446407c70e8bdf2d7a542ab0e8295d76214548bd7d4ff06f84b6b:ad7282ee801c2b5819f6140a7ae49330fe16ca195e5aeb58ef0286a70db27307",
+              "selectedIds": [
+                "arcshape:A14-ARCHITECTURE-VIEW-000002",
+                "arcshape:A14-ARCHITECTURE-VIEW-000021",
+                "arcshape:A14-ARCHITECTURE-VIEW-000040",
+                "arcshape:A14-ARCHITECTURE-VIEW-000059",
+                "arcshape:A14-ARCHITECTURE-VIEW-000078",
+                "arcshape:A14-ARCHITECTURE-VIEW-000097",
+                "arcshape:A14-ARCHITECTURE-VIEW-000116",
+                "arcshape:A14-ARCHITECTURE-VIEW-000135",
+                "arcshape:A14-ARCHITECTURE-VIEW-000154",
+                "arcshape:A14-ARCHITECTURE-VIEW-000173",
+                "arcshape:A14-ARCHITECTURE-VIEW-000192",
+                "arcshape:A14-ARCHITECTURE-VIEW-000211",
+                "arcshape:A14-ARCHITECTURE-VIEW-000230",
+                "arcshape:A14-ARCHITECTURE-VIEW-000249",
+                "arcshape:A14-ARCHITECTURE-VIEW-000268",
+                "arcshape:A14-ARCHITECTURE-VIEW-000287",
+                "arcshape:A14-ARCHITECTURE-VIEW-000306",
+                "arcshape:A14-ARCHITECTURE-VIEW-000325",
+                "arcshape:A14-ARCHITECTURE-VIEW-000344",
+                "arcshape:A14-ARCHITECTURE-VIEW-000363"
+              ],
+              "candidateCount": 20,
+              "returnedRecordCount": 20,
+              "omittedRecordCount": 33,
+              "returnedGraphMaximumDepth": 0,
+              "maximumReturnedCandidatePathDepth": 0,
+              "oracleStatus": "verified",
+              "qualificationIssues": []
+            }
+          ],
+          "summary": {
+            "count": 1,
+            "rawMilliseconds": [
+              2436.312602
+            ],
+            "medianMilliseconds": 2436.312602,
+            "p95Milliseconds": 2436.312602,
+            "maximumMilliseconds": 2436.312602
+          },
+          "rawSamples": [
+            {
+              "elapsedMilliseconds": 2436.312602,
+              "resultDigest": "0e96eca816c207937a3d88ff516da380ae16ed02bd8731338e8ab010dc540249",
+              "outputBytes": 10879,
+              "sourceFreshness": "verified-before-emission",
+              "snapshot": "46ebf9ff535446407c70e8bdf2d7a542ab0e8295d76214548bd7d4ff06f84b6b:ad7282ee801c2b5819f6140a7ae49330fe16ca195e5aeb58ef0286a70db27307",
+              "selectedIds": [
+                "arcshape:A14-ARCHITECTURE-VIEW-000002",
+                "arcshape:A14-ARCHITECTURE-VIEW-000021",
+                "arcshape:A14-ARCHITECTURE-VIEW-000040",
+                "arcshape:A14-ARCHITECTURE-VIEW-000059",
+                "arcshape:A14-ARCHITECTURE-VIEW-000078",
+                "arcshape:A14-ARCHITECTURE-VIEW-000097",
+                "arcshape:A14-ARCHITECTURE-VIEW-000116",
+                "arcshape:A14-ARCHITECTURE-VIEW-000135",
+                "arcshape:A14-ARCHITECTURE-VIEW-000154",
+                "arcshape:A14-ARCHITECTURE-VIEW-000173",
+                "arcshape:A14-ARCHITECTURE-VIEW-000192",
+                "arcshape:A14-ARCHITECTURE-VIEW-000211",
+                "arcshape:A14-ARCHITECTURE-VIEW-000230",
+                "arcshape:A14-ARCHITECTURE-VIEW-000249",
+                "arcshape:A14-ARCHITECTURE-VIEW-000268",
+                "arcshape:A14-ARCHITECTURE-VIEW-000287",
+                "arcshape:A14-ARCHITECTURE-VIEW-000306",
+                "arcshape:A14-ARCHITECTURE-VIEW-000325",
+                "arcshape:A14-ARCHITECTURE-VIEW-000344",
+                "arcshape:A14-ARCHITECTURE-VIEW-000363"
+              ],
+              "candidateCount": 20,
+              "returnedRecordCount": 20,
+              "omittedRecordCount": 33,
+              "returnedGraphMaximumDepth": 0,
+              "maximumReturnedCandidatePathDepth": 0,
+              "oracleStatus": "verified",
+              "qualificationIssues": []
+            }
+          ],
+          "cacheState": "derived index verified current before query batch; unchanged source manifest reverified after batch"
+        },
+        {
+          "id": "show-first-artifact",
+          "category": "show",
+          "oracleStatus": "verified",
+          "qualificationIssues": [],
+          "command": [
+            "arcshape",
+            "artifacts",
+            "show",
+            "A14-CONTEXT-DEFINITION-000001",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "depth": 0,
+          "maximumCandidates": 1,
+          "expectedIdentity": "A14-CONTEXT-DEFINITION-000001",
+          "warmups": [
+            {
+              "elapsedMilliseconds": 2448.005107,
+              "resultDigest": "69af76ec97733cceae66ce6f6f2c891a06afb92345603fa8ba8fe480a681de94",
+              "outputBytes": 7941,
+              "sourceFreshness": "verified-before-emission",
+              "snapshot": "46ebf9ff535446407c70e8bdf2d7a542ab0e8295d76214548bd7d4ff06f84b6b:ad7282ee801c2b5819f6140a7ae49330fe16ca195e5aeb58ef0286a70db27307",
+              "selectedIds": [
+                "arcshape:A14-CONTEXT-DEFINITION-000001"
+              ],
+              "candidateCount": 1,
+              "returnedRecordCount": 1,
+              "omittedRecordCount": 0,
+              "returnedGraphMaximumDepth": 0,
+              "maximumReturnedCandidatePathDepth": 0,
+              "oracleStatus": "verified",
+              "qualificationIssues": []
+            }
+          ],
+          "summary": {
+            "count": 1,
+            "rawMilliseconds": [
+              2135.429093
+            ],
+            "medianMilliseconds": 2135.429093,
+            "p95Milliseconds": 2135.429093,
+            "maximumMilliseconds": 2135.429093
+          },
+          "rawSamples": [
+            {
+              "elapsedMilliseconds": 2135.429093,
+              "resultDigest": "69af76ec97733cceae66ce6f6f2c891a06afb92345603fa8ba8fe480a681de94",
+              "outputBytes": 7941,
+              "sourceFreshness": "verified-before-emission",
+              "snapshot": "46ebf9ff535446407c70e8bdf2d7a542ab0e8295d76214548bd7d4ff06f84b6b:ad7282ee801c2b5819f6140a7ae49330fe16ca195e5aeb58ef0286a70db27307",
+              "selectedIds": [
+                "arcshape:A14-CONTEXT-DEFINITION-000001"
+              ],
+              "candidateCount": 1,
+              "returnedRecordCount": 1,
+              "omittedRecordCount": 0,
+              "returnedGraphMaximumDepth": 0,
+              "maximumReturnedCandidatePathDepth": 0,
+              "oracleStatus": "verified",
+              "qualificationIssues": []
+            }
+          ],
+          "cacheState": "derived index verified current before query batch; unchanged source manifest reverified after batch"
+        },
+        {
+          "id": "bounded-context-architecture-view",
+          "category": "bounded-context",
+          "oracleStatus": "unqualified",
+          "qualificationIssues": [
+            "public response explicitly omitted 183 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+            "public context response exposes returned records and edges but no total visited-candidate count or maximum traversal-depth measurement",
+            "the selected root artifact was omitted, so returned graph depth cannot be established"
+          ],
+          "command": [
+            "arcshape",
+            "context",
+            "--id",
+            "A14-ARCHITECTURE-VIEW-000002",
+            "--depth",
+            "2",
+            "--limit",
+            "100",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "depth": 2,
+          "maximumCandidates": 100,
+          "expectedIdentity": "A14-ARCHITECTURE-VIEW-000002",
+          "warmups": [
+            {
+              "elapsedMilliseconds": 2670.185324,
+              "resultDigest": "fa012b32c3cf0678790f97a07005e43f4620dc0a495fa0f219c4640e39fc0b10",
+              "outputBytes": 13513,
+              "sourceFreshness": "verified-before-emission",
+              "snapshot": "46ebf9ff535446407c70e8bdf2d7a542ab0e8295d76214548bd7d4ff06f84b6b:ad7282ee801c2b5819f6140a7ae49330fe16ca195e5aeb58ef0286a70db27307",
+              "selectedIds": [
+                "arcshape:A14-ARCHITECTURE-DECISION-000015"
+              ],
+              "candidateCount": null,
+              "returnedRecordCount": 1,
+              "omittedRecordCount": 183,
+              "returnedGraphMaximumDepth": null,
+              "maximumReturnedCandidatePathDepth": 0,
+              "oracleStatus": "unqualified",
+              "qualificationIssues": [
+                "public response explicitly omitted 183 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+                "public context response exposes returned records and edges but no total visited-candidate count or maximum traversal-depth measurement",
+                "the selected root artifact was omitted, so returned graph depth cannot be established"
+              ]
+            }
+          ],
+          "summary": {
+            "count": 1,
+            "rawMilliseconds": [
+              2526.826467
+            ],
+            "medianMilliseconds": 2526.826467,
+            "p95Milliseconds": 2526.826467,
+            "maximumMilliseconds": 2526.826467
+          },
+          "rawSamples": [
+            {
+              "elapsedMilliseconds": 2526.826467,
+              "resultDigest": "fa012b32c3cf0678790f97a07005e43f4620dc0a495fa0f219c4640e39fc0b10",
+              "outputBytes": 13513,
+              "sourceFreshness": "verified-before-emission",
+              "snapshot": "46ebf9ff535446407c70e8bdf2d7a542ab0e8295d76214548bd7d4ff06f84b6b:ad7282ee801c2b5819f6140a7ae49330fe16ca195e5aeb58ef0286a70db27307",
+              "selectedIds": [
+                "arcshape:A14-ARCHITECTURE-DECISION-000015"
+              ],
+              "candidateCount": null,
+              "returnedRecordCount": 1,
+              "omittedRecordCount": 183,
+              "returnedGraphMaximumDepth": null,
+              "maximumReturnedCandidatePathDepth": 0,
+              "oracleStatus": "unqualified",
+              "qualificationIssues": [
+                "public response explicitly omitted 183 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+                "public context response exposes returned records and edges but no total visited-candidate count or maximum traversal-depth measurement",
+                "the selected root artifact was omitted, so returned graph depth cannot be established"
+              ]
+            }
+          ],
+          "cacheState": "derived index verified current before query batch; unchanged source manifest reverified after batch"
+        },
+        {
+          "id": "decision-context",
+          "category": "decision-context",
+          "oracleStatus": "unqualified",
+          "qualificationIssues": [
+            "public response explicitly omitted 565 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+            "public context response exposes returned records and edges but no total visited-candidate count or maximum traversal-depth measurement",
+            "returned graph depth could not be established after explicit result omissions: S/decision-context omitted graph edges needed to verify depth."
+          ],
+          "command": [
+            "arcshape",
+            "context",
+            "--id",
+            "A14-ARCHITECTURE-DECISION-000015",
+            "--purpose",
+            "decision",
+            "--depth",
+            "2",
+            "--limit",
+            "100",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "depth": 2,
+          "maximumCandidates": 100,
+          "expectedIdentity": "A14-ARCHITECTURE-DECISION-000015",
+          "warmups": [
+            {
+              "elapsedMilliseconds": 2837.123064,
+              "resultDigest": "0d05ec82d36d36aa927534de992d07d7ced1ce7b5dbee0b78cdab6c36aa2d0ab",
+              "outputBytes": 14139,
+              "sourceFreshness": "verified-before-emission",
+              "snapshot": "46ebf9ff535446407c70e8bdf2d7a542ab0e8295d76214548bd7d4ff06f84b6b:ad7282ee801c2b5819f6140a7ae49330fe16ca195e5aeb58ef0286a70db27307",
+              "selectedIds": [
+                "arcshape:A14-ARCHITECTURE-DECISION-000015"
+              ],
+              "candidateCount": null,
+              "returnedRecordCount": 1,
+              "omittedRecordCount": 565,
+              "returnedGraphMaximumDepth": null,
+              "maximumReturnedCandidatePathDepth": 0,
+              "oracleStatus": "unqualified",
+              "qualificationIssues": [
+                "public response explicitly omitted 565 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+                "public context response exposes returned records and edges but no total visited-candidate count or maximum traversal-depth measurement",
+                "returned graph depth could not be established after explicit result omissions: S/decision-context omitted graph edges needed to verify depth."
+              ]
+            }
+          ],
+          "summary": {
+            "count": 1,
+            "rawMilliseconds": [
+              2918.881703
+            ],
+            "medianMilliseconds": 2918.881703,
+            "p95Milliseconds": 2918.881703,
+            "maximumMilliseconds": 2918.881703
+          },
+          "rawSamples": [
+            {
+              "elapsedMilliseconds": 2918.881703,
+              "resultDigest": "0d05ec82d36d36aa927534de992d07d7ced1ce7b5dbee0b78cdab6c36aa2d0ab",
+              "outputBytes": 14139,
+              "sourceFreshness": "verified-before-emission",
+              "snapshot": "46ebf9ff535446407c70e8bdf2d7a542ab0e8295d76214548bd7d4ff06f84b6b:ad7282ee801c2b5819f6140a7ae49330fe16ca195e5aeb58ef0286a70db27307",
+              "selectedIds": [
+                "arcshape:A14-ARCHITECTURE-DECISION-000015"
+              ],
+              "candidateCount": null,
+              "returnedRecordCount": 1,
+              "omittedRecordCount": 565,
+              "returnedGraphMaximumDepth": null,
+              "maximumReturnedCandidatePathDepth": 0,
+              "oracleStatus": "unqualified",
+              "qualificationIssues": [
+                "public response explicitly omitted 565 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+                "public context response exposes returned records and edges but no total visited-candidate count or maximum traversal-depth measurement",
+                "returned graph depth could not be established after explicit result omissions: S/decision-context omitted graph edges needed to verify depth."
+              ]
+            }
+          ],
+          "cacheState": "derived index verified current before query batch; unchanged source manifest reverified after batch"
+        },
+        {
+          "id": "impact-depth-two",
+          "category": "impact",
+          "oracleStatus": "unqualified",
+          "qualificationIssues": [
+            "public response explicitly omitted 70 result record(s) under its byte budget (byte-budget); this row cannot be considered a complete-result qualification"
+          ],
+          "command": [
+            "arcshape",
+            "impact",
+            "--id",
+            "A14-CONNECTION-000009",
+            "--depth",
+            "2",
+            "--limit",
+            "100",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "depth": 2,
+          "maximumCandidates": 500,
+          "expectedIdentity": "A14-CONNECTION-000009",
+          "warmups": [
+            {
+              "elapsedMilliseconds": 7356.856843,
+              "resultDigest": "5390a81af95b8f37a8c68e80c7fa7e46db7d39f1d329d8cbee21a847d82552b7",
+              "outputBytes": 14075,
+              "sourceFreshness": "verified-before-emission",
+              "snapshot": "46ebf9ff535446407c70e8bdf2d7a542ab0e8295d76214548bd7d4ff06f84b6b:ad7282ee801c2b5819f6140a7ae49330fe16ca195e5aeb58ef0286a70db27307",
+              "selectedIds": [
+                "arcshape:A14-ARCHITECTURE-DECISION-000015",
+                "arcshape:A14-ARCHITECTURE-VIEW-000002",
+                "arcshape:A14-ARCHITECTURE-VIEW-000021",
+                "arcshape:A14-BUILDING-BLOCK-000007"
+              ],
+              "candidateCount": 75,
+              "returnedRecordCount": 4,
+              "omittedRecordCount": 70,
+              "returnedGraphMaximumDepth": 0,
+              "maximumReturnedCandidatePathDepth": 2,
+              "oracleStatus": "unqualified",
+              "qualificationIssues": [
+                "public response explicitly omitted 70 result record(s) under its byte budget (byte-budget); this row cannot be considered a complete-result qualification"
+              ]
+            }
+          ],
+          "summary": {
+            "count": 1,
+            "rawMilliseconds": [
+              8078.676593
+            ],
+            "medianMilliseconds": 8078.676593,
+            "p95Milliseconds": 8078.676593,
+            "maximumMilliseconds": 8078.676593
+          },
+          "rawSamples": [
+            {
+              "elapsedMilliseconds": 8078.676593,
+              "resultDigest": "5390a81af95b8f37a8c68e80c7fa7e46db7d39f1d329d8cbee21a847d82552b7",
+              "outputBytes": 14075,
+              "sourceFreshness": "verified-before-emission",
+              "snapshot": "46ebf9ff535446407c70e8bdf2d7a542ab0e8295d76214548bd7d4ff06f84b6b:ad7282ee801c2b5819f6140a7ae49330fe16ca195e5aeb58ef0286a70db27307",
+              "selectedIds": [
+                "arcshape:A14-ARCHITECTURE-DECISION-000015",
+                "arcshape:A14-ARCHITECTURE-VIEW-000002",
+                "arcshape:A14-ARCHITECTURE-VIEW-000021",
+                "arcshape:A14-BUILDING-BLOCK-000007"
+              ],
+              "candidateCount": 75,
+              "returnedRecordCount": 4,
+              "omittedRecordCount": 70,
+              "returnedGraphMaximumDepth": 0,
+              "maximumReturnedCandidatePathDepth": 2,
+              "oracleStatus": "unqualified",
+              "qualificationIssues": [
+                "public response explicitly omitted 70 result record(s) under its byte budget (byte-budget); this row cannot be considered a complete-result qualification"
+              ]
+            }
+          ],
+          "cacheState": "derived index verified current before query batch; unchanged source manifest reverified after batch"
+        }
+      ],
+      "qualificationIssues": [
+        "bounded-context-architecture-view: public response explicitly omitted 183 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+        "bounded-context-architecture-view: public context response exposes returned records and edges but no total visited-candidate count or maximum traversal-depth measurement",
+        "bounded-context-architecture-view: the selected root artifact was omitted, so returned graph depth cannot be established",
+        "decision-context: public response explicitly omitted 565 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+        "decision-context: public context response exposes returned records and edges but no total visited-candidate count or maximum traversal-depth measurement",
+        "decision-context: returned graph depth could not be established after explicit result omissions: S/decision-context omitted graph edges needed to verify depth.",
+        "impact-depth-two: public response explicitly omitted 70 result record(s) under its byte budget (byte-budget); this row cannot be considered a complete-result qualification"
+      ],
+      "cacheBytesAfterQueryBatch": 6400294,
+      "finalIndexCheck": "Architecture index: current"
+    }
+  },
+  "thresholdResults": {
+    "S": {
+      "queryRows": [
+        {
+          "id": "list-architecture-views",
+          "category": "discovery",
+          "oracleStatus": "verified",
+          "qualificationIssues": [],
+          "candidateCount": 20,
+          "returnedRecordCount": 20,
+          "omittedRecordCount": 33,
+          "returnedGraphMaximumDepth": 0,
+          "maximumReturnedCandidatePathDepth": 0,
+          "p95Milliseconds": 2436.312602,
+          "targetMilliseconds": 250,
+          "comparison": "not-compared"
+        },
+        {
+          "id": "show-first-artifact",
+          "category": "show",
+          "oracleStatus": "verified",
+          "qualificationIssues": [],
+          "candidateCount": 1,
+          "returnedRecordCount": 1,
+          "omittedRecordCount": 0,
+          "returnedGraphMaximumDepth": 0,
+          "maximumReturnedCandidatePathDepth": 0,
+          "p95Milliseconds": 2135.429093,
+          "targetMilliseconds": 250,
+          "comparison": "not-compared"
+        },
+        {
+          "id": "bounded-context-architecture-view",
+          "category": "bounded-context",
+          "oracleStatus": "unqualified",
+          "qualificationIssues": [
+            "public response explicitly omitted 183 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+            "public context response exposes returned records and edges but no total visited-candidate count or maximum traversal-depth measurement",
+            "the selected root artifact was omitted, so returned graph depth cannot be established"
+          ],
+          "candidateCount": null,
+          "returnedRecordCount": 1,
+          "omittedRecordCount": 183,
+          "returnedGraphMaximumDepth": null,
+          "maximumReturnedCandidatePathDepth": 0,
+          "p95Milliseconds": 2526.826467,
+          "targetMilliseconds": 250,
+          "comparison": "not-compared"
+        },
+        {
+          "id": "decision-context",
+          "category": "decision-context",
+          "oracleStatus": "unqualified",
+          "qualificationIssues": [
+            "public response explicitly omitted 565 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+            "public context response exposes returned records and edges but no total visited-candidate count or maximum traversal-depth measurement",
+            "returned graph depth could not be established after explicit result omissions: S/decision-context omitted graph edges needed to verify depth."
+          ],
+          "candidateCount": null,
+          "returnedRecordCount": 1,
+          "omittedRecordCount": 565,
+          "returnedGraphMaximumDepth": null,
+          "maximumReturnedCandidatePathDepth": 0,
+          "p95Milliseconds": 2918.881703,
+          "targetMilliseconds": 500,
+          "comparison": "not-compared"
+        },
+        {
+          "id": "impact-depth-two",
+          "category": "impact",
+          "oracleStatus": "unqualified",
+          "qualificationIssues": [
+            "public response explicitly omitted 70 result record(s) under its byte budget (byte-budget); this row cannot be considered a complete-result qualification"
+          ],
+          "candidateCount": 75,
+          "returnedRecordCount": 4,
+          "omittedRecordCount": 70,
+          "returnedGraphMaximumDepth": 0,
+          "maximumReturnedCandidatePathDepth": 2,
+          "p95Milliseconds": 8078.676593,
+          "targetMilliseconds": 500,
+          "comparison": "not-compared"
+        }
+      ],
+      "absentCacheBuild": {
+        "p95Milliseconds": 9811.392436,
+        "targetMilliseconds": 3000,
+        "comparison": "not-compared"
+      }
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "epic": 129,
+  "status": "partial",
+  "releaseEligible": false,
+  "portableQueryOptimization": {
+    "reviewedSources": [
+      "7f5b54d7be54e1f75d1a1cf679d39e04cbedadeb",
+      "2886fd95d3a72d83ab60098c0aee06373f95062c"
+    ],
+    "integrationCommits": [
+      "33cde5d17db81e446adc51da259e7057feaecd13",
+      "bc53b0fe1417a57aed225db2b58af2581065991e"
+    ],
+    "behavior": "The standalone CLI uses the checked synchronous inventory reader and traversal resolver in all three independent complete source observations. Public library defaults, config/directory reads and selected body/evidence reads remain asynchronous. Checks, hashes, ordering and retries remain intact.",
+    "authorAffectedSuites": {
+      "passed": 90,
+      "failed": 0,
+      "scope": "each frozen optimization source"
+    },
+    "solReview": "ready for both exact deltas; independent output/observation parity checks passed at each source",
+    "rawSmokeReports": [
+      "cli-final-inventory-baseline.json",
+      "cli-final-inventory-candidate.json",
+      "cli-traversal-baseline.json",
+      "cli-traversal-candidate.json"
+    ],
+    "separateSmokeMediansMilliseconds": [
+      {
+        "before": 2168.55,
+        "after": 1788.58
+      },
+      {
+        "before": 1880.51,
+        "after": 1508.08
+      }
+    ],
+    "qualification": false,
+    "limits": "One warm-up and three fresh-process samples of one retained S command per experiment; host isolation not established. These are separate comparisons, not a binding S/L protocol."
+  },
+  "measurementRunner": {
+    "reviewedSource": "666d62e0b83c194674edd31c2325543860fecdb1",
+    "integrationCommit": "c3584e3eeadb81b0214dd8623915dd02c6c34595",
+    "solIndependentContractChecks": {
+      "passed": 8,
+      "failed": 0
+    },
+    "installedDiagnostic": "installed-cli-c358-s-diagnostic.json",
+    "installedDiagnosticSource": "c3584e3eeadb81b0214dd8623915dd02c6c34595",
+    "installedTarballSha256": "8b201338371ae8fcf01afa2277d10053a699490724c6ef940123f6fdddb713a3",
+    "protocol": "S only; one warm-up, one fresh-process sample per query and one absent-cache build; diagnostic-only, ineligible, no threshold comparisons.",
+    "unqualifiedRows": [
+      "bounded context",
+      "decision context",
+      "impact"
+    ],
+    "remaining": "Independent expected page oracles and actual traversal evidence are being prepared in tasks 2.1-2.3. Explicit pagination is not itself a product defect. The original deep decision workload remains a separate diagnostic."
+  },
+  "recoveryFixtureCorrections": {
+    "reviewedSource": "8b975420d91a5b12e5c65cabc4da62b89a593769",
+    "integrationCommit": "37a9fca9bba893b9a5f78ea4e2c0c8ce21cac06c",
+    "changes": [
+      "Child-local interruption after the real linkSync publishes the exact canonical plan target, replacing a timing lottery.",
+      "Held-file staging observations retain byte, inode, device and pathname link-count checks.",
+      "Absence uses lstat/ENOENT."
+    ],
+    "solReview": "ready after correcting macOS /var canonical target binding",
+    "integratedFocusedChecks": {
+      "passed": 4,
+      "skipped": 39,
+      "seconds": 10.65
+    },
+    "windowsBudgetFix": {
+      "source": "963810b76e1db8b361d37b626f5b923b9ee9ec1a",
+      "solReview": "ready, diff only",
+      "scope": "20 seconds for the named live-owner staging integration on Windows; unchanged assertions and SLOs",
+      "namedCheck": {
+        "passed": 1,
+        "skipped": 42,
+        "seconds": 3.05
+      }
+    },
+    "installedInterruptionEvidence": "upgrade-installed-1c68-root-replay.json remains separate, unmodified public-CLI evidence; deterministic fault injection is unit evidence only."
+  },
+  "sanitizedExportStates": {
+    "reviewedSource": "ee8ed13f9c0a3ffa76119c68c0e99eec7231e0ae",
+    "integrationCommit": "08f70226f3dd6b7b92bfd74d3c47ec565e3f7fac",
+    "solIndependentCheck": {
+      "passed": 1,
+      "seconds": 17.18
+    },
+    "authorAffectedChecks": {
+      "passed": 40,
+      "files": 4
+    },
+    "scope": "Real provider per-ID current/stale/unresolved preconditions and matching sanitized local mocked Confluence provenance; native current/stale-navigation/stale/unavailable states; no copied product bodies; consumer byte preservation only.",
+    "remaining": "Whole fixture inventory, live service, complete adapter/output/provider matrix and tasks 3.2/3.3 remain unqualified."
+  },
+  "planningAndPins": {
+    "source": "37a9fca9bba893b9a5f78ea4e2c0c8ce21cac06c",
+    "openSpecValidation": {
+      "passed": 24,
+      "failed": 0
+    },
+    "currentProvider": {
+      "documents": 72,
+      "bound": 69,
+      "exempt": 3,
+      "unclassified": 0,
+      "citations": 694,
+      "current": 694,
+      "stale": 0,
+      "errors": 0,
+      "warnings": 0
+    },
+    "refinedPlanSource": "ef9028ea1829d34f9084c40053545219985f4aae",
+    "preparationTasks": "2.1-2.3 remain open; unchanged QR targets and six-reader gate"
+  },
+  "hostedPreviousRevision": {
+    "source": "9b28a4891055e2a5d1c5e1d111e42f8275538a97",
+    "ciRun": 49759779758,
+    "platformCells": {
+      "ubuntuNode24": "passed",
+      "macosNode22": "passed",
+      "windowsNode24": "passed",
+      "ubuntuNode22": "failed: polling interruption fixture missed the short publication state",
+      "macosNode24": "failed: polling interruption fixture timed out",
+      "windowsNode22": "failed: live-owner staging integration exceeded 5 seconds"
+    },
+    "codeqlRun": 49759780122,
+    "codeql": "The two temporary-directory findings cleared. Three new test observation reads were reported; reviewed source corrections require fresh hosted analysis.",
+    "security": "passed",
+    "portal": "passed"
+  },
+  "humanComprehension": {
+    "completed": 0,
+    "required": 6
+  },
+  "remaining": [
+    "Fresh complete hosted CI and CodeQL for this source batch.",
+    "Versioned nontrivial bounded workloads, independent oracles, and complete performance protocol.",
+    "Complete package, upgrade, export, browser and platform qualification.",
+    "Six actual reader sessions."
+  ],
+  "stableRelease": "not eligible; keep the draft outside main and publication"
+}

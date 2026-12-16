@@ -2215,8 +2215,19 @@ async function confirmSelectedBytes(scope, graph, items) {
   }
 }
 
-async function confirmSnapshot(snapshot, scope, graph, items = []) {
-  const confirmed = await verifyArchitectureGraphSnapshot(snapshot);
+async function confirmSnapshot(
+  snapshot,
+  scope,
+  graph,
+  items = [],
+  internalOptions = {},
+) {
+  const confirmed = await verifyArchitectureGraphSnapshot(
+    snapshot,
+    undefined,
+    {},
+    internalOptions,
+  );
   if (!confirmed.fresh)
     throw Object.assign(
       new Error(confirmed.diagnostics?.[0]?.code ?? "SOURCE_CHANGED"),
@@ -2442,7 +2453,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
         hasMore: false,
       };
       await confirmProposalSourceBytes(scope, proposal);
-      await confirmSnapshot(loaded, scope, graph);
+      await confirmSnapshot(loaded, scope, graph, [], internalOptions);
       const bounded = serializeImpactWithinBudget(
         report,
         query.format,
@@ -2699,7 +2710,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
       end = start + page.length;
     } while (true);
     await confirmProposalSourceBytes(scope, proposal);
-    await confirmSnapshot(loaded, scope, graph);
+    await confirmSnapshot(loaded, scope, graph, [], internalOptions);
     const bounded = serializeImpactWithinBudget(
       wrapped.result,
       query.format,
@@ -2760,7 +2771,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
         ...evidence,
       };
       const bounded = boundedShow(base, item, query.format, query.maxBytes);
-      await confirmSnapshot(loaded, scope, graph, [item]);
+      await confirmSnapshot(loaded, scope, graph, [item], internalOptions);
       return {
         result: bounded.result,
         exitCode: bounded.tooSmall ? 1 : 0,
@@ -2820,7 +2831,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
       },
     );
     const budgetResult = wrapped.result;
-    await confirmSnapshot(loaded, scope, graph);
+    await confirmSnapshot(loaded, scope, graph, [], internalOptions);
     return {
       result: budgetResult,
       exitCode: wrapped.tooSmall ? 1 : 0,
@@ -2868,7 +2879,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
       diagnostics: [],
     };
     if (query.bulk) {
-      await confirmSnapshot(loaded, scope, graph);
+      await confirmSnapshot(loaded, scope, graph, [], internalOptions);
       return { result, exitCode: 0, output: `${JSON.stringify(result)}\n` };
     }
     const queryHash = sha256(
@@ -2902,7 +2913,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
       query.maxBytes,
       query.limit,
     );
-    await confirmSnapshot(loaded, scope, graph);
+    await confirmSnapshot(loaded, scope, graph, [], internalOptions);
     return {
       result: wrapped.result,
       exitCode: wrapped.tooSmall ? 1 : 0,
@@ -3244,7 +3255,13 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
         }
       },
     );
-    await confirmSnapshot(loaded, scope, graph, wrapped.result.items);
+    await confirmSnapshot(
+      loaded,
+      scope,
+      graph,
+      wrapped.result.items,
+      internalOptions,
+    );
     return {
       result: wrapped.result,
       exitCode:
