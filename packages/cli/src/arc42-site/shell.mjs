@@ -1566,7 +1566,8 @@ const script = String.raw`
       return;
     }
     if (event.key === 'Escape' && doc.body.classList.contains('mobile-nav-open')) { closeMobileNav(); event.preventDefault(); return; }
-    if (typing) return;
+    var explorerControl = target && target.closest && target.closest('.explorer-workspace');
+    if (typing || explorerControl) return;
     if (event.key === '/') { openFind(); event.preventDefault(); }
     else if (event.key === '?') { doc.getElementById('keys').hidden = false; event.preventDefault(); }
     else if (event.key === 'Escape') { doc.getElementById('keys').hidden = true; }

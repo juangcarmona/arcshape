@@ -1825,6 +1825,18 @@ async function verifyExplorerInteractions(
       )
       .toBe(branchOrder.at(-1));
     await page.locator(`.explorer-node[data-id="${branchId}"]`).focus();
+    const graphRoute = await page.evaluate(() => location.hash);
+    await page.keyboard.press("/");
+    await playwrightExpect(page.locator("#find")).toBeHidden();
+    await expect
+      .poll(() => page.evaluate(() => location.hash))
+      .toBe(graphRoute);
+    await page.keyboard.press("?");
+    await playwrightExpect(page.locator("#keys")).toBeHidden();
+    await expect
+      .poll(() => page.evaluate(() => location.hash))
+      .toBe(graphRoute);
+    await page.locator(`.explorer-node[data-id="${branchId}"]`).focus();
     await page.keyboard.press("Enter");
     await playwrightExpect(
       page.locator(".explorer-detail .detail-id"),
@@ -1844,6 +1856,39 @@ async function verifyExplorerInteractions(
     await playwrightExpect(page.locator(".explorer-field input")).toHaveValue(
       "arcshape",
     );
+    await page.locator(`.explorer-node[data-id="${branchId}"]`).focus();
+    await page.keyboard.press("Escape");
+    await playwrightExpect(page.locator(".explorer-detail h2")).toHaveText(
+      "Choose a node",
+    );
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.activeElement?.getAttribute("data-id")),
+      )
+      .toBe(branchId);
+    await page.locator('.explorer-node[tabindex="0"]').focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect
+      .poll(() =>
+        page.evaluate(() => !!document.activeElement?.closest(".explorer-svg")),
+      )
+      .toBe(false);
+    expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe(
+      "BODY",
+    );
+
+    const searchInput = page.locator(".explorer-field input");
+    await searchInput.fill("arcshape");
+    await searchInput.evaluate((input) => input.setSelectionRange(4, 4));
+    await page.keyboard.press("ArrowLeft");
+    await playwrightExpect(searchInput).toBeFocused();
+    expect(await searchInput.evaluate((input) => input.selectionStart)).toBe(3);
+    await page.keyboard.press("ArrowRight");
+    expect(await searchInput.evaluate((input) => input.selectionStart)).toBe(4);
+    await searchInput.pressSequentially("/?");
+    await playwrightExpect(searchInput).toHaveValue("arcs/?hape");
+    await playwrightExpect(page.locator("#find")).toBeHidden();
+    await playwrightExpect(page.locator("#keys")).toBeHidden();
     await page.locator(".explorer-field input").fill("");
 
     const bodyRequestsBeforeGraphCheck = unitRequests;
