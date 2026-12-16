@@ -1,0 +1,319 @@
+{
+  "schema": "arcshape/issue-139-folder-perf-evidence-v1",
+  "issue": 139,
+  "repository": "juangcarmona/arcshape",
+  "source": {
+    "formatFixCommit": "1f49ab48d21cea888ce4f53834776c5a21371bc0",
+    "customRootTestCommit": "472ac7670d226a9e3636a6f4e845f5e0040434c3",
+    "formatFixDescription": "Folder overview no longer embeds unit bodies; script-free unit fallback pages are separately generated and counted. Snapshot remains self-contained."
+  },
+  "environment": {
+    "capturedAtUtc": "2026-12-16T07:05:57.620Z",
+    "platform": "Linux x86_64",
+    "kernel": "7.0.0-38-generic",
+    "cpu": "Intel(R) Core(TM) i9-10900X CPU @ 3.70GHz",
+    "logicalCpus": 20,
+    "node": "v22.22.1",
+    "chromium": "Google Chrome for Testing 156.0.8078.4",
+    "firefox": "Mozilla Firefox 157.0",
+    "headless": true,
+    "viewport": "Playwright default 1280x720",
+    "hostState": "Indicative single samples; concurrent repository validation and other workloads were active."
+  },
+  "measurementMethod": {
+    "route": "Initial folder index at #/",
+    "origin": "Local HTTP server at 127.0.0.1 with /preview/docs/ base path; no compression; Cache-Control: no-store.",
+    "readinessSelector": ".section-card strong:first",
+    "readinessMeaning": "First section card is present after the overview route initializes; not the full usability/performance protocol.",
+    "browserLaunch": "Chromium --no-sandbox; Firefox default headless launch.",
+    "initialResponses": "Each profile/browser served only index.html; no publication.json, units/*.js, or fallback/units/*.html request occurred before the readiness sample.",
+    "sampledResults": [
+      {
+        "profile": "F-PERF-S",
+        "browser": "Chromium",
+        "indexResponseBytes": 4721702,
+        "domContentLoadedMs": 221,
+        "overviewReadyMs": 311,
+        "bodyRequestCount": 0,
+        "bodyRequestBytes": 0
+      },
+      {
+        "profile": "F-PERF-S",
+        "browser": "Firefox",
+        "indexResponseBytes": 4721702,
+        "domContentLoadedMs": 1,
+        "overviewReadyMs": 398,
+        "bodyRequestCount": 0,
+        "bodyRequestBytes": 0
+      },
+      {
+        "profile": "F-PERF-L",
+        "browser": "Chromium",
+        "indexResponseBytes": 43581734,
+        "domContentLoadedMs": 1202,
+        "overviewReadyMs": 1286,
+        "bodyRequestCount": 0,
+        "bodyRequestBytes": 0
+      },
+      {
+        "profile": "F-PERF-L",
+        "browser": "Firefox",
+        "indexResponseBytes": 43581734,
+        "domContentLoadedMs": 1,
+        "overviewReadyMs": 1492,
+        "bodyRequestCount": 0,
+        "bodyRequestBytes": 0
+      }
+    ],
+    "observations": "Firefox DOMContentLoaded callbacks were observed at 1 ms in both single samples; treat those event values cautiously. Overview-ready selector timing is more useful here."
+  },
+  "preFormatBaseline": {
+    "sourceCommit": "175f90c811c2b56c077fc2eca73f1875face2243",
+    "S": {
+      "indexHtmlBytes": 12399965,
+      "publicationJsonBytes": 4682632,
+      "folderBytes": 25320430,
+      "noScriptFallbackBytes": 7938003,
+      "generatedBodyRepresentationBytes": 16065180
+    },
+    "L": {
+      "indexHtmlBytes": 108647305,
+      "publicationJsonBytes": 46754789,
+      "folderBytes": 225177976,
+      "noScriptFallbackBytes": 67624751,
+      "generatedBodyRepresentationBytes": 136308977
+    },
+    "measurement": "Pre-fix folders embedded full bodies in the initial no-script index; original user-visible issue confirmed."
+  },
+  "profiles": {
+    "S": {
+      "seed": {
+        "profile": "F-PERF-S",
+        "seed": "arcshape-a14-perf-seed-v1",
+        "generatorVersion": "1.1.0",
+        "sourceFileCount": 1202,
+        "sourceUtf8Bytes": 7564094,
+        "rawInventorySha256": "30d981234c39757cdc9ee26d321b98a8ee04151af2db5ac81b429a1466eae14c"
+      },
+      "measurementAugmentation": {
+        "files": 13,
+        "utf8Bytes": 3005,
+        "augmentedInventorySha256": "a14561f4f41324cc9d67ffcfe292c659f1eecab7a952311217334ca533f98428",
+        "filesByPath": [
+          {
+            "path": "docs/architecture/README.md",
+            "bytes": 201,
+            "sha256": "5d1d260b3aebb0460100a49d375b764eb3441c4b43e1f6faaa2bd237e97bcf7c"
+          },
+          {
+            "path": "docs/architecture/01-introduction-and-goals/README.md",
+            "bytes": 243,
+            "sha256": "0893418f0c2868b794efc86db92e4b125a6ae288a0916175e19dcb2fc90e80f8"
+          },
+          {
+            "path": "docs/architecture/02-constraints/README.md",
+            "bytes": 221,
+            "sha256": "c95d0e09d169225e4371ea62fbd3d682f6be5768d893c5388cfed4ec91026b3c"
+          },
+          {
+            "path": "docs/architecture/03-context-and-scope/README.md",
+            "bytes": 233,
+            "sha256": "3d8cb234be0c0842fe93790b17d307bc8bf9be88245dbbbe8e08a1e9b853c920"
+          },
+          {
+            "path": "docs/architecture/04-solution-strategy/README.md",
+            "bytes": 233,
+            "sha256": "c50930bde12e6e19c55b4fcd6782519eb8a4cb6e48c8c3edca2490a71d738abd"
+          },
+          {
+            "path": "docs/architecture/05-building-block-view/README.md",
+            "bytes": 237,
+            "sha256": "6bf353e164a0316e1a1700949fc74c2a3730166b24223df6fa07fbeb5c41aa2d"
+          },
+          {
+            "path": "docs/architecture/06-runtime-view/README.md",
+            "bytes": 223,
+            "sha256": "248b0852f7fe1606e86cf2b013e0f3613981babbb69e1936f1e055329c07aa17"
+          },
+          {
+            "path": "docs/architecture/07-deployment-view/README.md",
+            "bytes": 229,
+            "sha256": "9adc0bce9770f06da34bc1728f2fe447a9c2d90c9f4241c96074b3e6aad48fc2"
+          },
+          {
+            "path": "docs/architecture/08-crosscutting-concepts/README.md",
+            "bytes": 241,
+            "sha256": "04c04de4cc4586175bd21a829f7c8739f5a6697f52c08b66fc63ee3c07e1a8b5"
+          },
+          {
+            "path": "docs/architecture/09-architecture-decisions/README.md",
+            "bytes": 243,
+            "sha256": "e8f27d4ffc5300e6768f831d9b3fb34d85d104c37a67fabf85b7b6a3ebdd8304"
+          },
+          {
+            "path": "docs/architecture/10-quality-requirements/README.md",
+            "bytes": 239,
+            "sha256": "93e7bb3d6a3a375b586d2671a7fe3d58b30d8e5a9f694bcea56f2bed3c8ad1c0"
+          },
+          {
+            "path": "docs/architecture/11-risks-and-technical-debt/README.md",
+            "bytes": 247,
+            "sha256": "a5959879f1eb961bbfd86cb87656bcfe7f9daaeb8f6ba195a4299915e5ce7b2e"
+          },
+          {
+            "path": "docs/architecture/12-glossary/README.md",
+            "bytes": 215,
+            "sha256": "ef2dbd04d408cd6b70bccca8f149a159e2079742613f680da67e9158c4df3576"
+          }
+        ]
+      },
+      "output": {
+        "path": "/home/juan/.cache/lighthouse/tmp/arcshape-139-fperf-S-CY9MnO/publication-folder-fixed",
+        "folderBytes": 26013232,
+        "indexHtmlBytes": 4721702,
+        "publicationJsonBytes": 4682632,
+        "publicationUnits": 1013,
+        "fallbackPages": 1013,
+        "bodyAccounting": {
+          "uniqueRenderedBodyBytes": 7412310,
+          "folderUnitResourceCount": 1013,
+          "folderUnitResourceBytes": 8127175,
+          "fallbackPageCount": 1013,
+          "fallbackPageBytes": 8249505,
+          "snapshotUnitMapBytes": 2,
+          "noScriptIndexBytes": 259628,
+          "totalGeneratedBodyRepresentationBytes": 16636310
+        }
+      }
+    },
+    "L": {
+      "seed": {
+        "profile": "F-PERF-L",
+        "seed": "arcshape-a14-perf-seed-v1",
+        "generatorVersion": "1.1.0",
+        "sourceFileCount": 12002,
+        "sourceUtf8Bytes": 64536151,
+        "rawInventorySha256": "dc565abde63e2767b8d028e01eed70e23892d568a3e671fa2b5d48ae9c2b1e11"
+      },
+      "measurementAugmentation": {
+        "files": 13,
+        "utf8Bytes": 3485,
+        "augmentedInventorySha256": "ba9a87530cc5cf68fb920e7d4d3d4a5e75df0baee8fe28b2ce3807e7e5fcf3af",
+        "filesByPath": [
+          {
+            "path": "docs/architecture/README.md",
+            "bytes": 273,
+            "sha256": "3323e9fdc40de85861a5cd05fc34d4dbed0e4fba04e6b4ce3e6dc4f9c760179f"
+          },
+          {
+            "path": "docs/architecture/01-introduction-and-goals/README.md",
+            "bytes": 277,
+            "sha256": "e74b82c19ea4a824d8d56212c780031f7fb02eb8102bf304f22f09143e7f0287"
+          },
+          {
+            "path": "docs/architecture/02-constraints/README.md",
+            "bytes": 255,
+            "sha256": "24700e1a350307c7eed889c3b3654b7255ba816359a90ea1467087bbcc25c5e5"
+          },
+          {
+            "path": "docs/architecture/03-context-and-scope/README.md",
+            "bytes": 267,
+            "sha256": "3d2e091e512e76867f8445762d1f18677cfe98fb3634fb84a9df38b03641c1be"
+          },
+          {
+            "path": "docs/architecture/04-solution-strategy/README.md",
+            "bytes": 267,
+            "sha256": "904e0081babb03783af81db962a5561dcc55814080caaa09422a5e3c172bec40"
+          },
+          {
+            "path": "docs/architecture/05-building-block-view/README.md",
+            "bytes": 271,
+            "sha256": "0de7c76a4f2d527110ab5b41ca7c887e363d95f21c625983c8e0f04aa97a0ca1"
+          },
+          {
+            "path": "docs/architecture/06-runtime-view/README.md",
+            "bytes": 257,
+            "sha256": "9b6d562590783841490ee9da77e9fd882d8ece55a58fe404606bc0a753b6bac9"
+          },
+          {
+            "path": "docs/architecture/07-deployment-view/README.md",
+            "bytes": 263,
+            "sha256": "0d1cf69c5885559b5808b3b150a193024dee48a99b4bd512cf8a8d0e0fcd03f6"
+          },
+          {
+            "path": "docs/architecture/08-crosscutting-concepts/README.md",
+            "bytes": 275,
+            "sha256": "8b4495297a9ddff7b39f36941ce459accc32a50ba598562005d03a2da6ae530b"
+          },
+          {
+            "path": "docs/architecture/09-architecture-decisions/README.md",
+            "bytes": 277,
+            "sha256": "f731d84ed2df735031fbbcbae5666dd4e1a010f5a854f5865460796b7464e662"
+          },
+          {
+            "path": "docs/architecture/10-quality-requirements/README.md",
+            "bytes": 273,
+            "sha256": "a671bc17e035c8f5c88e300ff944ed91f82d9ee8a454b5ddd6f1a0adaba7372f"
+          },
+          {
+            "path": "docs/architecture/11-risks-and-technical-debt/README.md",
+            "bytes": 281,
+            "sha256": "45b6e9e875f0b0b409ea668475ba15b4ca498ae841b7b7c98fef964ff9f9580e"
+          },
+          {
+            "path": "docs/architecture/12-glossary/README.md",
+            "bytes": 249,
+            "sha256": "7cdc25bd4a64005e13138b77cef653843d104fb5a3fce7fcf35c18b5783fba61"
+          }
+        ]
+      },
+      "output": {
+        "path": "/home/juan/.cache/lighthouse/tmp/arcshape-139-fperf-L-wo3v3H/publication-folder-fixed",
+        "folderBytes": 231966538,
+        "indexHtmlBytes": 43581734,
+        "publicationJsonBytes": 46754789,
+        "publicationUnits": 10013,
+        "fallbackPages": 10013,
+        "bodyAccounting": {
+          "uniqueRenderedBodyBytes": 62383562,
+          "folderUnitResourceCount": 10013,
+          "folderUnitResourceBytes": 68684224,
+          "fallbackPageCount": 10013,
+          "fallbackPageBytes": 70652573,
+          "snapshotUnitMapBytes": 2,
+          "noScriptIndexBytes": 2559068,
+          "totalGeneratedBodyRepresentationBytes": 141895867
+        }
+      }
+    }
+  },
+  "limits": {
+    "noSloClaim": "Samples are indicative and do not qualify the 3-second readiness target or any other SLO.",
+    "largeMetadata": "F-PERF-L initial index remains 43,581,734 bytes. The sample shows zero body-unit requests, but does not demonstrate acceptable metadata transfer/readiness for the full protocol.",
+    "snapshots": "Snapshot behavior was retained by code and prior focused tests; a post-fix FPERF-S/L snapshot rebuild was not run.",
+    "selectedBodyOnL": "The full large-profile browser sample exercised the initial overview only. Selected-body lazy loading on F-PERF-L was not measured; F-CORE browser coverage verifies unit loading/navigation separately.",
+    "priorFailedBuildAttempts": "Two early post-fix build attempts used the worktree as process cwd, so the shared source scope correctly excluded the external fixture README and reported no README.md. Re-running from each fixture root produced the recorded successful builds; no source or generated output was changed by the failed attempts.",
+    "completeProtocol": "No warm/cold repetitions, controlled host isolation, percentile aggregation, or user acceptance was performed."
+  },
+  "qualificationTests": [
+    {
+      "sourceCommit": "1f49ab48d21cea888ce4f53834776c5a21371bc0",
+      "command": "GITHUB_ACTIONS=true PUPPETEER_SKIP_DOWNLOAD=true LD_LIBRARY_PATH=/home/juan/.cache/arcshape-browser-libs/extracted/usr/lib/x86_64-linux-gnu npx vitest run tests/architecture-publication.test.mjs -t 'matches the admitted F-CORE graph|records explicit body-free ProductShape observations'",
+      "result": "2 passed, 10 skipped; includes F-CORE graph parity/output accounting and Chromium/Firefox folder fallback navigation."
+    },
+    {
+      "sourceCommit": "472ac7670d226a9e3636a6f4e845f5e0040434c3",
+      "command": "GITHUB_ACTIONS=true PUPPETEER_SKIP_DOWNLOAD=true npx vitest run tests/architecture-publication.test.mjs -t 'selected implicit custom reader root'",
+      "result": "1 passed, 11 skipped; custom README body is absent from index and present in lazy unit resource and script-free fallback."
+    },
+    {
+      "sourceCommit": "472ac7670d226a9e3636a6f4e845f5e0040434c3",
+      "checks": [
+        "Prettier on changed publication files",
+        "ESLint on changed publication source/test files",
+        "git diff --check"
+      ],
+      "result": "Passed."
+    }
+  ]
+}
