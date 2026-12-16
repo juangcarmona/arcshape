@@ -1,0 +1,234 @@
+{
+  "scope": "Preparation task 2.3 only; actual installed reduced S/L diagnostics, not final performance qualification.",
+  "sourceRevision": "85d4d68db0954a3b3fdc436a54cd5d714528c127",
+  "package": {
+    "name": "@arcshape/cli",
+    "version": "0.4.0",
+    "tarball": "arcshape-cli-0.4.0.tgz",
+    "tarballSha256": "faca21c9126e021895427a35a5801ae7aeef8a5950fc8939f6b33616476a821c",
+    "unpackedBytes": 4853627,
+    "fileCount": 411,
+    "installMode": "local npm pack tarball; npm install --ignore-scripts --no-audit --no-fund",
+    "installedCliVersion": "0.4.0",
+    "npmVersion": "9.2.0"
+  },
+  "rows": {
+    "S": {
+      "rawReport": "installed-85d4-s-diagnostic.json",
+      "workload": {
+        "path": "manifest.json",
+        "sha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+        "generatorVersion": "1.2.0",
+        "seed": "arcshape-a14-perf-seed-v1",
+        "profile": "S",
+        "inventorySha256": "4b95d27da3b9ef87d30213ea6634d2f3374e6048fff05e7ba48c0e2ebdacc2dd",
+        "authoredSourceBytes": 7564087,
+        "fileCount": 1202,
+        "artifactCount": 1000,
+        "relationshipCount": 5000,
+        "consumerCount": 200
+      },
+      "sourceInventoryUnchanged": true,
+      "absentCacheBuildMilliseconds": 10490.2599,
+      "queries": [
+        {
+          "id": "list-architecture-views",
+          "required": true,
+          "oracleStatus": "verified",
+          "sampleMilliseconds": 1611.497652,
+          "completenessNotes": [],
+          "qualificationIssues": []
+        },
+        {
+          "id": "show-first-artifact",
+          "required": true,
+          "oracleStatus": "verified",
+          "sampleMilliseconds": 1461.448031,
+          "completenessNotes": [],
+          "qualificationIssues": []
+        },
+        {
+          "id": "bounded-context-architecture-view",
+          "required": false,
+          "oracleStatus": "unqualified",
+          "sampleMilliseconds": 1787.173508,
+          "completenessNotes": [],
+          "qualificationIssues": [
+            "this diagnostic query has no independently admitted ordered identity oracle",
+            "public response explicitly omitted 182 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+            "deep diagnostic result is not compared with the bounded fixture oracle"
+          ]
+        },
+        {
+          "id": "bounded-decision-neighborhood",
+          "required": true,
+          "oracleStatus": "verified",
+          "sampleMilliseconds": 1473.021722,
+          "completenessNotes": [
+            "the public page omitted 5 independently expected record(s) (byte-budget); latency is observable, while review completeness remains false"
+          ],
+          "qualificationIssues": []
+        },
+        {
+          "id": "bounded-decision-neighborhood-decision",
+          "required": true,
+          "oracleStatus": "verified",
+          "sampleMilliseconds": 1694.868894,
+          "completenessNotes": [
+            "the public page omitted 5 independently expected record(s) (byte-budget); latency is observable, while review completeness remains false"
+          ],
+          "qualificationIssues": []
+        },
+        {
+          "id": "decision-context-deep-diagnostic",
+          "required": false,
+          "oracleStatus": "unqualified",
+          "sampleMilliseconds": 1833.835239,
+          "completenessNotes": [],
+          "qualificationIssues": [
+            "this diagnostic query has no independently admitted ordered identity oracle",
+            "public response explicitly omitted 127 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+            "deep diagnostic result is not compared with the bounded fixture oracle"
+          ]
+        },
+        {
+          "id": "impact-depth-two",
+          "required": false,
+          "oracleStatus": "unqualified",
+          "sampleMilliseconds": 4701.727891,
+          "completenessNotes": [],
+          "qualificationIssues": [
+            "this diagnostic query has no independently admitted ordered identity oracle",
+            "public response explicitly omitted 70 result record(s) under its byte budget (byte-budget); this row cannot be considered a complete-result qualification"
+          ]
+        },
+        {
+          "id": "bounded-decision-neighborhood-impact",
+          "required": true,
+          "oracleStatus": "verified",
+          "sampleMilliseconds": 5059.293269,
+          "completenessNotes": [],
+          "qualificationIssues": []
+        }
+      ]
+    },
+    "L": {
+      "rawReport": "installed-85d4-l-diagnostic.json",
+      "workload": {
+        "path": "manifest.json",
+        "sha256": "e38899b3e9cd97d49a2c7d754c0082d82224d2343ff94acd5ec33748c1764447",
+        "generatorVersion": "1.2.0",
+        "seed": "arcshape-a14-perf-seed-v1",
+        "profile": "L",
+        "inventorySha256": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46",
+        "authoredSourceBytes": 64536604,
+        "fileCount": 12002,
+        "artifactCount": 10000,
+        "relationshipCount": 50000,
+        "consumerCount": 2000
+      },
+      "sourceInventoryUnchanged": true,
+      "absentCacheBuildMilliseconds": 89132.82686,
+      "queries": [
+        {
+          "id": "list-architecture-views",
+          "required": true,
+          "oracleStatus": "verified",
+          "sampleMilliseconds": 12299.75935,
+          "completenessNotes": [],
+          "qualificationIssues": []
+        },
+        {
+          "id": "show-first-artifact",
+          "required": true,
+          "oracleStatus": "verified",
+          "sampleMilliseconds": 11743.155636,
+          "completenessNotes": [],
+          "qualificationIssues": []
+        },
+        {
+          "id": "bounded-context-architecture-view",
+          "required": false,
+          "oracleStatus": "unqualified",
+          "sampleMilliseconds": 11714.601371,
+          "completenessNotes": [],
+          "qualificationIssues": [
+            "this diagnostic query has no independently admitted ordered identity oracle",
+            "public response explicitly omitted 1601 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+            "deep diagnostic result is not compared with the bounded fixture oracle"
+          ]
+        },
+        {
+          "id": "bounded-decision-neighborhood",
+          "required": true,
+          "oracleStatus": "verified",
+          "sampleMilliseconds": 11962.259598,
+          "completenessNotes": [
+            "the public page omitted 5 independently expected record(s) (byte-budget); latency is observable, while review completeness remains false"
+          ],
+          "qualificationIssues": []
+        },
+        {
+          "id": "bounded-decision-neighborhood-decision",
+          "required": true,
+          "oracleStatus": "verified",
+          "sampleMilliseconds": 11906.919035,
+          "completenessNotes": [
+            "the public page omitted 4 independently expected record(s) (byte-budget); latency is observable, while review completeness remains false"
+          ],
+          "qualificationIssues": []
+        },
+        {
+          "id": "decision-context-deep-diagnostic",
+          "required": false,
+          "oracleStatus": "unqualified",
+          "sampleMilliseconds": 12376.230575,
+          "completenessNotes": [],
+          "qualificationIssues": [
+            "this diagnostic query has no independently admitted ordered identity oracle",
+            "public response explicitly omitted 136 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+            "deep diagnostic result is not compared with the bounded fixture oracle"
+          ]
+        },
+        {
+          "id": "impact-depth-two",
+          "required": false,
+          "oracleStatus": "unqualified",
+          "sampleMilliseconds": 38629.130279,
+          "completenessNotes": [],
+          "qualificationIssues": [
+            "this diagnostic query has no independently admitted ordered identity oracle",
+            "public response explicitly omitted 494 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification"
+          ]
+        },
+        {
+          "id": "bounded-decision-neighborhood-impact",
+          "required": true,
+          "oracleStatus": "verified",
+          "sampleMilliseconds": 37716.10159,
+          "completenessNotes": [],
+          "qualificationIssues": []
+        }
+      ]
+    }
+  },
+  "priorFailedAttempts": "bounded-installed-diagnostic-failures.json",
+  "sourceReviews": [
+    "6725b839445a9583fefe3a9b8572e11828bcda7b",
+    "3a5679139e1701037f539c8e474d4a44d3026465"
+  ],
+  "integratedFocusedTests": {
+    "contractAndInit": 39,
+    "actualQueryRowsFactory": 1,
+    "failed": 0
+  },
+  "limits": [
+    "One warmup, one fresh process per query and one absent-cache build per profile.",
+    "Three broad/deep cases remain explicitly unqualified diagnostics; five fixed-oracle rows verify identities, paths, output budgets, actual traversal and omissions.",
+    "Byte-budget omissions remain explicit and review completeness remains false where records are omitted.",
+    "Full 5/100/10 protocol, direct lookup, first-edit, complete browser/platform/provider/upgrade and six actual readers remain open.",
+    "These packages precede the subsequent parser fast path and Explorer keyboard changes; affected final qualification needs the final package."
+  ],
+  "qualificationEligible": false,
+  "releaseEligible": false
+}

@@ -910,7 +910,7 @@ function summarizeProviderProcess(process) {
   };
 }
 
-async function evaluateCurrentCitations(graph, scope, source) {
+async function evaluateCurrentCitations(graph, scope, source, internalOptions) {
   const inventory = new Map(scope.inventory.map((item) => [item.path, item]));
   const paths = new Set([
     ...graph.nodes.map((node) => node.source),
@@ -929,7 +929,10 @@ async function evaluateCurrentCitations(graph, scope, source) {
         },
       );
     try {
-      sourceBytes.set(path, await readScopedSource(scope, item));
+      sourceBytes.set(
+        path,
+        await readScopedSource(scope, item, internalOptions),
+      );
     } catch (error) {
       throw Object.assign(new Error(error.message), { code: "SOURCE_CHANGED" });
     }
@@ -2349,6 +2352,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
       allStatusesGraph,
       scope,
       loaded.source,
+      internalOptions,
     );
     const beforeCitations =
       historical?.state === "available"

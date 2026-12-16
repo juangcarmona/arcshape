@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { basename, dirname, join, posix, relative, sep } from "node:path";
+import { basename, dirname, join, relative, sep } from "node:path";
 import { JSDOM } from "jsdom";
 import createDOMPurify from "dompurify";
 import { marked, Renderer } from "marked";
@@ -526,7 +526,11 @@ function resolvePageLink(source, href, pageBySource) {
   if (!href || href.startsWith("#")) return null;
   let url;
   try {
-    url = new URL(href, "https://arcshape.invalid");
+    const encodedSource = source
+      .split("/")
+      .map((segment) => encodeURIComponent(segment))
+      .join("/");
+    url = new URL(href, new URL(encodedSource, "https://arcshape.invalid/"));
   } catch {
     return null;
   }
@@ -536,8 +540,7 @@ function resolvePageLink(source, href, pageBySource) {
   )
     return null;
   const target = decodeURIComponent(url.pathname).replace(/^\/+/, "");
-  const resolved = posix.normalize(posix.join(posix.dirname(source), target));
-  return pageBySource.get(resolved) ?? null;
+  return pageBySource.get(target) ?? null;
 }
 
 async function getPage(baseUrl, pageId, auth) {

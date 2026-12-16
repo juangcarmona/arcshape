@@ -1,0 +1,247 @@
+{
+  "items": [
+    {
+      "id": "adopt-changesets-release-flow",
+      "type": "change",
+      "valid": true,
+      "issues": [
+        {
+          "level": "INFO",
+          "path": "file",
+          "message": "skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted"
+        }
+      ],
+      "durationMs": 51
+    },
+    {
+      "id": "agent-capability-distribution",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 4
+    },
+    {
+      "id": "align-arcshape-public-site-with-productshape",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 108
+    },
+    {
+      "id": "arc42-section-guidance",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 2
+    },
+    {
+      "id": "architecture-artifact-contract",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 2
+    },
+    {
+      "id": "architecture-citations",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 0
+    },
+    {
+      "id": "architecture-content-digest",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 0
+    },
+    {
+      "id": "architecture-final-qualification",
+      "type": "change",
+      "valid": true,
+      "issues": [
+        {
+          "level": "INFO",
+          "path": "file",
+          "message": "skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted"
+        }
+      ],
+      "durationMs": 52
+    },
+    {
+      "id": "architecture-validation",
+      "type": "spec",
+      "valid": true,
+      "issues": [],
+      "durationMs": 1
+    },
+    {
+      "id": "bounded-architecture-context",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 87
+    },
+    {
+      "id": "compile-architecture-artifact-graph",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 87
+    },
+    {
+      "id": "desktop-architecture-explorer",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 102
+    },
+    {
+      "id": "explainable-architecture-impact",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 55
+    },
+    {
+      "id": "graph-backed-architecture-publication",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 55
+    },
+    {
+      "id": "hierarchical-reader-navigation",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 34
+    },
+    {
+      "id": "improve-reader-readability-public-site-header",
+      "type": "change",
+      "valid": true,
+      "issues": [
+        {
+          "level": "INFO",
+          "path": "file",
+          "message": "skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted"
+        }
+      ],
+      "durationMs": 20
+    },
+    {
+      "id": "interactive-architecture-diagrams",
+      "type": "spec",
+      "valid": true,
+      "issues": [
+        {
+          "level": "WARNING",
+          "path": "requirements[0]",
+          "message": "Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior."
+        },
+        {
+          "level": "WARNING",
+          "path": "requirements[6]",
+          "message": "Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior."
+        },
+        {
+          "level": "WARNING",
+          "path": "requirements[8]",
+          "message": "Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior."
+        },
+        {
+          "level": "WARNING",
+          "path": "requirements[10]",
+          "message": "Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior."
+        }
+      ],
+      "durationMs": 0
+    },
+    {
+      "id": "optional-product-provider",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 35
+    },
+    {
+      "id": "preserve-canonical-export-provenance",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 55
+    },
+    {
+      "id": "publish-arcshape-public-site-and-engineering-portal",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 71
+    },
+    {
+      "id": "qualified-architecture-adoption-rollout",
+      "type": "change",
+      "valid": true,
+      "issues": [
+        {
+          "level": "INFO",
+          "path": "file",
+          "message": "skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted"
+        }
+      ],
+      "durationMs": 12
+    },
+    {
+      "id": "safe-architecture-adoption-upgrade",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 57
+    },
+    {
+      "id": "standalone-graph-aware-guidance",
+      "type": "change",
+      "valid": true,
+      "issues": [],
+      "durationMs": 58
+    },
+    {
+      "id": "visual-architecture-reader",
+      "type": "change",
+      "valid": true,
+      "issues": [
+        {
+          "level": "INFO",
+          "path": "file",
+          "message": "skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted"
+        }
+      ],
+      "durationMs": 42
+    }
+  ],
+  "summary": {
+    "totals": {
+      "items": 24,
+      "passed": 24,
+      "failed": 0
+    },
+    "byType": {
+      "change": {
+        "items": 17,
+        "passed": 17,
+        "failed": 0
+      },
+      "spec": {
+        "items": 7,
+        "passed": 7,
+        "failed": 0
+      }
+    }
+  },
+  "version": "1.0",
+  "root": {
+    "path": "/home/juan/.codex/worktrees/arcshape-129-completion/arcshape",
+    "source": "nearest"
+  }
+}

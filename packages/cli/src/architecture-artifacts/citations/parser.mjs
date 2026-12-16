@@ -31,6 +31,10 @@ export function parseArchitectureCitations(markdown, options = {}) {
     htmlCommentCandidates,
   );
 
+  // Keep Marked's configured async-mode error contract, but avoid rendering
+  // and parsing HTML when the syntax-aware lexer found no native candidates.
+  if (htmlCommentCandidates.size === 0 && !marked.defaults?.async) return [];
+
   // Marked determines which source comments survive Markdown rendering;
   // parse5 then applies browser HTML comment semantics without executing code.
   const sentinelPrefix = createCandidateSentinelPrefix(markdown);

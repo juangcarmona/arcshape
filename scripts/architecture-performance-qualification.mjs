@@ -279,7 +279,7 @@ async function verifyManifestFiles(root, manifest) {
   };
 }
 
-function queryRows(manifest) {
+export function queryRows(manifest) {
   const list = manifest.fixedQueries.find(
     (query) => query.id === "list-architecture-views",
   );
@@ -365,7 +365,13 @@ function queryRows(manifest) {
     throw new Error(
       "The bounded-decision fixture manifest has inconsistent identity counts or traversal bounds.",
     );
-  const boundedQuery = ({ id, category, purpose, expectedIdentities }) => ({
+  const boundedQuery = ({
+    id,
+    category,
+    purpose,
+    expectedIdentities,
+    expectedEdges = expectedContextEdges(neighborhood.expectedEdges),
+  }) => ({
     id,
     category,
     command: [
@@ -385,7 +391,7 @@ function queryRows(manifest) {
     expectedIdentity: neighborhood.rootId,
     expectedIdentities,
     expectedArtifacts: neighborhood.expectedArtifacts,
-    expectedEdges: expectedContextEdges(neighborhood.expectedEdges),
+    expectedEdges,
     expectedPaths: neighborhood.expectedPaths,
     expectedVisitedCount: neighborhood.expectedVisitedCount,
     expectedMaximumDepth: neighborhood.expectedMaximumDepth,
@@ -404,6 +410,7 @@ function queryRows(manifest) {
     category: "decision-context",
     purpose: "decision",
     expectedIdentities: neighborhood.expectedDecisionArtifactIds,
+    expectedEdges: neighborhood.expectedEdges,
   });
   const boundedImpact = {
     id: `${neighborhood.queryId}-impact`,
@@ -926,9 +933,14 @@ async function main() {
   }
 }
 
-try {
-  await main();
-} catch (error) {
-  process.stderr.write(`${error.message}\n`);
-  process.exitCode = 1;
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  try {
+    await main();
+  } catch (error) {
+    process.stderr.write(`${error.message}\n`);
+    process.exitCode = 1;
+  }
 }

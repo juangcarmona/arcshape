@@ -462,6 +462,35 @@ describe("architecture performance acceptance contract", () => {
     });
   });
 
+  it("uses authored edges only for the decision-purpose projection", () => {
+    const query = boundedQuery({
+      id: "bounded-decision-purpose-context",
+      category: "decision-context",
+      expectedEdges: boundedAuthoredEdges,
+    });
+    const output = boundedContextOutput(query);
+    expect(output.edges).toHaveLength(6);
+    expect(
+      assertQueryResult(query, JSON.stringify(output), profile),
+    ).toMatchObject({
+      oracleStatus: "verified",
+      qualificationIssues: [],
+    });
+
+    const injectedInverse = boundedContextOutput(query);
+    injectedInverse.edges.push({
+      from: `arcshape:${boundedIds[1]}`,
+      relation: "interfaces",
+      to: `arcshape:${boundedRoot}`,
+    });
+    injectedInverse.edgeOmissions = { count: 1 };
+    injectedInverse.coverage.omittedEdges = 1;
+    injectedInverse.coverage.reviewComplete = false;
+    expect(() =>
+      assertQueryResult(query, JSON.stringify(injectedInverse), profile),
+    ).toThrow(/outside its fixed path oracle/);
+  });
+
   it("validates impact identities and actual candidate paths independently", () => {
     const query = impactQuery();
     const output = impactOutput(query);
@@ -647,18 +676,21 @@ const boundedPaths = [
   [boundedRoot, boundedIds[4]],
   [boundedRoot, boundedIds[1], boundedIds[5]],
 ];
-const boundedEdges = [
+const boundedAuthoredEdges = [
   { from: boundedRoot, relation: "owner", to: boundedIds[1] },
-  { from: boundedIds[1], relation: "interfaces", to: boundedRoot },
   { from: boundedIds[2], relation: "applies-to", to: boundedRoot },
-  { from: boundedRoot, relation: "applicable-rules", to: boundedIds[2] },
   { from: boundedIds[0], relation: "decides-for", to: boundedRoot },
-  { from: boundedRoot, relation: "decisions", to: boundedIds[0] },
   { from: boundedIds[0], relation: "decides-for", to: boundedIds[1] },
-  { from: boundedIds[1], relation: "decisions", to: boundedIds[0] },
   { from: boundedIds[4], relation: "concerns", to: boundedRoot },
-  { from: boundedRoot, relation: "concerned-by", to: boundedIds[4] },
   { from: boundedIds[5], relation: "affects", to: boundedIds[1] },
+];
+const boundedEdges = [
+  ...boundedAuthoredEdges,
+  { from: boundedIds[1], relation: "interfaces", to: boundedRoot },
+  { from: boundedRoot, relation: "applicable-rules", to: boundedIds[2] },
+  { from: boundedRoot, relation: "decisions", to: boundedIds[0] },
+  { from: boundedIds[1], relation: "decisions", to: boundedIds[0] },
+  { from: boundedRoot, relation: "concerned-by", to: boundedIds[4] },
   { from: boundedIds[1], relation: "affected-by-risk", to: boundedIds[5] },
 ];
 
@@ -710,7 +742,7 @@ function boundedContextOutput(query, options = {}) {
   const { traversal, coverage, reviewComplete, ...response } = options;
   const output = envelope("context", {
     items: response.records ?? boundedRecords(query),
-    edges: boundedEdges.map((edge) => ({
+    edges: query.expectedEdges.map((edge) => ({
       from: `arcshape:${edge.from}`,
       relation: edge.relation,
       to: `arcshape:${edge.to}`,

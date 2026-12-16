@@ -16,7 +16,7 @@
 <!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
 <!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
 
-- [ ] 2.1 Implement the Explorer shell within existing publication routes and appearance tokens; document workspace navigation and verify a single 240px rail, flexible center and 360px detail remain visible together at 1440x900 and 1920x1080 with no stacked reader rail.
+- [x] 2.1 Implement the Explorer shell within existing publication routes and appearance tokens; document workspace navigation and verify a single 240px rail, flexible center and 360px detail remain visible together at 1440x900 and 1920x1080 with no stacked reader rail.
 - [ ] 2.2 Implement used-section overview tiles, kind counts and metadata-only search/filters; verify real counts, OR-within/AND-across behavior, included-state disclosure, no initial/hover body requests and distinct no-match/empty/legacy-unclassified states.
 
 ## 3. Render bounded typed neighborhoods
@@ -26,7 +26,7 @@
 <!-- pdac:cite id="UC-EXPLORE-ARCHITECTURE" digest="sha256:2a0962c46c93fa18a607690cdcd44577cc9733390524e063d8de668278f41e03" -->
 
 - [ ] 3.1 Implement deterministic adjacency/layout from the admitted graph and a useful initial subset within 120 nodes/300 edges; verify source parity, runtime/composition/deployment labels/directions, hidden/filtered counts and expansion without impact-completeness claims.
-- [ ] 3.2 Implement neon adjacency preview for pointer/focus and persistent click/tap selection; document relation cues and verify equivalent neighbors through pointer, keyboard, touch and the complete text relation list without new body requests on preview.
+- [x] 3.2 Implement neon adjacency preview for pointer/focus and persistent click/tap selection; document relation cues and verify equivalent neighbors through pointer, keyboard, touch and the complete text relation list without new body requests on preview.
 
 ## 4. Connect detail, authority and navigation
 
@@ -35,18 +35,18 @@
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
 
-- [ ] 4.1 Connect selected source detail and incoming/outgoing relations through #139's shared unit loader; verify full title/source/qualified identity, no duplicate corpus, resource failure/retry and retained selected metadata.
+- [x] 4.1 Connect selected source detail and incoming/outgoing relations through #139's shared unit loader; verify full title/source/qualified identity, no duplicate corpus, resource failure/retry and retained selected metadata.
 - [ ] 4.2 Render independent authored lifecycle, as-of pin/provider/evidence states and actual product/local authority; verify current never means approval, stale requires review, unchecked evidence is not current and unavailable product intent is not copied into fallback definitions.
-- [ ] 4.3 Implement shared qualified-ID deep links, breadcrumbs and filter/history preservation; verify source moves, Back/Forward, theme changes, selection outside filters, closing detail/return focus and existing narrative/diagram routes.
+- [x] 4.3 Implement shared qualified-ID deep links, breadcrumbs and filter/history preservation; verify source moves, Back/Forward, theme changes, selection outside filters, closing detail/return focus and existing narrative/diagram routes.
 
 ## 5. Qualify input and responsive access
 
 <!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
 <!-- pdac:cite id="QR-READER-COMPREHENSION" digest="sha256:86bf1fb9e05ee4d39b753960248048d0e719eeca4d7081151c3bac8fad9f3b67" -->
 
-- [ ] 5.1 Implement roving graph focus, activation, escape/close and explicit event ownership; document keys and verify predictable Tab exit, equivalent text relations and no narrative-key collisions or search cursor hijacking.
-- [ ] 5.2 Implement 768x1024 and 360x800 layouts with reachable filters and persistent detail/list routes; verify resize continuity, touch activation, long titles, enlarged text, return navigation and no page-wide overflow.
-- [ ] 5.3 Verify rendered light/dark, forced-color, reduced-motion and dimmed-neighbor states; record screenshots and interaction/contrast evidence for 4.5:1 text and 3:1 interactive/focus cues without glow-only meaning.
+- [x] 5.1 Implement roving graph focus, activation, escape/close and explicit event ownership; document keys and verify predictable Tab exit, equivalent text relations and no narrative-key collisions or search cursor hijacking.
+- [x] 5.2 Implement 768x1024 and 360x800 layouts with reachable filters and persistent detail/list routes; verify resize continuity, touch activation, long titles, enlarged text, return navigation and no page-wide overflow.
+- [x] 5.3 Verify rendered light/dark, forced-color, reduced-motion and dimmed-neighbor states; record screenshots and interaction/contrast evidence for 4.5:1 text and 3:1 interactive/focus cues without glow-only meaning.
 
 ## 6. Prepare protocol and integrate evidence
 
@@ -61,6 +61,9 @@
 
 ## Workflow follow-up
 
+- The source/evidence reconciliation at `4438a24df0e2f62e7f8af55e6a842c5a84ed530d`, reviewed by Sol on 2026-12-16, admits tasks 2.1, 3.2, 4.1 and 4.3. See `docs/delivery/issue-140/evidence/task-reconciliation-4438.md` for exact evidence and remaining criteria. It ran no new tests and does not complete the cross-mode/browser matrix in 6.2.
+- Sol also admitted task 5.1 at `e46773684b1ad7da8db0a36ada11ad8047682b49`: the existing F-CORE publication journey passes in Chromium and Firefox with explicit Tab exit, Escape/return focus, search cursor and shortcut-isolation assertions. This fixes an actual document-shortcut ownership gap; it does not complete 6.2.
+- Sol admitted task 5.3 at `ff97f19ffec3fa241030746e6b3c3b946e816738` after source/oracle review and root visual inspection. Both engines exercised light/dark dimmed states, forced colors and reduced motion; [screenshots and scope](../../../docs/delivery/issue-140/evidence/rendered-ff97f19/review.json) retain the evidence. Initial overview overlap remains in 3.1; full matrix, performance and real readers remain separate.
 - Sol reviews exact implementation and evidence; fix findings before synchronization/archive.
 - Synchronize only implemented requirements; preserve existing canonical purposes and diagram contracts.
 - Hand real-reader protocol/outcomes to #142 and stable eligibility to #143; missing human evidence remains visible and blocks stable eligibility under accepted Q2.

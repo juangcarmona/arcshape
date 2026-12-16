@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { marked } from "marked";
 import { parseArchitectureCitations } from "../packages/cli/src/architecture-artifacts/citations/parser.mjs";
 
 const digest = "a".repeat(64);
@@ -6,6 +7,30 @@ const localMarker = (id = "IF-RESERVE", hash = `sha256-v1:${digest}`) =>
   `<!-- arcshape:cite id="${id}" hash="${hash}" -->`;
 
 describe("architecture citation marker parser", () => {
+  it("skips HTML rendering when the Markdown lexer finds no native candidate", () => {
+    const render = vi.spyOn(marked, "parse");
+    try {
+      expect(
+        parseArchitectureCitations("Plain Markdown without markers."),
+      ).toEqual([]);
+      expect(render).not.toHaveBeenCalled();
+    } finally {
+      render.mockRestore();
+    }
+  });
+
+  it("preserves the synchronous-rendering error under Marked async defaults", () => {
+    const previousAsync = marked.defaults.async;
+    marked.setOptions({ async: true });
+    try {
+      expect(() =>
+        parseArchitectureCitations("Plain Markdown without markers."),
+      ).toThrow("Architecture citation Markdown rendering must be synchronous");
+    } finally {
+      marked.setOptions({ async: previousAsync });
+    }
+  });
+
   it("finds live comments in nested Markdown and skips literal examples", () => {
     const literal = localMarker();
     const liveQuoted = localMarker("IF-QUOTED");

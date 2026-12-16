@@ -4,6 +4,7 @@ import {
   cp,
   mkdir,
   mkdtemp,
+  rename,
   readFile,
   rm,
   symlink,
@@ -13,7 +14,6 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 import { runConfluenceSync } from "../packages/cli/src/bin/confluence.mjs";
 import { verifyProductProviderCitations } from "../packages/cli/src/product-provider-v1.mjs";
 
@@ -21,6 +21,7 @@ const packageRoot = resolve(
   dirname(fileURLToPath(import.meta.url)),
   "../packages/cli",
 );
+const arcshapeBin = join(packageRoot, "src/bin/arcshape.mjs");
 const require = createRequire(import.meta.url);
 const productShapeBin = require.resolve("@prodshape/cli/dist/bin.js");
 const roots = [];
@@ -43,7 +44,7 @@ afterEach(async () => {
 
 describe("export provenance observations", () => {
   it("keeps native and optional product states visible in sanitized Confluence output", async () => {
-    const root = await mkdtemp(join(tmpdir(), "arcshape-141-states-"));
+    let root = await mkdtemp(join(tmpdir(), "arcshape-141-states-"));
     roots.push(root);
     await cp(
       join(packageRoot, "assets/architecture"),
@@ -84,7 +85,7 @@ describe("export provenance observations", () => {
       ),
       join(targetDirectory, "BLK-platform.md"),
     );
-    const currentTarget = await writeNativeTarget(
+    await writeNativeTarget(
       targetDirectory,
       "IF-EXPORT-CURRENT",
       "current.md",
@@ -96,11 +97,24 @@ describe("export provenance observations", () => {
       "stale.md",
       "Stale target",
     );
-    const unavailableBytes = Buffer.concat([
-      Buffer.from(nativeTarget("IF-EXPORT-UNAVAILABLE", "Unavailable target")),
-      Buffer.from([0xff, 0x0a]),
-    ]);
-    await writeFile(join(targetDirectory, "unavailable.md"), unavailableBytes);
+    await writeNativeTarget(
+      targetDirectory,
+      "IF-EXPORT-MOVED",
+      "old-location.md",
+      "Moved target",
+    );
+    await writeNativeTarget(
+      targetDirectory,
+      "IF-EXPORT-MISSING",
+      "missing.md",
+      "Missing target before removal",
+    );
+    const unavailableBytes = await writeNativeTarget(
+      targetDirectory,
+      "IF-EXPORT-UNAVAILABLE",
+      "unavailable.md",
+      "Unavailable target before encoding change",
+    );
 
     const currentProductId = "FR-ARC42-DOCUMENTATION";
     const staleProductId = "FR-CLI-COMMANDS";
@@ -162,29 +176,41 @@ describe("export provenance observations", () => {
     const unresolvedProductPin = `<!-- pdac:cite id="FR-EXPORT-UNRESOLVED" digest="sha256:${"0".repeat(64)}" -->`;
 
     const consumerPath = "docs/proposals/export-states.md";
+    const nativePins = {};
+    for (const id of [
+      "IF-EXPORT-CURRENT",
+      "IF-EXPORT-STALE",
+      "IF-EXPORT-MOVED",
+      "IF-EXPORT-MISSING",
+      "IF-EXPORT-UNAVAILABLE",
+    ]) {
+      nativePins[id] = createNativePin(root, id, consumerPath);
+    }
+    await writeFile(
+      join(targetDirectory, "stale.md"),
+      nativeTarget("IF-EXPORT-STALE", "Stale target after ordinary edit"),
+    );
+    await rename(
+      join(targetDirectory, "old-location.md"),
+      join(targetDirectory, "new-location.md"),
+    );
+    await rm(join(targetDirectory, "missing.md"));
+    await writeFile(
+      join(targetDirectory, "unavailable.md"),
+      Buffer.concat([unavailableBytes, Buffer.from([0xff, 0x0a])]),
+    );
     const consumer = [
       "# Export state fixture",
       "",
-      `[Current](<../architecture/05-building-block-view/current.md>)`,
-      nativePin(
-        "IF-EXPORT-CURRENT",
-        computeArchitectureDigestV1(currentTarget),
-      ),
+      nativePins["IF-EXPORT-CURRENT"],
       "",
-      `[Moved](<../architecture/05-building-block-view/old-location.md>)`,
-      nativePin(
-        "IF-EXPORT-CURRENT",
-        computeArchitectureDigestV1(currentTarget),
-      ),
+      nativePins["IF-EXPORT-MISSING"],
       "",
-      `[Stale](<../architecture/05-building-block-view/stale.md>)`,
-      nativePin("IF-EXPORT-STALE", `sha256-v1:${"0".repeat(64)}`),
+      nativePins["IF-EXPORT-MOVED"],
       "",
-      `[Unavailable](<../architecture/05-building-block-view/unavailable.md>)`,
-      nativePin(
-        "IF-EXPORT-UNAVAILABLE",
-        computeArchitectureDigestV1(unavailableBytes),
-      ),
+      nativePins["IF-EXPORT-STALE"],
+      "",
+      nativePins["IF-EXPORT-UNAVAILABLE"],
       "",
       currentProductPin,
       staleProductPin,
@@ -193,6 +219,59 @@ describe("export provenance observations", () => {
     ].join("\n");
     await writeFile(join(root, consumerPath), consumer);
     const sourceBytes = await readFile(join(root, consumerPath));
+    let nativeVerificationOutput;
+    try {
+      nativeVerificationOutput = execFileSync(
+        process.execPath,
+        [
+          arcshapeBin,
+          "citations",
+          "verify",
+          "--consumer",
+          consumerPath,
+          "--format",
+          "json",
+        ],
+        { cwd: root, encoding: "utf8" },
+      );
+    } catch (error) {
+      expect(error.status).toBe(1);
+      expect(error.stderr.toString()).toBe("");
+      nativeVerificationOutput = error.stdout.toString();
+    }
+    const nativeVerification = JSON.parse(nativeVerificationOutput);
+    expect(nativeVerification.exitCode).toBe(1);
+    expect(
+      Object.fromEntries(
+        nativeVerification.citations.map(
+          ({ targetId, status, navigationStatus }) => [
+            targetId,
+            { status, navigationStatus },
+          ],
+        ),
+      ),
+    ).toEqual({
+      "arcshape:IF-EXPORT-CURRENT": {
+        status: "current",
+        navigationStatus: "current",
+      },
+      "arcshape:IF-EXPORT-STALE": {
+        status: "stale",
+        navigationStatus: "current",
+      },
+      "arcshape:IF-EXPORT-MOVED": {
+        status: "current",
+        navigationStatus: "stale",
+      },
+      "arcshape:IF-EXPORT-MISSING": {
+        status: "missing",
+        navigationStatus: "unavailable",
+      },
+      "arcshape:IF-EXPORT-UNAVAILABLE": {
+        status: "unavailable",
+        navigationStatus: "current",
+      },
+    });
     const productPrecondition = await verifyProductProviderCitations({
       root,
       consumer: consumerPath,
@@ -218,6 +297,7 @@ describe("export provenance observations", () => {
     vi.spyOn(process.stdout, "write").mockImplementation(() => true);
     const pages = new Map([
       ["states", blankPage("states")],
+      ["absent-provider", blankPage("absent-provider")],
       ["default", blankPage("default")],
     ]);
     vi.stubGlobal("fetch", async (input, init = {}) => {
@@ -245,6 +325,9 @@ describe("export provenance observations", () => {
     expect(observed.exitCode).toBe(0);
     const html = pages.get("states").body.storage.value;
     expect(html).toContain("current / navigation current");
+    expect(html).toContain(
+      "missing / navigation unavailable → arcshape:IF-EXPORT-MISSING",
+    );
     expect(html).toContain("current / navigation stale");
     expect(html).toContain("stale / navigation current");
     expect(html).toContain("unavailable / navigation current");
@@ -255,6 +338,30 @@ describe("export provenance observations", () => {
     expect(html).toContain("unresolved → FR-EXPORT-UNRESOLVED");
     expect(html).not.toContain("<!-- pdac:cite");
     expect(html).not.toContain("ArcShape must help maintainers");
+    expect(await readFile(join(root, consumerPath))).toEqual(sourceBytes);
+
+    await rm(providerPackage, { recursive: true, force: true });
+    // Use a fresh lookup root because this in-process test already resolved the provider once.
+    process.chdir(originalCwd);
+    const rootWithoutProvider = `${root}-without-provider`;
+    await rename(root, rootWithoutProvider);
+    roots[roots.indexOf(root)] = rootWithoutProvider;
+    root = rootWithoutProvider;
+    process.chdir(root);
+    const absentOutcome = await verifyProductProviderCitations({
+      root,
+      consumer: consumerPath,
+    });
+    expect(absentOutcome.availability).toBe("absent");
+    expect(absentOutcome.cause).toBe("provider-absent");
+    const absentProvider = await sync("absent-provider", true);
+    expect(absentProvider.exitCode).toBe(0);
+    const absentProviderHtml = pages.get("absent-provider").body.storage.value;
+    expect(absentProviderHtml).toContain(
+      "absent; availability absent; cause provider-absent",
+    );
+    expect(absentProviderHtml).not.toContain("<!-- pdac:cite");
+    expect(absentProviderHtml).not.toContain("ArcShape must help maintainers");
     expect(await readFile(join(root, consumerPath))).toEqual(sourceBytes);
 
     const standalone = await sync("default");
@@ -276,8 +383,14 @@ async function writeNativeTarget(directory, id, filename, title) {
   return bytes;
 }
 
-function nativePin(id, digest) {
-  return `<!-- arcshape:cite id="${id}" hash="${digest}" -->`;
+function createNativePin(root, id, consumer) {
+  const created = execFileSync(
+    process.execPath,
+    [arcshapeBin, "citations", "create", "--id", id, "--consumer", consumer],
+    { cwd: root, encoding: "utf8" },
+  ).trim();
+  expect(created).toContain(`<!-- arcshape:cite id="${id}" hash="sha256-v1:`);
+  return created;
 }
 
 function blankPage(id) {

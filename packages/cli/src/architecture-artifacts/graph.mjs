@@ -734,9 +734,17 @@ async function implicitReaderRoot(root, readerDocsDir) {
   }
 }
 
-export async function readScopedSource(scope, item) {
+export async function readScopedSource(scope, item, internalOptions = {}) {
   if (!scope?.root || !item?.path || !Array.isArray(item.roles))
     throw new Error("SOURCE_SCOPE_INVALID");
+  const resolvePath =
+    internalOptions.inventoryReadMode === "sync"
+      ? resolveContainedPathSync
+      : resolveContainedPath;
+  const readBytes =
+    internalOptions.inventoryReadMode === "sync"
+      ? readContainedBytesSync
+      : readContainedBytes;
   const sourcePath = slash(item.path);
   if (
     createSourceExclusionMatcher(scope.config).ignores(sourcePath) ||
@@ -746,7 +754,7 @@ export async function readScopedSource(scope, item) {
   )
     throw new Error("SOURCE_SCOPE_EXCLUDED");
   const path = resolve(scope.root, item.path);
-  const source = await resolveContainedPath(scope.root, path);
+  const source = await resolvePath(scope.root, path);
   if (!source.info || !source.targetInfo?.isFile() || !source.realPath)
     throw new Error("SOURCE_MISSING_OR_NOT_FILE");
   const roleRoots = [
@@ -757,7 +765,7 @@ export async function readScopedSource(scope, item) {
     item.roles.includes("consumer") &&
     (scope.supplementaryFiles ?? []).includes(item.path);
   for (const rootPath of roleRoots) {
-    const rootTarget = await resolveContainedPath(
+    const rootTarget = await resolvePath(
       scope.root,
       resolve(scope.root, rootPath),
     );
@@ -771,7 +779,7 @@ export async function readScopedSource(scope, item) {
     }
   }
   if (!allowed) throw new Error("SOURCE_SCOPE_ESCAPE");
-  const bytes = await readContainedBytes(scope.root, path);
+  const bytes = await readBytes(scope.root, path);
   if (item.rawDigest && `sha256:${sha256(bytes)}` !== item.rawDigest)
     throw new Error("SOURCE_CHANGED");
   return bytes;
