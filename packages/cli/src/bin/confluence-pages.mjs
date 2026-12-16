@@ -526,7 +526,11 @@ function resolvePageLink(source, href, pageBySource) {
   if (!href || href.startsWith("#")) return null;
   let url;
   try {
-    url = new URL(href, new URL(source, "https://arcshape.invalid/"));
+    const encodedSource = source
+      .split("/")
+      .map((segment) => encodeURIComponent(segment))
+      .join("/");
+    url = new URL(href, new URL(encodedSource, "https://arcshape.invalid/"));
   } catch {
     return null;
   }

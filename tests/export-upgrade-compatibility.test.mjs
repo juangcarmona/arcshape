@@ -37,6 +37,9 @@ describe("architecture exports after the supported upgrade", () => {
 
     const architecture = join(root, "docs/architecture");
     const before = await markdownInventory(architecture);
+    const supplementaryDirectory = join(root, "docs/extra");
+    await seedIncludedLinks(supplementaryDirectory);
+    const supplementaryBefore = await markdownInventory(supplementaryDirectory);
     const originalConfig = "schema: arcshape/v1\n# adopter comment\n";
     const configPath = join(root, ".arcshape/config.yaml");
     await mkdir(join(root, ".arcshape"), { recursive: true });
@@ -153,6 +156,8 @@ describe("architecture exports after the supported upgrade", () => {
         "parent",
         "--title-prefix",
         "Upgrade fixture",
+        "--include",
+        "docs/extra",
       ]);
       expect(confluence.exitCode).toBe(0);
       expect(
@@ -165,6 +170,30 @@ describe("architecture exports after the supported upgrade", () => {
           (outcome) => outcome.source === `docs/architecture/${diagramPath}`,
         ),
       ).toBe(true);
+      const includedSourceOutcome = confluence.outcomes.find(
+        (outcome) => outcome.source === "docs/extra/a#b/starting-note.md",
+      );
+      const hashTargetOutcome = confluence.outcomes.find(
+        (outcome) => outcome.source === "docs/extra/a#b/target.md",
+      );
+      const percentSourceOutcome = confluence.outcomes.find(
+        (outcome) =>
+          outcome.source === "docs/extra/literal%2F/starting-note.md",
+      );
+      const percentTargetOutcome = confluence.outcomes.find(
+        (outcome) => outcome.source === "docs/extra/literal%2F/target.md",
+      );
+      expect(includedSourceOutcome?.pageId).toBeTruthy();
+      expect(hashTargetOutcome?.pageId).toBeTruthy();
+      expect(percentSourceOutcome?.pageId).toBeTruthy();
+      expect(percentTargetOutcome?.pageId).toBeTruthy();
+      const includedHtml = confluencePages.get(includedSourceOutcome.pageId)
+        .body.storage.value;
+      expect(includedHtml).toContain(`pageId=${hashTargetOutcome.pageId}`);
+      expect(includedHtml).toContain(`pageId=${percentTargetOutcome.pageId}`);
+      const percentHtml = confluencePages.get(percentSourceOutcome.pageId).body
+        .storage.value;
+      expect(percentHtml).toContain(`pageId=${percentTargetOutcome.pageId}`);
       const adrOutcome = confluence.outcomes.find(
         (outcome) => outcome.source === `docs/architecture/${adrPath}`,
       );
@@ -196,6 +225,11 @@ describe("architecture exports after the supported upgrade", () => {
         pageBodies.some((body) => body.includes("ArcShape source provenance")),
       ).toBe(true);
       await expectInventory(architecture, before, "after both exports");
+      await expectInventory(
+        supplementaryDirectory,
+        supplementaryBefore,
+        "after included-directory export",
+      );
     } finally {
       stdout.mockRestore();
     }
@@ -247,6 +281,27 @@ async function seedUpgradeFixture(root) {
     join(docs, "09-architecture-decisions/ADR-0042-preserved.md"),
     "# ADR 0042: Preserve the route\n\nStatus: Proposed\n\nThe authored decision remains unchanged.\n",
   );
+}
+
+async function seedIncludedLinks(directory) {
+  const hashDirectory = join(directory, "a#b");
+  const percentDirectory = join(directory, "literal%2F");
+  await Promise.all([
+    mkdir(hashDirectory, { recursive: true }),
+    mkdir(percentDirectory, { recursive: true }),
+  ]);
+  await Promise.all([
+    writeFile(
+      join(hashDirectory, "starting-note.md"),
+      "# Hash path\n\n[Relative target](target.md)\n\n[Root-relative target](/docs/extra/a%23b/target.md)\n\n[Encoded percent target](/docs/extra/literal%252F/target.md)\n",
+    ),
+    writeFile(join(hashDirectory, "target.md"), "# Hash target\n"),
+    writeFile(
+      join(percentDirectory, "starting-note.md"),
+      "# Percent path\n\n[Relative target](target.md)\n",
+    ),
+    writeFile(join(percentDirectory, "target.md"), "# Percent target\n"),
+  ]);
 }
 
 async function markdownInventory(root) {
