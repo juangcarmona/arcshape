@@ -36,6 +36,11 @@ const concurrentStaleOwnerRecoveryTimeout =
   process.platform === "win32" || process.platform === "darwin"
     ? 20_000
     : 5_000;
+// These integration fixtures coordinate separate processes and local Git work.
+const concurrentApplyProcessTimeout =
+  process.platform === "win32" ? 60_000 : 30_000;
+const rollbackLostPostconditionTimeout =
+  process.platform === "win32" ? 20_000 : 5_000;
 const liveOwnerStagingFixtureTimeout =
   process.platform === "win32" ? 20_000 : 5_000;
 const sortObject = (value) =>
@@ -1652,6 +1657,7 @@ describe("native architecture upgrade", () => {
     process.platform === "win32" ? 20_000 : 5_000,
   );
 
+  // prettier-ignore
   it("preserves a later target edit when rollback detects a lost postcondition", async () => {
     const root = await adopter();
     expect(spawnSync("git", ["init", "-q"], { cwd: root }).status).toBe(0);
@@ -1733,7 +1739,7 @@ describe("native architecture upgrade", () => {
     expect(gitAfterRollback).toEqual(gitBeforeRollback);
     expect(await readFile(userUntracked, "utf8")).toBe("untracked user data\n");
     expect(await readFile(authoredPath, "utf8")).toContain("local edit");
-  });
+  }, rollbackLostPostconditionTimeout);
 
   it("rejects a corrupt rollback preimage before changing any target", async () => {
     const root = await adopter();
@@ -1813,6 +1819,7 @@ describe("native architecture upgrade", () => {
     ).rejects.toMatchObject({ code: "ENOENT" });
   });
 
+  // prettier-ignore
   it("serializes concurrent apply processes against the same journal", async () => {
     const root = await adopter();
     const report = await runUpgrade(["--format", "json"], {
@@ -1824,45 +1831,134 @@ describe("native architecture upgrade", () => {
     const moduleUrl = pathToFileURL(
       resolve("packages/cli/src/bin/upgrade.mjs"),
     ).href;
-    const script = `
+    const ownerScript = `
       const { runUpgrade } = await import(${JSON.stringify(moduleUrl)});
-      await runUpgrade(["--apply", process.env.PLAN_FILE], {
+      const result = await runUpgrade(["--apply", process.env.PLAN_FILE], {
         cwd: process.env.ADOPTER_ROOT,
         emit: false,
         onCheckpoint: async (name) => {
           if (name === "prepared") {
             process.stdout.write("PREPARED\\n");
-            await new Promise((resolve) => setTimeout(resolve, 1200));
+            await new Promise((resolve) => process.stdin.once("data", resolve));
           }
         },
       });
+      process.stdout.write("RESULT " + JSON.stringify(result) + "\\n");
     `;
-    const child = spawn(
+    const owner = spawn(
       process.execPath,
-      ["--input-type=module", "-e", script],
+      ["--input-type=module", "-e", ownerScript],
       {
         cwd: process.cwd(),
         env: { ...process.env, PLAN_FILE: planFile, ADOPTER_ROOT: root },
-        stdio: ["ignore", "pipe", "pipe"],
+        stdio: ["pipe", "pipe", "pipe"],
       },
     );
-    await new Promise((resolveReady, reject) => {
-      child.once("error", reject);
-      child.stdout.once("data", resolveReady);
+    let ownerStdout = "";
+    let ownerStderr = "";
+    let ownerReady = false;
+    let signalOwnerReady;
+    let rejectOwnerReady;
+    const ownerReadyPromise = new Promise((resolveReady, reject) => {
+      signalOwnerReady = resolveReady;
+      rejectOwnerReady = reject;
     });
-    const contender = await runUpgrade(["--apply", planFile], {
-      cwd: root,
-      emit: false,
+    const ownerClosed = new Promise((resolveClose, reject) => {
+      owner.once("error", reject);
+      owner.once("close", (code, signal) => resolveClose({ code, signal }));
     });
-    expect(contender).toMatchObject({ exitCode: 1 });
-    const childExit = await new Promise((resolveExit) =>
-      child.once("close", (code, signal) => resolveExit({ code, signal })),
+    owner.stdout.setEncoding("utf8").on("data", (chunk) => {
+      ownerStdout += chunk;
+      if (!ownerReady && ownerStdout.includes("PREPARED\n")) {
+        ownerReady = true;
+        signalOwnerReady();
+      }
+    });
+    owner.stderr.setEncoding("utf8").on("data", (chunk) => {
+      ownerStderr += chunk;
+    });
+    ownerClosed.catch(rejectOwnerReady);
+    const waitForChild = (promise, child, phase) => {
+      let timeout;
+      const deadline = new Promise((resolveWait, rejectWait) => {
+        timeout = setTimeout(() => {
+          child.kill();
+          rejectWait(new Error(`${phase} did not finish within 20 seconds`));
+        }, 20_000);
+      });
+      return Promise.race([promise, deadline]).finally(() =>
+        clearTimeout(timeout),
+      );
+    };
+
+    let contender;
+    let contenderClosed;
+    let contenderStdout = "";
+    let contenderStderr = "";
+    let ownerExit;
+    try {
+      await waitForChild(ownerReadyPromise, owner, "owner preparation");
+      const contenderScript = `
+        const { runUpgrade } = await import(${JSON.stringify(moduleUrl)});
+        const result = await runUpgrade(["--apply", process.env.PLAN_FILE], {
+          cwd: process.env.ADOPTER_ROOT,
+          emit: false,
+        });
+        process.stdout.write(JSON.stringify(result) + "\\n");
+      `;
+      contender = spawn(
+        process.execPath,
+        ["--input-type=module", "-e", contenderScript],
+        {
+          cwd: process.cwd(),
+          env: { ...process.env, PLAN_FILE: planFile, ADOPTER_ROOT: root },
+          stdio: ["ignore", "pipe", "pipe"],
+        },
+      );
+      contenderClosed = new Promise((resolveClose, reject) => {
+        contender.once("error", reject);
+        contender.once("close", (code, signal) => resolveClose({ code, signal }));
+      });
+      contender.stdout.setEncoding("utf8").on("data", (chunk) => {
+        contenderStdout += chunk;
+      });
+      contender.stderr.setEncoding("utf8").on("data", (chunk) => {
+        contenderStderr += chunk;
+      });
+      const contenderExit = await waitForChild(
+        contenderClosed,
+        contender,
+        "contender completion",
+      );
+      expect(contenderExit, contenderStderr).toEqual({ code: 0, signal: null });
+      const contenderResult = JSON.parse(contenderStdout);
+      expect(contenderResult).toMatchObject({ exitCode: 1 });
+      expect(["UPGRADE_OWNED", "UPGRADE_CLAIMED"]).toContain(
+        contenderResult.diagnostics[0].code,
+      );
+      owner.stdin.end("continue\\n");
+      ownerExit = await waitForChild(ownerClosed, owner, "owner completion");
+    } finally {
+      if (contender && contender.exitCode === null && contender.signalCode === null)
+        contender.kill();
+      if (owner.exitCode === null && owner.signalCode === null) {
+        owner.stdin.end("continue\\n");
+        owner.kill();
+      }
+      await Promise.allSettled([
+        ownerClosed,
+        ...(contenderClosed ? [contenderClosed] : []),
+      ]);
+    }
+    expect(ownerExit, ownerStderr).toEqual({ code: 0, signal: null });
+    const ownerResult = JSON.parse(
+      ownerStdout.match(/^RESULT (.+)$/m)?.[1] ?? "null",
     );
-    expect(childExit).toEqual({ code: 0, signal: null });
+    expect(ownerResult).toMatchObject({ exitCode: 0, status: "applied" });
     expect(
       await readFile(resolve(root, ".arcshape/config.yaml"), "utf8"),
     ).toContain("arcshape/v1");
-  });
+  }, concurrentApplyProcessTimeout);
 
   // prettier-ignore
   it("leaves a live owner's staged publication untouched when another apply contends", async () => {
