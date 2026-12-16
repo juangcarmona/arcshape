@@ -6,56 +6,57 @@ status: partial
 
 # Epic #129 isolated candidate
 
-Current verified source checkpoint: `afa5505079102c68316c00c5f4b7fd0ab97658dd`.
-The complete standard pipeline passes **518 tests / 50 files**, schema generation,
-formatting, lint, typecheck and build. Earlier checkpoints below are historical evidence.
-Default native validation passes **20/20 items**; the actual current-document provider
-enumerates **57 documents / 554 current citations**, zero diagnostics. The actual pack
-inventory is **4,682,799 unpacked bytes / 402 files**, compressed 1,042,371 bytes,
-SHA1 `21e38cb27d3e1693df0142688b007cff7329bcba`.
+Current verified runtime: `01dc42d64ebb27c36d80d4cb2857cece1776f341`.
+The complete standard pipeline passes **520 tests / 50 files**, schema generation,
+formatting, lint, typecheck and build (79.52 seconds for the test run). The first
+full run at this revision is retained as **519 passed / 1 failed**: the existing
+canonical-alias functional fixture exceeded five seconds. Its unchanged isolated
+rerun passed in 1.28 seconds, followed by the complete passing rerun. No assertion,
+fixture allowance or product SLO was changed for that result.
 
-Required product-context source `36c536b` is now Sol-admitted and integrated at
-`f73f87a`. The independent failed-context, failed-citation, wrong-consumer and
-nine-reference operation-accounting probes pass, as does the actual packed CLI
-after the final fix. Context tasks 3.5–3.7 are complete; the provider change remains
-**13/15** because full downstream and current-platform qualification are open.
-The original rejected `b278b7c` is superseded by this reviewed correction.
+Default native validation passes **20/20 items**. The actual current-document
+provider enumerates **57 documents / 555 current citations**, zero diagnostics.
+Actual package inventory: **4,685,854 unpacked bytes / 402 files**, compressed
+1,042,913 bytes, SHA1 `eb28a685c94e8f8542e98f2ea6457fb5774c60fd`.
 
-An independent actual canonical 25-unit F-CORE probe found an outstanding graph
-defect outside those passing standard tests: a valid guarded interface proposal
-fails because current-only filtering drops superseded `ADR-0000` before validating
-current `ADR-0002.supersedes`. A03-AC6 is failed, not inferred green from the suite.
-The graph owner is repairing the full validation universe before explicit lifecycle
-presentation, together with the previously promised derived citation lookup data.
-No complete proposal, issue or release eligibility follows from this checkpoint.
+Required product-context source `36c536b` is Sol-admitted and integrated. The
+provider native change remains **13/15**: full downstream and current-platform
+qualification remain open. The rejected `b278b7c` is superseded by this correction.
 
-At hosted `f0e92d0`, Ubuntu22/24, CodeQL, Security and portal passed; macOS22/24 and
-Windows22/24 failed. Their link-check failures mixed lexical and canonical repository
-roots. Sol-approved source `1316b9b` now supplies the selected canonical reader root;
-its regression accepts contained alias links and rejects escapes. macOS publication
-fixtures now canonicalize their own temporary directories at reviewed `b695e4b`, without
-relaxing production output policy. Independent Sol publication checks pass **9/9**,
-including the eight Chromium/Firefox folder/snapshot and file/static cells. Fresh hosted
-qualification is required; Windows also exposed specific functional fixture timeouts,
-which are distinct from the unchanged R3 query performance targets.
+The complete canonical F-CORE proposal defect is repaired through Sol-admitted
+`e470335` plus `426d57c`, integrated at this runtime. Historical relationship targets
+are validated before lifecycle presentation, and custom architecture roots survive
+rehydration. An independent real-Git probe passes **15 cases**, including cache
+corruption, same-size timestamp-preserved edits, guarded proposals, duplicate/stale
+base failures, complete inventory invariance, actual impact provenance and actual
+validator proposal/native-pin/source checks. That artifact-only validator fixture
+has no complete narrative structure and does not claim overall validation success.
+Default publication comparison and remaining graph acceptance remain separately
+tracked; derived citation index completion is still implementing.
 
-The reviewed generated project-validator optimization at `7c07d64` is integrated.
-Its five tracked native tasks are complete and archived with `skip_specs: true`;
-there are no specification changes. Sol independently checked 58 AJV parity cases and
-verified that only two lightweight AJV runtime helpers load. Five local cached-CLI
-samples improved from 368.56 ms to 243.28 ms median with identical responses; these
-are diagnostic observations and do not establish S/L eligibility.
+Hosted `80acd39` passed Ubuntu22/24, macOS22/24, CodeQL, Security and portal. Its
+Assurance retry passed actual E2E and passive DAST with the same workflow after the
+initial browser-install apt403; scheduled mutation was skipped for the PR. Windows
+failed bounded functional fixture allowances. Reviewed `4bb9529` and `d34cf0e` now
+adjust only the 520-node Windows setup and two Windows provider fixture allowances;
+the actual product subprocess limits and R3 targets remain unchanged. Current-head
+hosted qualification remains pending.
 
-At hosted `80acd39`, Ubuntu22/24 and macOS22/24 now pass; Windows24 failed only the
-520-node fixture's 30-second allowance, and Windows22 additionally exceeded two
-five-second multi-process provider fixtures. The isolated Windows graph-fixture
-allowance at reviewed `4bb9529` is integrated without changing resource or latency
-requirements. The two narrower functional allowances remain under repair. CodeQL,
-Security and portal pass. Assurance failed before journeys ran because apt received
-HTTP403 from the runner's Microsoft Ubuntu26 repository during browser installation;
-the same job is retried without relaxing installation or test checks. Upgrade and
-export implementations remain active. No feature merge, issue closure, stable
-eligibility or human result is claimed.
+Sol withheld **upgrade `99e539f`**: existing recovery journals bypassed closed-operation
+reconstruction, and completed reapply reused stored validation after changed or
+added selected sources. Sol withheld **export `73c84bd`**: multi-page Confluence
+could continue writing after an asynchronous source change, and an Obsidian update
+could overwrite a concurrent custom target edit. These revisions are **excluded**
+from this candidate pending Luna repairs and exact re-review. Their passing focused
+suites do not override the independent negative evidence.
+
+The finite package guards remain 5 MiB / 420 files. Chromium and Firefox are
+required; Safari/WebKit is excluded by owner choice. Full S/L latency, downstream
+qualification, bounded guidance, rollout and six real readers remain pending.
+No feature merge, issue closure, stable eligibility, publication or human result
+is claimed.
+
+## Historical admissions and verification
 
 Repository: `juangcarmona/arcshape`, ID `1421716074`. The owner authorized full native OpenSpec cycles, Luna implementation and Sol review. Product scope is accepted through merged PR #144 (`c987797b1973194f4fce3f5abd6668d7e636e7a8`); baseline security repair #145 is also merged.
 
