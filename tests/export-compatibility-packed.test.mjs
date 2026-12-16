@@ -418,6 +418,7 @@ describe("packed export compatibility", () => {
             "node_modules/\n.arcshape/cache/\n",
           );
           git(["init", "--quiet"]);
+          disableAutomaticGitMaintenance(git);
           git(["config", "user.name", "ArcShape Test"]);
           git(["config", "user.email", "test@example.invalid"]);
           git(["add", "--all"]);
@@ -3080,6 +3081,7 @@ async function expectByteInventory(root, expected, excludedPaths = []) {
 }
 
 function disableAutomaticGitMaintenance(git) {
+  // Recursive fixture inventories can otherwise race Git's transient lockfiles.
   git(["config", "--local", "gc.auto", "0"]);
   git(["config", "--local", "maintenance.auto", "false"]);
 }
