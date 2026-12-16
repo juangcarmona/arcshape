@@ -4462,11 +4462,11 @@ describe("bounded architecture queries", () => {
   sourceInventoryIntegrationTest(
     "keeps missing shallow history unavailable without changing dirty repository state",
     async () => {
-      const sourceRoot = await fixture();
-      const cloneRoot = join(
-        tmpdir(),
-        `arcshape-impact-shallow-${process.pid}-${Date.now()}`,
+      const ownedTempRoot = await mkdtemp(
+        join(tmpdir(), "arcshape-impact-shallow-"),
       );
+      const sourceRoot = await fixture();
+      const cloneRoot = join(ownedTempRoot, "clone");
       const gitEnv = {
         ...process.env,
         GIT_OPTIONAL_LOCKS: "0",
@@ -4580,7 +4580,7 @@ describe("bounded architecture queries", () => {
         expect(before.status).toContain("A ");
         expect(before.status).toContain(".hidden-impact/untracked/note.md");
         expect(before.cache).toContainEqual([
-          ".arcshape/cache/index-v2.json",
+          join(".arcshape", "cache", "index-v2.json"),
           Buffer.from('{"localCache":"preserve"}\n').toString("base64"),
         ]);
 
@@ -4621,7 +4621,7 @@ describe("bounded architecture queries", () => {
         expect(await snapshot()).toEqual(before);
       } finally {
         await rm(sourceRoot, { recursive: true, force: true });
-        await rm(cloneRoot, { recursive: true, force: true });
+        await rm(ownedTempRoot, { recursive: true, force: true });
       }
     },
   );
