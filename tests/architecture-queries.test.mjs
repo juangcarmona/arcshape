@@ -33,6 +33,10 @@ import {
 } from "../packages/cli/src/architecture-artifacts/queries.mjs";
 import { runArchitectureGraphQueryTransaction } from "../packages/cli/src/architecture-artifacts/graph-core.mjs";
 import { runValidate } from "../packages/cli/src/bin/validate.mjs";
+import {
+  RELATIONSHIPS,
+  RELATIONSHIP_FILTERS,
+} from "../packages/cli/src/architecture-artifacts/registry.mjs";
 
 const example = resolve(
   "packages/cli/src/templates/architecture/examples/f-core",
@@ -207,6 +211,146 @@ if (operation === "inspect") {
 }
 
 describe("bounded architecture queries", () => {
+  it("selects the canonical deployment context through typed relations", async () => {
+    const root = await fixture();
+    try {
+      const manifest = JSON.parse(
+        await readFile(join(example, "expected-relations.json"), "utf8"),
+      );
+      const authoredDeploymentEdges = manifest.authoredEdges.filter(
+        ([from]) => from === "DEP-reservation",
+      );
+      expect(authoredDeploymentEdges).toEqual([
+        ["DEP-reservation", "software", "BLK-reservation"],
+        ["DEP-reservation", "target", "NODE-app"],
+        ["DEP-reservation", "environment", "ENV-production"],
+      ]);
+
+      const relationFilters = [
+        ...new Set([
+          ...authoredDeploymentEdges.map(([, relation]) => relation),
+          ...authoredDeploymentEdges.map(
+            ([, relation]) => RELATIONSHIPS[relation].inverse,
+          ),
+        ]),
+      ];
+      expect(relationFilters).toEqual([
+        "software",
+        "target",
+        "environment",
+        "deployment-assignments",
+        "deployed-software",
+        "assignments",
+      ]);
+      expect(
+        relationFilters.every((relation) =>
+          RELATIONSHIP_FILTERS.includes(relation),
+        ),
+      ).toBe(true);
+
+      const deploymentSource =
+        "docs/architecture/f-core/artifacts/DEP-reservation.md";
+      const deploymentText = await readFile(
+        join(root, deploymentSource),
+        "utf8",
+      );
+      const deploymentLines = deploymentText.split("\n");
+      const expectedEdges = authoredDeploymentEdges.flatMap(
+        ([from, relation, to]) => {
+          const field = relation;
+          const line =
+            deploymentLines.findIndex((entry) =>
+              entry.startsWith(`${field}: `),
+            ) + 1;
+          const authored = {
+            from: `arcshape:${from}`,
+            to: `arcshape:${to}`,
+            relation,
+            source: deploymentSource,
+            field,
+            authored: true,
+            line,
+          };
+          const inverse = {
+            ...authored,
+            from: authored.to,
+            to: authored.from,
+            relation: RELATIONSHIPS[relation].inverse,
+            authored: false,
+          };
+          return [authored, inverse];
+        },
+      );
+
+      const result = await query(root, [
+        "context",
+        "--id",
+        "DEP-reservation",
+        "--format",
+        "json",
+        "--direction",
+        "both",
+        "--depth",
+        "1",
+        ...[
+          "deployment",
+          "deployment-environment",
+          "infrastructure-node",
+          "building-block",
+        ].flatMap((type) => ["--type", type]),
+        ...relationFilters.flatMap((relation) => ["--relation", relation]),
+      ]);
+      expect(result.exitCode, result.error).toBe(0);
+      const data = JSON.parse(result.output);
+      const expectedIds = [
+        "arcshape:BLK-reservation",
+        "arcshape:DEP-reservation",
+        "arcshape:ENV-production",
+        "arcshape:NODE-app",
+      ];
+      expect(data.items.map(({ id }) => id)).toEqual(expectedIds);
+      expect(data.items.map(({ id, source }) => ({ id, source }))).toEqual([
+        {
+          id: "arcshape:BLK-reservation",
+          source: "docs/architecture/f-core/artifacts/BLK-reservation.md",
+        },
+        {
+          id: "arcshape:DEP-reservation",
+          source: deploymentSource,
+        },
+        {
+          id: "arcshape:ENV-production",
+          source: "docs/architecture/f-core/artifacts/ENV-production.md",
+        },
+        {
+          id: "arcshape:NODE-app",
+          source: "docs/architecture/f-core/artifacts/NODE-app.md",
+        },
+      ]);
+      expect(data.edges).toEqual(
+        expectedEdges.sort((left, right) =>
+          `${left.from}\0${left.relation}\0${left.to}`.localeCompare(
+            `${right.from}\0${right.relation}\0${right.to}`,
+          ),
+        ),
+      );
+      expect(data.items.map(({ type }) => type)).toEqual([
+        "building-block",
+        "deployment",
+        "deployment-environment",
+        "infrastructure-node",
+      ]);
+      expect(
+        data.items.some(({ id }) => id === "arcshape:CONCEPT-analytics"),
+      ).toBe(false);
+      expect(data.items.map(({ body }) => body).join("\n")).not.toContain(
+        "An unrelated synthetic concept included to exercise selective context.",
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("keeps proposal impact on the existing verified query path", async () => {
     const root = await fixture();
     const sourcePath = join(
