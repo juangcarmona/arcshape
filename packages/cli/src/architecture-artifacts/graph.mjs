@@ -1769,6 +1769,7 @@ export async function verifyArchitectureGraphSnapshot(
   snapshot,
   root = snapshot?.scope?.root,
   scopeOptions = {},
+  internalOptions = {},
 ) {
   const graph = snapshot?.graph;
   const observedScope = snapshot?.scope;
@@ -1799,7 +1800,15 @@ export async function verifyArchitectureGraphSnapshot(
         },
       ],
     };
-  const current = await loadProjectScope(root, scopeOptions);
+  const readInventoryBytes =
+    internalOptions.inventoryReadMode === "sync"
+      ? readContainedBytesSync
+      : readContainedBytes;
+  const current = await loadProjectScopeWithInventoryReader(
+    root,
+    scopeOptions,
+    readInventoryBytes,
+  );
   const diagnostics = scopeDiagnostics(current);
   if (diagnostics.length) return { fresh: false, scope: current, diagnostics };
   if (

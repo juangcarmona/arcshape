@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
+import fs from "node:fs";
 import {
   cp,
   mkdtemp,
@@ -11,6 +12,7 @@ import {
   symlink,
   writeFile,
 } from "node:fs/promises";
+import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
@@ -153,9 +155,21 @@ if (operation === "inspect") {
 describe("bounded architecture queries", () => {
   it("keeps CLI sync inventory output equal to the async library query", async () => {
     const root = await fixture();
+    const inventoryFile = join(
+      root,
+      "docs/architecture/f-core/artifacts/ADR-0000.md",
+    );
+    const originalOpenSync = fs.openSync;
+    let syncInventoryReads = 0;
+    fs.openSync = (path, ...args) => {
+      if (path === inventoryFile) syncInventoryReads++;
+      return originalOpenSync(path, ...args);
+    };
+    syncBuiltinESMExports();
     try {
       const args = ["artifacts", "list", "--format", "json"];
       const library = await query(root, args);
+      expect(syncInventoryReads).toBe(0);
       let output = "";
       let error = "";
       const cli = await runArchitectureQueryForCLI(args, {
@@ -164,7 +178,10 @@ describe("bounded architecture queries", () => {
         stderr: { write: (value) => (error += value) },
       });
       expect({ ...cli, output, error }).toEqual(library);
+      expect(syncInventoryReads).toBe(3);
     } finally {
+      fs.openSync = originalOpenSync;
+      syncBuiltinESMExports();
       await rm(root, { recursive: true, force: true });
     }
   });
