@@ -31,29 +31,29 @@ Safari/WebKit is excluded by owner choice.
 #152 adds reviewed query/index source reuse and complete-inventory checks,
 localized dirty-Git/non-Git recovery, source/target conflict diagnosis, and
 moved/encoded routes with real failed-load retry. The combined runtime passes
-**715 tests in62 files** at `57ffb7b`. The final test-only refinements pass the same
+**715 tests in 62 files** at `57ffb7b`. The final test-only refinements pass the same
 seven affected regressions at `013b8e8`; its CLI tree is identical. Schema, format,
-lint, types, build, model, changed native strict checks and644 current OpenSpec
+lint, types, build, model, changed native strict checks and 644 current OpenSpec
 citations pass. [Exact sources, logs and limits](evidence/recovery-cache-013b8e8/review.json)
-also bind the compact-v2 writer: a small fixture saves1,010 bytes while old pretty
+also bind the compact-v2 writer: a small fixture saves 1,010 bytes while old pretty
 caches remain readable without rewrite. This is size evidence, not latency.
 
 Hosted #152 head `d688a376` failed six regression cases on each Windows version.
 The query fixtures are being aligned with Windows native canonical paths; a
 separate graph-cache mismatch remains unexplained. Early Windows replay and
 bounded failure diagnostics retain all assertions and subsequent required suites.
-The final candidate needs fresh hosted checks. The post-merge #151 Windows22 run
+The final candidate needs fresh hosted checks. The post-merge #151 Windows 22 run
 also exposed an unbound test read hook; its selected-descriptor repair is reviewed,
 without claiming the historical failure's exact cause is established.
 
-The latest canonical reduced S/L sample at `4271b0f` spans1.03–1.40 seconds forS
-and6.39–8.81 seconds forL, with one sample per query on a shared host.
+The latest canonical reduced S/L sample at `4271b0f` spans 1.03–1.40 seconds for S
+and 6.39–8.81 seconds for L, with one sample per query on a shared host.
 [The retained diagnostic](evidence/inventory-postchecks-4271b0f/review.json)
 qualifies five fixed oracles per profile; three broad/deep rows remain unqualified.
 The later lexical work count is a near-L function-call observation. No qualifying
 p95, target pass or statistically proven paired speedup is claimed.
 
-Graph chronology1.1 and performance6.4, upgrade3.3/3.4, remaining owned acceptance
+Graph chronology 1.1 and performance 6.4, upgrade 3.3/3.4, remaining owned acceptance
 and full platform qualification stay open. Reader sessions remain **0/6** and gate
 stable publication. Source review, local verification, CI, merge, release and
 human acceptance are separate states. [Earlier admissions and runner corrections](candidate-history.md)

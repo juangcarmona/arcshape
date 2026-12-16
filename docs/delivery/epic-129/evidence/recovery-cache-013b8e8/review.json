@@ -49,7 +49,7 @@
       "product model",
       "commit conventions"
     ],
-    "native": "All24 items pass ordinary validation; graph and upgrade changes pass strict validation. All-items strict validation reports4 existing long-requirement warnings in the unchanged interactive-architecture-diagrams spec.",
+    "native": "All 24 items pass ordinary validation; graph and upgrade changes pass strict validation. All-items strict validation reports 4 existing long-requirement warnings in the unchanged interactive-architecture-diagrams spec.",
     "citations": {
       "activeOpenSpec": {
         "totalDocuments": 69,
