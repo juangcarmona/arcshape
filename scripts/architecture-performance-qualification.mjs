@@ -404,6 +404,7 @@ function queryRows(manifest) {
     category: "decision-context",
     purpose: "decision",
     expectedIdentities: neighborhood.expectedDecisionArtifactIds,
+    expectedEdges: neighborhood.expectedEdges,
   });
   const boundedImpact = {
     id: `${neighborhood.queryId}-impact`,
