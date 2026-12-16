@@ -1,0 +1,60 @@
+{
+  "repository": { "fullName": "juangcarmona/arcshape", "id": 1421716074 },
+  "source": "6dcb7bc181c83199d447fb8f667fd0841fea4947",
+  "executedTestSource": "8df57feb08a57f1e6ccb4df3f0352839e70fb4e2",
+  "cliTree": "5b4365cfe0364c1c3f71ead1095a941786d64501",
+  "queryTestBlob": "ed4eece13e87e0cc4ef21bf514d391c6f4d64a3e",
+  "sourceBinding": "Only unpublished commit messages and one delivery-document authority sentence changed after the test run. CLI source and both executed test files are byte-identical; no published history was rewritten.",
+  "reviewedAuthors": {
+    "contextAcceptance": "d412cecab107cef6c985c4532645f77bac89fbad",
+    "impactFilters": "6cff614c8b9ac4c77f0b83caa897d1d468b61b29",
+    "impactFilterCursors": "442b5874278d6843a2624a1f4f2afd29c0697b6b",
+    "cursorAdvancement": "c855463930085abbb9c29b162b1b930935e3dcb8",
+    "historicalDependants": "d4abd33f0152ad092b16b821ffffb2c9f43bfcd4",
+    "inventorySortKeys": "88aa17fdfe1e8fc3f9eb5236b54f309023ad6f35",
+    "scopePropertyOrder": "93c75b4fb29d95bd2455494844fe8e2d4839a585"
+  },
+  "rootVerification": {
+    "command": "npm test -- tests/architecture-graph.test.mjs tests/architecture-queries.test.mjs",
+    "passed": 126,
+    "files": 2,
+    "seconds": 70.94,
+    "node": "22.22.1",
+    "platform": "Linux x64",
+    "privateLog": "/home/juan/.cache/arcshape-133-context-root/final-graph-query.log",
+    "sha256": "bafb203d23a57c1bee52c82c640daf585e96a8b6a7b6f2e41a23689d9260095f",
+    "quality": [
+      "repository formatting",
+      "ESLint",
+      "TypeScript",
+      "build",
+      "final commit conventions",
+      "diff whitespace"
+    ],
+    "nativeValidation": { "passed": 24, "failed": 0 },
+    "currentOpenSpecCitations": {
+      "documents": 66,
+      "current": 627,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 0,
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "behavior": {
+    "impactFilters": "Previously accepted metadata filters did not restrict impact candidates. Each state's output now uses the shared matcher after traversal, retains intermediate path nodes and reports filteredCandidateCount. Canonically equivalent relation lists advance a real cursor; changed type/search return CURSOR_INVALID.",
+    "A08-AC1": "Both changed-interface and subsequent deletion comparisons assert the same independently authored before-only scenario/concept/current-ADR/quality/risk paths and native citation observations. Explicit depth3,100-item,65536-byte bounds avoid confusing intentional default-page omissions with missing dependencies.",
+    "A08-AC3": "The call cycle terminates with stable located paths, depth and relation/type filtering, four retained alternatives and two explicit omissions. Filtering leaves the six intermediate connection candidates out while retaining their path steps.",
+    "A08-AC4": "The earlier context-acceptance receipt binds the real shallow-clone/dirty-workspace preservation oracle; this complete query replay includes it.",
+    "A04-AC2-4-8": "The earlier context-acceptance receipt binds deployment, complete interface-chain and isolated decision-body/evidence freshness oracles; this complete query replay includes them.",
+    "inventoryOrdering": "Compute the same POSIX relative key once per source. Preserve the en comparator, stable order, absolute reads/diagnostics, source guards, batching, role classification and returned property order. Author independently compared architecture-file order and465 actual inventory entries against the old comparator."
+  },
+  "limits": [
+    "Root verification is focused source verification; current-head hosted and installed/platform checks remain separate.",
+    "The sort change removes repeated work without claiming measured end-to-end speedup or S/L qualification.",
+    "The remaining historical adapter/concurrent-history matrix and full impact performance scope are open.",
+    "Upgrade source acceptance is bound to merged f2c/b4b evidence; this follow-up synchronizes its ten requirements and archives14 completed tasks.",
+    "Six real readers remain0/6. Stable publication and Version Packages PR146 stay held."
+  ]
+}
