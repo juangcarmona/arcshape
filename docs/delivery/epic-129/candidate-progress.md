@@ -6,6 +6,37 @@ status: partial
 
 # Epic #129 isolated candidate
 
+Current verified source checkpoint: `22a0d1bb20cf9c2a4d08932ef2bfeb9cfc0594d8`.
+The complete standard pipeline passes **512 tests / 50 files**, schema generation,
+formatting, lint, typecheck and build. Earlier checkpoints below are historical evidence.
+Default native validation passes **20/20 items**; the actual current-document provider
+enumerates **57 documents / 554 current citations**, zero diagnostics. The actual pack
+inventory is **4,663,517 unpacked bytes / 402 files**, compressed 1,038,986 bytes,
+SHA1 `812b5ce7495cf49f8da33a4ff2535cd30b49a078`.
+
+At hosted `f0e92d0`, Ubuntu22/24, CodeQL, Security and portal passed; macOS22/24 and
+Windows22/24 failed. Their link-check failures mixed lexical and canonical repository
+roots. Sol-approved source `1316b9b` now supplies the selected canonical reader root;
+its regression accepts contained alias links and rejects escapes. macOS publication
+fixtures now canonicalize their own temporary directories at reviewed `b695e4b`, without
+relaxing production output policy. Independent Sol publication checks pass **9/9**,
+including the eight Chromium/Firefox folder/snapshot and file/static cells. Fresh hosted
+qualification is required; Windows also exposed specific functional fixture timeouts,
+which are distinct from the unchanged R3 query performance targets.
+
+The reviewed generated project-validator optimization at `7c07d64` is integrated.
+Its five tracked native tasks are complete and archived with `skip_specs: true`;
+there are no specification changes. Sol independently checked 58 AJV parity cases and
+verified that only two lightweight AJV runtime helpers load. Five local cached-CLI
+samples improved from 368.56 ms to 243.28 ms median with identical responses; these
+are diagnostic observations and do not establish S/L eligibility.
+
+Required product-context source `b278b7c` is **not admitted**. Sol found that failed
+expansion/check operations or a pin from another consumer could incorrectly clear
+required-binding coverage. Luna is repairing those cases and bounded operation/omission
+reporting before another exact-source review. Upgrade and export implementations remain
+active. No feature merge, issue closure, stable eligibility or human result is claimed.
+
 Repository: `juangcarmona/arcshape`, ID `1421716074`. The owner authorized full native OpenSpec cycles, Luna implementation and Sol review. Product scope is accepted through merged PR #144 (`c987797b1973194f4fce3f5abd6668d7e636e7a8`); baseline security repair #145 is also merged.
 
 This branch combines reviewed source slices. It is not complete epic delivery or stable-release eligibility. The [release isolation record](release-isolation.md) remains in force: feature work stays outside the release line while #142/#143 eligibility is pending. No version, publication, deployment or human study is claimed.
