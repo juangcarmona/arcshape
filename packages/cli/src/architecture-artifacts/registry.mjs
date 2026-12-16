@@ -274,7 +274,7 @@ const INVERSE_RELATIONSHIPS = Object.values(RELATIONSHIPS)
   .map(({ inverse }) => inverse)
   .filter(Boolean);
 const ENDPOINT_RELATIONSHIPS = ["source", "destination"].flatMap((endpoint) =>
-  ["element", "interface"].map((field) => `${endpoint}.${field}`),
+  ["interface"].map((field) => `${endpoint}.${field}`),
 );
 
 /** Graph edge relation names admitted by the artifact contract and compiler. */

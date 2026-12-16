@@ -1001,32 +1001,45 @@ describe("bounded architecture queries", () => {
     }
   });
 
-  it("filters by compiler-emitted endpoint relation names and rejects typos", async () => {
+  it("filters graph queries by compiler-emitted endpoint and inverse relation names", async () => {
     const root = await fixture();
     try {
       const endpoint = await query(root, [
-        "impact",
+        "graph",
         "--id",
         "IF-RESERVE",
         "--relation",
         "destination.interface",
+        "--depth",
+        "1",
         "--format",
         "json",
       ]);
       expect(endpoint.exitCode).toBe(0);
       const report = JSON.parse(endpoint.output);
       expect(
-        report.candidates.some((candidate) =>
-          candidate.paths.some((path) =>
-            path.steps.some(
-              (step) => step.relation === "destination.interface",
-            ),
-          ),
+        report.edges.some((edge) => edge.relation === "destination.interface"),
+      ).toBe(true);
+      const inverse = await query(root, [
+        "graph",
+        "--id",
+        "IF-RESERVE",
+        "--relation",
+        "interfaces",
+        "--depth",
+        "1",
+        "--format",
+        "json",
+      ]);
+      expect(inverse.exitCode).toBe(0);
+      expect(
+        JSON.parse(inverse.output).edges.some(
+          (edge) => edge.relation === "interfaces",
         ),
       ).toBe(true);
       expect(
         await query(root, [
-          "impact",
+          "graph",
           "--id",
           "IF-RESERVE",
           "--relation",
