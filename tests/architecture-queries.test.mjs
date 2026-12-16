@@ -861,6 +861,178 @@ describe("bounded architecture queries", () => {
     }
   });
 
+  it("preserves ordinary files and Git inventories across current, history, proposal, and unavailable impact queries", async () => {
+    const root = await fixture();
+    const git = (args) =>
+      execFileSync("git", args, {
+        cwd: root,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    try {
+      await mkdir(join(root, ".hidden-impact/untracked"), { recursive: true });
+      await mkdir(join(root, ".arcshape/cache"), { recursive: true });
+      await mkdir(join(root, ".arcshape/checkpoints"), { recursive: true });
+      await writeFile(join(root, ".gitignore"), "ignored.txt\n");
+      await writeFile(join(root, "ignored.txt"), "Ignored fixture bytes.\n");
+      await writeFile(
+        join(root, ".hidden-impact/untracked/note.md"),
+        "Hidden untracked fixture bytes.\n",
+      );
+      await writeFile(
+        join(root, ".arcshape/cache/index.json"),
+        "Cache fixture bytes.\n",
+      );
+      await writeFile(
+        join(root, ".arcshape/checkpoints/query.json"),
+        "Checkpoint fixture bytes.\n",
+      );
+      const untrackedArtifact = join(
+        root,
+        "docs/architecture/f-core/artifacts/BLK-untracked-inventory.md",
+      );
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git(["add", "--", ".gitignore", "docs/architecture/f-core/artifacts"]);
+      git(["commit", "--quiet", "-m", "seed read-only impact inventory"]);
+      git(["tag", "inventory-baseline"]);
+      await writeFile(
+        untrackedArtifact,
+        '---\nid: BLK-untracked-inventory\ntype: building-block\ntitle: Untracked inventory input\nsummary: Remains discoverable without staging.\narc42-section: "05"\nstatus: current\nresponsibility: Query fixture for untracked architecture input.\n---\nUntracked architecture bytes.\n',
+      );
+
+      const proposalSource = join(
+        root,
+        "docs/architecture/f-core/artifacts/ADR-0002.md",
+      );
+      const currentProposalSource = await readFile(proposalSource, "utf8");
+      const baseDigest = computeArchitectureDigestV1(
+        Buffer.from(currentProposalSource),
+      );
+      const proposalPath = join(root, "private/proposals/ADR-0002.md");
+      await mkdir(dirname(proposalPath), { recursive: true });
+      await writeFile(
+        proposalPath,
+        currentProposalSource
+          .replace(
+            "status: current\n",
+            `status: current\nreplaces:\n  id: arcshape:ADR-0002\n  hash: ${baseDigest}\n`,
+          )
+          .replace(
+            "Persist retry identity with reservation outcomes",
+            "Proposed retry identity for inventory check",
+          ),
+      );
+
+      const before = await fileSnapshot(root);
+      const beforePaths = before.map(([path]) => path);
+      for (const path of [
+        ".git/HEAD",
+        ".git/index",
+        ".git/refs/tags/inventory-baseline",
+        ".gitignore",
+        "ignored.txt",
+        ".hidden-impact/untracked/note.md",
+        ".arcshape/cache/index.json",
+        ".arcshape/checkpoints/query.json",
+        "docs/architecture/f-core/artifacts/BLK-untracked-inventory.md",
+        "private/proposals/ADR-0002.md",
+      ])
+        expect(beforePaths, path).toContain(path);
+
+      const operations = [
+        {
+          args: ["impact", "--id", "IF-RESERVE", "--format", "json"],
+          verify(result) {
+            expect(result.exitCode, result.error).toBe(0);
+            expect(JSON.parse(result.output).states.current.state).toBe(
+              "current",
+            );
+          },
+        },
+        {
+          args: [
+            "impact",
+            "--id",
+            "IF-RESERVE",
+            "--against",
+            "HEAD",
+            "--format",
+            "json",
+          ],
+          verify(result) {
+            expect(result.exitCode, result.error).toBe(0);
+            expect(JSON.parse(result.output).states.before.state).toBe(
+              "available",
+            );
+          },
+        },
+        {
+          args: [
+            "impact",
+            "--id",
+            "IF-RESERVE",
+            "--proposal",
+            proposalPath,
+            "--expect-base",
+            `arcshape:ADR-0002=${baseDigest}`,
+            "--format",
+            "json",
+          ],
+          verify(result) {
+            expect(result.exitCode, result.error).toBe(0);
+            expect(JSON.parse(result.output).states.proposed.state).toBe(
+              "available",
+            );
+          },
+        },
+        {
+          args: [
+            "impact",
+            "--id",
+            "IF-RESERVE",
+            "--against",
+            "missing-history-object",
+            "--format",
+            "json",
+          ],
+          verify(result) {
+            expect(result.exitCode).toBe(1);
+            expect(JSON.parse(result.output).states.before.state).toBe(
+              "unavailable",
+            );
+          },
+        },
+      ];
+      for (const { args, verify } of operations) {
+        const result = await query(root, args);
+        verify(result);
+        expect(await fileSnapshot(root)).toEqual(before);
+      }
+
+      const nonGitRoot = await fixture();
+      try {
+        const nonGitBefore = await fileSnapshot(nonGitRoot);
+        const nonGitCurrent = await query(nonGitRoot, [
+          "impact",
+          "--id",
+          "IF-RESERVE",
+          "--format",
+          "json",
+        ]);
+        expect(nonGitCurrent.exitCode, nonGitCurrent.error).toBe(0);
+        expect(JSON.parse(nonGitCurrent.output).states.current.state).toBe(
+          "current",
+        );
+        expect(await fileSnapshot(nonGitRoot)).toEqual(nonGitBefore);
+      } finally {
+        await rm(nonGitRoot, { recursive: true, force: true });
+      }
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("A03 AC5 discovers a new untracked artifact from stale index state without writing", async () => {
     const root = await fixture();
     const git = (args) =>
