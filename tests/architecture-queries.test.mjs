@@ -5634,28 +5634,7 @@ describe("bounded architecture queries", () => {
         ]);
         const changedRevision = git(["rev-parse", "HEAD"]);
 
-        const changed = await query(root, [
-          "impact",
-          "--id",
-          "IF-RESERVE",
-          "--against",
-          base,
-          "--depth",
-          "0",
-          "--format",
-          "json",
-        ]);
-        expect(changed.exitCode, changed.error).toBe(0);
-        expect(
-          JSON.parse(changed.output).changes.history.artifacts[
-            "arcshape:IF-RESERVE"
-          ],
-        ).toMatchObject({
-          content: { kind: "field-and-body-change", fields: ["summary"] },
-        });
-
-        await rm(artifact("IF-RESERVE"));
-        const deleted = await query(root, [
+        const historyImpactArgs = [
           "impact",
           "--id",
           "IF-RESERVE",
@@ -5680,7 +5659,18 @@ describe("bounded architecture queries", () => {
           ].flatMap((relation) => ["--relation", relation]),
           "--format",
           "json",
-        ]);
+        ];
+        const changed = await query(root, historyImpactArgs);
+        expect(changed.exitCode, changed.error).toBe(0);
+        const changedReport = JSON.parse(changed.output);
+        expect(
+          changedReport.changes.history.artifacts["arcshape:IF-RESERVE"],
+        ).toMatchObject({
+          content: { kind: "field-and-body-change", fields: ["summary"] },
+        });
+
+        await rm(artifact("IF-RESERVE"));
+        const deleted = await query(root, historyImpactArgs);
         expect(deleted.exitCode, deleted.error).toBe(0);
         const report = JSON.parse(deleted.output);
         expect(report.states).toMatchObject({
@@ -5807,26 +5797,34 @@ describe("bounded architecture queries", () => {
             ],
           },
         ];
-        const beforePaths = report.candidates.flatMap((candidate) =>
-          (candidate.paths ?? [])
-            .filter((path) => path.state === "before")
-            .map((path) => ({
-              candidate: candidate.id,
-              steps: path.steps.map((step) => [
-                step.from.replace(/^arcshape:/, ""),
-                step.relation,
-                step.to.replace(/^arcshape:/, ""),
-                step.source,
-              ]),
-            })),
-        );
-        for (const expected of expectedBeforePaths)
-          expect(beforePaths, expected.candidate).toContainEqual(expected);
-        expect(
-          report.candidates.flatMap((candidate) =>
-            (candidate.paths ?? []).filter((path) => path.state === "current"),
-          ),
-        ).toEqual([]);
+        const beforePaths = (sourceReport) =>
+          sourceReport.candidates.flatMap((candidate) =>
+            (candidate.paths ?? [])
+              .filter((path) => path.state === "before")
+              .map((path) => ({
+                candidate: candidate.id,
+                steps: path.steps.map((step) => [
+                  step.from.replace(/^arcshape:/, ""),
+                  step.relation,
+                  step.to.replace(/^arcshape:/, ""),
+                  step.source,
+                ]),
+              })),
+          );
+        const assertHistoricalPaths = (sourceReport) => {
+          const paths = beforePaths(sourceReport);
+          for (const expected of expectedBeforePaths)
+            expect(paths, expected.candidate).toContainEqual(expected);
+          expect(
+            sourceReport.candidates.flatMap((candidate) =>
+              (candidate.paths ?? []).filter(
+                (path) => path.state === "current",
+              ),
+            ),
+          ).toEqual([]);
+        };
+        assertHistoricalPaths(changedReport);
+        assertHistoricalPaths(report);
 
         expect(report.citations.before.observations).toContainEqual(
           expect.objectContaining({
