@@ -30,11 +30,12 @@ const STATUS_NAMES = [
 export async function verifyArchitectureCitations({
   root = process.cwd(),
   consumers = [],
+  scopeOptions = {},
 } = {}) {
   for (let attempt = 0; attempt < 2; attempt += 1) {
     let result;
     try {
-      result = await verifyAttempt(root, consumers);
+      result = await verifyAttempt(root, consumers, scopeOptions);
     } catch (error) {
       return unavailableResult([
         diagnostic(
@@ -55,9 +56,10 @@ export async function verifyArchitectureCitations({
   ]);
 }
 
-async function verifyAttempt(root, requestedConsumers) {
+async function verifyAttempt(root, requestedConsumers, scopeOptions) {
   const loaded = await loadFreshArchitectureGraph(root, {
     statuses: CURRENT_STATUSES,
+    scopeOptions,
   });
   if (!loaded.graph || !loaded.scope) {
     const diagnostics = (loaded.diagnostics ?? []).map((item) => ({

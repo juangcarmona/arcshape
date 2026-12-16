@@ -19,7 +19,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { createHash } from "node:crypto";
 import { resolve, join, dirname, relative, sep } from "node:path";
-import { loadDocs, Diagnostic } from "./loadDocs.mjs";
+import { loadDocs, loadReaderScope, Diagnostic } from "./loadDocs.mjs";
 import {
   renderMarkdown,
   extractMermaidSources,
@@ -169,8 +169,10 @@ async function main() {
     throw new Diagnostic("--diagram-engine must be auto or mermaid");
 
   const projectRoot = process.cwd();
+  const readerScope = await loadReaderScope(docsDir, projectRoot);
   const selected = await loadFreshArchitectureGraph(projectRoot, {
     statuses: flags.status,
+    scopeOptions: { roots: readerScope.roots },
   });
   if (!selected.graph || !selected.scope) {
     const details = (selected.diagnostics ?? [])
@@ -441,6 +443,7 @@ async function main() {
   ];
   const citationReport = await verifyArchitectureCitations({
     root: projectRoot,
+    scopeOptions: { roots: selected.scope.roots },
   });
   const coverage = sectionCoverageFor(
     selected.scope.config,

@@ -1164,8 +1164,9 @@ export async function loadFreshArchitectureGraph(
   root = process.cwd(),
   selection = {},
 ) {
+  const scopeOptions = selection.scopeOptions ?? {};
   for (let attempt = 0; attempt < 2; attempt++) {
-    const scope = await loadProjectScope(root);
+    const scope = await loadProjectScope(root, scopeOptions);
     if (scopeDiagnostics(scope).length)
       return {
         graph: null,
@@ -1174,7 +1175,7 @@ export async function loadFreshArchitectureGraph(
       };
     const cached = await readCache(scope);
     if (cached) {
-      const after = await loadProjectScope(root);
+      const after = await loadProjectScope(root, scopeOptions);
       if (scopeDiagnostics(after).length)
         return {
           graph: null,
@@ -1187,9 +1188,9 @@ export async function loadFreshArchitectureGraph(
       }
       continue;
     }
-    const result = await compileArchitectureGraph(root);
+    const result = await compileArchitectureGraph(root, scopeOptions);
     if (!result.graph) return { ...result, source: "memory" };
-    const after = await loadProjectScope(root);
+    const after = await loadProjectScope(root, scopeOptions);
     if (scopeDiagnostics(after).length)
       return {
         graph: null,
@@ -1251,7 +1252,9 @@ export async function verifyArchitectureGraphSnapshot(
         },
       ],
     };
-  const current = await loadProjectScope(root);
+  const current = await loadProjectScope(root, {
+    roots: observedScope.roots,
+  });
   const diagnostics = scopeDiagnostics(current);
   if (diagnostics.length) return { fresh: false, scope: current, diagnostics };
   if (

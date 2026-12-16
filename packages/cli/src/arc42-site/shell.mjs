@@ -757,7 +757,7 @@ const script = String.raw`
     return null;
   }
 
-  function showSection(host, number, supportingMatch) {
+  function showSection(host, number, supportingMatch, routeAnchor) {
     var section = byNumber[number];
     if (!section) {
       clear(host);
@@ -782,10 +782,12 @@ const script = String.raw`
       return;
     }
     var document = supportingMatch ? supportingMatch.document : section;
+    var anchor = supportingMatch ? supportingMatch.anchor : routeAnchor || '';
     if (!PUBLICATION) {
       if (supportingMatch)
         renderDoc(host, document.title, document.description, document.html || '', section, document);
       else renderDoc(host, section.title, section.description, section.html || '');
+      scrollToAnchor(host, anchor);
       return;
     }
     var requestId = routeRequestId;
@@ -794,7 +796,16 @@ const script = String.raw`
       if (supportingMatch)
         renderDoc(host, document.title, document.description, unit.html, section, document);
       else renderDoc(host, section.title, section.description, unit.html);
+      scrollToAnchor(host, anchor);
     }).catch(function (error) { if (requestId === routeRequestId) showRouteError(host, error.message); });
+  }
+
+  function scrollToAnchor(host, anchor) {
+    if (!anchor) return;
+    try {
+      var heading = doc.getElementById(decodeURIComponent(anchor));
+      if (heading && host.contains(heading)) heading.scrollIntoView({ block: 'start' });
+    } catch (error) { /* malformed anchors leave the document at its start */ }
   }
 
   function showRouteError(host, message) {
@@ -927,17 +938,13 @@ const script = String.raw`
     var supportingMatch = m ? findSupporting(byNumber[m[1]], route) : null;
     if (artifactId) showArtifact(host, artifactId, routeRequestId);
     else if (route === '#/explorer') showExplorer(host);
-    else if (m) showSection(host, m[1], supportingMatch);
+    else if (m) showSection(host, m[1], supportingMatch, m[2] || '');
     else if (route === '#/' || route === '') showOverview(host);
     else showRouteError(host, 'This route is not included in the publication.');
     syncNav(m ? (supportingMatch ? supportingMatch.document.route : '#/section/' + m[1]) : '#/', supportingMatch ? supportingMatch.document : null);
-    var anchor = supportingMatch ? supportingMatch.anchor : m ? m[2] || '' : /^#\/([^/]*)$/.exec(route);
-    if (!m) anchor = anchor ? anchor[1] : '';
-    if (anchor) {
-      try {
-        var heading = doc.getElementById(decodeURIComponent(anchor));
-        if (heading && host.contains(heading)) heading.scrollIntoView({ block: 'start' });
-      } catch (error) { /* malformed anchors leave the document at its start */ }
+    if (!m) {
+      var anchor = /^#\/([^/]*)$/.exec(route);
+      if (anchor) scrollToAnchor(host, anchor[1]);
     }
   }
 

@@ -136,7 +136,7 @@ export async function loadDocs(docsDir, options = {}) {
     .join("/");
   let sourceScope = options.scope;
   if (!sourceScope) {
-    sourceScope = await loadProjectScope(projectRoot, scopeOptions);
+    sourceScope = await loadReaderScope(docsDir, projectRoot, scopeOptions);
   }
   let docsRelative = requestedDocsRelative;
   if (options.scope) {
@@ -151,28 +151,6 @@ export async function loadDocs(docsDir, options = {}) {
       docsRelative = relative(sourceScope.root, docsDir).split(sep).join("/");
   }
   docsRelative = await resolveDocsRelative(sourceScope, docsDir, docsRelative);
-  if (!options.scope) {
-    const hasExplicitRoots =
-      scopeOptions.roots?.length || sourceScope.config?.["architecture-roots"];
-    const alreadySelectedReaderRoot =
-      sourceScope.roots?.length === 1 && sourceScope.roots[0] === docsRelative;
-    if (
-      !hasExplicitRoots &&
-      !alreadySelectedReaderRoot &&
-      !sourceScope.configDiagnostics?.length &&
-      docsRelative &&
-      !docsRelative.startsWith("../") &&
-      docsRelative !== ".."
-    ) {
-      // An explicitly selected reader directory may replace the default
-      // architecture root. Project-configured roots and supplied scopes remain
-      // authoritative, while config exclusions still apply to this traversal.
-      sourceScope = await loadProjectScope(projectRoot, {
-        ...scopeOptions,
-        roots: [docsRelative],
-      });
-    }
-  }
   const scopeProblems = [
     ...(sourceScope.configDiagnostics ?? []),
     ...(sourceScope.traversalDiagnostics ?? []),
@@ -425,6 +403,43 @@ export async function loadDocs(docsDir, options = {}) {
     sections,
     stackName,
   };
+}
+
+/**
+ * Resolve the source scope used by both the publication graph and its reader
+ * bodies. A selected reader directory may replace only the implicit default
+ * architecture root; project configuration and explicit roots stay intact.
+ */
+export async function loadReaderScope(docsDir, projectRoot, scopeOptions = {}) {
+  docsDir = resolve(docsDir);
+  projectRoot = resolve(projectRoot);
+  const sourceScope = await loadProjectScope(projectRoot, scopeOptions);
+  let docsRelative = relative(projectRoot, docsDir).split(sep).join("/");
+  try {
+    docsRelative = relative(sourceScope.root, await realpath(docsDir))
+      .split(sep)
+      .join("/");
+  } catch {
+    // Keep the requested path so the ordinary reader diagnostics explain it.
+  }
+  const hasExplicitRoots =
+    scopeOptions.roots?.length || sourceScope.config?.["architecture-roots"];
+  const alreadySelectedReaderRoot =
+    sourceScope.roots?.length === 1 && sourceScope.roots[0] === docsRelative;
+  if (
+    !hasExplicitRoots &&
+    !alreadySelectedReaderRoot &&
+    !sourceScope.configDiagnostics?.length &&
+    docsRelative &&
+    !docsRelative.startsWith("../") &&
+    docsRelative !== ".."
+  ) {
+    return loadProjectScope(projectRoot, {
+      ...scopeOptions,
+      roots: [docsRelative],
+    });
+  }
+  return sourceScope;
 }
 
 async function readSectionDirectory(

@@ -191,6 +191,37 @@ describe("architecture publication projection", () => {
 });
 
 describe("generated publication contract", () => {
+  it("builds graph and bodies from the selected implicit custom reader root", async () => {
+    const root = await mkdtemp(join(tmpdir(), "arcshape-139-custom-root-"));
+    tempRoots.push(root);
+    const output = await mkdtemp(
+      join(tmpdir(), "arcshape-139-custom-publication-"),
+    );
+    tempRoots.push(output);
+    await writeReaderFixture(root, "docs/architecture", "Default graph");
+    await writeFile(
+      join(root, "docs/architecture/01-section-01/BLK-default.md"),
+      '---\nid: BLK-default\ntype: building-block\ntitle: Default graph node\nsummary: Default graph node.\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: Decoy root.\n---\n\n# Default graph node\n',
+    );
+    await writeReaderFixture(
+      root,
+      "examples/custom-reader",
+      "Selected custom reader",
+    );
+    buildSite(
+      root,
+      ["--format", "interactive", "--out", output],
+      "examples/custom-reader",
+    );
+
+    const manifest = JSON.parse(
+      await readFile(join(output, "publication.json"), "utf8"),
+    );
+    const html = await readFile(join(output, "index.html"), "utf8");
+    expect(manifest.nodes).toEqual([]);
+    expect(html).toContain("Selected custom reader");
+  }, 120_000);
+
   it("matches the admitted F-CORE graph and excludes consumer bodies in both build modes", async () => {
     const root = await makeFcoreRepository();
     const output = join(root, "published-folder");
@@ -311,6 +342,7 @@ describe("generated publication contract", () => {
     await exerciseGeneratedViews(
       output,
       snapshot,
+      manifest,
       manifest.nodes.find((node) => node.id === "arcshape:BLK-reservation").id,
     );
   }, 120_000);
@@ -330,10 +362,14 @@ async function makeFcoreRepository() {
     const number = String(index).padStart(2, "0");
     const slug = `${number}-section-${number}`;
     const directory = join(architecture, slug);
+    const deepContent =
+      number === "01"
+        ? `${Array.from({ length: 60 }, (_, row) => `\nParagraph ${row + 1} keeps the deep anchor below the initial viewport.`).join("")}\n\n## Deep anchor\n\nThis heading exercises deferred section-route scrolling.\n`
+        : "";
     await mkdir(directory, { recursive: true });
     await writeFile(
       join(directory, "README.md"),
-      `---\ntitle: Section ${number}\narc42-section: "${number}"\ndescription: Synthetic section ${number}.\n---\n\n# Section ${number}\n`,
+      `---\ntitle: Section ${number}\narc42-section: "${number}"\ndescription: Synthetic section ${number}.\n---\n\n# Section ${number}\n${deepContent}`,
     );
     sections.set(number, directory);
   }
@@ -359,7 +395,22 @@ async function makeFcoreRepository() {
   return root;
 }
 
-function buildSite(root, args) {
+async function writeReaderFixture(root, relativePath, title) {
+  const docs = join(root, relativePath);
+  await mkdir(docs, { recursive: true });
+  await writeFile(join(docs, "README.md"), `# ${title}\n`);
+  for (let index = 1; index <= 12; index += 1) {
+    const number = String(index).padStart(2, "0");
+    const directory = join(docs, `${number}-section-${number}`);
+    await mkdir(directory, { recursive: true });
+    await writeFile(
+      join(directory, "README.md"),
+      `---\ntitle: Section ${number}\narc42-section: "${number}"\ndescription: Fixture section.\n---\n\n# Section ${number}\n`,
+    );
+  }
+}
+
+function buildSite(root, args, docsDir = "docs/architecture") {
   execFileSync(
     process.execPath,
     [
@@ -367,7 +418,7 @@ function buildSite(root, args) {
       "site",
       "build",
       "--docs",
-      "docs/architecture",
+      docsDir,
       ...args,
       "--diagram-engine",
       "mermaid",
@@ -385,7 +436,12 @@ function buildSite(root, args) {
   );
 }
 
-async function exerciseGeneratedViews(folder, snapshot, artifactId) {
+async function exerciseGeneratedViews(folder, snapshot, manifest, artifactId) {
+  const sectionOne = manifest.units.find((unit) =>
+    unit.source.endsWith("/01-section-01/README.md"),
+  );
+  if (!sectionOne) throw new Error("F-CORE section 01 unit is missing");
+  let delayedUnitPath = null;
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, "http://127.0.0.1");
     const prefix = "/preview/docs/";
@@ -397,6 +453,8 @@ async function exerciseGeneratedViews(folder, snapshot, artifactId) {
     const relative = url.pathname.slice(prefix.length) || "index.html";
     const root = resolve(folder);
     const snapshotRequest = relative === "snapshot.html";
+    if (delayedUnitPath && url.pathname === delayedUnitPath)
+      await new Promise((resolve) => setTimeout(resolve, 350));
     const path = snapshotRequest ? resolve(snapshot) : resolve(root, relative);
     const allowedRoot = snapshotRequest ? dirname(resolve(snapshot)) : root;
     if (path !== allowedRoot && !path.startsWith(`${allowedRoot}${sep}`)) {
@@ -422,6 +480,7 @@ async function exerciseGeneratedViews(folder, snapshot, artifactId) {
   await once(server, "listening");
   const baseUrl = `http://127.0.0.1:${server.address().port}/preview/docs/`;
   try {
+    delayedUnitPath = `/preview/docs/units/${sectionOne.key}.js`;
     for (const browserType of [chromium, firefox]) {
       const browser = await browserType.launch({
         headless: true,
@@ -453,6 +512,7 @@ async function exerciseGeneratedViews(folder, snapshot, artifactId) {
           artifactId,
           false,
         );
+        await verifyAnchorAndStaleRoute(browser, baseUrl);
       } finally {
         await browser.close();
       }
@@ -460,6 +520,37 @@ async function exerciseGeneratedViews(folder, snapshot, artifactId) {
   } finally {
     server.close();
     await once(server, "close");
+  }
+}
+
+async function verifyAnchorAndStaleRoute(browser, baseUrl) {
+  const page = await browser.newPage();
+  try {
+    await page.goto(`${baseUrl}index.html#/`, { waitUntil: "domcontentloaded" });
+    await page.locator(".section-card strong").first().waitFor();
+    await page.evaluate(() => {
+      location.hash = "#/section/01/deep-anchor";
+    });
+    await page.waitForRequest((request) =>
+      /\/units\/[a-f0-9]{24}\.js$/.test(request.url()),
+    );
+    await page.evaluate(() => {
+      location.hash = "#/section/02";
+    });
+    await expect(page.locator("#content .doc-title")).toHaveText("Section 02");
+    await page.waitForTimeout(450);
+    await expect(page.locator("#content .doc-title")).toHaveText("Section 02");
+    expect(await page.locator("#main").evaluate((main) => main.scrollTop)).toBe(0);
+
+    await page.evaluate(() => {
+      location.hash = "#/section/01/deep-anchor";
+    });
+    await page.locator("#deep-anchor").waitFor();
+    await expect
+      .poll(() => page.locator("#main").evaluate((main) => main.scrollTop))
+      .toBeGreaterThan(20);
+  } finally {
+    await page.close();
   }
 }
 
@@ -510,6 +601,13 @@ async function verifyReaderPage(
         .length,
   );
   if (folderMode) expect(initialUnits).toBe(0);
+  await page.evaluate(() => {
+    location.hash = "#/section/01/deep-anchor";
+  });
+  await page.locator("#deep-anchor").waitFor();
+  await expect
+    .poll(() => page.locator("#main").evaluate((main) => main.scrollTop))
+    .toBeGreaterThan(20);
   const route = `#/artifact/${encodeURIComponent(artifactId)}`;
   await page.evaluate((hash) => {
     location.hash = hash;
