@@ -1869,6 +1869,7 @@ async function verifyExplorerInteractions(
   captureScreenshots,
   captureFirefoxScreenshots = false,
 ) {
+  const browserLabel = browser.browserType().name();
   const page = await browser.newPage({
     viewport: { width: 1440, height: 900 },
   });
@@ -1903,36 +1904,38 @@ async function verifyExplorerInteractions(
         ).length,
       };
     });
-  const assertLeaderContrast = async () => {
-    const measurements = await page.evaluate(() => {
-      const parse = (value) => {
-        const color = value.trim();
-        if (color.startsWith("#")) {
-          let hex = color.slice(1);
-          if (hex.length === 3)
-            hex = hex
-              .split("")
-              .map((part) => part + part)
-              .join("");
-          return [0, 2, 4].map((index) =>
-            Number.parseInt(hex.slice(index, index + 2), 16),
-          );
-        }
-        return color
-          .match(/[\d.]+/g)
-          .slice(0, 3)
-          .map(Number);
-      };
-      const luminance = (value) => {
-        const [r, g, b] = parse(value)
+  const explorerContrast = async () =>
+    page.evaluate(() => {
+      const rgb = (value) =>
+        value.trim().startsWith("#")
+          ? (() => {
+              let hex = value.trim().slice(1);
+              if (hex.length === 3)
+                hex = hex
+                  .split("")
+                  .map((channel) => channel + channel)
+                  .join("");
+              return [0, 2, 4].map((index) =>
+                Number.parseInt(hex.slice(index, index + 2), 16),
+              );
+            })()
+          : value
+              .match(/[\d.]+/g)
+              .slice(0, 3)
+              .map(Number);
+      const luminance = (value) =>
+        rgb(value)
           .map((channel) => channel / 255)
           .map((channel) =>
             channel <= 0.04045
               ? channel / 12.92
               : ((channel + 0.055) / 1.055) ** 2.4,
+          )
+          .reduce(
+            (total, channel, index) =>
+              total + channel * [0.2126, 0.7152, 0.0722][index],
+            0,
           );
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      };
       const ratio = (foreground, background) => {
         const first = luminance(foreground);
         const second = luminance(background);
@@ -1940,37 +1943,137 @@ async function verifyExplorerInteractions(
           (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05)
         );
       };
+      const saturate = (color, amount) => {
+        const [red, green, blue] = rgb(color);
+        const gray = red * 0.213 + green * 0.715 + blue * 0.072;
+        return [red, green, blue].map(
+          (channel) => gray * (1 - amount) + channel * amount,
+        );
+      };
+      const cssColor = (channels) => `rgb(${channels.join(" ")})`;
+      const style = getComputedStyle(document.documentElement);
+      const raise = style.getPropertyValue("--raise").trim();
+      const accent = style.getPropertyValue("--accent").trim();
+      const raised = rgb(raise);
+      const accented = rgb(accent);
+      const canvasPaint = [
+        raise,
+        cssColor(
+          raised.map(
+            (channel, index) => channel * 0.95 + accented[index] * 0.05,
+          ),
+        ),
+      ];
+      const paths = [...document.querySelectorAll(".explorer-edge")];
       const leaders = [
         ...document.querySelectorAll(".explorer-edge-label-leader"),
       ];
-      const surface = getComputedStyle(document.documentElement)
-        .getPropertyValue("--raise")
-        .trim();
+      const canvasRatios = (elements) =>
+        elements.flatMap((element) =>
+          canvasPaint.map((paint) =>
+            ratio(getComputedStyle(element).stroke, paint),
+          ),
+        );
+      const nodeLabels = [
+        ...document.querySelectorAll(".explorer-node"),
+      ].flatMap((node) => {
+        const filter = getComputedStyle(node).filter;
+        const amount = filter.startsWith("saturate(")
+          ? Number.parseFloat(filter.slice(9))
+          : 1;
+        const fill = saturate(
+          getComputedStyle(node.querySelector("rect")).fill,
+          amount,
+        );
+        return [
+          node.querySelector("text"),
+          node.querySelector(".explorer-node-type"),
+          node.querySelector(".explorer-node-status"),
+        ]
+          .filter(Boolean)
+          .map((label) =>
+            ratio(
+              cssColor(saturate(getComputedStyle(label).fill, amount)),
+              cssColor(fill),
+            ),
+          );
+      });
+      const selected = document.querySelector(".explorer-node:focus");
+      const focusedRect = selected?.querySelector("rect");
+      const focusColor = focusedRect && getComputedStyle(focusedRect).stroke;
+      const focusFill = focusedRect && getComputedStyle(focusedRect).fill;
+      const legendSwatches = [
+        ...document.querySelectorAll(".explorer-legend i"),
+      ];
       const tokens = getComputedStyle(document.documentElement);
       return {
-        ratios: leaders.map((leader) =>
-          ratio(getComputedStyle(leader).stroke, surface),
+        canvasPaint,
+        edgeRatios: canvasRatios(paths),
+        leaderRatios: canvasRatios(leaders),
+        nodeTextRatios: nodeLabels,
+        focusRatios: focusedRect
+          ? [
+              ratio(focusColor, focusFill),
+              ...canvasPaint.map((paint) => ratio(focusColor, paint)),
+            ]
+          : [],
+        focusStrokeWidth:
+          focusedRect && getComputedStyle(focusedRect).strokeWidth,
+        focusMatchesAccent:
+          focusedRect && rgb(focusColor).join(",") === rgb(accent).join(","),
+        legendRatios: legendSwatches.flatMap((swatch) =>
+          canvasPaint.map((paint) =>
+            ratio(getComputedStyle(swatch).borderTopColor, paint),
+          ),
         ),
         mutedMatches: leaders
           .filter((leader) => !leader.classList.contains("is-highlight"))
           .every(
             (leader) =>
-              parse(getComputedStyle(leader).stroke).join(",") ===
-              parse(tokens.getPropertyValue("--muted")).join(","),
+              rgb(getComputedStyle(leader).stroke).join(",") ===
+              rgb(tokens.getPropertyValue("--muted")).join(","),
           ),
         accentMatches: leaders
           .filter((leader) => leader.classList.contains("is-highlight"))
           .every(
             (leader) =>
-              parse(getComputedStyle(leader).stroke).join(",") ===
-              parse(tokens.getPropertyValue("--accent")).join(","),
+              rgb(getComputedStyle(leader).stroke).join(",") ===
+              rgb(tokens.getPropertyValue("--accent")).join(","),
           ),
+        dimmedNodes: document.querySelectorAll(".explorer-node.is-dimmed")
+          .length,
       };
     });
-    expect(measurements.ratios.length).toBeGreaterThan(8);
-    expect(Math.min(...measurements.ratios)).toBeGreaterThanOrEqual(3);
+  const assertExplorerContrast = async (appearance) => {
+    const measurements = await explorerContrast();
+    expect(measurements.edgeRatios.length).toBeGreaterThan(8);
+    expect(Math.min(...measurements.edgeRatios)).toBeGreaterThanOrEqual(3);
+    expect(Math.min(...measurements.leaderRatios)).toBeGreaterThanOrEqual(3);
+    expect(Math.min(...measurements.nodeTextRatios)).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    expect(Math.min(...measurements.focusRatios)).toBeGreaterThanOrEqual(3);
+    expect(measurements.focusStrokeWidth).toBe("3px");
+    expect(measurements.focusMatchesAccent).toBe(true);
+    expect(Math.min(...measurements.legendRatios)).toBeGreaterThanOrEqual(3);
     expect(measurements.mutedMatches).toBe(true);
     expect(measurements.accentMatches).toBe(true);
+    expect(measurements.dimmedNodes).toBeGreaterThan(0);
+    console.info(
+      "[explorer-rendered-contrast]",
+      JSON.stringify({
+        appearance,
+        canvasPaint: measurements.canvasPaint,
+        textMinimum: Math.min(...measurements.nodeTextRatios),
+        edgeMinimum: Math.min(...measurements.edgeRatios),
+        leaderMinimum: Math.min(...measurements.leaderRatios),
+        focusMinimum: Math.min(...measurements.focusRatios),
+        legendMinimum: Math.min(...measurements.legendRatios),
+        focusStrokeWidth: measurements.focusStrokeWidth,
+        dimmedNodes: measurements.dimmedNodes,
+      }),
+    );
+    return measurements;
   };
   await page.route("**/units/*.js", async (route) => {
     if (unitFailures > 0) {
@@ -2458,11 +2561,41 @@ async function verifyExplorerInteractions(
       ),
     ).toBe(true);
     expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
-    await assertLeaderContrast();
+    await page.evaluate(() => {
+      location.hash = "#/explorer?a=light";
+    });
+    await expect.poll(() => page.locator(".explorer-node").count()).toBe(25);
+    const dimTargetId = await page.evaluate(() => {
+      const { nodes, edges } = window.arcshapePublication.manifest;
+      return nodes.find((node) => {
+        const neighbors = new Set(
+          edges
+            .filter((edge) => edge.from === node.id || edge.to === node.id)
+            .map((edge) => (edge.from === node.id ? edge.to : edge.from)),
+        );
+        return neighbors.size < nodes.length - 1;
+      })?.id;
+    });
+    expect(dimTargetId).toBeTruthy();
+    const dimTarget = page.locator(`.explorer-node[data-id="${dimTargetId}"]`);
+    await dimTarget.hover();
+    await playwrightExpect(dimTarget).toHaveClass(/is-preview/);
+    await dimTarget.focus();
+    const lightContrast = await assertExplorerContrast("light");
     const selectedHighlight = await highlightState();
     expect(selectedHighlight.allMatch).toBe(true);
     expect(selectedHighlight.highlighted).toBeGreaterThan(0);
     expect(selectedHighlight.plain).toBeGreaterThan(0);
+    if (captureScreenshots || captureFirefoxScreenshots)
+      await page.screenshot({
+        path: `/tmp/arcshape-140-explorer-${browserLabel}-1440-light-dimmed.png`,
+      });
+    await page.evaluate((id) => {
+      location.hash = window.arcshapePublication.artifactRoute(id) + "?a=light";
+    }, "arcshape:ADR-0000");
+    await playwrightExpect(
+      page.locator('.explorer-node[data-id="arcshape:ADR-0000"]'),
+    ).toHaveClass(/is-selected/);
     await page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]').hover();
     const hoverHighlight = await highlightState();
     expect(hoverHighlight.allMatch).toBe(true);
@@ -2477,7 +2610,6 @@ async function verifyExplorerInteractions(
     const keyboardHighlight = await highlightState();
     expect(keyboardHighlight.allMatch).toBe(true);
     expect(keyboardHighlight.highlighted).toBeGreaterThan(0);
-    await page.locator('.explorer-node[data-id="arcshape:ADR-0000"]').focus();
     expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
     if (captureScreenshots)
       await page.screenshot({
@@ -2494,7 +2626,24 @@ async function verifyExplorerInteractions(
       "data-appearance",
       "dark",
     );
-    await assertLeaderContrast();
+    await page.evaluate(() => {
+      location.hash = "#/explorer?a=dark";
+    });
+    await expect.poll(() => page.locator(".explorer-node").count()).toBe(25);
+    await dimTarget.hover();
+    await dimTarget.focus();
+    const darkContrast = await assertExplorerContrast("dark");
+    if (captureScreenshots || captureFirefoxScreenshots)
+      await page.screenshot({
+        path: `/tmp/arcshape-140-explorer-${browserLabel}-1920-dark-dimmed.png`,
+      });
+    await page.evaluate((id) => {
+      location.hash = window.arcshapePublication.artifactRoute(id) + "?a=dark";
+    }, "arcshape:ADR-0000");
+    await playwrightExpect(
+      page.locator('.explorer-node[data-id="arcshape:ADR-0000"]'),
+    ).toHaveClass(/is-selected/);
+    await page.locator('.explorer-node[data-id="arcshape:ADR-0000"]').focus();
     const darkHighlight = await highlightState();
     expect(darkHighlight.allMatch).toBe(true);
     await playwrightExpect(
@@ -2508,6 +2657,271 @@ async function verifyExplorerInteractions(
       await page.screenshot({
         path: "/tmp/arcshape-140-explorer-firefox-1920-dark-selected.png",
       });
+
+    const selectedNode = page.locator(".explorer-node.is-selected");
+    const selectedIdBeforeModes = await selectedNode.getAttribute("data-id");
+    const edgeKindsBeforeModes = await page
+      .locator(".explorer-edge")
+      .evaluateAll((edges) =>
+        [...new Set(edges.map((edge) => edge.dataset.kind))].sort(),
+      );
+    await selectedNode.focus();
+    await page.emulateMedia({ forcedColors: "active" });
+    const forcedColors = await page.evaluate(() => {
+      const selected = document.querySelector(".explorer-node.is-selected");
+      const rect = selected?.querySelector("rect");
+      const keyword = (value) => {
+        const probe = document.createElement("span");
+        probe.style.color = value;
+        document.body.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      };
+      const edges = [...document.querySelectorAll(".explorer-edge")];
+      const normalEdge = edges.find(
+        (edge) => !edge.classList.contains("is-highlight"),
+      );
+      const highlightedEdge = edges.find((edge) =>
+        edge.classList.contains("is-highlight"),
+      );
+      const labels = [...document.querySelectorAll(".explorer-edge-label")];
+      const normalLeader = document.querySelector(
+        ".explorer-edge-label-leader:not(.is-highlight)",
+      );
+      const highlightedLeader = document.querySelector(
+        ".explorer-edge-label-leader.is-highlight",
+      );
+      const relationCount = window.arcshapePublication.manifest.edges.filter(
+        (edge) =>
+          edge.from === selected?.dataset.id ||
+          edge.to === selected?.dataset.id,
+      ).length;
+      const edgeTypeStyles = Object.fromEntries(
+        ["composition", "runtime", "deployment", "reference"].map((kind) => [
+          kind,
+          edges.find((edge) => edge.dataset.kind === kind)
+            ? getComputedStyle(edges.find((edge) => edge.dataset.kind === kind))
+                .strokeDasharray
+            : null,
+        ]),
+      );
+      const legendTypeStyles = Object.fromEntries(
+        [...document.querySelectorAll(".explorer-legend i")].map((item) => [
+          item.dataset.kind,
+          getComputedStyle(item).borderTopStyle,
+        ]),
+      );
+      return {
+        active: matchMedia("(forced-colors: active)").matches,
+        selectedId: selected?.dataset.id,
+        selectedKind: selected?.dataset.kind,
+        selectedStroke: rect && getComputedStyle(rect).stroke,
+        highlightColor: keyword("Highlight"),
+        filter: rect && getComputedStyle(rect).filter,
+        strokeWidth: rect && getComputedStyle(rect).strokeWidth,
+        edgeCount: edges.length,
+        edgeStroke: normalEdge && getComputedStyle(normalEdge).stroke,
+        highlightedEdgeStroke:
+          highlightedEdge && getComputedStyle(highlightedEdge).stroke,
+        canvasText: keyword("CanvasText"),
+        highlightColorValue: keyword("Highlight"),
+        leaderStroke: normalLeader && getComputedStyle(normalLeader).stroke,
+        highlightedLeaderStroke:
+          highlightedLeader && getComputedStyle(highlightedLeader).stroke,
+        labelFill: labels[0] && getComputedStyle(labels[0]).fill,
+        canvasColor: keyword("Canvas"),
+        visibleLabels: labels.filter(
+          (label) => getComputedStyle(label).display !== "none",
+        ).length,
+        labelCount: labels.length,
+        labelsMatchRelations: labels.every(
+          (label) => label.textContent.trim() === label.dataset.relation,
+        ),
+        relationCount,
+        visibleRelationCount: document.querySelectorAll(
+          ".explorer-relation-list a",
+        ).length,
+        directionCount: document.querySelectorAll(
+          ".explorer-relation-list .direction",
+        ).length,
+        edgeKinds: [...new Set(edges.map((edge) => edge.dataset.kind))].sort(),
+        legendCount: document.querySelectorAll(".explorer-legend i").length,
+        edgeTypeStyles,
+        legendTypeStyles,
+      };
+    });
+    if (forcedColors.active) {
+      expect(forcedColors.selectedId).toBe(selectedIdBeforeModes);
+      expect(forcedColors.selectedKind).toBeTruthy();
+      expect(forcedColors.selectedStroke).toBe(forcedColors.highlightColor);
+      expect(forcedColors.filter).toBe("none");
+      expect(forcedColors.strokeWidth).toBe("3px");
+      expect(forcedColors.edgeStroke).toBe(forcedColors.canvasText);
+      expect(forcedColors.highlightedEdgeStroke).toBe(
+        forcedColors.highlightColorValue,
+      );
+      expect(forcedColors.leaderStroke).toBe(forcedColors.canvasText);
+      expect(forcedColors.highlightedLeaderStroke).toBe(
+        forcedColors.highlightColorValue,
+      );
+      expect(forcedColors.labelFill).toBe(forcedColors.canvasText);
+      expect(forcedColors.visibleLabels).toBe(forcedColors.labelCount);
+      expect(forcedColors.labelsMatchRelations).toBe(true);
+      expect(forcedColors.visibleRelationCount).toBe(
+        forcedColors.relationCount,
+      );
+      expect(forcedColors.directionCount).toBe(forcedColors.relationCount);
+      expect(forcedColors.edgeKinds).toEqual(edgeKindsBeforeModes);
+      expect(forcedColors.legendCount).toBe(4);
+      expect(
+        Object.values(forcedColors.edgeTypeStyles).some(
+          (strokeDasharray) => strokeDasharray !== null,
+        ),
+      ).toBe(true);
+      expect(forcedColors.legendTypeStyles.composition).toBe("solid");
+      expect(forcedColors.legendTypeStyles.runtime).toBe("dashed");
+      expect(forcedColors.legendTypeStyles.deployment).toBe("dotted");
+      if (captureScreenshots || captureFirefoxScreenshots)
+        await page.screenshot({
+          path: `/tmp/arcshape-140-explorer-${browserLabel}-forced-colors.png`,
+        });
+    } else {
+      console.info(
+        `[explorer-forced-colors] ${browserLabel}: unverified; browser did not activate forced-colors emulation`,
+      );
+    }
+
+    await page.emulateMedia({ forcedColors: "none", reducedMotion: "reduce" });
+    const reducedMotion = await page.evaluate(() => {
+      const selected = document.querySelector(".explorer-node.is-selected");
+      const durations = [...document.querySelectorAll("*")].flatMap(
+        (element) => {
+          const style = getComputedStyle(element);
+          return [
+            ...style.transitionDuration.split(","),
+            ...style.animationDuration.split(","),
+          ].map((value) => {
+            const amount = Number.parseFloat(value);
+            return value.trim().endsWith("ms") ? amount : amount * 1000;
+          });
+        },
+      );
+      const selectedId = selected?.dataset.id;
+      return {
+        active: matchMedia("(prefers-reduced-motion: reduce)").matches,
+        forcedColors: matchMedia("(forced-colors: active)").matches,
+        selectedId,
+        selected: Boolean(selected),
+        edgeCount: document.querySelectorAll(".explorer-edge").length,
+        labelCount: document.querySelectorAll(".explorer-edge-label").length,
+        relationCount: window.arcshapePublication.manifest.edges.filter(
+          (edge) => edge.from === selectedId || edge.to === selectedId,
+        ).length,
+        visibleRelationCount: document.querySelectorAll(
+          ".explorer-relation-list a",
+        ).length,
+        directionCount: document.querySelectorAll(
+          ".explorer-relation-list .direction",
+        ).length,
+        edgeKinds: [
+          ...new Set(
+            [...document.querySelectorAll(".explorer-edge")].map(
+              (edge) => edge.dataset.kind,
+            ),
+          ),
+        ].sort(),
+        legendCount: document.querySelectorAll(".explorer-legend i").length,
+        longestMotionMs: Math.max(0, ...durations),
+      };
+    });
+    expect(reducedMotion.active).toBe(true);
+    expect(reducedMotion.forcedColors).toBe(false);
+    expect(reducedMotion.selectedId).toBe(selectedIdBeforeModes);
+    expect(reducedMotion.selected).toBe(true);
+    expect(reducedMotion.edgeCount).toBeGreaterThan(0);
+    expect(reducedMotion.labelCount).toBeGreaterThan(0);
+    expect(reducedMotion.visibleRelationCount).toBe(
+      reducedMotion.relationCount,
+    );
+    expect(reducedMotion.directionCount).toBe(reducedMotion.relationCount);
+    expect(reducedMotion.edgeKinds).toEqual(edgeKindsBeforeModes);
+    expect(reducedMotion.legendCount).toBe(4);
+    expect(reducedMotion.longestMotionMs).toBeLessThanOrEqual(0.001);
+    if (captureScreenshots || captureFirefoxScreenshots)
+      await page.screenshot({
+        path: `/tmp/arcshape-140-explorer-${browserLabel}-reduced-motion.png`,
+      });
+    const darkLabelColor = await page
+      .locator(".explorer-node.is-selected text")
+      .first()
+      .evaluate((label) => getComputedStyle(label).fill);
+    await page.getByRole("button", { name: "Light", exact: true }).click();
+    await playwrightExpect(page.locator("html")).toHaveAttribute(
+      "data-appearance",
+      "light",
+    );
+    const reducedMotionInteraction = await page.evaluate(() => {
+      const selected = document.querySelector(".explorer-node.is-selected");
+      return {
+        selectedId: selected?.dataset.id,
+        labelColor: getComputedStyle(selected?.querySelector("text")).fill,
+        relationCount: document.querySelectorAll(".explorer-relation-list a")
+          .length,
+        directionCount: document.querySelectorAll(
+          ".explorer-relation-list .direction",
+        ).length,
+        edgeCount: document.querySelectorAll(".explorer-edge").length,
+        motionReduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      };
+    });
+    expect(reducedMotionInteraction.selectedId).toBe(selectedIdBeforeModes);
+    expect(reducedMotionInteraction.labelColor).not.toBe(darkLabelColor);
+    expect(reducedMotionInteraction.relationCount).toBe(
+      reducedMotion.relationCount,
+    );
+    expect(reducedMotionInteraction.directionCount).toBe(
+      reducedMotion.relationCount,
+    );
+    expect(reducedMotionInteraction.edgeCount).toBe(reducedMotion.edgeCount);
+    expect(reducedMotionInteraction.motionReduced).toBe(true);
+    await page.getByRole("button", { name: "Dark", exact: true }).click();
+    await playwrightExpect(page.locator("html")).toHaveAttribute(
+      "data-appearance",
+      "dark",
+    );
+    console.info(
+      `[explorer-special-rendered-states] ${browserLabel} ` +
+        JSON.stringify({
+          forcedColors: forcedColors.active
+            ? {
+                selectedStroke: forcedColors.selectedStroke,
+                edgeStroke: forcedColors.edgeStroke,
+                highlightedStroke: forcedColors.highlightedEdgeStroke,
+                visibleLabels: forcedColors.visibleLabels,
+                relationCount: forcedColors.visibleRelationCount,
+                directionCount: forcedColors.directionCount,
+              }
+            : "unverified: unsupported emulation",
+          reducedMotion: {
+            longestMotionMs: reducedMotion.longestMotionMs,
+            selectedId: reducedMotion.selectedId,
+            visibleRelations: reducedMotion.visibleRelationCount,
+            directionCount: reducedMotion.directionCount,
+            appearanceToggleRetainedSelection: true,
+          },
+          contrast: {
+            lightText: Math.min(...lightContrast.nodeTextRatios),
+            lightEdge: Math.min(...lightContrast.edgeRatios),
+            darkText: Math.min(...darkContrast.nodeTextRatios),
+            darkEdge: Math.min(...darkContrast.edgeRatios),
+          },
+        }),
+    );
+    await page.emulateMedia({
+      forcedColors: "none",
+      reducedMotion: "no-preference",
+    });
 
     await page.setViewportSize({ width: 768, height: 1024 });
     const mediumWidth = await page.evaluate(() => ({
@@ -2535,10 +2949,6 @@ async function verifyExplorerInteractions(
     }));
     expect(mobileWidth.page).toBeLessThanOrEqual(mobileWidth.viewport);
     expect(mobileWidth.workspace).toBe("flex");
-    await page.emulateMedia({
-      forcedColors: "active",
-      reducedMotion: "reduce",
-    });
     await playwrightExpect(page.locator(".explorer-detail")).toBeVisible();
     if (captureScreenshots) {
       const touchPage = await browser.newPage({
