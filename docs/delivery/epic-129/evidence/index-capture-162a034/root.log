@@ -1,0 +1,13 @@
+
+> test
+> vitest run tests/architecture-graph.test.mjs tests/architecture-queries.test.mjs tests/package-smoke.test.mjs --maxWorkers=2
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-142-reviewed-query-integration/arcshape
+
+
+ Test Files  3 passed (3)
+      Tests  114 passed (114)
+   Start at  19:13:02
+   Duration  84.02s (transform 541ms, setup 0ms, import 983ms, tests 160.04s, environment 0ms)
+
