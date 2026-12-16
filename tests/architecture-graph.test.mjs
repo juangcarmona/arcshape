@@ -2215,10 +2215,40 @@ describe("architecture graph inventory and index", () => {
       expect(initialReads).toBe(4);
       const replacementBytes = await readFile(architecturePath);
       const retriedCache = await readFile(cachePath);
-      expect(retriedCache).not.toEqual(originalCache);
+      const retriedCacheDocument = JSON.parse(retriedCache.toString("utf8"));
+      const retriedCacheInventory = retriedCacheDocument.graph.inventory.find(
+        ({ path }) => path === "docs/architecture/01-introduction/a.md",
+      );
+      const retriedGraphInventory = retried.graph.inventory.find(
+        ({ path }) => path === "docs/architecture/01-introduction/a.md",
+      );
+      const retriedCacheDiagnostics = {
+        exitCode: retried.exitCode,
+        diagnostics: retried.diagnostics,
+        replacementCount,
+        initialReads,
+        originalCache: {
+          bytes: originalCache.length,
+          digest: `sha256:${createHash("sha256").update(originalCache).digest("hex")}`,
+        },
+        retriedCache: {
+          bytes: retriedCache.length,
+          digest: `sha256:${createHash("sha256").update(retriedCache).digest("hex")}`,
+          sourceRawDigest: retriedCacheInventory?.rawDigest ?? null,
+        },
+        currentSource: {
+          bytes: replacementBytes.length,
+          rawDigest: `sha256:${createHash("sha256").update(replacementBytes).digest("hex")}`,
+        },
+        returnedGraphRawDigest: retriedGraphInventory?.rawDigest ?? null,
+      };
       expect(
-        JSON.parse(retriedCache.toString("utf8")).graph.inventory,
-      ).toContainEqual(
+        retriedCache,
+        process.platform === "win32"
+          ? JSON.stringify(retriedCacheDiagnostics)
+          : undefined,
+      ).not.toEqual(originalCache);
+      expect(retriedCacheDocument.graph.inventory).toContainEqual(
         expect.objectContaining({
           path: "docs/architecture/01-introduction/a.md",
           rawDigest: `sha256:${createHash("sha256").update(replacementBytes).digest("hex")}`,
