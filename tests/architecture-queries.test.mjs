@@ -14,7 +14,9 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
+import { loadHistoricalArchitectureGraph } from "../packages/cli/src/architecture-artifacts/history.mjs";
 import { runArchitectureQuery } from "../packages/cli/src/architecture-artifacts/queries.mjs";
+import { runValidate } from "../packages/cli/src/bin/validate.mjs";
 
 const example = resolve(
   "packages/cli/src/templates/architecture/examples/f-core",
@@ -2026,6 +2028,81 @@ describe("bounded architecture queries", () => {
     }
   });
 
+  it("uses historical roots, consumers and exclusions from the committed config", async () => {
+    const root = await mkdtemp(
+      join(tmpdir(), "arcshape-impact-history-roots-"),
+    );
+    const git = (args) =>
+      execFileSync("git", args, {
+        cwd: root,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    const artifact =
+      '---\nid: CTX-HISTORY\ntype: context-definition\ntitle: Historical context\nsummary: Historical root fixture.\narc42-section: "01"\nstatus: current\ncategory: capability\ndefinition: Historical configuration selects this context.\n---\nHistorical source.\n';
+    try {
+      await mkdir(join(root, ".arcshape"), { recursive: true });
+      await mkdir(join(root, "custom/architecture/excluded"), {
+        recursive: true,
+      });
+      await mkdir(join(root, "custom/consumers"), { recursive: true });
+      await mkdir(join(root, "docs/architecture"), { recursive: true });
+      await writeFile(
+        join(root, ".arcshape/config.yaml"),
+        "schema: arcshape/v1\narchitecture-roots: [custom/architecture]\nconsumer-roots: [custom/consumers]\nexclusions: [custom/architecture/excluded/**]\n",
+      );
+      await writeFile(
+        join(root, "custom/architecture/CTX-HISTORY.md"),
+        artifact,
+      );
+      await writeFile(
+        join(root, "custom/architecture/excluded/ignored.md"),
+        "Excluded historical narrative.\n",
+      );
+      await writeFile(
+        join(root, "custom/consumers/decision.md"),
+        "<!-- historical consumer fixture -->\n",
+      );
+      await writeFile(
+        join(root, "docs/architecture/not-historical.md"),
+        artifact.replaceAll("CTX-HISTORY", "CTX-CURRENT-ONLY"),
+      );
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git(["add", "--", ".arcshape/config.yaml", "custom", "docs"]);
+      git(["commit", "--quiet", "-m", "seed custom historical roots"]);
+      const revision = git(["rev-parse", "HEAD"]).toString().trim();
+
+      await writeFile(
+        join(root, ".arcshape/config.yaml"),
+        "schema: arcshape/v999\narchitecture-roots: [docs/architecture]\n",
+      );
+      const historical = await loadHistoricalArchitectureGraph(root, revision);
+      expect(historical.state).toBe("available");
+      expect(historical.source).toBe("git-objects");
+      expect(historical.scope.roots).toEqual(["custom/architecture"]);
+      expect(historical.scope.consumerRoots).toEqual(["custom/consumers"]);
+      expect(
+        historical.scope.inventory.map(({ path, roles }) => [path, roles]),
+      ).toEqual([
+        ["custom/architecture/CTX-HISTORY.md", ["architecture"]],
+        ["custom/consumers/decision.md", ["consumer"]],
+      ]);
+      expect(historical.graph.nodes.map(({ id }) => id)).toEqual([
+        "arcshape:CTX-HISTORY",
+      ]);
+
+      const unsupported = await loadHistoricalArchitectureGraph(
+        root,
+        "missing-history-object",
+      );
+      expect(unsupported.state).toBe("unavailable");
+      expect(unsupported.diagnostics[0].code).toMatch(/^HISTORY_/);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("resolves native citation pins independently in before, current and proposed states", async () => {
     const root = await mkdtemp(join(tmpdir(), "arcshape-impact-pins-"));
     const git = (args) =>
@@ -2166,6 +2243,125 @@ describe("bounded architecture queries", () => {
     }
   }, 20_000);
 
+  it("retains independently expected F-CORE paths and consumers when a guarded proposal removes an interface", async () => {
+    const root = await fixture();
+    const git = (args) =>
+      execFileSync("git", args, {
+        cwd: root,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    try {
+      const targetPath = "docs/architecture/f-core/artifacts/IF-RESERVE.md";
+      const target = await readFile(join(root, targetPath));
+      const consumerPath = "docs/consumers/reservation.md";
+      const citationDigest = `sha256-v1:${createHash("sha256")
+        .update(target.toString("utf8").replace(/\r\n?/g, "\n"))
+        .digest("hex")}`;
+      await mkdir(join(root, "docs/consumers"), { recursive: true });
+      await writeFile(
+        join(root, consumerPath),
+        `<!-- arcshape:cite id="IF-RESERVE" hash="${citationDigest}" -->\n`,
+      );
+      await mkdir(join(root, ".hidden-impact/untracked"), { recursive: true });
+      await mkdir(join(root, ".arcshape/cache"), { recursive: true });
+      await mkdir(join(root, ".arcshape/checkpoints"), { recursive: true });
+      await writeFile(join(root, ".gitignore"), ".hidden-impact/**\n");
+      await writeFile(
+        join(root, ".hidden-impact/untracked/source.md"),
+        "Untracked input must remain untouched.\n",
+      );
+      await writeFile(
+        join(root, ".arcshape/cache/index-v1.json"),
+        "Existing cache bytes must remain untouched.\n",
+      );
+      await writeFile(
+        join(root, ".arcshape/checkpoints/saved.json"),
+        "Existing checkpoint bytes must remain untouched.\n",
+      );
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git([
+        "add",
+        "--",
+        ".gitignore",
+        "docs/architecture/f-core/artifacts",
+        consumerPath,
+      ]);
+      git(["commit", "--quiet", "-m", "seed F-CORE impact deletion"]);
+      const base = git(["rev-parse", "HEAD"]).toString().trim();
+      const beforeFiles = await fileSnapshot(root);
+      const beforeHead = git(["rev-parse", "HEAD"]).toString().trim();
+      const beforeIndex = await readFile(join(root, ".git/index"));
+
+      const result = await query(root, [
+        "impact",
+        "--id",
+        "IF-RESERVE",
+        "--against",
+        "HEAD",
+        "--remove",
+        "arcshape:IF-RESERVE",
+        "--expect-base",
+        `arcshape:IF-RESERVE=${citationDigest}`,
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode).toBe(1);
+      const report = JSON.parse(result.output);
+      expect(report.states).toMatchObject({
+        before: { state: "available", provenance: { revision: base } },
+        current: { state: "current" },
+        proposed: { state: "invalid" },
+      });
+
+      // These paths are authored fixture expectations, independent of the graph output.
+      const expectedBeforePaths = [
+        [
+          "arcshape:BLK-reservation",
+          "implements-interfaces",
+          "arcshape:IF-RESERVE",
+          "docs/architecture/f-core/artifacts/BLK-reservation.md",
+        ],
+        [
+          "arcshape:CONN-reservation",
+          "destination.interface",
+          "arcshape:IF-RESERVE",
+          "docs/architecture/f-core/artifacts/CONN-reservation.md",
+        ],
+      ];
+      const beforePaths = report.candidates.flatMap((candidate) =>
+        (candidate.paths ?? [])
+          .filter((path) => path.state === "before")
+          .map((path) => [
+            path.steps[0]?.from,
+            path.steps[0]?.relation,
+            path.steps[0]?.to,
+            path.steps[0]?.source,
+          ]),
+      );
+      for (const expected of expectedBeforePaths)
+        expect(beforePaths).toContainEqual(expected);
+      expect(report.citations.before.observations).toContainEqual(
+        expect.objectContaining({
+          consumer: consumerPath,
+          targetId: "arcshape:IF-RESERVE",
+          status: "current",
+        }),
+      );
+      expect(report.citations.proposed.state).toBe("unavailable");
+      expect(report.citations.proposed.diagnostics).not.toContainEqual(
+        expect.objectContaining({ code: "PROPOSAL_STALE_GUARD" }),
+      );
+      expect(report.states.before.provenance.revision).toBe(base);
+      expect(await fileSnapshot(root)).toEqual(beforeFiles);
+      expect(git(["rev-parse", "HEAD"]).toString().trim()).toBe(beforeHead);
+      expect(await readFile(join(root, ".git/index"))).toEqual(beforeIndex);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 30_000);
+
   it(
     "keeps the optional product provider unloaded by default and unavailable when requested",
     async () => {
@@ -2246,6 +2442,119 @@ describe("bounded architecture queries", () => {
         expect.objectContaining({ code: "PROPOSAL_ID_COLLISION" }),
       );
       expect(digest).toMatch(/^sha256-v1:[0-9a-f]{64}$/);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("validates canonical F-CORE replacements through impact with scoped citations", async () => {
+    const root = await fixture();
+    try {
+      const targetPath = join(
+        root,
+        "docs/architecture/f-core/artifacts/IF-RESERVE.md",
+      );
+      const targetSource = await readFile(targetPath, "utf8");
+      const targetDigest = `sha256-v1:${createHash("sha256")
+        .update(targetSource.replace(/\r\n/g, "\n"))
+        .digest("hex")}`;
+      const consumerPath = join(root, "openspec/consumers/F-CORE.md");
+      await mkdir(join(root, "openspec/consumers"), { recursive: true });
+      const validationConsumer = join(
+        root,
+        "docs/architecture/f-core/F-CORE-validation-consumer.md",
+      );
+      await writeFile(
+        consumerPath,
+        `F-CORE consumer evidence.\n<!-- arcshape:cite id="arcshape:IF-RESERVE" hash="${targetDigest}" -->\n`,
+      );
+      await writeFile(
+        validationConsumer,
+        `Validation consumer evidence.\n<!-- arcshape:cite id="arcshape:IF-RESERVE" hash="${targetDigest}" -->\n`,
+      );
+      const proposalDirectory = join(root, ".arcshape/proposals");
+      await mkdir(proposalDirectory, { recursive: true });
+      const proposalPath = join(proposalDirectory, "IF-RESERVE.md");
+      await writeFile(
+        proposalPath,
+        targetSource
+          .replace("title: Reserve a resource", "title: Reviewed reservation")
+          .replace("status: current", "status: proposed")
+          .replace(
+            "\n---\n",
+            `\nreplaces:\n  id: arcshape:IF-RESERVE\n  hash: ${targetDigest}\n---\n`,
+          ),
+      );
+
+      const result = await query(root, [
+        "impact",
+        "--id",
+        "IF-RESERVE",
+        "--proposal",
+        proposalPath,
+        "--expect-base",
+        `arcshape:IF-RESERVE=${targetDigest}`,
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode, result.error).toBe(0);
+      const report = JSON.parse(result.output);
+      expect(report.states.proposed).toMatchObject({
+        state: "available",
+        provenance: {
+          overlay: expect.any(String),
+        },
+      });
+      expect(report.diagnostics).toEqual([]);
+      expect(report.citations.current).toMatchObject({
+        state: "available",
+        source: "memory",
+        coverage: { citationCount: 2 },
+      });
+      expect(report.citations.current.observations).toContainEqual(
+        expect.objectContaining({
+          consumer: "openspec/consumers/F-CORE.md",
+          targetId: "arcshape:IF-RESERVE",
+          status: "current",
+          targetLifecycle: "current",
+        }),
+      );
+      expect(report.citations.proposed).toMatchObject({
+        state: "available",
+        source: "proposal-overlay",
+        coverage: { citationCount: 2 },
+      });
+      expect(report.citations.proposed.observations).toContainEqual(
+        expect.objectContaining({
+          consumer: "openspec/consumers/F-CORE.md",
+          targetId: "arcshape:IF-RESERVE",
+          status: "stale",
+          targetLifecycle: "proposed",
+        }),
+      );
+
+      const validation = await runValidate(
+        [
+          "--docs",
+          "docs/architecture/f-core",
+          "--citations",
+          "--proposal",
+          ".arcshape/proposals",
+          "--expect-base",
+          `arcshape:IF-RESERVE=${targetDigest}`,
+          "--format",
+          "json",
+        ],
+        { cwd: root, emit: false },
+      );
+      expect(validation.result.checks.proposal).toMatchObject({
+        status: "verified",
+        required: true,
+      });
+      expect(validation.result.checks.proposalCitations.required).toBe(true);
+      expect(
+        validation.result.checks.proposalCitations.coverage.consumers,
+      ).toContain("docs/architecture/f-core/F-CORE-validation-consumer.md");
     } finally {
       await rm(root, { recursive: true, force: true });
     }

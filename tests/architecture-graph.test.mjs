@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { execFileSync, spawn } from "node:child_process";
 import { futimes } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
+import fsPromises from "node:fs/promises";
 import {
   cp,
   mkdtemp,
@@ -17,7 +19,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import * as yaml from "js-yaml";
 import {
   compileArchitectureGraph,
@@ -50,7 +52,88 @@ async function project() {
   return realpath(root);
 }
 
+async function withCitationReadHook(path, hook, run) {
+  const originalOpen = fsPromises.open;
+  fsPromises.open = async (target, ...args) => {
+    const handle = await originalOpen(target, ...args);
+    const originalRead = handle.readFile.bind(handle);
+    handle.readFile = async (...readArgs) => {
+      const citationCapture =
+        String(target) === path &&
+        new Error().stack?.includes("buildCitationReferences");
+      if (citationCapture) await hook("before-read");
+      const bytes = await originalRead(...readArgs);
+      if (citationCapture) await hook("after-read");
+      return bytes;
+    };
+    return handle;
+  };
+  syncBuiltinESMExports();
+  try {
+    return await run();
+  } finally {
+    fsPromises.open = originalOpen;
+    syncBuiltinESMExports();
+  }
+}
+
 describe("architecture graph inventory and index", () => {
+  it("keeps explicit supplementary files exact and reports excluded selections", async () => {
+    const root = await project();
+    try {
+      await mkdir(join(root, "docs/architecture/proposals"), {
+        recursive: true,
+      });
+      await mkdir(join(root, ".arcshape/cache"), { recursive: true });
+      await writeFile(join(root, "README.md"), "Selected README\n");
+      await writeFile(join(root, "sibling.md"), "Not selected\n");
+      await writeFile(
+        join(root, "docs/architecture/proposals/draft.md"),
+        "Private proposal\n",
+      );
+      await writeFile(join(root, ".arcshape/cache/private.md"), "Cache\n");
+
+      const scope = await loadProjectScope(root, {
+        supplementaryFiles: ["README.md"],
+        supplementaryRoots: ["docs/architecture", ".arcshape/cache"],
+      });
+      expect(scope.traversalDiagnostics).toEqual([]);
+      expect(scope.consumerRoots).not.toContain(".");
+      expect(scope.inventory.map(({ path }) => path)).not.toContain(
+        "sibling.md",
+      );
+      expect(scope.inventory.map(({ path }) => path)).not.toContain(
+        "docs/architecture/proposals/draft.md",
+      );
+      expect(scope.inventory.map(({ path }) => path)).not.toContain(
+        ".arcshape/cache/private.md",
+      );
+      expect(scope.blockedSupplementaryPaths).toEqual([
+        ".arcshape/cache",
+        "docs/architecture/proposals",
+      ]);
+
+      const selected = scope.inventory.find(({ path }) => path === "README.md");
+      expect((await readScopedSource(scope, selected)).toString()).toBe(
+        "Selected README\n",
+      );
+      await expect(
+        readScopedSource(scope, {
+          path: "sibling.md",
+          roles: ["consumer"],
+        }),
+      ).rejects.toThrow("SOURCE_SCOPE_ESCAPE");
+      await expect(
+        readScopedSource(scope, {
+          path: ".arcshape/cache/private.md",
+          roles: ["consumer"],
+        }),
+      ).rejects.toThrow("SOURCE_SCOPE_EXCLUDED");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("keeps filesystem and provided-byte compilation graph output identical", async () => {
     const root = await project();
     try {
@@ -815,7 +898,7 @@ describe("architecture graph inventory and index", () => {
       expect(missing.status).toBe("missing");
       await expect(readdir(cacheDir)).rejects.toMatchObject({ code: "ENOENT" });
       await mkdir(cacheDir, { recursive: true });
-      const path = join(cacheDir, "index-v1.json");
+      const path = join(cacheDir, "index-v2.json");
       await writeFile(path, "not-json");
       const before = await readFile(path);
       const corrupt = await runArchitectureIndex(["--check"], { root });
@@ -827,7 +910,7 @@ describe("architecture graph inventory and index", () => {
       await writeFile(
         path,
         JSON.stringify({
-          cacheVersion: 1,
+          cacheVersion: 2,
           graphDigest: "sha256:forged",
           graph: { schema: "arcshape/graph-v1" },
         }),
@@ -849,7 +932,7 @@ describe("architecture graph inventory and index", () => {
       );
       const built = await runArchitectureIndex([], { root });
       expect(built.exitCode).toBe(0);
-      expect(built.path).toBe(join(root, ".arcshape/cache/index-v1.json"));
+      expect(built.path).toBe(join(root, ".arcshape/cache/index-v2.json"));
       expect(
         await readFile(join(root, ".arcshape/cache/.gitignore"), "utf8"),
       ).toBe("*\n!.gitignore\n");
@@ -858,6 +941,446 @@ describe("architecture graph inventory and index", () => {
         "current",
       );
       expect(await readFile(built.path)).toEqual(before);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("indexes complete located citation observations in the independent v2 cache", async () => {
+    const root = await project();
+    const architectureDirectory = join(
+      root,
+      "docs/architecture/01-introduction",
+    );
+    const validHash = `sha256-v1:${"a".repeat(64)}`;
+    const validMarker = `<!-- arcshape:cite id="a" hash="${validHash}" -->`;
+    const unsupportedMarker = `<!-- arcshape:cite id="a" hash="sha512-v1:${"b".repeat(64)}" -->`;
+    try {
+      const architectureSource = `${block("a")}\n🧭\n${validMarker}\n`;
+      await writeFile(join(architectureDirectory, "a.md"), architectureSource);
+      await writeFile(join(architectureDirectory, "empty.md"), block("empty"));
+      await mkdir(join(root, "openspec/consumers"), { recursive: true });
+      const consumerSource = `Consumer heading.\n\`\`\`md\n${validMarker}\n\`\`\`\nEscaped: \\<!-- arcshape:cite id="a" hash="${validHash}" -->\n${unsupportedMarker}\n<div>\n${validMarker}\n</div>\n<!-- arcshape:cite id="a" hash="${validHash}"\nCITATION-NARRATIVE-SENTINEL must not be indexed as marker text.`;
+      await writeFile(
+        join(root, "openspec/consumers/references.md"),
+        consumerSource,
+      );
+      await writeFile(
+        join(root, "openspec/consumers/invalid-utf8.md"),
+        Buffer.from([0x50, 0x72, 0x69, 0x76, 0x61, 0x74, 0x65, 0xff]),
+      );
+      await mkdir(join(root, ".arcshape/cache"), { recursive: true });
+      const legacyPath = join(root, ".arcshape/cache/index-v1.json");
+      await writeFile(legacyPath, "legacy cache remains untouched\n");
+
+      const compiled = await compileArchitectureGraph(root);
+      expect(compiled.diagnostics).toEqual([]);
+      const built = await runArchitectureIndex([], { root });
+      expect(built.exitCode).toBe(0);
+      expect(built.path).toBe(join(root, ".arcshape/cache/index-v2.json"));
+      expect(JSON.stringify(built.graph)).toBe(JSON.stringify(compiled.graph));
+
+      const cacheBytes = await readFile(built.path);
+      const cache = JSON.parse(cacheBytes.toString("utf8"));
+      const { citationReferences } = cache;
+      const expectedSources = compiled.graph.inventory
+        .filter(
+          (item) =>
+            item.roles.includes("architecture") ||
+            item.roles.includes("consumer"),
+        )
+        .map(({ path }) => path);
+      expect(citationReferences.sources.map(({ source }) => source)).toEqual(
+        expectedSources,
+      );
+      expect(citationReferences).toMatchObject({
+        version: 1,
+        parserVersion: "arcshape-native-citation-locations-v1",
+        inventoryFingerprint: compiled.graph.inventoryFingerprint,
+        sourceCount: expectedSources.length,
+        referenceCount: 4,
+        unavailableSourceCount: 1,
+      });
+
+      const sourceIndex = new Map(
+        citationReferences.sources.map((source) => [source.source, source]),
+      );
+      const architecturePath = "docs/architecture/01-introduction/a.md";
+      const architectureRecord = sourceIndex.get(architecturePath);
+      const architectureReference = architectureRecord.references[0];
+      const expectedStart = architectureSource.indexOf(validMarker);
+      const expectedLine = architectureSource
+        .slice(0, expectedStart)
+        .split("\n").length;
+      const expectedColumn =
+        expectedStart - architectureSource.lastIndexOf("\n", expectedStart - 1);
+      expect(architectureReference).toMatchObject({
+        source: architecturePath,
+        sourceDigest: compiled.graph.inventory.find(
+          (item) => item.path === architecturePath,
+        ).rawDigest,
+        startOffset: expectedStart,
+        endOffset: expectedStart + validMarker.length,
+        line: expectedLine,
+        column: expectedColumn,
+        syntaxState: "valid",
+        targetId: "arcshape:a",
+        hash: validHash,
+        diagnostics: [],
+        diagnosticsOmitted: 0,
+      });
+      expect(
+        sourceIndex.get("docs/architecture/01-introduction/empty.md"),
+      ).toMatchObject({
+        state: "checked",
+        references: [],
+      });
+      const consumerReferences = sourceIndex.get(
+        "openspec/consumers/references.md",
+      );
+      expect(
+        consumerReferences.references.map(({ syntaxState }) => syntaxState),
+      ).toEqual(["unsupported", "valid", "malformed"]);
+      expect(consumerReferences.references[1]).toMatchObject({
+        targetId: "arcshape:a",
+        hash: validHash,
+      });
+      expect(
+        consumerReferences.references[2].diagnostics.map(({ code }) => code),
+      ).toContain("UNTERMINATED_COMMENT");
+      expect(sourceIndex.get("openspec/consumers/invalid-utf8.md")).toEqual({
+        source: "openspec/consumers/invalid-utf8.md",
+        sourceDigest: compiled.graph.inventory.find(
+          (item) => item.path === "openspec/consumers/invalid-utf8.md",
+        ).rawDigest,
+        state: "unavailable",
+        diagnostics: [{ code: "INVALID_UTF8", line: 1, column: 1 }],
+      });
+      expect(cache.graphDigest).toBe(
+        `sha256:${createHash("sha256")
+          .update(JSON.stringify(compiled.graph))
+          .digest("hex")}`,
+      );
+      expect(cache.citationReferencesDigest).toBe(
+        `sha256:${createHash("sha256")
+          .update(JSON.stringify(citationReferences))
+          .digest("hex")}`,
+      );
+      expect(cacheBytes.toString("utf8")).not.toContain(
+        "CITATION-NARRATIVE-SENTINEL",
+      );
+      expect(await readFile(legacyPath, "utf8")).toBe(
+        "legacy cache remains untouched\n",
+      );
+      expect((await runArchitectureIndex(["--check"], { root })).status).toBe(
+        "current",
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects legacy and incomplete citation caches read-only and keeps cached queries parser-free", async () => {
+    const root = await project();
+    const sourcePath = join(root, "docs/architecture/01-introduction/a.md");
+    const cacheDirectory = join(root, ".arcshape/cache");
+    const legacyPath = join(cacheDirectory, "index-v1.json");
+    const currentPath = join(cacheDirectory, "index-v2.json");
+    try {
+      await writeFile(
+        sourcePath,
+        `${block("a")}\n<!-- arcshape:cite id="a" hash="sha256-v1:${"a".repeat(64)}" -->\n`,
+      );
+      await mkdir(cacheDirectory, { recursive: true });
+      await writeFile(legacyPath, "legacy bytes\n");
+      expect((await runArchitectureIndex(["--check"], { root })).status).toBe(
+        "missing",
+      );
+      const legacyGraph = await loadFreshArchitectureGraph(root);
+      expect(legacyGraph.source).toBe("memory");
+      expect(await readFile(legacyPath, "utf8")).toBe("legacy bytes\n");
+
+      const built = await runArchitectureIndex([], { root });
+      expect(built.exitCode).toBe(0);
+      const validBytes = await readFile(currentPath);
+      const duplicateCache = JSON.parse(validBytes.toString("utf8"));
+      duplicateCache.citationReferences.sources.push(
+        duplicateCache.citationReferences.sources[0],
+      );
+      duplicateCache.citationReferencesDigest = `sha256:${createHash("sha256")
+        .update(JSON.stringify(duplicateCache.citationReferences))
+        .digest("hex")}`;
+      const duplicateBytes = `${JSON.stringify(duplicateCache, null, 2)}\n`;
+      await writeFile(currentPath, duplicateBytes);
+      const rejected = await loadFreshArchitectureGraph(root);
+      expect(rejected.source).toBe("memory");
+      expect(rejected.graph).toEqual(
+        selectArchitectureLifecycle(built.graph).graph,
+      );
+      expect((await runArchitectureIndex(["--check"], { root })).status).toBe(
+        "stale-or-corrupt",
+      );
+      expect(await readFile(currentPath, "utf8")).toBe(duplicateBytes);
+      expect(await readFile(legacyPath, "utf8")).toBe("legacy bytes\n");
+
+      const outOfScopeCache = JSON.parse(validBytes.toString("utf8"));
+      outOfScopeCache.citationReferences.sources[0].source =
+        "outside/not-a-consumer.md";
+      outOfScopeCache.citationReferencesDigest = `sha256:${createHash("sha256")
+        .update(JSON.stringify(outOfScopeCache.citationReferences))
+        .digest("hex")}`;
+      const outOfScopeBytes = `${JSON.stringify(outOfScopeCache, null, 2)}\n`;
+      await writeFile(currentPath, outOfScopeBytes);
+      expect((await runArchitectureIndex(["--check"], { root })).status).toBe(
+        "stale-or-corrupt",
+      );
+      expect((await loadFreshArchitectureGraph(root)).source).toBe("memory");
+      expect(await readFile(currentPath, "utf8")).toBe(outOfScopeBytes);
+
+      const incompleteCache = JSON.parse(validBytes.toString("utf8"));
+      delete incompleteCache.citationReferences;
+      delete incompleteCache.citationReferencesDigest;
+      const incompleteBytes = `${JSON.stringify(incompleteCache, null, 2)}\n`;
+      await writeFile(currentPath, incompleteBytes);
+      expect((await runArchitectureIndex(["--check"], { root })).status).toBe(
+        "stale-or-corrupt",
+      );
+      expect((await loadFreshArchitectureGraph(root)).source).toBe("memory");
+      expect(await readFile(currentPath, "utf8")).toBe(incompleteBytes);
+
+      const missingValidTargetCache = JSON.parse(validBytes.toString("utf8"));
+      const validReference = missingValidTargetCache.citationReferences.sources
+        .flatMap((source) => source.references ?? [])
+        .find((reference) => reference.syntaxState === "valid");
+      expect(validReference).toBeDefined();
+      delete validReference.targetId;
+      missingValidTargetCache.citationReferencesDigest = `sha256:${createHash(
+        "sha256",
+      )
+        .update(JSON.stringify(missingValidTargetCache.citationReferences))
+        .digest("hex")}`;
+      const missingValidTargetBytes = `${JSON.stringify(missingValidTargetCache, null, 2)}\n`;
+      await writeFile(currentPath, missingValidTargetBytes);
+      expect((await runArchitectureIndex(["--check"], { root })).status).toBe(
+        "stale-or-corrupt",
+      );
+      expect((await loadFreshArchitectureGraph(root)).source).toBe("memory");
+      expect(await readFile(currentPath, "utf8")).toBe(missingValidTargetBytes);
+
+      await writeFile(currentPath, validBytes);
+      const loaderPath = join(root, "block-citation-imports.mjs");
+      await writeFile(
+        loaderPath,
+        `export async function resolve(specifier, context, nextResolve) {\n  if (specifier === "marked" || specifier === "parse5" || /citations\\/(?:parser|verify)\\.mjs$/.test(specifier)) throw new Error("CITATION_PARSER_IMPORTED_DURING_METADATA_QUERY");\n  return nextResolve(specifier, context);\n}\n`,
+      );
+      const queryModule = pathToFileURL(
+        fileURLToPath(
+          new URL(
+            "../packages/cli/src/architecture-artifacts/queries.mjs",
+            import.meta.url,
+          ),
+        ),
+      ).href;
+      const graphModule = pathToFileURL(
+        fileURLToPath(
+          new URL(
+            "../packages/cli/src/architecture-artifacts/graph.mjs",
+            import.meta.url,
+          ),
+        ),
+      ).href;
+      const script = `import { loadFreshArchitectureGraph } from ${JSON.stringify(graphModule)};\nimport { runArchitectureQuery } from ${JSON.stringify(queryModule)};\nconst snapshot = await loadFreshArchitectureGraph(process.cwd());\nif (!snapshot.graph || snapshot.source !== "cache") process.exit(1);\nlet output = "";\nconst result = await runArchitectureQuery(["context", "--id", "a", "--format", "json"], { root: process.cwd(), stdout: { write: value => output += value }, stderr: { write: value => process.stderr.write(value) } });\nif (result.exitCode !== 0 || !JSON.parse(output).items.some(item => item.id === "arcshape:a")) process.exit(2);`;
+      execFileSync(
+        process.execPath,
+        [
+          "--no-warnings",
+          "--experimental-loader",
+          pathToFileURL(loaderPath).href,
+          "--input-type=module",
+          "-e",
+          script,
+        ],
+        { cwd: root, encoding: "utf8", timeout: 20_000 },
+      );
+      expect(await readFile(currentPath)).toEqual(validBytes);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("invalidates citation indexes for same-time edits and ignored or untracked consumer changes", async () => {
+    const root = await project();
+    const consumerDirectory = join(root, "openspec/consumers");
+    const consumerPath = join(consumerDirectory, "reference.md");
+    const ignoredPath = join(consumerDirectory, "ignored.md");
+    const untrackedPath = join(consumerDirectory, "new.md");
+    const cachePath = join(root, ".arcshape/cache/index-v2.json");
+    try {
+      await mkdir(consumerDirectory, { recursive: true });
+      const firstConsumer = `Reference source with a live marker.\n<!-- arcshape:cite id="a" hash="sha256-v1:${"a".repeat(64)}" -->\n`;
+      await writeFile(consumerPath, firstConsumer);
+      const firstBuild = await runArchitectureIndex([], { root });
+      expect(firstBuild.exitCode).toBe(0);
+      const firstBytes = await readFile(cachePath);
+      const handle = await open(consumerPath, "r+");
+      try {
+        const originalTime = (await handle.stat()).mtime;
+        const updated = firstConsumer.replace(
+          "Reference source",
+          "Reference sample",
+        );
+        expect(Buffer.byteLength(updated)).toBe(
+          Buffer.byteLength(firstConsumer),
+        );
+        await handle.write(updated, 0, "utf8");
+        await new Promise((resolve, reject) => {
+          futimes(handle.fd, originalTime, originalTime, (error) =>
+            error ? reject(error) : resolve(),
+          );
+        });
+      } finally {
+        await handle.close();
+      }
+      expect((await runArchitectureIndex(["--check"], { root })).status).toBe(
+        "stale-or-corrupt",
+      );
+      expect(await readFile(cachePath)).toEqual(firstBytes);
+
+      await writeFile(
+        join(root, ".gitignore"),
+        "openspec/consumers/ignored.md\n",
+      );
+      await writeFile(ignoredPath, firstConsumer);
+      await writeFile(untrackedPath, firstConsumer);
+      expect((await runArchitectureIndex(["--check"], { root })).status).toBe(
+        "stale-or-corrupt",
+      );
+      const secondBuild = await runArchitectureIndex([], { root });
+      expect(secondBuild.exitCode).toBe(0);
+      const indexedConsumers = JSON.parse(
+        await readFile(cachePath, "utf8"),
+      ).citationReferences.sources.map(({ source }) => source);
+      expect(indexedConsumers).toContain("openspec/consumers/ignored.md");
+      expect(indexedConsumers).toContain("openspec/consumers/new.md");
+
+      const secondBytes = await readFile(cachePath);
+      await rm(ignoredPath);
+      expect((await runArchitectureIndex(["--check"], { root })).status).toBe(
+        "stale-or-corrupt",
+      );
+      expect(await readFile(cachePath)).toEqual(secondBytes);
+      const thirdBuild = await runArchitectureIndex([], { root });
+      expect(thirdBuild.exitCode).toBe(0);
+      const finalConsumers = JSON.parse(
+        await readFile(cachePath, "utf8"),
+      ).citationReferences.sources.map(({ source }) => source);
+      expect(finalConsumers).not.toContain("openspec/consumers/ignored.md");
+      expect(finalConsumers).toContain("openspec/consumers/new.md");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("retries citation capture races before replacing the owned cache", async () => {
+    const root = await project();
+    const architecturePath = join(
+      root,
+      "docs/architecture/01-introduction/a.md",
+    );
+    const consumerPath = join(root, "openspec/z.md");
+    const addedConsumerPath = join(root, "openspec/added.md");
+    const unrelatedPath = join(root, "unrelated.txt");
+    const cacheDirectory = join(root, ".arcshape/cache");
+    const cachePath = join(cacheDirectory, "index-v2.json");
+    const readUnrelated = () => readFile(unrelatedPath, "utf8");
+    const cacheFiles = async () => (await readdir(cacheDirectory)).sort();
+    try {
+      await mkdir(join(root, "openspec"), { recursive: true });
+      await writeFile(architecturePath, block("a"));
+      await writeFile(consumerPath, "Initial consumer.\n");
+      await writeFile(unrelatedPath, "Keep these bytes.\n");
+      expect((await runArchitectureIndex([], { root })).exitCode).toBe(0);
+
+      let captures = 0;
+      const retried = await withCitationReadHook(
+        consumerPath,
+        async (phase) => {
+          if (phase !== "after-read") return;
+          captures += 1;
+          if (captures === 1) {
+            await writeFile(architecturePath, `${block("a")}After capture.\n`);
+            await writeFile(addedConsumerPath, "Added during capture.\n");
+          }
+        },
+        () => runArchitectureIndex([], { root }),
+      );
+      expect(retried.exitCode).toBe(0);
+      expect(captures).toBe(2);
+      const coherentCache = await readFile(cachePath);
+      const coherent = JSON.parse(coherentCache.toString("utf8"));
+      const architectureBytes = await readFile(architecturePath);
+      const addedBytes = await readFile(addedConsumerPath);
+      expect(coherent.graph.inventory).toContainEqual(
+        expect.objectContaining({
+          path: "docs/architecture/01-introduction/a.md",
+          rawDigest: `sha256:${createHash("sha256").update(architectureBytes).digest("hex")}`,
+        }),
+      );
+      expect(coherent.citationReferences.sources).toContainEqual(
+        expect.objectContaining({
+          source: "openspec/added.md",
+          sourceDigest: `sha256:${createHash("sha256").update(addedBytes).digest("hex")}`,
+        }),
+      );
+      expect(await readUnrelated()).toBe("Keep these bytes.\n");
+      expect(await cacheFiles()).toEqual([".gitignore", "index-v2.json"]);
+
+      captures = 0;
+      const exhausted = await withCitationReadHook(
+        consumerPath,
+        async (phase) => {
+          if (phase !== "after-read") return;
+          captures += 1;
+          await writeFile(
+            architecturePath,
+            `${block("a")}Changed during attempt ${captures}.\n`,
+          );
+        },
+        () => runArchitectureIndex([], { root }),
+      );
+      expect(exhausted.exitCode).toBe(1);
+      expect(exhausted.diagnostics).toContainEqual(
+        expect.objectContaining({ code: "SOURCE_CHANGED", field: "source" }),
+      );
+      expect(captures).toBe(2);
+      expect(await readFile(cachePath)).toEqual(coherentCache);
+      expect(await readUnrelated()).toBe("Keep these bytes.\n");
+      expect(await cacheFiles()).toEqual([".gitignore", "index-v2.json"]);
+
+      captures = 0;
+      const captureRetried = await withCitationReadHook(
+        consumerPath,
+        async (phase) => {
+          if (phase !== "before-read" || captures > 0) return;
+          captures += 1;
+          await writeFile(consumerPath, "Changed before captured read.\n");
+        },
+        () => runArchitectureIndex([], { root }),
+      );
+      expect(captureRetried.exitCode).toBe(0);
+      expect(captures).toBe(1);
+      const finalCache = JSON.parse(
+        (await readFile(cachePath)).toString("utf8"),
+      );
+      const consumerBytes = await readFile(consumerPath);
+      expect(finalCache.citationReferences.sources).toContainEqual(
+        expect.objectContaining({
+          source: "openspec/z.md",
+          sourceDigest: `sha256:${createHash("sha256").update(consumerBytes).digest("hex")}`,
+        }),
+      );
+      expect(await readUnrelated()).toBe("Keep these bytes.\n");
+      expect(await cacheFiles()).toEqual([".gitignore", "index-v2.json"]);
     } finally {
       await rm(root, { recursive: true, force: true });
     }
@@ -2142,7 +2665,7 @@ describe("architecture graph inventory and index", () => {
       );
 
       await runArchitectureIndex([], { root });
-      const cachePath = join(root, ".arcshape/cache/index-v1.json");
+      const cachePath = join(root, ".arcshape/cache/index-v2.json");
       const cache = JSON.parse(await readFile(cachePath, "utf8"));
       cache.graph.compilerVersion = "a03-1";
       cache.graphDigest = `sha256:${createHash("sha256")

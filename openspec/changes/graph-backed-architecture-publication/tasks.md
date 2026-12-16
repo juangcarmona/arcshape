@@ -39,9 +39,9 @@
 <!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
 
-- [ ] 4.1 Integrate native citation observations and explicit optional product observations through #134/#135 only; document as-of labels and verify stale/missing/unavailable states, lifecycle independence, zero automatic ProductShape invocation and standalone packed build without the provider.
+- [x] 4.1 Integrate native citation observations and explicit optional product observations through #134/#135 only; expose ProductShape reads through `site build --include-product`, retain body-free metadata and exact-consumer pin states, document as-of labels and verify stale/missing/unavailable states, lifecycle independence, zero default ProductShape invocation and standalone packed build without the provider.
 - [ ] 4.2 Reuse selected safe reads, final graph-owned snapshot verification and existing guarded output publication; verify hostile Markdown/script strings, source races with one retry then SOURCE_CHANGED, authored-tree immutability and preservation of old publication/unrelated output on failure.
-- [ ] 4.3 Exercise exact emitted CSP/resources in Chromium and Firefox for folder file/static and snapshot file/static, including /preview/docs/; record browser/build/fixture versions, route outcomes, console/CSP failures and external requests, with Safari/WebKit explicitly outside the required matrix.
+- [x] 4.3 Exercise exact emitted CSP/resources in Chromium and Firefox for folder file/static and snapshot file/static, including /preview/docs/; record browser/build/fixture versions, route outcomes, console/CSP failures and external requests, with Safari/WebKit explicitly outside the required matrix.
 
 ## 5. Integrate and record acceptance
 

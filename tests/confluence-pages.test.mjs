@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createHash } from "node:crypto";
 import {
   cp,
   mkdir,
@@ -129,6 +130,7 @@ describe("multi-page Confluence sync", () => {
     expect(index.body.storage.value).toContain(
       "/wiki/pages/viewpage.action?pageId=",
     );
+    expect(index.body.storage.value).toContain("ArcShape source provenance");
 
     const manifest = JSON.parse(
       await readFile(
@@ -158,7 +160,224 @@ describe("multi-page Confluence sync", () => {
     const result = await syncConfluencePages({ ...options, dryRun: true });
     expect(result.exitCode).toBe(1);
     expect(result.outcomes[0].action).toBe("conflict");
-  });
+  }, 30_000);
+
+  it("stops after a source changes during the first remote create and records the created page", async () => {
+    const source = join(
+      root,
+      "docs/architecture/01-introduction-and-goals/README.md",
+    );
+    const baseFetch = global.fetch;
+    let changed = false;
+    vi.stubGlobal("fetch", async (input, init = {}) => {
+      const response = await baseFetch(input, init);
+      if (!changed && init.method === "POST") {
+        changed = true;
+        await writeFile(
+          source,
+          `${await readFile(source, "utf8")}\nConcurrent source edit.\n`,
+        );
+      }
+      return response;
+    });
+    const result = await syncConfluencePages({
+      baseUrl: "https://example.atlassian.net/wiki",
+      spaceId: "space",
+      parentId: "parent",
+      titlePrefix: "ArcShape",
+    });
+    expect(result.exitCode).toBe(1);
+    expect(pages.size).toBe(1);
+    expect(result.outcomes[0]).toMatchObject({
+      action: "created",
+      pageId: "1",
+      stop: true,
+    });
+    const manifest = JSON.parse(
+      await readFile(
+        join(root, ".arcshape/confluence-sync/space-parent.json"),
+        "utf8",
+      ),
+    );
+    expect(Object.keys(manifest.pages)).toEqual([
+      "docs/architecture/01-introduction-and-goals/README.md",
+    ]);
+  }, 30_000);
+
+  it("retains first-pass pages when a source changes during forward-link resolution", async () => {
+    await mkdir(join(root, "docs/extra"), { recursive: true });
+    const source = join(root, "docs/extra/forward-source.md");
+    const original = "# Forward link source\n\n[Target](forward-target.md)\n";
+    await writeFile(source, original);
+    await writeFile(
+      join(root, "docs/extra/forward-target.md"),
+      "# Forward link target\n",
+    );
+    const baseFetch = global.fetch;
+    let targetReads = 0;
+    let changed = false;
+    let completedPageCount = 0;
+    let writesAfterEdit = 0;
+    vi.stubGlobal("fetch", async (input, init = {}) => {
+      const url = new URL(input);
+      const method = init.method ?? "GET";
+      if (changed && (method === "POST" || method === "PUT"))
+        writesAfterEdit += 1;
+
+      const target = [...pages.values()].find((page) =>
+        page.title.includes("Forward link source"),
+      );
+      const isTargetRead =
+        method === "GET" &&
+        target &&
+        url.pathname.endsWith(`/api/v2/pages/${target.id}`);
+      const response = await baseFetch(input, init);
+      if (isTargetRead) {
+        targetReads += 1;
+        if (targetReads === 2) {
+          changed = true;
+          completedPageCount = pages.size;
+          await writeFile(source, `${original}\nConcurrent source edit.\n`);
+        }
+      }
+      return response;
+    });
+
+    const result = await syncConfluencePages({
+      baseUrl: "https://example.atlassian.net/wiki",
+      spaceId: "space",
+      parentId: "parent",
+      titlePrefix: "ArcShape",
+      include: ["docs/extra"],
+    });
+
+    const targetOutcome = result.outcomes.find(
+      (outcome) => outcome.source === "docs/extra/forward-source.md",
+    );
+    expect(targetReads).toBe(2);
+    expect(result.exitCode).toBe(1);
+    expect(completedPageCount).toBeGreaterThan(1);
+    expect(writesAfterEdit).toBe(0);
+    expect(pages.size).toBe(completedPageCount);
+    expect(
+      result.outcomes.filter((outcome) => outcome.action === "created"),
+    ).toHaveLength(completedPageCount);
+    expect(targetOutcome).toMatchObject({
+      action: "created",
+      pageId: [...pages.values()].find((page) =>
+        page.title.includes("Forward link source"),
+      ).id,
+      stop: true,
+      followUp: {
+        action: "error",
+        stop: true,
+        reason:
+          "canonical sources changed before this page could be synchronized",
+      },
+    });
+  }, 30_000);
+
+  it("does not update a managed page when its source changes during the awaited GET", async () => {
+    const source = "docs/architecture/01-introduction-and-goals/README.md";
+    const sourcePath = join(root, source);
+    const original = await readFile(sourcePath);
+    const previousBody = "<p>Previously published content</p>";
+    const checksum = (value) =>
+      `sha256:${createHash("sha256").update(value).digest("hex")}`;
+    pages.set("101", {
+      id: "101",
+      title: "ArcShape — Introduction and goals",
+      spaceId: "space",
+      status: "current",
+      version: { number: 2 },
+      body: { storage: { value: previousBody } },
+    });
+    await mkdir(join(root, ".arcshape/confluence-sync"), { recursive: true });
+    await writeFile(
+      join(root, ".arcshape/confluence-sync/space-parent.json"),
+      `${JSON.stringify(
+        {
+          version: 1,
+          spaceId: "space",
+          parentId: "parent",
+          pages: {
+            [source]: {
+              pageId: "101",
+              title: "ArcShape — Introduction and goals",
+              digest: checksum(previousBody),
+              sourceDigest: checksum("older canonical source"),
+            },
+          },
+        },
+        null,
+        2,
+      )}\n`,
+    );
+    const baseFetch = global.fetch;
+    let changed = false;
+    let putCount = 0;
+    vi.stubGlobal("fetch", async (input, init = {}) => {
+      const response = await baseFetch(input, init);
+      const url = new URL(input);
+      if (init.method === "PUT") putCount += 1;
+      if (!changed && url.pathname.endsWith("/api/v2/pages/101")) {
+        changed = true;
+        await writeFile(sourcePath, `${original}\nConcurrent source edit.\n`);
+      }
+      return response;
+    });
+    const result = await syncConfluencePages({
+      baseUrl: "https://example.atlassian.net/wiki",
+      spaceId: "space",
+      parentId: "parent",
+      titlePrefix: "ArcShape",
+    });
+    expect(result.exitCode).toBe(1);
+    expect(result.outcomes[0]).toMatchObject({
+      action: "error",
+      pageId: "101",
+      stop: true,
+    });
+    expect(putCount).toBe(0);
+    expect(pages.get("101").body.storage.value).toBe(previousBody);
+  }, 20_000);
+
+  it("exports explicit supplementary Markdown through the shared safe projection", async () => {
+    await mkdir(join(root, "docs/extra"), { recursive: true });
+    await writeFile(
+      join(root, "docs/extra/technical-note.md"),
+      "# Extra note\n\n<script>alert(1)</script>\n",
+    );
+    const result = await syncConfluencePages({
+      baseUrl: "https://example.atlassian.net/wiki",
+      spaceId: "space",
+      parentId: "parent",
+      titlePrefix: "ArcShape",
+      include: ["docs/extra/technical-note.md"],
+    });
+    expect(result.exitCode).toBe(0);
+    const page = [...pages.values()].find((item) =>
+      item.title.includes("Extra note"),
+    );
+    expect(page).toBeTruthy();
+    expect(page.body.storage.value).toContain("ArcShape source provenance");
+    expect(page.body.storage.value).toContain("docs/extra/technical-note.md");
+    expect(page.body.storage.value).not.toContain("<script");
+  }, 30_000);
+
+  it("reports an excluded explicit include before accessing or writing a destination", async () => {
+    await mkdir(join(root, ".arcshape/cache"), { recursive: true });
+    await writeFile(join(root, ".arcshape/cache/private.md"), "# Private\n");
+    const result = await syncConfluencePages({
+      baseUrl: "https://example.atlassian.net/wiki",
+      spaceId: "space",
+      parentId: "parent",
+      include: [".arcshape/cache"],
+    });
+    expect(result.exitCode).toBe(1);
+    expect(result.outcomes[0].reason).toContain("blocked");
+    expect(pages.size).toBe(0);
+  }, 30_000);
 
   it("previews and publishes a repository update to a managed page", async () => {
     const options = {

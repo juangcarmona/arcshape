@@ -8,7 +8,6 @@ import {
   verifyArchitectureGraphSnapshot,
 } from "./graph.mjs";
 import { loadHistoricalArchitectureGraph } from "./history.mjs";
-import { evaluateArchitectureCitationSources } from "./citations/verify.mjs";
 import { computeArchitectureDigestV1 } from "./citations/digest-v1.mjs";
 import {
   ARC42_SECTIONS,
@@ -936,7 +935,7 @@ async function evaluateCurrentCitations(graph, scope, source) {
     }
   }
   return {
-    result: evaluateArchitectureCitationSources({
+    result: await evaluateArchitectureCitationSources({
       graph,
       scope,
       sourceBytes,
@@ -991,6 +990,12 @@ async function evaluateProposalCitations(
     sourceBytes,
     source: "proposal-overlay",
   });
+}
+
+async function evaluateArchitectureCitationSources(options) {
+  const { evaluateArchitectureCitationSources: evaluate } =
+    await import("./citations/verify.mjs");
+  return evaluate(options);
 }
 
 async function confirmProposalSourceBytes(scope, proposal) {
@@ -2284,7 +2289,7 @@ async function executeAttempt(root, command, query) {
     );
     const beforeCitations =
       historical?.state === "available"
-        ? evaluateArchitectureCitationSources({
+        ? await evaluateArchitectureCitationSources({
             graph: historical.citationGraph ?? beforeGraph,
             scope: historical.scope,
             sourceBytes: historical.sourceBytes,

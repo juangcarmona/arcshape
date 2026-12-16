@@ -5,7 +5,7 @@ export async function runSite(args, { packageRoot }) {
   const options = parseOptions(args);
   if (options.help) {
     process.stdout.write(
-      "Usage: arcshape site build [--docs <directory>] [--format snapshot|interactive] [--status current|proposed|superseded ...] [--diagram-engine auto|mermaid] [--out <html-file|directory>] [--title <name>] [--source-ref <ref>] [--site-base </path/>]\n       arcshape site diagrams [--docs <directory>] [--check]\n       arcshape site previews [--docs <directory>] [--check] (compatibility alias)\n\n",
+      "Usage: arcshape site build [--docs <directory>] [--format snapshot|interactive] [--status current|proposed|superseded ...] [--include-product] [--diagram-engine auto|mermaid] [--out <html-file|directory>] [--title <name>] [--source-ref <ref>] [--site-base </path/>]\n       arcshape site diagrams [--docs <directory>] [--check]\n       arcshape site previews [--docs <directory>] [--check] (compatibility alias)\n\n",
     );
     process.stdout.write(
       "Build a self-contained reader site from the canonical architecture Markdown.\n",
@@ -47,6 +47,7 @@ export async function runSite(args, { packageRoot }) {
   if (options.diagramEngine)
     argv.push("--diagram-engine", options.diagramEngine);
   for (const status of options.statuses ?? []) argv.push("--status", status);
+  if (options.includeProduct) argv.push("--include-product");
   if (options.title) argv.push("--title", options.title);
   if (options.sourceRef) argv.push("--source-ref", options.sourceRef);
   if (options.siteBase) argv.push("--site-base", options.siteBase);
@@ -70,6 +71,7 @@ function parseOptions(args) {
     const arg = args[index];
     if (arg === "--help" || arg === "-h") options.help = true;
     else if (arg === "--check") options.check = true;
+    else if (arg === "--include-product") options.includeProduct = true;
     else if (arg === "--status") {
       const value = args[index + 1];
       if (!value || value.startsWith("--"))

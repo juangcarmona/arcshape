@@ -67,6 +67,21 @@ npx arcshape validate --proposal docs/proposals --remove arcshape:CTX-OLD \
 
 Compatibility mode preserves the legacy default layout and selects link and citation checks only when requested. Strict mode always checks local links and native `arcshape:cite` pins; ProductShape starts only with `--citations` and selected PDaC pins or typed `productshape` bindings. Without `--citations`, a selected product reference is reported as not requested (and fails strict mode); a typed binding without a PDaC pin remains visible as unverified. A stale ProductShape citation is a warning in compatibility mode and an error in strict mode. JSON output adds `schemaVersion: "arcshape/validation-v1"`, named checks, coverage and provenance while retaining the legacy fields.
 
+Plan a bounded architecture adoption, then apply or roll it back explicitly:
+
+```sh
+npx arcshape upgrade --dry-run
+npx arcshape upgrade --dry-run --section-profile 01,05,09 --format json > upgrade-plan.json
+npx arcshape upgrade --apply upgrade-plan.json
+npx arcshape upgrade --rollback upgrade-plan.json
+```
+
+Planning is read-only and content-based; it does not treat the installed package version as proof that documents were migrated. The initial operation set can create a recognized project's absent `.arcshape/config.yaml` or append an explicitly requested `section-profile` while preserving the existing byte prefix. It does not extract narrative, move or rename documents, approve ADRs, or change native or ProductShape citations. Review flat or mixed layouts and ADR-like files outside section 09 manually. Apply accepts only a plan bound to the same physical repository and reconstructs its closed operation before writing. Its owned journal records exact preimages under `.arcshape/upgrades/`; `--rollback` restores only targets whose applied bytes still match. A conflicting later edit is retained and reported for manual recovery. Text reports stay within 16 KiB; `--format json` emits the full machine-readable plan.
+
+Package versions, capability manifests and provider configuration remain managed by their owning package and capability workflows. Upgrade planning records their selected state as evidence but does not update or regenerate them.
+
+An apply whose post-validation fails exits `1` with `status: "post-validation-failed"` and keeps its journal at `phase: "applied"`. It does not roll back automatically; inspect the report and use the explicit `--rollback` operation when the recorded target still matches the owned postcondition.
+
 Section coverage uses the optional `section-profile` in `.arcshape/config.yaml`. Without it, validation expects all twelve legacy sections; with it, only declared sections are required, while observed unlisted sections and typed artifacts remain visible and validated. Typed artifact membership does not expand the declared section profile, and untyped narrative remains supported.
 
 `--proposal` validates a read-only architecture overlay. Repeat `--remove ID` for each removal; removals can be validated without a proposal directory, and `--expect-base ID=sha256-v1:<digest>` supplies the shared compiler's guarded-base digest. The validator does not apply proposal files or modify the source tree. With `--format json`, diagnostics include the graph, citation and provider status details.
@@ -116,6 +131,21 @@ npx arcshape sync obsidian --vault ~/Documents/ObsidianVault --include docs/arch
 ```
 
 The sync stores a local manifest beside the exported notes, updates copies only while they still match the last ArcShape version, and reports local edits as conflicts.
+
+Repeat `--include` to select Markdown files or directories outside the architecture tree. Explicit selections use the same contained source inventory and exclusions as native architecture reads; private proposals and caches remain blocked, and an empty or partially excluded selection is reported before a destination is changed. `--status` can be repeated to select lifecycle states; the default is `current`. Obsidian preserves selected source bytes and adds a managed `_arcshape-provenance.md` note beside them. The version-1 sync manifest remains readable and tracks that generated note with the other managed files.
+
+Obsidian and both Confluence modes show source identity, lifecycle, content pin, native citation and navigation observations, and any explicitly requested ProductShape citation observation. Native ArcShape and ProductShape states remain separate. Use `--include-product` only when an additional ProductShape citation check is wanted and the repository's `.arcshape/config.yaml` permits the provider. A current pin reports matching content identity; it does not report approval or implementation conformance. Confluence renders escaped provenance before its normal sanitizer. Source-to-page links resolve when the selected page is managed in the same multi-page export; a single-page destination cannot promise page-level cross-links. Neither adapter represents an interactive Explorer, interactive diagram behavior, remote target acceptance, or human review as verified.
+
+External export coverage follows the shared Markdown source projection:
+
+| Source family                      | Export behavior                                                                                                                                           | Target limit                                                                                                             |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Reader architecture Markdown       | Architecture-role Markdown is selected; typed artifacts follow the chosen lifecycle states.                                                               | External targets receive Markdown and provenance, not the interactive reader or Explorer routes.                         |
+| Diagram and native-preview sources | Selected Markdown pages and their source links retain their source bytes in Obsidian; managed Markdown pages link to each other in multi-page Confluence. | Generated preview JSON, image bundles, and interactive diagram behavior are not separate export units.                   |
+| Section 09 ADRs and templates      | ADR Markdown under section 09 follows the architecture tree. ADRs elsewhere and standalone templates require an explicit `--include`.                     | External exports do not provide ADR authoring, review, or lifecycle controls.                                            |
+| Obsidian                           | Relative source mapping is based on the architecture root and selected include roots; source files are byte-for-byte copies.                              | Only Markdown source files are selected; caches, proposals, and excluded paths remain blocked.                           |
+| Confluence single page             | Selected architecture and supplementary Markdown render into one managed page.                                                                            | Page-level links and remote acceptance are not verified.                                                                 |
+| Confluence multi page              | An index, arc42 sections, and explicitly selected supplementary Markdown use stable repository-relative page keys.                                        | Internal links resolve only when their destination is among the managed pages; sanitization can remove unsupported HTML. |
 
 To publish architecture as an index with one child page per arc42 section, choose a Confluence parent page and set credentials in environment variables. Preview the page plan first:
 

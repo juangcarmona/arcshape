@@ -1,10 +1,12 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { JSDOM } from "jsdom";
 import createDOMPurify from "dompurify";
 import { marked } from "marked";
 import { loadDocs } from "../arc42-site/loadDocs.mjs";
+import { createCanonicalExportProjection } from "../arc42-site/export-projection.mjs";
+import { renderExportProvenance } from "./export-provenance.mjs";
 
 const window = new JSDOM("").window;
 const DOMPurify = createDOMPurify(window);
@@ -23,8 +25,28 @@ export async function runConfluenceSync(options) {
 
   const baseUrl = parseBaseUrl(options.baseUrl);
   const docsDir = join(process.cwd(), options.docs ?? "docs/architecture");
-  const docs = await loadDocs(docsDir, { root: process.cwd() });
-  const html = await renderPage(docs);
+  const projection = await createCanonicalExportProjection({
+    root: process.cwd(),
+    docsDir,
+    includes: options.include ?? [],
+    statuses: options.statuses,
+    includeProduct: options.includeProduct,
+  });
+  if (projection.blockedIncludes.length) {
+    const result = {
+      action: "conflict",
+      includeSelections: projection.blockedIncludes,
+      reason: "one or more explicit includes are blocked or empty",
+    };
+    printResult(result);
+    return { exitCode: 1, result };
+  }
+  const docs = await loadDocs(docsDir, {
+    root: process.cwd(),
+    scope: projection.scope,
+    statuses: projection.statuses,
+  });
+  const html = await renderPage(docs, projection, docsDir);
   const targetDigest = digest(html);
   const manifestPath = join(
     process.cwd(),
@@ -52,17 +74,30 @@ export async function runConfluenceSync(options) {
   const currentDigest = digest(currentHtml);
 
   if (currentDigest === targetDigest) {
-    if (!options.dryRun)
+    if (!options.dryRun) {
+      const freshness = await projection.verifyFresh();
+      if (!freshness.fresh) {
+        printResult({
+          action: "error",
+          pageId: String(page.id),
+          title: page.title,
+          reason: "canonical sources changed before Confluence synchronization",
+        });
+        return { exitCode: 1 };
+      }
       await writeManifest(manifestPath, {
         pageId: String(page.id),
         digest: targetDigest,
+        provenance: provenanceRecord(projection),
       });
+    }
     printResult({
       action: options.dryRun ? "dry-run-unchanged" : "unchanged",
       pageId: String(page.id),
       title: page.title,
       baseUrl: baseUrl.origin,
       sections: docs.sections.length,
+      provenance: projection.citationCoverage,
     });
     return { exitCode: 0 };
   }
@@ -96,8 +131,20 @@ export async function runConfluenceSync(options) {
       baseUrl: baseUrl.origin,
       sections: docs.sections.length,
       contentBytes: Buffer.byteLength(html),
+      provenance: projection.citationCoverage,
     });
     return { exitCode: 0 };
+  }
+
+  const freshness = await projection.verifyFresh();
+  if (!freshness.fresh) {
+    printResult({
+      action: "error",
+      pageId: String(page.id),
+      title: page.title,
+      reason: "canonical sources changed before Confluence synchronization",
+    });
+    return { exitCode: 1 };
   }
 
   const updateEndpoint = new URL(
@@ -143,6 +190,7 @@ export async function runConfluenceSync(options) {
   await writeManifest(manifestPath, {
     pageId: String(updatedPage.id),
     digest: syncedDigest,
+    provenance: provenanceRecord(projection),
   });
   printResult({
     action: "updated",
@@ -152,6 +200,7 @@ export async function runConfluenceSync(options) {
     sections: docs.sections.length,
     contentBytes: Buffer.byteLength(html),
     version: updatedPage.version.number,
+    provenance: projection.citationCoverage,
   });
   return { exitCode: 0 };
 }
@@ -166,7 +215,7 @@ async function getPage(endpoint, auth) {
   return response.json();
 }
 
-async function renderPage(docs) {
+async function renderPage(docs, projection, docsDir) {
   const parts = [`<h1>${escapeHtml(docs.readme.title)}</h1>`];
   for (const section of docs.sections) {
     parts.push(`<h2>${escapeHtml(section.title)}</h2>`);
@@ -176,6 +225,29 @@ async function renderPage(docs) {
       parts.push(await marked.parse(document.body));
     }
   }
+  const represented = new Set(
+    [
+      docs.readme.file,
+      ...docs.sections.flatMap((section) => [
+        section.file,
+        ...section.supporting.map((document) => document.file),
+      ]),
+    ].map((file) =>
+      relative(process.cwd(), join(docsDir, file)).split(sep).join("/"),
+    ),
+  );
+  for (const unit of projection.units) {
+    if (represented.has(unit.source)) continue;
+    const isSelected = projection.includeSelections.some((selection) =>
+      selection.kind === "file"
+        ? selection.path === unit.source
+        : unit.source.startsWith(`${selection.path}/`),
+    );
+    if (!isSelected) continue;
+    parts.push(`<h2>${escapeHtml(unit.source)}</h2>`);
+    parts.push(await marked.parse(unit.bytes.toString("utf8")));
+  }
+  parts.push(renderExportProvenance(projection));
   const sanitized = DOMPurify.sanitize(parts.join("\n"), {
     ALLOW_DATA_ATTR: false,
   });
@@ -226,6 +298,15 @@ async function writeManifest(path, manifest) {
     `${JSON.stringify({ version: 1, ...manifest }, null, 2)}\n`,
     { mode: 0o600 },
   );
+}
+
+function provenanceRecord(projection) {
+  return {
+    sourceFingerprint: projection.sourceFingerprint,
+    statuses: projection.statuses,
+    citationCoverage: projection.citationCoverage,
+    unsupported: projection.unsupported,
+  };
 }
 
 function digest(value) {
