@@ -999,7 +999,9 @@ describe("architecture graph inventory and index", () => {
         "nearby consumer\n",
       );
       if (process.platform !== "win32") {
-        await mkdir(join(root, "docs/architecture/Proposals"));
+        await mkdir(join(root, "docs/architecture/Proposals"), {
+          recursive: true,
+        });
         await writeFile(
           join(root, "docs/architecture/Proposals/kept.md"),
           block("case-different"),

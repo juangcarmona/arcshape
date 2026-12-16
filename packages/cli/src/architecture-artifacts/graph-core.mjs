@@ -546,16 +546,21 @@ async function loadProjectScopeWithInventoryReader(
       ...supplementaryRoots,
       ...supplementaryFiles,
     ].every(isNormalizedPosixPath);
-  const isExcluded = (path) =>
-    matcher.ignores(path) ||
-    DEFAULT_EXCLUDED_SUBTREES.some((excludedRoot) => {
-      if (useDefaultExclusionPrefixChecks && isNormalizedPosixPath(path))
-        return path === excludedRoot || path.startsWith(`${excludedRoot}/`);
-      return inside(excludedRoot, path);
-    }) ||
-    excludedSubtrees.some(
-      (excludedRoot) => path === excludedRoot || inside(excludedRoot, path),
+  const isExcluded = (path) => {
+    if (matcher.ignores(path)) return true;
+    const usePrefixChecksForPath =
+      useDefaultExclusionPrefixChecks && isNormalizedPosixPath(path);
+    return (
+      DEFAULT_EXCLUDED_SUBTREES.some((excludedRoot) =>
+        usePrefixChecksForPath
+          ? path === excludedRoot || path.startsWith(`${excludedRoot}/`)
+          : inside(excludedRoot, path),
+      ) ||
+      excludedSubtrees.some(
+        (excludedRoot) => path === excludedRoot || inside(excludedRoot, path),
+      )
     );
+  };
   const blockedSupplementaryPaths = new Set();
   const isSupplementarySelection = (path) =>
     supplementaryFiles.includes(path) ||
