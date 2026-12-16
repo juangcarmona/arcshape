@@ -5547,6 +5547,311 @@ describe("bounded architecture queries", () => {
     }
   }, 20_000);
 
+  impactIntegrationTest(
+    "keeps F-CORE dependants and a native consumer as before-only after a changed interface is deleted",
+    async () => {
+      const root = await fixture();
+      const artifacts = "docs/architecture/f-core/artifacts";
+      const interfacePath = `${artifacts}/IF-RESERVE.md`;
+      const consumerPath = "docs/consumers/reservation.md";
+      const git = (args) =>
+        execFileSync("git", args, {
+          cwd: root,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "pipe"],
+          env: {
+            ...process.env,
+            ...(args[0] === "commit"
+              ? {
+                  GIT_AUTHOR_DATE: "2026-01-01T00:00:00Z",
+                  GIT_COMMITTER_DATE: "2026-01-01T00:00:00Z",
+                }
+              : {}),
+          },
+        }).trim();
+      const artifact = (id) => join(root, artifacts, `${id}.md`);
+      try {
+        const baseInterface = await readFile(artifact("IF-RESERVE"), "utf8");
+        const baseDigest = `sha256-v1:${createHash("sha256")
+          .update(baseInterface.replace(/\r\n?/g, "\n"))
+          .digest("hex")}`;
+        await mkdir(join(root, "docs/consumers"), { recursive: true });
+        await writeFile(
+          join(root, consumerPath),
+          `<!-- arcshape:cite id="IF-RESERVE" hash="${baseDigest}" -->\n`,
+        );
+        git(["init", "--quiet"]);
+        git(["config", "user.name", "ArcShape Test"]);
+        git(["config", "user.email", "test@example.invalid"]);
+        git(["config", "core.autocrlf", "false"]);
+        git(["config", "commit.gpgsign", "false"]);
+        git([
+          "add",
+          "--all",
+          "--",
+          "docs/architecture/f-core/artifacts",
+          consumerPath,
+        ]);
+        git(["commit", "--quiet", "-m", "F-CORE history base"]);
+        const base = git(["rev-parse", "HEAD"]);
+
+        const changedInterface = baseInterface
+          .replace(
+            "summary: Accepts a reservation request and returns its stable result.",
+            "summary: Accepts a revised reservation request and returns its stable result.",
+          )
+          .replace(
+            "Inference: the documented relationship and behavior follow from the synthetic contract above.",
+            "Inference: the revised documented relationship and behavior follow from the synthetic contract above.",
+          );
+        await writeFile(artifact("IF-RESERVE"), changedInterface);
+
+        const removeFieldValue = async (id, value) => {
+          const path = artifact(id);
+          const source = await readFile(path, "utf8");
+          const updated = source.replace(value, "");
+          expect(updated).not.toBe(source);
+          await writeFile(path, updated);
+        };
+        await removeFieldValue(
+          "BLK-reservation",
+          "implements-interfaces:\n  - IF-RESERVE\n",
+        );
+        await removeFieldValue("CONN-reservation", "  interface: IF-RESERVE\n");
+        await removeFieldValue("CONCEPT-idempotency", "  - IF-RESERVE\n");
+        await removeFieldValue("ADR-0002", "  - IF-RESERVE\n");
+        await removeFieldValue("ADR-0000", "  - IF-RESERVE\n");
+        await removeFieldValue("ADR-0001", "  - IF-RESERVE\n");
+        await removeFieldValue("CONSTRAINT-idempotency", "  - IF-RESERVE\n");
+        await removeFieldValue("VIEW-runtime", "  - IF-RESERVE\n");
+        await removeFieldValue("VIEW-structure", "  - IF-RESERVE\n");
+        git(["add", "--all", "--", "docs/architecture/f-core/artifacts"]);
+        git([
+          "commit",
+          "--quiet",
+          "-m",
+          "F-HISTORY revise reservation contract",
+        ]);
+        const changedRevision = git(["rev-parse", "HEAD"]);
+
+        const changed = await query(root, [
+          "impact",
+          "--id",
+          "IF-RESERVE",
+          "--against",
+          base,
+          "--depth",
+          "0",
+          "--format",
+          "json",
+        ]);
+        expect(changed.exitCode, changed.error).toBe(0);
+        expect(
+          JSON.parse(changed.output).changes.history.artifacts[
+            "arcshape:IF-RESERVE"
+          ],
+        ).toMatchObject({
+          content: { kind: "field-and-body-change", fields: ["summary"] },
+        });
+
+        await rm(artifact("IF-RESERVE"));
+        const deleted = await query(root, [
+          "impact",
+          "--id",
+          "IF-RESERVE",
+          "--against",
+          base,
+          "--direction",
+          "both",
+          "--depth",
+          "3",
+          "--limit",
+          "100",
+          "--max-bytes",
+          "65536",
+          ...[
+            "implements-interfaces",
+            "destination.interface",
+            "applies-to",
+            "decides-for",
+            "relationship",
+            "uses-scenario",
+            "affects",
+          ].flatMap((relation) => ["--relation", relation]),
+          "--format",
+          "json",
+        ]);
+        expect(deleted.exitCode, deleted.error).toBe(0);
+        const report = JSON.parse(deleted.output);
+        expect(report.states).toMatchObject({
+          before: { state: "available", provenance: { revision: base } },
+          current: { state: "current" },
+        });
+        expect(
+          report.changes.history.artifacts["arcshape:IF-RESERVE"],
+        ).toMatchObject({
+          kind: "deletion",
+        });
+
+        const expectedBeforePaths = [
+          {
+            candidate: "arcshape:BLK-reservation",
+            steps: [
+              [
+                "BLK-reservation",
+                "implements-interfaces",
+                "IF-RESERVE",
+                `${artifacts}/BLK-reservation.md`,
+              ],
+            ],
+          },
+          {
+            candidate: "arcshape:CONN-reservation",
+            steps: [
+              [
+                "CONN-reservation",
+                "destination.interface",
+                "IF-RESERVE",
+                `${artifacts}/CONN-reservation.md`,
+              ],
+            ],
+          },
+          {
+            candidate: "arcshape:CONCEPT-idempotency",
+            steps: [
+              [
+                "CONCEPT-idempotency",
+                "applies-to",
+                "IF-RESERVE",
+                `${artifacts}/CONCEPT-idempotency.md`,
+              ],
+            ],
+          },
+          {
+            candidate: "arcshape:ADR-0002",
+            steps: [
+              [
+                "ADR-0002",
+                "decides-for",
+                "IF-RESERVE",
+                `${artifacts}/ADR-0002.md`,
+              ],
+            ],
+          },
+          {
+            candidate: "arcshape:CONSTRAINT-idempotency",
+            steps: [
+              [
+                "CONSTRAINT-idempotency",
+                "applies-to",
+                "IF-RESERVE",
+                `${artifacts}/CONSTRAINT-idempotency.md`,
+              ],
+            ],
+          },
+          {
+            candidate: "arcshape:RUN-retry",
+            steps: [
+              [
+                "CONN-reservation",
+                "destination.interface",
+                "IF-RESERVE",
+                `${artifacts}/CONN-reservation.md`,
+              ],
+              [
+                "RUN-retry",
+                "relationship",
+                "CONN-reservation",
+                `${artifacts}/RUN-retry.md`,
+              ],
+            ],
+          },
+          {
+            candidate: "arcshape:QSC-reservation",
+            steps: [
+              [
+                "CONN-reservation",
+                "destination.interface",
+                "IF-RESERVE",
+                `${artifacts}/CONN-reservation.md`,
+              ],
+              [
+                "RUN-retry",
+                "relationship",
+                "CONN-reservation",
+                `${artifacts}/RUN-retry.md`,
+              ],
+              [
+                "QSC-reservation",
+                "uses-scenario",
+                "RUN-retry",
+                `${artifacts}/QSC-reservation.md`,
+              ],
+            ],
+          },
+          {
+            candidate: "arcshape:RISK-reservation",
+            steps: [
+              [
+                "BLK-reservation",
+                "implements-interfaces",
+                "IF-RESERVE",
+                `${artifacts}/BLK-reservation.md`,
+              ],
+              [
+                "RISK-reservation",
+                "affects",
+                "BLK-reservation",
+                `${artifacts}/RISK-reservation.md`,
+              ],
+            ],
+          },
+        ];
+        const beforePaths = report.candidates.flatMap((candidate) =>
+          (candidate.paths ?? [])
+            .filter((path) => path.state === "before")
+            .map((path) => ({
+              candidate: candidate.id,
+              steps: path.steps.map((step) => [
+                step.from.replace(/^arcshape:/, ""),
+                step.relation,
+                step.to.replace(/^arcshape:/, ""),
+                step.source,
+              ]),
+            })),
+        );
+        for (const expected of expectedBeforePaths)
+          expect(beforePaths, expected.candidate).toContainEqual(expected);
+        expect(
+          report.candidates.flatMap((candidate) =>
+            (candidate.paths ?? []).filter((path) => path.state === "current"),
+          ),
+        ).toEqual([]);
+
+        expect(report.citations.before.observations).toContainEqual(
+          expect.objectContaining({
+            consumer: consumerPath,
+            targetId: "arcshape:IF-RESERVE",
+            status: "current",
+            targetPath: interfacePath,
+            targetLifecycle: "current",
+          }),
+        );
+        expect(report.citations.current.observations).not.toContainEqual(
+          expect.objectContaining({
+            consumer: consumerPath,
+            status: "current",
+          }),
+        );
+        expect(report.states.before.provenance.revision).toBe(base);
+        expect(report.states.current.provenance.snapshot).toBeTruthy();
+        expect(changedRevision).toMatch(/^[0-9a-f]{40,64}$/);
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+  );
+
   it("retains independently expected F-CORE paths and consumers when a guarded proposal removes an interface", async () => {
     const root = await fixture();
     const git = (args) =>
