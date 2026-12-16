@@ -5559,6 +5559,7 @@ describe("bounded architecture queries", () => {
       const artifacts = "docs/architecture/f-core/artifacts";
       const interfacePath = `${artifacts}/IF-RESERVE.md`;
       const consumerPath = "docs/consumers/reservation.md";
+      const legacyPath = "docs/architecture/04-section-04/legacy-notes.md";
       const git = (args) =>
         execFileSync("git", args, {
           cwd: root,
@@ -5581,6 +5582,13 @@ describe("bounded architecture queries", () => {
           .update(baseInterface.replace(/\r\n?/g, "\n"))
           .digest("hex")}`;
         await mkdir(join(root, "docs/consumers"), { recursive: true });
+        await mkdir(join(root, "docs/architecture/04-section-04"), {
+          recursive: true,
+        });
+        await writeFile(
+          join(root, legacyPath),
+          "# Legacy reservation notes\n\nHistorical architecture narrative.\n",
+        );
         await writeFile(
           join(root, consumerPath),
           `<!-- arcshape:cite id="IF-RESERVE" hash="${baseDigest}" -->\n`,
@@ -5594,6 +5602,7 @@ describe("bounded architecture queries", () => {
           "add",
           "--all",
           "--",
+          legacyPath,
           "docs/architecture/f-core/artifacts",
           consumerPath,
         ]);
@@ -5668,6 +5677,10 @@ describe("bounded architecture queries", () => {
         const changed = await query(root, historyImpactArgs);
         expect(changed.exitCode, changed.error).toBe(0);
         const changedReport = JSON.parse(changed.output);
+        expect(changedReport.coverage.states).toMatchObject({
+          before: { untypedArchitectureSources: 1 },
+          current: { untypedArchitectureSources: 1 },
+        });
         expect(
           changedReport.changes.history.artifacts["arcshape:IF-RESERVE"],
         ).toMatchObject({
@@ -5678,6 +5691,10 @@ describe("bounded architecture queries", () => {
         const deleted = await query(root, historyImpactArgs);
         expect(deleted.exitCode, deleted.error).toBe(0);
         const report = JSON.parse(deleted.output);
+        expect(report.coverage.states).toMatchObject({
+          before: { untypedArchitectureSources: 1 },
+          current: { untypedArchitectureSources: 0 },
+        });
         expect(report.states).toMatchObject({
           before: { state: "available", provenance: { revision: base } },
           current: { state: "current" },
