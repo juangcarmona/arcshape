@@ -2076,7 +2076,7 @@ async function writeUpgradeCheckpointInstrumentation(
   return {
     canonicalPublicBin,
     loaderUrl: pathToFileURL(await realpath(loaderPath)).href,
-    preloadPath: await realpath(preloadPath),
+    preloadPath: pathToFileURL(await realpath(preloadPath)).href,
     wrapperUrl: pathToFileURL(await realpath(wrapperPath)).href,
     upgradeModuleUrl: new URL(
       "./upgrade.mjs",
