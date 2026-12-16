@@ -2608,7 +2608,7 @@ describe("bounded architecture queries", () => {
     }
   });
 
-  it("validates canonical F-CORE replacements through impact with scoped citations", async () => {
+  const validateCanonicalFcoreReplacements = async () => {
     const root = await fixture();
     try {
       const targetPath = join(
@@ -2719,7 +2719,13 @@ describe("bounded architecture queries", () => {
     } finally {
       await rm(root, { recursive: true, force: true });
     }
-  });
+  };
+
+  it(
+    "validates canonical F-CORE replacements through impact with scoped citations",
+    validateCanonicalFcoreReplacements,
+    productMetadataFixtureTimeout,
+  );
 });
 
 describe("optional ProductShape context", () => {
