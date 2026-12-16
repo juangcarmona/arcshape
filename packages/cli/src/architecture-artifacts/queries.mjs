@@ -692,11 +692,37 @@ function withinBudget(
   const accepted = [];
   let index = 0;
   let skipped = 0;
+  let minimumUnitBytes;
+  const makeResult = (processed, items, skippedCount) => {
+    const remaining = skippedCount + candidates.length - processed;
+    const result = {
+      ...base,
+      items,
+      omissions: remaining
+        ? {
+            count: remaining,
+            reason: skippedCount
+              ? "whole-unit-too-large-or-budget"
+              : omitReason,
+          }
+        : { count: 0 },
+      hasMore: candidates.length > processed,
+      ...(candidates.length > processed
+        ? { cursor: base.nextCursor(processed) }
+        : {}),
+    };
+    finalize?.(result);
+    delete result.nextCursor;
+    return result;
+  };
   for (; index < candidates.length && accepted.length < maxItems;) {
     const candidate = candidates[index];
-    const next = { ...base, items: [...accepted, candidate] };
-    if (Buffer.byteLength(serialize(next, format), "utf8") > maxBytes) {
+    const next = makeResult(index + 1, [...accepted, candidate], skipped);
+    const nextOutput = serialize(next, format);
+    const nextBytes = Buffer.byteLength(nextOutput, "utf8");
+    if (nextBytes > maxBytes) {
       if (accepted.length > 0) break;
+      minimumUnitBytes ??= nextBytes;
       skipped++;
       index++;
       continue;
@@ -704,52 +730,32 @@ function withinBudget(
     accepted.push(candidate);
     index++;
   }
-  const remaining = skipped + candidates.length - index;
-  const result = {
-    ...base,
-    items: accepted,
-    omissions: remaining
-      ? {
-          count: remaining,
-          reason: skipped ? "whole-unit-too-large-or-budget" : omitReason,
-        }
-      : { count: 0 },
-    hasMore: candidates.length > index,
-    ...(candidates.length > index ? { cursor: base.nextCursor(index) } : {}),
-  };
-  finalize?.(result);
-  delete result.nextCursor;
+  const result = makeResult(index, accepted, skipped);
   let output = serialize(result, format);
-  if (Buffer.byteLength(output, "utf8") > maxBytes) {
-    const mandatory = { ...base, items: [] };
-    delete mandatory.nextCursor;
-    let minimum = Buffer.byteLength(
-      serialize(
+  if (accepted.length === 0 && minimumUnitBytes > maxBytes) {
+    const minimum = minimumUnitBytes;
+    const small = {
+      kind: base.kind,
+      snapshot: base.snapshot,
+      items: [],
+      diagnostics: [
         {
-          ...mandatory,
-          diagnostics: [
-            { code: "BUDGET_TOO_SMALL", message: "Required minimum." },
-          ],
+          code: "BUDGET_TOO_SMALL",
+          message: `Required minimum is ${minimum} bytes.`,
         },
-        format,
-      ),
-      "utf8",
-    );
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const required = {
-        ...mandatory,
-        diagnostics: [
-          {
-            code: "BUDGET_TOO_SMALL",
-            message: `Required minimum is ${minimum} bytes.`,
-          },
-        ],
-        requiredMinimum: minimum,
-      };
-      const measured = Buffer.byteLength(serialize(required, format), "utf8");
-      if (measured === minimum) break;
-      minimum = measured;
-    }
+      ],
+      requiredMinimum: minimum,
+    };
+    output = serialize(small, format);
+    return { result: small, output, tooSmall: true };
+  }
+  if (Buffer.byteLength(output, "utf8") > maxBytes) {
+    const minimum =
+      minimumUnitBytes ??
+      Buffer.byteLength(
+        serialize(makeResult(index, accepted, skipped), format),
+        "utf8",
+      );
     const small = {
       kind: base.kind,
       snapshot: base.snapshot,

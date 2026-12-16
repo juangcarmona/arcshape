@@ -207,6 +207,58 @@ describe("bounded architecture queries", () => {
     }
   }, 20_000); // Multi-command scope fixture on slower hosted runners.
 
+  it("reports the complete minimum when a page cannot fit the requested byte budget", async () => {
+    const root = await fixture();
+    try {
+      const consumerRoot = `design-readers/${"reference-".repeat(24)}`;
+      await mkdir(join(root, consumerRoot), { recursive: true });
+      await mkdir(join(root, ".arcshape"), { recursive: true });
+      await writeFile(
+        join(root, ".arcshape/config.yaml"),
+        `schema: arcshape/v1\narchitecture-roots: [docs/architecture]\nconsumer-roots: [${consumerRoot}]\n`,
+      );
+      const artifactPath = join(
+        root,
+        "docs/architecture/f-core/artifacts/IF-RESERVE.md",
+      );
+      const source = await readFile(artifactPath, "utf8");
+      await writeFile(
+        artifactPath,
+        source.replace(
+          "status: current\n",
+          "status: current\ntags: [critical]\n",
+        ),
+      );
+      const args = [
+        "artifacts",
+        "list",
+        "--format",
+        "json",
+        "--limit",
+        "1",
+        "--tag",
+        "critical",
+      ];
+      const tooSmall = await query(root, [...args, "--max-bytes", "1024"]);
+      expect(tooSmall.exitCode, tooSmall.output).toBe(1);
+      const failure = JSON.parse(tooSmall.output);
+      expect(failure.diagnostics[0].code).toBe("BUDGET_TOO_SMALL");
+      expect(failure.requiredMinimum).toBeGreaterThan(1024);
+
+      const fitting = await query(root, [...args, "--max-bytes", "2048"]);
+      expect(fitting.exitCode, fitting.error).toBe(0);
+      expect(Buffer.byteLength(fitting.output, "utf8")).toBeLessThanOrEqual(
+        2048,
+      );
+      expect(failure.requiredMinimum).toBe(
+        Buffer.byteLength(fitting.output, "utf8"),
+      );
+      expect(JSON.parse(fitting.output).items).toHaveLength(1);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 20_000); // Multi-command fixture includes independent budget probes.
+
   it("uses the independent F-CORE expected paths for decision selection and omits unrelated views and default history", async () => {
     const root = await fixture();
     try {
