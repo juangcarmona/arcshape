@@ -20,11 +20,13 @@ import { join } from "node:path";
 import * as yaml from "js-yaml";
 import {
   compileArchitectureGraph,
+  compileArchitectureGraphFromSources,
   createProposalGraph,
   isPathWithin,
   loadFreshArchitectureGraph,
   loadProjectScope,
   readRepositoryEvidence,
+  readScopedSource,
   runArchitectureIndex,
   selectArchitectureLifecycle,
   verifyArchitectureGraphSnapshot,
@@ -44,6 +46,26 @@ async function project() {
 }
 
 describe("architecture graph inventory and index", () => {
+  it("keeps filesystem and provided-byte compilation graph output identical", async () => {
+    const root = await project();
+    try {
+      const source = join(root, "docs/architecture/01-introduction/current.md");
+      await writeFile(source, block("current"));
+      const filesystem = await compileArchitectureGraph(root);
+      const scope = await loadProjectScope(root);
+      const sources = new Map();
+      for (const item of scope.inventory.filter((entry) =>
+        entry.roles.includes("architecture"),
+      ))
+        sources.set(item.path, await readScopedSource(scope, item));
+      const provided = compileArchitectureGraphFromSources(scope, sources);
+      expect(provided.diagnostics).toEqual(filesystem.diagnostics);
+      expect(provided.graph).toEqual(filesystem.graph);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("rejects unsafe roots and keeps valid trailing-slash normalization bounded", async () => {
     const root = await project();
     try {

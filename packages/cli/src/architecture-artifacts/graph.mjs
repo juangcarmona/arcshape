@@ -681,8 +681,7 @@ function buildGraphSnapshot(
   return { graph: diagnostics.length ? null : graph, diagnostics, scope };
 }
 
-async function compileOnce(root, options) {
-  const scope = await loadProjectScope(root, options);
+export function compileArchitectureGraphFromSources(scope, sourceEntries) {
   const diagnostics = [
     ...scope.configDiagnostics,
     ...(scope.traversalDiagnostics ?? []),
@@ -692,24 +691,22 @@ async function compileOnce(root, options) {
   const bodyRanges = new Map();
   const inventory = scope.inventory.map((item) => ({ ...item }));
   const inventoryByPath = new Map(inventory.map((item) => [item.path, item]));
-  for (const path of scope.files) {
-    let bytes;
-    try {
-      bytes = await readContainedBytes(scope.root, path);
-    } catch (error) {
+  for (const item of inventory.filter((source) =>
+    source.roles.includes("architecture"),
+  )) {
+    const path = item.path;
+    const bytes = sourceEntries.get(path);
+    if (!Buffer.isBuffer(bytes)) {
       diagnostics.push({
         code: "SOURCE_CHANGED",
-        file: slash(relative(scope.root, path)),
+        file: path,
         field: "source",
-        message: `Architecture source could not be read safely (${error.message}).`,
+        message: "Architecture source bytes are unavailable to the compiler.",
       });
       continue;
     }
     const source = bytes.toString("utf8");
-    const parsed = parseArtifactMarkdown(
-      source,
-      slash(relative(scope.root, path)),
-    );
+    const parsed = parseArtifactMarkdown(source, path);
     if (!parsed.typed || !Object.hasOwn(parsed.metadata ?? {}, "type")) {
       const sourceInventory = inventoryByPath.get(parsed.file);
       if (sourceInventory) sourceInventory.classification = "untyped-source";
@@ -722,7 +719,7 @@ async function compileOnce(root, options) {
     }
     const sourceInventory = inventoryByPath.get(parsed.file);
     if (sourceInventory) sourceInventory.classification = "typed-artifact";
-    const relativeParts = relative(scope.root, path).split(sep);
+    const relativeParts = path.split("/");
     const sectionPart = relativeParts
       .slice(0, -1)
       .find((part) => /^(0[1-9]|1[0-2])(?:-|$)/.test(part));
@@ -752,6 +749,32 @@ async function compileOnce(root, options) {
     bodyRanges,
     diagnostics,
   );
+}
+
+async function compileOnce(root, options) {
+  const scope = await loadProjectScope(root, options);
+  const sourceEntries = new Map();
+  for (const path of scope.files) {
+    let bytes;
+    try {
+      bytes = await readContainedBytes(scope.root, path);
+    } catch (error) {
+      return {
+        graph: null,
+        diagnostics: [
+          {
+            code: "SOURCE_CHANGED",
+            file: slash(relative(scope.root, path)),
+            field: "source",
+            message: `Architecture source could not be read safely (${error.message}).`,
+          },
+        ],
+        scope,
+      };
+    }
+    sourceEntries.set(slash(relative(scope.root, path)), bytes);
+  }
+  return compileArchitectureGraphFromSources(scope, sourceEntries);
 }
 
 export async function compileArchitectureGraph(
