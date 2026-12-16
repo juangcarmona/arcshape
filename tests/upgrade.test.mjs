@@ -18,7 +18,10 @@ import { resolve } from "node:path";
 import { Writable } from "node:stream";
 import { pathToFileURL } from "node:url";
 import * as yaml from "js-yaml";
+import { createArchitectureCitation } from "../packages/cli/src/architecture-artifacts/citations/create.mjs";
+import { verifyArchitectureCitations } from "../packages/cli/src/architecture-artifacts/citations/verify.mjs";
 import { runUpgrade } from "../packages/cli/src/bin/upgrade.mjs";
+import { verifyProductProviderCitations } from "../packages/cli/src/product-provider-v1.mjs";
 
 const roots = [];
 const require = createRequire(import.meta.url);
@@ -52,6 +55,115 @@ async function adopter() {
     { recursive: true },
   );
   return root;
+}
+async function seedCitationStates(root) {
+  const architecture = resolve(root, "docs/architecture");
+  const section = resolve(architecture, "01-introduction-and-goals");
+  const target = resolve(section, "CTX-upgrade-preservation.md");
+  await writeFile(
+    target,
+    `---\nid: CTX-UPGRADE-PRESERVATION\ntype: context-definition\ntitle: Upgrade preservation\nsummary: Typed target for lifecycle preservation tests\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: A resolvable local citation target.\n---\nThis target remains unchanged through adoption recovery.\n`,
+  );
+  const consumerRelative =
+    "docs/architecture/01-introduction-and-goals/README.md";
+  const nativePin = await createArchitectureCitation({
+    root,
+    id: "CTX-UPGRADE-PRESERVATION",
+    consumer: consumerRelative,
+  });
+  expect(nativePin.ok, JSON.stringify(nativePin)).toBe(true);
+  const consumer = resolve(root, consumerRelative);
+  await writeFile(
+    consumer,
+    `${await readFile(consumer, "utf8")}\n${nativePin.text}\n`,
+  );
+  await writeFile(
+    resolve(section, "native-stale.md"),
+    `# Stale native reference\n\n<!-- arcshape:cite id="CTX-UPGRADE-PRESERVATION" hash="sha256-v1:${"0".repeat(64)}" -->\n`,
+  );
+
+  await mkdir(resolve(root, "docs/product"), { recursive: true });
+  await cp(
+    new URL("../docs/product/model", import.meta.url),
+    resolve(root, "docs/product/model"),
+    { recursive: true },
+  );
+  await cp(new URL("../.product", import.meta.url), resolve(root, ".product"), {
+    recursive: true,
+  });
+  await mkdir(resolve(root, "node_modules/@prodshape"), { recursive: true });
+  const providerLink = resolve(root, "node_modules/@prodshape/cli");
+  await symlink(resolve("node_modules/@prodshape/cli"), providerLink, "dir");
+  await mkdir(resolve(root, ".arcshape"), { recursive: true });
+  await writeFile(
+    resolve(root, ".arcshape/config.yaml"),
+    "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+  );
+
+  const productId = "FR-ARC42-DOCUMENTATION";
+  const inspect = spawnSync(
+    process.execPath,
+    [productShapeCliPath, "inspect", productId, "--format", "json"],
+    { cwd: root, encoding: "utf8" },
+  );
+  expect(inspect.status, inspect.stderr).toBe(0);
+  const currentDigest = JSON.parse(inspect.stdout).digest;
+  const emitProductPin = (digest) =>
+    spawnSync(
+      process.execPath,
+      [productShapeCliPath, "cite", "--id", productId, "--digest", digest],
+      { cwd: root, encoding: "utf8" },
+    );
+  const currentProductPin = emitProductPin(currentDigest);
+  const staleProductPin = emitProductPin(`sha256:${"0".repeat(64)}`);
+  expect(currentProductPin.status, currentProductPin.stderr).toBe(0);
+  expect(staleProductPin.status, staleProductPin.stderr).toBe(0);
+  await writeFile(
+    resolve(section, "product-current.md"),
+    `# Current ProductShape reference\n\n<!-- pdac-scope: cited -->\n<!-- ${currentProductPin.stdout.trim()} -->\n`,
+  );
+  await writeFile(
+    resolve(section, "product-stale.md"),
+    `# Stale ProductShape reference\n\n<!-- pdac-scope: cited -->\n<!-- ${staleProductPin.stdout.trim()} -->\n`,
+  );
+  return { providerLink, productId };
+}
+async function expectLiveCitationStates(root, providerLink, productId) {
+  const native = await verifyArchitectureCitations({ root });
+  expect(native.citations).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        targetId: "arcshape:CTX-UPGRADE-PRESERVATION",
+        status: "current",
+      }),
+      expect.objectContaining({
+        consumer: "docs/architecture/01-introduction-and-goals/native-stale.md",
+        targetId: "arcshape:CTX-UPGRADE-PRESERVATION",
+        status: "stale",
+      }),
+    ]),
+  );
+  const providerPath = resolve(providerLink, "dist/bin.js");
+  const currentProduct = await verifyProductProviderCitations({
+    root,
+    consumer: "docs/architecture/01-introduction-and-goals/product-current.md",
+    cliPath: providerPath,
+  });
+  expect(currentProduct).toMatchObject({
+    availability: "available",
+    referenceState: "current",
+    report: { citations: [{ id: productId, status: "current" }] },
+  });
+  const staleProduct = await verifyProductProviderCitations({
+    root,
+    consumer: "docs/architecture/01-introduction-and-goals/product-stale.md",
+    cliPath: providerPath,
+  });
+  expect(staleProduct).toMatchObject({
+    availability: "available",
+    referenceState: "stale",
+    report: { citations: [{ id: productId, status: "stale" }] },
+  });
 }
 async function fileInventory(root, directory = root, result = []) {
   for (const name of (await readdir(directory, { withFileTypes: true })).sort(
@@ -1051,23 +1163,15 @@ describe("native architecture upgrade", () => {
     ).rejects.toMatchObject({ code: "ENOENT" });
   });
 
+  const realCitationChildInterruptionTimeoutMs =
+    process.platform === "win32" ? 60_000 : 30_000;
+
   it.each(["prepared", "published"])(
     "resumes a real child interruption after the %s checkpoint",
     async (phase) => {
       const root = await adopter();
+      const { providerLink, productId } = await seedCitationStates(root);
       const architectureRoot = resolve(root, "docs/architecture");
-      const intro = resolve(
-        architectureRoot,
-        "01-introduction-and-goals/README.md",
-      );
-      await writeFile(
-        intro,
-        `${await readFile(intro, "utf8")}\n<!-- arcshape:cite id="LOCAL-REF" hash="sha256-v1:${"a".repeat(64)}" -->\n<!-- pdac:cite id="LOCAL-REF" digest="sha256:${"b".repeat(64)}" -->\n`,
-      );
-      await cp(
-        new URL("../tests/fixtures/f-citations/current.md", import.meta.url),
-        resolve(architectureRoot, "01-introduction-and-goals/current-pin.md"),
-      );
       await mkdir(
         resolve(architectureRoot, "01-introduction-and-goals/diagrams"),
         { recursive: true },
@@ -1085,9 +1189,6 @@ describe("native architecture upgrade", () => {
         "# Local history\nKeep this decision record in place.\n",
       );
       const providerConfigRoot = resolve(root, ".product");
-      await cp(new URL("../.product", import.meta.url), providerConfigRoot, {
-        recursive: true,
-      });
       await writeFile(
         resolve(providerConfigRoot, "provider-mappings.json"),
         '{"externalMappings":[{"name":"shared","path":"../shared"}]}\n',
@@ -1098,6 +1199,8 @@ describe("native architecture upgrade", () => {
         '{"schema":"arcshape/agent-capabilities-v1","capabilities":[]}\n',
       );
       const authoredBefore = await fileInventory(root, architectureRoot);
+      const productModelRoot = resolve(root, "docs/product/model");
+      const productModelBefore = await fileInventory(root, productModelRoot);
       const providerConfigBefore = await fileInventory(
         root,
         providerConfigRoot,
@@ -1108,6 +1211,9 @@ describe("native architecture upgrade", () => {
         );
         expect(await fileInventory(root, providerConfigRoot)).toEqual(
           providerConfigBefore,
+        );
+        expect(await fileInventory(root, productModelRoot)).toEqual(
+          productModelBefore,
         );
         expect(
           await readFile(
@@ -1124,10 +1230,18 @@ describe("native architecture upgrade", () => {
           '{"schema":"arcshape/agent-capabilities-v1","capabilities":[]}\n',
         );
       };
-      const report = await runUpgrade(["--format", "json"], {
-        cwd: root,
-        emit: false,
-      });
+      const originalConfig = await readFile(
+        resolve(root, ".arcshape/config.yaml"),
+        "utf8",
+      );
+      await expectLiveCitationStates(root, providerLink, productId);
+      const report = await runUpgrade(
+        ["--section-profile", "01,05,09", "--format", "json"],
+        {
+          cwd: root,
+          emit: false,
+        },
+      );
       const planFile = resolve(root, "crash-plan.json");
       await writeFile(planFile, JSON.stringify(report.plan));
       const moduleUrl = pathToFileURL(
@@ -1166,6 +1280,7 @@ describe("native architecture upgrade", () => {
       );
       await expectInterruptedChild(child, interruptionMarker, phase);
       await expectAuthoredSourcesUnchanged();
+      await expectLiveCitationStates(root, providerLink, productId);
       expect(
         await runUpgrade(["--apply", planFile], { cwd: root, emit: false }),
       ).toMatchObject({
@@ -1174,15 +1289,24 @@ describe("native architecture upgrade", () => {
         validation: { valid: true },
       });
       await expectAuthoredSourcesUnchanged();
+      await expectLiveCitationStates(root, providerLink, productId);
       expect(
         await runUpgrade(["--apply", planFile], { cwd: root, emit: false }),
       ).toMatchObject({ exitCode: 0, status: "already-applied" });
+      await expectAuthoredSourcesUnchanged();
+      await expectLiveCitationStates(root, providerLink, productId);
       expect(
         await runUpgrade(["--rollback", planFile], { cwd: root, emit: false }),
       ).toMatchObject({ exitCode: 0, status: "rolled-back" });
       await expectAuthoredSourcesUnchanged();
+      expect(
+        await readFile(resolve(root, ".arcshape/config.yaml"), "utf8"),
+      ).toBe(originalConfig);
+      await expectLiveCitationStates(root, providerLink, productId);
     },
-    30_000,
+    // These real-child cases reverify native and ProductShape citations at
+    // each lifecycle boundary; allow Windows extra process-startup headroom.
+    realCitationChildInterruptionTimeoutMs,
   );
 
   it(
