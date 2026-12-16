@@ -479,6 +479,7 @@ describe("packed export compatibility", () => {
         expect(reapply.stdout).toContain(
           `Upgrade already-applied (${report.plan.planId})`,
         );
+        expect(await readFile(configPath)).toEqual(adoptedConfig);
         await expectByteInventory(root, authoredBeforeApply, [
           ".arcshape/config.yaml",
           ".arcshape/upgrades/",
