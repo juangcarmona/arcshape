@@ -19,6 +19,9 @@ import { runArchitectureQuery } from "../packages/cli/src/architecture-artifacts
 const example = resolve(
   "packages/cli/src/templates/architecture/examples/f-core",
 );
+// The full deterministic graph setup can take longer on Windows CI; this is not a query SLO.
+const globalRuleGraphFixtureTimeout =
+  process.platform === "win32" ? 60_000 : 30_000;
 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "arcshape-query-"));
@@ -1731,63 +1734,67 @@ describe("bounded architecture queries", () => {
     }
   }, 30_000); // Synthetic graph exercises the qualified identity ceiling.
 
-  it("bounds deterministic global-rule candidates without expanding a Cartesian graph", async () => {
-    const root = await fixture();
-    try {
-      const directory = join(root, "docs/architecture/f-core/artifacts");
-      const rootPath = join(directory, "CON-impact-global.md");
-      await writeFile(
-        rootPath,
-        '---\nid: CON-impact-global\ntype: constraint\ntitle: Global impact rule\nsummary: Rule for every architecture artifact.\narc42-section: "02"\nstatus: current\nstatement: Review every affected artifact.\napplies-to: ["*"]\n---\nGlobal rule.\n',
-      );
-      for (let index = 0; index < 520; index++) {
-        const id = `CTX-global-${String(index).padStart(3, "0")}`;
+  it(
+    "bounds deterministic global-rule candidates without expanding a Cartesian graph",
+    async () => {
+      const root = await fixture();
+      try {
+        const directory = join(root, "docs/architecture/f-core/artifacts");
+        const rootPath = join(directory, "CON-impact-global.md");
         await writeFile(
-          join(directory, `${id}.md`),
-          `---\nid: ${id}\ntype: building-block\ntitle: Global candidate ${index}\nsummary: Candidate reached by a compact global rule.\narc42-section: "03"\nstatus: current\nresponsibility: Global candidate.\n---\nCandidate.\n`,
+          rootPath,
+          '---\nid: CON-impact-global\ntype: constraint\ntitle: Global impact rule\nsummary: Rule for every architecture artifact.\narc42-section: "02"\nstatus: current\nstatement: Review every affected artifact.\napplies-to: ["*"]\n---\nGlobal rule.\n',
         );
+        for (let index = 0; index < 520; index++) {
+          const id = `CTX-global-${String(index).padStart(3, "0")}`;
+          await writeFile(
+            join(directory, `${id}.md`),
+            `---\nid: ${id}\ntype: building-block\ntitle: Global candidate ${index}\nsummary: Candidate reached by a compact global rule.\narc42-section: "03"\nstatus: current\nresponsibility: Global candidate.\n---\nCandidate.\n`,
+          );
+        }
+        const args = [
+          "impact",
+          "--id",
+          "CON-impact-global",
+          "--direction",
+          "outgoing",
+          "--depth",
+          "2",
+          "--format",
+          "json",
+        ];
+        const first = await query(root, args);
+        const second = await query(root, args);
+        expect(first.exitCode, first.error).toBe(0);
+        expect(second.output).toBe(first.output);
+        expect(Buffer.byteLength(first.output, "utf8")).toBeLessThanOrEqual(
+          16 * 1024,
+        );
+        const report = JSON.parse(first.output);
+        expect(report.coverage.report.candidateAdmission).toEqual({
+          distinctQualifiedIds: 500,
+          limit: 500,
+          truncated: true,
+          omittedCount: null,
+          omittedCountLowerBound: 1,
+        });
+        expect(
+          report.coverage.report.expandedIdentityCount,
+        ).toBeLessThanOrEqual(500);
+        expect(report.coverage.report.expansionWorkCount).toBeLessThanOrEqual(
+          1500,
+        );
+        expect(report.coverage.report.reviewComplete).toBe(false);
+        expect(report.candidates[0].paths[0].steps[0]).toMatchObject({
+          relation: "applies-to",
+          global: true,
+        });
+      } finally {
+        await rm(root, { recursive: true, force: true });
       }
-      const args = [
-        "impact",
-        "--id",
-        "CON-impact-global",
-        "--direction",
-        "outgoing",
-        "--depth",
-        "2",
-        "--format",
-        "json",
-      ];
-      const first = await query(root, args);
-      const second = await query(root, args);
-      expect(first.exitCode, first.error).toBe(0);
-      expect(second.output).toBe(first.output);
-      expect(Buffer.byteLength(first.output, "utf8")).toBeLessThanOrEqual(
-        16 * 1024,
-      );
-      const report = JSON.parse(first.output);
-      expect(report.coverage.report.candidateAdmission).toEqual({
-        distinctQualifiedIds: 500,
-        limit: 500,
-        truncated: true,
-        omittedCount: null,
-        omittedCountLowerBound: 1,
-      });
-      expect(report.coverage.report.expandedIdentityCount).toBeLessThanOrEqual(
-        500,
-      );
-      expect(report.coverage.report.expansionWorkCount).toBeLessThanOrEqual(
-        1500,
-      );
-      expect(report.coverage.report.reviewComplete).toBe(false);
-      expect(report.candidates[0].paths[0].steps[0]).toMatchObject({
-        relation: "applies-to",
-        global: true,
-      });
-    } finally {
-      await rm(root, { recursive: true, force: true });
-    }
-  }, 30_000);
+    },
+    globalRuleGraphFixtureTimeout,
+  );
 
   it("loads ProductShape metadata only on explicit current-state requests", async () => {
     const root = await fixture();
