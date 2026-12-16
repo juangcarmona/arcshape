@@ -98,6 +98,27 @@ consumers keep their existing results; they may only reuse lookup data after an
 owner-scoped parity test establishes identical observations, never as cached
 freshness or decision approval.
 
+### Compact representation of the existing v2 cache
+
+Write the existing `.arcshape/cache/index-v2.json` envelope as compact JSON plus
+one final LF. Preserve the current envelope version, key order, field values,
+graph and citation-reference digests, graph/compiler/contract identities, and
+atomic temporary-file replacement. This changes only whitespace in newly
+written cache files; graph, query, validation, and publication output remain
+unchanged. Do not add a cache version, timestamp shortcut, dependency, or new
+serializer.
+
+Keep reading existing pretty-printed v2 files. The current JSON parser and
+semantic digest checks accept either whitespace representation. Both
+`index --check` and cached read-only queries must accept valid old v2 files
+without rewriting them. Preserve all corruption, freshness, source-capture, and
+read-only checks. Prove this through the actual index build, check, and cached
+query paths: compare parsed envelope data and public outputs, retain old-cache
+bytes across check/query, and run the existing malformed-cache regressions.
+Measure the byte difference against the exact prior pretty serialization on a
+small owned fixture as a size diagnostic only; task 6.4 remains the separate
+full S/L performance qualification.
+
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 
 ### Preserve the full validation universe for proposals
@@ -131,7 +152,6 @@ tasks 5.2–5.4 and their accepted source-history semantics; no product drift or
 weakened relation rule is introduced.
 
 ## Risks / Trade-offs
-
 
 - [Portable content hashing increases warm-query filesystem work] → Preserve correctness first; use the admitted #142 measurements to target only qualified optimizations, and keep stale output impossible.
 - [Legacy reader discovery and graph discovery may classify files differently] → Extract a shared inventory contract and verify both consumers from the same fixtures, including unsupported typed outputs.

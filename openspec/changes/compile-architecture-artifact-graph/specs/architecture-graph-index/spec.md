@@ -110,6 +110,16 @@ ArcShape MUST provide an explicit `index` build for derived metadata, relation, 
 - **WHEN** a maintainer runs the index operation
 - **THEN** ArcShape writes only declared disposable cache paths and may create a cache-local ignore file without changing repository ignore policy
 
+#### Scenario: Compact version-2 cache serialization
+
+- **WHEN** ArcShape writes the existing version-2 index envelope
+- **THEN** it uses compact JSON followed by one LF, preserving the envelope fields and order, graph and citation-reference digests, and all parsed values without changing public graph or query output
+
+#### Scenario: Existing pretty version-2 cache remains readable
+
+- **WHEN** a valid version-2 cache uses the prior pretty-printed JSON representation
+- **THEN** `index --check` and cached read-only queries accept it without rewriting its bytes
+
 #### Scenario: Read-only cache miss
 
 - **WHEN** a read-only operation finds the index absent or unusable
