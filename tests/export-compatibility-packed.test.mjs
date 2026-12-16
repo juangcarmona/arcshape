@@ -87,6 +87,9 @@ describe("packed export compatibility", () => {
       { cwd: adopter, encoding: "utf8", timeout: 120_000 },
     );
     const packageDirectory = join(adopter, "node_modules/@arcshape/cli");
+    await expect(
+      lstat(join(adopter, "node_modules/@prodshape/cli")),
+    ).rejects.toMatchObject({ code: "ENOENT" });
     const installedPackage = JSON.parse(
       await readFile(join(packageDirectory, "package.json"), "utf8"),
     );
@@ -326,7 +329,14 @@ async function prepareOfflineAdopter(adopter, tarballPath, packRecord, pkg) {
     ),
   );
   const peerCachePath = "node_modules/tailwindcss";
-  const rootIntegrityByPath = lock.packages;
+  const rootIntegrityByPath = Object.fromEntries(
+    Object.entries(lock.packages)
+      .filter(([, record]) => record.integrity)
+      .map(([path, record]) => [path, record.integrity]),
+  );
+  lock.packages = Object.fromEntries(
+    Object.entries(lock.packages).filter(([, record]) => !record.dev),
+  );
   const adopterManifest = {
     name: packageName,
     version: "1.0.0",
@@ -359,7 +369,7 @@ async function prepareOfflineAdopter(adopter, tarballPath, packRecord, pkg) {
       continue;
     }
     expect(record.integrity, `cached package integrity: ${path}`).toBe(
-      rootIntegrityByPath[path]?.integrity,
+      rootIntegrityByPath[path],
     );
   }
   await writeFile(
