@@ -6,7 +6,16 @@ status: partial
 
 # Epic #129 isolated candidate
 
-Current verified runtime: `01dc42d64ebb27c36d80d4cb2857cece1776f341`.
+The latest follow-up ports the Sol-reviewed Windows consumer-path correction
+`774a857c462eb5f0f38cc784facf44b5ea360f77`. Queries and validation compare provider
+consumer paths using the host platform conventions while retaining exact IDs,
+digests and POSIX backslash semantics. Four functional fixtures receive Windows-only
+20-second allowances; product subprocess limits and performance targets stay unchanged.
+Sol's bounded functional review found no defects: 13 selected tests passed on Linux.
+Actual Windows execution and a complete pipeline on this follow-up remain pending.
+
+Latest complete-pipeline verification before that follow-up:
+`01dc42d64ebb27c36d80d4cb2857cece1776f341`.
 The complete standard pipeline passes **520 tests / 50 files**, schema generation,
 formatting, lint, typecheck and build (79.52 seconds for the test run). The first
 full run at this revision is retained as **519 passed / 1 failed**: the existing

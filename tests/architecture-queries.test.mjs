@@ -2259,103 +2259,110 @@ describe("optional ProductShape context", () => {
   const decisionArtifact = (ids) =>
     `---\nid: ADR-product-context\ntype: architecture-decision\ntitle: Product context decision\nsummary: Selects product-bound context inputs.\narc42-section: "09"\nstatus: current\ndecision: Retain the selected product context.\ndecides-for:\n${ids.map((id) => `  - ${id}`).join("\n")}\n---\nThe architecture decision remains locally owned.\n`;
 
-  it("retains located required bindings in ordinary and decision context without loading the provider", async () => {
-    const root = await fixture();
-    const requiredPath = join(
-      root,
-      "docs/architecture/f-core/artifacts/CTX-required-product.md",
-    );
-    const navigationPath = join(
-      root,
-      "docs/architecture/f-core/artifacts/CTX-product-navigation.md",
-    );
-    try {
-      await writeFile(requiredPath, requiredContext("CTX-required-product"));
-      await writeFile(
-        navigationPath,
-        `---\nid: TERM-product-navigation\ntype: technical-term\ntitle: Product navigation\nsummary: Optional external terminology link.\narc42-section: "01"\nstatus: current\ndefinition: A local navigation term.\nexternal-ref:\n  provider: productshape\n  id: ${productId}\n---\nLocal term.\n`,
+  it(
+    "retains located required bindings in ordinary and decision context without loading the provider",
+    async () => {
+      const root = await fixture();
+      const requiredPath = join(
+        root,
+        "docs/architecture/f-core/artifacts/CTX-required-product.md",
       );
-      const { calls } = await installProductProviderFixture(root);
-
-      const ordinary = await query(root, [
-        "context",
-        "--id",
-        "CTX-required-product",
-        "--format",
-        "json",
-      ]);
-      expect(ordinary.exitCode, ordinary.error).toBe(0);
-      const ordinaryReport = JSON.parse(ordinary.output);
-      expect(ordinaryReport.coverage).toMatchObject({
-        reviewComplete: false,
-        requiredProductBindingsCount: 1,
-        requiredProductBindings: [
-          {
-            qualifiedId: `productshape:${productId}`,
-            source:
-              "docs/architecture/f-core/artifacts/CTX-required-product.md",
-            field: "product-ref",
-            line: expect.any(Number),
-            state: "not-requested",
-          },
-        ],
-      });
-      expect(ordinaryReport.productProvider.state).toBe("not-requested");
-
-      await writeFile(
-        join(root, "docs/architecture/f-core/artifacts/ADR-product-context.md"),
-        decisionArtifact(["IF-RESERVE", "CTX-required-product"]),
+      const navigationPath = join(
+        root,
+        "docs/architecture/f-core/artifacts/CTX-product-navigation.md",
       );
-      const decision = await query(root, [
-        "context",
-        "--id",
-        "IF-RESERVE",
-        "--purpose",
-        "decision",
-        "--format",
-        "json",
-      ]);
-      expect(decision.exitCode, decision.error).toBe(0);
-      const decisionReport = JSON.parse(decision.output);
-      expect(
-        decisionReport.coverage.requiredProductBindings.map(
-          ({ source, state }) => ({ source, state }),
-        ),
-      ).toContainEqual({
-        source: "docs/architecture/f-core/artifacts/CTX-required-product.md",
-        state: "not-requested",
-      });
-      expect(decisionReport.coverage.reviewComplete).toBe(false);
+      try {
+        await writeFile(requiredPath, requiredContext("CTX-required-product"));
+        await writeFile(
+          navigationPath,
+          `---\nid: TERM-product-navigation\ntype: technical-term\ntitle: Product navigation\nsummary: Optional external terminology link.\narc42-section: "01"\nstatus: current\ndefinition: A local navigation term.\nexternal-ref:\n  provider: productshape\n  id: ${productId}\n---\nLocal term.\n`,
+        );
+        const { calls } = await installProductProviderFixture(root);
 
-      const filtered = await query(root, [
-        "context",
-        "--id",
-        "IF-RESERVE",
-        "--purpose",
-        "decision",
-        "--type",
-        "interface",
-        "--format",
-        "json",
-      ]);
-      expect(JSON.parse(filtered.output).coverage.reviewComplete).toBe(false);
-      const navigation = await query(root, [
-        "context",
-        "--id",
-        "TERM-product-navigation",
-        "--format",
-        "json",
-      ]);
-      expect(JSON.parse(navigation.output).coverage).not.toHaveProperty(
-        "requiredProductBindingsCount",
-      );
-      await expect(readFile(calls, "utf8")).rejects.toMatchObject({
-        code: "ENOENT",
-      });
-    } finally {
-      await rm(root, { recursive: true, force: true });
-    }
-  });
+        const ordinary = await query(root, [
+          "context",
+          "--id",
+          "CTX-required-product",
+          "--format",
+          "json",
+        ]);
+        expect(ordinary.exitCode, ordinary.error).toBe(0);
+        const ordinaryReport = JSON.parse(ordinary.output);
+        expect(ordinaryReport.coverage).toMatchObject({
+          reviewComplete: false,
+          requiredProductBindingsCount: 1,
+          requiredProductBindings: [
+            {
+              qualifiedId: `productshape:${productId}`,
+              source:
+                "docs/architecture/f-core/artifacts/CTX-required-product.md",
+              field: "product-ref",
+              line: expect.any(Number),
+              state: "not-requested",
+            },
+          ],
+        });
+        expect(ordinaryReport.productProvider.state).toBe("not-requested");
+
+        await writeFile(
+          join(
+            root,
+            "docs/architecture/f-core/artifacts/ADR-product-context.md",
+          ),
+          decisionArtifact(["IF-RESERVE", "CTX-required-product"]),
+        );
+        const decision = await query(root, [
+          "context",
+          "--id",
+          "IF-RESERVE",
+          "--purpose",
+          "decision",
+          "--format",
+          "json",
+        ]);
+        expect(decision.exitCode, decision.error).toBe(0);
+        const decisionReport = JSON.parse(decision.output);
+        expect(
+          decisionReport.coverage.requiredProductBindings.map(
+            ({ source, state }) => ({ source, state }),
+          ),
+        ).toContainEqual({
+          source: "docs/architecture/f-core/artifacts/CTX-required-product.md",
+          state: "not-requested",
+        });
+        expect(decisionReport.coverage.reviewComplete).toBe(false);
+
+        const filtered = await query(root, [
+          "context",
+          "--id",
+          "IF-RESERVE",
+          "--purpose",
+          "decision",
+          "--type",
+          "interface",
+          "--format",
+          "json",
+        ]);
+        expect(JSON.parse(filtered.output).coverage.reviewComplete).toBe(false);
+        const navigation = await query(root, [
+          "context",
+          "--id",
+          "TERM-product-navigation",
+          "--format",
+          "json",
+        ]);
+        expect(JSON.parse(navigation.output).coverage).not.toHaveProperty(
+          "requiredProductBindingsCount",
+        );
+        await expect(readFile(calls, "utf8")).rejects.toMatchObject({
+          code: "ENOENT",
+        });
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+    productMetadataFixtureTimeout,
+  );
 
   it("expands a shared product body once and requires each consumer's matching current citation", async () => {
     const root = await fixture();
