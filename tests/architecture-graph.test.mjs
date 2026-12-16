@@ -529,6 +529,170 @@ describe("architecture graph inventory and index", () => {
     }
   });
 
+  it("A03 AC1 keeps full F-CORE bytes and relation sets stable across reversed input order", async () => {
+    const root = await project();
+    const fixtureRoot = fileURLToPath(
+      new URL(
+        "../packages/cli/src/templates/architecture/examples/f-core/",
+        import.meta.url,
+      ),
+    );
+    try {
+      await cp(
+        join(fixtureRoot, "artifacts"),
+        join(root, "docs/architecture/f-core"),
+        { recursive: true },
+      );
+      const expected = JSON.parse(
+        await readFile(join(fixtureRoot, "expected-relations.json"), "utf8"),
+      );
+      const forwardRoots = ["docs", "docs/architecture"];
+      const reverseRoots = [...forwardRoots].reverse();
+      const defaultGraph = await compileArchitectureGraph(root);
+      const forward = await compileArchitectureGraph(root, {
+        roots: forwardRoots,
+      });
+      const reversed = await compileArchitectureGraph(root, {
+        roots: reverseRoots,
+      });
+      const repeated = await compileArchitectureGraph(root, {
+        roots: forwardRoots,
+      });
+      expect(defaultGraph.diagnostics).toEqual([]);
+      expect(forward.diagnostics).toEqual([]);
+      expect(reversed.diagnostics).toEqual([]);
+      expect(repeated.diagnostics).toEqual([]);
+
+      const scope = await loadProjectScope(root);
+      const sources = new Map();
+      for (const item of scope.inventory.filter((entry) =>
+        entry.roles.includes("architecture"),
+      ))
+        sources.set(item.path, await readScopedSource(scope, item));
+      const providedReversed = compileArchitectureGraphFromSources(
+        scope,
+        new Map([...sources].reverse()),
+      );
+      expect(providedReversed.diagnostics).toEqual([]);
+
+      const canonicalBytes = JSON.stringify(defaultGraph.graph);
+      expect(JSON.stringify(providedReversed.graph)).toBe(canonicalBytes);
+      expect(createHash("sha256").update(canonicalBytes).digest("hex")).toBe(
+        expected.expectedGraphSha256,
+      );
+      expect(JSON.stringify(forward.graph)).toBe(
+        JSON.stringify(reversed.graph),
+      );
+      expect(JSON.stringify(forward.graph)).toBe(
+        JSON.stringify(repeated.graph),
+      );
+      expect(defaultGraph.graph.nodes.map(({ id }) => id).sort()).toEqual(
+        [...expected.expectedIdentities].sort(),
+      );
+      expect(
+        defaultGraph.graph.edges.filter(({ authored }) => authored),
+      ).toHaveLength(expected.expectedAuthoredEdgeCount);
+      expect(
+        defaultGraph.graph.edges.filter(({ authored }) => !authored),
+      ).toHaveLength(expected.expectedDerivedEdgeCount);
+      const expectedRelation = (relation) =>
+        relation
+          .replace(/^(destination|source)\..+$/, "$1")
+          .replace(/^steps\[\d+\]\.relationship$/, "relationship");
+      const authoredTriples = defaultGraph.graph.edges
+        .filter(({ authored }) => authored)
+        .map(({ from, relation, to }) => [
+          from.slice("arcshape:".length),
+          expectedRelation(relation),
+          to.slice("arcshape:".length),
+        ])
+        .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+      expect(authoredTriples).toEqual(
+        expected.authoredEdges
+          .map(([from, relation, to]) => [from, expectedRelation(relation), to])
+          .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
+      );
+      const relationSet = (graph) =>
+        graph.edges
+          .filter(({ authored }) => !authored)
+          .map(({ from, relation, to, source, field, line }) => [
+            from,
+            relation,
+            to,
+            source,
+            field,
+            line,
+          ])
+          .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
+      for (const output of [forward, reversed, repeated, providedReversed])
+        expect(relationSet(output.graph)).toEqual(
+          relationSet(defaultGraph.graph),
+        );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("A03 AC2 preserves IF-RESERVE identity on an unchanged move and locates references after deletion", async () => {
+    const root = await project();
+    const fixtureRoot = fileURLToPath(
+      new URL(
+        "../packages/cli/src/templates/architecture/examples/f-core/",
+        import.meta.url,
+      ),
+    );
+    const originalPath = "docs/architecture/f-core/artifacts/IF-RESERVE.md";
+    const movedPath = "docs/architecture/05-building-block-view/IF-RESERVE.md";
+    try {
+      await cp(
+        join(fixtureRoot, "artifacts"),
+        join(root, "docs/architecture/f-core/artifacts"),
+        { recursive: true },
+      );
+      const before = await compileArchitectureGraph(root);
+      expect(before.diagnostics).toEqual([]);
+      const originalBytes = await readFile(join(root, originalPath));
+      const identity = "arcshape:IF-RESERVE";
+      const beforeNode = before.graph.nodes.find(({ id }) => id === identity);
+      expect(beforeNode).toBeDefined();
+
+      await mkdir(join(root, "docs/architecture/05-building-block-view"), {
+        recursive: true,
+      });
+      await rename(join(root, originalPath), join(root, movedPath));
+      expect(await readFile(join(root, movedPath))).toEqual(originalBytes);
+      const afterMove = await compileArchitectureGraph(root);
+      expect(afterMove.diagnostics).toEqual([]);
+      expect(afterMove.graph.nodes).toContainEqual(
+        expect.objectContaining({
+          id: identity,
+          source: movedPath,
+          sourceDigest: beforeNode.sourceDigest,
+        }),
+      );
+
+      await rm(join(root, movedPath));
+      const afterDelete = await compileArchitectureGraph(root);
+      expect(afterDelete.graph).toBeNull();
+      expect(afterDelete.diagnostics).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            code: "RELATIONSHIP_TARGET_MISSING",
+            file: "docs/architecture/f-core/artifacts/BLK-reservation.md",
+            field: "implements-interfaces",
+          }),
+          expect.objectContaining({
+            code: "CONNECTION_INTERFACE_INVALID",
+            file: "docs/architecture/f-core/artifacts/CONN-reservation.md",
+            field: "destination.interface",
+          }),
+        ]),
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("keeps CLI sync inventory observations byte-identical and detects replacement", async () => {
     const root = await project();
     const source = join(root, "docs/architecture/01-introduction/current.md");

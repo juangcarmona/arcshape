@@ -836,6 +836,66 @@ describe("bounded architecture queries", () => {
     }
   });
 
+  it("A03 AC5 discovers a new untracked artifact from stale index state without writing", async () => {
+    const root = await fixture();
+    const git = (args) =>
+      execFileSync("git", args, {
+        cwd: root,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    const cachePath = join(root, ".arcshape/cache/index-v2.json");
+    const cacheIgnorePath = join(root, ".arcshape/cache/.gitignore");
+    const addedPath = join(
+      root,
+      "docs/architecture/f-core/artifacts/A03-UNTRACKED.md",
+    );
+    try {
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git(["add", "--", "docs/architecture/f-core/artifacts"]);
+      git(["commit", "--quiet", "-m", "seed cached F-CORE query"]);
+
+      const built = await runArchitectureIndex([], { root });
+      expect(built.exitCode).toBe(0);
+      const cacheBefore = await readFile(cachePath);
+      const cacheIgnoreBefore = await readFile(cacheIgnorePath);
+      await writeFile(
+        addedPath,
+        '---\nid: A03-UNTRACKED\ntype: building-block\ntitle: New in-scope block\nsummary: Added after index construction\narc42-section: "05"\nstatus: current\nresponsibility: This untracked artifact is discovered from current source bytes.\n---\nAuthored fixture body.\n',
+      );
+      const beforeCheck = await fileSnapshot(root);
+      const stale = await runArchitectureIndex(["--check"], { root });
+      expect(stale.status).toBe("stale-or-corrupt");
+      expect(await fileSnapshot(root)).toEqual(beforeCheck);
+
+      const beforeQuery = await fileSnapshot(root);
+      const shown = await query(root, [
+        "artifacts",
+        "show",
+        "A03-UNTRACKED",
+        "--format",
+        "json",
+      ]);
+      expect(shown.exitCode, shown.error).toBe(0);
+      expect(JSON.parse(shown.output).items).toContainEqual(
+        expect.objectContaining({
+          id: "arcshape:A03-UNTRACKED",
+          source: "docs/architecture/f-core/artifacts/A03-UNTRACKED.md",
+          status: "current",
+        }),
+      );
+      expect(await fileSnapshot(root)).toEqual(beforeQuery);
+      expect(await readFile(cachePath)).toEqual(cacheBefore);
+      expect(await readFile(cacheIgnorePath)).toEqual(cacheIgnoreBefore);
+      expect(git(["status", "--short"]).toString()).toContain(
+        "?? docs/architecture/f-core/artifacts/A03-UNTRACKED.md",
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("bounds serialized UTF-8 output and advances a snapshot-bound cursor", async () => {
     const root = await fixture();
     try {
