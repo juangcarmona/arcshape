@@ -1,0 +1,303 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "source": "9349bcfaefaa5f002c338130462ecc38f5ecc1cc",
+  "identicalMergedTree": "87a5073b0b45127dc4411811fa14d840885cefad",
+  "checks": {
+    "schemas": "passed",
+    "format": "passed",
+    "lint": "passed",
+    "typecheck": "passed",
+    "build": "passed",
+    "nativeValidation": {
+      "passed": 22,
+      "total": 22
+    },
+    "currentProductCitations": {
+      "documents": 65,
+      "current": 624,
+      "diagnostics": 0
+    },
+    "fullTests": {
+      "command": "GITHUB_ACTIONS=true LD_LIBRARY_PATH=<local-browser-libs> npm test -- --maxWorkers=2",
+      "passed": 584,
+      "failed": 0,
+      "files": 53,
+      "durationSeconds": 289.94
+    },
+    "unconstrainedAttempts": [
+      {
+        "source": "da4a1cbc070a6c4f92a5735e06d8dcdd42282659",
+        "passed": 583,
+        "failed": 1,
+        "cause": "Full upgrade lifecycle fixture exceeded its five-second deadline; only that fixture deadline was subsequently adjusted."
+      },
+      {
+        "source": "9349bcfaefaa5f002c338130462ecc38f5ecc1cc",
+        "passed": 582,
+        "failed": 2,
+        "cause": "Confluence pages and supplementary single-page functional fixtures exceeded existing deadlines under concurrent host load. Assertions and product SLOs unchanged; all584 tests pass with2workers."
+      }
+    ]
+  },
+  "package": {
+    "name": "@arcshape/cli",
+    "version": "0.4.0",
+    "size": 1071633,
+    "unpackedSize": 4817902,
+    "entryCount": 405,
+    "shasum": "999f958145b587a221794073445f5923aaf37774"
+  },
+  "packageSha256": "5150f34aa817cc3ac98bc0197fd1e881c4a487a60888f6a4079a02e25c970f5e",
+  "ordinaryPackedAdopterModes": [
+    {
+      "name": "directory",
+      "dryRunExit": 0,
+      "dryRunAllBytesUnchanged": true,
+      "layout": "directory",
+      "operations": 1,
+      "conflicts": [],
+      "manualActions": [],
+      "applyReapplyRollback": "passed",
+      "authoredAndGitBytesUnchanged": true,
+      "configPreimageRestored": true
+    },
+    {
+      "name": "flat",
+      "dryRunExit": 0,
+      "dryRunAllBytesUnchanged": true,
+      "layout": "flat",
+      "operations": 1,
+      "conflicts": [],
+      "manualActions": ["FLAT_LAYOUT_REVIEW"],
+      "applyReapplyRollback": "passed",
+      "authoredAndGitBytesUnchanged": true,
+      "configPreimageRestored": true
+    },
+    {
+      "name": "mixed",
+      "dryRunExit": 1,
+      "dryRunAllBytesUnchanged": true,
+      "layout": "mixed-v1",
+      "operations": 1,
+      "conflicts": ["MIXED_LAYOUT_REVIEW_REQUIRED"],
+      "manualActions": ["MIXED_LAYOUT_REVIEW"],
+      "conflictedApplyAllBytesUnchanged": true
+    },
+    {
+      "name": "localized-adr",
+      "dryRunExit": 0,
+      "dryRunAllBytesUnchanged": true,
+      "layout": "directory",
+      "operations": 1,
+      "conflicts": [],
+      "manualActions": ["ADR_LOCATION_REVIEW"],
+      "applyReapplyRollback": "passed",
+      "authoredAndGitBytesUnchanged": true,
+      "configPreimageRestored": true
+    },
+    {
+      "name": "append-profile",
+      "dryRunExit": 0,
+      "dryRunAllBytesUnchanged": true,
+      "layout": "directory",
+      "operations": 1,
+      "conflicts": [],
+      "manualActions": [],
+      "applyReapplyRollback": "passed",
+      "authoredAndGitBytesUnchanged": true,
+      "configPreimageRestored": true
+    },
+    {
+      "name": "unknown",
+      "dryRunExit": 1,
+      "dryRunAllBytesUnchanged": true,
+      "diagnostics": ["UNRECOGNIZED_LAYOUT"]
+    },
+    {
+      "name": "dirty-git",
+      "dryRunExit": 0,
+      "dryRunAllBytesUnchanged": true,
+      "layout": "directory",
+      "operations": 1,
+      "conflicts": [],
+      "manualActions": [],
+      "applyReapplyRollback": "passed",
+      "authoredAndGitBytesUnchanged": true,
+      "configPreimageRestored": true
+    },
+    {
+      "name": "typed-v1",
+      "dryRunExit": 0,
+      "dryRunAllBytesUnchanged": true,
+      "layout": "v1",
+      "operations": 0,
+      "conflicts": [],
+      "manualActions": ["NO_CONFIGURATION_CHANGE"],
+      "alreadyV1HasNoOperations": true
+    }
+  ],
+  "fixtureAuthoringCorrections": [
+    "The initial typed fixture incorrectly placed every artifact family under section05. Its first correction placed typed sources outside the reader section layout. The final fixture uses the existing context definition under section01, as required by the reader contract.",
+    "The initial dirty-Git fixture placed an untracked note at the architecture root. It was moved into section01, which permits supplementary documents."
+  ],
+  "attempts": [
+    {
+      "source": "9349bcfaefaa5f002c338130462ecc38f5ecc1cc",
+      "packageSha256": "5150f34aa817cc3ac98bc0197fd1e881c4a487a60888f6a4079a02e25c970f5e",
+      "fixtures": "/home/juan/.cache/lighthouse/tmp/arcshape-packed-adopter-matrix-85falqjf",
+      "rows": [
+        {
+          "name": "directory",
+          "dryRunExit": 0,
+          "dryRunAllBytesUnchanged": true,
+          "layout": "directory",
+          "operations": 1,
+          "conflicts": [],
+          "manualActions": [],
+          "applyReapplyRollback": "passed",
+          "authoredAndGitBytesUnchanged": true,
+          "configPreimageRestored": true
+        },
+        {
+          "name": "flat",
+          "dryRunExit": 0,
+          "dryRunAllBytesUnchanged": true,
+          "layout": "flat",
+          "operations": 1,
+          "conflicts": [],
+          "manualActions": ["FLAT_LAYOUT_REVIEW"],
+          "applyReapplyRollback": "passed",
+          "authoredAndGitBytesUnchanged": true,
+          "configPreimageRestored": true
+        },
+        {
+          "name": "mixed",
+          "dryRunExit": 1,
+          "dryRunAllBytesUnchanged": true,
+          "layout": "mixed-v1",
+          "operations": 1,
+          "conflicts": ["MIXED_LAYOUT_REVIEW_REQUIRED"],
+          "manualActions": ["MIXED_LAYOUT_REVIEW"],
+          "conflictedApplyAllBytesUnchanged": true
+        },
+        {
+          "name": "typed-v1",
+          "failed": "(['node', '/home/juan/.cache/lighthouse/tmp/arcshape-epic-129-packed-n2d4eqd7/prefix/node_modules/@arcshape/cli/src/bin/arcshape.mjs', 'upgrade', '--root', '/home/juan/.cache/lighthouse/tmp/arcshape-packed-adopter-matrix-85falqjf/typed-v1', '--dry-run', '--format', 'json'], 1, '{\\n  \"exitCode\": 1,\\n  \"diagnostics\": [\\n    {\\n      \"code\": \"UNRECOGNIZED_LAYOUT\",\\n      \"message\": \"Selected architecture root is not a recognized ArcShape layout: arc42 document contract violations:\\\\n  - 05-building-block-view/artifacts/ADR-0000.md:6: ARTIFACT_SECTION_MISMATCH arc42-section: Declared section \\'09\\' does not match containing section \\'05\\'.\\\\n  - 05-building-block-view/artifacts/ADR-0001.md:6: ARTIFACT_SECTION_MISMATCH arc42-section: Declared section \\'09\\' does not match containing section \\'05\\'.\\\\n  - 05-building-block-view/artifacts/ADR-0002.md:6: ARTIFACT_SECTION_MISMATCH arc42-section: Declared section \\'09\\' does not match containing section \\'05\\'.\\\\n  - 05-building-block-view/artifacts/CONCEPT-analytics.md:6: ARTIFACT_SECTION_MISMATCH arc42-section: Declared section \\'08\\' does not match containing section \\'05\\'.\\\\n  - 05-building-block-view/artifacts/CONCEPT-idempotency.md:6: ARTIFACT_SECTION_MISMATCH arc42-section: Declared section \\'08\\' does not match containing section \\'05\\'.\\\\n  - 05-building-block-view/artifacts/CONSTRAINT-idempotency.md:6: ARTIFACT_SECTION_MISMATCH arc42-section: Declared section \\'02\\' does not match containing section \\'05\\'.\\\\n  - 05-building-block-view/artifacts/CTX-reservation.md:6: ARTIFACT_SECTION_MISMATCH arc42-section: Declared section \\'01\\' does not match containing section \\'05\\'.\\\\n  - 05-building-block-view/artifacts/DEBT-retry-window.md:6: ARTIFACT_SECTION_MISMATCH arc42-section: Declared section \\'11\\' does not match containing section \\'05\\'.\\\\n  - 05-building-block-view/artifacts/DEP-reservation.md:6: ARTIFACT_SECTION_MISMATCH arc42-section: Declared section \\'07\\' does not match containing section \\'05\\'.\\\\n  - 05-bu"
+        },
+        {
+          "name": "localized-adr",
+          "dryRunExit": 0,
+          "dryRunAllBytesUnchanged": true,
+          "layout": "directory",
+          "operations": 1,
+          "conflicts": [],
+          "manualActions": ["ADR_LOCATION_REVIEW"],
+          "applyReapplyRollback": "passed",
+          "authoredAndGitBytesUnchanged": true,
+          "configPreimageRestored": true
+        },
+        {
+          "name": "append-profile",
+          "dryRunExit": 0,
+          "dryRunAllBytesUnchanged": true,
+          "layout": "directory",
+          "operations": 1,
+          "conflicts": [],
+          "manualActions": [],
+          "applyReapplyRollback": "passed",
+          "authoredAndGitBytesUnchanged": true,
+          "configPreimageRestored": true
+        },
+        {
+          "name": "dirty-git",
+          "failed": "(['node', '/home/juan/.cache/lighthouse/tmp/arcshape-epic-129-packed-n2d4eqd7/prefix/node_modules/@arcshape/cli/src/bin/arcshape.mjs', 'upgrade', '--root', '/home/juan/.cache/lighthouse/tmp/arcshape-packed-adopter-matrix-85falqjf/dirty-git', '--dry-run', '--format', 'json'], 1, '{\\n  \"exitCode\": 1,\\n  \"diagnostics\": [\\n    {\\n      \"code\": \"UNRECOGNIZED_LAYOUT\",\\n      \"message\": \"Selected architecture root is not a recognized ArcShape layout: arc42 document contract violations:\\\\n  - untracked-local-note.md: unexpected root-level Markdown file; use a section directory for supporting material\"\\n    }\\n  ]\\n}\\n', '')"
+        },
+        {
+          "name": "unknown",
+          "dryRunExit": 1,
+          "dryRunAllBytesUnchanged": true,
+          "diagnostics": ["UNRECOGNIZED_LAYOUT"]
+        }
+      ],
+      "limits": [
+        "Ordinary public CLI adopter modes only.",
+        "Does not qualify the optional provider, real interruption, browser, performance or entire A09 acceptance matrix."
+      ]
+    },
+    {
+      "source": "9349bcfaefaa5f002c338130462ecc38f5ecc1cc",
+      "packageSha256": "5150f34aa817cc3ac98bc0197fd1e881c4a487a60888f6a4079a02e25c970f5e",
+      "fixtures": "/home/juan/.cache/lighthouse/tmp/arcshape-packed-adopter-matrix-b4m4aw26",
+      "rows": [
+        {
+          "name": "typed-v1",
+          "failed": "(['node', '/home/juan/.cache/lighthouse/tmp/arcshape-epic-129-packed-n2d4eqd7/prefix/node_modules/@arcshape/cli/src/bin/arcshape.mjs', 'upgrade', '--root', '/home/juan/.cache/lighthouse/tmp/arcshape-packed-adopter-matrix-b4m4aw26/typed-v1', '--dry-run', '--format', 'json'], 1, '{\\n  \"exitCode\": 1,\\n  \"diagnostics\": [\\n    {\\n      \"code\": \"UNRECOGNIZED_LAYOUT\",\\n      \"message\": \"Selected architecture root is not a recognized ArcShape layout: arc42 document contract violations:\\\\n  - docs/architecture/artifacts/ADR-0000.md: typed source is in the shared inventory but is not supported by this reader layout\\\\n  - docs/architecture/artifacts/ADR-0001.md: typed source is in the shared inventory but is not supported by this reader layout\\\\n  - docs/architecture/artifacts/ADR-0002.md: typed source is in the shared inventory but is not supported by this reader layout\\\\n  - docs/architecture/artifacts/BLK-platform.md: typed source is in the shared inventory but is not supported by this reader layout\\\\n  - docs/architecture/artifacts/BLK-reservation.md: typed source is in the shared inventory but is not supported by this reader layout\\\\n  - docs/architecture/artifacts/CONCEPT-analytics.md: typed source is in the shared inventory but is not supported by this reader layout\\\\n  - docs/architecture/artifacts/CONCEPT-idempotency.md: typed source is in the shared inventory but is not supported by this reader layout\\\\n  - docs/architecture/artifacts/CONN-reservation.md: typed source is in the shared inventory but is not supported by this reader layout\\\\n  - docs/architecture/artifacts/CONSTRAINT-idempotency.md: typed source is in the shared inventory but is not supported by this reader layout\\\\n  - docs/architecture/artifacts/CTX-reservation.md: typed source is in the shared inventory but is not supported by this reader layout\\\\n  - docs/architecture/artifacts/DEBT-retry-window.md: typed source is in the shared inventory but is not supported by this reader layout\\\\n  - docs/archite"
+        },
+        {
+          "name": "dirty-git",
+          "dryRunExit": 0,
+          "dryRunAllBytesUnchanged": true,
+          "layout": "directory",
+          "operations": 1,
+          "conflicts": [],
+          "manualActions": [],
+          "applyReapplyRollback": "passed",
+          "authoredAndGitBytesUnchanged": true,
+          "configPreimageRestored": true
+        }
+      ],
+      "limits": [
+        "Ordinary public CLI adopter modes only.",
+        "Does not qualify the optional provider, real interruption, browser, performance or entire A09 acceptance matrix."
+      ]
+    },
+    {
+      "source": "9349bcfaefaa5f002c338130462ecc38f5ecc1cc",
+      "packageSha256": "5150f34aa817cc3ac98bc0197fd1e881c4a487a60888f6a4079a02e25c970f5e",
+      "fixtures": "/home/juan/.cache/lighthouse/tmp/arcshape-packed-adopter-matrix-kxsjblfh",
+      "rows": [
+        {
+          "name": "typed-v1",
+          "dryRunExit": 0,
+          "dryRunAllBytesUnchanged": true,
+          "layout": "v1",
+          "operations": 0,
+          "conflicts": [],
+          "manualActions": ["NO_CONFIGURATION_CHANGE"],
+          "alreadyV1HasNoOperations": true
+        }
+      ],
+      "limits": [
+        "Ordinary public CLI adopter modes only.",
+        "Does not qualify the optional provider, real interruption, browser, performance or entire A09 acceptance matrix."
+      ]
+    }
+  ],
+  "localLogInventory": {
+    "root-epic-completion-verify.log": {
+      "sha256": "38a317327af99d4763ef06fd2da7cecaec68af765e9ec4bef8d25ada6cd62908",
+      "bytes": 211780
+    },
+    "root-epic-completion-verify-rerun.log": {
+      "sha256": "48908981fa001e42505103799cd749436c0ef46541c2672b74aee77e5061a036",
+      "bytes": 217520
+    },
+    "root-epic-completion-two-worker-tests.log": {
+      "sha256": "251af145a5fb367cf5b735a389458ce72c624aedddc2516efa747db37d2fc958",
+      "bytes": 209647
+    },
+    "root-epic-completion-final-build.log": {
+      "sha256": "8fe4571ad4e1c8d99b7bc7e6576a20f57e5d161cc24c4d631421068c0431e2c1",
+      "bytes": 16
+    }
+  },
+  "limits": [
+    "Hosted qualification for this integrated source remains pending. Earlier af24f9a passed all six OS/Node CI cells and Assurance, Security, CodeQL and portal.",
+    "Ordinary adopter modes do not complete the entire A09 provider/interruption matrix.",
+    "Bounded functional source admissions do not complete the interrupted broad security review.",
+    "Full S/L performance, remaining reader work, guidance, rollout and six real readers remain open. No issue closure, merge or stable release is claimed."
+  ]
+}

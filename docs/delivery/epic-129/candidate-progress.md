@@ -6,64 +6,36 @@ status: partial
 
 # Epic #129 isolated candidate
 
-The latest follow-up ports the Sol-reviewed Windows consumer-path correction
-`774a857c462eb5f0f38cc784facf44b5ea360f77`. Queries and validation compare provider
-consumer paths using the host platform conventions while retaining exact IDs,
-digests and POSIX backslash semantics. Four functional fixtures receive Windows-only
-20-second allowances; product subprocess limits and performance targets stay unchanged.
-Sol's bounded functional review found no defects: 13 selected tests passed on Linux.
-Actual Windows execution and a complete pipeline on this follow-up remain pending.
+The candidate now includes the repaired upgrade and canonical export workflows,
+metadata-only citation references in the derived index, optional product observations
+in the reader, and additional historical-impact qualification. ArcShape remains
+standalone. Eight ordinary installed-package adopter scenarios pass. Upgrade
+previews preserve all bytes; applicable scenarios also pass apply, repeat and
+rollback without changing adopter content.
 
-Latest complete-pipeline verification before that follow-up:
-`01dc42d64ebb27c36d80d4cb2857cece1776f341`.
-The complete standard pipeline passes **520 tests / 50 files**, schema generation,
-formatting, lint, typecheck and build (79.52 seconds for the test run). The first
-full run at this revision is retained as **519 passed / 1 failed**: the existing
-canonical-alias functional fixture exceeded five seconds. Its unchanged isolated
-rerun passed in 1.28 seconds, followed by the complete passing rerun. No assertion,
-fixture allowance or product SLO was changed for that result.
+At source `9349bcf` the complete suite passes **584 tests / 53 files** with two
+workers. Schemas, formatting, lint, typecheck, build and native validation (22/22)
+also pass. The current provider reports 65 documents and 624 current citations with
+zero diagnostics. Package inventory remains within the existing guards:
+4,817,902 unpacked bytes / 405 files. The integration merge has the identical tree.
 
-Default native validation passes **20/20 items**. The actual current-document
-provider enumerates **57 documents / 555 current citations**, zero diagnostics.
-Actual package inventory: **4,685,854 unpacked bytes / 402 files**, compressed
-1,042,913 bytes, SHA1 `eb28a685c94e8f8542e98f2ea6457fb5774c60fd`.
+Two unconstrained full-suite attempts are retained as failures, including two
+Confluence fixture deadlines at `9349bcf`. Limiting test concurrency resolved those
+failures without changing their assertions or product latency targets. This is not
+a claim that the standard unconstrained command passed.
 
-Required product-context source `36c536b` is Sol-admitted and integrated. The
-provider native change remains **13/15**: full downstream and current-platform
-qualification remain open. The rejected `b278b7c` is superseded by this correction.
+Sol's bounded functional reviews admitted repaired upgrade `9a7a58d` and export
+`5c19fd4`, superseding the earlier withheld versions. The upgrade fixture deadline
+follow-up `82e4447` changes no production code.
+The interrupted broad security review remains unperformed. The earlier remote
+`af24f9a` passed all six Linux/macOS/Windows, Node22/24 CI cells plus Assurance,
+Security, CodeQL and portal; hosted checks for this batch are pending.
 
-The complete canonical F-CORE proposal defect is repaired through Sol-admitted
-`e470335` plus `426d57c`, integrated at this runtime. Historical relationship targets
-are validated before lifecycle presentation, and custom architecture roots survive
-rehydration. An independent real-Git probe passes **15 cases**, including cache
-corruption, same-size timestamp-preserved edits, guarded proposals, duplicate/stale
-base failures, complete inventory invariance, actual impact provenance and actual
-validator proposal/native-pin/source checks. That artifact-only validator fixture
-has no complete narrative structure and does not claim overall validation success.
-Default publication comparison and remaining graph acceptance remain separately
-tracked; derived citation index completion is still implementing.
-
-Hosted `80acd39` passed Ubuntu22/24, macOS22/24, CodeQL, Security and portal. Its
-Assurance retry passed actual E2E and passive DAST with the same workflow after the
-initial browser-install apt403; scheduled mutation was skipped for the PR. Windows
-failed bounded functional fixture allowances. Reviewed `4bb9529` and `d34cf0e` now
-adjust only the 520-node Windows setup and two Windows provider fixture allowances;
-the actual product subprocess limits and R3 targets remain unchanged. Current-head
-hosted qualification remains pending.
-
-Sol withheld **upgrade `99e539f`**: existing recovery journals bypassed closed-operation
-reconstruction, and completed reapply reused stored validation after changed or
-added selected sources. Sol withheld **export `73c84bd`**: multi-page Confluence
-could continue writing after an asynchronous source change, and an Obsidian update
-could overwrite a concurrent custom target edit. These revisions are **excluded**
-from this candidate pending Luna repairs and exact re-review. Their passing focused
-suites do not override the independent negative evidence.
-
-The finite package guards remain 5 MiB / 420 files. Chromium and Firefox are
-required; Safari/WebKit is excluded by owner choice. Full S/L latency, downstream
-qualification, bounded guidance, rollout and six real readers remain pending.
-No feature merge, issue closure, stable eligibility, publication or human result
-is claimed.
+[Exact checks, failed attempts and installed-package adopter evidence](evidence/completion-9349bcf.json)
+are recorded separately. Full performance qualification, remaining reader work,
+guidance, rollout and six real readers remain pending. Chromium and Firefox are
+required; Safari is excluded by owner choice. This draft stays outside the release
+line until #142/#143 eligibility. No issue closure or stable release is claimed.
 
 ## Historical admissions and verification
 
