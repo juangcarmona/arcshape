@@ -12,7 +12,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve, sep } from "node:path";
+import { dirname, extname, join, resolve, sep } from "node:path";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { once } from "node:events";
@@ -420,6 +420,155 @@ describe("generated publication contract", () => {
       publication.provenance.graphInventoryFingerprint,
     );
     expect(changedHtml).not.toBe(html);
+  }, 120_000);
+
+  it("keeps one legacy section with native and Mermaid diagrams readable across publication routes", async () => {
+    const root = await createCanonicalTempDirectory(
+      "arcshape-139-legacy-diagrams-",
+    );
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Legacy diagrams");
+
+    const architecture = join(root, "docs/architecture");
+    const sectionSource = join(architecture, "01-section-01/README.md");
+    const legacyMarkdown =
+      '---\ntitle: Section 01\narc42-section: "01"\ndescription: Legacy section with supported diagrams.\n---\n\n' +
+      "# Section 01\n\n" +
+      "This legacy route marker keeps the authored section searchable.\n\n" +
+      "Legacy context is a separately searchable architecture source.\n\n" +
+      "```archify\n" +
+      (await readFile(
+        new URL("./fixtures/native-diagrams/sequence.json", import.meta.url),
+        "utf8",
+      )) +
+      "\n```\n\n" +
+      "```mermaid\nflowchart LR\naccTitle: Legacy reader and shared unit\nReader[Legacy reader] --> Unit[Shared publication unit]\n```\n";
+    await writeFile(sectionSource, legacyMarkdown);
+    await writeFile(
+      join(architecture, "01-section-01/CTX-LEGACY.md"),
+      '---\nid: CTX-LEGACY\ntype: context-definition\ntitle: Legacy context\nsummary: A typed source linked from the legacy section.\narc42-section: "01"\nstatus: current\nschema: arcshape/v1\ncategory: capability\ndefinition: A minimal authored context for publication routing.\n---\n\n# Legacy context\n\nThis body belongs to the architecture source.\n',
+    );
+
+    const folder = join(root, "published-folder");
+    const snapshot = join(root, "published-snapshot.html");
+    // buildSite selects Mermaid explicitly; the default auto mode may convert
+    // supported Mermaid flowcharts into native figures.
+    const folderLog = buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      folder,
+    ]);
+    const snapshotLog = buildSite(root, [
+      "--format",
+      "snapshot",
+      "--out",
+      snapshot,
+    ]);
+    expect(folderLog).toContain("publication-bodies:");
+    expect(snapshotLog).toContain("publication-bodies:");
+
+    const folderManifest = JSON.parse(
+      await readFile(join(folder, "publication.json"), "utf8"),
+    );
+    const snapshotHtml = await readFile(snapshot, "utf8");
+    const snapshotData = readSnapshotData(snapshotHtml);
+    const sourcePath = "docs/architecture/01-section-01/README.md";
+    const sectionUnit = folderManifest.units.find(
+      (unit) => unit.source === sourcePath,
+    );
+    expect(sectionUnit).toBeDefined();
+    const snapshotSectionUnit = snapshotData.publication.units.find(
+      (unit) => unit.source === sourcePath,
+    );
+    expect(snapshotSectionUnit).toMatchObject({
+      key: sectionUnit.key,
+      source: sectionUnit.source,
+      digest: sectionUnit.digest,
+    });
+    const folderBody = await readPublishedUnitBody(folder, sectionUnit.key);
+    const snapshotBody = snapshotData.units[sectionUnit.key]?.html;
+    for (const body of [folderBody, snapshotBody]) {
+      expect(body).toContain(
+        "This legacy route marker keeps the authored section searchable.",
+      );
+      expect(body).toContain("Legacy reader and shared unit");
+      expect(body).toContain('class="diagram"');
+      expect(body).toContain("Renderer: Mermaid");
+    }
+    expect(folderBody).toContain('class="native-diagram"');
+    expect(folderBody).toContain("data-native-frame");
+    expect(folderBody).toContain("native-open");
+    expect(snapshotBody).toContain('class="native-diagram"');
+    expect(snapshotBody).toContain("<img");
+    expect(snapshotBody).not.toContain("data-native-frame");
+    expect(snapshotBody).not.toContain("native-open");
+
+    const expectedArtifact = {
+      id: "arcshape:CTX-LEGACY",
+      source: "docs/architecture/01-section-01/CTX-LEGACY.md",
+    };
+    const artifactUnit = folderManifest.units.find(
+      (unit) => unit.source === expectedArtifact.source,
+    );
+    expect(artifactUnit).toBeDefined();
+    const artifactBody = await readPublishedUnitBody(folder, artifactUnit.key);
+    expect(snapshotData.units[artifactUnit.key]?.html).toBe(artifactBody);
+    for (const publication of [folderManifest, snapshotData.publication]) {
+      expect(publication.nodes).toHaveLength(1);
+      expect(publication.nodes[0]).toMatchObject(expectedArtifact);
+      expect(publication.edges).toEqual([]);
+    }
+    expect(snapshotData.publication.nodes[0]).toMatchObject({
+      sourceDigest: folderManifest.nodes[0].sourceDigest,
+    });
+
+    const server = await servePublicationRoutes(folder, snapshot);
+    try {
+      const baseUrl = server.baseUrl;
+      for (const browserType of [chromium, firefox]) {
+        const browser = await browserType.launch({
+          headless: true,
+          args: browserType === chromium ? ["--no-sandbox"] : [],
+        });
+        try {
+          for (const entry of [
+            {
+              name: "folder-file",
+              url: pathToFileURL(join(folder, "index.html")).href,
+              folderMode: true,
+            },
+            {
+              name: "folder-static",
+              url: `${baseUrl}index.html`,
+              folderMode: true,
+            },
+            {
+              name: "snapshot-file",
+              url: pathToFileURL(snapshot).href,
+              folderMode: false,
+            },
+            {
+              name: "snapshot-static",
+              url: `${baseUrl}snapshot.html`,
+              folderMode: false,
+            },
+          ]) {
+            await verifyLegacyDiagramJourney(browser, entry, {
+              expectedSectionBody: entry.folderMode ? folderBody : snapshotBody,
+              expectedArtifactBody: artifactBody,
+              artifactId: expectedArtifact.id,
+              openNativeViewer: entry.name === "folder-static",
+            });
+          }
+          await verifyLegacyDiagramFallbacks(browser, baseUrl);
+        } finally {
+          await browser.close();
+        }
+      }
+    } finally {
+      await server.close();
+    }
   }, 120_000);
 
   it("records explicit body-free ProductShape observations and exact consumer pins", async () => {
@@ -2525,14 +2674,271 @@ async function exists(path) {
   }
 }
 
-function readSnapshotPublication(html) {
+function readSnapshotData(html) {
   const match =
     /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/.exec(
       html,
     );
   if (!match)
     throw new Error("Generated snapshot publication data is missing.");
-  return JSON.parse(match[1]).publication;
+  return JSON.parse(match[1]);
+}
+
+function readSnapshotPublication(html) {
+  return readSnapshotData(html).publication;
+}
+
+async function readPublishedUnitBody(folder, key) {
+  const resource = await readFile(join(folder, "units", `${key}.js`), "utf8");
+  const match =
+    /^window\.arcshapePublicationUnits\.register\("[a-f0-9]{24}",(\{[\s\S]*\})\);\s*$/.exec(
+      resource,
+    );
+  if (!match)
+    throw new Error(`Generated publication unit ${key} is malformed.`);
+  return JSON.parse(match[1]).html;
+}
+
+async function servePublicationRoutes(folder, snapshot) {
+  const server = createServer(async (request, response) => {
+    const url = new URL(request.url, "http://127.0.0.1");
+    const prefix = "/preview/docs/";
+    if (!url.pathname.startsWith(prefix)) {
+      response.writeHead(404);
+      response.end("Not found");
+      return;
+    }
+    let relativePath;
+    try {
+      relativePath = decodeURIComponent(url.pathname.slice(prefix.length));
+    } catch {
+      response.writeHead(400);
+      response.end("Invalid path");
+      return;
+    }
+    const snapshotRequest = relativePath === "snapshot.html";
+    const root = resolve(snapshotRequest ? dirname(snapshot) : folder);
+    const path = snapshotRequest
+      ? resolve(snapshot)
+      : resolve(root, relativePath || "index.html");
+    if (path !== root && !path.startsWith(`${root}${sep}`)) {
+      response.writeHead(404);
+      response.end("Not found");
+      return;
+    }
+    try {
+      const body = await readFile(path);
+      const contentType =
+        {
+          ".css": "text/css",
+          ".html": "text/html",
+          ".js": "text/javascript",
+          ".json": "application/json",
+          ".png": "image/png",
+          ".svg": "image/svg+xml",
+          ".webp": "image/webp",
+        }[extname(path)] ?? "application/octet-stream";
+      response.writeHead(200, {
+        "Content-Type": `${contentType}; charset=utf-8`,
+      });
+      response.end(body);
+    } catch {
+      response.writeHead(404);
+      response.end("Not found");
+    }
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  return {
+    baseUrl: `http://127.0.0.1:${server.address().port}/preview/docs/`,
+    close: () =>
+      new Promise((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()));
+      }),
+  };
+}
+
+async function verifyLegacyDiagramJourney(
+  browser,
+  entry,
+  { expectedSectionBody, expectedArtifactBody, artifactId, openNativeViewer },
+) {
+  const page = await browser.newPage();
+  const pageErrors = [];
+  const externalRequests = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("request", (request) => {
+    if (
+      /^https?:/.test(request.url()) &&
+      !request.url().startsWith("http://127.0.0.1:")
+    )
+      externalRequests.push(request.url());
+  });
+  try {
+    await page.goto(`${entry.url}#/`, { waitUntil: "domcontentloaded" });
+    await page.locator(".section-card strong").first().waitFor();
+    const sectionLink = page.locator('#arc42-nav a[data-route="#/section/01"]');
+    await playwrightExpect(sectionLink).toBeVisible();
+    await sectionLink.click();
+    await playwrightExpect(page.locator("#content .doc-title")).toHaveText(
+      "Section 01",
+    );
+    const sectionBody = page.locator("#content article.doc > .doc-body");
+    await playwrightExpect(sectionBody).toContainText(
+      "This legacy route marker keeps the authored section searchable.",
+    );
+    await expectLegacySectionText(page, expectedSectionBody);
+    await playwrightExpect(
+      page.locator("#content .doc-body figure.native-diagram"),
+    ).toBeVisible();
+    await playwrightExpect(
+      page.locator("#content .doc-body figure.diagram svg"),
+    ).toBeVisible();
+
+    if (entry.folderMode) {
+      const nativeFrame = page.locator("#content iframe[data-native-frame]");
+      await playwrightExpect(nativeFrame).toHaveCount(1);
+      await page
+        .frameLocator("#content iframe[data-native-frame]")
+        .frameLocator("iframe")
+        .locator(".diagram-container > svg")
+        .waitFor();
+      if (openNativeViewer) {
+        const popupPromise = page.waitForEvent("popup");
+        await page.locator("#content .native-open").click();
+        const popup = await popupPromise;
+        try {
+          await popup
+            .frameLocator("iframe")
+            .locator(".diagram-container > svg")
+            .waitFor();
+        } finally {
+          await popup.close();
+        }
+      }
+    } else {
+      await playwrightExpect(
+        page.locator("#content .doc-body figure.native-diagram iframe"),
+      ).toHaveCount(0);
+      await playwrightExpect(
+        page.locator("#content .doc-body figure.native-diagram img"),
+      ).toBeVisible();
+    }
+
+    await page.locator("#ov-find").click();
+    await page.locator("#find-input").fill("legacy route marker");
+    const searchResult = page.locator('#find-results a[href="#/section/01"]');
+    await playwrightExpect(searchResult).toBeVisible();
+    await searchResult.click();
+    await playwrightExpect(page.locator("#content .doc-title")).toHaveText(
+      "Section 01",
+    );
+    await expectLegacySectionText(page, expectedSectionBody);
+
+    await page.locator("#ov-find").click();
+    await page.locator("#find-input").fill("Legacy context");
+    const artifactResult = page.locator('#find-results a[href^="#/artifact/"]');
+    await playwrightExpect(artifactResult).toBeVisible();
+    await artifactResult.click();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toHaveText(artifactId);
+    const artifactBody = page.locator(
+      ".explorer-detail .detail-body .doc-body",
+    );
+    await playwrightExpect(artifactBody).toContainText(
+      "This body belongs to the architecture source.",
+    );
+    expect(await artifactBody.evaluate((body) => body.innerHTML)).toBe(
+      expectedArtifactBody,
+    );
+    await page.goBack();
+    await playwrightExpect(page.locator("#content .doc-title")).toHaveText(
+      "Section 01",
+    );
+    await expectLegacySectionText(page, expectedSectionBody);
+    expect(pageErrors).toEqual([]);
+    expect(externalRequests).toEqual([]);
+  } finally {
+    await page.close();
+  }
+}
+
+async function expectLegacySectionText(page, expectedBody) {
+  const actualText = await page
+    .locator("#content article.doc > .doc-body")
+    .evaluate((body) => {
+      const textBody = body.cloneNode(true);
+      textBody.querySelectorAll("figure").forEach((figure) => figure.remove());
+      return textBody.textContent.replace(/\s+/g, " ").trim();
+    });
+  const expectedText = await page.evaluate((html) => {
+    const expectedBody = document.createElement("div");
+    expectedBody.innerHTML = html;
+    expectedBody
+      .querySelectorAll("figure")
+      .forEach((figure) => figure.remove());
+    return expectedBody.textContent.replace(/\s+/g, " ").trim();
+  }, expectedBody);
+  expect(actualText).toBe(expectedText);
+}
+
+async function verifyLegacyDiagramFallbacks(browser, baseUrl) {
+  const folderContext = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const folderPage = await folderContext.newPage();
+    await folderPage.goto(`${baseUrl}index.html`);
+    const readSection = folderPage.getByRole("link", {
+      name: "Read Section 01",
+    });
+    await playwrightExpect(readSection).toBeVisible();
+    await readSection.click();
+    await playwrightExpect(folderPage.locator("main article")).toContainText(
+      "This legacy route marker keeps the authored section searchable.",
+    );
+    await playwrightExpect(
+      folderPage.locator("main article figure.native-diagram img"),
+    ).toBeVisible();
+    await playwrightExpect(
+      folderPage.locator("main article figure.diagram svg"),
+    ).toBeVisible();
+    const artifactPage = await folderContext.newPage();
+    await artifactPage.goto(`${baseUrl}index.html`);
+    const artifactNavigation = artifactPage.getByRole("navigation", {
+      name: "Static artifacts",
+    });
+    await artifactNavigation.getByRole("link").click();
+    await playwrightExpect(artifactPage.locator("main article")).toContainText(
+      "This body belongs to the architecture source.",
+    );
+  } finally {
+    await folderContext.close();
+  }
+
+  const snapshotContext = await browser.newContext({
+    javaScriptEnabled: false,
+  });
+  try {
+    const snapshotPage = await snapshotContext.newPage();
+    await snapshotPage.goto(`${baseUrl}snapshot.html`);
+    await snapshotPage.locator('a[href="#static-1"]').click();
+    const section = snapshotPage.locator("#static-1");
+    await playwrightExpect(section).toContainText(
+      "This legacy route marker keeps the authored section searchable.",
+    );
+    await playwrightExpect(
+      section.locator("figure.native-diagram img"),
+    ).toBeVisible();
+    await playwrightExpect(section.locator("figure.diagram svg")).toBeVisible();
+    await snapshotPage
+      .getByRole("link", { name: "Legacy context · arcshape:CTX-LEGACY" })
+      .click();
+    await playwrightExpect(
+      snapshotPage.locator("#static-artifact-CTX-LEGACY"),
+    ).toContainText("This body belongs to the architecture source.");
+  } finally {
+    await snapshotContext.close();
+  }
 }
 
 async function writeProductReference(root, source, id, digest) {
