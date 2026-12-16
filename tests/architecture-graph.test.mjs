@@ -772,10 +772,17 @@ describe("architecture graph inventory and index", () => {
       }
 
       const originalReadFileSync = fs.readFileSync;
+      const originalSourceOpenSync = fs.openSync;
+      let selectedSourceDescriptor;
       let replacedAfterRead = false;
+      fs.openSync = (path, ...args) => {
+        const descriptor = originalSourceOpenSync(path, ...args);
+        if (path === source) selectedSourceDescriptor = descriptor;
+        return descriptor;
+      };
       fs.readFileSync = (descriptor, ...args) => {
         const bytes = originalReadFileSync(descriptor, ...args);
-        if (!replacedAfterRead) {
+        if (descriptor === selectedSourceDescriptor && !replacedAfterRead) {
           replacedAfterRead = true;
           fs.renameSync(source, replacementAfterRead);
           fs.writeFileSync(source, block("changed after read"));
@@ -790,11 +797,13 @@ describe("architecture graph inventory and index", () => {
           { inventoryReadMode: "sync" },
         );
         expect(replacedAfterRead).toBe(true);
+        expect(selectedSourceDescriptor).toBeTypeOf("number");
         expect(raced.graph).toBeNull();
         expect(raced.diagnostics).toEqual([
           expect.objectContaining({ code: "SOURCE_CHANGED" }),
         ]);
       } finally {
+        fs.openSync = originalSourceOpenSync;
         fs.readFileSync = originalReadFileSync;
         syncBuiltinESMExports();
       }
