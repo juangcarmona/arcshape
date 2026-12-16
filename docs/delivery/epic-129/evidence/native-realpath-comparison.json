@@ -1,0 +1,35 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "baseline": "aaf47c6c95d772544379de6404502819551748e6",
+  "reviewedSource": "eb063f0014f48d8bdbe9e975ccbd3a3e4dfd5c1b",
+  "integratedSource": "16ba2bea48cd8845f2988e833c60534c17e4e361",
+  "change": "The synchronous resolver uses Node's built-in native realpath; Linux without a detected glibc runtime retains the portable resolver. Errors propagate without catch-and-retry. All identity observations, hashes, ordering, retries and asynchronous library defaults remain unchanged.",
+  "review": {
+    "owner": "Sol",
+    "result": "Ready for ordinary API-equivalence scope; Windows/macOS source reviewed, not executed by the reviewer.",
+    "independentChecks": [
+      "CLI/library parity: 1 passed, 44 skipped, 1.97 seconds",
+      "Configured in-repository symlink-root parity: 1 passed, 44 skipped, 1.29 seconds"
+    ],
+    "authorChecks": "Three focused inventory observation, query equality and configured symlink-root cases passed, plus lint, full formatting and diff checks."
+  },
+  "diagnostic": {
+    "environment": "Linux x64, Node 22.22.1, glibc 2.43; shared local machine, no reference isolation",
+    "scope": "Same existing S inventory, 1,200 entries; read-only metadata command against the unchanged cache",
+    "protocol": "One warm-up at index zero; three fresh-process observations at indices one through three",
+    "baselineMedianMilliseconds": 1547.136,
+    "candidateMedianMilliseconds": 1097.797,
+    "allOutputBytes": 10041,
+    "allOutputSha256": "67c5675ac444570b7d14191049d4e4d56884eeeffc835f333255ddc1a4871ce3",
+    "cacheSha256": "6b2487aa003a3f348b425cb16f15e89669222acfa508e6e97fa4f1291b3e412d",
+    "cacheIdentity": "SHA-256 and mtime identical before and after each comparison",
+    "baselineRaw": "cli-native-realpath-baseline.json",
+    "candidateRaw": "cli-native-realpath-candidate.json",
+    "limits": "Indicative three-sample comparison only; not p95, installed-package qualification, a cumulative speedup, a full S/L run, or a passing product latency target."
+  },
+  "primaryReference": "https://nodejs.org/docs/latest-v22.x/api/fs.html#fsrealpathsyncnativepath-options",
+  "excluded": "No dormant Linux held-FD backend activation, dependencies, services, pinned shared atomic helper edits, release or publication."
+}

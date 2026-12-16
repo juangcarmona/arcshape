@@ -6,6 +6,34 @@ status: partial
 
 # Epic #129 isolated candidate
 
+The checked synchronous resolver now uses Node's native implementation where
+supported, with the portable Linux fallback retained. Sol accepted the change;
+its local three-sample metadata comparison improved from 1,547 to 1,098 ms with
+identical output and cache identity. [Raw observations and limits](evidence/native-realpath-comparison.json)
+remain separate from performance qualification.
+
+The five-task F-CORE reader protocol is ready, with a source-backed answer key,
+blank scorecards and the accepted critical-confusion correction/retest rule.
+Its generated-publication check passes in Chromium and Firefox, and Sol accepted
+task 6.1. Actual reader sessions remain 0/6.
+
+[An independent source-only integration check](evidence/bounded-source-integration-diagnostic.json)
+confirms the new six-artifact neighborhood: context and decision report six
+visited identities at depth two with truthful byte omissions; impact returns the
+five expected candidates. Sol accepted the corrected measurement runner; its
+31 contract tests pass. The installed-package diagnostic is running separately.
+
+At `3ebd1bf`, both Linux and macOS Node 22/24 cells pass. Windows Node 24 still
+fails the path-spelling counter; the new fixture compares the opened file's
+identity and retains all three-read/output assertions. Its focused check passes;
+Windows Node 22 and fresh hosted verification remain pending. CodeQL, Security
+and portal pass. The PR remains draft, outside the release line, pending
+#142/#143 eligibility and the remaining qualification.
+
+## Previous checkpoints
+
+### Traversal and bounded workload admissions
+
 Bounded queries now report actual visited identities and discovered depth before
 filtering and pagination. Decision context retains its complete applicability
 closure; a requested depth does not conceal deeper work. Text output keeps
@@ -28,8 +56,6 @@ records exact revisions and limits. Formatting, lint, types and native validatio
 pass; the current provider reports 72 documents and 698 current citations with
 no diagnostics. Performance qualification and six real readers remain open.
 The PR stays draft and outside the release line until #142/#143 eligibility.
-
-## Previous checkpoints
 
 ### Query diagnostics and reviewed fixture corrections
 
