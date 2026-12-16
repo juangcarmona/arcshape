@@ -879,6 +879,15 @@ describe("packed export compatibility", () => {
         const root = join(sandbox, "packed-upgrade-citation-lifecycle");
         await seedFixture(root, "F-CORE");
         const pins = await seedPackedUpgradeCitationStates(root, publicBin);
+        await mkdir(join(root, ".product"), { recursive: true });
+        await writeFile(
+          join(root, ".product/provider-mappings.json"),
+          '{"externalMappings":[{"name":"shared","path":"../shared"}]}\n',
+        );
+        await writeFile(
+          join(root, ".arcshape/agent-capabilities.json"),
+          '{"schema":"arcshape/agent-capabilities-v1","capabilities":[]}\n',
+        );
         const configPath = join(root, ".arcshape/config.yaml");
         const originalConfig = await readFile(configPath);
         const planPath = join(sandbox, "packed-upgrade-citation-plan.json");
@@ -889,6 +898,18 @@ describe("packed export compatibility", () => {
           ".arcshape/config.yaml",
           ".arcshape/upgrades/",
         ]);
+        expect(preservedBefore.has(".product/provider-mappings.json")).toBe(
+          true,
+        );
+        expect(preservedBefore.has(".arcshape/agent-capabilities.json")).toBe(
+          true,
+        );
+        const expectAuthoredBytesUnchanged = () =>
+          expectByteInventory(root, preservedBefore, [
+            "node_modules/",
+            ".arcshape/config.yaml",
+            ".arcshape/upgrades/",
+          ]);
         await assertPackedUpgradeCitationStates(root, publicBin, pins);
         const dryRun = await runInstalledCli(
           "packed citation-bearing upgrade dry run",
@@ -937,12 +958,14 @@ describe("packed export compatibility", () => {
           phase: "published",
         });
         expect(await readFile(configPath)).toEqual(expectedConfig);
+        await expectAuthoredBytesUnchanged();
 
         const interrupted = await interruptPackedCliChild(apply);
         expect(interrupted.code === 0 && interrupted.signal === null).toBe(
           false,
         );
         expect(await readFile(configPath)).toEqual(expectedConfig);
+        await expectAuthoredBytesUnchanged();
 
         const resumed = await runInstalledCli(
           "plain packed CLI resumes citation-bearing upgrade",
@@ -955,6 +978,7 @@ describe("packed export compatibility", () => {
           `Upgrade applied (${report.plan.planId})`,
         );
         expect(await readFile(configPath)).toEqual(expectedConfig);
+        await expectAuthoredBytesUnchanged();
 
         const reapplied = await runInstalledCli(
           "plain packed CLI recognizes citation-bearing reapplication",
@@ -966,6 +990,7 @@ describe("packed export compatibility", () => {
         expect(reapplied.stdout).toContain(
           `Upgrade already-applied (${report.plan.planId})`,
         );
+        await expectAuthoredBytesUnchanged();
 
         const rolledBack = await runInstalledCli(
           "plain packed CLI rolls back citation-bearing upgrade",
@@ -976,11 +1001,7 @@ describe("packed export compatibility", () => {
         expect(rolledBack.exitCode, rolledBack.stderr).toBe(0);
         expect(await readFile(configPath)).toEqual(originalConfig);
         await assertPackedUpgradeCitationStates(root, publicBin, pins);
-        await expectByteInventory(root, preservedBefore, [
-          "node_modules/",
-          ".arcshape/config.yaml",
-          ".arcshape/upgrades/",
-        ]);
+        await expectAuthoredBytesUnchanged();
         await expectByteInventory(packageDirectory, packageBefore);
         expect(await realpath(pins.providerLink)).toBe(
           pins.providerPackageRoot,
