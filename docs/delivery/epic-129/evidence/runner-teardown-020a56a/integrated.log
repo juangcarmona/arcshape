@@ -1,0 +1,19 @@
+
+> test
+> vitest run tests/export-compatibility-packed.test.mjs tests/architecture-queries.test.mjs -t packed fixture process lifecycle|leaves hidden, ignored, untracked, index, cache, ignore, and checkpoint state unchanged|A03 AC5 discovers a new untracked artifact from stale index state without writing
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-candidate/arcshape
+
+[packed-export teardown] phase=settle-fixture-work status=started
+[packed-export teardown] phase=settle-fixture-work status=completed elapsedMs=2
+[packed-export teardown] phase=close-mock-servers status=started
+[packed-export teardown] phase=close-mock-servers status=completed elapsedMs=0
+[packed-export teardown] phase=remove-temporary-directories status=started
+[packed-export teardown] phase=remove-temporary-directories status=completed elapsedMs=0
+
+ Test Files  2 passed (2)
+      Tests  4 passed | 66 skipped (70)
+   Start at  18:36:02
+   Duration  2.69s (transform 638ms, setup 0ms, import 929ms, tests 3.75s, environment 0ms)
+

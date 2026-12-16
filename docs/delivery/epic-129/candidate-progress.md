@@ -47,6 +47,8 @@ The [latest integrated fixture and scanner correction](evidence/windows-hook-99b
 
 The [runner and cleanup follow-up](evidence/runner-teardown-020a56a/review.json) addresses the current hosted blockers. At `0acbfdd`, Linux Node22/24 passes all694 cases; Windows22 passes all14 packed cases but its outer cleanup hook exceeds30seconds. The reviewed correction allows120seconds only for Windows cleanup and records each phase; all inner/runtime bounds remain. Both macOS jobs were cancelled without a runner because of ARM capacity. The same required logical contexts now use supported macOS26Intel machines, with no current-headARM qualification claim. Root lifecycle checks, strict native validation and all698 current consumption citations pass. Fresh hosted execution remains required.
 
+The same follow-up also admits the two observed Windows24 source-inventory fixture timeouts into the existing20second Windows/macOS integration allowance (Linux remains5seconds). Windows24 had passed all14 packed cases and665 ordinary cases, with only those two default5second wrappers failing. Root now passes all four affected lifecycle/inventory cases together, with all six cleanup markers visible under default interception. Assertions, CLI runtime and performance thresholds remain unchanged.
+
 Real reader sessions remain **0/6**. Remaining platform-specific qualification, safety, performance and human rows remain explicit; no stable eligibility, release, deployment or adopter acceptance is claimed. The known global strict requirement/citation-length conflict remains separate from the passing strict validation of current changes.
 
 - [Latest completed hosted results](evidence/hosted-7e3-checkpoint.json).

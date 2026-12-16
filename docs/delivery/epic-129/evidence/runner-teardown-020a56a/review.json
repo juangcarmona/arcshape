@@ -3,8 +3,8 @@
     "fullName": "juangcarmona/arcshape",
     "id": 1421716074
   },
-  "source": "020a56a655a1076ff42c7f8ff12eedd444140282",
-  "review": "Sol READY exact workers1c88bd3 andc73ef23; root integrated with no CLI source change.",
+  "source": "2b7f3389e86b55f1282f9c496a188ece1047b42d",
+  "review": "Sol READY workers1c88bd3,c73ef23,a00bbfd,5b0ebc6; root integrated and replayed the four affected lifecycle/inventory cases.",
   "cliGitTree": "7d36df34ce00643fb10274cbba2942fcf3380119",
   "precedingHosted": {
     "head": "0acbfdde3476cf2e19f0286dc37cbe51d1155e74",
@@ -24,17 +24,31 @@
       "packedCasesPassed": 14,
       "suiteResult": "failed solely at afterAll30-second hook; cleanup phase was not yet observed"
     },
-    "windows24": "packed step passes; ordinary suite still running at this checkpoint",
+    "windows24": {
+      "job": 153668089847,
+      "packedCasesPassed": 14,
+      "ordinaryPassed": 665,
+      "ordinarySkipped": 13,
+      "ordinaryFailed": 2,
+      "reason": "Both failures are default5000ms wrappers on source-inventory correctness tests; assertions did not fail."
+    },
     "macos22And24": "both cancelled without acquiring hosted runners; annotations explicitly identify arm64 capacity constraints"
   },
   "corrections": {
     "macos": "Both logical macos-latest contexts now resolve to official macos-26-intel. All six OS/Node combinations, assertions, required context names and protections remain. This is macOS26x64 evidence; current-headARM64 is not claimed.",
-    "teardown": "Only Windows outer afterAll ceiling rises30\u2192120seconds. Linux/macOS remain30seconds. Same awaited work/children, server and directory cleanup; phase start/completion diagnostics preserve failure propagation. No product/per-test/command/SLO threshold changes."
+    "teardown": "Only Windows outer afterAll ceiling rises30\u2192120seconds. Linux/macOS remain30seconds. Same awaited work/children, server and directory cleanup; phase start/completion diagnostics preserve failure propagation. No product/per-test/command/SLO threshold changes.",
+    "inventoryTests": "Only the two observed source-inventory cases use the existing20s Windows/macOS and5s Linux integration allowance. Names/assertions and runtime/command/SLO limits remain unchanged.",
+    "diagnostics": "Direct stderr phase markers remain visible under default Vitest interception. An earlier root replay with intercepted console.info did not show markers; the final integrated replay below shows all six."
   },
   "rootReplay": {
-    "scope": "existing two fixture-process lifecycle cases and new cleanup phase markers; installed-package cases are filtered out in this replay",
-    "passed": 2,
-    "lifecycleLogSha256": "5ee221dc358265de1fb06df08ccc1e992bdd5609b17dae5b47e21d1fbbf257f1"
+    "scope": "two existing process-lifecycle cases plus the two affected source-inventory cases; installed-package cases are filtered out in this replay",
+    "passed": 4,
+    "skippedByNameFilter": 66,
+    "filesPassed": 2,
+    "seconds": 2.69,
+    "markerObservations": 6,
+    "integratedLogSha256": "1ca4814a1573ee98d04366dd56566b24f6c50145e0d9389a1d1b55341a478fbc",
+    "earlierLifecycleLogSha256": "5ee221dc358265de1fb06df08ccc1e992bdd5609b17dae5b47e21d1fbbf257f1"
   },
   "authorReplay": {
     "platform": "Linux",
@@ -67,5 +81,6 @@
     "Windows cleanup phase/result and current macOS26x64 execution remain unconfirmed until hosted results.",
     "Complete adopter/platform/performance qualification and six real readers remain open.",
     "Stable release PR146 remains held."
-  ]
+  ],
+  "earlierReceiptSource": "020a56a655a1076ff42c7f8ff12eedd444140282"
 }
