@@ -221,11 +221,16 @@ async function readContainedBytes(root, path, options = {}) {
   return bytes;
 }
 
-function resolveContainedPathSync(root, path, { rejectSymlinks = false } = {}) {
+function resolveContainedPathSync(
+  root,
+  path,
+  { rejectSymlinks = false, observeComponent } = {},
+) {
   const plan = containedPathPlan(root, path);
   let realPath = root;
   let info = lstatSync(root);
   let targetInfo = info;
+  observeComponent?.(root, root, info, info);
   for (const [index, current] of plan.componentPaths.entries()) {
     try {
       info = lstatSync(current);
@@ -239,6 +244,7 @@ function resolveContainedPathSync(root, path, { rejectSymlinks = false } = {}) {
     realPath = realpathSyncForResolver(current);
     if (!canonicalPathWithin(root, realPath)) throw new Error("PATH_ESCAPE");
     targetInfo = lstatSync(realPath);
+    observeComponent?.(current, realPath, info, targetInfo);
     if (index < plan.componentPaths.length - 1 && !targetInfo.isDirectory())
       throw new Error("PATH_NOT_DIRECTORY");
   }
@@ -281,6 +287,118 @@ function readContainedBytesSync(root, path, options = {}) {
   )
     throw new Error("PATH_CHANGED_DURING_READ");
   return bytes;
+}
+
+// Only the private synchronous query transaction uses this attempt-local
+// observation. An unsupported topology is retried using the complete reader.
+function createInventoryLineage() {
+  const directories = new Map();
+  const maxDirectories = 20_000;
+  let unsupported = process.platform === "win32";
+  let changed = false;
+  function observeComponent(path, canonical, info, target) {
+    if (info.isSymbolicLink() || path !== canonical) {
+      unsupported = true;
+      return;
+    }
+    if (!target.isDirectory()) return;
+    const previous = directories.get(path);
+    if (previous) {
+      if (previous.dev !== target.dev || previous.ino !== target.ino)
+        changed = true;
+    } else if (directories.size >= maxDirectories) {
+      unsupported = true;
+    } else {
+      directories.set(path, { dev: target.dev, ino: target.ino });
+    }
+  }
+  function resolvePath(root, path, options = {}) {
+    try {
+      return resolveContainedPathSync(root, path, {
+        ...options,
+        observeComponent,
+      });
+    } catch (error) {
+      unsupported = true;
+      throw error;
+    }
+  }
+  function readBytes(root, path) {
+    const before = resolvePath(root, path);
+    if (!before.info || !before.targetInfo?.isFile() || !before.realPath) {
+      changed = true;
+      throw new Error("PATH_MISSING_OR_NOT_FILE");
+    }
+    const flags =
+      fsConstants.O_RDONLY |
+      (fsConstants.O_NONBLOCK ?? 0) |
+      (fsConstants.O_NOFOLLOW ?? 0);
+    let descriptor;
+    try {
+      descriptor = openSync(before.realPath, flags);
+    } catch (error) {
+      if (["ENOENT", "ENOTDIR", "ELOOP"].includes(error.code)) changed = true;
+      throw error;
+    }
+    let opened;
+    let bytes;
+    try {
+      opened = fstatSync(descriptor);
+      if (!opened.isFile()) {
+        changed = true;
+        throw new Error("PATH_NOT_FILE");
+      }
+      if (
+        opened.dev !== before.targetInfo.dev ||
+        opened.ino !== before.targetInfo.ino
+      ) {
+        changed = true;
+        throw new Error("PATH_CHANGED_DURING_READ");
+      }
+      bytes = readFileSync(descriptor);
+    } finally {
+      closeSync(descriptor);
+    }
+    try {
+      const canonical = realpathSyncForResolver(path);
+      const leaf = lstatSync(path);
+      const target = lstatSync(canonical);
+      if (leaf.isSymbolicLink()) unsupported = true;
+      if (
+        !canonicalPathWithin(root, canonical) ||
+        canonical !== before.realPath ||
+        !target.isFile() ||
+        (!leaf.isSymbolicLink() &&
+          (leaf.dev !== opened.dev || leaf.ino !== opened.ino)) ||
+        target.dev !== opened.dev ||
+        target.ino !== opened.ino
+      )
+        throw new Error("PATH_CHANGED_DURING_READ");
+    } catch (error) {
+      changed = true;
+      throw error;
+    }
+    return bytes;
+  }
+  function confirm() {
+    for (const [path, expected] of directories) {
+      try {
+        const info = lstatSync(path);
+        if (
+          info.isSymbolicLink() ||
+          !info.isDirectory() ||
+          info.dev !== expected.dev ||
+          info.ino !== expected.ino ||
+          realpathSyncForResolver(path) !== path
+        )
+          changed = true;
+      } catch {
+        changed = true;
+      }
+    }
+    return { changed, unsupported };
+  }
+  return { resolvePath, readBytes, confirm };
 }
 
 function parseArgs(args) {
@@ -1705,17 +1823,47 @@ function sourceChangedError(root) {
 }
 
 async function loadQueryScope(root, scopeOptions, internalOptions, collector) {
-  return loadProjectScopeWithInventoryReader(
+  if (internalOptions.inventoryReadMode !== "sync")
+    return loadProjectScopeWithInventoryReader(
+      root,
+      scopeOptions,
+      readContainedBytes,
+      resolveContainedPath,
+      collector,
+    );
+  if (process.platform === "win32")
+    return loadProjectScopeWithInventoryReader(
+      root,
+      scopeOptions,
+      readContainedBytesSync,
+      resolveContainedPathSync,
+      collector,
+    );
+  const lineage = createInventoryLineage();
+  const scope = await loadProjectScopeWithInventoryReader(
     root,
     scopeOptions,
-    internalOptions.inventoryReadMode === "sync"
-      ? readContainedBytesSync
-      : readContainedBytes,
-    internalOptions.inventoryReadMode === "sync"
-      ? resolveContainedPathSync
-      : resolveContainedPath,
+    lineage.readBytes,
+    lineage.resolvePath,
     collector,
   );
+  const result = lineage.confirm();
+  if (result.changed || result.unsupported) {
+    if (collector) {
+      collector.entries.clear();
+      collector.totalBytes = 0;
+      collector.failed = false;
+    }
+    if (result.changed) throw sourceChangedError(root);
+    return loadProjectScopeWithInventoryReader(
+      root,
+      scopeOptions,
+      readContainedBytesSync,
+      resolveContainedPathSync,
+      collector,
+    );
+  }
+  return scope;
 }
 
 async function runVerifiedQueryFallback(
