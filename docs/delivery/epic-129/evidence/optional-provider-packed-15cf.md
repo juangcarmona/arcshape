@@ -37,12 +37,12 @@ The hosted CI run for this source is
 | [macOS Node 24](https://github.com/juangcarmona/arcshape/actions/runs/49889557235/job/153770166061) | 62 files, 694 tests passed; includes package smoke and all 14 packed tests |
 | [Windows Node 22](https://github.com/juangcarmona/arcshape/actions/runs/49889557235/job/153770164052) | Isolated packed test: 14/14 passed. Ordinary suite: 667 passed, 13 skipped. |
 | [Windows Node 24](https://github.com/juangcarmona/arcshape/actions/runs/49889557235/job/153770258450) | Isolated packed test: 14/14 passed. Ordinary suite: 667 passed, 13 skipped. |
-| [macOS Node 22](https://github.com/juangcarmona/arcshape/actions/runs/49889557235/job/153770163285) | Still running when this record was prepared; no result claimed. |
+| [macOS Node 22](https://github.com/juangcarmona/arcshape/actions/runs/49889557235/job/153770163285) | 62 files, 694 tests passed; includes package smoke and all 14 packed tests. |
 
 Both Windows isolated packed runs include the provider case; their ordinary
-suite counts do not include package-smoke as a passing test. The complete task
-check remains open pending the Mac Node 22 job. This pending matrix result is
-not evidence of a provider defect. The test's offline install verifies the
+suite counts do not include package-smoke as a passing test. Task 4.2 is complete after Mac Node 22 passed. The source merged in #151 as
+`99f4dadc15c90408b3c8661cd91536ae0b102355`; its tree matches the reviewed head.
+Sol accepted this bounded record and the owned A06 acceptance criteria. The test's offline install verifies the
 adopter install path without network access; it does not claim that every
 outbound network operation of the wider CLI is globally blocked. No tarball
 digest was retained in the hosted logs, so this record binds the test to its

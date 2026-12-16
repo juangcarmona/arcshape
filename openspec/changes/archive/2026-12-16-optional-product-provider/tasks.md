@@ -80,7 +80,7 @@ pdac-scope: cited
 <!-- pdac:cite id="FR-PRODUCT-DEFINITION-LINKS" digest="sha256:74009436847602c7b25d8c5760d174ba41daf45dd7b0895ae0b9929c123d45fe" -->
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
 
-- [ ] 4.2 Exercise the actual packed core both with ProductShape absent and exact qualified 0.26.0 integration present; verify supported public exports/commands, absence of hidden installation/network/default-provider work and source/report byte bounds. Record actual Windows results separately from Linux regression coverage.
+- [x] 4.2 Exercise the actual packed core both with ProductShape absent and exact qualified 0.26.0 integration present; verify supported public exports/commands, absence of hidden installation/network/default-provider work and source/report byte bounds. Record actual Windows results separately from Linux regression coverage.
 
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
 <!-- pdac:cite id="FR-PRODUCT-DEFINITION-LINKS" digest="sha256:74009436847602c7b25d8c5760d174ba41daf45dd7b0895ae0b9929c123d45fe" -->
@@ -91,7 +91,7 @@ pdac-scope: cited
 <!-- pdac:cite id="FR-PRODUCT-DEFINITION-LINKS" digest="sha256:74009436847602c7b25d8c5760d174ba41daf45dd7b0895ae0b9929c123d45fe" -->
 <!-- pdac:cite id="BR-PRODUCT-DEFINITION-AUTHORITY" digest="sha256:8d9b3498c0c04f5546618e31fe405629dc9d08183c03d72d4d1af5f50cf182ba" -->
 
-## Qualification evidence
+## Historical qualification evidence
 
 - Provider tests: 28/28 pass, including the root-scope, typed-correspondence, safe permission-file and complete context-envelope regressions; the real qualified 0.26.0 context probe returns a 4,275-byte serialized response under a 4,537-byte limit, includes the selected body once, and omits raw stdout. Below-minimum limits report the full required envelope size.
 - Format, ESLint, TypeScript, build and generated architecture-schema checks pass.
@@ -112,3 +112,7 @@ pdac-scope: cited
 - At that checkpoint, tasks 3.4 and 4.2 remained open for downstream publication integration and hosted/packed platform qualification. This checkpoint does not archive the whole change, close the issue, prove S/L targets or authorize release.
 
 Task 3.4 is now admitted after Sol reviewed the context/impact, validation and publication integrations through `product-provider-v1.mjs`. Actual public 0.26.0 context/validation and packed publication cases, plus owned impact provider observations, exercise the four native consumers. Public `faebfff` Linux Node 22/24 runs pass all 657 tests. Task 4.2 remains open for its complete actual packed absent/present platform qualification; this admission makes no broader installed-impact or release claim.
+
+## Final bounded provider acceptance — 2026-12-16
+
+Task 4.2 is complete against source `15cf9ed6648447883c970b8cdc2a7ee45d752b24`, merged as `99f4dadc15c90408b3c8661cd91536ae0b102355` in #151 with an identical Git tree. All six required Linux/macOS/Windows Node 22/24 cells pass. Linux/macOS run all 694 tests; Windows passes 14 installed packed cases plus 667 ordinary cases with 13 explicit skips. Windows package-smoke remains skipped; its installed provider command case runs and passes. [The reviewed packed-provider record](../../../../docs/delivery/epic-129/evidence/optional-provider-packed-15cf.md) preserves operation, package, platform and byte-bound limits. Sol accepted the owned A06 criteria and this receipt; no wider performance, adopter, six-reader or stable-release qualification is claimed. Historical open-task statements above describe their original checkpoints.
