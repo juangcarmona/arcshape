@@ -1,11 +1,16 @@
 import { writeOrCheck } from "./schema-output.mjs";
+import Ajv2020 from "ajv/dist/2020.js";
+import standaloneCode from "ajv/dist/standalone/index.js";
 import {
   ARTIFACT_TYPES,
   FIELD_SCHEMAS,
   COMMON_FIELDS,
   COMMON_REQUIRED_FIELDS,
   CONTRACT_VERSION,
+  EVIDENCE_PATH_PATTERN,
   RELATIONSHIP_ID_PATTERN,
+  SECTION_PROFILE_FIELD,
+  SECTION_PROFILE_SCHEMA,
 } from "../src/architecture-artifacts/registry.mjs";
 const mode = process.argv[2];
 if (!mode || !["--check", "--write"].includes(mode))
@@ -124,6 +129,15 @@ const base = {
       },
       additionalProperties: false,
     },
+    evidenceEntry: {
+      type: "object",
+      required: ["path"],
+      properties: {
+        path: { type: "string", minLength: 1, pattern: EVIDENCE_PATH_PATTERN },
+        digest: { type: "string", pattern: "^sha256:[0-9a-f]{64}$" },
+      },
+      additionalProperties: false,
+    },
   },
 };
 writeOrCheck(
@@ -157,6 +171,7 @@ const project = {
       uniqueItems: true,
       items: { type: "string", minLength: 1 },
     },
+    [SECTION_PROFILE_FIELD]: SECTION_PROFILE_SCHEMA,
     "product-provider": {
       type: "object",
       required: ["enabled"],
@@ -166,11 +181,20 @@ const project = {
   },
   additionalProperties: false,
 };
+const projectSchemaPath = new URL(
+  "../src/architecture-artifacts/schemas/v1/project.schema.json",
+  import.meta.url,
+);
+// The project JSON Schema and its runtime validator share registry-derived
+// inputs and are generated together; use --check to verify both artifacts.
+writeOrCheck(projectSchemaPath, `${JSON.stringify(project, null, 2)}\n`, mode);
+const projectAjv = new Ajv2020({ allErrors: true, code: { source: true } });
+const projectValidator = projectAjv.compile(project);
 writeOrCheck(
   new URL(
-    "../src/architecture-artifacts/schemas/v1/project.schema.json",
+    "../src/architecture-artifacts/schemas/v1/project.schema.cjs",
     import.meta.url,
   ),
-  `${JSON.stringify(project, null, 2)}\n`,
+  `/* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-unused-vars */\n${standaloneCode(projectAjv, projectValidator)}`,
   mode,
 );

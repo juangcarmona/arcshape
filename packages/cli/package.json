@@ -10,7 +10,8 @@
     "./architecture-artifacts/registry": "./src/architecture-artifacts/registry.mjs",
     "./architecture-artifacts/schemas/v1/artifact.schema.json": "./src/architecture-artifacts/schemas/v1/artifact.schema.json",
     "./architecture-artifacts/schemas/v1/project.schema.json": "./src/architecture-artifacts/schemas/v1/project.schema.json",
-    "./architecture-artifacts/citations/digest-v1": "./src/architecture-artifacts/citations/digest-v1.mjs"
+    "./architecture-artifacts/citations/digest-v1": "./src/architecture-artifacts/citations/digest-v1.mjs",
+    "./architecture-artifacts/evidence/digest": "./src/architecture-artifacts/evidence/digest.mjs"
   },
   "repository": {
     "type": "git",

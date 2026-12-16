@@ -13,6 +13,8 @@ import {
   validateProjectConfig,
   validateRelationship,
   validateRelationships,
+  digestEvidenceBytes,
+  sectionCoverageFor,
 } from "../packages/cli/src/architecture-artifacts/index.mjs";
 
 const block = (id, fields = {}) => ({
@@ -101,15 +103,23 @@ describe("architecture artifact v1 contract", () => {
       "ARTIFACT_FIELD_INVALID",
     );
     expect(validProject({ schema: "arcshape/v9" })).toBe(false);
+    expect(
+      validProject({
+        schema: CONTRACT_VERSION,
+        "section-profile": ["01", "05", "09"],
+      }),
+    ).toBe(true);
     const invalidProject = {
       schema: CONTRACT_VERSION,
       "architecture-roots": ["docs", "docs"],
+      "section-profile": ["01", "01"],
       "product-provider": { enabled: true, unrecognized: "value" },
     };
     expect(validProject(invalidProject)).toBe(false);
     expect(validateProjectConfig(invalidProject)).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ field: "architecture-roots" }),
+        expect.objectContaining({ field: "section-profile" }),
         expect.objectContaining({ field: "product-provider.unrecognized" }),
       ]),
     );
@@ -493,6 +503,383 @@ describe("architecture artifact v1 contract", () => {
     ).toContain("ARTIFACT_FIELD_INVALID");
   });
 
+  it("explains legacy and declared section coverage without mutating inputs", () => {
+    const config = {
+      schema: CONTRACT_VERSION,
+      "section-profile": ["09", "01", "05"],
+    };
+    const observed = ["12", "05", "09", "05"];
+    const coverage = sectionCoverageFor(config, observed);
+
+    expect(coverage).toEqual({
+      profileSource: "declared",
+      expectedSections: ["01", "05", "09"],
+      observedSections: ["05", "09", "12"],
+      missingSections: ["01"],
+      unlistedSections: ["12"],
+    });
+    expect(config["section-profile"]).toEqual(["09", "01", "05"]);
+    expect(observed).toEqual(["12", "05", "09", "05"]);
+
+    const legacy = sectionCoverageFor({ schema: CONTRACT_VERSION }, ["05"]);
+    expect(legacy.profileSource).toBe("legacy-default");
+    expect(legacy.expectedSections).toEqual([
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12",
+    ]);
+    expect(legacy.missingSections).toHaveLength(11);
+    expect(legacy.unlistedSections).toEqual([]);
+
+    const outsideProfile = artifact("outside-profile", "building-block", {
+      "arc42-section": "12",
+      responsibility: "Retains discovered content.",
+    });
+    expect(validateArtifact(outsideProfile)).toEqual([]);
+    expect(
+      sectionCoverageFor(config, [outsideProfile["arc42-section"]]),
+    ).toMatchObject({
+      expectedSections: ["01", "05", "09"],
+      unlistedSections: ["12"],
+    });
+  });
+
+  it("preserves exact public project-config diagnostics from the compiler baseline", () => {
+    const file = "fixture/config.yml";
+    const cases = [
+      {
+        name: "null root",
+        config: null,
+        expected: [
+          {
+            code: "PROJECT_CONFIG_INVALID",
+            file,
+            field: "config",
+            message: "Project configuration must be a mapping.",
+          },
+        ],
+      },
+      {
+        name: "array root",
+        config: [],
+        expected: [
+          {
+            code: "PROJECT_CONFIG_INVALID",
+            file,
+            field: "config",
+            message: "Project configuration must be a mapping.",
+          },
+        ],
+      },
+      {
+        name: "missing schema and malformed roots",
+        config: { "architecture-roots": [""] },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "schema",
+            message: "must have required property 'schema'",
+          },
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "architecture-roots.0",
+            message: "must NOT have fewer than 1 characters",
+          },
+          {
+            code: "ARTIFACT_VERSION_UNSUPPORTED",
+            file,
+            field: "schema",
+            message:
+              "Unsupported schema ''. Supported: arcshape/v1; see docs/architecture/08-crosscutting-concepts/artifact-contract.md.",
+          },
+          {
+            code: "PROJECT_CONFIG_PATHS_INVALID",
+            file,
+            field: "architecture-roots",
+            message:
+              "'architecture-roots' must be a list of non-empty repository-relative paths or patterns.",
+          },
+        ],
+      },
+      {
+        name: "unsupported schema, malformed and duplicate roots",
+        config: {
+          schema: "arcshape/v9",
+          "architecture-roots": ["", "docs", "docs"],
+        },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "schema",
+            message: "must be equal to constant",
+          },
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "architecture-roots.0",
+            message: "must NOT have fewer than 1 characters",
+          },
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "architecture-roots",
+            message:
+              "must NOT have duplicate items (items ## 2 and 1 are identical)",
+          },
+          {
+            code: "ARTIFACT_VERSION_UNSUPPORTED",
+            file,
+            field: "schema",
+            message:
+              "Unsupported schema 'arcshape/v9'. Supported: arcshape/v1; see docs/architecture/08-crosscutting-concepts/artifact-contract.md.",
+          },
+          {
+            code: "PROJECT_CONFIG_PATHS_INVALID",
+            file,
+            field: "architecture-roots",
+            message:
+              "'architecture-roots' must be a list of non-empty repository-relative paths or patterns.",
+          },
+          {
+            code: "PROJECT_CONFIG_PATHS_INVALID",
+            file,
+            field: "architecture-roots",
+            message:
+              "'architecture-roots' must not contain duplicate paths or patterns.",
+          },
+        ],
+      },
+      {
+        name: "malformed exclusions",
+        config: { schema: "arcshape/v1", exclusions: ["", 3] },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "exclusions.0",
+            message: "must NOT have fewer than 1 characters",
+          },
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "exclusions.1",
+            message: "must be string",
+          },
+          {
+            code: "PROJECT_CONFIG_PATHS_INVALID",
+            file,
+            field: "exclusions",
+            message:
+              "'exclusions' must be a list of non-empty repository-relative paths or patterns.",
+          },
+        ],
+      },
+      {
+        name: "duplicate exclusions",
+        config: { schema: "arcshape/v1", exclusions: ["a", "a"] },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "exclusions",
+            message:
+              "must NOT have duplicate items (items ## 1 and 0 are identical)",
+          },
+          {
+            code: "PROJECT_CONFIG_PATHS_INVALID",
+            file,
+            field: "exclusions",
+            message:
+              "'exclusions' must not contain duplicate paths or patterns.",
+          },
+        ],
+      },
+      {
+        name: "empty, duplicate and unsupported section profiles",
+        config: { schema: "arcshape/v1", "section-profile": [] },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "section-profile",
+            message: "must NOT have fewer than 1 items",
+          },
+        ],
+      },
+      {
+        name: "duplicate section profile",
+        config: { schema: "arcshape/v1", "section-profile": ["01", "01"] },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "section-profile",
+            message:
+              "must NOT have duplicate items (items ## 0 and 1 are identical)",
+          },
+        ],
+      },
+      {
+        name: "unsupported section profile",
+        config: { schema: "arcshape/v1", "section-profile": ["13"] },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "section-profile.0",
+            message: "must be equal to one of the allowed values",
+          },
+        ],
+      },
+      {
+        name: "invalid provider and unknown nested property",
+        config: {
+          schema: "arcshape/v1",
+          "product-provider": { enabled: "yes", extra: true },
+        },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "product-provider.extra",
+            message: "must NOT have additional properties",
+          },
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "product-provider.enabled",
+            message: "must be boolean",
+          },
+          {
+            code: "PROJECT_CONFIG_PRODUCT_PROVIDER_INVALID",
+            file,
+            field: "product-provider",
+            message: "product-provider requires a boolean enabled field.",
+          },
+        ],
+      },
+      {
+        name: "unknown property",
+        config: { schema: "arcshape/v1", unknown: "x" },
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "unknown",
+            message: "must NOT have additional properties",
+          },
+          {
+            code: "PROJECT_CONFIG_FIELD_UNKNOWN",
+            file,
+            field: "unknown",
+            message: "Unknown project configuration field 'unknown'.",
+          },
+        ],
+      },
+      {
+        name: "prototype-sensitive unknown property",
+        config: JSON.parse(
+          '{"schema":"arcshape/v1","__proto__":{"polluted":true}}',
+        ),
+        expected: [
+          {
+            code: "PROJECT_CONFIG_SCHEMA_INVALID",
+            file,
+            field: "__proto__",
+            message: "must NOT have additional properties",
+          },
+          {
+            code: "PROJECT_CONFIG_FIELD_UNKNOWN",
+            file,
+            field: "__proto__",
+            message: "Unknown project configuration field '__proto__'.",
+          },
+        ],
+      },
+      {
+        name: "Unicode code-point boundary",
+        config: { schema: "arcshape/v1", exclusions: ["😀"] },
+        expected: [],
+      },
+    ];
+
+    for (const example of cases)
+      expect(
+        validateProjectConfig(example.config, { file }),
+        example.name,
+      ).toEqual(example.expected);
+  });
+
+  it("rejects malformed section profiles in both config validation and the helper", () => {
+    const invalidProfiles = [[], ["01", "01"], ["13"]];
+    for (const sectionProfile of invalidProfiles) {
+      const config = {
+        schema: CONTRACT_VERSION,
+        "section-profile": sectionProfile,
+      };
+      const diagnostics = validateProjectConfig(config);
+      expect(
+        diagnostics.some(
+          ({ code, field }) =>
+            code === "PROJECT_CONFIG_SCHEMA_INVALID" &&
+            field.startsWith("section-profile"),
+        ),
+      ).toBe(true);
+      expect(diagnostics.map(({ code }) => code)).not.toContain(
+        "PROJECT_CONFIG_FIELD_UNKNOWN",
+      );
+      expect(() => sectionCoverageFor(config)).toThrow(TypeError);
+    }
+    expect(() => sectionCoverageFor({}, ["00"])).toThrow(TypeError);
+  });
+
+  it("matches the section-profile conformance fixture against the public schema and helper", () => {
+    const schema = JSON.parse(
+      readFileSync(
+        new URL(
+          "../packages/cli/src/architecture-artifacts/schemas/v1/project.schema.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    const validate = new Ajv2020({ allErrors: true }).compile(schema);
+    const fixture = JSON.parse(
+      readFileSync(
+        new URL(
+          "./fixtures/architecture-artifacts/section-profile-cases.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    for (const example of fixture.valid) {
+      expect(validate(example.config), example.name).toBe(true);
+      expect(
+        sectionCoverageFor(example.config, example.observedSections),
+        example.name,
+      ).toEqual(example.expected);
+    }
+    for (const example of fixture.invalid) {
+      expect(validate(example.config), example.name).toBe(false);
+      expect(validateProjectConfig(example.config), example.name).not.toEqual(
+        [],
+      );
+    }
+  });
+
   it("keeps qualified ArcShape ancestry and interface ownership in one identity space", () => {
     const owner = block("parent");
     const child = block("child", {
@@ -661,5 +1048,140 @@ describe("architecture artifact v1 contract", () => {
       field: "frontmatter",
       line: 8,
     });
+  });
+
+  it("keeps optional evidence schema and helper validation in agreement", () => {
+    const schema = JSON.parse(
+      readFileSync(
+        new URL(
+          "../packages/cli/src/architecture-artifacts/schemas/v1/artifact.schema.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    const validateSchema = new Ajv2020({ allErrors: true }).compile(schema);
+    const valid = artifact("evidence-block", "building-block", {
+      responsibility: "Stores records.",
+      evidence: [
+        {
+          path: "src/storage.ts",
+          digest: `sha256:${"a".repeat(64)}`,
+        },
+      ],
+    });
+    const cases = [
+      { metadata: valid, field: null },
+      { metadata: { ...valid, evidence: "src/storage.ts" }, field: "evidence" },
+      { metadata: { ...valid, evidence: null }, field: "evidence" },
+      { metadata: { ...valid, evidence: [] }, field: "evidence" },
+      { metadata: { ...valid, evidence: [{}] }, field: "evidence[0].path" },
+      {
+        metadata: { ...valid, evidence: [{ path: "   " }] },
+        field: "evidence[0].path",
+      },
+      {
+        metadata: { ...valid, evidence: [{ path: "/etc/passwd" }] },
+        field: "evidence[0].path",
+      },
+      {
+        metadata: { ...valid, evidence: [{ path: "C:/private.txt" }] },
+        field: "evidence[0].path",
+      },
+      {
+        metadata: { ...valid, evidence: [{ path: "../private.txt" }] },
+        field: "evidence[0].path",
+      },
+      {
+        metadata: { ...valid, evidence: [{ path: "src/../private.txt" }] },
+        field: "evidence[0].path",
+      },
+      {
+        metadata: { ...valid, evidence: [{ path: "./private.txt" }] },
+        field: "evidence[0].path",
+      },
+      {
+        metadata: { ...valid, evidence: [{ path: "src\\private.txt" }] },
+        field: "evidence[0].path",
+      },
+      {
+        metadata: {
+          ...valid,
+          evidence: [{ path: "src/storage.ts", digest: "sha256:ABC" }],
+        },
+        field: "evidence[0].digest",
+      },
+      {
+        metadata: {
+          ...valid,
+          evidence: [{ path: "src/storage.ts", unrecognized: true }],
+        },
+        field: "evidence[0].unrecognized",
+      },
+    ];
+
+    for (const { metadata, field } of cases) {
+      const schemaAccepts = validateSchema(metadata);
+      const diagnostics = validateArtifact(metadata, { file: "docs/block.md" });
+      expect(schemaAccepts).toBe(diagnostics.length === 0);
+      if (field) {
+        expect(diagnostics).toContainEqual(
+          expect.objectContaining({ file: "docs/block.md", field }),
+        );
+      }
+    }
+  });
+
+  it("retains parsed file and nested evidence field without inventing a line", () => {
+    const parsed = parseArtifactMarkdown(
+      `---\nid: evidence-block\ntype: building-block\ntitle: Block\nsummary: Block summary\narc42-section: "05"\nstatus: current\nresponsibility: Stores records.\nevidence:\n  - path: src/storage.ts\n    digest: sha256:BAD\n---\n`,
+      "docs/architecture/05-building-block-view/block.md",
+    );
+    const issue = validateParsedArtifact(parsed).find(
+      ({ field }) => field === "evidence[0].digest",
+    );
+    expect(issue).toMatchObject({
+      file: "docs/architecture/05-building-block-view/block.md",
+      field: "evidence[0].digest",
+    });
+    expect(issue).not.toHaveProperty("line");
+  });
+
+  it("hashes exact evidence bytes within the supplied Uint8Array view", () => {
+    const vectors = [
+      [
+        new Uint8Array(),
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      ],
+      [
+        Buffer.from([0x00, 0xff, 0x01, 0x80]),
+        "edc81f7e4ee358fb91e94bd9bd74079c3dcba36f40f2c8a36e7ae0567afecc8f",
+      ],
+      [
+        Buffer.from([0xef, 0xbb, 0xbf]),
+        "f1945cd6c19e56b3c1c78943ef5ec18116907a4ca1efc40a57d48ab1db7adfc5",
+      ],
+      [
+        Buffer.from("a\r\nb"),
+        "18745f36a05e29072709042d6062ce54f1b08ff36c27ba80c39f81fb010c8ce2",
+      ],
+      [
+        Buffer.from("a\nb"),
+        "7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78",
+      ],
+    ];
+    for (const [bytes, digest] of vectors)
+      expect(digestEvidenceBytes(bytes)).toBe(`sha256:${digest}`);
+
+    const backing = Buffer.from([0x58, 0x00, 0x0a, 0xff, 0x59]);
+    const original = Buffer.from(backing);
+    expect(digestEvidenceBytes(backing.subarray(1, 4))).toBe(
+      "sha256:a0956176ad28cadf4a54b314f9fcd6143d7007957454286ff24580445304b558",
+    );
+    expect(backing).toEqual(original);
+    expect(() => digestEvidenceBytes("bytes")).toThrow(TypeError);
+    expect(() => digestEvidenceBytes(new DataView(new ArrayBuffer(1)))).toThrow(
+      TypeError,
+    );
   });
 });

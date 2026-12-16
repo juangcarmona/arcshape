@@ -49,6 +49,7 @@ export const COMMON_FIELDS = Object.freeze([
   ...COMMON_REQUIRED_FIELDS,
   "tags",
   "schema",
+  "evidence",
 ]);
 
 export const CURRENT_STATUSES = Object.freeze([
@@ -67,8 +68,17 @@ export const LEGACY_STATUSES = Object.freeze({
 export const ARC42_SECTIONS = Object.freeze(
   Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, "0")),
 );
+export const SECTION_PROFILE_FIELD = "section-profile";
+export const SECTION_PROFILE_SCHEMA = Object.freeze({
+  type: "array",
+  minItems: 1,
+  uniqueItems: true,
+  items: { enum: ARC42_SECTIONS },
+});
 export const RELATIONSHIP_ID_PATTERN =
   "^(?:[a-z][a-z0-9-]*:)?[A-Za-z0-9][A-Za-z0-9._-]*$";
+export const EVIDENCE_PATH_PATTERN =
+  "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*\\\\)(?!\\s*$)[^\\u0000]+$";
 
 // Field value constraints are authored here and rendered into the shipped
 // JSON Schema. ARTIFACT_TYPES above supplies the per-kind allowed-field matrix.
@@ -85,6 +95,11 @@ export const FIELD_SCHEMAS = Object.freeze({
     items: { type: "string", minLength: 1 },
   },
   schema: { const: CONTRACT_VERSION },
+  evidence: {
+    type: "array",
+    minItems: 1,
+    items: { $ref: "#/$defs/evidenceEntry" },
+  },
   category: { type: "string" },
   definition: { type: "string", minLength: 1 },
   "product-ref": { $ref: "#/$defs/providerRef" },
@@ -161,11 +176,13 @@ export const RELATIONSHIPS = Object.freeze({
     sources: ["connection"],
     targets: ["participant", "building-block", "infrastructure-node"],
     cardinality: "1 endpoint object",
+    inverse: "connections",
   },
   destination: {
     sources: ["connection"],
     targets: ["participant", "building-block", "infrastructure-node"],
     cardinality: "1 endpoint object",
+    inverse: "connections",
   },
   "uses-interfaces": {
     sources: ["runtime-scenario"],
@@ -253,4 +270,23 @@ export const RELATIONSHIPS = Object.freeze({
     targets: ["provider-qualified-product-term"],
     cardinality: "0..1",
   },
+  "product-ref": {
+    sources: ["context-definition"],
+    targets: ["provider-qualified-product-artifact"],
+    cardinality: "0..1",
+  },
 });
+
+const INVERSE_RELATIONSHIPS = Object.values(RELATIONSHIPS)
+  .map(({ inverse }) => inverse)
+  .filter(Boolean);
+const ENDPOINT_RELATIONSHIPS = ["source", "destination"].flatMap((endpoint) =>
+  ["interface"].map((field) => `${endpoint}.${field}`),
+);
+
+/** Graph edge relation names admitted by the artifact contract and compiler. */
+export const RELATIONSHIP_FILTERS = Object.freeze([
+  ...Object.keys(RELATIONSHIPS),
+  ...new Set(INVERSE_RELATIONSHIPS),
+  ...ENDPOINT_RELATIONSHIPS,
+]);

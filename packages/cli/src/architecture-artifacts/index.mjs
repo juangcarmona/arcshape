@@ -1,16 +1,20 @@
 import * as yaml from "js-yaml";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+export { digestEvidenceBytes } from "./evidence/digest.mjs";
 import {
   ARC42_SECTIONS,
   ARTIFACT_TYPES,
   COMMON_REQUIRED_FIELDS,
   COMMON_FIELDS,
   CONTRACT_VERSION,
+  EVIDENCE_PATH_PATTERN,
   FIELD_SCHEMAS,
   CURRENT_STATUSES,
   LEGACY_STATUSES,
   RELATIONSHIPS,
+  SECTION_PROFILE_FIELD,
 } from "./registry.mjs";
 let validateArtifactSchema;
 let validateProjectSchema;
@@ -32,15 +36,14 @@ function getArtifactSchemaValidator() {
 }
 function getProjectSchemaValidator() {
   if (!validateProjectSchema) {
+    // The generator owns the validator beside the canonical project schema;
+    // keep the public validation wrapper lazy and independent of AJV's compiler.
     const require = createRequire(import.meta.url);
-    const Ajv2020 = require("ajv/dist/2020.js").default;
-    const schema = JSON.parse(
-      readFileSync(
-        new URL("./schemas/v1/project.schema.json", import.meta.url),
-        "utf8",
+    validateProjectSchema = require(
+      fileURLToPath(
+        new URL("./schemas/v1/project.schema.cjs", import.meta.url),
       ),
-    );
-    validateProjectSchema = new Ajv2020({ allErrors: true }).compile(schema);
+    ).default;
   }
   return validateProjectSchema;
 }
@@ -51,6 +54,7 @@ export {
   COMMON_REQUIRED_FIELDS,
   COMMON_FIELDS,
   CONTRACT_VERSION,
+  EVIDENCE_PATH_PATTERN,
   FIELD_SCHEMAS,
   CURRENT_STATUSES,
   LEGACY_STATUSES,
@@ -64,6 +68,48 @@ export const projectSchemaPath = new URL(
   "./schemas/v1/project.schema.json",
   import.meta.url,
 );
+
+function normalizedSectionList(sections, { allowDuplicates }) {
+  if (!Array.isArray(sections))
+    throw new TypeError("Section coverage values must be arrays.");
+  const unique = new Set();
+  for (const section of sections) {
+    if (!ARC42_SECTIONS.includes(section))
+      throw new TypeError(`Unsupported arc42 section '${section}'.`);
+    if (!allowDuplicates && unique.has(section))
+      throw new TypeError(`Duplicate arc42 section '${section}'.`);
+    unique.add(section);
+  }
+  return ARC42_SECTIONS.filter((section) => unique.has(section));
+}
+
+export function sectionCoverageFor(config = {}, observedSections = []) {
+  if (!config || typeof config !== "object" || Array.isArray(config))
+    throw new TypeError("Project configuration must be a mapping.");
+  const isDeclared = Object.hasOwn(config, SECTION_PROFILE_FIELD);
+  const expectedSections = isDeclared
+    ? normalizedSectionList(config[SECTION_PROFILE_FIELD], {
+        allowDuplicates: false,
+      })
+    : [...ARC42_SECTIONS];
+  if (isDeclared && expectedSections.length === 0)
+    throw new TypeError("A declared section profile must not be empty.");
+
+  const observed = normalizedSectionList(observedSections, {
+    allowDuplicates: true,
+  });
+  const observedSet = new Set(observed);
+  const expectedSet = new Set(expectedSections);
+  return {
+    profileSource: isDeclared ? "declared" : "legacy-default",
+    expectedSections,
+    observedSections: observed,
+    missingSections: expectedSections.filter(
+      (section) => !observedSet.has(section),
+    ),
+    unlistedSections: observed.filter((section) => !expectedSet.has(section)),
+  };
+}
 
 export function qualifyIdentity(provider, id) {
   if (
@@ -103,6 +149,23 @@ const diagnostic = (code, file, field, message, line) => ({
   ...(Number.isInteger(line) ? { line } : {}),
   message,
 });
+
+function schemaErrorField(error) {
+  const segments = error.instancePath
+    .split("/")
+    .filter(Boolean)
+    .map((segment) => segment.replaceAll("~1", "/").replaceAll("~0", "~"));
+  if (error.keyword === "required" && error.params?.missingProperty)
+    segments.push(error.params.missingProperty);
+  if (
+    error.keyword === "additionalProperties" &&
+    error.params?.additionalProperty
+  )
+    segments.push(error.params.additionalProperty);
+  if (segments[0] === "evidence" && /^\d+$/.test(segments[1] ?? ""))
+    return `evidence[${segments[1]}]${segments.length > 2 ? `.${segments.slice(2).join(".")}` : ""}`;
+  return segments.at(-1) ?? "frontmatter";
+}
 
 export function parseArtifactMarkdown(markdown, file = "<markdown>") {
   const source = markdown.startsWith("\uFEFF") ? markdown.slice(1) : markdown;
@@ -206,15 +269,7 @@ export function validateArtifact(
   for (const error of schemaValid
     ? []
     : (getArtifactSchemaValidator().errors ?? [])) {
-    const field =
-      error.instancePath
-        .split("/")
-        .filter(Boolean)
-        .at(-1)
-        ?.replaceAll("~1", "/")
-        .replaceAll("~0", "~") ??
-      error.params?.missingProperty ??
-      "frontmatter";
+    const field = schemaErrorField(error);
     diagnostics.push(
       diagnostic(
         "ARTIFACT_SCHEMA_INVALID",
@@ -511,6 +566,7 @@ export function validateProjectConfig(
         "architecture-roots",
         "consumer-roots",
         "exclusions",
+        SECTION_PROFILE_FIELD,
         "product-provider",
       ].includes(key)
     )
