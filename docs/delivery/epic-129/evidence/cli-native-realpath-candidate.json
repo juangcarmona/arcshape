@@ -1,0 +1,36 @@
+{
+  "root": "/tmp/arcshape-142-debug.s69VGl",
+  "worktree": "/home/juan/.codex/worktrees/arcshape-133-native-realpath",
+  "node": "v22.22.1",
+  "snapshot": "46ebf9ff535446407c70e8bdf2d7a542ab0e8295d76214548bd7d4ff06f84b6b:ad7282ee801c2b5819f6140a7ae49330fe16ca195e5aeb58ef0286a70db27307",
+  "cacheSha256Before": "6b2487aa003a3f348b425cb16f15e89669222acfa508e6e97fa4f1291b3e412d",
+  "cacheSha256After": "6b2487aa003a3f348b425cb16f15e89669222acfa508e6e97fa4f1291b3e412d",
+  "cacheMtimeBefore": 1797410174867.214,
+  "cacheMtimeAfter": 1797410174867.214,
+  "samples": [
+    {
+      "index": 0,
+      "elapsedMs": 1227.508,
+      "outputBytes": 10041,
+      "outputSha256": "67c5675ac444570b7d14191049d4e4d56884eeeffc835f333255ddc1a4871ce3"
+    },
+    {
+      "index": 1,
+      "elapsedMs": 1097.797,
+      "outputBytes": 10041,
+      "outputSha256": "67c5675ac444570b7d14191049d4e4d56884eeeffc835f333255ddc1a4871ce3"
+    },
+    {
+      "index": 2,
+      "elapsedMs": 1047.923,
+      "outputBytes": 10041,
+      "outputSha256": "67c5675ac444570b7d14191049d4e4d56884eeeffc835f333255ddc1a4871ce3"
+    },
+    {
+      "index": 3,
+      "elapsedMs": 1279.684,
+      "outputBytes": 10041,
+      "outputSha256": "67c5675ac444570b7d14191049d4e4d56884eeeffc835f333255ddc1a4871ce3"
+    }
+  ]
+}
