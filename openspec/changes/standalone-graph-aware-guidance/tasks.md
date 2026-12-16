@@ -20,6 +20,7 @@
 - [x] 3.1 Pack/install standalone capabilities for every actual registered provider using existing lifecycle; verify local references, equivalent source semantics, byte budgets and absence of external workflow dependencies.
 - [x] 3.2 Update a dirty adopter fixture with managed edits, untracked references and unrelated provider customizations; compare authored architecture/ADR and customization bytes before/after.
 - [x] 3.3 Replay IF-RESERVE and legacy unknown-applicability decision playbooks through standard filesystem/CLI access with independently authored selected-path/byte/stop expectations; no LLM API or token-claim benchmark.
+  - Installed replay evidence: reviewed worker `1101d94`, integrated/root replay at `4a09811`; see `docs/delivery/epic-129/evidence/installed-followup-4a09811/review.json`. Task3.4 remains open.
 - [ ] 3.4 Exercise hostile instruction-like evidence, proposal conflicts, citation drift and optional-provider absence/current/stale paths without automatic acceptance, repinning or installation.
   - Scope note: ordinary proposal-conflict, citation-drift, and provider absent/current/stale fixtures were exercised in the existing query/provider suites. The hostile instruction-like evidence case remains unperformed under the current qualification scope.
 - [x] 3.5 Run complete package checks, strict native validation and current full-population citations; record actual producer/source/packed evidence and remaining #142 qualification limits.
