@@ -146,18 +146,31 @@ describe("ProductShape citation validation", () => {
       temporaryDirectories.push(outside);
       const target = join(outside, "config.yaml");
       const config = join(root, ".arcshape", "config.yaml");
-      const invoked = join(outside, "provider-invoked.txt");
       await writeFile(
         target,
         "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
       );
+      const cliPath = await writeInvocationRecordingProviderFixture(root);
+      const providerMarker = join(
+        dirname(dirname(cliPath)),
+        "provider-invoked.txt",
+      );
+
+      await expect(
+        resolveProductMetadata({
+          root,
+          id: "FR-ARC42-DOCUMENTATION",
+          cliPath,
+        }),
+      ).resolves.toMatchObject({
+        availability: "available",
+        cause: "invalid-schema",
+      });
+      await expect(readFile(providerMarker, "utf8")).resolves.toBe("invoked\n");
+      await rm(providerMarker);
+
       await rm(config);
       await symlink(target, config);
-      const cliPath = await writeProviderFixture(
-        root,
-        `await import('node:fs/promises').then(({ writeFile }) => writeFile(${JSON.stringify(invoked)}, 'invoked'));`,
-        0,
-      );
 
       await expect(readProductProviderPermission(root)).resolves.toBe(false);
       await expect(
@@ -170,7 +183,7 @@ describe("ProductShape citation validation", () => {
         availability: "disabled",
         cause: "provider-disabled",
       });
-      await expect(readFile(invoked, "utf8")).rejects.toMatchObject({
+      await expect(readFile(providerMarker, "utf8")).rejects.toMatchObject({
         code: "ENOENT",
       });
     },
@@ -1188,6 +1201,33 @@ async function writeProviderFixture(root, stdout, exitCode) {
   await writeFile(
     bin,
     `process.stdout.write(${JSON.stringify(stdout)}); process.exitCode = ${exitCode};\n`,
+  );
+  return bin;
+}
+
+async function writeInvocationRecordingProviderFixture(root) {
+  const packageRoot = join(root, "node_modules", "@prodshape", "cli");
+  const bin = join(packageRoot, "dist", "bin.js");
+  await mkdir(join(packageRoot, "dist"), { recursive: true });
+  await writeFile(
+    join(packageRoot, "package.json"),
+    JSON.stringify({
+      name: "@prodshape/cli",
+      version: "0.26.0",
+      engines: { node: ">=22.0.0" },
+      bin: { prodshape: "dist/bin.js" },
+    }),
+  );
+  await writeFile(
+    bin,
+    `import { writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const marker = join(dirname(dirname(fileURLToPath(import.meta.url))), "provider-invoked.txt");
+writeFileSync(marker, "invoked\\n");
+process.stdout.write("{}");
+`,
   );
   return bin;
 }
