@@ -236,6 +236,15 @@ describe("packed export compatibility", () => {
         );
         const checkpoint = await waitForUpgradeCheckpoint(apply, phase);
         expect(checkpoint).toEqual({ type: "upgrade-checkpoint", phase });
+        process.stdout.write(
+          `${JSON.stringify({
+            event: "packed-upgrade-interruption-checkpoint",
+            node: process.version,
+            execPath: process.execPath,
+            platform: process.platform,
+            checkpoint: phase,
+          })}\n`,
+        );
 
         const journal = join(root, ".arcshape/upgrades", plan.planId);
         const manifest = JSON.parse(
@@ -1437,6 +1446,8 @@ async function writeUpgradeCheckpointInstrumentation(
   publicBin,
   phase,
 ) {
+  // Node canonicalizes the entrypoint URL before resolving its static import.
+  const canonicalPublicBin = await realpath(publicBin);
   const directory = join(sandbox, `upgrade-checkpoint-${phase}-hook`);
   await mkdir(directory, { recursive: true });
   const loaderPath = join(directory, "loader.mjs");
@@ -1458,8 +1469,11 @@ async function writeUpgradeCheckpointInstrumentation(
     loaderUrl: pathToFileURL(loaderPath).href,
     preloadPath,
     wrapperUrl: pathToFileURL(wrapperPath).href,
-    upgradeModuleUrl: new URL("./upgrade.mjs", pathToFileURL(publicBin)).href,
-    cliUrl: pathToFileURL(publicBin).href,
+    upgradeModuleUrl: new URL(
+      "./upgrade.mjs",
+      pathToFileURL(canonicalPublicBin),
+    ).href,
+    cliUrl: pathToFileURL(canonicalPublicBin).href,
     phase,
   };
 }
