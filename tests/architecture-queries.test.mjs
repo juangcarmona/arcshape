@@ -159,10 +159,13 @@ describe("bounded architecture queries", () => {
       root,
       "docs/architecture/f-core/artifacts/ADR-0000.md",
     );
+    // The reader opens the canonical target, including platform temp aliases.
+    const canonicalInventoryFile = fs.realpathSync(inventoryFile);
     const originalOpenSync = fs.openSync;
     let syncInventoryReads = 0;
     fs.openSync = (path, ...args) => {
-      if (path === inventoryFile) syncInventoryReads++;
+      if (typeof path === "string" && resolve(path) === canonicalInventoryFile)
+        syncInventoryReads++;
       return originalOpenSync(path, ...args);
     };
     syncBuiltinESMExports();
