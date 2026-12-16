@@ -61,6 +61,8 @@ jobs:
       - name: Install Chromium and Firefox for browser-backed tests
         if: runner.os != 'Linux'
         run: npx --no -- playwright install chromium firefox
+      - name: Cache pinned peer package for offline packed-export test
+        run: npm run test:prepare-offline-export-cache
       - run: npm test -- --maxWorkers=2
       - run: npm run build
 

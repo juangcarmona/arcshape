@@ -12,7 +12,7 @@ import {
 } from "node:fs/promises";
 import { promisify } from "node:util";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -65,20 +65,26 @@ describe("packed export compatibility", () => {
     expect(packRecord.shasum).toMatch(/^[a-f\d]{40}$/);
     const tarballName = packRecord.filename;
     const tarballPath = join(tarballs, tarballName);
+    const adopterPackage = JSON.parse(
+      await readFile(join(packageRoot, "package.json"), "utf8"),
+    );
+    await prepareOfflineAdopter(
+      adopter,
+      tarballPath,
+      packRecord,
+      adopterPackage,
+    );
     await execFileAsync(
       process.execPath,
       [
         npmCli,
-        "install",
-        "--prefix",
-        adopter,
+        "ci",
         "--ignore-scripts",
         "--no-audit",
         "--no-fund",
         "--offline",
-        tarballPath,
       ],
-      { encoding: "utf8", timeout: 120_000 },
+      { cwd: adopter, encoding: "utf8", timeout: 120_000 },
     );
     const packageDirectory = join(adopter, "node_modules/@arcshape/cli");
     const installedPackage = JSON.parse(
@@ -296,6 +302,70 @@ async function runInstalledCli(publicBin, cwd, args, extraEnvironment = {}) {
       stderr: error.stderr ?? "",
     };
   }
+}
+
+async function prepareOfflineAdopter(adopter, tarballPath, packRecord, pkg) {
+  const packageName = "arcshape-packed-adopter";
+  const tarballSpecifier = `file:${relative(adopter, tarballPath)
+    .split(sep)
+    .join("/")}`;
+  const repositoryRoot = join(packageRoot, "../..");
+  const rootPackage = JSON.parse(
+    await readFile(join(repositoryRoot, "package.json"), "utf8"),
+  );
+  const lock = JSON.parse(
+    await readFile(join(repositoryRoot, "package-lock.json"), "utf8"),
+  );
+  const peerCacheRecords = JSON.parse(
+    await readFile(
+      join(
+        repositoryRoot,
+        "tests/fixtures/export-compatibility/offline-peer-cache-records.json",
+      ),
+      "utf8",
+    ),
+  );
+  const peerCachePath = "node_modules/tailwindcss";
+  const rootIntegrityByPath = lock.packages;
+  const adopterManifest = {
+    name: packageName,
+    version: "1.0.0",
+    private: true,
+    dependencies: { [pkg.name]: tarballSpecifier },
+    overrides: rootPackage.overrides,
+  };
+  await writeFile(
+    join(adopter, "package.json"),
+    `${JSON.stringify(adopterManifest, null, 2)}\n`,
+  );
+
+  // Reuse the repository's exact dependency closure and intentional overrides.
+  lock.name = packageName;
+  lock.packages[""] = adopterManifest;
+  delete lock.packages["packages/cli"];
+  lock.packages[`node_modules/${pkg.name}`] = {
+    version: pkg.version,
+    resolved: tarballSpecifier,
+    integrity: packRecord.integrity,
+    dependencies: pkg.dependencies,
+    bin: pkg.bin,
+    engines: pkg.engines,
+  };
+  lock.packages[peerCachePath] = peerCacheRecords.tailwindcss;
+  for (const [path, record] of Object.entries(lock.packages)) {
+    if (!record.integrity || path === `node_modules/${pkg.name}`) continue;
+    if (path === peerCachePath) {
+      expect(record.integrity).toBe(peerCacheRecords.tailwindcss.integrity);
+      continue;
+    }
+    expect(record.integrity, `cached package integrity: ${path}`).toBe(
+      rootIntegrityByPath[path]?.integrity,
+    );
+  }
+  await writeFile(
+    join(adopter, "package-lock.json"),
+    `${JSON.stringify(lock, null, 2)}\n`,
+  );
 }
 
 function confluenceEnvironment(certificatePath) {
