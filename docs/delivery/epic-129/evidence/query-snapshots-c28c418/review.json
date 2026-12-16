@@ -37,6 +37,43 @@
       "unresolved": 0,
       "errors": 0,
       "warnings": 0
+    },
+    "fullSuite": {
+      "source": "4420f74a89dc8d645dbfd901a19e82ef81e0dcff",
+      "passed": 701,
+      "files": 62,
+      "seconds": 279.15,
+      "node": "v22.22.1",
+      "platform": "Linux x64",
+      "workers": 4,
+      "browserLibraryDirectory": "/home/juan/.cache/arcshape-browser-libs/extracted/usr/lib/x86_64-linux-gnu",
+      "existingEnvironment": {
+        "GITHUB_ACTIONS": "true",
+        "PUPPETEER_SKIP_DOWNLOAD": "true"
+      },
+      "retainedPrivateLog": "/home/juan/.cache/arcshape-142-reviewed-integration/full-suite-corrected-env.log",
+      "sha256": "f373c6c8217c7ef25fbc57ee4d456a224b17654b79528c28d8340b159f0b7758",
+      "limit": "Local full suite only; not hosted matrix, latency qualification or human acceptance."
+    },
+    "initialFullSuiteFailure": {
+      "passed": 692,
+      "failed": 9,
+      "filesFailed": 4,
+      "seconds": 205.75,
+      "causes": [
+        "Seven Firefox launch failures: libgtk-3.so.0 unavailable without the existing private library directory.",
+        "Graph overlay and source-ref integration tests exceeded their existing5s/60s ceilings under default parallel execution."
+      ],
+      "correction": "Enable existing Firefox libraries and use four workers. No source/assertion/timeout change; full replay passes.",
+      "retainedPrivateLog": "/home/juan/.cache/arcshape-142-reviewed-integration/full-suite.log",
+      "sha256": "4102851f8522dd7fb7dfff9f5fea0cc55024377575107e4d8fad8c7fcc79cdae"
+    },
+    "realGitRangeSecretScan": {
+      "base": "cf93aa1c8eac7bb3da942d270bc7701e8abb6b22",
+      "head": "4420f74a89dc8d645dbfd901a19e82ef81e0dcff",
+      "result": "no findings",
+      "scanner": "pinned3.99.2; unchanged repository adapter",
+      "retainedPrivateLog": "/home/juan/.cache/arcshape-142-reviewed-integration/secret-scan.log"
     }
   },
   "diagnostic": {
