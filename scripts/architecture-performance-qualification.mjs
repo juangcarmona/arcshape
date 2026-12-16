@@ -10,7 +10,9 @@ import { fileURLToPath } from "node:url";
 import { generatePerformanceSeed } from "./architecture-performance-seed.mjs";
 import {
   assertQueryResult,
+  compareQueryThreshold,
   minimumReferenceResourcesVerified,
+  requiredQueryIssues,
 } from "./architecture-performance-contract.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,6 +24,31 @@ const DEFAULTS = Object.freeze({
   buildSamples: 10,
 });
 const MAX_OUTPUT = 32 * 1024 * 1024;
+
+// The public graph projection emits both authored relations and their
+// registry-defined inverses. Keep this fixed mapping separate from the
+// measured response so it remains an independent edge oracle.
+const INVERSE_RELATIONSHIPS = Object.freeze({
+  owner: "interfaces",
+  "applies-to": "applicable-rules",
+  "decides-for": "decisions",
+  concerns: "concerned-by",
+  affects: "affected-by-risk",
+});
+
+function expectedContextEdges(authoredEdges) {
+  return [
+    ...authoredEdges,
+    ...authoredEdges.map((edge) => {
+      const inverse = INVERSE_RELATIONSHIPS[edge.relation];
+      if (!inverse)
+        throw new Error(
+          `The bounded-decision fixture uses an unqualified relation: ${edge.relation}.`,
+        );
+      return { from: edge.to, relation: inverse, to: edge.from };
+    }),
+  ];
+}
 
 function parseArgs(args) {
   const options = { profiles: [...DEFAULTS.profiles], ...DEFAULTS };
@@ -265,10 +292,145 @@ function queryRows(manifest) {
   const cycleConnection = manifest.files.find(
     (file) => file.id === manifest.runtimeCallCycle.connectionIds[0],
   );
-  if (!list || !show || !decision || !cycleConnection)
+  const neighborhood = manifest.boundedDecisionNeighborhood;
+  if (
+    !list ||
+    !show ||
+    !decision ||
+    !cycleConnection ||
+    !neighborhood ||
+    !Array.isArray(neighborhood.expectedArtifacts) ||
+    !Array.isArray(neighborhood.expectedEdges) ||
+    !Array.isArray(neighborhood.expectedPaths)
+  )
     throw new Error(
       "The admitted seed manifest is missing fixed query identities.",
     );
+  const isSortedUniqueIdentityList = (identities) =>
+    Array.isArray(identities) &&
+    identities.length > 0 &&
+    identities.every((identity) => typeof identity === "string") &&
+    new Set(identities).size === identities.length &&
+    identities.every(
+      (identity, index) => index === 0 || identities[index - 1] < identity,
+    );
+  if (
+    typeof neighborhood.queryId !== "string" ||
+    typeof neighborhood.rootId !== "string" ||
+    !isSortedUniqueIdentityList(neighborhood.expectedContextArtifactIds) ||
+    !isSortedUniqueIdentityList(neighborhood.expectedDecisionArtifactIds) ||
+    !isSortedUniqueIdentityList(neighborhood.expectedImpactCandidateIds) ||
+    neighborhood.expectedContextArtifactCount !==
+      neighborhood.expectedContextArtifactIds?.length ||
+    neighborhood.expectedDecisionArtifactCount !==
+      neighborhood.expectedDecisionArtifactIds?.length ||
+    neighborhood.expectedImpactCandidateCount !==
+      neighborhood.expectedImpactCandidateIds?.length ||
+    !Number.isSafeInteger(neighborhood.expectedVisitedCount) ||
+    neighborhood.expectedVisitedCount < 1 ||
+    neighborhood.expectedVisitedCount > 500 ||
+    !Number.isSafeInteger(neighborhood.maxDepth) ||
+    neighborhood.maxDepth < 0 ||
+    neighborhood.maxDepth > 2 ||
+    !Number.isSafeInteger(neighborhood.expectedMaximumDepth) ||
+    neighborhood.expectedMaximumDepth < 0 ||
+    neighborhood.expectedMaximumDepth > neighborhood.maxDepth ||
+    neighborhood.expectedContextArtifactIds.length !==
+      neighborhood.expectedVisitedCount ||
+    JSON.stringify(neighborhood.expectedContextArtifactIds) !==
+      JSON.stringify(neighborhood.expectedDecisionArtifactIds) ||
+    !neighborhood.expectedContextArtifactIds.includes(neighborhood.rootId) ||
+    JSON.stringify(neighborhood.expectedImpactCandidateIds) !==
+      JSON.stringify(
+        neighborhood.expectedContextArtifactIds.filter(
+          (identity) => identity !== neighborhood.rootId,
+        ),
+      ) ||
+    neighborhood.expectedArtifacts.length !==
+      neighborhood.expectedContextArtifactIds.length ||
+    neighborhood.expectedArtifacts.some(
+      (artifact) =>
+        !artifact ||
+        typeof artifact.id !== "string" ||
+        typeof artifact.path !== "string" ||
+        typeof artifact.type !== "string",
+    ) ||
+    neighborhood.expectedContextArtifactIds.some(
+      (identity) =>
+        !neighborhood.expectedArtifacts.some(
+          (artifact) => artifact.id === identity,
+        ),
+    )
+  )
+    throw new Error(
+      "The bounded-decision fixture manifest has inconsistent identity counts or traversal bounds.",
+    );
+  const boundedQuery = ({ id, category, purpose, expectedIdentities }) => ({
+    id,
+    category,
+    command: [
+      "context",
+      "--id",
+      neighborhood.rootId,
+      ...(purpose ? ["--purpose", purpose] : []),
+      "--depth",
+      String(neighborhood.maxDepth),
+      "--limit",
+      "500",
+      "--format",
+      "json",
+      "--max-bytes",
+      "16384",
+    ],
+    expectedIdentity: neighborhood.rootId,
+    expectedIdentities,
+    expectedArtifacts: neighborhood.expectedArtifacts,
+    expectedEdges: expectedContextEdges(neighborhood.expectedEdges),
+    expectedPaths: neighborhood.expectedPaths,
+    expectedVisitedCount: neighborhood.expectedVisitedCount,
+    expectedMaximumDepth: neighborhood.expectedMaximumDepth,
+    depth: neighborhood.maxDepth,
+    candidateLimit: 500,
+    maxBytes: 16_384,
+    pageOracle: "fixed-identities",
+  });
+  const boundedContext = boundedQuery({
+    id: neighborhood.queryId,
+    category: "bounded-context",
+    expectedIdentities: neighborhood.expectedContextArtifactIds,
+  });
+  const boundedDecision = boundedQuery({
+    id: `${neighborhood.queryId}-decision`,
+    category: "decision-context",
+    purpose: "decision",
+    expectedIdentities: neighborhood.expectedDecisionArtifactIds,
+  });
+  const boundedImpact = {
+    id: `${neighborhood.queryId}-impact`,
+    category: "impact",
+    command: [
+      "impact",
+      "--id",
+      neighborhood.rootId,
+      "--depth",
+      String(neighborhood.maxDepth),
+      "--limit",
+      "500",
+      "--format",
+      "json",
+      "--max-bytes",
+      "16384",
+    ],
+    expectedIdentity: neighborhood.rootId,
+    expectedIdentities: neighborhood.expectedImpactCandidateIds,
+    expectedArtifacts: neighborhood.expectedArtifacts,
+    expectedEdges: expectedContextEdges(neighborhood.expectedEdges),
+    expectedPaths: neighborhood.expectedPaths,
+    depth: neighborhood.maxDepth,
+    candidateLimit: 500,
+    maxBytes: 16_384,
+    pageOracle: "fixed-identities",
+  };
   return [
     {
       id: list.id,
@@ -308,6 +470,7 @@ function queryRows(manifest) {
     },
     {
       id: "bounded-context-architecture-view",
+      qualificationRequired: false,
       category: "bounded-context",
       command: [
         "context",
@@ -326,9 +489,12 @@ function queryRows(manifest) {
       depth: 2,
       candidateLimit: 100,
     },
+    boundedContext,
+    boundedDecision,
     {
-      id: "decision-context",
-      category: "decision-context",
+      id: "decision-context-deep-diagnostic",
+      category: "decision-context-deep",
+      qualificationRequired: false,
       command: [
         "context",
         "--id",
@@ -350,6 +516,7 @@ function queryRows(manifest) {
     },
     {
       id: "impact-depth-two",
+      qualificationRequired: false,
       category: "impact",
       command: [
         "impact",
@@ -368,6 +535,7 @@ function queryRows(manifest) {
       depth: 2,
       candidateLimit: 500,
     },
+    boundedImpact,
   ];
 }
 
@@ -532,11 +700,20 @@ async function measureProfile(profile, options, binary, temporaryRoot) {
         ),
       ),
     ];
+    const completenessNotes = [
+      ...new Set(
+        oracleObservations.flatMap(
+          (observation) => observation.completenessNotes ?? [],
+        ),
+      ),
+    ];
     queryResults.push({
       id: query.id,
       category: query.category,
       oracleStatus: qualificationIssues.length ? "unqualified" : "verified",
+      qualificationRequired: query.qualificationRequired !== false,
       qualificationIssues,
+      completenessNotes,
       command: ["arcshape", ...query.command],
       depth: query.depth,
       maximumCandidates: query.candidateLimit,
@@ -583,11 +760,7 @@ async function measureProfile(profile, options, binary, temporaryRoot) {
       })),
     },
     queries: queryResults,
-    qualificationIssues: queryResults.flatMap((query) =>
-      query.oracleStatus === "unqualified"
-        ? query.qualificationIssues.map((issue) => `${query.id}: ${issue}`)
-        : [],
-    ),
+    qualificationIssues: requiredQueryIssues(queryResults),
     cacheBytesAfterQueryBatch: (await stat(cachePath)).size,
     finalIndexCheck: checkedAtEnd.stdout.trim(),
   };
@@ -613,6 +786,8 @@ async function main() {
         installed.binary,
         temporaryRoot,
       );
+    const thresholdProtocolEligible =
+      options.qualificationEligible && facts.minimumReferenceResourcesVerified;
     const report = {
       schema: "arcshape/performance-qualification-run-v1",
       status:
@@ -686,12 +861,7 @@ async function main() {
         discoveryShowBoundedContextP95Milliseconds: { S: 250, L: 750 },
         decisionImpactP95Milliseconds: { S: 500, L: 1000 },
         absentCacheBuildP95Milliseconds: { S: 3000, L: 15000 },
-        qualificationCompared:
-          options.qualificationEligible &&
-          facts.minimumReferenceResourcesVerified &&
-          Object.values(profiles).every(
-            (profile) => profile.qualificationIssues.length === 0,
-          ),
+        qualificationCompared: thresholdProtocolEligible,
       },
       profiles,
     };
@@ -702,15 +872,17 @@ async function main() {
           queryRows: result.queries.map((query) => ({
             id: query.id,
             category: query.category,
+            qualificationRequired: query.qualificationRequired,
             oracleStatus: query.oracleStatus,
             qualificationIssues: query.qualificationIssues,
+            completenessNotes: query.completenessNotes,
             candidateCount: query.rawSamples.at(-1)?.candidateCount ?? null,
             returnedRecordCount:
               query.rawSamples.at(-1)?.returnedRecordCount ?? null,
             omittedRecordCount:
               query.rawSamples.at(-1)?.omittedRecordCount ?? null,
-            returnedGraphMaximumDepth:
-              query.rawSamples.at(-1)?.returnedGraphMaximumDepth ?? null,
+            maximumDiscoveredDepth:
+              query.rawSamples.at(-1)?.maximumDiscoveredDepth ?? null,
             maximumReturnedCandidatePathDepth:
               query.rawSamples.at(-1)?.maximumReturnedCandidatePathDepth ??
               null,
@@ -722,33 +894,28 @@ async function main() {
                 : report.thresholds.discoveryShowBoundedContextP95Milliseconds[
                     profile
                   ],
-            comparison:
-              report.thresholds.qualificationCompared &&
-              query.oracleStatus === "verified" &&
-              query.summary.p95Milliseconds <=
-                (query.category === "decision-context" ||
+            comparison: compareQueryThreshold({
+              protocolEligible: report.thresholds.qualificationCompared,
+              query,
+              p95Milliseconds: query.summary.p95Milliseconds,
+              targetMilliseconds:
+                query.category === "decision-context" ||
                 query.category === "impact"
                   ? report.thresholds.decisionImpactP95Milliseconds[profile]
                   : report.thresholds
-                      .discoveryShowBoundedContextP95Milliseconds[profile])
-                ? "pass"
-                : report.thresholds.qualificationCompared &&
-                    query.oracleStatus === "verified"
-                  ? "fail"
-                  : "not-compared",
+                      .discoveryShowBoundedContextP95Milliseconds[profile],
+            }),
           })),
           absentCacheBuild: {
             p95Milliseconds: result.absentCacheBuild.summary.p95Milliseconds,
             targetMilliseconds:
               report.thresholds.absentCacheBuildP95Milliseconds[profile],
-            comparison:
-              report.thresholds.qualificationCompared &&
-              result.qualificationIssues.length === 0
-                ? result.absentCacheBuild.summary.p95Milliseconds <=
-                  report.thresholds.absentCacheBuildP95Milliseconds[profile]
-                  ? "pass"
-                  : "fail"
-                : "not-compared",
+            comparison: report.thresholds.qualificationCompared
+              ? result.absentCacheBuild.summary.p95Milliseconds <=
+                report.thresholds.absentCacheBuildP95Milliseconds[profile]
+                ? "pass"
+                : "fail"
+              : "not-compared",
           },
         },
       ]),
