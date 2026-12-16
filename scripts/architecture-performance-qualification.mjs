@@ -1,8 +1,16 @@
 #!/usr/bin/env node
 
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { mkdtemp, mkdir, readFile, rm, stat } from "node:fs/promises";
+import {
+  mkdtemp,
+  mkdir,
+  open,
+  readFile,
+  rename,
+  rm,
+  stat,
+} from "node:fs/promises";
 import { execFileSync, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -24,6 +32,7 @@ const DEFAULTS = Object.freeze({
   buildSamples: 10,
 });
 const MAX_OUTPUT = 32 * 1024 * 1024;
+const PROGRESS_SCHEMA = "arcshape/performance-qualification-progress-v1";
 
 // The public graph projection emits both authored relations and their
 // registry-defined inverses. Keep this fixed mapping separate from the
@@ -68,6 +77,7 @@ function parseArgs(args) {
         "--samples",
         "--build-samples",
         "--seed",
+        "--report",
       ].includes(key)
     )
       throw new Error(`Unknown argument: ${key}`);
@@ -87,6 +97,8 @@ function parseArgs(args) {
         throw new Error("--profile values must be unique.");
     } else if (key === "--seed") {
       options.seed = value;
+    } else if (key === "--report") {
+      options.reportPath = resolve(value);
     } else {
       if (!/^\d+$/.test(value))
         throw new Error(`${key} must be a nonnegative integer.`);
@@ -116,6 +128,54 @@ function parseArgs(args) {
     diagnostic,
     qualificationEligible: !diagnostic && !reduced,
   };
+}
+
+export function createQualificationProgress({
+  runId,
+  startedAt,
+  source,
+  temporaryRoot,
+  options,
+}) {
+  return {
+    schema: PROGRESS_SCHEMA,
+    runId,
+    status: "in-progress",
+    qualificationEligible: false,
+    startedAt,
+    updatedAt: startedAt,
+    activePhase: "initializing",
+    activeProfile: null,
+    activeQuery: null,
+    temporaryRoot,
+    monitor: {
+      revision: source.revision,
+      runnerSha256: source.runnerSha256,
+    },
+    source,
+    package: null,
+    environment: null,
+    protocol: {
+      profiles: options.profiles,
+      warmups: options.warmups,
+      spawnedSamplesPerQuery: options.samples,
+      absentCacheBuildSamplesPerProfile: options.buildSamples,
+    },
+    profiles: {},
+  };
+}
+
+export async function writeQualificationProgress(path, value) {
+  await mkdir(dirname(path), { recursive: true });
+  const temporaryPath = `${path}.${process.pid}.${randomUUID()}.tmp`;
+  const file = await open(temporaryPath, "wx", 0o600);
+  try {
+    await file.writeFile(`${JSON.stringify(value, null, 2)}\n`);
+    await file.sync();
+  } finally {
+    await file.close();
+  }
+  await rename(temporaryPath, path);
 }
 
 function sha256(bytes) {
@@ -633,7 +693,13 @@ async function packAndInstall(temporaryRoot) {
   };
 }
 
-async function measureProfile(profile, options, binary, temporaryRoot) {
+async function measureProfile(
+  profile,
+  options,
+  binary,
+  temporaryRoot,
+  onProgress,
+) {
   const seedRoot = join(temporaryRoot, `seed-${profile}`);
   await mkdir(seedRoot);
   const { manifest, manifestPath } = await generatePerformanceSeed({
@@ -656,11 +722,19 @@ async function measureProfile(profile, options, binary, temporaryRoot) {
     consumerCount: manifest.consumerDocumentCount,
   };
   const sourceInventoryBefore = await verifyManifestFiles(seedRoot, manifest);
+  await onProgress({
+    phase: "absent-cache-builds",
+    workload: manifestIdentity,
+    sourceInventoryBefore,
+    completedBuildSamples: [],
+    completedQueries: [],
+  });
   const binaryArgs = ["--root", seedRoot];
   const cachePath = join(seedRoot, ".arcshape/cache/index-v2.json");
   const buildSamples = [];
   const buildOutputBytes = [];
   const cacheBytes = [];
+  const queryResults = [];
   const osCacheState =
     "warm: generator validation and manifest inventory read precede timing; no OS cache flush was attempted";
   for (let sample = 0; sample < options.buildSamples; sample += 1) {
@@ -678,9 +752,39 @@ async function measureProfile(profile, options, binary, temporaryRoot) {
       throw new Error(
         `${profile} cache did not validate after build ${sample + 1}.`,
       );
+    await onProgress({
+      phase: "absent-cache-builds",
+      workload: manifestIdentity,
+      sourceInventoryBefore,
+      completedBuildSamples: buildSamples.map((milliseconds, index) => ({
+        sample: index + 1,
+        elapsedMilliseconds: milliseconds,
+        commandOutputBytes: buildOutputBytes[index],
+        resultingCacheBytes: cacheBytes[index],
+        cacheStateBefore: "absent",
+        cacheStateAfter: "written",
+        osCacheState,
+      })),
+      completedQueries: queryResults,
+    });
   }
-  const queryResults = [];
   for (const query of queryRows(manifest)) {
+    await onProgress({
+      phase: "query-samples",
+      activeQuery: query.id,
+      workload: manifestIdentity,
+      sourceInventoryBefore,
+      completedBuildSamples: buildSamples.map((milliseconds, index) => ({
+        sample: index + 1,
+        elapsedMilliseconds: milliseconds,
+        commandOutputBytes: buildOutputBytes[index],
+        resultingCacheBytes: cacheBytes[index],
+        cacheStateBefore: "absent",
+        cacheStateAfter: "written",
+        osCacheState,
+      })),
+      completedQueries: queryResults,
+    });
     const warmups = [];
     for (let index = 0; index < options.warmups; index += 1) {
       const result = invokeCli(binary, query.command, seedRoot);
@@ -734,6 +838,22 @@ async function measureProfile(profile, options, binary, temporaryRoot) {
       cacheState:
         "derived index verified current before query batch; unchanged source manifest reverified after batch",
     });
+    await onProgress({
+      phase: "query-samples",
+      activeQuery: null,
+      workload: manifestIdentity,
+      sourceInventoryBefore,
+      completedBuildSamples: buildSamples.map((milliseconds, index) => ({
+        sample: index + 1,
+        elapsedMilliseconds: milliseconds,
+        commandOutputBytes: buildOutputBytes[index],
+        resultingCacheBytes: cacheBytes[index],
+        cacheStateBefore: "absent",
+        cacheStateAfter: "written",
+        osCacheState,
+      })),
+      completedQueries: queryResults,
+    });
   }
   const checkedAtEnd = invokeCli(
     binary,
@@ -777,22 +897,109 @@ async function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.help) {
     process.stdout.write(
-      "Usage: node scripts/architecture-performance-qualification.mjs [--profile S|L|S,L|both] [--seed <seed>] [--diagnostic --warmups N --samples N --build-samples N]\nDefault: both admitted profiles, 5 warmups, 100 spawned samples per query and 10 absent-cache builds. Any reduced or single-profile run requires --diagnostic and is never qualifying.\n",
+      "Usage: node scripts/architecture-performance-qualification.mjs [--profile S|L|S,L|both] [--seed <seed>] [--report <path>] [--diagnostic --warmups N --samples N --build-samples N]\nDefault: both admitted profiles, 5 warmups, 100 spawned samples per query and 10 absent-cache builds. Any reduced or single-profile run requires --diagnostic and is never qualifying. A durable progress report is written under docs/delivery/epic-129/evidence/qualification-runs unless --report is supplied.\n",
     );
     return;
   }
-  const temporaryRoot = await mkdtemp(join(tmpdir(), "arcshape-a142-perf-"));
+  const startedAt = new Date().toISOString();
+  const runId = `${Date.now().toString(36)}-${process.pid}`;
+  const reportPath =
+    options.reportPath ??
+    join(
+      repositoryRoot,
+      "docs/delivery/epic-129/evidence/qualification-runs",
+      `qualification-${runId}.json`,
+    );
   try {
+    await stat(reportPath);
+    throw new Error(`Qualification report already exists: ${reportPath}`);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+  const revision = execFileSync("git", ["rev-parse", "HEAD"], {
+    cwd: repositoryRoot,
+    encoding: "utf8",
+  }).trim();
+  const runnerSha256 = sha256(await readFile(fileURLToPath(import.meta.url)));
+  const workingTreePaths = execFileSync(
+    "git",
+    ["status", "--porcelain", "--untracked-files=all"],
+    { cwd: repositoryRoot, encoding: "utf8" },
+  )
+    .trim()
+    .split("\n")
+    .filter(Boolean);
+  const source = {
+    repository: "juangcarmona/arcshape",
+    revision,
+    workingTreeDirty: workingTreePaths.length > 0,
+    workingTreePaths,
+    runnerSha256,
+    packageSource: "packages/cli",
+  };
+  let temporaryRoot = null;
+  const checkpoint = createQualificationProgress({
+    runId,
+    startedAt,
+    source,
+    temporaryRoot,
+    options,
+  });
+  checkpoint.reportPath = reportPath;
+  const persist = async () => {
+    checkpoint.updatedAt = new Date().toISOString();
+    await writeQualificationProgress(reportPath, checkpoint);
+  };
+  await persist();
+  process.stderr.write(`Qualification progress: ${reportPath}\n`);
+  try {
+    checkpoint.activePhase = "prepare-temporary-workspace";
+    await persist();
+    temporaryRoot = await mkdtemp(join(tmpdir(), "arcshape-a142-perf-"));
+    checkpoint.temporaryRoot = temporaryRoot;
+    checkpoint.activePhase = "pack-and-install";
+    await persist();
     const installed = await packAndInstall(temporaryRoot);
     const facts = hostFacts(temporaryRoot);
+    checkpoint.package = installed.package;
+    checkpoint.environment = facts;
     const profiles = {};
-    for (const profile of options.profiles)
+    for (const profile of options.profiles) {
+      checkpoint.activeProfile = profile;
+      checkpoint.activePhase = "profile-start";
+      checkpoint.activeQuery = null;
+      checkpoint.profiles[profile] = {
+        status: "in-progress",
+        completedBuildSamples: [],
+        completedQueries: [],
+      };
+      await persist();
       profiles[profile] = await measureProfile(
         profile,
         options,
         installed.binary,
         temporaryRoot,
+        async (progress) => {
+          checkpoint.activePhase = progress.phase;
+          checkpoint.activeQuery = progress.activeQuery ?? null;
+          checkpoint.profiles[profile] = {
+            status: "in-progress",
+            workload: progress.workload,
+            sourceInventoryBefore: progress.sourceInventoryBefore,
+            completedBuildSamples: progress.completedBuildSamples,
+            completedQueries: progress.completedQueries,
+          };
+          await persist();
+        },
       );
+      checkpoint.profiles[profile] = {
+        status: "complete",
+        result: profiles[profile],
+      };
+      checkpoint.activeProfile = null;
+      checkpoint.activeQuery = null;
+      await persist();
+    }
     const thresholdProtocolEligible =
       options.qualificationEligible && facts.minimumReferenceResourcesVerified;
     const report = {
@@ -812,28 +1019,16 @@ async function main() {
           (profile) => profile.qualificationIssues.length === 0,
         ),
       diagnostic: options.diagnostic,
-      source: {
-        repository: "juangcarmona/arcshape",
-        revision: execFileSync("git", ["rev-parse", "HEAD"], {
-          cwd: repositoryRoot,
-          encoding: "utf8",
-        }).trim(),
-        workingTreeDirty:
-          execFileSync("git", ["status", "--porcelain"], {
-            cwd: repositoryRoot,
-            encoding: "utf8",
-          }).trim().length > 0,
-        workingTreePaths: execFileSync(
-          "git",
-          ["status", "--porcelain", "--untracked-files=all"],
-          { cwd: repositoryRoot, encoding: "utf8" },
-        )
-          .trim()
-          .split("\n")
-          .filter(Boolean),
-        runnerSha256: sha256(await readFile(fileURLToPath(import.meta.url))),
-        packageSource: "packages/cli",
+      run: {
+        id: runId,
+        status: "complete",
+        startedAt,
+        completedAt: new Date().toISOString(),
+        reportPath,
+        temporaryRootDisposition: "removed after measurements completed",
       },
+      monitor: { revision, runnerSha256 },
+      source,
       package: installed.package,
       environment: facts,
       protocol: {
@@ -927,9 +1122,25 @@ async function main() {
         },
       ]),
     );
-    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
-  } finally {
     await rm(temporaryRoot, { recursive: true, force: true });
+    await writeQualificationProgress(reportPath, report);
+    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+  } catch (error) {
+    checkpoint.status = "failed";
+    checkpoint.qualificationEligible = false;
+    checkpoint.failedAt = new Date().toISOString();
+    checkpoint.failure = { message: error.message };
+    checkpoint.temporaryRootDisposition = temporaryRoot
+      ? "retained after failure for inspection"
+      : "not created before failure";
+    try {
+      await persist();
+    } catch (checkpointError) {
+      process.stderr.write(
+        `Could not persist failed-run status: ${checkpointError.message}\n`,
+      );
+    }
+    throw error;
   }
 }
 

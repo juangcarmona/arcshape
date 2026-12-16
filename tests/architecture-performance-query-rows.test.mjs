@@ -1,5 +1,12 @@
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { queryRows } from "../scripts/architecture-performance-qualification.mjs";
+import {
+  createQualificationProgress,
+  queryRows,
+  writeQualificationProgress,
+} from "../scripts/architecture-performance-qualification.mjs";
 
 const rootId = "A14-INTERFACE-000065";
 const identities = [
@@ -107,5 +114,48 @@ describe("architecture performance query row factory", () => {
     );
     expect(decision.expectedEdges).toEqual(authoredEdges);
     expect(impact.expectedEdges).toEqual(allGraphEdges);
+  });
+
+  it("keeps completed rows in an atomic checkpoint marked in progress", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "arcshape-a142-progress-"));
+    const reportPath = join(directory, "run.json");
+    try {
+      const progress = createQualificationProgress({
+        runId: "fixture-run",
+        startedAt: "2026-12-16T00:00:00.000Z",
+        source: { revision: "source-revision", runnerSha256: "runner-hash" },
+        temporaryRoot: join(directory, "temporary-run"),
+        options: {
+          profiles: ["S", "L"],
+          warmups: 5,
+          samples: 100,
+          buildSamples: 10,
+        },
+      });
+      expect(progress.qualificationEligible).toBe(false);
+      expect(progress.status).toBe("in-progress");
+      expect(progress.monitor.revision).toBe("source-revision");
+      expect(progress.source.revision).toBe("source-revision");
+      await writeQualificationProgress(reportPath, progress);
+
+      progress.profiles.S = {
+        status: "in-progress",
+        completedQueries: [
+          {
+            id: "bounded-context",
+            rawSamples: [{ elapsedMilliseconds: 12.5 }],
+          },
+        ],
+      };
+      await writeQualificationProgress(reportPath, progress);
+
+      const saved = JSON.parse(await readFile(reportPath, "utf8"));
+      expect(saved.status).toBe("in-progress");
+      expect(saved.qualificationEligible).toBe(false);
+      expect(saved.profiles.S.completedQueries[0].rawSamples).toHaveLength(1);
+      expect((await readdir(directory)).sort()).toEqual(["run.json"]);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
   });
 });
