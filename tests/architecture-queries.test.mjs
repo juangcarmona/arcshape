@@ -47,8 +47,12 @@ const productShapeBin = require.resolve("@prodshape/cli/dist/bin.js");
 const productShapePackageRoot = dirname(dirname(productShapeBin));
 const arcshapeBin = resolve("packages/cli/src/bin/arcshape.mjs");
 // This integration invokes the real query producer repeatedly over a fixture graph.
+// Repeated graph-query fixtures exceed the short unit-test budget on Windows
+// and macOS CI; Linux keeps its existing bound. This is not a query SLO.
 const canonicalDecisionBindingsIntegrationTimeoutMs =
-  process.platform === "win32" ? 20_000 : 5_000;
+  process.platform === "win32" || process.platform === "darwin"
+    ? 20_000
+    : 5_000;
 const impactIntegrationTest = (title, run) =>
   it(title, run, canonicalDecisionBindingsIntegrationTimeoutMs);
 
