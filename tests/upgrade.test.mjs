@@ -318,12 +318,12 @@ describe("native architecture upgrade", () => {
       expect(staging).toMatchObject({ state: "captured" });
       const stagePath = resolve(root, staging.path);
       const [targetAfterCrash, stageAfterCrash] = await Promise.all([
-        lstat(configPath),
-        lstat(stagePath),
+        lstat(configPath, { bigint: true }),
+        lstat(stagePath, { bigint: true }),
       ]);
       expect(targetAfterCrash.ino).toBe(stageAfterCrash.ino);
       expect(targetAfterCrash.dev).toBe(stageAfterCrash.dev);
-      expect(targetAfterCrash.nlink).toBe(2);
+      expect(targetAfterCrash.nlink).toBe(2n);
       expect(staging.device).toBe(String(stageAfterCrash.dev));
       expect(staging.inode).toBe(String(stageAfterCrash.ino));
 
