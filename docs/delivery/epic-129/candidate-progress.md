@@ -63,9 +63,40 @@ At that same revision, default native OpenSpec validation passed **18/18** items
 
 ## Continuing work in precedence
 
-Luna is correcting the #136 validator and #137 historical/proposal impact after exact Sol reviews. Validator findings concern canonical aliases, effective proposal citation gating, encoding errors with zero parsed records, and applicability detection. Impact findings concern unknown-ID output limits, historical symlink roots, text comparison disclosure, and simultaneous metadata/body changes. Neither runtime is admitted into this candidate yet. Full #139 publication is implementing coherent source observations, provenance and resource accounting beyond its admitted producer. Its new pure allowed-unit projection is committed separately for review; exporters also require explicit supplementary include selection, which must retain a separate source role under the shared policy.
+Sol admitted the complete delivered #137 runtime at `9ba7088903d6f49436b468c141823656fdd87670`.
+The aggregate port `4704219` preserves the newer citation scope guards, provider fixes and
+package budget. Actual integrated history/query/packed-CLI checks passed **44 tests in
+three files**. Historical comparison, guarded proposals, before-only consumers, separate
+body/field changes and complete bounded text/JSON reports are present. Full A08 acceptance,
+filesystem invariance and S/L performance qualification remain open.
 
-Plans for #138 safe upgrade, #76 bounded guidance, #141 external projections and #143 rollout are Sol-approved. Their actual runtime prerequisites and final qualification remain open. No issue is closed on the strength of planning checkboxes or a bounded producer alone.
+Sol admitted the #136 validator API at `0228d38ce2b7b12fe30afebc15e70f244bd678d6`.
+The aggregate port `293cf2f` retains impact routing/documentation and adds the eight-cell
+policy, section profiles, typed validation, read-only virtual proposals and effective
+citation coverage. Independent provider-time proposal mutation fired twice, retried once,
+then returned `SOURCE_CHANGED`; five targeted final regressions passed. The full Git/cache/
+saved-state invariance task 3.3 remains open. The admitted API now enables actual #138 work.
+
+Sol also approved the canonical provider-bin identity and bounded reader-fixture preparation
+at `90c5843615233c2a55935590237bf61e4696d601`; they are integrated through `ac8e0f4`.
+Its independent provider/reader run passed **36 tests on Linux**. The descriptor-bound
+provider test-inventory helper `247eebf` is integrated at `c12c081`. These repairs address
+actual hosted failures at remote `8937b75`: macOS rejected an alias of the same public bin;
+Windows exceeded a fixture-setup deadline; CodeQL found the old test helper's race.
+At that remote revision Ubuntu22/24, product/conventions, Security, Assurance and portal
+passed, but macOS22/24, Windows22/24 and CodeQL failed. Fresh hosted results are required;
+the older green `bef24eb` does not qualify these changes. A full local pipeline is running
+at exact runtime `ac8e0f415464917c1ccfba8767d2143b68ebc706`; no result is claimed yet.
+
+The #132 relationship-completeness follow-up has implemented canonical endpoint inverses,
+qualified product-definition edges and independent manual oracles. Sol exposed a consumer
+edge-deduplication defect for two distinct endpoint causes; that correction precedes source
+admission. Decision-context required product-source coverage is separately refined in the
+remaining #135 integration. Full #139 publication has one confirmed renderer-asset fingerprint
+omission under repair; coherent observations and source projection are not yet a whole-issue
+admission. Exporters still require explicit supplementary include selection under one policy.
+
+Plans for #138 safe upgrade, #76 bounded guidance, #141 external projections and #143 rollout are Sol-approved. The #138 runtime has started with the admitted validator. Other runtime prerequisites and final qualification remain open. No issue is closed on the strength of planning checkboxes or a bounded producer alone.
 
 The separate compact-cache experiment remains excluded: its diagnostic L decode cost was approximately1.85 seconds versus0.59 seconds for v1, with higher peak memory. Those shared-host measurements are not qualified SLO results and provide no basis to admit it as a query-speed optimization. Full reference performance remains open. A separate generated-project-validator startup experiment reduced first validation from141ms to5ms in five local processes per mode, but has no production admission or full diagnostic-parity/SLO proof. The actual packed source has exceeded the old4,500,000-byte engineering guard; a Sol-reviewed provisional 5 MiB bound retains the 420-file limit and every separate user-facing budget. Final complete inventory and packed qualification remain open.
 
