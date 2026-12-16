@@ -6,13 +6,28 @@ status: partial
 
 # Epic #129 isolated candidate
 
-Current verified source checkpoint: `22a0d1bb20cf9c2a4d08932ef2bfeb9cfc0594d8`.
-The complete standard pipeline passes **512 tests / 50 files**, schema generation,
+Current verified source checkpoint: `afa5505079102c68316c00c5f4b7fd0ab97658dd`.
+The complete standard pipeline passes **518 tests / 50 files**, schema generation,
 formatting, lint, typecheck and build. Earlier checkpoints below are historical evidence.
 Default native validation passes **20/20 items**; the actual current-document provider
 enumerates **57 documents / 554 current citations**, zero diagnostics. The actual pack
-inventory is **4,663,517 unpacked bytes / 402 files**, compressed 1,038,986 bytes,
-SHA1 `812b5ce7495cf49f8da33a4ff2535cd30b49a078`.
+inventory is **4,682,799 unpacked bytes / 402 files**, compressed 1,042,371 bytes,
+SHA1 `21e38cb27d3e1693df0142688b007cff7329bcba`.
+
+Required product-context source `36c536b` is now Sol-admitted and integrated at
+`f73f87a`. The independent failed-context, failed-citation, wrong-consumer and
+nine-reference operation-accounting probes pass, as does the actual packed CLI
+after the final fix. Context tasks 3.5–3.7 are complete; the provider change remains
+**13/15** because full downstream and current-platform qualification are open.
+The original rejected `b278b7c` is superseded by this reviewed correction.
+
+An independent actual canonical 25-unit F-CORE probe found an outstanding graph
+defect outside those passing standard tests: a valid guarded interface proposal
+fails because current-only filtering drops superseded `ADR-0000` before validating
+current `ADR-0002.supersedes`. A03-AC6 is failed, not inferred green from the suite.
+The graph owner is repairing the full validation universe before explicit lifecycle
+presentation, together with the previously promised derived citation lookup data.
+No complete proposal, issue or release eligibility follows from this checkpoint.
 
 At hosted `f0e92d0`, Ubuntu22/24, CodeQL, Security and portal passed; macOS22/24 and
 Windows22/24 failed. Their link-check failures mixed lexical and canonical repository
@@ -31,11 +46,16 @@ verified that only two lightweight AJV runtime helpers load. Five local cached-C
 samples improved from 368.56 ms to 243.28 ms median with identical responses; these
 are diagnostic observations and do not establish S/L eligibility.
 
-Required product-context source `b278b7c` is **not admitted**. Sol found that failed
-expansion/check operations or a pin from another consumer could incorrectly clear
-required-binding coverage. Luna is repairing those cases and bounded operation/omission
-reporting before another exact-source review. Upgrade and export implementations remain
-active. No feature merge, issue closure, stable eligibility or human result is claimed.
+At hosted `80acd39`, Ubuntu22/24 and macOS22/24 now pass; Windows24 failed only the
+520-node fixture's 30-second allowance, and Windows22 additionally exceeded two
+five-second multi-process provider fixtures. The isolated Windows graph-fixture
+allowance at reviewed `4bb9529` is integrated without changing resource or latency
+requirements. The two narrower functional allowances remain under repair. CodeQL,
+Security and portal pass. Assurance failed before journeys ran because apt received
+HTTP403 from the runner's Microsoft Ubuntu26 repository during browser installation;
+the same job is retried without relaxing installation or test checks. Upgrade and
+export implementations remain active. No feature merge, issue closure, stable
+eligibility or human result is claimed.
 
 Repository: `juangcarmona/arcshape`, ID `1421716074`. The owner authorized full native OpenSpec cycles, Luna implementation and Sol review. Product scope is accepted through merged PR #144 (`c987797b1973194f4fce3f5abd6668d7e636e7a8`); baseline security repair #145 is also merged.
 
