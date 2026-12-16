@@ -6,9 +6,9 @@ status: partial
 
 # Architecture artifacts candidate
 
-Draft [PR #151](https://github.com/juangcarmona/arcshape/pull/151) implements granular architecture artifacts, typed relationships, citations, bounded queries, validation, upgrade and the Architecture Explorer. ProductShape remains optional. Complete components may merge after independent review and required CI; stable publication still requires final qualification and six actual readers.
+[PR #151](https://github.com/juangcarmona/arcshape/pull/151) implements granular architecture artifacts, typed relationships, citations, bounded queries, validation, upgrade and the Architecture Explorer. ProductShape remains optional. Complete components may merge after independent review and required CI; stable publication still requires final qualification and six actual readers.
 
-Foundation issue #130 is closed against merged PR #147. Reviewed template/evidence branches are consolidated into this candidate, preserving their history and newer canonical specs. The duplicate fixture PR #150 is closed; component PRs #148/#149 will be retired after the consolidated push is verified. [Integration and installed-package evidence](evidence/consolidated-234640a/review.json) records the exact source boundaries.
+Foundation issue #130 is closed against merged PR #147. Reviewed template/evidence branches are consolidated into this candidate, preserving their history and newer canonical specs. Duplicate PRs #148, #149 and #150 are closed as superseded. PR #151 is ready for review and is the only implementation PR; Version Packages remains held. [Integration and installed-package evidence](evidence/consolidated-234640a/review.json) records the exact source boundaries.
 
 At public `7e3b985`, Linux and macOS Node 22/24 pass all 679 tests across 62 files. Windows Node 22/24 passes 659 regular tests plus seven isolated packed-export tests; 13 platform-specific cases remain skipped. Offline packed installs take 216.5 and 235.2 seconds within the existing 300-second limit.
 
