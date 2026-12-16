@@ -64,18 +64,19 @@ afterAll(async () => {
 
 async function runTeardownPhase(label, action) {
   const startedAt = performance.now();
-  console.info(`[packed-export teardown] ${label} started`);
+  process.stderr.write(
+    `[packed-export teardown] phase=${label} status=started\n`,
+  );
   try {
     await action();
   } catch (error) {
-    console.error(
-      `[packed-export teardown] ${label} failed after ${Math.round(performance.now() - startedAt)}ms`,
-      error,
+    process.stderr.write(
+      `[packed-export teardown] phase=${label} status=failed elapsedMs=${Math.round(performance.now() - startedAt)}\n`,
     );
     throw error;
   }
-  console.info(
-    `[packed-export teardown] ${label} completed in ${Math.round(performance.now() - startedAt)}ms`,
+  process.stderr.write(
+    `[packed-export teardown] phase=${label} status=completed elapsedMs=${Math.round(performance.now() - startedAt)}\n`,
   );
 }
 
