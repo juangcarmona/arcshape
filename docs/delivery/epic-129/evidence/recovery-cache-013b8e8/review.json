@@ -1,0 +1,104 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "runtimeSource": "57ffb7bbc128756210a3543e428c52142cec8f4b",
+  "finalTestSource": "013b8e8f465a0374b20ec5acead498bf6952676c",
+  "cliTree": "8a6036a1e509023502337117ec94b9dcf50c03f3",
+  "testsTree": "bc9d7e06bee0d15387605344116a95017ccebb0d",
+  "reviewedInputs": {
+    "upgradeTargetPreflight": "aecd8f9a1e0169550d57af0653f9f035560b1eb1",
+    "compactWriter": "2dc19a60621d0a1a6fd95cd75cfa9e04d12a29ae",
+    "selectedDescriptorHook": "10546d0e82182c10c83949ee87ad48d671d388a0",
+    "windowsCacheDiagnostic": "35b1e17cd8df29939e4d0792837050525a13964e",
+    "windowsExpectedPathsAndEarlyCI": "ef7dd68f9dea6122d48ff944fbbc96c40327a777",
+    "explorerProviderEvidence": "5b835f81a11b5c83c7edad0aef2510665141e931"
+  },
+  "independentReview": "Sol READY for every named source; combined root replay passes. Hosted Windows confirmation remains pending.",
+  "verification": {
+    "environment": {
+      "platform": "Linux x64",
+      "node": "22.22.1",
+      "workers": 4
+    },
+    "fullSuite": {
+      "source": "57ffb7bbc128756210a3543e428c52142cec8f4b",
+      "passed": 715,
+      "files": 62,
+      "seconds": 360.13,
+      "log": "/home/juan/.cache/arcshape-152-recovery-cache-root/full-57ff.log",
+      "sha256": "4fb9fa8c310dc8ef3a2912f85c30f5b0b42744956b20f7aff029e95f1dce7e83"
+    },
+    "finalSevenCases": {
+      "source": "013b8e8f465a0374b20ec5acead498bf6952676c",
+      "passed": 7,
+      "filtered": 112,
+      "files": 2,
+      "seconds": 6.16,
+      "log": "/home/juan/.cache/arcshape-152-recovery-cache-root/final-seven.log",
+      "sha256": "d25dfc64577734c701b78cfbde066d9ceb144384bcd96527035289783c7eeeb5"
+    },
+    "runtimeEquivalence": "No packages/cli path differs between full-suite source and final test source.",
+    "quality": [
+      "schema generation",
+      "format",
+      "lint",
+      "types",
+      "build",
+      "product model",
+      "commit conventions"
+    ],
+    "native": "All24 items pass ordinary validation; graph and upgrade changes pass strict validation. All-items strict validation reports4 existing long-requirement warnings in the unchanged interactive-architecture-diagrams spec.",
+    "citations": {
+      "activeOpenSpec": {
+        "totalDocuments": 69,
+        "currentDocuments": 69,
+        "bound": 66,
+        "exempt": 3,
+        "unclassified": 0,
+        "totalCitations": 644,
+        "current": 644,
+        "stale": 0,
+        "tampered": 0,
+        "unresolved": 0,
+        "errors": 0,
+        "warnings": 0
+      },
+      "configuredRoots": {
+        "total": 1193,
+        "current": 1024,
+        "stale": 169,
+        "tampered": 0,
+        "unresolved": 0,
+        "errors": 0,
+        "warnings": 169
+      },
+      "note": "Active OpenSpec enumeration passes. The wider configured-root scan retains169 historical stale warnings without refreshing old pins; it reports0errors/tampered/unresolved."
+    }
+  },
+  "compactCache": {
+    "version": 2,
+    "fixture": "one typed context artifact",
+    "compactBytes": 2209,
+    "priorPrettyBytes": 3219,
+    "bytesSaved": 1010,
+    "percentSmaller": 31.38,
+    "scope": "Author size diagnostic only, not latency or S/L qualification. Root full suite verifies actual compact/old-pretty cache hits, unchanged old-cache bytes, output parity and corrupt-cache read-only fallback."
+  },
+  "upgrade": "Fresh plans preflight sources and targets before reconstruction. Existing journal order and later guards remain. Installed target collision refuses TARGET_CHANGED and preserves observed file bytes; inventories do not prove universal directory-entry identity.",
+  "windows": {
+    "priorHead": "d688a376ca6b74854f461ec24a60910d4133110e",
+    "run": 49903355873,
+    "failedJobs": [153796319390, 153796319870],
+    "result": "Six failures on each Windows version. Query hooks did not trigger; the graph replacement hook did trigger1 replacement/4 reads but disk cache remained equal. The graph cause is unresolved. Native expected paths and bounded failure details are test-only refinements, not a claimed Windows fix. An early replay retains all six required matrix cells and subsequent full suites."
+  },
+  "remaining": [
+    "Hosted checks for the new head",
+    "Unknown Windows graph-cache mismatch cause",
+    "Upgrade3.3/3.4 complete installed/platform acceptance",
+    "Graph1.1 historical chronology and6.4 full performance qualification",
+    "Remaining owned Explorer/rendering and compatibility acceptance",
+    "Six real-reader sessions0/6; stable publication held; Version Packages146 not merged"
+  ]
+}
