@@ -180,8 +180,9 @@
         "sha256": "824c2ff94d3f49392f8e54061f872896c173e6289f4128ebee2057760c2460a4"
       },
       {
-        "file": "fixture-binding-e8550a8/build-fcore-review.mjs",
-        "sha256": "967213fe85a54bdb0e7859f4d38250194ddd76a84dd22be31e53c0824d59dc6d"
+        "sha256": "967213fe85a54bdb0e7859f4d38250194ddd76a84dd22be31e53c0824d59dc6d",
+        "historicalSource": "fixture-binding-e8550a8/build-fcore-review.mjs",
+        "retention": "The temporary helper is not shipped: its fixed temporary output paths triggered the hosted CodeQL threshold. Its SHA-256 and exact build commands/results remain recorded; the raw outputs are retained. No renamed copy or scanner exclusion is added."
       },
       {
         "file": "fixture-binding-e8550a8/fcore-retry-2/build-1.stdout",
@@ -199,6 +200,7 @@
         "file": "fixture-binding-e8550a8/fcore-retry-2/build-2.stderr",
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
       }
-    ]
+    ],
+    "sourceRemoval": "Removed the unused executable diagnostic helper after CodeQL on public3b2e1de flagged three insecure-temporary-file findings. This does not alter CLI/runtime source, fixture results or the scan threshold."
   }
 }
