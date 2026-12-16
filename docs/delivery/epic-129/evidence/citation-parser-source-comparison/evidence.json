@@ -1,0 +1,71 @@
+{
+  "kind": "same public source CLI comparison; local indicative timing, not SLO qualification",
+  "baseline": {
+    "revision": "85d4d68db0954a3b3fdc436a54cd5d714528c127"
+  },
+  "candidate": {
+    "revision": "1e064bed3e12358669992f7e075be6963f907180"
+  },
+  "fixture": "/home/juan/.cache/lighthouse/tmp/root-arcshape-bounded-XmM25H",
+  "command": [
+    "node",
+    "packages/cli/src/bin/arcshape.mjs",
+    "impact",
+    "--id",
+    "A14-INTERFACE-000065",
+    "--depth",
+    "2",
+    "--limit",
+    "500",
+    "--format",
+    "json"
+  ],
+  "sampleOrder": "baseline warmup, candidate warmup, then three fresh-process pairs baseline then candidate",
+  "freshSeconds": {
+    "baseline": [3.18, 3.15, 3.39],
+    "candidate": [2.3, 2.48, 2.46]
+  },
+  "warmupSeconds": {
+    "baseline": 3.14,
+    "candidate": 2.38
+  },
+  "outputs": {
+    "warmup": {
+      "bytes": 10654,
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78",
+      "candidateBytesIdentical": true
+    },
+    "1": {
+      "bytes": 10654,
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78",
+      "candidateBytesIdentical": true
+    },
+    "2": {
+      "bytes": 10654,
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78",
+      "candidateBytesIdentical": true
+    },
+    "3": {
+      "bytes": 10654,
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78",
+      "candidateBytesIdentical": true
+    }
+  },
+  "sourceAndArcshapeFileHashesUnchanged": true,
+  "cacheBytesSizeAndMtimeUnchanged": true,
+  "freshMedianSeconds": {
+    "baseline": 3.18,
+    "candidate": 2.46
+  },
+  "freshMeanSeconds": {
+    "baseline": 3.24,
+    "candidate": 2.413333333333333
+  },
+  "medianReductionFraction": 0.2264150943396227,
+  "limits": [
+    "Three fresh-process samples on one unchanged S source fixture after the installed L diagnostic finished.",
+    "No installed-package/full S/L protocol, p95, host-isolation or additive speedup claim.",
+    "Source observation, digest, snapshot freshness and retry guards remain unchanged.",
+    "Candidate-free custom global Marked rendering hooks no longer execute; no repository consumer depends on those side effects."
+  ]
+}

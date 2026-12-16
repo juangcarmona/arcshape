@@ -6,13 +6,13 @@
 
 - [ ] 1.1 Record exact reviewed #131/#134/#139 source and public projection/routes/observation contracts; keep #135/#138 integrated completion inputs explicit.
 - [ ] 1.2 Complete executable consumer inventory across reader, diagram bundles/native previews, ADR section09/template, Obsidian and single/multipage Confluence; record supported mapping and target limitations.
-- [ ] 1.3 Reuse or factor one pure allowed-source projection, safe include selection and coherent snapshot/selected-byte retry; remove independent source walker bypasses without invoking a writing site build.
+- [x] 1.3 Reuse or factor one pure allowed-source projection, safe include selection and coherent snapshot/selected-byte retry; remove independent source walker bypasses without invoking a writing site build.
 
 ## 2. Destination adapters
 
 - [ ] 2.1 Preserve existing source-to-destination mappings; diagnose collisions, escaping paths and ambiguous include-induced remapping before writes.
 - [ ] 2.2 Extend compatible Obsidian v1 manifest with optional provenance and managed readable sidecar; preserve byte copies, local edit conflicts, non-destructive orphan reporting and write-free dry run.
-- [ ] 2.3 Adapt single/multipage Confluence to escaped readable provenance before actual sanitization, preserving page mappings, version conflicts and canonical source labels.
+- [x] 2.3 Adapt single/multipage Confluence to escaped readable provenance before actual sanitization, preserving page mappings, version conflicts and canonical source labels.
 - [ ] 2.4 Preserve native/PDaC vocabulary and as-of/unchecked states through the shared #134/#135 adapters; default no product subprocess and no copied product bodies.
 - [ ] 2.5 Preserve legacy section/ADR/native/Mermaid links and add explicit external limitations for unsupported Explorer routes/interaction without authored backlinks.
 
@@ -23,6 +23,8 @@
 - [ ] 3.3 Compare ordinary Markdown and admitted #139 folder/snapshot provenance; test excluded caches/private consumers/unselected proposals, typed units outside old layout and hostile metadata.
 - [ ] 3.4 Apply actual #138 fixture upgrade and verify ADR/diagram/navigation preservation or explicit unsupported mapping conflicts; do not simulate authored moves the producer does not support.
 - [ ] 3.5 Run full verification, strict native validation and complete current OpenSpec citation population; document supported adapter behavior and precise target limitations. No real vault/service publication, #142 qualification or stable-release eligibility claim.
+
+Tasks 1.3 and 2.3 were reconciled against actual shared-projection and single/multipage adapter evidence at `85d4d68db0954a3b3fdc436a54cd5d714528c127`, then confirmed by Sol. See `docs/delivery/issue-141/evidence/task-reconciliation-85d4.md`. Installed single-page and adapter-level conflict results remain distinct; no complete live or installed conflict/provider matrix is claimed.
 
 <!-- pdac:cite id="FR-EXTERNAL-DOCS-INTEGRATIONS" digest="sha256:f929081da500e66834eb9a2e1dd6c4ef16dd6a066168d275b49cee6989c37616" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-CITATIONS" digest="sha256:c048439bf6d2610e12f9cae2dab226f376ee2231937b27512202acc974eb12ad" -->

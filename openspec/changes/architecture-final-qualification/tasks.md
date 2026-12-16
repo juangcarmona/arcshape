@@ -10,7 +10,9 @@ pdac-scope: cited
 
 - [x] 2.1 Refine the single versioned S/L generator with a separately declared nontrivial bounded decision neighborhood and independently specified expected identities/paths. Preserve total counts, kinds, source byte ranges and the existing deep connected workload; verify reproducibility, real schema validity, evidence pins and known traversal scope without deriving expected results from the tested CLI.
 - [x] 2.2 Extend fixed expected sets to the bounded context/decision/impact measurement rows and validate actual ordered nonempty pages, explicit byte-budget/discovery omissions and cursor accounting against the fixture contract. Consume #133's actual visited/depth metrics, keep unavailable evidence unqualified and prove an empty, echoed, wrong or over-bound result cannot pass.
-- [ ] 2.3 Run reduced installed-package diagnostics on the refined producer/runner with exact source/package/manifest identities. Report the bounded and deep cases separately, preserve earlier reports, and keep the binding S/L protocol and all other final rows open until executed.
+- [x] 2.3 Run reduced installed-package diagnostics on the refined producer/runner with exact source/package/manifest identities. Report the bounded and deep cases separately, preserve earlier reports, and keep the binding S/L protocol and all other final rows open until executed.
+
+Executed both reduced profiles at clean `85d4d68db0954a3b3fdc436a54cd5d714528c127` against the same packed artifact. See `docs/delivery/epic-129/evidence/installed-bounded-diagnostics-85d4.json` and its raw reports. The five fixed-oracle rows verify on each profile; three broad/deep rows remain unqualified diagnostics. Thresholds were not compared and final qualification below remains open.
 
 ## 3. Final #142 qualification
 
