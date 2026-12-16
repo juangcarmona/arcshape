@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { readFile, realpath } from "node:fs/promises";
+import path from "node:path";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { readRepositoryEvidence } from "./architecture-artifacts/graph.mjs";
 
@@ -18,6 +19,38 @@ const REFERENCE_STATES = new Set([
   "unresolved",
 ]);
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+/**
+ * Match repository-relative paths from ArcShape's canonical graph and a public
+ * provider report. The optional path API supports pure platform-specific tests.
+ */
+export function sameRepositoryRelativePath(left, right, pathApi = path) {
+  const leftKey = repositoryRelativePathKey(left, pathApi);
+  return (
+    leftKey !== undefined &&
+    leftKey === repositoryRelativePathKey(right, pathApi)
+  );
+}
+
+function repositoryRelativePathKey(value, pathApi) {
+  if (typeof value !== "string" || !value || value.includes("\0"))
+    return undefined;
+  try {
+    if (pathApi.isAbsolute(value) || pathApi.parse(value).root)
+      return undefined;
+    const normalized = pathApi.normalize(value);
+    if (
+      !normalized ||
+      normalized === "." ||
+      normalized === pathApi.sep ||
+      normalized.split(pathApi.sep).includes("..")
+    )
+      return undefined;
+    return normalized;
+  } catch {
+    return undefined;
+  }
+}
 
 /**
  * Read the explicit ProductShape permission in ArcShape's project envelope.

@@ -4,6 +4,7 @@ import { isAbsolute, relative, resolve, sep } from "node:path";
 import { loadDocs } from "../arc42-site/loadDocs.mjs";
 import {
   legacyProductCitationResult,
+  sameRepositoryRelativePath,
   verifyProductProviderCitations,
 } from "../product-provider-v1.mjs";
 import { validateMarkdownLinks } from "./validate-links.mjs";
@@ -534,7 +535,7 @@ async function runValidateAttempt(args, runtime, attempt) {
         (citation) =>
           citation.id === binding.id &&
           citation.status === "current" &&
-          citation.source === binding.source,
+          sameRepositoryRelativePath(citation.source, binding.source),
       );
     });
     const productStatus = aggregateProductStatus(

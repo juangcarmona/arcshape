@@ -712,7 +712,8 @@ async function resolveContextProductBindings(root, bindings) {
         const citationOutcome = citationByConsumer.get(binding.source);
         const citation = citationOutcome?.report?.citations?.find(
           (entry) =>
-            entry.id === reference.id && entry.source === binding.source,
+            entry.id === reference.id &&
+            api.sameRepositoryRelativePath(entry.source, binding.source),
         );
         return [binding.source, { outcome: citationOutcome, citation }];
       }),

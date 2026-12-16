@@ -2695,119 +2695,123 @@ describe("architecture graph inventory and index", () => {
     }
   });
 
-  it("validates F-CORE overlays against full lifecycle history before presentation selection", async () => {
-    const root = await project();
-    const artifacts = fileURLToPath(
-      new URL(
-        "../packages/cli/src/templates/architecture/examples/f-core/artifacts/",
-        import.meta.url,
-      ),
-    );
-    try {
-      await cp(artifacts, join(root, "docs/architecture/f-core/artifacts"), {
-        recursive: true,
-      });
-      const base = await compileArchitectureGraph(root);
-      expect(base.diagnostics).toEqual([]);
-      expect(base.graph.nodes).toHaveLength(25);
-
-      const interfacePath = join(
-        root,
-        "docs/architecture/f-core/artifacts/IF-RESERVE.md",
+  it(
+    "validates F-CORE overlays against full lifecycle history before presentation selection",
+    async () => {
+      const root = await project();
+      const artifacts = fileURLToPath(
+        new URL(
+          "../packages/cli/src/templates/architecture/examples/f-core/artifacts/",
+          import.meta.url,
+        ),
       );
-      const original = await readFile(interfacePath);
-      const identity = "arcshape:IF-RESERVE";
-      const target = base.graph.nodes.find((node) => node.id === identity);
-      const proposalPath = join(root, ".arcshape/proposals/IF-RESERVE.md");
-      await mkdir(join(root, ".arcshape/proposals"), { recursive: true });
-      await writeFile(
-        proposalPath,
-        original
-          .toString("utf8")
-          .replace("title: Reserve a resource", "title: Reviewed reservation")
-          .replace("status: current", "status: proposed")
-          .replace(
-            "\n---\n",
-            `\nreplaces:\n  id: ${identity}\n  hash: ${target.sourceDigest}\n---\n`,
-          ),
-      );
+      try {
+        await cp(artifacts, join(root, "docs/architecture/f-core/artifacts"), {
+          recursive: true,
+        });
+        const base = await compileArchitectureGraph(root);
+        expect(base.diagnostics).toEqual([]);
+        expect(base.graph.nodes).toHaveLength(25);
 
-      const filtered = selectArchitectureLifecycle(base.graph, {
-        statuses: ["current"],
-      });
-      expect(filtered.graph).toBeTruthy();
-      for (const source of [base.graph, filtered.graph]) {
-        const empty = await createProposalGraph(source, [], { root });
-        expect(empty.diagnostics).toEqual([]);
-        expect(empty.graph).toEqual(
-          selectArchitectureLifecycle(base.graph).graph,
-        );
-
-        const proposal = await createProposalGraph(source, [proposalPath], {
+        const interfacePath = join(
           root,
-          expectBase: [`${identity}=${target.sourceDigest}`],
+          "docs/architecture/f-core/artifacts/IF-RESERVE.md",
+        );
+        const original = await readFile(interfacePath);
+        const identity = "arcshape:IF-RESERVE";
+        const target = base.graph.nodes.find((node) => node.id === identity);
+        const proposalPath = join(root, ".arcshape/proposals/IF-RESERVE.md");
+        await mkdir(join(root, ".arcshape/proposals"), { recursive: true });
+        await writeFile(
+          proposalPath,
+          original
+            .toString("utf8")
+            .replace("title: Reserve a resource", "title: Reviewed reservation")
+            .replace("status: current", "status: proposed")
+            .replace(
+              "\n---\n",
+              `\nreplaces:\n  id: ${identity}\n  hash: ${target.sourceDigest}\n---\n`,
+            ),
+        );
+
+        const filtered = selectArchitectureLifecycle(base.graph, {
+          statuses: ["current"],
         });
-        expect(proposal.diagnostics).toEqual([]);
-        expect(
-          proposal.graph.nodes.find((node) => node.id === identity),
-        ).toMatchObject({
-          status: "proposed",
-          title: "Reviewed reservation",
-        });
-        expect(proposal.graph.nodes).toContainEqual(
-          expect.objectContaining({
-            id: "arcshape:ADR-0001",
+        expect(filtered.graph).toBeTruthy();
+        for (const source of [base.graph, filtered.graph]) {
+          const empty = await createProposalGraph(source, [], { root });
+          expect(empty.diagnostics).toEqual([]);
+          expect(empty.graph).toEqual(
+            selectArchitectureLifecycle(base.graph).graph,
+          );
+
+          const proposal = await createProposalGraph(source, [proposalPath], {
+            root,
+            expectBase: [`${identity}=${target.sourceDigest}`],
+          });
+          expect(proposal.diagnostics).toEqual([]);
+          expect(
+            proposal.graph.nodes.find((node) => node.id === identity),
+          ).toMatchObject({
             status: "proposed",
-          }),
+            title: "Reviewed reservation",
+          });
+          expect(proposal.graph.nodes).toContainEqual(
+            expect.objectContaining({
+              id: "arcshape:ADR-0001",
+              status: "proposed",
+            }),
+          );
+          expect(proposal.graph.nodes).toContainEqual(
+            expect.objectContaining({
+              id: "arcshape:ADR-0002",
+              status: "current",
+            }),
+          );
+          expect(proposal.graph.edges).toContainEqual(
+            expect.objectContaining({
+              from: "arcshape:ADR-0002",
+              to: "arcshape:ADR-0000",
+              relation: "supersedes",
+              field: "supersedes",
+              authored: true,
+            }),
+          );
+          expect(
+            base.graph.nodes.find((node) => node.id === identity).title,
+          ).toBe("Reserve a resource");
+        }
+
+        const superseded = base.graph.nodes.find(
+          (node) => node.id === "arcshape:ADR-0000",
         );
-        expect(proposal.graph.nodes).toContainEqual(
+        const removedTarget = await createProposalGraph(base.graph, [], {
+          root,
+          removals: [superseded.id],
+          expectBase: [`${superseded.id}=${superseded.sourceDigest}`],
+        });
+        expect(removedTarget.graph).toBeNull();
+        expect(removedTarget.diagnostics).toContainEqual(
           expect.objectContaining({
-            id: "arcshape:ADR-0002",
-            status: "current",
-          }),
-        );
-        expect(proposal.graph.edges).toContainEqual(
-          expect.objectContaining({
-            from: "arcshape:ADR-0002",
-            to: "arcshape:ADR-0000",
-            relation: "supersedes",
+            code: "RELATIONSHIP_TARGET_MISSING",
+            file: "docs/architecture/f-core/artifacts/ADR-0002.md",
             field: "supersedes",
-            authored: true,
           }),
         );
-        expect(
-          base.graph.nodes.find((node) => node.id === identity).title,
-        ).toBe("Reserve a resource");
+
+        const stale = await createProposalGraph(base.graph, [proposalPath], {
+          root,
+          expectBase: [`${identity}=sha256-v1:${"0".repeat(64)}`],
+        });
+        expect(stale.graph).toBeNull();
+        expect(stale.diagnostics.map(({ code }) => code)).toContain(
+          "PROPOSAL_BASE_STALE",
+        );
+        expect(await readFile(interfacePath)).toEqual(original);
+      } finally {
+        await rm(root, { recursive: true, force: true });
       }
-
-      const superseded = base.graph.nodes.find(
-        (node) => node.id === "arcshape:ADR-0000",
-      );
-      const removedTarget = await createProposalGraph(base.graph, [], {
-        root,
-        removals: [superseded.id],
-        expectBase: [`${superseded.id}=${superseded.sourceDigest}`],
-      });
-      expect(removedTarget.graph).toBeNull();
-      expect(removedTarget.diagnostics).toContainEqual(
-        expect.objectContaining({
-          code: "RELATIONSHIP_TARGET_MISSING",
-          file: "docs/architecture/f-core/artifacts/ADR-0002.md",
-          field: "supersedes",
-        }),
-      );
-
-      const stale = await createProposalGraph(base.graph, [proposalPath], {
-        root,
-        expectBase: [`${identity}=sha256-v1:${"0".repeat(64)}`],
-      });
-      expect(stale.graph).toBeNull();
-      expect(stale.diagnostics.map(({ code }) => code)).toContain(
-        "PROPOSAL_BASE_STALE",
-      );
-      expect(await readFile(interfacePath)).toEqual(original);
-    } finally {
-      await rm(root, { recursive: true, force: true });
-    }
-  });
+    },
+    process.platform === "win32" ? 20_000 : 5_000,
+  );
 });

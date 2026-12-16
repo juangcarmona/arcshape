@@ -31,6 +31,9 @@ import {
 import { verifyArchitectureCitations } from "../packages/cli/src/architecture-artifacts/citations/verify.mjs";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 
+const productPublicationFixtureTimeout =
+  process.platform === "win32" ? 20_000 : 5_000;
+
 const graph = {
   schema: "arcshape/graph-v1",
   compilerVersion: "test-compiler",
@@ -274,32 +277,36 @@ describe("architecture publication projection", () => {
 });
 
 describe("generated publication contract", () => {
-  it("loads only the sections declared by the shared project profile", async () => {
-    const root = await createCanonicalTempDirectory(
-      "arcshape-139-partial-profile-",
-    );
-    tempRoots.push(root);
-    await writeReaderFixture(root, "docs/architecture", "Partial profile", {
-      sectionNumbers: ["01"],
-      profile: ["01"],
-    });
-    const snapshot = join(root, "published.html");
-    buildSite(root, ["--format", "snapshot", "--out", snapshot]);
-    const html = await readFile(snapshot, "utf8");
-    const publication = JSON.parse(
-      html.match(
-        /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
-      )[1],
-    ).publication;
+  it(
+    "loads only the sections declared by the shared project profile",
+    async () => {
+      const root = await createCanonicalTempDirectory(
+        "arcshape-139-partial-profile-",
+      );
+      tempRoots.push(root);
+      await writeReaderFixture(root, "docs/architecture", "Partial profile", {
+        sectionNumbers: ["01"],
+        profile: ["01"],
+      });
+      const snapshot = join(root, "published.html");
+      buildSite(root, ["--format", "snapshot", "--out", snapshot]);
+      const html = await readFile(snapshot, "utf8");
+      const publication = JSON.parse(
+        html.match(
+          /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
+        )[1],
+      ).publication;
 
-    expect(publication.coverage.profile).toMatchObject({
-      profileSource: "declared",
-      expectedSections: ["01"],
-      observedSections: ["01"],
-      missingSections: [],
-    });
-    expect(publication.coverage.missingSections).toEqual([]);
-  });
+      expect(publication.coverage.profile).toMatchObject({
+        profileSource: "declared",
+        expectedSections: ["01"],
+        observedSections: ["01"],
+        missingSections: [],
+      });
+      expect(publication.coverage.missingSections).toEqual([]);
+    },
+    productPublicationFixtureTimeout,
+  );
 
   it("reports narrative sections even when the graph has no typed artifacts", async () => {
     const root = await createCanonicalTempDirectory("arcshape-139-legacy-");

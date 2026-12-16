@@ -29,6 +29,7 @@ import { configureArchitectureQueryRace } from "../packages/cli/src/architecture
 const example = resolve(
   "packages/cli/src/templates/architecture/examples/f-core",
 );
+const sourceRaceFixtureTimeout = process.platform === "win32" ? 20_000 : 5_000;
 
 async function fixture() {
   const root = await realpath(
@@ -91,26 +92,33 @@ async function sameSizeEdit(path, replacement) {
 describe("architecture query source-change protocol", () => {
   beforeEach(() => configureArchitectureQueryRace(undefined));
 
-  it("retries a same-size, restored-mtime edit and emits only the retried revision", async () => {
-    const root = await fixture();
-    const path = join(root, "docs/architecture/f-core/artifacts/IF-RESERVE.md");
-    try {
-      configureArchitectureQueryRace(async () => {
+  it(
+    "retries a same-size, restored-mtime edit and emits only the retried revision",
+    async () => {
+      const root = await fixture();
+      const path = join(
+        root,
+        "docs/architecture/f-core/artifacts/IF-RESERVE.md",
+      );
+      try {
+        configureArchitectureQueryRace(async () => {
+          configureArchitectureQueryRace(undefined);
+          await sameSizeEdit(path, "authored fictional contract example");
+        });
+        const result = await run(root);
+        expect(result.exitCode, result.error).toBe(0);
+        const data = JSON.parse(result.output);
+        const item = data.items.find(({ id }) => id === "arcshape:IF-RESERVE");
+        expect(item.body).toContain("authored fictional contract example");
+        expect(item.body).not.toContain("authored synthetic contract example");
+        expect(data.sourceSnapshotFreshness).toBe("verified-before-emission");
+      } finally {
         configureArchitectureQueryRace(undefined);
-        await sameSizeEdit(path, "authored fictional contract example");
-      });
-      const result = await run(root);
-      expect(result.exitCode, result.error).toBe(0);
-      const data = JSON.parse(result.output);
-      const item = data.items.find(({ id }) => id === "arcshape:IF-RESERVE");
-      expect(item.body).toContain("authored fictional contract example");
-      expect(item.body).not.toContain("authored synthetic contract example");
-      expect(data.sourceSnapshotFreshness).toBe("verified-before-emission");
-    } finally {
-      configureArchitectureQueryRace(undefined);
-      await rm(root, { recursive: true, force: true });
-    }
-  });
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+    sourceRaceFixtureTimeout,
+  );
 
   it("returns SOURCE_CHANGED after the second shared snapshot check also observes an edit", async () => {
     const root = await fixture();

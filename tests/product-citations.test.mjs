@@ -15,6 +15,7 @@ import {
 import { constants as fsConstants } from "node:fs";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
+import path from "node:path";
 import { dirname, join, relative, resolve } from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -40,6 +41,7 @@ import {
   expandProductContext,
   readProductProviderPermission,
   resolveProductMetadata,
+  sameRepositoryRelativePath,
   verifyProductProviderCitations,
 } from "../packages/cli/src/product-provider-v1.mjs";
 
@@ -47,6 +49,68 @@ const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 const productShapeCliPath = require.resolve("@prodshape/cli/dist/bin.js");
 const temporaryDirectories = [];
+
+describe("repository-relative provider path matching", () => {
+  it("normalizes equivalent Win32 path separators without folding names", () => {
+    expect(
+      sameRepositoryRelativePath(
+        "docs/architecture/decisions/adr-09.md",
+        "docs\\architecture\\decisions\\adr-09.md",
+        path.win32,
+      ),
+    ).toBe(true);
+    expect(
+      sameRepositoryRelativePath(
+        "Docs\\Architecture\\ADR.md",
+        "docs\\architecture\\ADR.md",
+        path.win32,
+      ),
+    ).toBe(false);
+  });
+
+  it("rejects different consumers, absolute paths and paths outside the repository", () => {
+    expect(
+      sameRepositoryRelativePath(
+        "docs\\architecture\\a.md",
+        "docs\\architecture\\b.md",
+        path.win32,
+      ),
+    ).toBe(false);
+    expect(
+      sameRepositoryRelativePath(
+        "docs\\architecture\\adr.md",
+        "docs\\architecture\\adr.md-archive",
+        path.win32,
+      ),
+    ).toBe(false);
+    expect(
+      sameRepositoryRelativePath("C:\\repo\\a.md", "a.md", path.win32),
+    ).toBe(false);
+    expect(
+      sameRepositoryRelativePath("..\\outside.md", "outside.md", path.win32),
+    ).toBe(false);
+  });
+
+  it("keeps backslashes literal on POSIX and preserves encoded filename characters", () => {
+    expect(
+      sameRepositoryRelativePath("docs\\adr.md", "docs/adr.md", path.posix),
+    ).toBe(false);
+    expect(
+      sameRepositoryRelativePath(
+        "docs/ADR%20one.md",
+        "docs/ADR%20one.md",
+        path.posix,
+      ),
+    ).toBe(true);
+    expect(
+      sameRepositoryRelativePath(
+        "docs/ADR%20one.md",
+        "docs/ADR one.md",
+        path.posix,
+      ),
+    ).toBe(false);
+  });
+});
 
 afterEach(async () => {
   await Promise.all(
