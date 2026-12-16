@@ -1908,6 +1908,80 @@ describe("architecture graph inventory and index", () => {
     }
   });
 
+  it("retries atomic replacements during the initial inventory and preserves the cache on exhaustion", async () => {
+    const root = await project();
+    const architecturePath = join(
+      root,
+      "docs/architecture/01-introduction/a.md",
+    );
+    const replacementPath = `${architecturePath}.replacement`;
+    const cacheDirectory = join(root, ".arcshape/cache");
+    const cachePath = join(cacheDirectory, "index-v2.json");
+    const replaceSource = async (revision) => {
+      await writeFile(
+        replacementPath,
+        `${block("a")}Atomic replacement ${revision}.\n`,
+      );
+      await rename(replacementPath, architecturePath);
+    };
+    const cacheFiles = async () => (await readdir(cacheDirectory)).sort();
+    try {
+      await writeFile(architecturePath, block("a"));
+      expect((await runArchitectureIndex([], { root })).exitCode).toBe(0);
+      const originalCache = await readFile(cachePath);
+
+      let replacementCount = 0;
+      let initialReads = 0;
+      const retried = await withSourceReadHook(
+        architecturePath,
+        async (phase) => {
+          if (phase !== "before-read") return;
+          initialReads += 1;
+          if (replacementCount === 0) {
+            replacementCount += 1;
+            await replaceSource("once");
+          }
+        },
+        () => runArchitectureIndex([], { root }),
+      );
+      expect(retried.exitCode).toBe(0);
+      expect(replacementCount).toBe(1);
+      expect(initialReads).toBe(4);
+      const replacementBytes = await readFile(architecturePath);
+      const retriedCache = await readFile(cachePath);
+      expect(retriedCache).not.toEqual(originalCache);
+      expect(
+        JSON.parse(retriedCache.toString("utf8")).graph.inventory,
+      ).toContainEqual(
+        expect.objectContaining({
+          path: "docs/architecture/01-introduction/a.md",
+          rawDigest: `sha256:${createHash("sha256").update(replacementBytes).digest("hex")}`,
+        }),
+      );
+
+      let repeatedReplacements = 0;
+      const exhausted = await withSourceReadHook(
+        architecturePath,
+        async (phase) => {
+          if (phase !== "before-read") return;
+          repeatedReplacements += 1;
+          await replaceSource(repeatedReplacements);
+        },
+        () => runArchitectureIndex([], { root }),
+      );
+      expect(exhausted.exitCode).toBe(1);
+      expect(exhausted.diagnostics).toContainEqual(
+        expect.objectContaining({ code: "SOURCE_CHANGED" }),
+      );
+      expect(repeatedReplacements).toBe(2);
+      expect(await readFile(cachePath)).toEqual(retriedCache);
+      expect(await cacheFiles()).toEqual([".gitignore", "index-v2.json"]);
+    } finally {
+      await rm(replacementPath, { force: true });
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("resolves runtime steps to connection identities with ordered field provenance and keeps globals compact", async () => {
     const root = await project();
     try {

@@ -1551,6 +1551,11 @@ async function runCapturedArchitectureIndexBuild(root, scopeOptions) {
         collector,
       );
       const initialDiagnostics = scopeDiagnostics(scope);
+      if (
+        initialDiagnostics.some(({ code }) => code === "SOURCE_CHANGED") &&
+        attempt === 0
+      )
+        continue;
       if (initialDiagnostics.length)
         return { exitCode: 1, diagnostics: initialDiagnostics };
 
