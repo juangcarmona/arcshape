@@ -19,11 +19,13 @@
 
 ## 3. Meaningful compatibility evidence
 
-- [ ] 3.1 Run actual F-LEGACY/F-MIXED/F-CORE local-vault and mocked Confluence cases; verify unchanged repository byte inventories, destination conflict preservation and readable mapping.
+- [x] 3.1 Run actual F-LEGACY/F-MIXED/F-CORE local-vault and mocked Confluence cases; verify unchanged repository byte inventories, destination conflict preservation and readable mapping.
 - [x] 3.2 Exercise native current/stale/unavailable/moved-navigation and optional product current/stale/unresolved/absent cases through public APIs and actual sanitized output; assert nonempty coverage.
 - [ ] 3.3 Compare ordinary Markdown and admitted #139 folder/snapshot provenance; test excluded caches/private consumers/unselected proposals, typed units outside old layout and hostile metadata.
 - [x] 3.4 Apply actual #138 fixture upgrade and verify ADR/diagram/navigation preservation or explicit unsupported mapping conflicts; do not simulate authored moves the producer does not support.
 - [ ] 3.5 Run full verification, strict native validation and complete current OpenSpec citation population; document supported adapter behavior and precise target limitations. No real vault/service publication, #142 qualification or stable-release eligibility claim.
+
+Task 3.1 was admitted after Sol source/oracle review and root's actual 5/5 packed-fixture run at `badd91cd96c682c8d6869cda2f51c50d47a0c102`. [Raw results and exact runtime/test equality](../../../docs/delivery/issue-141/evidence/packed-conflicts-badd91c/review.json) cover every named shape and both destination conflict policies, while retaining source and ownership bytes. Live-service/platform qualification remains separate.
 
 Tasks 1.1 and 2.4 were admitted by Sol from the [producer-contract record](../../../docs/delivery/epic-129/evidence/producer-input-contracts-140-141.md) at `114e2df2fe3ec8736aa7af9ed0d25dd51e235137` and state evidence at `e9fc4fdf22fc3d8901725fbbc348ef943e289092`. Root independently passes the actual provider-state fixture at `6f6643d`. [Exact scope](../../../docs/delivery/issue-141/evidence/observation-vocabulary-e9fc4fd/review.json) distinguishes source-confirmed default subprocess behavior from an instrumented spawn count. Explorer 1.1 retains its separate unmet chronology condition.
 
