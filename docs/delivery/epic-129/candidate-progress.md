@@ -11,14 +11,15 @@ citations, bounded queries, validation, upgrade and the Architecture Explorer.
 ProductShape remains optional. The PR stays draft and outside the release line
 while final qualification and six actual readers remain pending.
 
-The latest Sol-reviewed changes fix Explorer keyboard ownership and avoid HTML
-rendering when syntax-aware discovery finds no native citation candidates.
+The latest Sol-reviewed changes fix Explorer keyboard ownership, keep enlarged
+mobile controls usable and avoid HTML rendering when syntax-aware discovery
+finds no native citation candidates.
 Forty integrated contract/init/factory checks pass. A further 105 parser,
 verifier and query tests pass at `62cce45`; Sol independently passes both new
 parser regressions.
-F-CORE keyboard checks pass in Chromium and Firefox. The two-provider init test
-keeps its real installs, assertions and 30-second budget while discarding
-unasserted console output; hosted Windows confirmation is pending.
+F-CORE keyboard and enlarged-mobile checks pass in Chromium and Firefox. Export
+coverage includes public native citation creation, optional product absence and
+all named generated-document consumers.
 
 Both reduced installed S/L diagnostics complete at clean source `85d4d68` with
 the same package digest. All five independent fixed-oracle rows verify; broad
@@ -42,10 +43,14 @@ qualification preparation 3/3. Final qualification tasks remain 0/3; real reader
 sessions remain 0/6. Detailed keyboard, responsive, state, graph-cap, export,
 provider and browser-matrix gaps remain in their native task lists.
 
-At public `b987689`, Ubuntu Node 22/24, Windows Node 22 and macOS Node 24 pass.
-Windows Node 24 fails only the two-provider init timeout; macOS Node 22 was
-cancelled. CodeQL, Security and portal pass. Fresh hosted results are required
-for the combined changes. Safari/WebKit is excluded by owner choice.
+At public `a36207d`, Ubuntu and macOS Node 22/24 pass. Both Windows jobs pass
+the repaired init fixture, then fail only the packed-export offline install:
+required registry metadata is missing from the cache. CodeQL, assurance and
+portal pass. Security flags the committed test TLS key. The reviewed repair
+generates that key in the owned temporary directory while keeping HTTPS
+verification enabled; the candidate commit history also needs replacement.
+Fresh hosted results are required after these repairs. Safari/WebKit is
+excluded by owner choice.
 
 - [Installed package, workload identities, raw S/L results and limits](evidence/installed-bounded-diagnostics-85d4.json).
 - [Parser comparison and raw output parity](evidence/citation-parser-source-comparison/README.md).

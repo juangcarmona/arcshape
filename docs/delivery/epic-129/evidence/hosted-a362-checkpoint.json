@@ -1,0 +1,72 @@
+{
+  "source": "a36207d3f3564cda28bede80938dc90bf55f1a48",
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "workflow": "https://github.com/juangcarmona/arcshape/actions/runs/49777255002",
+  "jobs": [
+    {
+      "id": 153351002085,
+      "name": "Repository conventions",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49777255002/job/153351002085"
+    },
+    {
+      "id": 153351002388,
+      "name": "Quality / windows-latest / Node 22",
+      "conclusion": "failure",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49777255002/job/153351002388"
+    },
+    {
+      "id": 153351002478,
+      "name": "Quality / ubuntu-latest / Node 22",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49777255002/job/153351002478"
+    },
+    {
+      "id": 153351002593,
+      "name": "Quality / windows-latest / Node 24",
+      "conclusion": "failure",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49777255002/job/153351002593"
+    },
+    {
+      "id": 153351002695,
+      "name": "Product model",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49777255002/job/153351002695"
+    },
+    {
+      "id": 153351002789,
+      "name": "Quality / macos-latest / Node 22",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49777255002/job/153351002789"
+    },
+    {
+      "id": 153351002815,
+      "name": "Quality / macos-latest / Node 24",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49777255002/job/153351002815"
+    },
+    {
+      "id": 153351002930,
+      "name": "Quality / ubuntu-latest / Node 24",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49777255002/job/153351002930"
+    }
+  ],
+  "windowsFailure": {
+    "file": "tests/export-compatibility-packed.test.mjs",
+    "code": "ENOTCACHED",
+    "cause": "The offline installed-package test cannot resolve @mermaid-js/mermaid-cli registry metadata from the hosted npm cache.",
+    "initRegression": "The real two-provider init fixture passes in both Windows jobs.",
+    "scope": "Both Windows jobs report 620 passing, 1 failing and 13 skipped tests."
+  },
+  "secretsFailure": {
+    "url": "https://github.com/juangcarmona/arcshape/actions/runs/49777255114",
+    "cause": "The packed-export fixture introduced a committed TLS private key.",
+    "repair": "Generate a temporary certificate and key in the test-owned directory; replace the candidate integration commit containing the static key. Do not weaken the scanner.",
+    "repairedQualification": "Pending fresh hosted scan on replacement candidate history."
+  },
+  "qualification": "This is a failed historical checkpoint, not evidence that the combined candidate passes."
+}
