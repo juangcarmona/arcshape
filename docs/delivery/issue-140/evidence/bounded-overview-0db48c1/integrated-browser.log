@@ -1,0 +1,28 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+-----·-----·stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.99481341212558,"edgeMinimum":7.14848521040067,"leaderMinimum":6.9360544810674325,"focusMinimum":7.203866738209675,"legendMinimum":7.14848521040067,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"dark","canvasPaint":["#1a2029","rgb(30.8 38.75 51.699999999999996)"],"textMinimum":6.939395539181913,"edgeMinimum":5.30940414210356,"leaderMinimum":5.923943959404653,"focusMinimum":6.313754209659662,"legendMinimum":5.30940414210356,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-special-rendered-states] chromium {"forcedColors":{"selectedStroke":"rgba(5, 0, 73, 0.8)","edgeStroke":"rgb(0, 0, 0)","highlightedStroke":"rgba(5, 0, 73, 0.8)","visibleLabels":12,"relationCount":6,"directionCount":6},"reducedMotion":{"longestMotionMs":0.001,"selectedId":"arcshape:ADR-0000","visibleRelations":6,"directionCount":6,"appearanceToggleRetainedSelection":true},"contrast":{"lightText":6.99481341212558,"lightEdge":7.14848521040067,"darkText":6.939395539181913,"darkEdge":5.30940414210356}}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.99481341212558,"edgeMinimum":7.14848521040067,"leaderMinimum":6.9360544810674325,"focusMinimum":7.203866738209675,"legendMinimum":7.14848521040067,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"dark","canvasPaint":["#1a2029","rgb(30.8 38.75 51.699999999999996)"],"textMinimum":6.939395539181913,"edgeMinimum":5.30940414210356,"leaderMinimum":5.923943959404653,"focusMinimum":6.313754209659662,"legendMinimum":5.30940414210356,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-special-rendered-states] firefox {"forcedColors":{"selectedStroke":"rgb(51, 153, 255)","edgeStroke":"rgb(0, 0, 0)","highlightedStroke":"rgb(51, 153, 255)","visibleLabels":12,"relationCount":6,"directionCount":6},"reducedMotion":{"longestMotionMs":0.001,"selectedId":"arcshape:ADR-0000","visibleRelations":6,"directionCount":6,"appearanceToggleRetainedSelection":true},"contrast":{"lightText":6.99481341212558,"lightEdge":7.14848521040067,"darkText":6.939395539181913,"darkEdge":5.30940414210356}}
+
+···
+
+ Test Files  2 passed (2)
+      Tests  5 passed | 10 skipped (15)
+   Start at  11:48:16
+   Duration  57.22s (transform 1.39s, setup 0ms, import 2.58s, tests 68.75s, environment 0ms)
+

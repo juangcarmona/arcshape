@@ -3,8 +3,10 @@
 This is a retrospective source-contract reconciliation at candidate revision
 `ad7a0b95b9ddd41c24f5e9ce9fba6c4e492d4b7d`. It records the
 interfaces the explorer (#140) and provenance export (#141) consume. It does not establish that
-these contracts were admitted before core runtime work, nor does it close either issue's task 1.1.
-The OpenSpec task checkboxes remain unchanged pending independent review.
+these contracts were admitted before core runtime work, so #140 task 1.1 retains that unmet
+chronology condition. Sol independently verified the seven source hashes, mappings and adjacent
+input boundaries; this record completes #141 task 1.1, which has no before-runtime condition.
+No new tests ran for this documentation review.
 
 ## Accepted producer inputs
 
@@ -58,5 +60,5 @@ the source revision above; this reconciliation did not rerun them.
 
 The issue records remain controlling for completion: [#140 task reconciliation](../../issue-140/evidence/task-reconciliation-4438.md)
 and [#141 task reconciliation](../../issue-141/evidence/task-reconciliation-85d4.md). This record
-clarifies their producer inputs; it does not supply the missing chronology condition or claim the
+clarifies their producer inputs; it does not supply #140's missing chronology condition or claim the
 broader task, package, platform, or human qualification matrices complete.
