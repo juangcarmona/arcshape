@@ -144,7 +144,13 @@ export async function runSync(args) {
     throw new Error(
       `cannot safely inspect sync manifest: ${manifestCapture.reason?.code ?? "unknown"}`,
     );
-  const manifest = readManifest(manifestCapture.content);
+  let manifest;
+  try {
+    manifest = readManifest(manifestCapture.content);
+  } catch (error) {
+    releaseVaultCapture(manifestCapture);
+    throw error;
+  }
   const nextManifest = {
     version: 1,
     files: { ...manifest.files },
@@ -672,6 +678,31 @@ function readManifest(content) {
       )
     )
       throw new Error("manifest has an unsupported or invalid format");
+    if (manifest.provenance !== undefined) {
+      const provenance = manifest.provenance;
+      if (
+        provenance === null ||
+        typeof provenance !== "object" ||
+        Array.isArray(provenance)
+      )
+        throw new Error("manifest provenance must be an object");
+      if (
+        provenance.mappings !== undefined &&
+        (!Array.isArray(provenance.mappings) ||
+          provenance.mappings.some(
+            (mapping) =>
+              mapping === null ||
+              typeof mapping !== "object" ||
+              typeof mapping.source !== "string" ||
+              !mapping.source ||
+              typeof mapping.destination !== "string" ||
+              !mapping.destination ||
+              (mapping.identity !== undefined &&
+                typeof mapping.identity !== "string"),
+          ))
+      )
+        throw new Error("manifest provenance mappings are invalid");
+    }
     return manifest;
   } catch (error) {
     throw new Error(`cannot read sync manifest: ${error.message}`);

@@ -152,6 +152,31 @@ describe("export mapping preflight", () => {
     expect(await snapshot(target)).toEqual(before);
   });
 
+  it("rejects malformed optional mapping metadata without changing the vault", async () => {
+    const initial = await runSync(["obsidian", "--vault", vault]);
+    expect(initial.exitCode).toBe(0);
+
+    const manifestPath = join(target, ".arcshape-sync.json");
+    const originalManifest = await readFile(manifestPath);
+    const malformedManifest = JSON.parse(originalManifest.toString("utf8"));
+    malformedManifest.provenance.mappings = { unexpected: "object" };
+    await writeFile(
+      manifestPath,
+      `${JSON.stringify(malformedManifest, null, 2)}\n`,
+    );
+    const before = await snapshot(target);
+
+    await expect(runSync(["obsidian", "--vault", vault])).rejects.toThrow(
+      "cannot read sync manifest: manifest provenance mappings are invalid",
+    );
+
+    expect(await snapshot(target)).toEqual(before);
+    await writeFile(manifestPath, originalManifest);
+    const recovered = await runSync(["obsidian", "--vault", vault]);
+    expect(recovered.exitCode).toBe(0);
+    expect(recovered.result.conflicts).toEqual([]);
+  });
+
   it("keeps literal escaped characters in allowed supplementary paths", async () => {
     await mkdir(join(root, "docs/extra"), { recursive: true });
     const sourcePath = "docs/extra/guide %2F [draft].md";
