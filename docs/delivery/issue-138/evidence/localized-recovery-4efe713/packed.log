@@ -1,0 +1,21 @@
+
+> test
+> vitest run tests/export-compatibility-packed.test.mjs --maxWorkers=1
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-142-reviewed-query-integration/arcshape
+
+{"event":"packed-upgrade-interruption-checkpoint","node":"v22.22.1","execPath":"/usr/bin/node","platform":"linux","checkpoint":"prepared"}
+{"event":"packed-upgrade-interruption-checkpoint","node":"v22.22.1","execPath":"/usr/bin/node","platform":"linux","checkpoint":"published"}
+[packed-export teardown] phase=settle-fixture-work status=started
+[packed-export teardown] phase=settle-fixture-work status=completed elapsedMs=1
+[packed-export teardown] phase=close-mock-servers status=started
+[packed-export teardown] phase=close-mock-servers status=completed elapsedMs=1
+[packed-export teardown] phase=remove-temporary-directories status=started
+[packed-export teardown] phase=remove-temporary-directories status=completed elapsedMs=442
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  19:16:10
+   Duration  206.24s (transform 118ms, setup 0ms, import 196ms, tests 205.69s, environment 0ms)
+
