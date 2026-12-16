@@ -16,18 +16,18 @@ The fixture-only macOS temporary-path correction is now confirmed in both hosted
 
 This reviewed batch adds historical-only incoming dependencies and consumers, six independent citation states, cursor provenance, recursive read-only inventories and actual packed provider/impact paths. These additions now pass the hosted matrix, including the actual offline-installed CLI and public ProductShape 0.26.0 cases. The new graph-readability toolbar is a separate follow-up and is not covered by this hosted checkpoint.
 
-| Native change | Complete / total |
-| --- | ---: |
-| Graph compiler | 26 / 28 |
-| Bounded queries | 16 / 17 |
-| Optional product provider | 14 / 15 |
-| Impact | 9 / 14 |
-| Upgrade | 12 / 14 |
-| Publication | 9 / 14 |
-| Architecture Explorer | 12 / 16 |
-| Exports | 11 / 13 |
-| Qualification preparation | 3 / 3 |
-| Final qualification | 0 / 3 |
+| Native change             | Complete / total |
+| ------------------------- | ---------------: |
+| Graph compiler            |          26 / 28 |
+| Bounded queries           |          16 / 17 |
+| Optional product provider |          14 / 15 |
+| Impact                    |           9 / 14 |
+| Upgrade                   |          12 / 14 |
+| Publication               |           9 / 14 |
+| Architecture Explorer     |          12 / 16 |
+| Exports                   |          11 / 13 |
+| Qualification preparation |            3 / 3 |
+| Final qualification       |            0 / 3 |
 
 The graph-readability follow-up at worker `808065a` adds a quiet initial map, single-node adjacency previews, URL-backed relationship/label/family/source/layout controls, neighborhood tiers and clearer edge routing. Sol reviewed the source; all three affected browser cases pass, covering the eight F-CORE routes, graph caps and enlarged-text mobile access. Closing detail restores a visible tab entry. Dense neighborhoods can still have crossings; filters and label controls provide deliberate ways to reduce them. [Current screenshots and exact source bindings](../issue-140/evidence/graph-readability-808065a/review.json) distinguish this local result from the earlier hosted checkpoint.
 
