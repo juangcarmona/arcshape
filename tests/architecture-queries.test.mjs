@@ -3303,6 +3303,121 @@ describe("bounded architecture queries", () => {
     }
   }, 20_000);
 
+  it("keeps citation status, navigation and lifecycle observations independent across impact states", async () => {
+    const root = await mkdtemp(
+      join(tmpdir(), "arcshape-impact-citation-asof-"),
+    );
+    const git = (args) =>
+      execFileSync("git", args, {
+        cwd: root,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    const targetPath = "docs/architecture/01-introduction/CTX-impact-asof.md";
+    const targetFile = join(root, targetPath);
+    const target =
+      '---\nid: CTX-impact-asof\ntype: context-definition\ntitle: As-of context\nsummary: Stable citation target.\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: Historical and current observations are separate.\n---\nStable body.\n';
+    const digest = `sha256-v1:${createHash("sha256")
+      .update(target)
+      .digest("hex")}`;
+    const consumers = {
+      malformed: "docs/consumers/malformed.md",
+      unsupported: "docs/consumers/unsupported.md",
+      unavailable: "docs/consumers/unavailable.md",
+    };
+    const link =
+      "[As-of context](<../architecture/01-introduction/CTX-impact-asof.md>)\n";
+    try {
+      await mkdir(join(root, "docs/architecture/01-introduction"), {
+        recursive: true,
+      });
+      await mkdir(join(root, "docs/consumers"), { recursive: true });
+      await writeFile(targetFile, target);
+      for (const consumerPath of Object.values(consumers))
+        await writeFile(
+          join(root, consumerPath),
+          `${link}<!-- arcshape:cite id="CTX-impact-asof" hash="${digest}" -->\n`,
+        );
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git(["add", "--", targetPath, ...Object.values(consumers)]);
+      git(["commit", "--quiet", "-m", "seed citation as-of observations"]);
+      const base = git(["rev-parse", "HEAD"]).toString().trim();
+
+      await writeFile(
+        join(root, consumers.malformed),
+        `${link}<!-- arcshape:cite id="CTX-impact-asof" hash="${digest}" extra="unsupported" -->\n`,
+      );
+      await writeFile(
+        join(root, consumers.unsupported),
+        `${link}<!-- arcshape:cite id="CTX-impact-asof" hash="sha512-v1:${"0".repeat(64)}" -->\n`,
+      );
+      await writeFile(
+        targetFile,
+        Buffer.concat([Buffer.from(target), Buffer.from([0xff])]),
+      );
+
+      const result = await query(root, [
+        "impact",
+        "--id",
+        "CTX-impact-asof",
+        "--against",
+        "HEAD",
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode).toBe(0);
+      const report = JSON.parse(result.output);
+      expect(report.states).toMatchObject({
+        before: { state: "available", provenance: { revision: base } },
+        current: { state: "current" },
+      });
+
+      const observation = (state, path) =>
+        report.citations[state].observations.find(
+          (item) => item.consumer === path,
+        );
+      for (const consumerPath of Object.values(consumers)) {
+        expect(observation("before", consumerPath)).toMatchObject({
+          targetId: "arcshape:CTX-impact-asof",
+          status: "current",
+          targetPath,
+          targetLifecycle: "current",
+          navigationStatus: "current",
+          navigationPath: "../architecture/01-introduction/CTX-impact-asof.md",
+        });
+      }
+      expect(observation("current", consumers.malformed)).toMatchObject({
+        status: "malformed",
+        targetLifecycle: "current",
+        navigationStatus: "current",
+        navigationPath: "../architecture/01-introduction/CTX-impact-asof.md",
+        diagnostics: expect.arrayContaining(["UNKNOWN_ATTRIBUTE"]),
+      });
+      expect(observation("current", consumers.unsupported)).toMatchObject({
+        status: "unsupported",
+        targetLifecycle: "current",
+        navigationStatus: "current",
+        navigationPath: "../architecture/01-introduction/CTX-impact-asof.md",
+        diagnostics: expect.arrayContaining(["UNSUPPORTED_HASH_VERSION"]),
+      });
+      expect(observation("current", consumers.unavailable)).toMatchObject({
+        status: "unavailable",
+        targetLifecycle: "current",
+        navigationStatus: "current",
+        navigationPath: "../architecture/01-introduction/CTX-impact-asof.md",
+        diagnostics: expect.arrayContaining(["TARGET_ENCODING_INVALID"]),
+      });
+      expect(report.citations.before.source).toBe("git-objects");
+      expect(report.citations.current.source).toBe("memory");
+      expect(Buffer.byteLength(result.output, "utf8")).toBeLessThanOrEqual(
+        16 * 1024,
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 20_000);
+
   it("retains independently expected F-CORE paths and consumers when a guarded proposal removes an interface", async () => {
     const root = await fixture();
     const git = (args) =>
