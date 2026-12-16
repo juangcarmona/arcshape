@@ -989,7 +989,24 @@ setInterval(() => {}, 1000);
       }),
     );
 
-    expect(direct).toMatchObject({
+    const directProcess = direct.process;
+    const directFailureMetadata = {
+      availability: direct.availability,
+      referenceState: direct.referenceState ?? null,
+      cause: direct.cause ?? null,
+      process: directProcess
+        ? {
+            cause: directProcess.cause ?? null,
+            exitCode: directProcess.exitCode ?? null,
+            signal: directProcess.signal ?? null,
+            timeoutMs: directProcess.timeoutMs ?? null,
+          }
+        : null,
+    };
+    expect(
+      direct,
+      `Provider result metadata: ${JSON.stringify(directFailureMetadata)}`,
+    ).toMatchObject({
       availability: "available",
       referenceState: "current",
       report: { targets: ["."] },

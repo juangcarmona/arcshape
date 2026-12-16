@@ -46,9 +46,11 @@ The repository CI workflow declares the following quality rows; declarations do 
 | RT-L24 | `ubuntu-latest` | 24 | resolved image/kernel, exact Node, tests/build, full candidate commit |
 | RT-W22 | `windows-latest` | 22 | resolved image/build, exact Node, tests/build, full candidate commit |
 | RT-W24 | `windows-latest` | 24 | resolved image/build, exact Node, tests/build, full candidate commit |
-| RT-M22 | logical `macos-latest` context on `macos-26-intel` (macOS 26 x64) | 22 | resolved image/build, exact Node, tests/build, full candidate commit; current-head ARM64 is not claimed |
-| RT-M24 | logical `macos-latest` context on `macos-26-intel` (macOS 26 x64) | 24 | resolved image/build, exact Node, tests/build, full candidate commit; current-head ARM64 is not claimed |
+| RT-M22 | `macos-latest` (ARM64 target) | 22 | resolved image/build and architecture, exact Node, tests/build, full candidate commit |
+| RT-M24 | `macos-latest` (ARM64 target) | 24 | resolved image/build and architecture, exact Node, tests/build, full candidate commit |
 | RT-SEC22 | security workflow runner | 22.23.3 | exact image, audit/SBOM/security result, full candidate commit |
+
+The temporary `macos-26-intel` fallback on candidate `cf93aa1c8eac7bb3da942d270bc7701e8abb6b22` is retained as a failed historical observation, not RT-M22/M24 evidence: Node 22 passed 673/694 tests and Node 24 passed 666/694, with timeouts dominating. It does not change the ARM64 qualification target or justify changing runtime limits.
 
 ### Performance and browser matrix
 
