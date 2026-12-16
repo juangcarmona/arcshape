@@ -10,7 +10,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { syncConfluencePages } from "../packages/cli/src/bin/confluence-pages.mjs";
 
 const originalCwd = process.cwd();
@@ -24,13 +24,7 @@ let writeSpy;
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "arcshape-confluence-"));
   await mkdir(join(root, "docs"), { recursive: true });
-  await cp(
-    join(originalCwd, "docs/architecture"),
-    join(root, "docs/architecture"),
-    {
-      recursive: true,
-    },
-  );
+  await installMinimalArchitectureFixture();
   process.chdir(root);
   process.env.CONFLUENCE_EMAIL = "docs@example.com";
   process.env.CONFLUENCE_API_TOKEN = "not-a-real-token";
@@ -88,6 +82,7 @@ afterEach(async () => {
 
 describe("multi-page Confluence sync", () => {
   it("previews, creates an index and section pages, then recognizes a repeat sync", async () => {
+    await installArchitectureCoverageFixture();
     const options = {
       baseUrl: "https://example.atlassian.net/wiki",
       spaceId: "space",
@@ -111,6 +106,20 @@ describe("multi-page Confluence sync", () => {
         (outcome) =>
           outcome.source ===
           "docs/architecture/08-crosscutting-concepts/artifact-contract.md",
+      ),
+    ).toBe(true);
+    expect(
+      preview.outcomes.some(
+        (outcome) =>
+          outcome.source ===
+          "docs/architecture/08-crosscutting-concepts/diagram-gallery.md",
+      ),
+    ).toBe(true);
+    expect(
+      preview.outcomes.some(
+        (outcome) =>
+          outcome.source ===
+          "docs/architecture/09-architecture-decisions/ADR-0001-colocate-adrs-with-architecture-section-09.md",
       ),
     ).toBe(true);
     expect(
@@ -468,4 +477,77 @@ function json(value, status = 200) {
     status,
     headers: { "content-type": "application/json" },
   });
+}
+
+async function installMinimalArchitectureFixture() {
+  const docs = join(root, "docs/architecture");
+  const section = join(docs, "01-introduction-and-goals");
+  await Promise.all([
+    mkdir(section, { recursive: true }),
+    mkdir(join(root, ".arcshape"), { recursive: true }),
+  ]);
+  await Promise.all([
+    writeFile(
+      join(docs, "README.md"),
+      "# Architecture\n\nA focused architecture fixture.\n",
+    ),
+    writeFile(
+      join(section, "README.md"),
+      '---\ntitle: Introduction and Goals\narc42-section: "01"\ndescription: Focused sync fixture\n---\n\n# Introduction and Goals\n\nBaseline architecture content.\n',
+    ),
+    writeFile(
+      join(root, ".arcshape/config.yaml"),
+      'schema: arcshape/v1\nsection-profile: ["01"]\n',
+    ),
+  ]);
+}
+
+async function installArchitectureCoverageFixture() {
+  await rm(join(root, "docs/architecture"), { recursive: true, force: true });
+  await rm(join(root, ".arcshape"), { recursive: true, force: true });
+  const docs = join(root, "docs/architecture");
+  const sectionTitles = [
+    "Introduction and Goals",
+    "Constraints",
+    "Context and Scope",
+    "Solution Strategy",
+    "Building Block View",
+    "Runtime View",
+    "Deployment View",
+    "Crosscutting Concepts",
+    "Architecture Decisions",
+    "Quality Requirements",
+    "Risks and Technical Debt",
+    "Glossary",
+  ];
+  await mkdir(docs, { recursive: true });
+  await writeFile(
+    join(docs, "README.md"),
+    "# ArcShape Architecture\n\nCompact canonical section fixture.\n",
+  );
+  await Promise.all(
+    sectionTitles.map(async (title, index) => {
+      const number = String(index + 1).padStart(2, "0");
+      const slug = title.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-");
+      const section = join(docs, `${number}-${slug}`);
+      await mkdir(section, { recursive: true });
+      await writeFile(
+        join(section, "README.md"),
+        `---\ntitle: ${title}\narc42-section: "${number}"\ndescription: Canonical sync integration fixture\n---\n\n# ${title}\n\nFixture content for section ${number}.\n`,
+      );
+    }),
+  );
+
+  const copyArchitectureFile = async (relativePath) => {
+    const destination = join(docs, relativePath);
+    await mkdir(dirname(destination), { recursive: true });
+    await cp(join(originalCwd, "docs/architecture", relativePath), destination);
+  };
+  await Promise.all([
+    copyArchitectureFile(
+      "09-architecture-decisions/ADR-0001-colocate-adrs-with-architecture-section-09.md",
+    ),
+    copyArchitectureFile("08-crosscutting-concepts/diagram-gallery.md"),
+    copyArchitectureFile("08-crosscutting-concepts/artifact-contract.md"),
+  ]);
 }
