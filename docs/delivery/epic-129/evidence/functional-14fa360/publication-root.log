@@ -1,0 +1,16 @@
+
+> test
+> vitest run tests/export-publication-compatibility.test.mjs --reporter=default --disableConsoleIntercept
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-137-macos-temp-realpath
+
+ ✓ tests/export-publication-compatibility.test.mjs (2 tests) 8888ms
+     ✓ keeps ordinary Markdown provenance consistent across folder and snapshot outputs  4782ms
+     ✓ maps an outside-layout typed source in export and reports the reader limitation  4104ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  14:27:10
+   Duration  9.70s (transform 327ms, setup 0ms, import 514ms, tests 8.89s, environment 0ms)
+
