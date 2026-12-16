@@ -82,6 +82,7 @@ describe("packed ArcShape package", () => {
           "./*",
           "./architecture-artifacts",
           "./architecture-artifacts/registry",
+          "./architecture-artifacts/citations",
           "./architecture-artifacts/schemas/v1/artifact.schema.json",
           "./architecture-artifacts/schemas/v1/project.schema.json",
           "./architecture-artifacts/citations/digest-v1",
@@ -165,12 +166,18 @@ describe("packed ArcShape package", () => {
         [
           "--input-type=module",
           "-e",
-          "for (const path of ['@arcshape/cli/architecture-artifacts', '@arcshape/cli/architecture-artifacts/registry', '@arcshape/cli/architecture-artifacts/schemas/v1/artifact.schema.json', '@arcshape/cli/architecture-artifacts/schemas/v1/project.schema.json', '@arcshape/cli/architecture-artifacts/citations/digest-v1', '@arcshape/cli/architecture-artifacts/evidence/digest', '@arcshape/cli/src/bin/validate.mjs', '@arcshape/cli/package.json']) console.log(import.meta.resolve(path))",
+          "for (const path of ['@arcshape/cli/architecture-artifacts', '@arcshape/cli/architecture-artifacts/registry', '@arcshape/cli/architecture-artifacts/citations', '@arcshape/cli/architecture-artifacts/queries', '@arcshape/cli/architecture-artifacts/schemas/v1/artifact.schema.json', '@arcshape/cli/architecture-artifacts/schemas/v1/project.schema.json', '@arcshape/cli/architecture-artifacts/citations/digest-v1', '@arcshape/cli/architecture-artifacts/evidence/digest', '@arcshape/cli/src/bin/validate.mjs', '@arcshape/cli/package.json']) console.log(import.meta.resolve(path))",
         ],
         { cwd: repository, encoding: "utf8", timeout: 30_000 },
       );
       expect(packageResolutions.stdout).toContain(
         "architecture-artifacts/citations/digest-v1.mjs",
+      );
+      expect(packageResolutions.stdout).toContain(
+        "architecture-artifacts/citations/index.mjs",
+      );
+      expect(packageResolutions.stdout).toContain(
+        "architecture-artifacts/queries.mjs",
       );
       expect(packageResolutions.stdout).toContain(
         "architecture-artifacts/evidence/digest.mjs",
