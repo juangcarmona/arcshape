@@ -74,7 +74,11 @@ async function verifyAttempt(root, requestedConsumers, scopeOptions) {
     source: loaded.source,
     diagnostics: loaded.diagnostics ?? [],
   };
-  const initiallyFresh = await verifyArchitectureGraphSnapshot(snapshot);
+  const initiallyFresh = await verifyArchitectureGraphSnapshot(
+    snapshot,
+    root,
+    scopeOptions,
+  );
   if (!initiallyFresh.fresh) {
     const retry = initiallyFresh.diagnostics?.some(
       ({ code }) => code === "SOURCE_CHANGED",
@@ -135,7 +139,11 @@ async function verifyAttempt(root, requestedConsumers, scopeOptions) {
     source: loaded.source,
   });
 
-  const finalCheck = await verifyArchitectureGraphSnapshot(snapshot);
+  const finalCheck = await verifyArchitectureGraphSnapshot(
+    snapshot,
+    root,
+    scopeOptions,
+  );
   if (!finalCheck.fresh) {
     const retry = finalCheck.diagnostics?.some(
       ({ code }) => code === "SOURCE_CHANGED",

@@ -26,6 +26,12 @@ import {
   encodePublicationJson,
   sourceUnitKey,
 } from "../packages/cli/src/arc42-site/publication.mjs";
+import {
+  verifyArchitectureCitations,
+} from "../packages/cli/src/architecture-artifacts/citations/verify.mjs";
+import {
+  computeArchitectureDigestV1,
+} from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 
 const graph = {
   schema: "arcshape/graph-v1",
@@ -213,6 +219,33 @@ describe("generated publication contract", () => {
       "examples/custom-reader",
       "Selected custom reader",
     );
+    const customArtifact = join(
+      root,
+      "examples/custom-reader/01-section-01/CTX-custom.md",
+    );
+    await writeFile(
+      customArtifact,
+      '---\nid: CTX-custom\ntype: context-definition\ntitle: Custom root context\nsummary: Custom root context.\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: Valid custom root artifact.\n---\n\n# Custom root context\n',
+    );
+    const customDigest = computeArchitectureDigestV1(
+      await readFile(customArtifact),
+    );
+    await mkdir(join(root, "openspec"), { recursive: true });
+    await writeFile(
+      join(root, "openspec/custom-reader-consumer.md"),
+      `# Custom reader consumer\n\n<!-- arcshape:cite id="CTX-custom" hash="${customDigest}" -->\n`,
+    );
+    const customReport = await verifyArchitectureCitations({
+      root,
+      scopeOptions: {
+        readerDocsDir: join(root, "examples/custom-reader"),
+      },
+    });
+    expect(customReport.diagnostics).toEqual([]);
+    expect(customReport.counts).toMatchObject({
+      current: 1,
+      unavailable: 0,
+    });
     buildSite(
       root,
       ["--format", "interactive", "--out", output],
@@ -223,7 +256,14 @@ describe("generated publication contract", () => {
       await readFile(join(output, "publication.json"), "utf8"),
     );
     const html = await readFile(join(output, "index.html"), "utf8");
-    expect(manifest.nodes).toEqual([]);
+    expect(manifest.nodes.map((node) => node.id)).toEqual([
+      "arcshape:CTX-custom",
+    ]);
+    expect(manifest.nodes[0].citations.states.current).toBe(1);
+    expect(manifest.coverage.citationStates).toMatchObject({
+      current: 1,
+      unavailable: 0,
+    });
     expect(html).toContain("Selected custom reader");
 
     await symlink(
@@ -240,7 +280,7 @@ describe("generated publication contract", () => {
     const aliasManifest = JSON.parse(
       await readFile(join(aliasOutput, "publication.json"), "utf8"),
     );
-    expect(aliasManifest.units).toHaveLength(13);
+    expect(aliasManifest.units).toHaveLength(14);
     expect(aliasManifest.units.every((unit) => unit.key && unit.digest)).toBe(
       true,
     );
