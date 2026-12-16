@@ -127,6 +127,86 @@ describe("bounded architecture queries", () => {
     }
   });
 
+  it("reports searched roots and tags in bounded metadata without source bodies", async () => {
+    const root = await fixture();
+    try {
+      await mkdir(join(root, ".arcshape"), { recursive: true });
+      await writeFile(
+        join(root, ".arcshape/config.yaml"),
+        "schema: arcshape/v1\narchitecture-roots: [docs/architecture]\nconsumer-roots: [design-readers]\n",
+      );
+      await mkdir(join(root, "design-readers"), { recursive: true });
+      await writeFile(
+        join(root, "design-readers/consumer.md"),
+        "A selected consumer source.\n",
+      );
+      const artifactPath = join(
+        root,
+        "docs/architecture/f-core/artifacts/IF-RESERVE.md",
+      );
+      const source = await readFile(artifactPath, "utf8");
+      await writeFile(
+        artifactPath,
+        source.replace(
+          "status: current\n",
+          "status: current\ntags: [critical]\n",
+        ),
+      );
+
+      for (const args of [
+        [
+          "artifacts",
+          "list",
+          "--format",
+          "json",
+          "--limit",
+          "1",
+          "--tag",
+          "critical",
+        ],
+        ["artifacts", "show", "IF-RESERVE", "--format", "json"],
+        ["context", "--id", "IF-RESERVE", "--format", "json"],
+        ["graph", "--id", "IF-RESERVE", "--depth", "0", "--format", "json"],
+      ]) {
+        const result = await query(root, args);
+        expect(result.exitCode, result.error).toBe(0);
+        const data = JSON.parse(result.output);
+        expect(data.scope).toEqual({
+          architecture: ["docs/architecture"],
+          consumer: ["design-readers"],
+        });
+        const item = data.items.find(({ id }) => id === "arcshape:IF-RESERVE");
+        expect(item).toBeDefined();
+        expect(item.tags).toEqual(["critical"]);
+        if (args[0] === "graph" || args[1] === "list")
+          expect(
+            data.items.every((entry) => !Object.hasOwn(entry, "body")),
+          ).toBe(true);
+      }
+
+      const bounded = await query(root, [
+        "graph",
+        "--id",
+        "IF-RESERVE",
+        "--depth",
+        "0",
+        "--format",
+        "json",
+        "--max-bytes",
+        "1024",
+      ]);
+      expect(bounded.exitCode, bounded.error).toBe(0);
+      expect(Buffer.byteLength(bounded.output, "utf8")).toBeLessThanOrEqual(
+        1024,
+      );
+      expect(JSON.parse(bounded.output).scope.consumer).toEqual([
+        "design-readers",
+      ]);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 20_000); // Multi-command scope fixture on slower hosted runners.
+
   it("uses the independent F-CORE expected paths for decision selection and omits unrelated views and default history", async () => {
     const root = await fixture();
     try {

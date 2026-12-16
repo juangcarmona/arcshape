@@ -251,6 +251,7 @@ function nodeMetadata(node, relationCounts) {
     section: node.section,
     status: node.status,
     source: node.source,
+    tags: [...(node.metadata.tags ?? [])],
     relations: relationCounts.get(node.id) ?? {},
   };
 }
@@ -930,6 +931,7 @@ async function executeAttempt(root, command, query) {
     kind: command,
     snapshot: `${graph.scopeFingerprint}:${graph.inventoryFingerprint}`,
     sourceSnapshotFreshness: "verified-before-emission",
+    scope: graph.roots,
   };
   if (command === "artifacts") {
     if (!["list", "show"].includes(query.positional[0]))
@@ -1073,7 +1075,6 @@ async function executeAttempt(root, command, query) {
       items,
       edges: query.bulk ? edges : edges.slice(0, DISCOVERY_LIMIT),
       edgeOmissions,
-      scope: graph.roots,
       globals: graph.globalRules,
       sourceCount: graph.inventory.length,
       provider: providerStubs(edges, graph.nodes),
