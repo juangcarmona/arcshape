@@ -12,6 +12,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { spawn, spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { hostname, tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { Writable } from "node:stream";
@@ -20,6 +21,8 @@ import * as yaml from "js-yaml";
 import { runUpgrade } from "../packages/cli/src/bin/upgrade.mjs";
 
 const roots = [];
+const require = createRequire(import.meta.url);
+const productShapeCliPath = require.resolve("@prodshape/cli/dist/bin.js");
 const sortObject = (value) =>
   Array.isArray(value)
     ? value.map(sortObject)
@@ -493,10 +496,10 @@ describe("native architecture upgrade", () => {
   it("retains a recoverable journal when post-validation loses its explicit provider", async () => {
     const root = await adopter();
     const architecture = resolve(root, "docs/architecture");
-    await rm(architecture, { recursive: true });
-    await cp(new URL("../docs/architecture", import.meta.url), architecture, {
-      recursive: true,
-    });
+    const consumerPath = resolve(
+      architecture,
+      "01-introduction-and-goals/README.md",
+    );
     await mkdir(resolve(root, "docs/product"), { recursive: true });
     await cp(
       new URL("../docs/product/model", import.meta.url),
@@ -512,6 +515,24 @@ describe("native architecture upgrade", () => {
     );
     await mkdir(resolve(root, "node_modules/@prodshape"), { recursive: true });
     const providerLink = resolve(root, "node_modules/@prodshape/cli");
+    const productId = "FR-ARC42-DOCUMENTATION";
+    const inspect = spawnSync(
+      process.execPath,
+      [productShapeCliPath, "inspect", productId, "--format", "json"],
+      { cwd: root, encoding: "utf8" },
+    );
+    expect(inspect.status, inspect.stderr).toBe(0);
+    const digest = JSON.parse(inspect.stdout).digest;
+    const cite = spawnSync(
+      process.execPath,
+      [productShapeCliPath, "cite", "--id", productId, "--digest", digest],
+      { cwd: root, encoding: "utf8" },
+    );
+    expect(cite.status, cite.stderr).toBe(0);
+    await writeFile(
+      consumerPath,
+      `${(await readFile(consumerPath, "utf8")).replace("\n---\n", "\n---\n<!-- pdac-scope: cited -->\n")}\n<!-- ${cite.stdout.trim()} -->\n`,
+    );
     await symlink(resolve("node_modules/@prodshape/cli"), providerLink, "dir");
     await mkdir(resolve(root, ".arcshape"), { recursive: true });
     const originalConfig =
@@ -532,6 +553,14 @@ describe("native architecture upgrade", () => {
     );
     expect(report.exitCode).toBe(0);
     expect(report.providerValidation?.exitCode).toBe(0);
+    expect(
+      report.providerValidation?.result?.checks?.productCitations,
+    ).toMatchObject({ status: "verified", coverage: { checked: 1 } });
+    expect(report.providerValidation?.result?.productCitations).toMatchObject({
+      status: "verified",
+      summary: { total: 1, current: 1, errors: 0 },
+      citations: [{ id: productId, status: "current" }],
+    });
     const planFile = resolve(root, "post-validation-plan.json");
     await writeFile(planFile, JSON.stringify(report));
     const architectureBefore = await fileInventory(root, architecture);
@@ -1027,29 +1056,48 @@ describe("native architecture upgrade", () => {
     async (phase) => {
       const root = await adopter();
       const architectureRoot = resolve(root, "docs/architecture");
-      await rm(architectureRoot, { recursive: true });
-      await cp(
-        new URL("../docs/architecture", import.meta.url),
+      const intro = resolve(
         architectureRoot,
-        {
-          recursive: true,
-        },
+        "01-introduction-and-goals/README.md",
       );
-      await mkdir(resolve(root, "docs/product"), { recursive: true });
-      const productModelRoot = resolve(root, "docs/product/model");
+      await writeFile(
+        intro,
+        `${await readFile(intro, "utf8")}\n<!-- arcshape:cite id="LOCAL-REF" hash="sha256-v1:${"a".repeat(64)}" -->\n<!-- pdac:cite id="LOCAL-REF" digest="sha256:${"b".repeat(64)}" -->\n`,
+      );
       await cp(
-        new URL("../docs/product/model", import.meta.url),
-        productModelRoot,
-        {
-          recursive: true,
-        },
+        new URL("../tests/fixtures/f-citations/current.md", import.meta.url),
+        resolve(architectureRoot, "01-introduction-and-goals/current-pin.md"),
+      );
+      await mkdir(
+        resolve(architectureRoot, "01-introduction-and-goals/diagrams"),
+        { recursive: true },
+      );
+      await writeFile(
+        resolve(
+          architectureRoot,
+          "01-introduction-and-goals/diagrams/local.md",
+        ),
+        "# Local diagram\nThis authored diagram source must remain in place.\n",
+      );
+      await mkdir(resolve(root, "docs/adr"), { recursive: true });
+      await writeFile(
+        resolve(root, "docs/adr/ADR-2026-12-local-history.md"),
+        "# Local history\nKeep this decision record in place.\n",
       );
       const providerConfigRoot = resolve(root, ".product");
       await cp(new URL("../.product", import.meta.url), providerConfigRoot, {
         recursive: true,
       });
+      await writeFile(
+        resolve(providerConfigRoot, "provider-mappings.json"),
+        '{"externalMappings":[{"name":"shared","path":"../shared"}]}\n',
+      );
+      await mkdir(resolve(root, ".arcshape"), { recursive: true });
+      await writeFile(
+        resolve(root, ".arcshape/agent-capabilities.json"),
+        '{"schema":"arcshape/agent-capabilities-v1","capabilities":[]}\n',
+      );
       const authoredBefore = await fileInventory(root, architectureRoot);
-      const productModelBefore = await fileInventory(root, productModelRoot);
       const providerConfigBefore = await fileInventory(
         root,
         providerConfigRoot,
@@ -1058,11 +1106,22 @@ describe("native architecture upgrade", () => {
         expect(await fileInventory(root, architectureRoot)).toEqual(
           authoredBefore,
         );
-        expect(await fileInventory(root, productModelRoot)).toEqual(
-          productModelBefore,
-        );
         expect(await fileInventory(root, providerConfigRoot)).toEqual(
           providerConfigBefore,
+        );
+        expect(
+          await readFile(
+            resolve(root, "docs/adr/ADR-2026-12-local-history.md"),
+            "utf8",
+          ),
+        ).toBe("# Local history\nKeep this decision record in place.\n");
+        expect(
+          await readFile(
+            resolve(root, ".arcshape/agent-capabilities.json"),
+            "utf8",
+          ),
+        ).toBe(
+          '{"schema":"arcshape/agent-capabilities-v1","capabilities":[]}\n',
         );
       };
       const report = await runUpgrade(["--format", "json"], {
@@ -1126,24 +1185,26 @@ describe("native architecture upgrade", () => {
     30_000,
   );
 
-  it("resumes an interrupted profile append after target publication", async () => {
-    const root = await adopter();
-    const configPath = resolve(root, ".arcshape/config.yaml");
-    const originalConfig = "schema: arcshape/v1\n";
-    await mkdir(resolve(root, ".arcshape"), { recursive: true });
-    await writeFile(configPath, originalConfig);
-    const report = await runUpgrade(
-      ["--section-profile", "01,05,09", "--format", "json"],
-      { cwd: root, emit: false },
-    );
-    expect(report.plan.operations[0]?.id).toBe("append-section-profile/v1");
-    const planFile = resolve(root, "profile-plan.json");
-    await writeFile(planFile, JSON.stringify(report.plan));
-    const moduleUrl = pathToFileURL(
-      resolve("packages/cli/src/bin/upgrade.mjs"),
-    ).href;
-    const interruptionMarker = resolve(root, "published-checkpoint.txt");
-    const script = `
+  it(
+    "resumes an interrupted profile append after target publication",
+    async () => {
+      const root = await adopter();
+      const configPath = resolve(root, ".arcshape/config.yaml");
+      const originalConfig = "schema: arcshape/v1\n";
+      await mkdir(resolve(root, ".arcshape"), { recursive: true });
+      await writeFile(configPath, originalConfig);
+      const report = await runUpgrade(
+        ["--section-profile", "01,05,09", "--format", "json"],
+        { cwd: root, emit: false },
+      );
+      expect(report.plan.operations[0]?.id).toBe("append-section-profile/v1");
+      const planFile = resolve(root, "profile-plan.json");
+      await writeFile(planFile, JSON.stringify(report.plan));
+      const moduleUrl = pathToFileURL(
+        resolve("packages/cli/src/bin/upgrade.mjs"),
+      ).href;
+      const interruptionMarker = resolve(root, "published-checkpoint.txt");
+      const script = `
       const { writeFileSync } = await import("node:fs");
       const { runUpgrade } = await import(${JSON.stringify(moduleUrl)});
       await runUpgrade(["--apply", process.env.PLAN_FILE], {
@@ -1158,32 +1219,34 @@ describe("native architecture upgrade", () => {
       });
       process.stdout.write("NORMAL-COMPLETION\\n");
     `;
-    const child = spawnSync(
-      process.execPath,
-      ["--input-type=module", "-e", script],
-      {
-        cwd: process.cwd(),
-        env: {
-          ...process.env,
-          PLAN_FILE: planFile,
-          ADOPTER_ROOT: root,
-          INTERRUPTION_MARKER: interruptionMarker,
+      const child = spawnSync(
+        process.execPath,
+        ["--input-type=module", "-e", script],
+        {
+          cwd: process.cwd(),
+          env: {
+            ...process.env,
+            PLAN_FILE: planFile,
+            ADOPTER_ROOT: root,
+            INTERRUPTION_MARKER: interruptionMarker,
+          },
+          encoding: "utf8",
         },
-        encoding: "utf8",
-      },
-    );
-    await expectInterruptedChild(child, interruptionMarker, "published");
-    expect(
-      await runUpgrade(["--apply", planFile], { cwd: root, emit: false }),
-    ).toMatchObject({ exitCode: 0, status: "applied" });
-    expect(
-      await runUpgrade(["--apply", planFile], { cwd: root, emit: false }),
-    ).toMatchObject({ exitCode: 0, status: "already-applied" });
-    expect(
-      await runUpgrade(["--rollback", planFile], { cwd: root, emit: false }),
-    ).toMatchObject({ exitCode: 0, status: "rolled-back" });
-    expect(await readFile(configPath, "utf8")).toBe(originalConfig);
-  });
+      );
+      await expectInterruptedChild(child, interruptionMarker, "published");
+      expect(
+        await runUpgrade(["--apply", planFile], { cwd: root, emit: false }),
+      ).toMatchObject({ exitCode: 0, status: "applied" });
+      expect(
+        await runUpgrade(["--apply", planFile], { cwd: root, emit: false }),
+      ).toMatchObject({ exitCode: 0, status: "already-applied" });
+      expect(
+        await runUpgrade(["--rollback", planFile], { cwd: root, emit: false }),
+      ).toMatchObject({ exitCode: 0, status: "rolled-back" });
+      expect(await readFile(configPath, "utf8")).toBe(originalConfig);
+    },
+    process.platform === "win32" ? 20_000 : 5_000,
+  );
 
   it("preserves a later target edit when rollback detects a lost postcondition", async () => {
     const root = await adopter();
@@ -1455,48 +1518,50 @@ describe("native architecture upgrade", () => {
     ).toMatchObject({ exitCode: 0, status: "rolled-back" });
   });
 
-  it("serializes concurrent recovery of one stale owner record", async () => {
-    const root = await adopter();
-    const report = await runUpgrade(["--format", "json"], {
-      cwd: root,
-      emit: false,
-    });
-    const journal = resolve(
-      report.plan.root.path,
-      ".arcshape",
-      "upgrades",
-      report.plan.planId,
-    );
-    await mkdir(journal, { recursive: true });
-    await writeFile(
-      resolve(journal, "manifest.json"),
-      JSON.stringify({
-        schema: "arcshape/upgrade-journal-v1",
-        planId: report.plan.planId,
-        root: report.plan.root.path,
-        phase: "prepared",
-        owner: null,
-        operations: [],
-        validation: null,
-      }),
-    );
-    const deadOwner = spawn(process.execPath, ["-e", ""]);
-    const deadPid = deadOwner.pid;
-    await new Promise((resolveExit) => deadOwner.once("close", resolveExit));
-    await writeFile(
-      resolve(journal, "owner.json"),
-      JSON.stringify({
-        schema: "arcshape/upgrade-owner-v1",
-        host: hostname(),
-        pid: deadPid,
-        nonce: "stale-owner-test",
-      }),
-    );
+  it(
+    "serializes concurrent recovery of one stale owner record",
+    async () => {
+      const root = await adopter();
+      const report = await runUpgrade(["--format", "json"], {
+        cwd: root,
+        emit: false,
+      });
+      const journal = resolve(
+        report.plan.root.path,
+        ".arcshape",
+        "upgrades",
+        report.plan.planId,
+      );
+      await mkdir(journal, { recursive: true });
+      await writeFile(
+        resolve(journal, "manifest.json"),
+        JSON.stringify({
+          schema: "arcshape/upgrade-journal-v1",
+          planId: report.plan.planId,
+          root: report.plan.root.path,
+          phase: "prepared",
+          owner: null,
+          operations: [],
+          validation: null,
+        }),
+      );
+      const deadOwner = spawn(process.execPath, ["-e", ""]);
+      const deadPid = deadOwner.pid;
+      await new Promise((resolveExit) => deadOwner.once("close", resolveExit));
+      await writeFile(
+        resolve(journal, "owner.json"),
+        JSON.stringify({
+          schema: "arcshape/upgrade-owner-v1",
+          host: hostname(),
+          pid: deadPid,
+          nonce: "stale-owner-test",
+        }),
+      );
 
-    const moduleUrl = pathToFileURL(
-      resolve("packages/cli/src/bin/upgrade.mjs"),
-    ).href;
-    const script = `
+      const moduleUrl = pathToFileURL(
+        resolve("packages/cli/src/bin/upgrade.mjs"),
+      ).href;
+      const script = `
       const { runUpgrade } = await import(${JSON.stringify(moduleUrl)});
       const result = await runUpgrade(["--apply", process.env.PLAN_FILE], {
         cwd: process.env.ADOPTER_ROOT,
@@ -1510,53 +1575,57 @@ describe("native architecture upgrade", () => {
       });
       process.stdout.write("RESULT " + JSON.stringify(result) + "\\n");
     `;
-    const planFile = resolve(root, "stale-owner-plan.json");
-    await writeFile(planFile, JSON.stringify(report.plan));
-    const children = Array.from({ length: 3 }, () =>
-      spawn(process.execPath, ["--input-type=module", "-e", script], {
-        cwd: process.cwd(),
-        env: {
-          ...process.env,
-          PLAN_FILE: planFile,
-          ADOPTER_ROOT: root,
-        },
-        stdio: ["ignore", "pipe", "pipe"],
-      }),
-    );
-    const results = await Promise.all(
-      children.map(
-        (child) =>
-          new Promise((resolveExit, reject) => {
-            let stdout = "";
-            let stderr = "";
-            child.stdout.setEncoding("utf8").on("data", (chunk) => {
-              stdout += chunk;
-            });
-            child.stderr.setEncoding("utf8").on("data", (chunk) => {
-              stderr += chunk;
-            });
-            child.once("error", reject);
-            child.once("close", (code, signal) => {
-              if (code !== 0 || signal)
-                reject(new Error(`child failed: ${signal ?? code}: ${stderr}`));
-              else resolveExit(stdout);
-            });
-          }),
-      ),
-    );
-    const outputs = results.join("\n");
-    expect(outputs.match(/OWNER-CHECKPOINT/g) ?? [], outputs).toHaveLength(1);
-    const applied = [...outputs.matchAll(/RESULT (\{[^\n]+\})/g)].map(
-      ([, json]) => JSON.parse(json),
-    );
-    expect(applied).toHaveLength(3);
-    expect(applied.filter(({ status }) => status === "applied")).toHaveLength(
-      1,
-    );
-    expect(applied.every(({ exitCode }) => [0, 1].includes(exitCode))).toBe(
-      true,
-    );
-  });
+      const planFile = resolve(root, "stale-owner-plan.json");
+      await writeFile(planFile, JSON.stringify(report.plan));
+      const children = Array.from({ length: 3 }, () =>
+        spawn(process.execPath, ["--input-type=module", "-e", script], {
+          cwd: process.cwd(),
+          env: {
+            ...process.env,
+            PLAN_FILE: planFile,
+            ADOPTER_ROOT: root,
+          },
+          stdio: ["ignore", "pipe", "pipe"],
+        }),
+      );
+      const results = await Promise.all(
+        children.map(
+          (child) =>
+            new Promise((resolveExit, reject) => {
+              let stdout = "";
+              let stderr = "";
+              child.stdout.setEncoding("utf8").on("data", (chunk) => {
+                stdout += chunk;
+              });
+              child.stderr.setEncoding("utf8").on("data", (chunk) => {
+                stderr += chunk;
+              });
+              child.once("error", reject);
+              child.once("close", (code, signal) => {
+                if (code !== 0 || signal)
+                  reject(
+                    new Error(`child failed: ${signal ?? code}: ${stderr}`),
+                  );
+                else resolveExit(stdout);
+              });
+            }),
+        ),
+      );
+      const outputs = results.join("\n");
+      expect(outputs.match(/OWNER-CHECKPOINT/g) ?? [], outputs).toHaveLength(1);
+      const applied = [...outputs.matchAll(/RESULT (\{[^\n]+\})/g)].map(
+        ([, json]) => JSON.parse(json),
+      );
+      expect(applied).toHaveLength(3);
+      expect(applied.filter(({ status }) => status === "applied")).toHaveLength(
+        1,
+      );
+      expect(applied.every(({ exitCode }) => [0, 1].includes(exitCode))).toBe(
+        true,
+      );
+    },
+    process.platform === "win32" ? 20_000 : 5_000,
+  );
 
   it("fails closed on an owner record whose liveness cannot be proven", async () => {
     const root = await adopter();
