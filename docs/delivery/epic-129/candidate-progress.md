@@ -39,6 +39,10 @@ Installed upgrade recovery now passes the prepared/published checkpoint cases us
 
 The [reviewed consolidation follow-up](evidence/followup-7e4c942/review.json) adds actual installed flat/directory adoption and rollback checks, an invocation marker positive control, direct validator failure-policy cases and bounded Windows integration-test deadlines. Root independently verifies the focused results and full dirty-repository inventory. These checks do not close the remaining packed pin/platform axes or whole #138. Template, citation and validator issue closure remains conditional on required CI and main integration.
 
+The hosted `c1fa369` run passes all 691 tests on Linux Node 22/24 and macOS Node 22. macOS Node 24 has one outer fixture timeout; both Windows versions pass 666 ordinary cases and ten packed cases, but their two checkpoint tests pass a raw drive-letter path to Node `--import`. [Reviewed fixture corrections](evidence/platform-corrections-c1fa369/review.json) extend only the existing macOS integration deadline and turn the preload path into a file URL. Root reruns pass locally; exact corrective hosted CI remains required. Product runtime and performance thresholds are unchanged.
+
+The [current installed large-profile check](../issue-139/evidence/large-selected-c1fa369/review.json) passes in Chromium and Firefox against 10,000 artifacts: no initial unit requests, exactly one selected body, matching rendered text and reuse on reselection. Both screenshots and the unchanged source inventory are retained. The initial index declares 43.6 MB, and these single HTTP samples do not qualify transfer, latency or readability targets.
+
 Real reader sessions remain **0/6**. Remaining platform-specific qualification, safety, performance and human rows remain explicit; no stable eligibility, release, deployment or adopter acceptance is claimed. The known global strict requirement/citation-length conflict remains separate from the passing strict validation of current changes.
 
 - [Latest completed hosted results](evidence/hosted-7e3-checkpoint.json).
