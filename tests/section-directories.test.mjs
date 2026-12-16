@@ -18,7 +18,11 @@ import {
   isOutsideRoot,
   loadDocs,
 } from "../packages/cli/src/arc42-site/loadDocs.mjs";
-import { loadProjectScope } from "../packages/cli/src/architecture-artifacts/graph.mjs";
+import {
+  compileArchitectureGraph,
+  loadProjectScope,
+} from "../packages/cli/src/architecture-artifacts/graph.mjs";
+import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 import {
   buildNavigationTree,
   humanizeSegment,
@@ -107,6 +111,818 @@ describe("architecture section directories", () => {
     expect(loadProjectScopeCalls).toHaveBeenCalledWith(fixture.root, {
       readerDocsDir: fixture.docsDir,
     });
+  });
+
+  it("returns the validation report without output for API callers", async () => {
+    const fixture = await makeFixture();
+    const result = await runValidate([], {
+      cwd: fixture.root,
+      emit: false,
+    });
+
+    expect(result.exitCode).toBe(0);
+    expect(result.result.schemaVersion).toBe("arcshape/validation-v1");
+    expect(result.result.checks.sourceSnapshot.status).toBe("verified");
+  });
+
+  it.each([
+    ["unknown option", ["--unknown"], "Unknown validate option: --unknown"],
+    [
+      "unsupported format",
+      ["--format", "yaml"],
+      "--format must be text or json",
+    ],
+    ["missing option value", ["--proposal"], "--proposal requires a value"],
+  ])("returns invocation exit code 2 for %s", async (_case, args, message) => {
+    const fixture = await makeFixture();
+    const result = await runValidate(args, {
+      cwd: fixture.root,
+      emit: false,
+    });
+
+    expect(result.exitCode, _case).toBe(2);
+    expect(result.result).toMatchObject({
+      valid: false,
+      diagnostics: [message],
+    });
+  });
+
+  it("maps an absolute symlink reader back to canonical typed bindings", async () => {
+    const fixture = await makeFixture();
+    const aliasRoot = await mkdtemp(join(tmpdir(), "arcshape-reader-alias-"));
+    temporaryDirectories.push(aliasRoot);
+    const aliasDocs = join(aliasRoot, "docs", "architecture");
+    await mkdir(dirname(aliasDocs), { recursive: true });
+    await symlink(fixture.docsDir, aliasDocs, "dir");
+    await writeFile(
+      join(fixture.docsDir, "01-introduction-and-goals", "bound.md"),
+      [
+        "---",
+        "id: CTX-ALIAS-BOUND",
+        "type: context-definition",
+        "title: Alias bound context",
+        "summary: A binding under an aliased reader path.",
+        'arc42-section: "01"',
+        "status: current",
+        "category: purpose",
+        "product-ref:",
+        "  provider: productshape",
+        "  id: FR-ALIAS-BOUND",
+        "---",
+        "",
+      ].join("\n"),
+    );
+
+    const result = await runValidate(["--strict", "--docs", aliasDocs], {
+      cwd: fixture.root,
+      emit: false,
+    });
+
+    expect(result.exitCode).toBe(1);
+    expect(result.result.checks.graph).toMatchObject({ status: "verified" });
+    expect(result.result.checks.productCitations).toMatchObject({
+      status: "not-requested",
+      required: true,
+      coverage: { typedBindings: 1 },
+    });
+  });
+
+  it("preserves the declared section profile while reporting unlisted reader sections", async () => {
+    const fixture = await makeFixture();
+    await mkdir(join(fixture.root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(fixture.root, ".arcshape", "config.yaml"),
+      'schema: arcshape/v1\nsection-profile: ["01"]\n',
+    );
+
+    const result = await runValidate([], { cwd: fixture.root, emit: false });
+
+    expect(result.exitCode).toBe(0);
+    expect(result.result.coverage.sections).toMatchObject({
+      profileSource: "declared",
+      expectedSections: ["01"],
+      observedSections: Array.from({ length: 12 }, (_, index) =>
+        String(index + 1).padStart(2, "0"),
+      ),
+      missingSections: [],
+      unlistedSections: [
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12",
+      ],
+    });
+  });
+
+  it("loads a declared partial profile without requiring legacy sections", async () => {
+    const fixture = await makeFixture();
+    const sectionsRoot = fixture.docsDir;
+    for (const entry of await readdir(sectionsRoot, { withFileTypes: true })) {
+      if (
+        entry.isDirectory() &&
+        /^\d{2}-/.test(entry.name) &&
+        entry.name !== "01-introduction-and-goals"
+      )
+        await rm(join(sectionsRoot, entry.name), {
+          recursive: true,
+          force: true,
+        });
+    }
+    await mkdir(join(fixture.root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(fixture.root, ".arcshape", "config.yaml"),
+      'schema: arcshape/v1\nsection-profile: ["01"]\n',
+    );
+    const result = await runValidate([], { cwd: fixture.root, emit: false });
+
+    expect(result.exitCode, JSON.stringify(result.result.checks)).toBe(0);
+    expect(result.result.sections).toBe(1);
+    expect(result.result.coverage.sections).toMatchObject({
+      profileSource: "declared",
+      expectedSections: ["01"],
+      observedSections: ["01"],
+      missingSections: [],
+      unlistedSections: [],
+    });
+    expect(result.result.coverage.typedArtifacts.nodes).toBe(0);
+  });
+
+  it.each([
+    ["strict, no marker", ["--strict"], false],
+    ["strict, marker", ["--strict"], true],
+    ["compatibility with citations, no marker", ["--citations"], false],
+    ["compatibility with citations, marker", ["--citations"], true],
+  ])(
+    "fails native validation for invalid UTF-8 consumers in %s",
+    async (_cell, args, withMarker) => {
+      const fixture = await makeFixture();
+      const readme = join(
+        fixture.docsDir,
+        "01-introduction-and-goals",
+        "README.md",
+      );
+      const original = await readFile(readme);
+      const marker = Buffer.from(
+        withMarker
+          ? '\n<!-- arcshape:cite id="CTX-INVALID" hash="sha256-v1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" -->\n'
+          : "\nNo citation marker here.\n",
+      );
+      await writeFile(
+        readme,
+        Buffer.concat([original, marker, Buffer.from([0xff])]),
+      );
+
+      const result = await runValidate(args, {
+        cwd: fixture.root,
+        emit: false,
+      });
+
+      expect(result.exitCode).toBe(1);
+      expect(result.result.valid).toBe(false);
+      expect(result.result.checks.nativeCitations).toMatchObject({
+        status: "invalid",
+        required: true,
+      });
+      expect(result.result.checks.nativeCitations.diagnostics).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ code: "CONSUMER_ENCODING_INVALID" }),
+        ]),
+      );
+    },
+  );
+
+  it.each([
+    [
+      "duplicate identity",
+      async (root) => {
+        const first = "docs/architecture/01-introduction-and-goals/first.md";
+        const second = "docs/architecture/02-constraints/second.md";
+        await writeGraphArtifact(
+          root,
+          first,
+          "CTX-DUPLICATE",
+          "context-definition",
+          "01",
+          ["category: purpose", "definition: The first duplicate identity."],
+        );
+        await writeGraphArtifact(
+          root,
+          second,
+          "CTX-DUPLICATE",
+          "context-definition",
+          "02",
+          ["category: purpose", "definition: The second duplicate identity."],
+        );
+        return ["ARTIFACT_ID_DUPLICATE", second, "id"];
+      },
+    ],
+    [
+      "relation endpoint kind",
+      async (root) => {
+        await writeGraphArtifact(
+          root,
+          "docs/architecture/01-introduction-and-goals/target.md",
+          "CTX-RELATION-TARGET",
+          "context-definition",
+          "01",
+          ["category: purpose", "definition: Not a building block."],
+        );
+        const source = "docs/architecture/05-building-block-view/child.md";
+        await writeGraphArtifact(
+          root,
+          source,
+          "BLK-CHILD",
+          "building-block",
+          "05",
+          [
+            "responsibility: Owns a child component.",
+            "part-of: CTX-RELATION-TARGET",
+          ],
+        );
+        return ["RELATIONSHIP_TARGET_KIND_INVALID", source, "part-of"];
+      },
+    ],
+    [
+      "relation cardinality",
+      async (root) => {
+        const source = "docs/architecture/06-runtime-view/scenario.md";
+        await writeGraphArtifact(
+          root,
+          source,
+          "RUN-EMPTY-INTERFACES",
+          "runtime-scenario",
+          "06",
+          ["uses-interfaces: []"],
+        );
+        return ["ARTIFACT_FIELD_INVALID", source, "uses-interfaces"];
+      },
+    ],
+    [
+      "composition cycle",
+      async (root) => {
+        const source = "docs/architecture/05-building-block-view/a.md";
+        await writeGraphArtifact(
+          root,
+          source,
+          "BLK-A",
+          "building-block",
+          "05",
+          ["responsibility: Owns component A.", "part-of: BLK-B"],
+        );
+        await writeGraphArtifact(
+          root,
+          "docs/architecture/05-building-block-view/b.md",
+          "BLK-B",
+          "building-block",
+          "05",
+          ["responsibility: Owns component B.", "part-of: BLK-A"],
+        );
+        return ["COMPOSITION_CYCLE", source, "part-of"];
+      },
+    ],
+    [
+      "unsupported contract version",
+      async (root) => {
+        const source =
+          "docs/architecture/01-introduction-and-goals/unsupported.md";
+        await writeGraphArtifact(
+          root,
+          source,
+          "CTX-UNSUPPORTED",
+          "context-definition",
+          "01",
+          [
+            "category: purpose",
+            "definition: Uses an unsupported contract.",
+            "schema: arcshape/v9",
+          ],
+        );
+        return ["ARTIFACT_VERSION_UNSUPPORTED", source, "schema"];
+      },
+    ],
+  ])(
+    "surfaces located graph errors and fails both policy modes for %s",
+    async (_case, setup) => {
+      const fixture = await makeFixture();
+      const [code, file, field] = await setup(fixture.root);
+
+      for (const [mode, args] of [
+        ["compatibility", []],
+        ["strict", ["--strict"]],
+      ]) {
+        const result = await runValidate(args, {
+          cwd: fixture.root,
+          emit: false,
+        });
+
+        expect(result.exitCode, mode).toBe(1);
+        expect(result.result.checks.graph.status, mode).toBe("invalid");
+        expect(result.result.checks.graph.diagnostics, mode).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              code,
+              severity: "error",
+              file,
+              field,
+            }),
+          ]),
+        );
+      }
+    },
+  );
+
+  it.each([
+    ["strict, no marker", ["--strict"], false],
+    ["strict, marker", ["--strict"], true],
+    ["compatibility with citations, no marker", ["--citations"], false],
+    ["compatibility with citations, marker", ["--citations"], true],
+  ])(
+    "fails proposal citation validation for invalid UTF-8 consumers in %s",
+    async (_cell, modeArgs, withMarker) => {
+      const fixture = await makeFixture();
+      const proposalDirectory = join(fixture.root, "docs", "proposals");
+      await mkdir(proposalDirectory, { recursive: true });
+      const marker = withMarker
+        ? '\n<!-- arcshape:cite id="CTX-INVALID" hash="sha256-v1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" -->\n'
+        : "\nNo citation marker here.\n";
+      await writeFile(
+        join(proposalDirectory, "invalid.md"),
+        Buffer.concat([
+          Buffer.from(
+            nativeArtifact(
+              "CTX-INVALID-PROPOSAL",
+              "Invalid UTF-8 proposal",
+              "proposed",
+            ) + marker,
+          ),
+          Buffer.from([0xff]),
+        ]),
+      );
+
+      const result = await runValidate(
+        [...modeArgs, "--proposal", "docs/proposals"],
+        { cwd: fixture.root, emit: false },
+      );
+
+      expect(result.exitCode).toBe(1);
+      expect(result.result.checks.nativeCitations).toMatchObject({
+        status: "invalid",
+        required: true,
+      });
+      expect(result.result.checks.proposalCitations).toMatchObject({
+        status: "invalid",
+        required: true,
+      });
+      expect(result.result.checks.proposalCitations.diagnostics).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ code: "SOURCE_ENCODING_INVALID" }),
+        ]),
+      );
+    },
+  );
+
+  it.each([
+    ["compatibility, no flags", [], "skipped", "skipped"],
+    ["compatibility, links", ["--links"], "verified", "skipped"],
+    ["compatibility, citations", ["--citations"], "skipped", "empty"],
+    [
+      "compatibility, links and citations",
+      ["--links", "--citations"],
+      "verified",
+      "empty",
+    ],
+    ["strict, no flags", ["--strict"], "verified", "empty"],
+    ["strict, links", ["--strict", "--links"], "verified", "empty"],
+    ["strict, citations", ["--strict", "--citations"], "verified", "empty"],
+    [
+      "strict, links and citations",
+      ["--strict", "--links", "--citations"],
+      "verified",
+      "empty",
+    ],
+  ])(
+    "applies the published validation check matrix for %s",
+    async (_cell, args, expectedLinks, expectedNative) => {
+      const fixture = await makeFixture();
+      const result = await runValidate(args, {
+        cwd: fixture.root,
+        emit: false,
+      });
+
+      expect(result.exitCode).toBe(0);
+      expect(result.result.checks).toMatchObject({
+        graph: { status: "verified" },
+        structure: { status: "verified" },
+        links: { status: expectedLinks },
+        nativeCitations: { status: expectedNative },
+        productCitations: { status: "not-applicable" },
+      });
+    },
+    15_000,
+  );
+
+  it.each([
+    ["current", "verified"],
+    ["stale", "stale"],
+    ["missing", "invalid"],
+    ["malformed", "invalid"],
+    ["unsupported", "invalid"],
+  ])(
+    "maps native %s citations in every applicable policy cell",
+    async (state, expectedStatus) => {
+      const fixture = await makeFixture();
+      const target = join(
+        fixture.docsDir,
+        "01-introduction-and-goals",
+        "citation-target.md",
+      );
+      await writeFile(
+        target,
+        [
+          "---",
+          "id: CTX-CITATION-TARGET",
+          "type: context-definition",
+          "title: Citation target",
+          "summary: A target for native citation status tests.",
+          'arc42-section: "01"',
+          "status: current",
+          "category: purpose",
+          "definition: The fixture provides a stable local citation target.",
+          "---",
+          "",
+        ].join("\n"),
+      );
+      const graph = await compileArchitectureGraph(fixture.root);
+      const targetNode = graph.graph.nodes.find(
+        ({ id }) => id === "arcshape:CTX-CITATION-TARGET",
+      );
+      expect(targetNode).toBeDefined();
+      const validHash = computeArchitectureDigestV1(await readFile(target));
+      const hash =
+        state === "stale" ? `sha256-v1:${"0".repeat(64)}` : validHash;
+      const marker =
+        state === "malformed"
+          ? '<!-- arcshape:cite id="CTX-CITATION-TARGET" -->'
+          : state === "missing"
+            ? `<!-- arcshape:cite id="CTX-NOT-PRESENT" hash="${hash}" -->`
+            : state === "unsupported"
+              ? `<!-- arcshape:cite id="CTX-CITATION-TARGET" hash="sha256-v99:${"a".repeat(64)}" -->`
+              : `<!-- arcshape:cite id="CTX-CITATION-TARGET" hash="${hash}" -->`;
+      const readme = join(
+        fixture.docsDir,
+        "01-introduction-and-goals",
+        "README.md",
+      );
+      await writeFile(readme, `${await readFile(readme, "utf8")}\n${marker}\n`);
+
+      const applicableCells = [
+        [
+          "compatibility citations",
+          ["--citations"],
+          state === "stale" ? 0 : state === "current" ? 0 : 1,
+        ],
+        [
+          "compatibility links+citation",
+          ["--links", "--citations"],
+          state === "stale" ? 0 : state === "current" ? 0 : 1,
+        ],
+        ["strict default", ["--strict"], state === "current" ? 0 : 1],
+        ["strict links", ["--strict", "--links"], state === "current" ? 0 : 1],
+        [
+          "strict citations",
+          ["--strict", "--citations"],
+          state === "current" ? 0 : 1,
+        ],
+        [
+          "strict all flags",
+          ["--strict", "--links", "--citations"],
+          state === "current" ? 0 : 1,
+        ],
+      ];
+      for (const [cell, args, expectedExit] of applicableCells) {
+        const result = await runValidate(args, {
+          cwd: fixture.root,
+          emit: false,
+        });
+        expect(result.exitCode, cell).toBe(expectedExit);
+        expect(result.result.checks.nativeCitations.status).toBe(
+          expectedStatus,
+        );
+        expect(
+          result.result.checks.nativeCitations.coverage.counts,
+        ).toMatchObject({
+          current: state === "current" ? 1 : 0,
+          stale: state === "stale" ? 1 : 0,
+          missing: state === "missing" ? 1 : 0,
+          malformed: state === "malformed" ? 1 : 0,
+          unsupported: state === "unsupported" ? 1 : 0,
+        });
+      }
+    },
+    20_000,
+  );
+
+  it.each([
+    ["strict", ["--strict"]],
+    ["strict with links", ["--strict", "--links"]],
+    ["compatibility with citations", ["--citations"]],
+    ["compatibility with links and citations", ["--links", "--citations"]],
+  ])(
+    "reports native citation coverage as unavailable outside configured source roots in %s mode",
+    async (_mode, args) => {
+      const fixture = await makeFixture();
+      await mkdir(join(fixture.root, "design"), { recursive: true });
+      await writeFile(join(fixture.root, "design", "README.md"), "# Design\n");
+      await mkdir(join(fixture.root, ".arcshape"), { recursive: true });
+      await writeFile(
+        join(fixture.root, ".arcshape", "config.yaml"),
+        "schema: arcshape/v1\narchitecture-roots: [design]\nconsumer-roots: [design]\n",
+      );
+
+      const result = await runValidate(args, {
+        cwd: fixture.root,
+        emit: false,
+      });
+
+      expect(result.exitCode).toBe(1);
+      expect(result.result.checks.nativeCitations).toMatchObject({
+        status: "unavailable",
+        required: true,
+        diagnostics: [
+          expect.objectContaining({ code: "CITATION_SCOPE_UNAVAILABLE" }),
+        ],
+      });
+    },
+    20_000,
+  );
+
+  it.each([
+    ["compatibility citations", ["--citations"]],
+    ["compatibility links and citations", ["--links", "--citations"]],
+    ["strict citations", ["--strict", "--citations"]],
+    ["strict links and citations", ["--strict", "--links", "--citations"]],
+  ])(
+    "evaluates a clean native replacement with unchanged consumers in %s mode",
+    async (_mode, modeArgs) => {
+      const fixture = await makeFixture();
+      const section = join(fixture.docsDir, "01-introduction-and-goals");
+      const targetPath = join(section, "native-target.md");
+      await writeFile(
+        targetPath,
+        nativeArtifact("CTX-NATIVE-TARGET", "Native target"),
+      );
+      const targetDigest = computeArchitectureDigestV1(
+        await readFile(targetPath),
+      );
+      const targetPin = `<!-- arcshape:cite id="CTX-NATIVE-TARGET" hash="${targetDigest}" -->`;
+      const replacedPath = join(section, "replaceable-native-consumer.md");
+      await writeFile(
+        replacedPath,
+        `${nativeArtifact("CTX-NATIVE-REPLACEABLE", "Replaceable native consumer")}\n<!-- arcshape:cite id="CTX-NATIVE-TARGET" hash="sha256-v1:${"0".repeat(64)}" -->\n`,
+      );
+      await writeFile(
+        join(section, "unchanged-native-consumer.md"),
+        `# Unchanged native consumer\n\n${targetPin}\n`,
+      );
+      const base = await compileArchitectureGraph(fixture.root);
+      const replaced = base.graph.nodes.find(
+        ({ id }) => id === "arcshape:CTX-NATIVE-REPLACEABLE",
+      );
+      const proposalDirectory = join(fixture.root, "docs", "proposals");
+      await mkdir(proposalDirectory, { recursive: true });
+      await writeFile(
+        join(proposalDirectory, "replacement.md"),
+        nativeArtifact(
+          "CTX-NATIVE-REPLACEABLE",
+          "Clean native replacement",
+          "proposed",
+          [
+            "replaces:",
+            `  id: ${replaced.id}`,
+            `  hash: ${replaced.sourceDigest}`,
+          ],
+        ),
+      );
+
+      const result = await runValidate(
+        [
+          ...modeArgs,
+          "--proposal",
+          "docs/proposals",
+          "--expect-base",
+          `${replaced.id}=${replaced.sourceDigest}`,
+        ],
+        { cwd: fixture.root, emit: false },
+      );
+
+      expect(result.exitCode).toBe(0);
+      expect(result.result.checks.nativeCitations).toMatchObject({
+        status: "verified",
+        required: true,
+        coverage: {
+          counts: { current: 1, stale: 0 },
+          baseObservation: {
+            asOf: "base-filesystem-snapshot",
+            counts: { stale: 1 },
+          },
+        },
+      });
+      expect(result.result.checks.proposalCitations.status).toBe("verified");
+    },
+    20_000,
+  );
+
+  it.each([
+    ["compatibility citations", ["--citations"]],
+    ["compatibility links and citations", ["--links", "--citations"]],
+    ["strict citations", ["--strict", "--citations"]],
+    ["strict links and citations", ["--strict", "--links", "--citations"]],
+  ])(
+    "does not gate on a stale native source removed by a guarded proposal in %s mode",
+    async (_mode, modeArgs) => {
+      const fixture = await makeFixture();
+      const section = join(fixture.docsDir, "01-introduction-and-goals");
+      const targetPath = join(section, "native-target.md");
+      await writeFile(
+        targetPath,
+        nativeArtifact("CTX-NATIVE-TARGET", "Native target"),
+      );
+      const targetDigest = computeArchitectureDigestV1(
+        await readFile(targetPath),
+      );
+      const removablePath = join(section, "removable-native-consumer.md");
+      await writeFile(
+        removablePath,
+        `${nativeArtifact("CTX-NATIVE-REMOVE", "Removable native consumer")}\n<!-- arcshape:cite id="CTX-NATIVE-TARGET" hash="sha256-v1:${"0".repeat(64)}" -->\n`,
+      );
+      await writeFile(
+        join(section, "unchanged-native-consumer.md"),
+        `# Unchanged native consumer\n\n<!-- arcshape:cite id="CTX-NATIVE-TARGET" hash="${targetDigest}" -->\n`,
+      );
+      const base = await compileArchitectureGraph(fixture.root);
+      const removable = base.graph.nodes.find(
+        ({ id }) => id === "arcshape:CTX-NATIVE-REMOVE",
+      );
+
+      const result = await runValidate(
+        [
+          ...modeArgs,
+          "--remove",
+          removable.id,
+          "--expect-base",
+          `${removable.id}=${removable.sourceDigest}`,
+        ],
+        { cwd: fixture.root, emit: false },
+      );
+
+      expect(result.exitCode).toBe(0);
+      expect(result.result.checks.nativeCitations).toMatchObject({
+        status: "verified",
+        required: true,
+        coverage: { counts: { current: 1, stale: 0 } },
+      });
+      expect(
+        result.result.checks.nativeCitations.coverage.consumers,
+      ).not.toContain(
+        "docs/architecture/01-introduction-and-goals/removable-native-consumer.md",
+      );
+      expect(result.result.coverage.nativeCitations).toEqual(
+        result.result.checks.nativeCitations.coverage,
+      );
+      expect(result.result.coverage.nativeCitations).toMatchObject({
+        counts: { current: 1, stale: 0 },
+      });
+      expect(result.result.provenance.nativeCitations).toBe(
+        "arcshape/citations-v1",
+      );
+    },
+    20_000,
+  );
+
+  it.each([
+    ["compatibility citations", ["--citations"]],
+    ["compatibility links and citations", ["--links", "--citations"]],
+    ["strict citations", ["--strict", "--citations"]],
+    ["strict links and citations", ["--strict", "--links", "--citations"]],
+  ])(
+    "fails on a malformed native marker in an added proposal in %s mode",
+    async (_mode, modeArgs) => {
+      const fixture = await makeFixture();
+      const proposalDirectory = join(fixture.root, "docs", "proposals");
+      await mkdir(proposalDirectory, { recursive: true });
+      await writeFile(
+        join(proposalDirectory, "addition.md"),
+        `${nativeArtifact("CTX-NATIVE-ADDITION", "Native proposal addition", "proposed")}\n<!-- arcshape:cite id="CTX-NATIVE-TARGET" -->\n`,
+      );
+
+      const result = await runValidate(
+        [...modeArgs, "--proposal", "docs/proposals"],
+        { cwd: fixture.root, emit: false },
+      );
+
+      expect(result.exitCode).toBe(1);
+      expect(result.result.checks.nativeCitations).toMatchObject({
+        status: "invalid",
+        required: true,
+        coverage: { counts: { malformed: 1 } },
+      });
+    },
+    20_000,
+  );
+
+  it("applies removals without requiring a proposal directory", async () => {
+    const fixture = await makeFixture();
+    const result = await runValidate(
+      ["--remove", "missing-architecture-unit"],
+      { cwd: fixture.root, emit: false },
+    );
+
+    expect(result.exitCode).toBe(1);
+    expect(result.result.checks.proposal.status).toBe("invalid");
+    expect(result.result.checks.proposal.diagnostics[0].code).toMatch(
+      /PROPOSAL/,
+    );
+  });
+
+  it("treats a new proposal ProductShape marker as not requested in strict mode", async () => {
+    const fixture = await makeFixture();
+    const proposalDirectory = join(fixture.root, "docs/proposals");
+    await mkdir(proposalDirectory, { recursive: true });
+    await writeFile(
+      join(proposalDirectory, "private-proposal.md"),
+      '---\nid: proposal-unit\ntype: context-definition\ntitle: Proposal\nsummary: Proposal summary\narc42-section: "01"\nstatus: proposed\ncategory: purpose\ndefinition: A proposed definition\n---\n<!-- pdac:cite id="FR-PROPOSAL" digest="sha256:0000000000000000000000000000000000000000000000000000000000000000" -->\n',
+    );
+
+    const result = await runValidate(
+      ["--strict", "--proposal", "docs/proposals"],
+      { cwd: fixture.root, emit: false },
+    );
+
+    expect(result.exitCode).toBe(1);
+    expect(result.result.checks.productCitations.status).toBe("not-requested");
+    expect(result.result.checks.productCitations.diagnostics[0].code).toBe(
+      "PRODUCT_CITATIONS_REQUIRED_NOT_REQUESTED",
+    );
+
+    const requested = await runValidate(
+      ["--strict", "--citations", "--proposal", "docs/proposals"],
+      {
+        cwd: fixture.root,
+        emit: false,
+        productShapeCliPath,
+      },
+    );
+    expect(requested.exitCode).toBe(1);
+    expect(requested.result.checks.productCitations.status).toBe("unavailable");
+    expect(
+      requested.result.checks.productCitations.diagnostics.map(
+        ({ code }) => code,
+      ),
+    ).toEqual([]);
+    expect(requested.result.productCitations.provider).toMatchObject({
+      schema: "arcshape/product-provider-v1",
+      availability: "disabled",
+      cause: "provider-disabled",
+    });
+  }, 15_000);
+
+  it("does not gate on a ProductShape marker removed from the virtual source set", async () => {
+    const fixture = await makeFixture();
+    const sourcePath = join(
+      fixture.docsDir,
+      "01-introduction-and-goals",
+      "product-unit.md",
+    );
+    await writeFile(
+      sourcePath,
+      '---\nid: product-unit\ntype: context-definition\ntitle: Product unit\nsummary: Product unit summary\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: A removable definition\n---\n<!-- pdac:cite id="FR-REMOVED" digest="sha256:0000000000000000000000000000000000000000000000000000000000000000" -->\n',
+    );
+    const graph = await compileArchitectureGraph(fixture.root);
+    const digest = graph.graph.nodes.find(
+      ({ id }) => id === "arcshape:product-unit",
+    ).sourceDigest;
+
+    const result = await runValidate(
+      [
+        "--strict",
+        "--remove",
+        "arcshape:product-unit",
+        "--expect-base",
+        `arcshape:product-unit=${digest}`,
+      ],
+      { cwd: fixture.root, emit: false },
+    );
+
+    expect(result.exitCode).toBe(0);
+    expect(result.result.checks.proposal.status).toBe("verified");
+    expect(result.result.checks.productCitations.status).toBe("not-applicable");
   });
 
   it("keeps canonical reader paths relative to a symlinked project root", async () => {
@@ -624,4 +1440,48 @@ async function makeFixture({
     );
   }
   return { root, docsDir };
+}
+
+function nativeArtifact(id, title, status = "current", extraFields = []) {
+  return [
+    "---",
+    `id: ${id}`,
+    "type: context-definition",
+    `title: ${title}`,
+    `summary: ${title} fixture for native citation validation.`,
+    'arc42-section: "01"',
+    `status: ${status}`,
+    "category: purpose",
+    `definition: ${title} keeps the test artifact structurally valid.`,
+    ...extraFields,
+    "---",
+    "",
+  ].join("\n");
+}
+
+async function writeGraphArtifact(
+  root,
+  relativePath,
+  id,
+  type,
+  section,
+  fields,
+) {
+  const file = join(root, relativePath);
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(
+    file,
+    [
+      "---",
+      `id: ${id}`,
+      `type: ${type}`,
+      `title: ${id}`,
+      `summary: ${id} integration fixture.`,
+      `arc42-section: "${section}"`,
+      "status: current",
+      ...fields,
+      "---",
+      "",
+    ].join("\n"),
+  );
 }

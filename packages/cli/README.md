@@ -59,8 +59,17 @@ Discovery returns at most twenty items by default. Larger results use a snapshot
 Validate arc42 structure and local links. ProductShape checks are explicit and require an opt-in in `.arcshape/config.yaml`:
 
 ```sh
+npx arcshape validate --strict --format json
 npx arcshape validate --links --citations
+npx arcshape validate --proposal docs/proposals --remove arcshape:CTX-OLD \
+  --expect-base arcshape:CTX-OLD=sha256-v1:<64-lowercase-hex>
 ```
+
+Compatibility mode preserves the legacy default layout and selects link and citation checks only when requested. Strict mode always checks local links and native `arcshape:cite` pins; ProductShape starts only with `--citations` and selected PDaC pins or typed `productshape` bindings. Without `--citations`, a selected product reference is reported as not requested (and fails strict mode); a typed binding without a PDaC pin remains visible as unverified. A stale ProductShape citation is a warning in compatibility mode and an error in strict mode. JSON output adds `schemaVersion: "arcshape/validation-v1"`, named checks, coverage and provenance while retaining the legacy fields.
+
+Section coverage uses the optional `section-profile` in `.arcshape/config.yaml`. Without it, validation expects all twelve legacy sections; with it, only declared sections are required, while observed unlisted sections and typed artifacts remain visible and validated. Typed artifact membership does not expand the declared section profile, and untyped narrative remains supported.
+
+`--proposal` validates a read-only architecture overlay. Repeat `--remove ID` for each removal; removals can be validated without a proposal directory, and `--expect-base ID=sha256-v1:<digest>` supplies the shared compiler's guarded-base digest. The validator does not apply proposal files or modify the source tree. With `--format json`, diagnostics include the graph, citation and provider status details.
 
 ```yaml
 schema: arcshape/v1

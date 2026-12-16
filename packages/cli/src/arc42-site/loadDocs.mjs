@@ -20,6 +20,7 @@ import {
   parseArtifactMarkdown,
   validateParsedArtifact,
   CURRENT_STATUSES,
+  sectionCoverageFor,
 } from "../architecture-artifacts/index.mjs";
 import {
   loadProjectScope,
@@ -283,6 +284,16 @@ export async function loadDocs(docsDir, options = {}) {
       `${docsDir}: no NN-slug section directories or legacy NN-slug.md section files found`,
     );
   }
+  let sectionCoverage;
+  try {
+    sectionCoverage = sectionCoverageFor(
+      sourceScope.config,
+      candidates.map(({ number }) => number),
+    );
+  } catch (error) {
+    problems.push(`.arcshape/config.yaml: ${error.message}`);
+    sectionCoverage = sectionCoverageFor({}, []);
+  }
 
   const sections = [];
   const typedSourcesHandled = new Set();
@@ -325,7 +336,7 @@ export async function loadDocs(docsDir, options = {}) {
     if (section) sections.push(section);
   }
 
-  for (const number of SECTION_NUMBERS) {
+  for (const number of sectionCoverage.expectedSections) {
     if (!seenNumbers.has(number))
       problems.push(`required arc42 section ${number} is missing`);
   }
@@ -399,6 +410,7 @@ export async function loadDocs(docsDir, options = {}) {
       body: readmeParsed.body,
     },
     sections,
+    sectionCoverage,
     stackName,
   };
 }
