@@ -5688,6 +5688,7 @@ describe("bounded architecture queries", () => {
         });
 
         await rm(artifact("IF-RESERVE"));
+        await rm(join(root, legacyPath));
         const deleted = await query(root, historyImpactArgs);
         expect(deleted.exitCode, deleted.error).toBe(0);
         const report = JSON.parse(deleted.output);
