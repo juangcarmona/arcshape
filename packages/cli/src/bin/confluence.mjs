@@ -247,6 +247,9 @@ async function renderPage(docs, projection, docsDir) {
     parts.push(`<h2>${escapeHtml(unit.source)}</h2>`);
     parts.push(await marked.parse(unit.bytes.toString("utf8")));
   }
+  parts.push(
+    "<p>Single-page Confluence preserves authored file-relative links and heading fragments; it does not remap file links to page routes or in-page anchors.</p>",
+  );
   parts.push(renderExportProvenance(projection));
   const sanitized = DOMPurify.sanitize(parts.join("\n"), {
     ALLOW_DATA_ATTR: false,

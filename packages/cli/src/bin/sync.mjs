@@ -743,7 +743,7 @@ function renderVaultProvenance(projection) {
     "",
     "## Target limitations",
     "",
-    "Vault Markdown remains a byte-for-byte source copy. External Explorer interactions, interactive diagrams, and remote target acceptance are not represented as verified by this export.",
+    "Vault Markdown remains a byte-for-byte source copy, including authored file-relative links and heading fragments. This export does not implement qualified ArcShape Explorer routes, desktop interactions, or interactive native-diagram viewers; native and Mermaid source documents remain readable references.",
     "",
   );
   return lines.join("\n");
