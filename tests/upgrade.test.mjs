@@ -43,6 +43,8 @@ const rollbackLostPostconditionTimeout =
   process.platform === "win32" ? 20_000 : 5_000;
 const liveOwnerStagingFixtureTimeout =
   process.platform === "win32" ? 20_000 : 5_000;
+const rollbackWhileApplyChildTimeout =
+  process.platform === "win32" ? 20_000 : 5_000;
 const sortObject = (value) =>
   Array.isArray(value)
     ? value.map(sortObject)
@@ -2119,18 +2121,20 @@ describe("native architecture upgrade", () => {
     });
   }, liveOwnerStagingFixtureTimeout);
 
-  it("refuses rollback while an apply child owns the journal", async () => {
-    const root = await adopter();
-    const report = await runUpgrade(["--format", "json"], {
-      cwd: root,
-      emit: false,
-    });
-    const planFile = resolve(root, "apply-rollback-race-plan.json");
-    await writeFile(planFile, JSON.stringify(report.plan));
-    const moduleUrl = pathToFileURL(
-      resolve("packages/cli/src/bin/upgrade.mjs"),
-    ).href;
-    const script = `
+  it(
+    "refuses rollback while an apply child owns the journal",
+    async () => {
+      const root = await adopter();
+      const report = await runUpgrade(["--format", "json"], {
+        cwd: root,
+        emit: false,
+      });
+      const planFile = resolve(root, "apply-rollback-race-plan.json");
+      await writeFile(planFile, JSON.stringify(report.plan));
+      const moduleUrl = pathToFileURL(
+        resolve("packages/cli/src/bin/upgrade.mjs"),
+      ).href;
+      const script = `
       const { runUpgrade } = await import(${JSON.stringify(moduleUrl)});
       const result = await runUpgrade(["--apply", process.env.PLAN_FILE], {
         cwd: process.env.ADOPTER_ROOT,
@@ -2144,38 +2148,40 @@ describe("native architecture upgrade", () => {
       });
       process.stdout.write("RESULT " + JSON.stringify(result) + "\\n");
     `;
-    const child = spawn(
-      process.execPath,
-      ["--input-type=module", "-e", script],
-      {
-        cwd: process.cwd(),
-        env: { ...process.env, PLAN_FILE: planFile, ADOPTER_ROOT: root },
-        stdio: ["ignore", "pipe", "pipe"],
-      },
-    );
-    await new Promise((resolveReady, reject) => {
-      child.once("error", reject);
-      child.stdout.once("data", resolveReady);
-    });
-    const rollback = await runUpgrade(["--rollback", planFile], {
-      cwd: root,
-      emit: false,
-    });
-    expect(rollback.exitCode).toBe(1);
-    expect(["UPGRADE_OWNED", "UPGRADE_CLAIMED"]).toContain(
-      rollback.diagnostics[0].code,
-    );
-    const childExit = await new Promise((resolveExit) =>
-      child.once("close", (code, signal) => resolveExit({ code, signal })),
-    );
-    expect(childExit).toEqual({ code: 0, signal: null });
-    expect(
-      await readFile(resolve(root, ".arcshape/config.yaml"), "utf8"),
-    ).toContain("arcshape/v1");
-    expect(
-      await runUpgrade(["--rollback", planFile], { cwd: root, emit: false }),
-    ).toMatchObject({ exitCode: 0, status: "rolled-back" });
-  });
+      const child = spawn(
+        process.execPath,
+        ["--input-type=module", "-e", script],
+        {
+          cwd: process.cwd(),
+          env: { ...process.env, PLAN_FILE: planFile, ADOPTER_ROOT: root },
+          stdio: ["ignore", "pipe", "pipe"],
+        },
+      );
+      await new Promise((resolveReady, reject) => {
+        child.once("error", reject);
+        child.stdout.once("data", resolveReady);
+      });
+      const rollback = await runUpgrade(["--rollback", planFile], {
+        cwd: root,
+        emit: false,
+      });
+      expect(rollback.exitCode).toBe(1);
+      expect(["UPGRADE_OWNED", "UPGRADE_CLAIMED"]).toContain(
+        rollback.diagnostics[0].code,
+      );
+      const childExit = await new Promise((resolveExit) =>
+        child.once("close", (code, signal) => resolveExit({ code, signal })),
+      );
+      expect(childExit).toEqual({ code: 0, signal: null });
+      expect(
+        await readFile(resolve(root, ".arcshape/config.yaml"), "utf8"),
+      ).toContain("arcshape/v1");
+      expect(
+        await runUpgrade(["--rollback", planFile], { cwd: root, emit: false }),
+      ).toMatchObject({ exitCode: 0, status: "rolled-back" });
+    },
+    rollbackWhileApplyChildTimeout,
+  );
 
   it(
     "serializes concurrent recovery of one stale owner record",
