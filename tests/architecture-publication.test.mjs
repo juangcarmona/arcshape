@@ -723,7 +723,21 @@ describe("generated publication contract", () => {
       current: 1,
       unavailable: 0,
     });
-    expect(html).toContain("Selected custom reader");
+    expect(html).not.toContain("Selected custom reader");
+    const customReadme = manifest.units.find(
+      (unit) => unit.source === "examples/custom-reader/README.md",
+    );
+    expect(customReadme).toBeDefined();
+    const customUnitResource = await readFile(
+      join(output, "units", `${customReadme.key}.js`),
+      "utf8",
+    );
+    const customFallback = await readFile(
+      join(output, "fallback", "units", `${customReadme.key}.html`),
+      "utf8",
+    );
+    expect(customUnitResource).toContain("Selected custom reader");
+    expect(customFallback).toContain("Selected custom reader");
 
     await symlink(
       join(root, "examples/custom-reader"),
