@@ -19,7 +19,7 @@
 ## 3. Meaningful compatibility evidence
 
 - [ ] 3.1 Run actual F-LEGACY/F-MIXED/F-CORE local-vault and mocked Confluence cases; verify unchanged repository byte inventories, destination conflict preservation and readable mapping.
-- [ ] 3.2 Exercise native current/stale/unavailable/moved-navigation and optional product current/stale/unresolved/absent cases through public APIs and actual sanitized output; assert nonempty coverage.
+- [x] 3.2 Exercise native current/stale/unavailable/moved-navigation and optional product current/stale/unresolved/absent cases through public APIs and actual sanitized output; assert nonempty coverage.
 - [ ] 3.3 Compare ordinary Markdown and admitted #139 folder/snapshot provenance; test excluded caches/private consumers/unselected proposals, typed units outside old layout and hostile metadata.
 - [ ] 3.4 Apply actual #138 fixture upgrade and verify ADR/diagram/navigation preservation or explicit unsupported mapping conflicts; do not simulate authored moves the producer does not support.
 - [ ] 3.5 Run full verification, strict native validation and complete current OpenSpec citation population; document supported adapter behavior and precise target limitations. No real vault/service publication, #142 qualification or stable-release eligibility claim.

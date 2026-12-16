@@ -41,3 +41,10 @@ root confirms absence; it remains distinct from checking not being requested.
 The author passes the actual test in 20.80 seconds. Task 3.2 remains open for its
 narrow public-native-creation fixture requirement; the broad state-set gap is
 resolved. Platform and complete adapter matrices remain separate.
+
+The public-native-creation gap is resolved at Sol-admitted
+`7d5ad5efe3d16ffca0e04c1905bf14882e4a6bbb`: all five native pins originate
+from the actual CLI against valid targets. Ordinary edits, rename, removal and
+encoding mutation derive the recorded states. An exact five-ID public verifier
+map precedes the sanitized adapter assertions. This completes task 3.2's named
+native/product state set; other matrix and platform tasks remain open.

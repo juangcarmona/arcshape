@@ -37,7 +37,7 @@ optimization. Its separate three-pair source comparison improves impact median
 from 3.18 to 2.46 seconds with identical output and unchanged source/index bytes.
 This remains well above the target and does not establish a cumulative speedup.
 
-Native task reconciliation now records Explorer 6/16, exports 3/13 and final
+Native task reconciliation now records Explorer 6/16, exports 4/13 and final
 qualification preparation 3/3. Final qualification tasks remain 0/3; real reader
 sessions remain 0/6. Detailed keyboard, responsive, state, graph-cap, export,
 provider and browser-matrix gaps remain in their native task lists.
