@@ -4,7 +4,7 @@
   "revision": "208acba8d412335185b2056fedf54b3405df43fb",
   "source": "https://github.com/tt-a1i/archify",
   "license": "MIT",
-  "tailoring": "No embedded fonts or third-party brand vectors. System monospace and generic symbols only. No upstream CLI/updater. Viewer URL-key dictionaries use Map/Set.",
+  "tailoring": "No embedded fonts or third-party brand vectors. System monospace and generic symbols only. No upstream CLI/updater. Viewer URL-key dictionaries use Map/Set. ArcShape bounds regular-file binding reads before allocation.",
   "files": {
     "LICENSE": {
       "upstreamSha256": "b799ab081703e7821ae5096d2c1abdf14bbdc75e8ea1c4045998c36ed6db9706",
@@ -96,7 +96,7 @@
     },
     "renderers/shared/atomic-output.mjs": {
       "upstreamSha256": "f804d66d1801ac2dadc9d0a4c334645cfbb7a8cd1a7de112ddfb952c056a580b",
-      "sha256": "aa352934c6634e053802238c93f212f230564f5fdfb35bd6c8a26f86a77f717f"
+      "sha256": "8b8607b1ac904ecf8c6d477a46108a81892f0552fc33a5c7448871d92806e280"
     },
     "renderers/shared/automatic-labels.mjs": {
       "upstreamSha256": "3f3b63cd9cfd242968a739ca703291d7788567ec5699b5e7d6a11a4079e15917",
