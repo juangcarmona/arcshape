@@ -14,7 +14,6 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 import { runConfluenceSync } from "../packages/cli/src/bin/confluence.mjs";
 import { verifyProductProviderCitations } from "../packages/cli/src/product-provider-v1.mjs";
 
@@ -22,6 +21,7 @@ const packageRoot = resolve(
   dirname(fileURLToPath(import.meta.url)),
   "../packages/cli",
 );
+const arcshapeBin = join(packageRoot, "src/bin/arcshape.mjs");
 const require = createRequire(import.meta.url);
 const productShapeBin = require.resolve("@prodshape/cli/dist/bin.js");
 const roots = [];
@@ -85,7 +85,7 @@ describe("export provenance observations", () => {
       ),
       join(targetDirectory, "BLK-platform.md"),
     );
-    const currentTarget = await writeNativeTarget(
+    await writeNativeTarget(
       targetDirectory,
       "IF-EXPORT-CURRENT",
       "current.md",
@@ -97,11 +97,24 @@ describe("export provenance observations", () => {
       "stale.md",
       "Stale target",
     );
-    const unavailableBytes = Buffer.concat([
-      Buffer.from(nativeTarget("IF-EXPORT-UNAVAILABLE", "Unavailable target")),
-      Buffer.from([0xff, 0x0a]),
-    ]);
-    await writeFile(join(targetDirectory, "unavailable.md"), unavailableBytes);
+    await writeNativeTarget(
+      targetDirectory,
+      "IF-EXPORT-MOVED",
+      "old-location.md",
+      "Moved target",
+    );
+    await writeNativeTarget(
+      targetDirectory,
+      "IF-EXPORT-MISSING",
+      "missing.md",
+      "Missing target before removal",
+    );
+    const unavailableBytes = await writeNativeTarget(
+      targetDirectory,
+      "IF-EXPORT-UNAVAILABLE",
+      "unavailable.md",
+      "Unavailable target before encoding change",
+    );
 
     const currentProductId = "FR-ARC42-DOCUMENTATION";
     const staleProductId = "FR-CLI-COMMANDS";
@@ -163,32 +176,41 @@ describe("export provenance observations", () => {
     const unresolvedProductPin = `<!-- pdac:cite id="FR-EXPORT-UNRESOLVED" digest="sha256:${"0".repeat(64)}" -->`;
 
     const consumerPath = "docs/proposals/export-states.md";
+    const nativePins = {};
+    for (const id of [
+      "IF-EXPORT-CURRENT",
+      "IF-EXPORT-STALE",
+      "IF-EXPORT-MOVED",
+      "IF-EXPORT-MISSING",
+      "IF-EXPORT-UNAVAILABLE",
+    ]) {
+      nativePins[id] = createNativePin(root, id, consumerPath);
+    }
+    await writeFile(
+      join(targetDirectory, "stale.md"),
+      nativeTarget("IF-EXPORT-STALE", "Stale target after ordinary edit"),
+    );
+    await rename(
+      join(targetDirectory, "old-location.md"),
+      join(targetDirectory, "new-location.md"),
+    );
+    await rm(join(targetDirectory, "missing.md"));
+    await writeFile(
+      join(targetDirectory, "unavailable.md"),
+      Buffer.concat([unavailableBytes, Buffer.from([0xff, 0x0a])]),
+    );
     const consumer = [
       "# Export state fixture",
       "",
-      `[Current](<../architecture/05-building-block-view/current.md>)`,
-      nativePin(
-        "IF-EXPORT-CURRENT",
-        computeArchitectureDigestV1(currentTarget),
-      ),
+      nativePins["IF-EXPORT-CURRENT"],
       "",
-      `[Missing](<../architecture/05-building-block-view/missing.md>)`,
-      nativePin("IF-EXPORT-MISSING", `sha256-v1:${"0".repeat(64)}`),
+      nativePins["IF-EXPORT-MISSING"],
       "",
-      `[Moved](<../architecture/05-building-block-view/old-location.md>)`,
-      nativePin(
-        "IF-EXPORT-CURRENT",
-        computeArchitectureDigestV1(currentTarget),
-      ),
+      nativePins["IF-EXPORT-MOVED"],
       "",
-      `[Stale](<../architecture/05-building-block-view/stale.md>)`,
-      nativePin("IF-EXPORT-STALE", `sha256-v1:${"0".repeat(64)}`),
+      nativePins["IF-EXPORT-STALE"],
       "",
-      `[Unavailable](<../architecture/05-building-block-view/unavailable.md>)`,
-      nativePin(
-        "IF-EXPORT-UNAVAILABLE",
-        computeArchitectureDigestV1(unavailableBytes),
-      ),
+      nativePins["IF-EXPORT-UNAVAILABLE"],
       "",
       currentProductPin,
       staleProductPin,
@@ -197,6 +219,59 @@ describe("export provenance observations", () => {
     ].join("\n");
     await writeFile(join(root, consumerPath), consumer);
     const sourceBytes = await readFile(join(root, consumerPath));
+    let nativeVerificationOutput;
+    try {
+      nativeVerificationOutput = execFileSync(
+        process.execPath,
+        [
+          arcshapeBin,
+          "citations",
+          "verify",
+          "--consumer",
+          consumerPath,
+          "--format",
+          "json",
+        ],
+        { cwd: root, encoding: "utf8" },
+      );
+    } catch (error) {
+      expect(error.status).toBe(1);
+      expect(error.stderr.toString()).toBe("");
+      nativeVerificationOutput = error.stdout.toString();
+    }
+    const nativeVerification = JSON.parse(nativeVerificationOutput);
+    expect(nativeVerification.exitCode).toBe(1);
+    expect(
+      Object.fromEntries(
+        nativeVerification.citations.map(
+          ({ targetId, status, navigationStatus }) => [
+            targetId,
+            { status, navigationStatus },
+          ],
+        ),
+      ),
+    ).toEqual({
+      "arcshape:IF-EXPORT-CURRENT": {
+        status: "current",
+        navigationStatus: "current",
+      },
+      "arcshape:IF-EXPORT-STALE": {
+        status: "stale",
+        navigationStatus: "current",
+      },
+      "arcshape:IF-EXPORT-MOVED": {
+        status: "current",
+        navigationStatus: "stale",
+      },
+      "arcshape:IF-EXPORT-MISSING": {
+        status: "missing",
+        navigationStatus: "unavailable",
+      },
+      "arcshape:IF-EXPORT-UNAVAILABLE": {
+        status: "unavailable",
+        navigationStatus: "current",
+      },
+    });
     const productPrecondition = await verifyProductProviderCitations({
       root,
       consumer: consumerPath,
@@ -308,8 +383,14 @@ async function writeNativeTarget(directory, id, filename, title) {
   return bytes;
 }
 
-function nativePin(id, digest) {
-  return `<!-- arcshape:cite id="${id}" hash="${digest}" -->`;
+function createNativePin(root, id, consumer) {
+  const created = execFileSync(
+    process.execPath,
+    [arcshapeBin, "citations", "create", "--id", id, "--consumer", consumer],
+    { cwd: root, encoding: "utf8" },
+  ).trim();
+  expect(created).toContain(`<!-- arcshape:cite id="${id}" hash="sha256-v1:`);
+  return created;
 }
 
 function blankPage(id) {
