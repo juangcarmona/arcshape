@@ -379,7 +379,10 @@ describe("bounded architecture queries", () => {
           to: "arcshape:IF-RESERVE",
         }),
       );
-      expect(data.coverage.reviewComplete).toBe(true);
+      expect(data.coverage.reviewComplete).toBe(false);
+      expect(data.coverage.unknownApplicability).toContainEqual(
+        expect.objectContaining({ id: "arcshape:CONCEPT-analytics" }),
+      );
       const bounded = await query(root, [
         "context",
         "--id",
@@ -392,7 +395,7 @@ describe("bounded architecture queries", () => {
         "16384",
       ]);
       expect(bounded.exitCode, bounded.error).toBe(0);
-      expect(JSON.parse(bounded.output).coverage.reviewComplete).toBe(true);
+      expect(JSON.parse(bounded.output).coverage.reviewComplete).toBe(false);
       expect(JSON.parse(bounded.output).items.map(({ id }) => id)).toEqual(ids);
     } finally {
       await rm(root, { recursive: true, force: true });
@@ -954,6 +957,164 @@ describe("bounded architecture queries", () => {
       expect(
         unknownCoverage.unknownApplicability.map(({ id }) => id),
       ).toContain("arcshape:ADR-0003");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps canonical decision bindings and unknown scope visible", async () => {
+    const root = await fixture();
+    const directory = join(root, "docs/architecture/f-core/artifacts");
+    try {
+      await writeFile(
+        join(directory, "CONCEPT-global.md"),
+        '---\nid: CONCEPT-global\ntype: crosscutting-concept\ntitle: Global concept\nsummary: A global current concept.\narc42-section: "08"\nstatus: current\nschema: arcshape/v1\nstatement: Applies across the architecture.\napplies-to:\n  - "*"\n---\nGlobal concept.\n',
+      );
+      await writeFile(
+        join(directory, "QSC-interface.md"),
+        '---\nid: QSC-interface\ntype: quality-scenario\ntitle: Interface response quality\nsummary: The interface returns a stable response.\narc42-section: "10"\nstatus: current\nschema: arcshape/v1\nstimulus: A client retries.\nresponse: The same result is returned.\nconcerns:\n  - IF-RESERVE\n---\nQuality condition.\n',
+      );
+      await writeFile(
+        join(directory, "RISK-interface.md"),
+        '---\nid: RISK-interface\ntype: risk\ntitle: Interface response risk\nsummary: A lost response can repeat a request.\narc42-section: "11"\nstatus: current\nschema: arcshape/v1\nexposure: A response is lost.\naffects:\n  - IF-RESERVE\n---\nRisk.\n',
+      );
+      await writeFile(
+        join(directory, "ADR-unscoped.md"),
+        '---\nid: ADR-unscoped\ntype: architecture-decision\ntitle: Unscoped current decision\nsummary: Current decision with unspecified scope.\narc42-section: "09"\nstatus: current\ndecision: Retain the current contract.\n---\nIts applicability was not recorded.\n',
+      );
+      await writeFile(
+        join(directory, "BLK-independent.md"),
+        '---\nid: BLK-independent\ntype: building-block\ntitle: Independent block\nsummary: A block outside the selected interface ancestry.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nresponsibility: Performs an independent task.\n---\nIndependent block.\n',
+      );
+      await writeFile(
+        join(directory, "CONCEPT-unrelated.md"),
+        '---\nid: CONCEPT-unrelated\ntype: crosscutting-concept\ntitle: Unrelated concept\nsummary: A concept scoped to another artifact.\narc42-section: "08"\nstatus: current\nschema: arcshape/v1\nstatement: This concept is unrelated to the selected interface.\napplies-to:\n  - BLK-independent\n---\nUnrelated.\n',
+      );
+      await writeFile(
+        join(directory, "CONSTRAINT-owner.md"),
+        '---\nid: CONSTRAINT-owner\ntype: constraint\ntitle: Owner constraint\nsummary: A constraint for the interface owner.\narc42-section: "04"\nstatus: current\nschema: arcshape/v1\nstatement: Owner operations remain bounded.\napplies-to:\n  - BLK-platform\n---\nOwner constraint.\n',
+      );
+      await writeFile(
+        join(directory, "CONSTRAINT-unrelated.md"),
+        '---\nid: CONSTRAINT-unrelated\ntype: constraint\ntitle: Unrelated constraint\nsummary: A constraint for an independent block.\narc42-section: "04"\nstatus: current\nschema: arcshape/v1\nstatement: Independent operations remain bounded.\napplies-to:\n  - BLK-independent\n---\nUnrelated constraint.\n',
+      );
+
+      const result = await query(root, [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--purpose",
+        "decision",
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode, result.error).toBe(0);
+      const report = JSON.parse(result.output);
+      const ids = report.items.map(({ id }) => id);
+      expect(ids).toContain("arcshape:CONCEPT-global");
+      expect(ids).toContain("arcshape:QSC-interface");
+      expect(ids).toContain("arcshape:RISK-interface");
+      expect(ids).toContain("arcshape:CONSTRAINT-owner");
+      expect(ids).not.toContain("arcshape:CONCEPT-unrelated");
+      expect(ids).not.toContain("arcshape:CONSTRAINT-unrelated");
+      expect(report.edges).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            from: "arcshape:QSC-interface",
+            relation: "concerns",
+            to: "arcshape:IF-RESERVE",
+          }),
+          expect.objectContaining({
+            from: "arcshape:RISK-interface",
+            relation: "affects",
+            to: "arcshape:IF-RESERVE",
+          }),
+        ]),
+      );
+      expect(report.coverage.unknownApplicability).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: "arcshape:ADR-unscoped" }),
+        ]),
+      );
+      const unknownIds = report.coverage.unknownApplicability.map(
+        ({ id }) => id,
+      );
+      expect(unknownIds).not.toContain("arcshape:QSC-interface");
+      expect(unknownIds).not.toContain("arcshape:RISK-interface");
+      expect(result.output).not.toContain(
+        "Its applicability was not recorded.",
+      );
+      expect(report.coverage.reviewComplete).toBe(false);
+
+      await writeFile(
+        join(directory, "PTN-owner.md"),
+        '---\nid: PTN-owner\ntype: participant\ntitle: Contract owner\nsummary: A participant that owns an interface.\narc42-section: "03"\nstatus: current\nschema: arcshape/v1\ncategory: external-system\nboundary: Outside the application boundary.\n---\nOwner participant.\n',
+      );
+      await writeFile(
+        join(directory, "IF-owner-participant.md"),
+        '---\nid: IF-owner-participant\ntype: interface\ntitle: Participant-owned interface\nsummary: A contract owned by a participant.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nowner: PTN-owner\ninterface-contract: A participant-owned contract.\n---\nParticipant interface.\n',
+      );
+      await writeFile(
+        join(directory, "CONSTRAINT-participant-owner.md"),
+        '---\nid: CONSTRAINT-participant-owner\ntype: constraint\ntitle: Participant owner constraint\nsummary: A constraint for a participant-owned interface.\narc42-section: "04"\nstatus: current\nschema: arcshape/v1\nstatement: Participant-owned contracts retain their declared boundary.\napplies-to:\n  - PTN-owner\n---\nParticipant owner constraint.\n',
+      );
+      await writeFile(
+        join(directory, "INF-edge.md"),
+        '---\nid: INF-edge\ntype: infrastructure-node\ntitle: Edge infrastructure\nsummary: An infrastructure node that owns an interface.\narc42-section: "07"\nstatus: current\nschema: arcshape/v1\nresponsibility: Serves edge requests.\npart-of: INF-platform\n---\nEdge infrastructure.\n',
+      );
+      await writeFile(
+        join(directory, "INF-platform.md"),
+        '---\nid: INF-platform\ntype: infrastructure-node\ntitle: Infrastructure platform\nsummary: Parent infrastructure node.\narc42-section: "07"\nstatus: current\nschema: arcshape/v1\nresponsibility: Hosts edge infrastructure.\n---\nParent infrastructure.\n',
+      );
+      await writeFile(
+        join(directory, "IF-owner-infrastructure.md"),
+        '---\nid: IF-owner-infrastructure\ntype: interface\ntitle: Infrastructure-owned interface\nsummary: A contract owned by an infrastructure node.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nowner: INF-edge\ninterface-contract: An infrastructure-owned contract.\n---\nInfrastructure interface.\n',
+      );
+      await writeFile(
+        join(directory, "CONSTRAINT-infrastructure-owner.md"),
+        '---\nid: CONSTRAINT-infrastructure-owner\ntype: constraint\ntitle: Infrastructure owner constraint\nsummary: A constraint for the infrastructure parent.\narc42-section: "04"\nstatus: current\nschema: arcshape/v1\nstatement: Infrastructure interfaces inherit parent constraints.\napplies-to:\n  - INF-platform\n---\nInfrastructure owner constraint.\n',
+      );
+      const participantOwner = await query(root, [
+        "context",
+        "--id",
+        "IF-owner-participant",
+        "--purpose",
+        "decision",
+        "--format",
+        "json",
+      ]);
+      expect(participantOwner.exitCode, participantOwner.error).toBe(0);
+      expect(
+        JSON.parse(participantOwner.output).items.map(({ id }) => id),
+      ).toContain("arcshape:CONSTRAINT-participant-owner");
+      const infrastructureOwner = await query(root, [
+        "context",
+        "--id",
+        "IF-owner-infrastructure",
+        "--purpose",
+        "decision",
+        "--format",
+        "json",
+      ]);
+      expect(infrastructureOwner.exitCode, infrastructureOwner.error).toBe(0);
+      expect(
+        JSON.parse(infrastructureOwner.output).items.map(({ id }) => id),
+      ).toContain("arcshape:CONSTRAINT-infrastructure-owner");
+
+      const acknowledged = await query(root, [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--purpose",
+        "decision",
+        "--acknowledge",
+        "UNKNOWN_APPLICABILITY",
+        "--format",
+        "json",
+      ]);
+      expect(JSON.parse(acknowledged.output).coverage.reviewComplete).toBe(
+        false,
+      );
     } finally {
       await rm(root, { recursive: true, force: true });
     }
@@ -2725,7 +2886,7 @@ describe("optional ProductShape context", () => {
           }),
           expect.objectContaining({
             source: "docs/architecture/f-core/artifacts/CTX-required-second.md",
-            state: "missing",
+            state: "omitted",
           }),
         ]),
       );
@@ -2757,10 +2918,13 @@ describe("optional ProductShape context", () => {
         "--format",
         "json",
         "--max-bytes",
-        "16000",
+        "32768",
       ]);
       report = JSON.parse(complete.output);
-      expect(report.coverage.reviewComplete).toBe(true);
+      expect(report.coverage.reviewComplete).toBe(false);
+      expect(report.coverage.unknownApplicability).toContainEqual(
+        expect.objectContaining({ id: "arcshape:CONCEPT-analytics" }),
+      );
       expect(
         report.coverage.requiredProductBindings.every(
           ({ state }) => state === "current-by-pin",
@@ -2784,7 +2948,7 @@ describe("optional ProductShape context", () => {
         "--format",
         "json",
         "--max-bytes",
-        "16000",
+        "32768",
       ]);
       report = JSON.parse(stale.output);
       expect(report.coverage.reviewComplete).toBe(false);
