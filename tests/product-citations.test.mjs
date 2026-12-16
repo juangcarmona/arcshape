@@ -587,6 +587,70 @@ setInterval(() => {}, 1000);
     },
   );
 
+  it("preserves provider diagnostics through a directory alias to its public bin", async () => {
+    const root = await makeRepository(true);
+    const bin = await writeProviderFixture(root, "not-json", 0);
+    const packageRoot = dirname(dirname(bin));
+    const aliasRoot = join(root, "provider-package-alias");
+    await symlink(packageRoot, aliasRoot, "junction");
+
+    const outcome = await resolveProductMetadata({
+      root,
+      id: "FR-ARC42-DOCUMENTATION",
+      cliPath: join(aliasRoot, "dist", "bin.js"),
+    });
+
+    expect(outcome).toMatchObject({
+      availability: "available",
+      cause: "invalid-json",
+    });
+  });
+
+  it("rejects alternate and missing explicit bins", async () => {
+    const root = await makeRepository(true);
+    const bin = await writeProviderFixture(root, "{}", 0);
+    const alternateBin = join(dirname(bin), "alternate.js");
+    await writeFile(alternateBin, "process.exitCode = 0;\n");
+
+    for (const cliPath of [alternateBin, join(dirname(bin), "missing.js")]) {
+      const outcome = await resolveProductMetadata({
+        root,
+        id: "FR-ARC42-DOCUMENTATION",
+        cliPath,
+      });
+
+      expect(outcome).toMatchObject({
+        availability: "unsupported",
+        cause: "custom-bin-mismatch",
+      });
+    }
+  });
+
+  it("reports a missing package-declared bin as unavailable", async () => {
+    const root = await makeRepository(false);
+    const packageRoot = join(root, "node_modules", "@prodshape", "cli");
+    await mkdir(packageRoot, { recursive: true });
+    await writeFile(
+      join(packageRoot, "package.json"),
+      JSON.stringify({
+        name: "@prodshape/cli",
+        version: "0.26.0",
+        engines: { node: ">=22.0.0" },
+        bin: { prodshape: "dist/bin.js" },
+      }),
+    );
+
+    const outcome = await resolveProductMetadata({
+      root,
+      id: "FR-ARC42-DOCUMENTATION",
+    });
+
+    expect(outcome).toMatchObject({
+      availability: "unavailable",
+      cause: "public-bin-unreadable",
+    });
+  });
+
   it("reports unsupported installed versions before invoking any bin", async () => {
     const root = await makeRepository(false);
     await mkdir(join(root, ".arcshape"), { recursive: true });

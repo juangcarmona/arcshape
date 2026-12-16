@@ -371,16 +371,37 @@ async function resolveProvider(root, cliPath) {
       ),
     };
   const resolvedBin = resolve(packagePath, "..", declaredBin);
-  if (cliPath && resolve(cliPath) !== resolvedBin)
+  let canonicalBin;
+  try {
+    canonicalBin = await realpath(resolvedBin);
+  } catch {
     return {
       result: unavailable(
-        "unsupported",
-        "custom-bin-mismatch",
-        "An explicitly supplied CLI path must match the public bin declared by the qualified package.",
+        "unavailable",
+        "public-bin-unreadable",
+        "The qualified package's declared public JavaScript bin is missing or unreadable.",
         { packageVersion: metadata.version },
       ),
     };
-  return { packageVersion: metadata.version, bin: resolvedBin };
+  }
+  if (cliPath) {
+    let canonicalCliPath;
+    try {
+      canonicalCliPath = await realpath(cliPath);
+    } catch {
+      canonicalCliPath = null;
+    }
+    if (canonicalCliPath !== canonicalBin)
+      return {
+        result: unavailable(
+          "unsupported",
+          "custom-bin-mismatch",
+          "An explicitly supplied CLI path must resolve to the public bin declared by the qualified package.",
+          { packageVersion: metadata.version },
+        ),
+      };
+  }
+  return { packageVersion: metadata.version, bin: canonicalBin };
 }
 
 async function invoke(provider, root, args, operation, options) {

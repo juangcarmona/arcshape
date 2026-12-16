@@ -24,7 +24,7 @@ Implementation admission records #132 graph/provider stubs at `855fc7313745b2342
 
 ### Public package boundary and supported operations
 
-Qualify exactly the repository-declared `@prodshape/cli` 0.26.0. Resolve its public package metadata and declared JavaScript bin from the target repository installation; execute through `process.execPath` with explicit arguments and repository cwd. An explicitly supplied path remains an explicit test/integration input, not a way to silently accept an unknown package version. No imports of private implementation modules or repository-supplied compatibility code.
+Qualify exactly the repository-declared `@prodshape/cli` 0.26.0. Resolve its public package metadata and declared JavaScript bin from the target repository installation; execute through `process.execPath` with explicit arguments and repository cwd. Compare an explicitly supplied path with the bin's canonical filesystem target so directory symlink aliases to that same public bin remain valid; a different or missing path is rejected. An explicitly supplied path remains an explicit test/integration input, not a way to silently accept an unknown package version. No imports of private implementation modules or repository-supplied compatibility code.
 
 The initial operation table is:
 
