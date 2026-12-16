@@ -32,19 +32,28 @@ Safari/WebKit is excluded by owner choice.
 localized dirty-Git/non-Git recovery, source/target conflict diagnosis, and
 moved/encoded routes with real failed-load retry. The combined runtime passes
 **715 tests in 62 files** at `57ffb7b`. The final test-only refinements pass the same
-seven affected regressions at `013b8e8`; its CLI tree is identical. Schema, format,
+seven affected regressions at `013b8e8`. The later combined graph/query replay passes
+**120 cases** at `ccc90dc`, including repeated current-source drift during impact;
+the CLI tree remains identical. Schema, format,
 lint, types, build, model, changed native strict checks and 644 current OpenSpec
 citations pass. [Exact sources, logs and limits](evidence/recovery-cache-013b8e8/review.json)
 also bind the compact-v2 writer: a small fixture saves 1,010 bytes while old pretty
 caches remain readable without rewrite. This is size evidence, not latency.
 
-Hosted #152 head `d688a376` failed six regression cases on each Windows version.
-The query fixtures are being aligned with Windows native canonical paths; a
-separate graph-cache mismatch remains unexplained. Early Windows replay and
-bounded failure diagnostics retain all assertions and subsequent required suites.
-The final candidate needs fresh hosted checks. The post-merge #151 Windows 22 run
-also exposed an unbound test read hook; its selected-descriptor repair is reviewed,
-without claiming the historical failure's exact cause is established.
+Hosted head `4bd3427` passes six of seven early cases on both Windows versions.
+The remaining graph test tried to rename a file while its descriptor was open;
+Windows refused the fixture mutation with `EPERM`. The physical source, cache and
+returned graph still agreed. Reviewed test-only `8913aeb` moves that replacement
+between path observation and descriptor open, retains exact mutation/content/cache
+checks and passes the combined root replay. Fresh hosted confirmation is pending.
+The earlier post-merge #151 Windows 22 failure exposed a separate unbound test read
+hook; its selected-descriptor repair is reviewed, without claiming the historical
+failure's exact cause is established.
+
+Functional acceptance is now recorded explicitly in the issues: #132 has 7/8
+criteria checked, #139 has 7/8 and #140 has 6/8. Their remaining performance,
+build/render and chronology obligations remain visible; none is closed by this
+partial acceptance.
 
 The latest canonical reduced S/L sample at `4271b0f` spans 1.03–1.40 seconds for S
 and 6.39–8.81 seconds for L, with one sample per query on a shared host.

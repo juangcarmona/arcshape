@@ -13,9 +13,11 @@
     "selectedDescriptorHook": "10546d0e82182c10c83949ee87ad48d671d388a0",
     "windowsCacheDiagnostic": "35b1e17cd8df29939e4d0792837050525a13964e",
     "windowsExpectedPathsAndEarlyCI": "ef7dd68f9dea6122d48ff944fbbc96c40327a777",
-    "explorerProviderEvidence": "5b835f81a11b5c83c7edad0aef2510665141e931"
+    "explorerProviderEvidence": "5b835f81a11b5c83c7edad0aef2510665141e931",
+    "beforeOpenReplacementFixture": "8913aebaff8d8b292b0fe091bea7733b1df10e04",
+    "repeatedImpactSourceDrift": "58710a3106ff498efe3299490cdb1e24a0c3e4ad"
   },
-  "independentReview": "Sol READY for every named source; combined root replay passes. Hosted Windows confirmation remains pending.",
+  "independentReview": "Sol READY for every named source, including 8913aeb and 58710a3; root passes 120 combined affected cases at ccc90dc. Hosted Windows and complete required-matrix confirmation remain pending.",
   "verification": {
     "environment": {
       "platform": "Linux x64",
@@ -39,7 +41,7 @@
       "log": "/home/juan/.cache/arcshape-152-recovery-cache-root/final-seven.log",
       "sha256": "d25dfc64577734c701b78cfbde066d9ceb144384bcd96527035289783c7eeeb5"
     },
-    "runtimeEquivalence": "No packages/cli path differs between full-suite source and final test source.",
+    "runtimeEquivalence": "No packages/cli path differs between full-suite source 57ffb7b and latest affected-file source ccc90dc; CLI tree remains 8a6036a1e509023502337117ec94b9dcf50c03f3.",
     "quality": [
       "schema generation",
       "format",
@@ -75,6 +77,15 @@
         "warnings": 169
       },
       "note": "Active OpenSpec enumeration passes. The wider configured-root scan retains169 historical stale warnings without refreshing old pins; it reports0errors/tampered/unresolved."
+    },
+    "latestAffectedFiles": {
+      "source": "ccc90dcc6febb862024988f69f3a37ecb28f9130",
+      "passed": 120,
+      "files": 2,
+      "seconds": 67.82,
+      "log": "/home/juan/.cache/arcshape-152-recovery-cache-root/preopen-impact-integrated.log",
+      "sha256": "166aa558fd44257f3272cbe7df48a30c36b6400fb9f768b49da41136b58896be",
+      "scope": "Complete graph and query files. Includes one new repeated-current-drift impact case; the earlier 715-case full suite is retained separately."
     }
   },
   "compactCache": {
@@ -91,11 +102,19 @@
     "priorHead": "d688a376ca6b74854f461ec24a60910d4133110e",
     "run": 49903355873,
     "failedJobs": [153796319390, 153796319870],
-    "result": "Six failures on each Windows version. Query hooks did not trigger; the graph replacement hook did trigger1 replacement/4 reads but disk cache remained equal. The graph cause is unresolved. Native expected paths and bounded failure details are test-only refinements, not a claimed Windows fix. An early replay retains all six required matrix cells and subsequent full suites."
+    "result": "Six failures on each Windows version. Query hooks did not trigger; the graph replacement hook did trigger1 replacement/4 reads but disk cache remained equal. The graph cause is unresolved. Native expected paths and bounded failure details are test-only refinements, not a claimed Windows fix. An early replay retains all six required matrix cells and subsequent full suites.",
+    "observedFollowup": {
+      "source": "4bd342770906a64c76ff483256f9c3efbc35db22",
+      "run": 49913948156,
+      "failedJobs": [153834441704, 153834441475],
+      "result": "Both Windows jobs pass six of seven early cases. The graph fixture records EPERM from rename, one attempted and zero completed replacements, and unchanged physical source bytes. This establishes ineffective fixture mutation rather than a runtime cache mismatch.",
+      "repair": "Reviewed test-only source 8913aeb replaces the file after production path observation and before descriptor open. It asserts four opens/three reads for one replacement and two opens/zero reads on exhaustion, preserving mutation-error, physical-byte, digest and cache oracles. It does not claim portable replacement while a file is already open.",
+      "hostedRepairConfirmation": "Pending at the new head; prior failed job evidence remains retained."
+    }
   },
   "remaining": [
     "Hosted checks for the new head",
-    "Unknown Windows graph-cache mismatch cause",
+    "Hosted Windows confirmation of the before-open replacement fixture and the complete required matrix",
     "Upgrade3.3/3.4 complete installed/platform acceptance",
     "Graph1.1 historical chronology and6.4 full performance qualification",
     "Remaining owned Explorer/rendering and compatibility acceptance",
