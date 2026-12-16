@@ -142,11 +142,14 @@ describe("architecture publication stable artifact routing", () => {
         try {
           const page = await browser.newPage();
           let unitRequests = 0;
+          let generatedUnitRequests = 0;
           const unitStatuses = [];
           const unitSuffix = `/units/${unit.key}.js`;
           page.on("request", (request) => {
-            if (new URL(request.url()).pathname.endsWith(unitSuffix))
-              unitRequests += 1;
+            const pathname = new URL(request.url()).pathname;
+            if (pathname.includes("/units/") && pathname.endsWith(".js"))
+              generatedUnitRequests += 1;
+            if (pathname.endsWith(unitSuffix)) unitRequests += 1;
           });
           page.on("response", (response) => {
             if (new URL(response.url()).pathname.endsWith(unitSuffix))
@@ -162,7 +165,7 @@ describe("architecture publication stable artifact routing", () => {
           await playwrightExpect(page.locator(".doc")).toContainText(
             "This route is not included in the publication.",
           );
-          expect(unitRequests).toBe(0);
+          expect(generatedUnitRequests).toBe(0);
 
           await page.goto(`${baseUrl}index.html#/explorer?a=light`);
           const target = page.locator(
