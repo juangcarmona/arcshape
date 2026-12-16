@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import {
   mkdir,
   mkdtemp,
+  realpath,
   readFile,
   readdir,
   rm,
@@ -82,6 +83,10 @@ const graph = {
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const tempRoots = [];
+
+async function createCanonicalTempDirectory(prefix) {
+  return realpath(await mkdtemp(join(tmpdir(), prefix)));
+}
 
 afterEach(async () => {
   await Promise.all(
@@ -270,7 +275,9 @@ describe("architecture publication projection", () => {
 
 describe("generated publication contract", () => {
   it("loads only the sections declared by the shared project profile", async () => {
-    const root = await mkdtemp(join(tmpdir(), "arcshape-139-partial-profile-"));
+    const root = await createCanonicalTempDirectory(
+      "arcshape-139-partial-profile-",
+    );
     tempRoots.push(root);
     await writeReaderFixture(root, "docs/architecture", "Partial profile", {
       sectionNumbers: ["01"],
@@ -295,7 +302,7 @@ describe("generated publication contract", () => {
   });
 
   it("reports narrative sections even when the graph has no typed artifacts", async () => {
-    const root = await mkdtemp(join(tmpdir(), "arcshape-139-legacy-"));
+    const root = await createCanonicalTempDirectory("arcshape-139-legacy-");
     tempRoots.push(root);
     await writeReaderFixture(root, "docs/architecture", "Legacy narrative");
     execFileSync("git", ["init", "-q"], { cwd: root });
@@ -360,10 +367,12 @@ describe("generated publication contract", () => {
   }, 120_000);
 
   it("builds graph and bodies from the selected implicit custom reader root", async () => {
-    const root = await mkdtemp(join(tmpdir(), "arcshape-139-custom-root-"));
+    const root = await createCanonicalTempDirectory(
+      "arcshape-139-custom-root-",
+    );
     tempRoots.push(root);
-    const output = await mkdtemp(
-      join(tmpdir(), "arcshape-139-custom-publication-"),
+    const output = await createCanonicalTempDirectory(
+      "arcshape-139-custom-publication-",
     );
     tempRoots.push(output);
     await writeReaderFixture(root, "docs/architecture", "Default graph");
@@ -458,7 +467,7 @@ describe("generated publication contract", () => {
   }, 120_000);
 
   it("retries one changed-source publication and preserves the prior snapshot after a second race", async () => {
-    const root = await mkdtemp(join(tmpdir(), "arcshape-139-race-"));
+    const root = await createCanonicalTempDirectory("arcshape-139-race-");
     tempRoots.push(root);
     await writeReaderFixture(root, "docs/architecture", "Race fixture");
     const output = join(root, "published.html");
@@ -734,7 +743,7 @@ describe("generated publication contract", () => {
 });
 
 async function makeFcoreRepository() {
-  const root = await mkdtemp(join(tmpdir(), "arcshape-139-fcore-"));
+  const root = await createCanonicalTempDirectory("arcshape-139-fcore-");
   tempRoots.push(root);
   const architecture = join(root, "docs/architecture");
   await mkdir(architecture, { recursive: true });
