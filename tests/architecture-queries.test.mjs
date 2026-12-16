@@ -55,6 +55,12 @@ const canonicalDecisionBindingsIntegrationTimeoutMs =
     : 5_000;
 const impactIntegrationTest = (title, run) =>
   it(title, run, canonicalDecisionBindingsIntegrationTimeoutMs);
+const sourceInventoryIntegrationTest = (title, run) =>
+  it(title, run, canonicalDecisionBindingsIntegrationTimeoutMs);
+const hiddenSourceStateTitle =
+  "leaves hidden, ignored, untracked, index, cache, ignore, and checkpoint state unchanged";
+const staleIndexArtifactTitle =
+  "A03 AC5 discovers a new untracked artifact from stale index state without writing";
 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "arcshape-query-"));
@@ -825,7 +831,7 @@ describe("bounded architecture queries", () => {
     }
   });
 
-  it("leaves hidden, ignored, untracked, index, cache, ignore, and checkpoint state unchanged", async () => {
+  sourceInventoryIntegrationTest(hiddenSourceStateTitle, async () => {
     const root = await fixture();
     try {
       await mkdir(join(root, ".git"), { recursive: true });
@@ -1045,7 +1051,7 @@ describe("bounded architecture queries", () => {
     }
   });
 
-  it("A03 AC5 discovers a new untracked artifact from stale index state without writing", async () => {
+  sourceInventoryIntegrationTest(staleIndexArtifactTitle, async () => {
     const root = await fixture();
     const git = (args) =>
       execFileSync("git", args, {
