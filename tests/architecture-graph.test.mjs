@@ -34,6 +34,7 @@ import {
 } from "../packages/cli/src/architecture-artifacts/graph.mjs";
 import { RELATIONSHIPS } from "../packages/cli/src/architecture-artifacts/registry.mjs";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
+import { evaluateArchitectureCitationSources } from "../packages/cli/src/architecture-artifacts/citations/verify.mjs";
 import { digestEvidenceBytes } from "../packages/cli/src/architecture-artifacts/evidence/digest.mjs";
 
 const block = (id) =>
@@ -1130,6 +1131,139 @@ describe("architecture graph inventory and index", () => {
           code: "PROPOSAL_BASE_STALE",
           file: "docs/architecture/01-introduction/a.md",
           message: expect.stringContaining("found sha256-v1:"),
+        }),
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("evaluates citations from the coherent virtual consumer set for overlays", async () => {
+    const root = await project();
+    try {
+      await mkdir(join(root, "readers"), { recursive: true });
+      await mkdir(join(root, ".arcshape"), { recursive: true });
+      await writeFile(
+        join(root, ".arcshape/config.yaml"),
+        "schema: arcshape/v1\nconsumer-roots: [docs/architecture, readers]\n",
+      );
+      const sourceA = join(root, "docs/architecture/01-introduction/a.md");
+      const sourceB = join(root, "docs/architecture/01-introduction/b.md");
+      const externalConsumer = join(root, "readers/consumer.md");
+      const badHash = `sha256-v1:${"0".repeat(64)}`;
+      const oldPin = `<!-- arcshape:cite id="a" hash="${badHash}" -->`;
+      const externalPin = `<!-- arcshape:cite id="b" hash="${badHash}" -->`;
+      await writeFile(sourceA, block("a"));
+      await writeFile(sourceB, block("b").replace("Body b", oldPin));
+      await writeFile(externalConsumer, externalPin);
+
+      const base = await compileArchitectureGraph(root);
+      expect(base.diagnostics).toEqual([]);
+      const baseDigest = base.graph.nodes.find(
+        ({ id }) => id === "arcshape:b",
+      ).sourceDigest;
+      const baseBytes = new Map();
+      for (const item of base.scope.inventory)
+        baseBytes.set(item.path, await readScopedSource(base.scope, item));
+      const evaluate = async (overlay) => {
+        const sourceBytes = new Map(baseBytes);
+        for (const [path, bytes] of overlay.sourceBytes ?? [])
+          sourceBytes.set(path, bytes);
+        return evaluateArchitectureCitationSources({
+          graph: overlay.graph,
+          scope: overlay.scope,
+          sourceBytes,
+          source: "proposal-test",
+        });
+      };
+
+      const empty = await createProposalGraph(base.graph, [], { root });
+      expect(empty.baseScope.inventory).toEqual(base.scope.inventory);
+      const baselineCitations = await evaluate(empty);
+      const currentCitations = evaluateArchitectureCitationSources({
+        graph: base.graph,
+        scope: base.scope,
+        sourceBytes: baseBytes,
+        source: "current-test",
+      });
+      expect(baselineCitations.citations).toEqual(currentCitations.citations);
+      expect(baselineCitations.citations).toContainEqual(
+        expect.objectContaining({
+          consumer: "docs/architecture/01-introduction/b.md",
+          status: "stale",
+        }),
+      );
+
+      const removed = await createProposalGraph(base.graph, [], {
+        root,
+        removals: ["arcshape:b"],
+        expectBase: [`arcshape:b=${baseDigest}`],
+      });
+      expect(removed.diagnostics).toEqual([]);
+      expect(removed.scope.inventory.map(({ path }) => path)).not.toContain(
+        "docs/architecture/01-introduction/b.md",
+      );
+      const removalCitations = await evaluate(removed);
+      expect(
+        removalCitations.citations.some(
+          ({ consumer }) =>
+            consumer === "docs/architecture/01-introduction/b.md",
+        ),
+      ).toBe(false);
+      expect(removalCitations.citations).toContainEqual(
+        expect.objectContaining({
+          consumer: "readers/consumer.md",
+          targetId: "arcshape:b",
+          status: "missing",
+        }),
+      );
+
+      const proposalPath = join(root, "proposal-b.md");
+      await writeFile(
+        proposalPath,
+        `---\nid: b\ntype: context-definition\ntitle: replacement\nsummary: replacement\narc42-section: "01"\nstatus: proposed\ncategory: purpose\ndefinition: replacement\nreplaces:\n  id: arcshape:b\n  hash: ${baseDigest}\n---\nClean replacement.\n`,
+      );
+      const replacement = await createProposalGraph(
+        base.graph,
+        [proposalPath],
+        { root, expectBase: [`arcshape:b=${baseDigest}`] },
+      );
+      expect(replacement.diagnostics).toEqual([]);
+      expect(replacement.scope.inventory.map(({ path }) => path)).not.toContain(
+        "docs/architecture/01-introduction/b.md",
+      );
+      expect(
+        replacement.scope.inventory.find(({ path }) => path === "proposal-b.md")
+          .roles,
+      ).toContain("consumer");
+      const replacementCitations = await evaluate(replacement);
+      expect(
+        replacementCitations.citations.some(
+          ({ consumer }) =>
+            consumer === "docs/architecture/01-introduction/b.md",
+        ),
+      ).toBe(false);
+
+      const additionPath = join(root, "private/proposal-c.md");
+      await mkdir(join(root, "private"), { recursive: true });
+      await writeFile(
+        additionPath,
+        `---\nid: c\ntype: context-definition\ntitle: addition\nsummary: addition\narc42-section: "01"\nstatus: proposed\ncategory: purpose\ndefinition: addition\n---\n${`<!-- arcshape:cite id="a" hash="${badHash}" -->`}\n`,
+      );
+      const addition = await createProposalGraph(base.graph, [additionPath], {
+        root,
+      });
+      expect(addition.diagnostics).toEqual([]);
+      expect(
+        addition.scope.inventory.find(
+          ({ path }) => path === "private/proposal-c.md",
+        ).roles,
+      ).toContain("consumer");
+      expect((await evaluate(addition)).citations).toContainEqual(
+        expect.objectContaining({
+          consumer: "private/proposal-c.md",
+          targetId: "arcshape:a",
+          status: "stale",
         }),
       );
     } finally {

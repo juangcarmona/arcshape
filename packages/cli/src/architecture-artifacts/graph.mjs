@@ -1611,6 +1611,7 @@ export async function createProposalGraph(
     return {
       graph: baseGraph,
       scope: { ...current, inventory: baseGraph.inventory },
+      baseScope: current,
       sourceBytes: proposalSourceBytes,
       sourceGuards,
       diagnostics: [],
@@ -1620,8 +1621,15 @@ export async function createProposalGraph(
     .filter((node) => !removals.has(node.id) && !overlay.has(node.id))
     .map((node) => node.metadata);
   artifacts.push(...overlay.values());
+  const supersededSources = new Set(
+    [...new Set([...removals, ...overlay.keys()])]
+      .map((id) => baseById.get(id)?.source)
+      .filter(Boolean),
+  );
   const inventoryByPath = new Map(
-    baseGraph.inventory.map((item) => [item.path, { ...item }]),
+    baseGraph.inventory
+      .filter((item) => !supersededSources.has(item.path))
+      .map((item) => [item.path, { ...item }]),
   );
   for (const artifact of overlay.values()) {
     const bytes = proposalSourceBytes.get(artifact.file);
@@ -1632,9 +1640,7 @@ export async function createProposalGraph(
       bytes: bytes.length,
       digest: proposalSourceDigests.get(artifact.file),
       rawDigest: `sha256:${sha256(bytes)}`,
-      roles: [...new Set([...(existing?.roles ?? []), "architecture"])].sort(
-        (left, right) => left.localeCompare(right, "en"),
-      ),
+      roles: ["architecture", "consumer"],
       classification: "typed-artifact",
     });
   }
@@ -1670,6 +1676,7 @@ export async function createProposalGraph(
   return {
     graph: { ...compiled.graph, overlayFingerprint },
     scope: proposalScope,
+    baseScope: current,
     sourceBytes: proposalSourceBytes,
     sourceGuards,
     diagnostics: [],
