@@ -805,6 +805,51 @@ describe("architecture graph inventory and index", () => {
     }
   });
 
+  it("compiles a cache miss from its bounded initial source capture", async () => {
+    const root = await project();
+    const sourcePath = join(
+      root,
+      "docs/architecture/01-introduction/current.md",
+    );
+    const source = block("current");
+    try {
+      await writeFile(sourcePath, source);
+      const originalOpen = fsPromises.open;
+      let sourceReads = 0;
+      fsPromises.open = async (path, ...args) => {
+        if (String(path) === sourcePath) sourceReads += 1;
+        return originalOpen(path, ...args);
+      };
+      syncBuiltinESMExports();
+      let loaded;
+      try {
+        loaded = await loadFreshArchitectureGraph(
+          root,
+          {},
+          { captureArchitectureSourceBytes: true },
+        );
+      } finally {
+        fsPromises.open = originalOpen;
+        syncBuiltinESMExports();
+      }
+
+      expect(loaded.source).toBe("memory");
+      expect(loaded.graph.nodes.map(({ id }) => id)).toEqual([
+        "arcshape:current",
+      ]);
+      expect(
+        loaded.sourceByteCapture.entries.get(
+          "docs/architecture/01-introduction/current.md",
+        ).bytes,
+      ).toEqual(Buffer.from(source));
+      // One inventory read captures the bytes used by the pure compiler; the
+      // second is the full-inventory freshness barrier before returning.
+      expect(sourceReads).toBe(2);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("preserves sequential traversal diagnostic order across containment batches", async () => {
     const root = await project();
     const outside = await mkdtemp(join(tmpdir(), "arcshape-outside-"));

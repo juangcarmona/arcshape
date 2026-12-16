@@ -199,6 +199,53 @@ if (operation === "inspect") {
 }
 
 describe("bounded architecture queries", () => {
+  it("keeps proposal impact on the existing verified query path", async () => {
+    const root = await fixture();
+    const sourcePath = join(
+      root,
+      "docs/architecture/f-core/artifacts/ADR-0002.md",
+    );
+    const source = await readFile(sourcePath, "utf8");
+    const digest = computeArchitectureDigestV1(Buffer.from(source));
+    const proposalPath = join(root, "proposal.md");
+    await writeFile(
+      proposalPath,
+      source
+        .replace(
+          "status: current\n",
+          `status: current\nreplaces:\n  id: arcshape:ADR-0002\n  hash: ${digest}\n`,
+        )
+        .replace(
+          "Persist retry identity with reservation outcomes",
+          "Proposed retry identity for transaction gate",
+        ),
+    );
+
+    let output = "";
+    let error = "";
+    const result = await runArchitectureQueryForCLI(
+      [
+        "impact",
+        "--id",
+        "IF-RESERVE",
+        "--proposal",
+        proposalPath,
+        "--expect-base",
+        `arcshape:ADR-0002=${digest}`,
+        "--format",
+        "json",
+      ],
+      {
+        root,
+        stdout: { write: (value) => (output += value) },
+        stderr: { write: (value) => (error += value) },
+      },
+    );
+    expect(result.exitCode, `${error}\n${output}`).toBe(0);
+    expect(JSON.parse(output).states.proposed.state).toBe("available");
+    await rm(root, { recursive: true, force: true });
+  });
+
   it("keeps CLI sync inventory output equal to the async library query", async () => {
     const root = await fixture();
     const inventoryFile = join(
@@ -232,11 +279,237 @@ describe("bounded architecture queries", () => {
         stderr: { write: (value) => (error += value) },
       });
       expect({ ...cli, output, error }).toEqual(library);
-      expect(syncInventoryReads).toBe(3);
+      // One captured inventory supplies the query, and one full inventory
+      // confirms it after result construction.
+      expect(syncInventoryReads).toBe(2);
     } finally {
       fs.openSync = originalOpenSync;
       syncBuiltinESMExports();
       await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("retries a source-derived not-found when snapshot B changes", async () => {
+    const root = await fixture();
+    const sourcePath = fs.realpathSync(
+      join(root, "docs/architecture/f-core/artifacts/ADR-0000.md"),
+    );
+    const changedPath = join(
+      root,
+      "docs/architecture/f-core/artifacts/ADR-0002.md",
+    );
+    const originalOpenSync = fs.openSync;
+    const originalReadFileSync = fs.readFileSync;
+    const openedPaths = new Map();
+    let sourceReads = 0;
+    let changed = false;
+    fs.openSync = (path, ...args) => {
+      const descriptor = originalOpenSync(path, ...args);
+      openedPaths.set(descriptor, String(path));
+      return descriptor;
+    };
+    fs.readFileSync = (descriptor, ...args) => {
+      const bytes = originalReadFileSync(descriptor, ...args);
+      if (openedPaths.get(descriptor) === sourcePath) sourceReads++;
+      if (
+        !changed &&
+        sourceReads === 2 &&
+        openedPaths.get(descriptor) === sourcePath
+      ) {
+        changed = true;
+        const source = fs.readFileSync(changedPath, "utf8");
+        fs.writeFileSync(
+          changedPath,
+          source.replace(
+            "title: Persist retry identity",
+            "title: Persist retry identity refreshed",
+          ),
+        );
+      }
+      return bytes;
+    };
+    syncBuiltinESMExports();
+    try {
+      let output = "";
+      let error = "";
+      const result = await runArchitectureQueryForCLI(
+        ["artifacts", "show", "NOT-PRESENT", "--format", "json"],
+        {
+          root,
+          stdout: { write: (value) => (output += value) },
+          stderr: { write: (value) => (error += value) },
+        },
+      );
+      expect(changed).toBe(true);
+      expect(sourceReads).toBe(4);
+      expect(result.exitCode, `${error} ${output}`).toBe(1);
+      expect(output).toBe("");
+      expect(error).toContain("ARTIFACT_NOT_FOUND");
+    } finally {
+      fs.openSync = originalOpenSync;
+      fs.readFileSync = originalReadFileSync;
+      syncBuiltinESMExports();
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("retries when config or consumer inventory changes between observations", async () => {
+    for (const change of [
+      "config-bytes",
+      "consumer-added",
+      "consumer-removed",
+    ]) {
+      const root = await fixture();
+      const configPath = join(root, ".arcshape/config.yaml");
+      const consumerRoot = join(root, "design-readers");
+      const existingConsumer = join(consumerRoot, "consumer.md");
+      await mkdir(join(root, ".arcshape"), { recursive: true });
+      await mkdir(consumerRoot, { recursive: true });
+      await writeFile(
+        configPath,
+        "schema: arcshape/v1\narchitecture-roots: [docs/architecture]\nconsumer-roots: [design-readers]\n",
+      );
+      if (change === "consumer-removed")
+        await writeFile(existingConsumer, "Existing consumer bytes.\n");
+
+      const sourcePath = fs.realpathSync(
+        join(root, "docs/architecture/f-core/artifacts/ADR-0000.md"),
+      );
+      const originalOpenSync = fs.openSync;
+      const originalReadFileSync = fs.readFileSync;
+      const openedPaths = new Map();
+      let sourceReads = 0;
+      let changed = false;
+      fs.openSync = (path, ...args) => {
+        const descriptor = originalOpenSync(path, ...args);
+        openedPaths.set(descriptor, String(path));
+        return descriptor;
+      };
+      fs.readFileSync = (descriptor, ...args) => {
+        const bytes = originalReadFileSync(descriptor, ...args);
+        if (openedPaths.get(descriptor) === sourcePath) {
+          sourceReads++;
+          if (!changed && sourceReads === 1) {
+            changed = true;
+            if (change === "config-bytes")
+              fs.writeFileSync(
+                configPath,
+                `${fs.readFileSync(configPath, "utf8")}# concurrent config edit\n`,
+              );
+            else if (change === "consumer-added")
+              fs.writeFileSync(
+                join(consumerRoot, "added.md"),
+                "New consumer bytes.\n",
+              );
+            else fs.unlinkSync(existingConsumer);
+          }
+        }
+        return bytes;
+      };
+      syncBuiltinESMExports();
+      try {
+        let output = "";
+        let error = "";
+        const result = await runArchitectureQueryForCLI(
+          ["artifacts", "list", "--format", "json"],
+          {
+            root,
+            stdout: { write: (value) => (output += value) },
+            stderr: { write: (value) => (error += value) },
+          },
+        );
+        expect(changed).toBe(true);
+        expect(sourceReads).toBe(4);
+        expect(result.exitCode, `${error}\n${output}`).toBe(0);
+        expect(error).toBe("");
+        expect(JSON.parse(output).scope.consumer).toEqual(["design-readers"]);
+      } finally {
+        fs.openSync = originalOpenSync;
+        fs.readFileSync = originalReadFileSync;
+        syncBuiltinESMExports();
+        await rm(root, { recursive: true, force: true });
+      }
+    }
+  });
+
+  it("rechecks selected external evidence after snapshot B and retries once", async () => {
+    for (const repeatedChange of [false, true]) {
+      const root = await fixture();
+      const evidencePath = join(root, "evidence/decision-proof.bin");
+      const sourcePath = fs.realpathSync(
+        join(root, "docs/architecture/f-core/artifacts/ADR-0000.md"),
+      );
+      const artifactPath = join(
+        root,
+        "docs/architecture/f-core/artifacts/BLK-reservation.md",
+      );
+      const initialEvidence = Buffer.from("accepted proof");
+      const originalOpenSync = fs.openSync;
+      const originalReadFileSync = fs.readFileSync;
+      const openedPaths = new Map();
+      let sourceReads = 0;
+      let mutations = 0;
+      try {
+        await mkdir(join(root, "evidence"), { recursive: true });
+        await writeFile(evidencePath, initialEvidence);
+        const digest = `sha256:${createHash("sha256")
+          .update(initialEvidence)
+          .digest("hex")}`;
+        const source = await readFile(artifactPath, "utf8");
+        await writeFile(
+          artifactPath,
+          source.replace(
+            "status: current\n",
+            `status: current\nevidence:\n  - path: evidence/decision-proof.bin\n    digest: ${digest}\n`,
+          ),
+        );
+        fs.openSync = (path, ...args) => {
+          const descriptor = originalOpenSync(path, ...args);
+          openedPaths.set(descriptor, String(path));
+          return descriptor;
+        };
+        fs.readFileSync = (descriptor, ...args) => {
+          const bytes = originalReadFileSync(descriptor, ...args);
+          if (openedPaths.get(descriptor) === sourcePath) {
+            sourceReads++;
+            if (sourceReads === 2 || (repeatedChange && sourceReads === 4)) {
+              mutations++;
+              fs.writeFileSync(
+                evidencePath,
+                Buffer.from(`changed proof ${mutations}`),
+              );
+            }
+          }
+          return bytes;
+        };
+        syncBuiltinESMExports();
+        let output = "";
+        let error = "";
+        const result = await runArchitectureQueryForCLI(
+          ["artifacts", "show", "BLK-reservation", "--format", "json"],
+          {
+            root,
+            stdout: { write: (value) => (output += value) },
+            stderr: { write: (value) => (error += value) },
+          },
+        );
+        expect(sourceReads).toBe(4);
+        expect(mutations).toBe(repeatedChange ? 2 : 1);
+        if (repeatedChange) {
+          expect(result.exitCode).toBe(1);
+          expect(output).toBe("");
+          expect(error).toContain("SOURCE_CHANGED");
+        } else {
+          expect(result.exitCode, `${error}\n${output}`).toBe(0);
+          expect(error).toBe("");
+          expect(JSON.parse(output).items[0].evidence[0].state).toBe("changed");
+        }
+      } finally {
+        fs.openSync = originalOpenSync;
+        fs.readFileSync = originalReadFileSync;
+        syncBuiltinESMExports();
+        await rm(root, { recursive: true, force: true });
+      }
     }
   });
 
@@ -286,6 +559,7 @@ describe("bounded architecture queries", () => {
       const inventory = await runCli(["artifacts", "list", "--format", "json"]);
       const impact = await runCli(impactArgs);
 
+      expect(inventory.citationSourceSyncReads).toBe(2);
       expect(impact.citationSourceSyncReads).toBe(
         inventory.citationSourceSyncReads,
       );
@@ -362,6 +636,98 @@ describe("bounded architecture queries", () => {
       "consumer",
     ]);
   });
+
+  it("falls back to the verified loader when the source capture exceeds its byte cap", async () => {
+    const root = await fixture();
+    try {
+      await mkdir(join(root, ".arcshape"), { recursive: true });
+      await mkdir(join(root, "design-readers"), { recursive: true });
+      await writeFile(
+        join(root, ".arcshape/config.yaml"),
+        "schema: arcshape/v1\narchitecture-roots: [docs/architecture]\nconsumer-roots: [design-readers]\n",
+      );
+      await writeFile(
+        join(root, "design-readers/large-consumer.md"),
+        Buffer.alloc(64 * 1024 * 1024 + 1, 0x61),
+      );
+      const args = ["artifacts", "list", "--format", "json"];
+      const library = await query(root, args);
+      let output = "";
+      let error = "";
+      const result = await runArchitectureQueryForCLI(args, {
+        root,
+        stdout: { write: (value) => (output += value) },
+        stderr: { write: (value) => (error += value) },
+      });
+      expect({ ...result, output, error }).toEqual(library);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 120_000);
+
+  it("retries capture fallback when the verified loader cannot return an A/B scope", async () => {
+    const root = await fixture();
+    const sourcePath = fs.realpathSync(
+      join(root, "docs/architecture/f-core/artifacts/ADR-0000.md"),
+    );
+    const originalOpenSync = fs.openSync;
+    const originalReadFileSync = fs.readFileSync;
+    const originalWriteFileSync = fs.writeFileSync;
+    const mutationOpens = new Set([3, 5, 8, 10]);
+    const mutations = [];
+    let currentSourceBytes = originalReadFileSync(sourcePath);
+    let sourceOpens = 0;
+    try {
+      await mkdir(join(root, ".arcshape"), { recursive: true });
+      await mkdir(join(root, "design-readers"), { recursive: true });
+      await writeFile(
+        join(root, ".arcshape/config.yaml"),
+        "schema: arcshape/v1\narchitecture-roots: [docs/architecture]\nconsumer-roots: [design-readers]\n",
+      );
+      await writeFile(
+        join(root, "design-readers/large-consumer.md"),
+        Buffer.alloc(64 * 1024 * 1024 + 1, 0x61),
+      );
+      fs.openSync = (path, ...args) => {
+        if (String(path) === sourcePath) {
+          sourceOpens++;
+          if (mutationOpens.has(sourceOpens)) {
+            currentSourceBytes = Buffer.concat([
+              currentSourceBytes,
+              Buffer.from(`\nConcurrent edit ${sourceOpens}.\n`),
+            ]);
+            const temporaryPath = `${sourcePath}.concurrent-edit`;
+            originalWriteFileSync(temporaryPath, currentSourceBytes);
+            fs.renameSync(temporaryPath, sourcePath);
+            mutations.push(sourceOpens);
+          }
+        }
+        const descriptor = originalOpenSync(path, ...args);
+        return descriptor;
+      };
+      syncBuiltinESMExports();
+      let output = "";
+      let error = "";
+      const result = await runArchitectureQueryForCLI(
+        ["artifacts", "list", "--format", "json"],
+        {
+          root,
+          stdout: { write: (value) => (output += value) },
+          stderr: { write: (value) => (error += value) },
+        },
+      );
+      expect(result.exitCode).toBe(1);
+      expect(output).toBe("");
+      expect(error).toContain("SOURCE_CHANGED");
+      expect(error).not.toContain("QUERY_FAILED");
+      expect(mutations).toEqual([3, 5]);
+      expect(sourceOpens).toBeGreaterThanOrEqual(5);
+    } finally {
+      fs.openSync = originalOpenSync;
+      syncBuiltinESMExports();
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 120_000);
 
   it("keeps metadata discovery body-free and applies repeatable filters as OR within AND across", async () => {
     const root = await fixture();

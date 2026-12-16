@@ -7,6 +7,7 @@ import {
   selectArchitectureLifecycle,
   verifyArchitectureGraphSnapshot,
 } from "./graph.mjs";
+import { runArchitectureGraphQueryTransaction } from "./graph-core.mjs";
 import { clearVerifiedSourceCapture } from "./verified-source-capture.mjs";
 import { loadHistoricalArchitectureGraph } from "./history.mjs";
 import { computeArchitectureDigestV1 } from "./citations/digest-v1.mjs";
@@ -2215,14 +2216,21 @@ function boundedShow(base, item, format, maxBytes) {
   };
 }
 
-async function selectedBody(scope, graph, item) {
+async function selectedBody(scope, graph, item, sourceByteCapture) {
   const node = graph.nodes.find((candidate) => candidate.id === item.id);
   const inventory = graph.inventory.find(
     (candidate) => candidate.path === node.source,
   );
   if (!node || !inventory || !node.bodyByteRange)
     throw new Error("SOURCE_CHANGED");
-  const bytes = await readScopedSource(scope, inventory);
+  const captured = sourceByteCapture?.entries?.get(node.source);
+  const bytes =
+    captured &&
+    captured.rawDigest === inventory.rawDigest &&
+    captured.byteLength === inventory.bytes &&
+    captured.bytes.length === inventory.bytes
+      ? captured.bytes
+      : await readScopedSource(scope, inventory);
   const { offset, length } = node.bodyByteRange;
   return {
     body: bytes.subarray(offset, offset + length).toString("utf8"),
@@ -2273,15 +2281,22 @@ async function addEvidence(scope, node) {
   };
 }
 
-async function confirmSelectedBytes(scope, graph, items) {
+async function confirmSelectedBytes(
+  scope,
+  graph,
+  items,
+  { architectureSourcesIncluded = false } = {},
+) {
   const byId = new Map(graph.nodes.map((node) => [node.id, node]));
   for (const item of items) {
-    const selected = await selectedBody(scope, graph, item);
-    if (`sha256:${sha256(selected.bytes)}` !== selected.inventory.rawDigest)
-      throw Object.assign(new Error("SOURCE_CHANGED"), {
-        code: "SOURCE_CHANGED",
-      });
     const node = byId.get(item.id);
+    if (!architectureSourcesIncluded) {
+      const selected = await selectedBody(scope, graph, item);
+      if (`sha256:${sha256(selected.bytes)}` !== selected.inventory.rawDigest)
+        throw Object.assign(new Error("SOURCE_CHANGED"), {
+          code: "SOURCE_CHANGED",
+        });
+    }
     for (const [index, ref] of (node.metadata.evidence ?? [])
       .slice(0, 20)
       .entries()) {
@@ -2302,6 +2317,10 @@ async function confirmSnapshot(
   items = [],
   internalOptions = {},
 ) {
+  if (internalOptions.queryTransaction?.deferred) {
+    internalOptions.queryTransaction.selectedItems.push(...items);
+    return;
+  }
   const confirmed = await verifyArchitectureGraphSnapshot(
     snapshot,
     undefined,
@@ -2316,35 +2335,39 @@ async function confirmSnapshot(
   await confirmSelectedBytes(scope, graph, items);
 }
 
+function graphStatusesForQuery(command, query) {
+  if (command === "impact") return CURRENT_STATUSES;
+  if (
+    command === "artifacts" &&
+    query.positional[0] === "show" &&
+    !query.filters.status.length
+  )
+    return ["draft", "proposed", "current", "superseded", "retired"];
+  if (command === "context" && query.purpose === "decision")
+    return ["draft", "proposed", "current", "superseded", "retired"];
+  return query.filters.status.length ? query.filters.status : ["current"];
+}
+
 async function executeAttempt(root, command, query, internalOptions = {}) {
   const statuses = query.filters.status.length
     ? query.filters.status
     : ["current"];
-  const graphStatuses =
-    command === "impact"
-      ? CURRENT_STATUSES
-      : command === "artifacts" &&
-          query.positional[0] === "show" &&
-          !query.filters.status.length
-        ? ["draft", "proposed", "current", "superseded", "retired"]
-        : command === "context" &&
-            query.purpose === "decision" &&
-            !query.filters.status.length
-          ? ["draft", "proposed", "current", "superseded", "retired"]
-          : command === "context" && query.purpose === "decision"
-            ? ["draft", "proposed", "current", "superseded", "retired"]
-            : statuses;
+  const graphStatuses = graphStatusesForQuery(command, query);
   const loadOptions =
     command === "impact" && internalOptions.reuseImpactSourceBytes
       ? { ...internalOptions, captureArchitectureSourceBytes: true }
       : internalOptions;
-  const loaded = await loadFreshArchitectureGraph(
-    root,
-    { statuses: graphStatuses },
-    loadOptions,
-  );
-  if (loadOptions !== internalOptions)
-    internalOptions.impactSourceCapture = loaded.sourceByteCapture;
+  const loaded =
+    internalOptions.preloadedSnapshot ??
+    (await loadFreshArchitectureGraph(
+      root,
+      { statuses: graphStatuses },
+      loadOptions,
+    ));
+  if (loadOptions !== internalOptions || internalOptions.preloadedSnapshot)
+    internalOptions.impactSourceCapture =
+      internalOptions.queryTransaction?.sourceByteCapture ??
+      loaded.sourceByteCapture;
   if (!loaded.graph)
     return {
       error: loaded.diagnostics ?? [
@@ -2842,7 +2865,12 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
           ],
           exitCode: 1,
         };
-      const selected = await selectedBody(scope, graph, { id: node.id });
+      const selected = await selectedBody(
+        scope,
+        graph,
+        { id: node.id },
+        internalOptions.queryTransaction?.sourceByteCapture,
+      );
       const body = node.bodyByteRange
         ? selected.bytes
             .subarray(
@@ -3091,7 +3119,12 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
     for (const item of candidates) {
       try {
         const node = sourceById.get(item.id);
-        const selectedSource = await selectedBody(scope, graph, item);
+        const selectedSource = await selectedBody(
+          scope,
+          graph,
+          item,
+          internalOptions.queryTransaction?.sourceByteCapture,
+        );
         const body = node.bodyByteRange
           ? selectedSource.bytes
               .subarray(
@@ -3386,15 +3419,43 @@ async function runArchitectureQueryInternal(
         exitCode: 2,
       });
     query = parseOptions(tail, command);
+    const useGraphTransaction =
+      internalOptions.useGraphTransaction &&
+      !query.against &&
+      query.proposalFiles.length === 0 &&
+      query.removals.length === 0 &&
+      query.expectBase.length === 0 &&
+      !query.includeProduct;
     for (let attempt = 0; attempt < 2; attempt++) {
       const attemptOptions = { ...internalOptions };
       try {
-        const result = await executeAttempt(
-          root,
-          command,
-          query,
-          attemptOptions,
-        );
+        const execute = (snapshot, queryTransaction) =>
+          executeAttempt(root, command, query, {
+            ...attemptOptions,
+            preloadedSnapshot: snapshot,
+            queryTransaction,
+          });
+        const result = useGraphTransaction
+          ? await runArchitectureGraphQueryTransaction(
+              root,
+              { statuses: graphStatusesForQuery(command, query) },
+              attemptOptions,
+              execute,
+              (loaded, selectedItems) =>
+                loaded.graph
+                  ? confirmSelectedBytes(
+                      loaded.scope,
+                      loaded.graph,
+                      selectedItems,
+                      {
+                        architectureSourcesIncluded: Boolean(
+                          loaded.sourceByteCapture,
+                        ),
+                      },
+                    )
+                  : undefined,
+            )
+          : await executeAttempt(root, command, query, attemptOptions);
         if (result.output) stdout.write(result.output);
         else if (result.error)
           writeBoundedDiagnostics(stderr, result.error, query.maxBytes);
@@ -3463,6 +3524,7 @@ export async function runArchitectureQueryForCLI(args, options = {}) {
   return runArchitectureQueryInternal(args, options, {
     inventoryReadMode: "sync",
     reuseImpactSourceBytes: true,
+    useGraphTransaction: true,
   });
 }
 
