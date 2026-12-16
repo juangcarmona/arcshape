@@ -8,6 +8,8 @@ status: partial
 
 Draft [PR #151](https://github.com/juangcarmona/arcshape/pull/151) implements granular architecture artifacts, typed relationships, citations, bounded queries, validation, upgrade and the Architecture Explorer. ProductShape remains optional. Complete components may merge after independent review and required CI; stable publication still requires final qualification and six actual readers.
 
+Foundation issue #130 is closed against merged PR #147. Reviewed template/evidence branches are consolidated into this candidate, preserving their history and newer canonical specs. The duplicate fixture PR #150 is closed; component PRs #148/#149 will be retired after the consolidated push is verified. [Integration and installed-package evidence](evidence/consolidated-234640a/review.json) records the exact source boundaries.
+
 At public `7e3b985`, Linux and macOS Node 22/24 pass all 679 tests across 62 files. Windows Node 22/24 passes 659 regular tests plus seven isolated packed-export tests; 13 platform-specific cases remain skipped. Offline packed installs take 216.5 and 235.2 seconds within the existing 300-second limit.
 
 The fixture-only macOS temporary-path correction is now confirmed in both hosted jobs. CodeQL, Security, Assurance, product-model, conventions and portal checks also pass at `7e3b985`.
@@ -31,7 +33,9 @@ The graph-readability follow-up at worker `808065a` adds a quiet initial map, si
 
 Explorer pointer, keyboard, touch, text, history and appearance journeys pass in Chromium and Firefox across folder/snapshot and file/non-root-static output. Safari/WebKit is excluded by owner choice. These functional results do not establish S/L browser latency or reader comprehension.
 
-The full installed S/L CLI protocol is running against frozen source `ee856e5`: five warmups, 100 fresh processes per query and ten absent-cache builds per profile. No threshold result is available yet. The earlier three-pair source impact diagnostic reaches a 1.63-second median, above the 500-millisecond S target. Full historical S/L publication and snapshot/folder reconciliation establish source/output consistency at their recorded revisions, independently of latency.
+The initial full installed S/L CLI process against frozen source `ee856e5` ended without a final report; no qualifying result is available. The reviewed existing runner now checkpoints completed work atomically while retaining five warmups, 100 fresh processes per query and ten absent-cache builds per profile. A one-sample S diagnostic remains ineligible and measures roughly 1.5–1.8 seconds per query; profiling precedes another full run. The earlier three-pair source impact diagnostic reaches a 1.63-second median, above the 500-millisecond S target. Full historical S/L publication and snapshot/folder reconciliation establish source/output consistency at their recorded revisions, independently of latency.
+
+Installed upgrade recovery now passes the prepared/published checkpoint cases using explicitly documented test-only instrumentation and plain installed-CLI recovery. The retained Linux evidence does not close the complete adopter matrix or Windows/macOS rows. [Results and raw logs](../issue-138/evidence/packed-checkpoints-edc81db/review.json) also record the bounded Windows fixture-timeout correction.
 
 Real reader sessions remain **0/6**. Remaining platform-specific qualification, safety, performance and human rows remain explicit; no stable eligibility, release, deployment or adopter acceptance is claimed. The known global strict requirement/citation-length conflict remains separate from the passing strict validation of current changes.
 

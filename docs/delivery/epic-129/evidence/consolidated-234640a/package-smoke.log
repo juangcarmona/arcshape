@@ -1,0 +1,15 @@
+
+> test
+> vitest run --reporter=default tests/package-smoke.test.mjs
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-candidate/arcshape
+
+ ✓ tests/package-smoke.test.mjs (1 test) 86562ms
+     ✓ installs a packed npm tarball and initializes without overwriting authored files  86560ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:15:31
+   Duration  86.92s (transform 80ms, setup 0ms, import 121ms, tests 86.56s, environment 0ms)
+

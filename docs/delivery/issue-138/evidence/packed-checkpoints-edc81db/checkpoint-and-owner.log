@@ -1,0 +1,13 @@
+
+> test
+> vitest run tests/export-compatibility-packed.test.mjs tests/upgrade.test.mjs -t resumes, reapplies, and rolls back an installed CLI interruption|refuses rollback while an apply child owns the journal
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-138-packed-upgrade/arcshape
+
+
+ Test Files  2 passed (2)
+      Tests  3 passed | 49 skipped (52)
+   Start at  16:17:26
+   Duration  53.47s (transform 2.05s, setup 0ms, import 2.37s, tests 55.13s, environment 0ms)
+

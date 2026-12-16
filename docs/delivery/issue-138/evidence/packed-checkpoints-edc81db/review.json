@@ -1,0 +1,50 @@
+{
+  "worker": "edc81dbf7d05dc636b12522583edc1a5a15cb145",
+  "integration": "234640ad9834a586bc1627348078cd31ed2ff600",
+  "sourceParity": "Both test files match the worker exactly.",
+  "sourceSha256": {
+    "tests/export-compatibility-packed.test.mjs": "c85db66be54a95df6a8521a6e002e183408524d2009b7d881c1b9c729cac2933",
+    "tests/upgrade.test.mjs": "9e16bf6392c9e27fe42bd674be82be16279807c2bd2455173583d16f87f6c9c2"
+  },
+  "review": "Sol READY at exact worker; canonical-bin-path blocker resolved.",
+  "results": {
+    "canonicalPath": {
+      "passed": 2,
+      "unrelatedSkipped": 7,
+      "durationSeconds": 54.33,
+      "node": "v22.22.1",
+      "execPath": "/usr/bin/node",
+      "platform": "linux"
+    },
+    "checkpointAndOwner": {
+      "passed": 3,
+      "unrelatedSkipped": 49,
+      "durationSeconds": 53.47
+    },
+    "staticChecks": [
+      "changed-file Prettier",
+      "changed-file ESLint",
+      "git diff --check",
+      "commitlint"
+    ]
+  },
+  "method": "Installed CLI dispatch with a test-only Node import wrapper restricted to the canonical installed bin parent. The wrapper supplies the existing onCheckpoint callback. The owned child is held through IPC at prepared/published, then terminated using SIGTERM with SIGKILL fallback. Resume/reapply/rollback use the plain installed executable without the wrapper.",
+  "assertions": [
+    "prepared journal and preimage are complete while the target retains its precondition",
+    "published target matches the planned bytes before applied bookkeeping",
+    "abnormal child termination and successful recovery",
+    "reapply is a no-op and rollback restores original bytes",
+    "authored/navigation inventory and installed package bytes remain unchanged"
+  ],
+  "rawSha256": {
+    "canonical-path.log": "5b8db84cac2fcf23ebd2d84b8fe0891e6b8b11ab90633d8710e7050b9871a020",
+    "checkpoint-and-owner.log": "ce2f69720edb6dc5738c53c8f51a2b37b111f7ec7c5123e4c7095c2072891305"
+  },
+  "limits": [
+    "Linux evidence only; Windows and macOS rows remain pending.",
+    "The final focused run records its Node version; the earlier combined run does not bind that metadata.",
+    "This is instrumented interruption, not a claim of unmodified CLI checkpoint observation or immediate SIGKILL.",
+    "The complete adopter matrix and native upgrade task 3.3 remain open.",
+    "The Windows timeout change affects only the existing child-process fixture outer deadline, not runtime or performance gates."
+  ]
+}
