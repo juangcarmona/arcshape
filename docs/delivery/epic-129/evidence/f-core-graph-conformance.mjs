@@ -56,7 +56,7 @@ const report = {
 };
 try {
   for (const path of [...manifest.artifactFiles].reverse()) {
-    const dest = join(root, "docs/architecture", path);
+    const dest = join(root, "docs/architecture/f-core", path.split("/").at(-1));
     await mkdir(dirname(dest), { recursive: true });
     await writeFile(dest, await readFile(join(source, path)));
   }
@@ -76,6 +76,18 @@ try {
         `arcshape:${b}`,
       ]),
     ),
+  );
+  assert.equal(
+    first.graph.edges.filter((edge) => edge.authored).length,
+    manifest.expectedAuthoredEdgeCount,
+  );
+  assert.equal(
+    first.graph.edges.filter((edge) => !edge.authored).length,
+    manifest.expectedDerivedEdgeCount,
+  );
+  assert.equal(
+    sha(Buffer.from(JSON.stringify(first.graph))),
+    manifest.expectedGraphSha256,
   );
   report.checks.push({
     name: "Canonical F-CORE identities and independently authored edge oracle",
@@ -103,7 +115,7 @@ try {
   assert.equal(JSON.stringify(first.graph), JSON.stringify(second.graph));
   const before = JSON.stringify(first.graph);
   for (const path of manifest.artifactFiles) {
-    const dest = join(root, "docs/architecture", path);
+    const dest = join(root, "docs/architecture/f-core", path.split("/").at(-1));
     const bytes = await readFile(dest);
     await rm(dest);
     await writeFile(dest, bytes);
@@ -116,7 +128,7 @@ try {
     result: "passed",
     graphSha256: sha(Buffer.from(before)),
   });
-  const original = join(root, "docs/architecture/artifacts/IF-RESERVE.md"),
+  const original = join(root, "docs/architecture/f-core/IF-RESERVE.md"),
     moved = join(root, "docs/architecture/moved/contract.md");
   await mkdir(dirname(moved), { recursive: true });
   await rename(original, moved);

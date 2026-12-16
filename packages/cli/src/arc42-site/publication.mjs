@@ -11,6 +11,61 @@ export const CITATION_STATES = [
 ];
 
 const NAVIGATION_STATES = ["current", "stale", "missing", "unavailable"];
+const EXTERNAL_REFERENCE_LIMIT = 20;
+
+function externalReferences(edges) {
+  const grouped = new Map();
+  for (const edge of edges) {
+    if (
+      !edge.authored ||
+      !["product-ref", "external-ref"].includes(edge.relation)
+    )
+      continue;
+    const [provider, ...targetParts] = edge.to.split(":");
+    if (!provider || targetParts.length === 0) continue;
+    const reference = grouped.get(edge.to) ?? {
+      id: edge.to,
+      provider,
+      targetId: targetParts.join(":"),
+      causes: new Map(),
+    };
+    const cause = {
+      relation: edge.relation,
+      source: edge.source,
+      field: edge.field,
+      ...(edge.line === undefined ? {} : { line: edge.line }),
+    };
+    reference.causes.set(
+      `${cause.source}\0${cause.field}\0${cause.line ?? ""}`,
+      cause,
+    );
+    grouped.set(edge.to, reference);
+  }
+  const references = [...grouped.values()].sort((a, b) =>
+    a.id.localeCompare(b.id, "en"),
+  );
+  return {
+    count: references.length,
+    items: references.slice(0, EXTERNAL_REFERENCE_LIMIT).map((reference) => {
+      const causes = [...reference.causes.values()].sort((a, b) =>
+        `${a.source}\0${a.field}\0${a.line ?? ""}`.localeCompare(
+          `${b.source}\0${b.field}\0${b.line ?? ""}`,
+          "en",
+        ),
+      );
+      return {
+        id: reference.id,
+        provider: reference.provider,
+        targetId: reference.targetId,
+        state: "not-requested",
+        causeCount: causes.length,
+        causes: causes.slice(0, EXTERNAL_REFERENCE_LIMIT),
+        omittedCauses: Math.max(0, causes.length - EXTERNAL_REFERENCE_LIMIT),
+      };
+    }),
+    omitted: Math.max(0, references.length - EXTERNAL_REFERENCE_LIMIT),
+  };
+}
 
 export function sourceUnitKey(source) {
   return createHash("sha256").update(String(source)).digest("hex").slice(0, 24);
@@ -72,6 +127,9 @@ export function createArchitecturePublication({
       authored: edge.authored,
       ...(edge.line === undefined ? {} : { line: edge.line }),
       ...(edge.endpoint === undefined ? {} : { endpoint: edge.endpoint }),
+      ...(edge.endpointPart === undefined
+        ? {}
+        : { endpointPart: edge.endpointPart }),
       ...(edge.order === undefined ? {} : { order: edge.order }),
       ...(edge.direction === undefined ? {} : { direction: edge.direction }),
       ...(edge.index === undefined ? {} : { index: edge.index }),
@@ -126,6 +184,7 @@ export function createArchitecturePublication({
     },
     nodes,
     edges,
+    externalReferences: externalReferences(graph.edges),
     units: allowedUnits.map(
       ({ key, source, title, summary, digest, sourceLink }) => ({
         key,

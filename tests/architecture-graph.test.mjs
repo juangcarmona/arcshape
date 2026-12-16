@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { futimes } from "node:fs";
 import {
   cp,
@@ -33,6 +33,9 @@ import {
   verifyArchitectureGraphSnapshot,
 } from "../packages/cli/src/architecture-artifacts/graph.mjs";
 import { RELATIONSHIPS } from "../packages/cli/src/architecture-artifacts/registry.mjs";
+import { runArchitectureQuery } from "../packages/cli/src/architecture-artifacts/queries.mjs";
+import { loadHistoricalArchitectureGraph } from "../packages/cli/src/architecture-artifacts/history.mjs";
+import { createArchitecturePublication } from "../packages/cli/src/arc42-site/publication.mjs";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 import { evaluateArchitectureCitationSources } from "../packages/cli/src/architecture-artifacts/citations/verify.mjs";
 import { digestEvidenceBytes } from "../packages/cli/src/architecture-artifacts/evidence/digest.mjs";
@@ -417,7 +420,7 @@ describe("architecture graph inventory and index", () => {
     }
   });
 
-  it("preserves the pre-optimization F-CORE graph bytes and diagnostics", async () => {
+  it("records the complete F-CORE graph bytes after relationship projection", async () => {
     const root = await project();
     try {
       await cp(
@@ -431,11 +434,11 @@ describe("architecture graph inventory and index", () => {
       const { graph, diagnostics } = await compileArchitectureGraph(root);
       expect(diagnostics).toEqual([]);
       expect(graph.nodes).toHaveLength(25);
-      expect(graph.edges).toHaveLength(85);
+      expect(graph.edges).toHaveLength(88);
       expect(
         createHash("sha256").update(JSON.stringify(graph)).digest("hex"),
       ).toBe(
-        "96cdbcd69862d1757df97999141b330f76dab5cbc8285cd17113d842ec4b4d51",
+        "6c75c74632932d3da7c7aec692013f0088617ef14af1063d5f4f5398f909a361",
       );
     } finally {
       await rm(root, { recursive: true, force: true });
@@ -1538,8 +1541,8 @@ describe("architecture graph inventory and index", () => {
         (edge) => edge.authored && RELATIONSHIPS[edge.relation]?.inverse,
       );
       const derived = graph.edges.filter((edge) => !edge.authored);
-      expect(authored).toHaveLength(20);
-      expect(derived).toHaveLength(20);
+      expect(authored).toHaveLength(22);
+      expect(derived).toHaveLength(22);
       for (const edge of authored) {
         const inverse = RELATIONSHIPS[edge.relation].inverse;
         expect(derived).toContainEqual(
@@ -1552,6 +1555,492 @@ describe("architecture graph inventory and index", () => {
             line: edge.line,
           }),
         );
+      }
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("matches the manually enumerated relationship contract including endpoint causes", async () => {
+    const root = await project();
+    try {
+      const directory = join(root, "docs/architecture/01-introduction");
+      const artifacts = [
+        ["bb-parent", "building-block", { responsibility: "parent" }],
+        [
+          "bb-child",
+          "building-block",
+          {
+            responsibility: "child",
+            "part-of": "bb-parent",
+            "implements-interfaces": ["iface-impl"],
+          },
+        ],
+        [
+          "bb-impl",
+          "building-block",
+          {
+            responsibility: "implementation",
+            "part-of": "bb-parent",
+            "implements-interfaces": ["iface-impl"],
+          },
+        ],
+        [
+          "iface-impl",
+          "interface",
+          { owner: "bb-parent", "interface-contract": "API" },
+        ],
+        ["infra-parent", "infrastructure-node", { responsibility: "parent" }],
+        [
+          "infra-child",
+          "infrastructure-node",
+          { responsibility: "child", "part-of": "infra-parent" },
+        ],
+        [
+          "scenario-a",
+          "runtime-scenario",
+          { "uses-interfaces": ["iface-impl"] },
+        ],
+        [
+          "scenario-steps",
+          "runtime-scenario",
+          { steps: [{ order: 1, relationship: "connection-a" }] },
+        ],
+        [
+          "connection-a",
+          "connection",
+          {
+            source: { element: "bb-parent" },
+            destination: { element: "bb-child", interface: "iface-impl" },
+            interaction: "calls",
+          },
+        ],
+        [
+          "connection-repeat",
+          "connection",
+          {
+            source: { element: "bb-parent" },
+            destination: { element: "bb-parent" },
+            interaction: "loops back",
+          },
+        ],
+        ["environment-a", "deployment-environment", { purpose: "hosting" }],
+        [
+          "deployment-a",
+          "deployment",
+          {
+            software: "bb-parent",
+            target: "infra-parent",
+            environment: "environment-a",
+          },
+        ],
+        [
+          "constraint-a",
+          "constraint",
+          { statement: "rule", "applies-to": ["bb-parent"] },
+        ],
+        ["concept-a", "crosscutting-concept", { statement: "concept" }],
+        [
+          "solution-a",
+          "solution-approach",
+          { rationale: "choice", "motivated-by": ["concept-a"] },
+        ],
+        ["decision-old", "architecture-decision", { decision: "old" }],
+        [
+          "decision-a",
+          "architecture-decision",
+          {
+            decision: "new",
+            "decides-for": ["bb-parent"],
+            "motivated-by": ["concept-a"],
+            supersedes: ["decision-old"],
+          },
+        ],
+        ["stakeholder-a", "stakeholder", { concerns: ["concept-a"] }],
+        [
+          "quality-a",
+          "quality-scenario",
+          {
+            stimulus: "event",
+            response: "result",
+            concerns: ["concept-a"],
+            "uses-scenario": ["scenario-a"],
+          },
+        ],
+        ["risk-a", "risk", { exposure: "risk", affects: ["concept-a"] }],
+        [
+          "debt-a",
+          "technical-debt",
+          { exposure: "debt", affects: ["concept-a"] },
+        ],
+        ["view-a", "architecture-view", { includes: ["concept-a"] }],
+      ];
+      for (const [id, type, fields] of artifacts) {
+        await writeFile(
+          join(directory, `${id}.md`),
+          `---\n${yaml.dump({ id, type, title: id, summary: `${id} summary`, "arc42-section": "01", status: "current", ...fields })}---\nBody\n`,
+        );
+      }
+      const { graph, diagnostics } = await compileArchitectureGraph(root);
+      expect(diagnostics).toEqual([]);
+
+      // These tuples are transcribed from the artifact-contract relationship table;
+      // they deliberately do not consult the implementation registry.
+      const expected = [
+        ["bb-parent", "contains", "bb-child", "bb-child", "part-of"],
+        ["bb-parent", "contains", "bb-impl", "bb-impl", "part-of"],
+        ["bb-parent", "interfaces", "iface-impl", "iface-impl", "owner"],
+        [
+          "iface-impl",
+          "implemented-by",
+          "bb-impl",
+          "bb-impl",
+          "implements-interfaces",
+        ],
+        [
+          "iface-impl",
+          "implemented-by",
+          "bb-child",
+          "bb-child",
+          "implements-interfaces",
+        ],
+        ["infra-parent", "contains", "infra-child", "infra-child", "part-of"],
+        [
+          "iface-impl",
+          "used-by-scenario",
+          "scenario-a",
+          "scenario-a",
+          "uses-interfaces",
+        ],
+        [
+          "connection-a",
+          "used-by-scenario",
+          "scenario-steps",
+          "scenario-steps",
+          "steps[].relationship",
+        ],
+        [
+          "bb-parent",
+          "connections",
+          "connection-a",
+          "connection-a",
+          "source",
+          "source",
+          "element",
+        ],
+        [
+          "bb-child",
+          "connections",
+          "connection-a",
+          "connection-a",
+          "destination",
+          "destination",
+          "element",
+        ],
+        [
+          "iface-impl",
+          "connections",
+          "connection-a",
+          "connection-a",
+          "destination.interface",
+          "destination",
+          "interface",
+        ],
+        [
+          "bb-parent",
+          "connections",
+          "connection-repeat",
+          "connection-repeat",
+          "source",
+          "source",
+          "element",
+        ],
+        [
+          "bb-parent",
+          "connections",
+          "connection-repeat",
+          "connection-repeat",
+          "destination",
+          "destination",
+          "element",
+        ],
+        [
+          "bb-parent",
+          "deployment-assignments",
+          "deployment-a",
+          "deployment-a",
+          "software",
+        ],
+        [
+          "infra-parent",
+          "deployed-software",
+          "deployment-a",
+          "deployment-a",
+          "target",
+        ],
+        [
+          "environment-a",
+          "assignments",
+          "deployment-a",
+          "deployment-a",
+          "environment",
+        ],
+        [
+          "bb-parent",
+          "applicable-rules",
+          "constraint-a",
+          "constraint-a",
+          "applies-to",
+        ],
+        ["concept-a", "motivates", "solution-a", "solution-a", "motivated-by"],
+        ["bb-parent", "decisions", "decision-a", "decision-a", "decides-for"],
+        ["concept-a", "motivates", "decision-a", "decision-a", "motivated-by"],
+        [
+          "decision-old",
+          "superseded-by",
+          "decision-a",
+          "decision-a",
+          "supersedes",
+        ],
+        [
+          "concept-a",
+          "concerned-by",
+          "stakeholder-a",
+          "stakeholder-a",
+          "concerns",
+        ],
+        ["concept-a", "concerned-by", "quality-a", "quality-a", "concerns"],
+        [
+          "scenario-a",
+          "used-by-quality-scenario",
+          "quality-a",
+          "quality-a",
+          "uses-scenario",
+        ],
+        ["concept-a", "affected-by-risk", "risk-a", "risk-a", "affects"],
+        ["concept-a", "affected-by-risk", "debt-a", "debt-a", "affects"],
+        ["concept-a", "included-in-view", "view-a", "view-a", "includes"],
+      ].map(([from, relation, to, sourceId, field, endpoint, endpointPart]) => [
+        `arcshape:${from}`,
+        relation,
+        `arcshape:${to}`,
+        `docs/architecture/01-introduction/${sourceId}.md`,
+        field,
+        endpoint,
+        endpointPart,
+      ]);
+      const derived = graph.edges
+        .filter((edge) => !edge.authored)
+        .map((edge) => [
+          edge.from,
+          edge.relation,
+          edge.to,
+          edge.source,
+          edge.field,
+          edge.endpoint,
+          edge.endpointPart,
+        ]);
+      expect(derived.map((row) => JSON.stringify(row)).sort()).toEqual(
+        expected.map((row) => JSON.stringify(row)).sort(),
+      );
+      for (const edge of graph.edges.filter(
+        (candidate) => !candidate.authored,
+      )) {
+        const owner = graph.edges.find(
+          (candidate) =>
+            candidate.authored &&
+            candidate.source === edge.source &&
+            candidate.field === edge.field,
+        );
+        expect(owner?.line).toBeDefined();
+        expect(edge.line).toBe(owner.line);
+      }
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps explicit product bindings external in graph, context and publication", async () => {
+    const root = await project();
+    const directory = join(root, "docs/architecture/01-introduction");
+    const local = {
+      id: "CAP-RESERVATIONS",
+      type: "context-definition",
+      title: "Local reservation context",
+      summary: "A local artifact with an equal-looking identifier.",
+      "arc42-section": "01",
+      status: "current",
+      category: "capability",
+      definition: "Locally owned meaning.",
+    };
+    const external = {
+      id: "CTX-product",
+      type: "context-definition",
+      title: "Product reservation context",
+      summary: "A qualified external product binding.",
+      "arc42-section": "01",
+      status: "current",
+      category: "capability",
+      "product-ref": { provider: "productshape", id: "CAP-RESERVATIONS" },
+    };
+    try {
+      await writeFile(
+        join(directory, "local.md"),
+        `---\n${yaml.dump(local)}---\nLocal body\n`,
+      );
+      await writeFile(
+        join(directory, "external.md"),
+        `---\n${yaml.dump(external)}---\nExternal body must not enter the graph.\n`,
+      );
+      execFileSync("git", ["init", "-q"], { cwd: root });
+      execFileSync("git", ["add", "docs/architecture"], { cwd: root });
+      execFileSync(
+        "git",
+        [
+          "-c",
+          "user.name=ArcShape tests",
+          "-c",
+          "user.email=tests@example.invalid",
+          "commit",
+          "-qm",
+          "graph fixture",
+        ],
+        { cwd: root },
+      );
+      const revision = execFileSync("git", ["rev-parse", "HEAD"], {
+        cwd: root,
+        encoding: "utf8",
+      }).trim();
+      const { graph, diagnostics } = await compileArchitectureGraph(root);
+      expect(diagnostics).toEqual([]);
+      expect(graph.compilerVersion).toBe("a03-2");
+
+      const scope = await loadProjectScope(root);
+      const sourceEntries = new Map();
+      for (const item of scope.inventory.filter((entry) =>
+        entry.roles.includes("architecture"),
+      ))
+        sourceEntries.set(item.path, await readScopedSource(scope, item));
+      const fromBytes = compileArchitectureGraphFromSources(
+        scope,
+        sourceEntries,
+      );
+      expect(fromBytes.graph).toEqual(graph);
+      const emptyOverlay = await createProposalGraph(graph, [], { root });
+      expect(emptyOverlay.graph).toEqual(
+        selectArchitectureLifecycle(graph).graph,
+      );
+      const historical = await loadHistoricalArchitectureGraph(root, revision);
+      expect(historical.state).toBe("available");
+      expect(historical.graph).toEqual(
+        selectArchitectureLifecycle(graph).graph,
+      );
+      const edge = graph.edges.find(
+        (candidate) => candidate.field === "product-ref",
+      );
+      expect(edge).toMatchObject({
+        from: "arcshape:CTX-product",
+        to: "productshape:CAP-RESERVATIONS",
+        relation: "product-ref",
+        authored: true,
+        source: "docs/architecture/01-introduction/external.md",
+      });
+      expect(graph.edges).not.toContainEqual(
+        expect.objectContaining({ relation: "product-ref", authored: false }),
+      );
+      expect(graph.nodes.map((node) => node.id)).toContain(
+        "arcshape:CAP-RESERVATIONS",
+      );
+      expect(graph.nodes.map((node) => node.id)).not.toContain(
+        "productshape:CAP-RESERVATIONS",
+      );
+
+      let output = "";
+      let errors = "";
+      const query = await runArchitectureQuery(
+        ["context", "--id", "CTX-product", "--format", "json"],
+        {
+          root,
+          stdout: { write: (value) => (output += value) },
+          stderr: { write: (value) => (errors += value) },
+        },
+      );
+      expect(query.exitCode, errors).toBe(0);
+      const context = JSON.parse(output);
+      expect(context.edges).toContainEqual(
+        expect.objectContaining({
+          relation: "product-ref",
+          from: "arcshape:CTX-product",
+          to: "productshape:CAP-RESERVATIONS",
+        }),
+      );
+      expect(context.provider.unresolved).toContainEqual({
+        id: "productshape:CAP-RESERVATIONS",
+        state: "provider-unavailable",
+      });
+
+      const publication = createArchitecturePublication({
+        graph,
+        citationReport: null,
+      });
+      expect(publication.manifest.edges).toContainEqual(
+        expect.objectContaining({
+          relation: "product-ref",
+          from: "arcshape:CTX-product",
+          to: "productshape:CAP-RESERVATIONS",
+        }),
+      );
+      expect(publication.manifest.externalReferences).toEqual({
+        count: 1,
+        items: [
+          {
+            id: "productshape:CAP-RESERVATIONS",
+            provider: "productshape",
+            targetId: "CAP-RESERVATIONS",
+            state: "not-requested",
+            causeCount: 1,
+            causes: [
+              {
+                relation: "product-ref",
+                source: "docs/architecture/01-introduction/external.md",
+                field: "product-ref",
+                line: expect.any(Number),
+              },
+            ],
+            omittedCauses: 0,
+          },
+        ],
+        omitted: 0,
+      });
+      expect(publication.manifest.nodes.map((node) => node.id)).not.toContain(
+        "productshape:CAP-RESERVATIONS",
+      );
+
+      await runArchitectureIndex([], { root });
+      const cachePath = join(root, ".arcshape/cache/index-v1.json");
+      const cache = JSON.parse(await readFile(cachePath, "utf8"));
+      cache.graph.compilerVersion = "a03-1";
+      cache.graphDigest = `sha256:${createHash("sha256")
+        .update(JSON.stringify(cache.graph))
+        .digest("hex")}`;
+      await writeFile(cachePath, `${JSON.stringify(cache, null, 2)}\n`);
+      const rebuilt = await loadFreshArchitectureGraph(root);
+      expect(rebuilt.source).toBe("memory");
+      expect(rebuilt.graph.compilerVersion).toBe("a03-2");
+
+      const malformedRoot = await project();
+      try {
+        await writeFile(
+          join(malformedRoot, "docs/architecture/01-introduction/bad.md"),
+          `---\n${yaml.dump({ ...external, id: "CTX-bad", "product-ref": { provider: "productshape" } })}---\n`,
+        );
+        const malformed = await compileArchitectureGraph(malformedRoot);
+        expect(malformed.graph).toBeNull();
+        expect(malformed.diagnostics.map(({ code }) => code)).toContain(
+          "ARTIFACT_SCHEMA_INVALID",
+        );
+      } finally {
+        await rm(malformedRoot, { recursive: true, force: true });
       }
     } finally {
       await rm(root, { recursive: true, force: true });

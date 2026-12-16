@@ -56,6 +56,9 @@
     "arcshape:TERM-idempotency",
     "arcshape:CONCEPT-analytics"
   ],
+  "expectedAuthoredEdgeCount": 44,
+  "expectedDerivedEdgeCount": 44,
+  "expectedGraphSha256": "6c75c74632932d3da7c7aec692013f0088617ef14af1063d5f4f5398f909a361",
   "authoredEdges": [
     ["STK-household", "concerns", "QSC-reservation"],
     ["CONSTRAINT-idempotency", "applies-to", "IF-RESERVE"],
@@ -105,7 +108,10 @@
   "derivedEdgeExpectationScope": "Representative examples only; these expected derived edges are not an exhaustive edge oracle.",
   "expectedDerivedEdgeExamples": [
     ["BLK-platform", "interfaces", "IF-RESERVE"],
-    ["IF-RESERVE", "implemented-by", "BLK-reservation"]
+    ["IF-RESERVE", "implemented-by", "BLK-reservation"],
+    ["PTN-client", "connections", "CONN-reservation"],
+    ["BLK-reservation", "connections", "CONN-reservation"],
+    ["IF-RESERVE", "connections", "CONN-reservation"]
   ],
   "deliberateMutations": [
     {

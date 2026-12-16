@@ -176,11 +176,13 @@ export const RELATIONSHIPS = Object.freeze({
     sources: ["connection"],
     targets: ["participant", "building-block", "infrastructure-node"],
     cardinality: "1 endpoint object",
+    inverse: "connections",
   },
   destination: {
     sources: ["connection"],
     targets: ["participant", "building-block", "infrastructure-node"],
     cardinality: "1 endpoint object",
+    inverse: "connections",
   },
   "uses-interfaces": {
     sources: ["runtime-scenario"],
@@ -268,6 +270,11 @@ export const RELATIONSHIPS = Object.freeze({
     targets: ["provider-qualified-product-term"],
     cardinality: "0..1",
   },
+  "product-ref": {
+    sources: ["context-definition"],
+    targets: ["provider-qualified-product-artifact"],
+    cardinality: "0..1",
+  },
 });
 
 const INVERSE_RELATIONSHIPS = Object.values(RELATIONSHIPS)
@@ -280,6 +287,6 @@ const ENDPOINT_RELATIONSHIPS = ["source", "destination"].flatMap((endpoint) =>
 /** Graph edge relation names admitted by the artifact contract and compiler. */
 export const RELATIONSHIP_FILTERS = Object.freeze([
   ...Object.keys(RELATIONSHIPS),
-  ...INVERSE_RELATIONSHIPS,
+  ...new Set(INVERSE_RELATIONSHIPS),
   ...ENDPOINT_RELATIONSHIPS,
 ]);

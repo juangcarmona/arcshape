@@ -26,7 +26,7 @@ import { computeArchitectureDigestV1 } from "./citations/digest-v1.mjs";
 import { createSourceExclusionMatcher } from "./source-exclusions.mjs";
 
 const CACHE_VERSION = 1;
-const GRAPH_COMPILER_VERSION = "a03-1";
+const GRAPH_COMPILER_VERSION = "a03-2";
 const SOURCE_CHECK_BATCH_SIZE = 32;
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 function architectureDigestFromRawBytes(bytes, rawHash) {
@@ -644,12 +644,16 @@ function buildGraphSnapshot(
     }
     for (const field of ["source", "destination"])
       if (artifact[field])
-        addRefs(field, artifact[field].element, undefined, { endpoint: field });
+        addRefs(field, artifact[field].element, RELATIONSHIPS[field].inverse, {
+          endpoint: field,
+          endpointPart: "element",
+        });
     for (const field of ["source", "destination"]) {
       const endpoint = artifact[field];
       if (endpoint?.interface)
-        addRefs(`${field}.interface`, endpoint.interface, undefined, {
+        addRefs(`${field}.interface`, endpoint.interface, "connections", {
           endpoint: field,
+          endpointPart: "interface",
         });
     }
     for (const [index, step] of (artifact.steps ?? []).entries())
