@@ -15,9 +15,10 @@
     "windowsExpectedPathsAndEarlyCI": "ef7dd68f9dea6122d48ff944fbbc96c40327a777",
     "explorerProviderEvidence": "5b835f81a11b5c83c7edad0aef2510665141e931",
     "beforeOpenReplacementFixture": "8913aebaff8d8b292b0fe091bea7733b1df10e04",
-    "repeatedImpactSourceDrift": "58710a3106ff498efe3299490cdb1e24a0c3e4ad"
+    "repeatedImpactSourceDrift": "58710a3106ff498efe3299490cdb1e24a0c3e4ad",
+    "jointPackedCustomizationPreservation": "edeaa6eeef7d8e9170d47f1805d04077f954f8c4"
   },
-  "independentReview": "Sol READY for every named source, including 8913aeb and 58710a3; root passes 120 combined affected cases at ccc90dc. Hosted Windows and complete required-matrix confirmation remain pending.",
+  "independentReview": "Sol READY for every named source, including 8913aeb, 58710a3 and edeaa6e; root passes 120 combined affected cases at ccc90dc and the joint installed preservation case at 3f74c22. Hosted Windows and complete required-matrix confirmation remain pending.",
   "verification": {
     "environment": {
       "platform": "Linux x64",
@@ -86,6 +87,16 @@
       "log": "/home/juan/.cache/arcshape-152-recovery-cache-root/preopen-impact-integrated.log",
       "sha256": "166aa558fd44257f3272cbe7df48a30c36b6400fb9f768b49da41136b58896be",
       "scope": "Complete graph and query files. Includes one new repeated-current-drift impact case; the earlier 715-case full suite is retained separately."
+    },
+    "latestPackedInstalled": {
+      "source": "3f74c22f6e451456f1da47df87bf7cc3f5730311",
+      "passed": 1,
+      "filtered": 18,
+      "files": 1,
+      "seconds": 57.96,
+      "log": "/home/juan/.cache/arcshape-152-recovery-cache-root/joint-preservation-packed.log",
+      "sha256": "be1f84c616bf7569d18d86f73c385b57c3eaf0daa43532eb9d4871eb0b1c2e7f",
+      "scope": "Actual installed packed CLI, current/stale native and public ProductShape pins, authored diagram and positively included local mapping/capability files; exact preserved inventories after publication, interruption, resume, reapply and rollback. Other cases were filtered, not qualification passes."
     }
   },
   "compactCache": {
@@ -97,7 +108,7 @@
     "percentSmaller": 31.38,
     "scope": "Author size diagnostic only, not latency or S/L qualification. Root full suite verifies actual compact/old-pretty cache hits, unchanged old-cache bytes, output parity and corrupt-cache read-only fallback."
   },
-  "upgrade": "Fresh plans preflight sources and targets before reconstruction. Existing journal order and later guards remain. Installed target collision refuses TARGET_CHANGED and preserves observed file bytes; inventories do not prove universal directory-entry identity.",
+  "upgrade": "Fresh plans preflight sources and targets before reconstruction. Existing journal order and later guards remain. Installed target collision refuses TARGET_CHANGED and preserves observed file bytes; inventories do not prove universal directory-entry identity. The joint installed citation-bearing fixture also preserves local mapping/capability bytes at every recovery phase; complete adopter/platform qualification remains open.",
   "windows": {
     "priorHead": "d688a376ca6b74854f461ec24a60910d4133110e",
     "run": 49903355873,

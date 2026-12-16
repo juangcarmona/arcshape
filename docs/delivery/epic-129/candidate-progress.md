@@ -34,7 +34,8 @@ moved/encoded routes with real failed-load retry. The combined runtime passes
 **715 tests in 62 files** at `57ffb7b`. The final test-only refinements pass the same
 seven affected regressions at `013b8e8`. The later combined graph/query replay passes
 **120 cases** at `ccc90dc`, including repeated current-source drift during impact;
-the CLI tree remains identical. Schema, format,
+the CLI tree remains identical. The installed pin/customization recovery case also
+passes at `3f74c22`, preserving authored bytes at each recovery phase. Schema, format,
 lint, types, build, model, changed native strict checks and 644 current OpenSpec
 citations pass. [Exact sources, logs and limits](evidence/recovery-cache-013b8e8/review.json)
 also bind the compact-v2 writer: a small fixture saves 1,010 bytes while old pretty
