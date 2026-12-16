@@ -1,0 +1,522 @@
+
+> test
+> vitest run --reporter=default tests/export-compatibility-packed.test.mjs -t applies, recognizes reapplication, and safely rolls back an installed|reports installed no-op, mixed, and unknown layouts without writes
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-candidate/arcshape
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility
+[packed-export] create mock HTTPS certificate: 101ms
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility
+[packed-export] npm pack: 1434ms
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility
+[packed-export] offline adopter install: 7177ms
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility > applies, recognizes reapplication, and safely rolls back an installed flat legacy layout
+[packed-export] packed flat legacy dry run: 406ms
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility > applies, recognizes reapplication, and safely rolls back an installed flat legacy layout
+[packed-export] packed flat legacy apply: 705ms
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility > applies, recognizes reapplication, and safely rolls back an installed flat legacy layout
+[packed-export] packed flat legacy reapply: 708ms
+
+stderr | tests/export-compatibility-packed.test.mjs > packed export compatibility > applies, recognizes reapplication, and safely rolls back an installed flat legacy layout
+[packed-export] packed flat legacy rollback preserves later config edit exited 1 after 220ms
+Upgrade failed
+ROLLBACK_POSTCONDITION_MISMATCH: Rollback preserved .arcshape/config.yaml: its owned postcondition no longer matches.
+Full plan details: rerun with --format json (maximum report size is not limited).
+
+
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility > applies, recognizes reapplication, and safely rolls back an installed directory legacy layout
+[packed-export] packed directory legacy dry run: 499ms
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility > applies, recognizes reapplication, and safely rolls back an installed directory legacy layout
+[packed-export] packed directory legacy apply: 1020ms
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility > applies, recognizes reapplication, and safely rolls back an installed directory legacy layout
+[packed-export] packed directory legacy reapply: 937ms
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility > applies, recognizes reapplication, and safely rolls back an installed directory legacy layout
+[packed-export] packed directory legacy successful rollback: 234ms
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility > reports installed no-op, mixed, and unknown layouts without writes
+[packed-export] packed existing v1 no-op: 1049ms
+
+stderr | tests/export-compatibility-packed.test.mjs > packed export compatibility > reports installed no-op, mixed, and unknown layouts without writes
+[packed-export] packed mixed layout conflict exited 1 after 985ms
+
+{
+  "exitCode": 1,
+  "status": "conflict",
+  "plan": {
+    "schema": "arcshape/upgrade-plan-v1",
+    "root": {
+      "path": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-141-packed-uNb4lZ/packed-upgrade-mixed-layout"
+    },
+    "source": {
+      "docs": "docs/architecture",
+      "layout": "mixed-v1",
+      "packageVersion": "0.4.0",
+      "inventorySummary": {
+        "markdownFiles": 40,
+        "diagramFiles": 0,
+        "adrFiles": 3,
+        "nativeCitationMarkers": 0,
+        "typedArtifacts": 25,
+        "managedCapabilityManifest": "absent",
+        "productProviderConfig": "absent"
+      },
+      "config": {
+        "exists": true,
+        "digest": "sha256:bcdcc5333945adb5d40c6962089bfa37938710aed7959562f3e2a2830670c86e"
+      },
+      "inventory": [
+        {
+          "path": "docs/architecture/01-section-01.md",
+          "rawDigest": "sha256:dc20d741f5999a9d4013bf543b7839bb360f5b1ce1f6ac5ab8dbe91a9f01bc7d",
+          "bytes": 124,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/01-section-01/artifacts/CTX-reservation.md",
+          "rawDigest": "sha256:9a02c3ee4ee6055a9fc48c0c64ce823e29f197e67c66c89741dce530d7d5f481",
+          "bytes": 962,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/01-section-01/artifacts/STK-household.md",
+          "rawDigest": "sha256:70168e84c52015eb0337954df42854e5b8d140f7aef335721ec540ffe4af01fa",
+          "bytes": 740,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/01-section-01/README.md",
+          "rawDigest": "sha256:dc20d741f5999a9d4013bf543b7839bb360f5b1ce1f6ac5ab8dbe91a9f01bc7d",
+          "bytes": 124,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/02-section-02/artifacts/CONSTRAINT-idempotency.md",
+          "rawDigest": "sha256:07b87d56685084ed5ffa7e3046fa45258d5b2606258d05e3ec65c90839bae5b5",
+          "bytes": 888,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/02-section-02/README.md",
+          "rawDigest": "sha256:c68609e0c98c2bc6c3d0942bbb729a138b48816212cf8b95ead1248c4d3eedbe",
+          "bytes": 124,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/03-section-03/README.md",
+          "rawDigest": "sha256:c10649944b327f8d24310c6960dacc745e1278bd2eb39ddc6242fda8b4e980ea",
+          "bytes": 124,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/04-section-04/artifacts/SOL-idempotency.md",
+          "rawDigest": "sha256:2b394960c1cfdd32ad41087bfc9720c94e0b66a767c3830189652ac4079efe83",
+          "bytes": 952,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/04-section-04/README.md",
+          "rawDigest": "sha256:03833cae383f84e6182816428fe8781dd4af4674b06dbe6b19c5809214a80306",
+          "bytes": 124,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/05-section-05/artifacts/BLK-platform.md",
+          "rawDigest": "sha256:e8ecdc31000bc46b27920770ea88e41a55160f84f977c0049cd7f88208632604",
+          "bytes": 846,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/05-section-05/artifacts/BLK-reservation.md",
+          "rawDigest": "sha256:24c053dca19d3b5fe8b019db6bbba9b3fbb1ca13524c689e6324022339b7b11f",
+          "bytes": 1119,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/05-section-05/artifacts/CONN-reservation.md",
+          "rawDigest": "sha256:6700f609120d9147645810ba5a9e9f731046131ad540b3a5039e4722c2e2cf00",
+          "bytes": 980,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/05-section-05/artifacts/IF-RESERVE.md",
+          "rawDigest": "sha256:919b71141905dc6daf7b2cd45e4a2b9098da22020bc93397f77d3ee8f3b5347e",
+          "bytes": 1230,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/05-section-05/artifacts/PTN-client.md",
+          "rawDigest": "sha256:86d5a1d7499157be3655ad7755a1179d6ce3b24e9976a1b32522b25af7bf1f96",
+          "bytes": 823,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/05-section-05/artifacts/VIEW-structure.md",
+          "rawDigest": "sha256:5423c8aa90f6688ad5cf17c57226f658427eeaa6c6d7022c24546473e2a4c9c3",
+          "bytes": 926,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/05-section-05/README.md",
+          "rawDigest": "sha256:b4b5b9741f3d55d2e275b970ac51e8b31b1097fbc00ba20db67084f3b3c4123f",
+          "bytes": 124,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/06-section-06/artifacts/RUN-retry.md",
+          "rawDigest": "sha256:fe8579ae814227a9393a962b4b9848176b2e92a9a0070fe675a3a45f67473118",
+          "bytes": 1213,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/06-section-06/artifacts/VIEW-runtime.md",
+          "rawDigest": "sha256:2dc047cd803e2023965ef23b709a747b6320f9cade1ac7adcc42ee0b8f210001",
+          "bytes": 841,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/06-section-06/README.md",
+          "rawDigest": "sha256:386016c63a24b0cc79c05188aa504297fd4f22fdae1c2993f20dcfdeb196d2ac",
+          "bytes": 124,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/07-section-07/artifacts/DEP-reservation.md",
+          "rawDigest": "sha256:8c1d3c74da0594e8497f44dbd399f7c3b4696a2e32088f02ba80fcbd07e43fc0",
+          "bytes": 843,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/07-section-07/artifacts/ENV-production.md",
+          "rawDigest": "sha256:316d3f8d0429aa4d1f19234de3766179907a3a45094005ea610c04233efd2825",
+          "bytes": 821,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/07-section-07/artifacts/NODE-app.md",
+          "rawDigest": "sha256:bcdf4e37510edbfa078964634e1ab9dc264a1dac72881f3a6dddd2b12f1cb230",
+          "bytes": 771,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/07-section-07/artifacts/VIEW-deployment.md",
+          "rawDigest": "sha256:6098d5f6cd9b807115273388cf133147f1309aa135737fec2d2a32e7df3bc4fa",
+          "bytes": 873,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/07-section-07/README.md",
+          "rawDigest": "sha256:1b956601985ec06d638a8bd03f81b1dc1afbddd4379fd5255a25bc51d612a90a",
+          "bytes": 124,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/08-section-08/artifacts/CONCEPT-analytics.md",
+          "rawDigest": "sha256:841c11a2c4e8842aa184d280055d9c64cb4910bda1684b50976e975f14778c44",
+          "bytes": 892,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/08-section-08/artifacts/CONCEPT-idempotency.md",
+          "rawDigest": "sha256:a35fb5e2184c9a5a5188f132c184b1cb5bcd86549806266b102f1978aabc4e49",
+          "bytes": 998,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/08-section-08/diagram-gallery.md",
+          "rawDigest": "sha256:43fb5dafa5feaf8a547dac76f3f2586487c27d21bfef6ceced8529289f42fdb4",
+          "bytes": 85,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/08-section-08/README.md",
+          "rawDigest": "sha256:7b480b96bd16cbb2aa3dfc39fd80ff27ad17ebaaecc42cc5574fe2ca882f624a",
+          "bytes": 124,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/09-section-09/artifacts/ADR-0000.md",
+          "rawDigest": "sha256:95303f32797ecfa7986c9c4fa1fb6d7914565f7f87997f6283801ba87b8b3884",
+          "bytes": 895,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/09-section-09/artifacts/ADR-0001.md",
+          "rawDigest": "sha256:81148bd44b9ab53595adc78c6d232721e2bb14565b578280e5ee714106b4fd31",
+          "bytes": 1116,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/09-section-09/artifacts/ADR-0002.md",
+          "rawDigest": "sha256:2c06429887e84f1e0a86cef5150a91eb370f6dfe0aac53e79659802f5e319103",
+          "bytes": 1003,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/09-section-09/README.md",
+          "rawDigest": "sha256:07dd7ebfd699fc8322d6f40ec3b41c60ba81af1dedf681291cd768a580df5e60",
+          "bytes": 124,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/10-section-10/artifacts/QSC-reservation.md",
+          "rawDigest": "sha256:a2d853eeb53223ac68dd4197bf8494a4a73e9d75b5c31b3211e01eb7b11a7a3e",
+          "bytes": 1198,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/10-section-10/README.md",
+          "rawDigest": "sha256:dbdc9d353bd48a1d972db7b25b5001299bb272dcc9ce07b77856071d21484ea6",
+          "bytes": 124,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/11-section-11/artifacts/DEBT-retry-window.md",
+          "rawDigest": "sha256:7a56840b49e334f6610293e784b438dab7156425570d6ae3f48524d7f6f80549",
+          "bytes": 1018,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/11-section-11/artifacts/RISK-reservation.md",
+          "rawDigest": "sha256:62660afda4e6ce659ab2049de1fd97a4d7c8cc577be6036b1dbf4cffe9102dc3",
+          "bytes": 1111,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/11-section-11/README.md",
+          "rawDigest": "sha256:eaef4c1e3fdd86b515e976c0290046ec4956ef3b2eaac190766800aa96be3f6c",
+          "bytes": 124,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/12-section-12/artifacts/TERM-idempotency.md",
+          "rawDigest": "sha256:7674c8b39ea0b301b35611cdc63be40890db60fc9fc15dad6cc9e8f4f4941df5",
+          "bytes": 879,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/12-section-12/README.md",
+          "rawDigest": "sha256:439203327c9c6f3185c5dddd264bdedd85d00f42e324b0b43d5dde746efadfc4",
+          "bytes": 124,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/README.md",
+          "rawDigest": "sha256:9a590b0dd8d9ae6fcfa6b71d8b76efe1438907a58318df5ef99ce6f3a99d5fc8",
+          "bytes": 42,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        }
+      ]
+    },
+    "operations": [],
+    "conflicts": [
+      {
+        "code": "MIXED_LAYOUT_REVIEW_REQUIRED",
+        "file": "docs/architecture",
+        "message": "The mixed flat and directory layout needs manual review before application: arc42 document contract violations:\n  - 01-section-01.md: duplicate section number 01 (also 01-section-01)"
+      }
+    ],
+    "manualActions": [
+      {
+        "code": "MIXED_LAYOUT_REVIEW",
+        "message": "Review the mixed legacy and directory layout; extraction and file moves remain manual."
+      },
+      {
+        "code": "ADR_LOCATION_REVIEW",
+        "files": [
+          "docs/architecture/09-section-09/artifacts/ADR-0000.md",
+          "docs/architecture/09-section-09/artifacts/ADR-0001.md",
+          "docs/architecture/09-section-09/artifacts/ADR-0002.md"
+        ],
+        "message": "ADR-like files outside section 09 need an explicit reviewed mapping; no relocation is planned."
+      }
+    ],
+    "footprint": [
+      ".arcshape/",
+      ".arcshape/.arcshape-upgrade-<nonce>.tmp",
+      ".arcshape/upgrades/",
+      ".arcshape/upgrades/<plan-id>/",
+      ".arcshape/upgrades/<plan-id>/manifest.json",
+      ".arcshape/upgrades/<plan-id>/manifest.json.<nonce>.tmp",
+      ".arcshape/upgrades/<plan-id>/owner.json",
+      ".arcshape/upgrades/<plan-id>/owner.json.claim",
+      ".arcshape/upgrades/<plan-id>/preimages/"
+    ],
+    "validation": {
+      "command": "validate",
+      "mode": "compatibility",
+      "before": "required-for-apply",
+      "after": "required-for-success"
+    },
+    "provider": "not-requested",
+    "planId": "d93c2b13f3543dc82c2e779e7aed64bb0c07dea10ccd59742065762d088d7fc6"
+  },
+  "diagnostics": [
+    {
+      "code": "MIXED_LAYOUT_REVIEW_REQUIRED",
+      "file": "docs/architecture",
+      "message": "The mixed flat and directory layout needs manual review before application: arc42 document contract violations:\n  - 01-section-01.md: duplicate section number 01 (also 01-section-01)"
+    }
+  ],
+  "summary": {
+    "layout": "mixed-v1",
+    "operationCount": 0,
+    "conflictCount": 1,
+    "manualActionCount": 2
+  }
+}
+
+
+stderr | tests/export-compatibility-packed.test.mjs > packed export compatibility > reports installed no-op, mixed, and unknown layouts without writes
+[packed-export] packed unknown layout conflict exited 1 after 247ms
+
+{
+  "exitCode": 1,
+  "diagnostics": [
+    {
+      "code": "UNRECOGNIZED_LAYOUT",
+      "message": "Selected architecture root is not a recognized ArcShape layout: /home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-141-packed-uNb4lZ/packed-upgrade-unknown-layout/docs/architecture: no README.md found — the navigation index is required"
+    }
+  ]
+}
+
+
+ ✓ tests/export-compatibility-packed.test.mjs (12 tests | 9 skipped) 17660ms
+     ✓ applies, recognizes reapplication, and safely rolls back an installed flat legacy layout  2704ms
+     ✓ applies, recognizes reapplication, and safely rolls back an installed directory legacy layout  3182ms
+     ✓ reports installed no-op, mixed, and unknown layouts without writes  2467ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 9 skipped (12)
+   Start at  17:03:54
+   Duration  18.01s (transform 79ms, setup 0ms, import 135ms, tests 17.66s, environment 0ms)
+

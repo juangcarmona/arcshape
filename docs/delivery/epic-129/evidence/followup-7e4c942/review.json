@@ -1,0 +1,142 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "source": "7e4c94240df4d19ca968b269adb7b370a2076373",
+  "review": "Sol READY at exact 7e4c942 for main integration, conditional on focused replay, final-source inventory and required CI. Focused replay and inventory now pass; hosted CI still required.",
+  "reviewedWorkers": {
+    "providerOracle": "78483c062b29f6cf9572dfe9258a8c7970485b40",
+    "pathPlan": "b4867eb517ae9c7b5398be8f15dc0615a05bd55f",
+    "windowsGuardBudget": "87d9c0f73e125e5fc8268243cf9369860f8c3447",
+    "windowsQueryExportBudgets": "75e3189a840ae2b7b49ebdf3952db0cb62b8d48a",
+    "validatorInterface": "6d791c896adff1d0d6d5739d7c18f39ec53977bf",
+    "packedMatrix": "bb153abd21befe7c668e0baac6bc5d69fdb5275e"
+  },
+  "environment": {
+    "node": "v22.22.1",
+    "platform": "linux",
+    "testTemporaryRoot": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp",
+    "reason": "Avoid exhausted /tmp tmpfs inodes; no unrelated workspace or temporary files were removed."
+  },
+  "checks": {
+    "graphQueries": {
+      "source": "01026a9bdb3d4774c549b346659e5b2fe2748103",
+      "passed": 105,
+      "seconds": 64.03,
+      "note": "Source tree preserved by message-only rewrite to 3e570ae; graph and graph-test files match reviewed b4867eb and final source."
+    },
+    "validatorPolicy": {
+      "source": "9654c8a",
+      "passed": 117,
+      "seconds": 53.09,
+      "note": "Before the single interface-fixture refinement; all other assertions retained."
+    },
+    "validatorInterfaceRefinement": {
+      "source": "040e157069e62cf5174f89045cef06842ca38999",
+      "passed": 1,
+      "skipped": 79,
+      "seconds": 2.34
+    },
+    "providerInvocationOracle": {
+      "source": "b9a4c96594d9405c904dc3b2f1b98b7ed8cd8283",
+      "passed": 1,
+      "skipped": 34,
+      "note": "Positive control actually writes marker; disabled path leaves it absent."
+    },
+    "packedUpgradeMatrix": {
+      "source": "7e4c94240df4d19ca968b269adb7b370a2076373",
+      "passed": 3,
+      "skipped": 9,
+      "seconds": 18.01,
+      "note": "Actual installed flat/directory legacy apply, exact reapply target bytes, permitted footprint, successful directory rollback, later-edit conflict, v1 no-op and mixed/unknown no-write outcomes."
+    },
+    "readOnlyInventory": {
+      "source": "7e4c94240df4d19ca968b269adb7b370a2076373",
+      "passed": 5,
+      "cases": "0/0/0/0/1; complete inventories and Git index unchanged",
+      "entries": 143
+    },
+    "static": {
+      "source": "3133b470b378bddf7d72a7f40a4dda6b158f9390",
+      "passed": [
+        "changed-source Prettier",
+        "changed-source ESLint",
+        "typecheck"
+      ],
+      "finalDelta": "One additional test assertion, reviewed and author format/lint checked; production source unchanged."
+    },
+    "commitlint": {
+      "source": "7e4c94240df4d19ca968b269adb7b370a2076373",
+      "passed": true
+    },
+    "sourceWhitespace": {
+      "source": "7e4c94240df4d19ca968b269adb7b370a2076373",
+      "passed": true
+    }
+  },
+  "files": {
+    "path-plan.log": {
+      "sha256": "34c3adf253e02cefb016bb9c8826e050f6622caac012b3406aaff39cfd5b455e",
+      "bytes": 5624
+    },
+    "validation-policy.log": {
+      "sha256": "fecd0c651ac86d7a9b64af0021d9c0543f2b780a8102ab243b0978c970621e61",
+      "bytes": 89028
+    },
+    "validator-interface.log": {
+      "sha256": "810eae6bfb96c5dedcda70d5dafd47b1b3ae8514c5160982ab58e36cea3a738a",
+      "bytes": 575
+    },
+    "provider-marker.log": {
+      "sha256": "939d6024d9102f289738fa00eeca5c0d75992f133bd81fed0115112d22eb5666",
+      "bytes": 481
+    },
+    "packed-upgrade-matrix.log": {
+      "sha256": "60479a4a0fce1f1c25c9918ab14ff20bda4c9c9452dccab728c2bf155eab653c",
+      "bytes": 19299
+    },
+    "validation-inventory.json": {
+      "sha256": "01ff96186252cc2dfd91f039a04a388afe73888bd0666ce5b720786eca31f5df",
+      "bytes": 2241
+    },
+    "performance-diagnostic.json": {
+      "sha256": "f01121371e9f5e8cea5795d077cee4a561e8a629556b6cf34e8e3f1f4edcb5fe",
+      "bytes": 93080
+    },
+    "performance-progress.log": {
+      "sha256": "c84c0964e09be3275e42f46a42adb6e8731bec4cf2473350b77f99ebbe673c45",
+      "bytes": 97
+    }
+  },
+  "performance": {
+    "status": "diagnostic-only; one warmup, sample and absent-cache build per S/L profile; no threshold comparisons",
+    "source": {
+      "repository": "juangcarmona/arcshape",
+      "revision": "b4867eb517ae9c7b5398be8f15dc0615a05bd55f",
+      "workingTreeDirty": true,
+      "workingTreePaths": [
+        "?? node_modules"
+      ],
+      "runnerSha256": "987d7a0535c16ca553d6f60c3e7f7595b712417c366099ae114ca71e19ddf183",
+      "packageSource": "packages/cli"
+    },
+    "tarballSha256": "dd423924c3c8f0d7617626c1a980380d196b43dea6e4d8d31ef6e17c81cba529",
+    "trackedRuntimeParity": "Final packages/cli source matches b4867eb; current changes outside that subtree are tests and delivery evidence.",
+    "limits": "The first complete run reports only the temporary untracked node_modules symlink as dirty. Host isolation unproven. The duplicate clean-provenance run was stopped before producing query rows; its partial report and reason remain private. The full protocol is unrun."
+  },
+  "acceptance": {
+    "readyAfterRequiredCIAndMain": [
+      "#131",
+      "#134",
+      "#136"
+    ],
+    "remaining": [
+      "Whole #138 and complete current/stale native/product pin adopter axes",
+      "Final supported-platform and browser performance qualification",
+      "Binding S/L performance targets: diagnostic samples remain above target",
+      "Six actual reader sessions (0/6)",
+      "Stable publication and release eligibility"
+    ]
+  }
+}

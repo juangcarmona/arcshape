@@ -1,0 +1,3075 @@
+
+> test
+> vitest run --reporter=default tests/product-citations.test.mjs tests/section-directories.test.mjs
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-candidate/arcshape
+
+{
+  "valid": true,
+  "docs": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-citations-test-QEjaUR/docs/architecture",
+  "sections": 12,
+  "title": "Architecture Documentation",
+  "diagnostics": [],
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "compatibility",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 0,
+        "edges": 0
+      }
+    },
+    "structure": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "links": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "empty",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "consumers": [
+          "docs/architecture/01-introduction-and-goals/README.md",
+          "docs/architecture/02-constraints/README.md",
+          "docs/architecture/03-context-and-scope/README.md",
+          "docs/architecture/04-solution-strategy/README.md",
+          "docs/architecture/05-building-block-view/README.md",
+          "docs/architecture/06-runtime-view/README.md",
+          "docs/architecture/07-deployment-view/README.md",
+          "docs/architecture/08-crosscutting-concepts/README.md",
+          "docs/architecture/09-architecture-decisions/README.md",
+          "docs/architecture/10-quality-requirements/README.md",
+          "docs/architecture/11-risks-and-technical-debt/README.md",
+          "docs/architecture/12-glossary/README.md",
+          "docs/architecture/README.md"
+        ],
+        "consumerCount": 13,
+        "citationCount": 0,
+        "empty": true,
+        "counts": {
+          "current": 0,
+          "stale": 0,
+          "missing": 0,
+          "malformed": 0,
+          "unsupported": 0,
+          "unavailable": 0
+        }
+      }
+    },
+    "productCitations": {
+      "status": "not-applicable",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "liveConsumers": 0,
+        "typedBindings": 0
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "legacy-default",
+      "expectedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "observedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 0,
+      "edges": 0
+    },
+    "nativeCitations": {
+      "consumers": [
+        "docs/architecture/01-introduction-and-goals/README.md",
+        "docs/architecture/02-constraints/README.md",
+        "docs/architecture/03-context-and-scope/README.md",
+        "docs/architecture/04-solution-strategy/README.md",
+        "docs/architecture/05-building-block-view/README.md",
+        "docs/architecture/06-runtime-view/README.md",
+        "docs/architecture/07-deployment-view/README.md",
+        "docs/architecture/08-crosscutting-concepts/README.md",
+        "docs/architecture/09-architecture-decisions/README.md",
+        "docs/architecture/10-quality-requirements/README.md",
+        "docs/architecture/11-risks-and-technical-debt/README.md",
+        "docs/architecture/12-glossary/README.md",
+        "docs/architecture/README.md"
+      ],
+      "consumerCount": 13,
+      "citationCount": 0,
+      "empty": true,
+      "counts": {
+        "current": 0,
+        "stale": 0,
+        "missing": 0,
+        "malformed": 0,
+        "unsupported": 0,
+        "unavailable": 0
+      }
+    },
+    "productCitations": {
+      "liveConsumers": 0,
+      "typedBindings": 0
+    }
+  },
+  "diagnosticCounts": {
+    "error": 0,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": "arcshape/citations-v1",
+    "productProvider": null,
+    "proposal": null
+  }
+}
+{
+  "valid": true,
+  "docs": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-citations-test-wmDTrO/docs/architecture",
+  "sections": 12,
+  "title": "Architecture Documentation",
+  "diagnostics": [],
+  "productCitations": {
+    "status": "verified",
+    "citations": [
+      {
+        "id": "FR-ARC42-DOCUMENTATION",
+        "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+        "source": "docs/architecture/README.md",
+        "line": 22,
+        "form": "inline",
+        "status": "current"
+      }
+    ],
+    "diagnostics": [],
+    "summary": {
+      "total": 1,
+      "current": 1,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 0,
+      "errors": 0,
+      "warnings": 0
+    },
+    "provider": {
+      "schema": "arcshape/product-provider-v1",
+      "operation": "citations",
+      "availability": "available",
+      "packageVersion": "0.26.0",
+      "referenceState": "current",
+      "report": {
+        "schema": "product-definition-as-code/citations/v1alpha1",
+        "targets": [
+          "docs/architecture/README.md"
+        ],
+        "citations": [
+          {
+            "id": "FR-ARC42-DOCUMENTATION",
+            "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+            "source": "docs/architecture/README.md",
+            "line": 22,
+            "form": "inline",
+            "status": "current"
+          }
+        ],
+        "diagnostics": [],
+        "summary": {
+          "total": 1,
+          "current": 1,
+          "stale": 0,
+          "tampered": 0,
+          "unresolved": 0,
+          "errors": 0,
+          "warnings": 0
+        }
+      },
+      "process": {
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 562,
+        "stderrBytes": 0,
+        "capturedBytes": 562,
+        "timeoutMs": 5000,
+        "maxOutputBytes": 1048576
+      },
+      "coverage": {
+        "checked": 1,
+        "empty": false,
+        "counts": {
+          "current": 1,
+          "stale": 0,
+          "tampered": 0,
+          "unresolved": 0
+        }
+      }
+    }
+  },
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "compatibility",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 0,
+        "edges": 0
+      }
+    },
+    "structure": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "links": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "empty",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "consumers": [
+          "docs/architecture/01-introduction-and-goals/README.md",
+          "docs/architecture/02-constraints/README.md",
+          "docs/architecture/03-context-and-scope/README.md",
+          "docs/architecture/04-solution-strategy/README.md",
+          "docs/architecture/05-building-block-view/README.md",
+          "docs/architecture/06-runtime-view/README.md",
+          "docs/architecture/07-deployment-view/README.md",
+          "docs/architecture/08-crosscutting-concepts/README.md",
+          "docs/architecture/09-architecture-decisions/README.md",
+          "docs/architecture/10-quality-requirements/README.md",
+          "docs/architecture/11-risks-and-technical-debt/README.md",
+          "docs/architecture/12-glossary/README.md",
+          "docs/architecture/README.md"
+        ],
+        "consumerCount": 13,
+        "citationCount": 0,
+        "empty": true,
+        "counts": {
+          "current": 0,
+          "stale": 0,
+          "missing": 0,
+          "malformed": 0,
+          "unsupported": 0,
+          "unavailable": 0
+        }
+      }
+    },
+    "productCitations": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "checked": 1,
+        "empty": false,
+        "liveConsumers": 1,
+        "typedBindings": 0,
+        "unverifiedTypedBindings": [],
+        "consumers": [
+          {
+            "consumer": "docs/architecture/README.md",
+            "status": "verified",
+            "citations": [
+              {
+                "id": "FR-ARC42-DOCUMENTATION",
+                "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                "source": "docs/architecture/README.md",
+                "line": 22,
+                "form": "inline",
+                "status": "current"
+              }
+            ],
+            "diagnostics": [],
+            "summary": {
+              "total": 1,
+              "current": 1,
+              "stale": 0,
+              "tampered": 0,
+              "unresolved": 0,
+              "errors": 0,
+              "warnings": 0
+            },
+            "provider": {
+              "schema": "arcshape/product-provider-v1",
+              "operation": "citations",
+              "availability": "available",
+              "packageVersion": "0.26.0",
+              "referenceState": "current",
+              "report": {
+                "schema": "product-definition-as-code/citations/v1alpha1",
+                "targets": [
+                  "docs/architecture/README.md"
+                ],
+                "citations": [
+                  {
+                    "id": "FR-ARC42-DOCUMENTATION",
+                    "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                    "source": "docs/architecture/README.md",
+                    "line": 22,
+                    "form": "inline",
+                    "status": "current"
+                  }
+                ],
+                "diagnostics": [],
+                "summary": {
+                  "total": 1,
+                  "current": 1,
+                  "stale": 0,
+                  "tampered": 0,
+                  "unresolved": 0,
+                  "errors": 0,
+                  "warnings": 0
+                }
+              },
+              "process": {
+                "exitCode": 0,
+                "signal": null,
+                "stdoutBytes": 562,
+                "stderrBytes": 0,
+                "capturedBytes": 562,
+                "timeoutMs": 5000,
+                "maxOutputBytes": 1048576
+              },
+              "coverage": {
+                "checked": 1,
+                "empty": false,
+                "counts": {
+                  "current": 1,
+                  "stale": 0,
+                  "tampered": 0,
+                  "unresolved": 0
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "legacy-default",
+      "expectedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "observedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 0,
+      "edges": 0
+    },
+    "nativeCitations": {
+      "consumers": [
+        "docs/architecture/01-introduction-and-goals/README.md",
+        "docs/architecture/02-constraints/README.md",
+        "docs/architecture/03-context-and-scope/README.md",
+        "docs/architecture/04-solution-strategy/README.md",
+        "docs/architecture/05-building-block-view/README.md",
+        "docs/architecture/06-runtime-view/README.md",
+        "docs/architecture/07-deployment-view/README.md",
+        "docs/architecture/08-crosscutting-concepts/README.md",
+        "docs/architecture/09-architecture-decisions/README.md",
+        "docs/architecture/10-quality-requirements/README.md",
+        "docs/architecture/11-risks-and-technical-debt/README.md",
+        "docs/architecture/12-glossary/README.md",
+        "docs/architecture/README.md"
+      ],
+      "consumerCount": 13,
+      "citationCount": 0,
+      "empty": true,
+      "counts": {
+        "current": 0,
+        "stale": 0,
+        "missing": 0,
+        "malformed": 0,
+        "unsupported": 0,
+        "unavailable": 0
+      }
+    },
+    "productCitations": {
+      "checked": 1,
+      "empty": false,
+      "liveConsumers": 1,
+      "typedBindings": 0,
+      "unverifiedTypedBindings": [],
+      "consumers": [
+        {
+          "consumer": "docs/architecture/README.md",
+          "status": "verified",
+          "citations": [
+            {
+              "id": "FR-ARC42-DOCUMENTATION",
+              "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+              "source": "docs/architecture/README.md",
+              "line": 22,
+              "form": "inline",
+              "status": "current"
+            }
+          ],
+          "diagnostics": [],
+          "summary": {
+            "total": 1,
+            "current": 1,
+            "stale": 0,
+            "tampered": 0,
+            "unresolved": 0,
+            "errors": 0,
+            "warnings": 0
+          },
+          "provider": {
+            "schema": "arcshape/product-provider-v1",
+            "operation": "citations",
+            "availability": "available",
+            "packageVersion": "0.26.0",
+            "referenceState": "current",
+            "report": {
+              "schema": "product-definition-as-code/citations/v1alpha1",
+              "targets": [
+                "docs/architecture/README.md"
+              ],
+              "citations": [
+                {
+                  "id": "FR-ARC42-DOCUMENTATION",
+                  "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                  "source": "docs/architecture/README.md",
+                  "line": 22,
+                  "form": "inline",
+                  "status": "current"
+                }
+              ],
+              "diagnostics": [],
+              "summary": {
+                "total": 1,
+                "current": 1,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 0,
+                "errors": 0,
+                "warnings": 0
+              }
+            },
+            "process": {
+              "exitCode": 0,
+              "signal": null,
+              "stdoutBytes": 562,
+              "stderrBytes": 0,
+              "capturedBytes": 562,
+              "timeoutMs": 5000,
+              "maxOutputBytes": 1048576
+            },
+            "coverage": {
+              "checked": 1,
+              "empty": false,
+              "counts": {
+                "current": 1,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "diagnosticCounts": {
+    "error": 0,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": "arcshape/citations-v1",
+    "productProvider": null,
+    "proposal": null
+  }
+}
+{
+  "valid": true,
+  "docs": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-citations-test-NGct7f/docs/architecture",
+  "sections": 12,
+  "title": "Architecture Documentation",
+  "diagnostics": [],
+  "productCitations": {
+    "status": "stale",
+    "citations": [
+      {
+        "id": "FR-ARC42-DOCUMENTATION",
+        "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "source": "docs/architecture/README.md",
+        "line": 22,
+        "form": "inline",
+        "status": "stale"
+      }
+    ],
+    "diagnostics": [
+      {
+        "severity": "warning",
+        "code": "PRODUCT061",
+        "message": "Citation of 'FR-ARC42-DOCUMENTATION' is stale: canonical content changed since the citation was recorded",
+        "file": "docs/architecture/README.md",
+        "target": "FR-ARC42-DOCUMENTATION",
+        "line": 22
+      }
+    ],
+    "summary": {
+      "total": 1,
+      "current": 0,
+      "stale": 1,
+      "tampered": 0,
+      "unresolved": 0,
+      "errors": 0,
+      "warnings": 1
+    },
+    "provider": {
+      "schema": "arcshape/product-provider-v1",
+      "operation": "citations",
+      "availability": "available",
+      "packageVersion": "0.26.0",
+      "referenceState": "stale",
+      "report": {
+        "schema": "product-definition-as-code/citations/v1alpha1",
+        "targets": [
+          "docs/architecture/README.md"
+        ],
+        "citations": [
+          {
+            "id": "FR-ARC42-DOCUMENTATION",
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "source": "docs/architecture/README.md",
+            "line": 22,
+            "form": "inline",
+            "status": "stale"
+          }
+        ],
+        "diagnostics": [
+          {
+            "severity": "warning",
+            "code": "PRODUCT061",
+            "message": "Citation of 'FR-ARC42-DOCUMENTATION' is stale: canonical content changed since the citation was recorded",
+            "file": "docs/architecture/README.md",
+            "target": "FR-ARC42-DOCUMENTATION",
+            "line": 22
+          }
+        ],
+        "summary": {
+          "total": 1,
+          "current": 0,
+          "stale": 1,
+          "tampered": 0,
+          "unresolved": 0,
+          "errors": 0,
+          "warnings": 1
+        }
+      },
+      "process": {
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 861,
+        "stderrBytes": 0,
+        "capturedBytes": 861,
+        "timeoutMs": 5000,
+        "maxOutputBytes": 1048576
+      },
+      "coverage": {
+        "checked": 1,
+        "empty": false,
+        "counts": {
+          "current": 0,
+          "stale": 1,
+          "tampered": 0,
+          "unresolved": 0
+        }
+      }
+    }
+  },
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "compatibility",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 0,
+        "edges": 0
+      }
+    },
+    "structure": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "links": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "empty",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "consumers": [
+          "docs/architecture/01-introduction-and-goals/README.md",
+          "docs/architecture/02-constraints/README.md",
+          "docs/architecture/03-context-and-scope/README.md",
+          "docs/architecture/04-solution-strategy/README.md",
+          "docs/architecture/05-building-block-view/README.md",
+          "docs/architecture/06-runtime-view/README.md",
+          "docs/architecture/07-deployment-view/README.md",
+          "docs/architecture/08-crosscutting-concepts/README.md",
+          "docs/architecture/09-architecture-decisions/README.md",
+          "docs/architecture/10-quality-requirements/README.md",
+          "docs/architecture/11-risks-and-technical-debt/README.md",
+          "docs/architecture/12-glossary/README.md",
+          "docs/architecture/README.md"
+        ],
+        "consumerCount": 13,
+        "citationCount": 0,
+        "empty": true,
+        "counts": {
+          "current": 0,
+          "stale": 0,
+          "missing": 0,
+          "malformed": 0,
+          "unsupported": 0,
+          "unavailable": 0
+        }
+      }
+    },
+    "productCitations": {
+      "status": "stale",
+      "required": true,
+      "diagnostics": [
+        {
+          "code": "PRODUCT061",
+          "severity": "warning",
+          "file": "docs/architecture/README.md",
+          "line": 22,
+          "message": "Citation of 'FR-ARC42-DOCUMENTATION' is stale: canonical content changed since the citation was recorded"
+        }
+      ],
+      "coverage": {
+        "checked": 1,
+        "empty": false,
+        "liveConsumers": 1,
+        "typedBindings": 0,
+        "unverifiedTypedBindings": [],
+        "consumers": [
+          {
+            "consumer": "docs/architecture/README.md",
+            "status": "stale",
+            "citations": [
+              {
+                "id": "FR-ARC42-DOCUMENTATION",
+                "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "source": "docs/architecture/README.md",
+                "line": 22,
+                "form": "inline",
+                "status": "stale"
+              }
+            ],
+            "diagnostics": [
+              {
+                "severity": "warning",
+                "code": "PRODUCT061",
+                "message": "Citation of 'FR-ARC42-DOCUMENTATION' is stale: canonical content changed since the citation was recorded",
+                "file": "docs/architecture/README.md",
+                "target": "FR-ARC42-DOCUMENTATION",
+                "line": 22
+              }
+            ],
+            "summary": {
+              "total": 1,
+              "current": 0,
+              "stale": 1,
+              "tampered": 0,
+              "unresolved": 0,
+              "errors": 0,
+              "warnings": 1
+            },
+            "provider": {
+              "schema": "arcshape/product-provider-v1",
+              "operation": "citations",
+              "availability": "available",
+              "packageVersion": "0.26.0",
+              "referenceState": "stale",
+              "report": {
+                "schema": "product-definition-as-code/citations/v1alpha1",
+                "targets": [
+                  "docs/architecture/README.md"
+                ],
+                "citations": [
+                  {
+                    "id": "FR-ARC42-DOCUMENTATION",
+                    "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                    "source": "docs/architecture/README.md",
+                    "line": 22,
+                    "form": "inline",
+                    "status": "stale"
+                  }
+                ],
+                "diagnostics": [
+                  {
+                    "severity": "warning",
+                    "code": "PRODUCT061",
+                    "message": "Citation of 'FR-ARC42-DOCUMENTATION' is stale: canonical content changed since the citation was recorded",
+                    "file": "docs/architecture/README.md",
+                    "target": "FR-ARC42-DOCUMENTATION",
+                    "line": 22
+                  }
+                ],
+                "summary": {
+                  "total": 1,
+                  "current": 0,
+                  "stale": 1,
+                  "tampered": 0,
+                  "unresolved": 0,
+                  "errors": 0,
+                  "warnings": 1
+                }
+              },
+              "process": {
+                "exitCode": 0,
+                "signal": null,
+                "stdoutBytes": 861,
+                "stderrBytes": 0,
+                "capturedBytes": 861,
+                "timeoutMs": 5000,
+                "maxOutputBytes": 1048576
+              },
+              "coverage": {
+                "checked": 1,
+                "empty": false,
+                "counts": {
+                  "current": 0,
+                  "stale": 1,
+                  "tampered": 0,
+                  "unresolved": 0
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "legacy-default",
+      "expectedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "observedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 0,
+      "edges": 0
+    },
+    "nativeCitations": {
+      "consumers": [
+        "docs/architecture/01-introduction-and-goals/README.md",
+        "docs/architecture/02-constraints/README.md",
+        "docs/architecture/03-context-and-scope/README.md",
+        "docs/architecture/04-solution-strategy/README.md",
+        "docs/architecture/05-building-block-view/README.md",
+        "docs/architecture/06-runtime-view/README.md",
+        "docs/architecture/07-deployment-view/README.md",
+        "docs/architecture/08-crosscutting-concepts/README.md",
+        "docs/architecture/09-architecture-decisions/README.md",
+        "docs/architecture/10-quality-requirements/README.md",
+        "docs/architecture/11-risks-and-technical-debt/README.md",
+        "docs/architecture/12-glossary/README.md",
+        "docs/architecture/README.md"
+      ],
+      "consumerCount": 13,
+      "citationCount": 0,
+      "empty": true,
+      "counts": {
+        "current": 0,
+        "stale": 0,
+        "missing": 0,
+        "malformed": 0,
+        "unsupported": 0,
+        "unavailable": 0
+      }
+    },
+    "productCitations": {
+      "checked": 1,
+      "empty": false,
+      "liveConsumers": 1,
+      "typedBindings": 0,
+      "unverifiedTypedBindings": [],
+      "consumers": [
+        {
+          "consumer": "docs/architecture/README.md",
+          "status": "stale",
+          "citations": [
+            {
+              "id": "FR-ARC42-DOCUMENTATION",
+              "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+              "source": "docs/architecture/README.md",
+              "line": 22,
+              "form": "inline",
+              "status": "stale"
+            }
+          ],
+          "diagnostics": [
+            {
+              "severity": "warning",
+              "code": "PRODUCT061",
+              "message": "Citation of 'FR-ARC42-DOCUMENTATION' is stale: canonical content changed since the citation was recorded",
+              "file": "docs/architecture/README.md",
+              "target": "FR-ARC42-DOCUMENTATION",
+              "line": 22
+            }
+          ],
+          "summary": {
+            "total": 1,
+            "current": 0,
+            "stale": 1,
+            "tampered": 0,
+            "unresolved": 0,
+            "errors": 0,
+            "warnings": 1
+          },
+          "provider": {
+            "schema": "arcshape/product-provider-v1",
+            "operation": "citations",
+            "availability": "available",
+            "packageVersion": "0.26.0",
+            "referenceState": "stale",
+            "report": {
+              "schema": "product-definition-as-code/citations/v1alpha1",
+              "targets": [
+                "docs/architecture/README.md"
+              ],
+              "citations": [
+                {
+                  "id": "FR-ARC42-DOCUMENTATION",
+                  "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                  "source": "docs/architecture/README.md",
+                  "line": 22,
+                  "form": "inline",
+                  "status": "stale"
+                }
+              ],
+              "diagnostics": [
+                {
+                  "severity": "warning",
+                  "code": "PRODUCT061",
+                  "message": "Citation of 'FR-ARC42-DOCUMENTATION' is stale: canonical content changed since the citation was recorded",
+                  "file": "docs/architecture/README.md",
+                  "target": "FR-ARC42-DOCUMENTATION",
+                  "line": 22
+                }
+              ],
+              "summary": {
+                "total": 1,
+                "current": 0,
+                "stale": 1,
+                "tampered": 0,
+                "unresolved": 0,
+                "errors": 0,
+                "warnings": 1
+              }
+            },
+            "process": {
+              "exitCode": 0,
+              "signal": null,
+              "stdoutBytes": 861,
+              "stderrBytes": 0,
+              "capturedBytes": 861,
+              "timeoutMs": 5000,
+              "maxOutputBytes": 1048576
+            },
+            "coverage": {
+              "checked": 1,
+              "empty": false,
+              "counts": {
+                "current": 0,
+                "stale": 1,
+                "tampered": 0,
+                "unresolved": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "diagnosticCounts": {
+    "error": 0,
+    "warning": 1
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": "arcshape/citations-v1",
+    "productProvider": null,
+    "proposal": null
+  }
+}
+{
+  "valid": false,
+  "docs": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-citations-test-t95C8m/docs/architecture",
+  "sections": 12,
+  "title": "Architecture Documentation",
+  "diagnostics": [],
+  "productCitations": {
+    "status": "invalid",
+    "reason": "ProductShape exited 1.",
+    "citations": [
+      {
+        "id": "FR-NOT-IN-MODEL",
+        "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "source": "docs/architecture/README.md",
+        "line": 22,
+        "form": "inline",
+        "status": "unresolved"
+      }
+    ],
+    "diagnostics": [
+      {
+        "severity": "error",
+        "code": "PRODUCT060",
+        "message": "Citation target 'FR-NOT-IN-MODEL' does not resolve",
+        "file": "docs/architecture/README.md",
+        "target": "FR-NOT-IN-MODEL",
+        "line": 22
+      }
+    ],
+    "summary": {
+      "total": 1,
+      "current": 0,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 1,
+      "errors": 1,
+      "warnings": 0
+    },
+    "provider": {
+      "schema": "arcshape/product-provider-v1",
+      "operation": "citations",
+      "availability": "available",
+      "packageVersion": "0.26.0",
+      "referenceState": "unresolved",
+      "report": {
+        "schema": "product-definition-as-code/citations/v1alpha1",
+        "targets": [
+          "docs/architecture/README.md"
+        ],
+        "citations": [
+          {
+            "id": "FR-NOT-IN-MODEL",
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "source": "docs/architecture/README.md",
+            "line": 22,
+            "form": "inline",
+            "status": "unresolved"
+          }
+        ],
+        "diagnostics": [
+          {
+            "severity": "error",
+            "code": "PRODUCT060",
+            "message": "Citation target 'FR-NOT-IN-MODEL' does not resolve",
+            "file": "docs/architecture/README.md",
+            "target": "FR-NOT-IN-MODEL",
+            "line": 22
+          }
+        ],
+        "summary": {
+          "total": 1,
+          "current": 0,
+          "stale": 0,
+          "tampered": 0,
+          "unresolved": 1,
+          "errors": 1,
+          "warnings": 0
+        }
+      },
+      "cause": "process-failure",
+      "message": "ProductShape exited 1.",
+      "process": {
+        "exitCode": 1,
+        "signal": null,
+        "stdoutBytes": 796,
+        "stderrBytes": 0,
+        "capturedBytes": 796,
+        "timeoutMs": 5000,
+        "maxOutputBytes": 1048576,
+        "cause": "process-failure",
+        "message": "ProductShape exited 1."
+      },
+      "coverage": {
+        "checked": 1,
+        "empty": false,
+        "counts": {
+          "current": 0,
+          "stale": 0,
+          "tampered": 0,
+          "unresolved": 1
+        }
+      }
+    }
+  },
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "compatibility",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 0,
+        "edges": 0
+      }
+    },
+    "structure": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "links": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "empty",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "consumers": [
+          "docs/architecture/01-introduction-and-goals/README.md",
+          "docs/architecture/02-constraints/README.md",
+          "docs/architecture/03-context-and-scope/README.md",
+          "docs/architecture/04-solution-strategy/README.md",
+          "docs/architecture/05-building-block-view/README.md",
+          "docs/architecture/06-runtime-view/README.md",
+          "docs/architecture/07-deployment-view/README.md",
+          "docs/architecture/08-crosscutting-concepts/README.md",
+          "docs/architecture/09-architecture-decisions/README.md",
+          "docs/architecture/10-quality-requirements/README.md",
+          "docs/architecture/11-risks-and-technical-debt/README.md",
+          "docs/architecture/12-glossary/README.md",
+          "docs/architecture/README.md"
+        ],
+        "consumerCount": 13,
+        "citationCount": 0,
+        "empty": true,
+        "counts": {
+          "current": 0,
+          "stale": 0,
+          "missing": 0,
+          "malformed": 0,
+          "unsupported": 0,
+          "unavailable": 0
+        }
+      }
+    },
+    "productCitations": {
+      "status": "invalid",
+      "required": true,
+      "diagnostics": [
+        {
+          "code": "PRODUCT060",
+          "severity": "error",
+          "file": "docs/architecture/README.md",
+          "line": 22,
+          "message": "Citation target 'FR-NOT-IN-MODEL' does not resolve"
+        }
+      ],
+      "coverage": {
+        "checked": 1,
+        "empty": false,
+        "liveConsumers": 1,
+        "typedBindings": 0,
+        "unverifiedTypedBindings": [],
+        "consumers": [
+          {
+            "consumer": "docs/architecture/README.md",
+            "status": "invalid",
+            "reason": "ProductShape exited 1.",
+            "citations": [
+              {
+                "id": "FR-NOT-IN-MODEL",
+                "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                "source": "docs/architecture/README.md",
+                "line": 22,
+                "form": "inline",
+                "status": "unresolved"
+              }
+            ],
+            "diagnostics": [
+              {
+                "severity": "error",
+                "code": "PRODUCT060",
+                "message": "Citation target 'FR-NOT-IN-MODEL' does not resolve",
+                "file": "docs/architecture/README.md",
+                "target": "FR-NOT-IN-MODEL",
+                "line": 22
+              }
+            ],
+            "summary": {
+              "total": 1,
+              "current": 0,
+              "stale": 0,
+              "tampered": 0,
+              "unresolved": 1,
+              "errors": 1,
+              "warnings": 0
+            },
+            "provider": {
+              "schema": "arcshape/product-provider-v1",
+              "operation": "citations",
+              "availability": "available",
+              "packageVersion": "0.26.0",
+              "referenceState": "unresolved",
+              "report": {
+                "schema": "product-definition-as-code/citations/v1alpha1",
+                "targets": [
+                  "docs/architecture/README.md"
+                ],
+                "citations": [
+                  {
+                    "id": "FR-NOT-IN-MODEL",
+                    "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                    "source": "docs/architecture/README.md",
+                    "line": 22,
+                    "form": "inline",
+                    "status": "unresolved"
+                  }
+                ],
+                "diagnostics": [
+                  {
+                    "severity": "error",
+                    "code": "PRODUCT060",
+                    "message": "Citation target 'FR-NOT-IN-MODEL' does not resolve",
+                    "file": "docs/architecture/README.md",
+                    "target": "FR-NOT-IN-MODEL",
+                    "line": 22
+                  }
+                ],
+                "summary": {
+                  "total": 1,
+                  "current": 0,
+                  "stale": 0,
+                  "tampered": 0,
+                  "unresolved": 1,
+                  "errors": 1,
+                  "warnings": 0
+                }
+              },
+              "cause": "process-failure",
+              "message": "ProductShape exited 1.",
+              "process": {
+                "exitCode": 1,
+                "signal": null,
+                "stdoutBytes": 796,
+                "stderrBytes": 0,
+                "capturedBytes": 796,
+                "timeoutMs": 5000,
+                "maxOutputBytes": 1048576,
+                "cause": "process-failure",
+                "message": "ProductShape exited 1."
+              },
+              "coverage": {
+                "checked": 1,
+                "empty": false,
+                "counts": {
+                  "current": 0,
+                  "stale": 0,
+                  "tampered": 0,
+                  "unresolved": 1
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "legacy-default",
+      "expectedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "observedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 0,
+      "edges": 0
+    },
+    "nativeCitations": {
+      "consumers": [
+        "docs/architecture/01-introduction-and-goals/README.md",
+        "docs/architecture/02-constraints/README.md",
+        "docs/architecture/03-context-and-scope/README.md",
+        "docs/architecture/04-solution-strategy/README.md",
+        "docs/architecture/05-building-block-view/README.md",
+        "docs/architecture/06-runtime-view/README.md",
+        "docs/architecture/07-deployment-view/README.md",
+        "docs/architecture/08-crosscutting-concepts/README.md",
+        "docs/architecture/09-architecture-decisions/README.md",
+        "docs/architecture/10-quality-requirements/README.md",
+        "docs/architecture/11-risks-and-technical-debt/README.md",
+        "docs/architecture/12-glossary/README.md",
+        "docs/architecture/README.md"
+      ],
+      "consumerCount": 13,
+      "citationCount": 0,
+      "empty": true,
+      "counts": {
+        "current": 0,
+        "stale": 0,
+        "missing": 0,
+        "malformed": 0,
+        "unsupported": 0,
+        "unavailable": 0
+      }
+    },
+    "productCitations": {
+      "checked": 1,
+      "empty": false,
+      "liveConsumers": 1,
+      "typedBindings": 0,
+      "unverifiedTypedBindings": [],
+      "consumers": [
+        {
+          "consumer": "docs/architecture/README.md",
+          "status": "invalid",
+          "reason": "ProductShape exited 1.",
+          "citations": [
+            {
+              "id": "FR-NOT-IN-MODEL",
+              "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+              "source": "docs/architecture/README.md",
+              "line": 22,
+              "form": "inline",
+              "status": "unresolved"
+            }
+          ],
+          "diagnostics": [
+            {
+              "severity": "error",
+              "code": "PRODUCT060",
+              "message": "Citation target 'FR-NOT-IN-MODEL' does not resolve",
+              "file": "docs/architecture/README.md",
+              "target": "FR-NOT-IN-MODEL",
+              "line": 22
+            }
+          ],
+          "summary": {
+            "total": 1,
+            "current": 0,
+            "stale": 0,
+            "tampered": 0,
+            "unresolved": 1,
+            "errors": 1,
+            "warnings": 0
+          },
+          "provider": {
+            "schema": "arcshape/product-provider-v1",
+            "operation": "citations",
+            "availability": "available",
+            "packageVersion": "0.26.0",
+            "referenceState": "unresolved",
+            "report": {
+              "schema": "product-definition-as-code/citations/v1alpha1",
+              "targets": [
+                "docs/architecture/README.md"
+              ],
+              "citations": [
+                {
+                  "id": "FR-NOT-IN-MODEL",
+                  "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                  "source": "docs/architecture/README.md",
+                  "line": 22,
+                  "form": "inline",
+                  "status": "unresolved"
+                }
+              ],
+              "diagnostics": [
+                {
+                  "severity": "error",
+                  "code": "PRODUCT060",
+                  "message": "Citation target 'FR-NOT-IN-MODEL' does not resolve",
+                  "file": "docs/architecture/README.md",
+                  "target": "FR-NOT-IN-MODEL",
+                  "line": 22
+                }
+              ],
+              "summary": {
+                "total": 1,
+                "current": 0,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 1,
+                "errors": 1,
+                "warnings": 0
+              }
+            },
+            "cause": "process-failure",
+            "message": "ProductShape exited 1.",
+            "process": {
+              "exitCode": 1,
+              "signal": null,
+              "stdoutBytes": 796,
+              "stderrBytes": 0,
+              "capturedBytes": 796,
+              "timeoutMs": 5000,
+              "maxOutputBytes": 1048576,
+              "cause": "process-failure",
+              "message": "ProductShape exited 1."
+            },
+            "coverage": {
+              "checked": 1,
+              "empty": false,
+              "counts": {
+                "current": 0,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "diagnosticCounts": {
+    "error": 1,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": "arcshape/citations-v1",
+    "productProvider": null,
+    "proposal": null
+  }
+}
+{
+  "valid": false,
+  "docs": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-citations-test-tTDpSE/docs/architecture",
+  "sections": 12,
+  "title": "Architecture Documentation",
+  "diagnostics": [],
+  "productCitations": {
+    "status": "unavailable",
+    "reason": "@prodshape/cli is not installed in the target repository. Install the qualified package only through the adopter's normal dependency workflow.",
+    "citations": [],
+    "diagnostics": [],
+    "summary": {
+      "total": 0
+    },
+    "provider": {
+      "schema": "arcshape/product-provider-v1",
+      "operation": "provider",
+      "availability": "absent",
+      "packageVersion": null,
+      "cause": "provider-absent",
+      "message": "@prodshape/cli is not installed in the target repository. Install the qualified package only through the adopter's normal dependency workflow.",
+      "coverage": {
+        "checked": 0,
+        "empty": true
+      }
+    }
+  },
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "compatibility",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 0,
+        "edges": 0
+      }
+    },
+    "structure": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "links": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "empty",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "consumers": [
+          "docs/architecture/01-introduction-and-goals/README.md",
+          "docs/architecture/02-constraints/README.md",
+          "docs/architecture/03-context-and-scope/README.md",
+          "docs/architecture/04-solution-strategy/README.md",
+          "docs/architecture/05-building-block-view/README.md",
+          "docs/architecture/06-runtime-view/README.md",
+          "docs/architecture/07-deployment-view/README.md",
+          "docs/architecture/08-crosscutting-concepts/README.md",
+          "docs/architecture/09-architecture-decisions/README.md",
+          "docs/architecture/10-quality-requirements/README.md",
+          "docs/architecture/11-risks-and-technical-debt/README.md",
+          "docs/architecture/12-glossary/README.md",
+          "docs/architecture/README.md"
+        ],
+        "consumerCount": 13,
+        "citationCount": 0,
+        "empty": true,
+        "counts": {
+          "current": 0,
+          "stale": 0,
+          "missing": 0,
+          "malformed": 0,
+          "unsupported": 0,
+          "unavailable": 0
+        }
+      }
+    },
+    "productCitations": {
+      "status": "unavailable",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "checked": 0,
+        "empty": true,
+        "liveConsumers": 1,
+        "typedBindings": 0,
+        "unverifiedTypedBindings": [],
+        "consumers": [
+          {
+            "consumer": "docs/architecture/README.md",
+            "status": "unavailable",
+            "reason": "@prodshape/cli is not installed in the target repository. Install the qualified package only through the adopter's normal dependency workflow.",
+            "citations": [],
+            "diagnostics": [],
+            "summary": {
+              "total": 0
+            },
+            "provider": {
+              "schema": "arcshape/product-provider-v1",
+              "operation": "provider",
+              "availability": "absent",
+              "packageVersion": null,
+              "cause": "provider-absent",
+              "message": "@prodshape/cli is not installed in the target repository. Install the qualified package only through the adopter's normal dependency workflow.",
+              "coverage": {
+                "checked": 0,
+                "empty": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "legacy-default",
+      "expectedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "observedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 0,
+      "edges": 0
+    },
+    "nativeCitations": {
+      "consumers": [
+        "docs/architecture/01-introduction-and-goals/README.md",
+        "docs/architecture/02-constraints/README.md",
+        "docs/architecture/03-context-and-scope/README.md",
+        "docs/architecture/04-solution-strategy/README.md",
+        "docs/architecture/05-building-block-view/README.md",
+        "docs/architecture/06-runtime-view/README.md",
+        "docs/architecture/07-deployment-view/README.md",
+        "docs/architecture/08-crosscutting-concepts/README.md",
+        "docs/architecture/09-architecture-decisions/README.md",
+        "docs/architecture/10-quality-requirements/README.md",
+        "docs/architecture/11-risks-and-technical-debt/README.md",
+        "docs/architecture/12-glossary/README.md",
+        "docs/architecture/README.md"
+      ],
+      "consumerCount": 13,
+      "citationCount": 0,
+      "empty": true,
+      "counts": {
+        "current": 0,
+        "stale": 0,
+        "missing": 0,
+        "malformed": 0,
+        "unsupported": 0,
+        "unavailable": 0
+      }
+    },
+    "productCitations": {
+      "checked": 0,
+      "empty": true,
+      "liveConsumers": 1,
+      "typedBindings": 0,
+      "unverifiedTypedBindings": [],
+      "consumers": [
+        {
+          "consumer": "docs/architecture/README.md",
+          "status": "unavailable",
+          "reason": "@prodshape/cli is not installed in the target repository. Install the qualified package only through the adopter's normal dependency workflow.",
+          "citations": [],
+          "diagnostics": [],
+          "summary": {
+            "total": 0
+          },
+          "provider": {
+            "schema": "arcshape/product-provider-v1",
+            "operation": "provider",
+            "availability": "absent",
+            "packageVersion": null,
+            "cause": "provider-absent",
+            "message": "@prodshape/cli is not installed in the target repository. Install the qualified package only through the adopter's normal dependency workflow.",
+            "coverage": {
+              "checked": 0,
+              "empty": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  "diagnosticCounts": {
+    "error": 0,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": "arcshape/citations-v1",
+    "productProvider": null,
+    "proposal": null
+  }
+}
+{
+  "valid": true,
+  "docs": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-citations-test-EcH5H6/docs/architecture",
+  "sections": 12,
+  "title": "Architecture Documentation",
+  "diagnostics": [],
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "compatibility",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 0,
+        "edges": 0
+      }
+    },
+    "structure": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "links": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "productCitations": {
+      "status": "not-applicable",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "liveConsumers": 0,
+        "typedBindings": 0
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "legacy-default",
+      "expectedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "observedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 0,
+      "edges": 0
+    },
+    "nativeCitations": {
+      "checked": 0,
+      "empty": true
+    },
+    "productCitations": {
+      "liveConsumers": 0,
+      "typedBindings": 0
+    }
+  },
+  "diagnosticCounts": {
+    "error": 0,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": null,
+    "productProvider": null,
+    "proposal": null
+  }
+}
+ ✓ tests/product-citations.test.mjs (37 tests) 30354ms
+     ✓ treats an explicit provider check with no live references as not applicable  546ms
+     ✓ verifies a current citation against the approved model artifact  1168ms
+     ✓ surfaces stale citations  1153ms
+     ✓ surfaces unresolved citations  1139ms
+     ✓ reports a stale ProductShape pin through runValidate in compatibility mode and both output formats  2078ms
+     ✓ reports a stale ProductShape pin through runValidate in strict mode and both output formats  2056ms
+     ✓ requires the absent optional verifier for live PDaC citations  556ms
+     ✓ resolves configured non-default roots and bounded selected content through public operations  2370ms
+     ✓ publishes selected product context through the public 0.26.0 CLI at the native query boundary  2524ms
+     ✓ classifies unknown IDs as missing and stale-only exit-zero reports as stale  1139ms
+     ✓ keeps a stale report but surfaces its nonzero process failure to legacy callers  331ms
+     ✓ bounds combined subprocess output and rejects non-positive caller limits  738ms
+     ✓ settles a timeout even when a descendant inherits the provider output pipe  516ms
+     ✓ reports zero checked citations as empty coverage  621ms
+     ✓ supports the explicit repository-root consumer through the API and compatibility wrapper  1445ms
+     ✓ qualifies a valid draft overlay while public reads preserve baseline provenance and all filesystem paths  3587ms
+     ✓ passes paths with spaces and shell metacharacters as literal Node arguments  577ms
+     ✓ emits reviewed CTX, CON, SH, PART and QA references while retaining native allocation and navigation  5462ms
+{
+  "valid": true,
+  "docs": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-section-directories-yw3PcT/docs/architecture",
+  "sections": 12,
+  "title": "Architecture Documentation",
+  "diagnostics": [],
+  "productCitations": {
+    "status": "verified",
+    "citations": [
+      {
+        "id": "FR-ARC42-DOCUMENTATION",
+        "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+        "source": "docs/architecture/01-introduction-and-goals/supporting-document.md",
+        "line": 5,
+        "form": "inline",
+        "status": "current"
+      }
+    ],
+    "diagnostics": [],
+    "summary": {
+      "total": 1,
+      "current": 1,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 0,
+      "errors": 0,
+      "warnings": 0
+    },
+    "provider": {
+      "schema": "arcshape/product-provider-v1",
+      "operation": "citations",
+      "availability": "available",
+      "packageVersion": "0.26.0",
+      "referenceState": "current",
+      "report": {
+        "schema": "product-definition-as-code/citations/v1alpha1",
+        "targets": [
+          "docs/architecture/01-introduction-and-goals/supporting-document.md"
+        ],
+        "citations": [
+          {
+            "id": "FR-ARC42-DOCUMENTATION",
+            "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+            "source": "docs/architecture/01-introduction-and-goals/supporting-document.md",
+            "line": 5,
+            "form": "inline",
+            "status": "current"
+          }
+        ],
+        "diagnostics": [],
+        "summary": {
+          "total": 1,
+          "current": 1,
+          "stale": 0,
+          "tampered": 0,
+          "unresolved": 0,
+          "errors": 0,
+          "warnings": 0
+        }
+      },
+      "process": {
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 639,
+        "stderrBytes": 0,
+        "capturedBytes": 639,
+        "timeoutMs": 5000,
+        "maxOutputBytes": 1048576
+      },
+      "coverage": {
+        "checked": 1,
+        "empty": false,
+        "counts": {
+          "current": 1,
+          "stale": 0,
+          "tampered": 0,
+          "unresolved": 0
+        }
+      }
+    }
+  },
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "compatibility",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 0,
+        "edges": 0
+      }
+    },
+    "structure": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "links": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "empty",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "consumers": [
+          "docs/architecture/01-introduction-and-goals/README.md",
+          "docs/architecture/01-introduction-and-goals/supporting-document.md",
+          "docs/architecture/02-constraints/README.md",
+          "docs/architecture/03-context-and-scope/README.md",
+          "docs/architecture/04-solution-strategy/README.md",
+          "docs/architecture/05-building-block-view/README.md",
+          "docs/architecture/06-runtime-view/README.md",
+          "docs/architecture/07-deployment-view/README.md",
+          "docs/architecture/08-crosscutting-concepts/README.md",
+          "docs/architecture/09-architecture-decisions/platform/ADR-0001-use-sqlite.md",
+          "docs/architecture/09-architecture-decisions/README.md",
+          "docs/architecture/10-quality-requirements/README.md",
+          "docs/architecture/11-risks-and-technical-debt/README.md",
+          "docs/architecture/12-glossary/README.md",
+          "docs/architecture/README.md"
+        ],
+        "consumerCount": 15,
+        "citationCount": 0,
+        "empty": true,
+        "counts": {
+          "current": 0,
+          "stale": 0,
+          "missing": 0,
+          "malformed": 0,
+          "unsupported": 0,
+          "unavailable": 0
+        }
+      }
+    },
+    "productCitations": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "checked": 1,
+        "empty": false,
+        "liveConsumers": 1,
+        "typedBindings": 0,
+        "unverifiedTypedBindings": [],
+        "consumers": [
+          {
+            "consumer": "docs/architecture/01-introduction-and-goals/supporting-document.md",
+            "status": "verified",
+            "citations": [
+              {
+                "id": "FR-ARC42-DOCUMENTATION",
+                "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                "source": "docs/architecture/01-introduction-and-goals/supporting-document.md",
+                "line": 5,
+                "form": "inline",
+                "status": "current"
+              }
+            ],
+            "diagnostics": [],
+            "summary": {
+              "total": 1,
+              "current": 1,
+              "stale": 0,
+              "tampered": 0,
+              "unresolved": 0,
+              "errors": 0,
+              "warnings": 0
+            },
+            "provider": {
+              "schema": "arcshape/product-provider-v1",
+              "operation": "citations",
+              "availability": "available",
+              "packageVersion": "0.26.0",
+              "referenceState": "current",
+              "report": {
+                "schema": "product-definition-as-code/citations/v1alpha1",
+                "targets": [
+                  "docs/architecture/01-introduction-and-goals/supporting-document.md"
+                ],
+                "citations": [
+                  {
+                    "id": "FR-ARC42-DOCUMENTATION",
+                    "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                    "source": "docs/architecture/01-introduction-and-goals/supporting-document.md",
+                    "line": 5,
+                    "form": "inline",
+                    "status": "current"
+                  }
+                ],
+                "diagnostics": [],
+                "summary": {
+                  "total": 1,
+                  "current": 1,
+                  "stale": 0,
+                  "tampered": 0,
+                  "unresolved": 0,
+                  "errors": 0,
+                  "warnings": 0
+                }
+              },
+              "process": {
+                "exitCode": 0,
+                "signal": null,
+                "stdoutBytes": 639,
+                "stderrBytes": 0,
+                "capturedBytes": 639,
+                "timeoutMs": 5000,
+                "maxOutputBytes": 1048576
+              },
+              "coverage": {
+                "checked": 1,
+                "empty": false,
+                "counts": {
+                  "current": 1,
+                  "stale": 0,
+                  "tampered": 0,
+                  "unresolved": 0
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "legacy-default",
+      "expectedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "observedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 0,
+      "edges": 0
+    },
+    "nativeCitations": {
+      "consumers": [
+        "docs/architecture/01-introduction-and-goals/README.md",
+        "docs/architecture/01-introduction-and-goals/supporting-document.md",
+        "docs/architecture/02-constraints/README.md",
+        "docs/architecture/03-context-and-scope/README.md",
+        "docs/architecture/04-solution-strategy/README.md",
+        "docs/architecture/05-building-block-view/README.md",
+        "docs/architecture/06-runtime-view/README.md",
+        "docs/architecture/07-deployment-view/README.md",
+        "docs/architecture/08-crosscutting-concepts/README.md",
+        "docs/architecture/09-architecture-decisions/platform/ADR-0001-use-sqlite.md",
+        "docs/architecture/09-architecture-decisions/README.md",
+        "docs/architecture/10-quality-requirements/README.md",
+        "docs/architecture/11-risks-and-technical-debt/README.md",
+        "docs/architecture/12-glossary/README.md",
+        "docs/architecture/README.md"
+      ],
+      "consumerCount": 15,
+      "citationCount": 0,
+      "empty": true,
+      "counts": {
+        "current": 0,
+        "stale": 0,
+        "missing": 0,
+        "malformed": 0,
+        "unsupported": 0,
+        "unavailable": 0
+      }
+    },
+    "productCitations": {
+      "checked": 1,
+      "empty": false,
+      "liveConsumers": 1,
+      "typedBindings": 0,
+      "unverifiedTypedBindings": [],
+      "consumers": [
+        {
+          "consumer": "docs/architecture/01-introduction-and-goals/supporting-document.md",
+          "status": "verified",
+          "citations": [
+            {
+              "id": "FR-ARC42-DOCUMENTATION",
+              "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+              "source": "docs/architecture/01-introduction-and-goals/supporting-document.md",
+              "line": 5,
+              "form": "inline",
+              "status": "current"
+            }
+          ],
+          "diagnostics": [],
+          "summary": {
+            "total": 1,
+            "current": 1,
+            "stale": 0,
+            "tampered": 0,
+            "unresolved": 0,
+            "errors": 0,
+            "warnings": 0
+          },
+          "provider": {
+            "schema": "arcshape/product-provider-v1",
+            "operation": "citations",
+            "availability": "available",
+            "packageVersion": "0.26.0",
+            "referenceState": "current",
+            "report": {
+              "schema": "product-definition-as-code/citations/v1alpha1",
+              "targets": [
+                "docs/architecture/01-introduction-and-goals/supporting-document.md"
+              ],
+              "citations": [
+                {
+                  "id": "FR-ARC42-DOCUMENTATION",
+                  "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                  "source": "docs/architecture/01-introduction-and-goals/supporting-document.md",
+                  "line": 5,
+                  "form": "inline",
+                  "status": "current"
+                }
+              ],
+              "diagnostics": [],
+              "summary": {
+                "total": 1,
+                "current": 1,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 0,
+                "errors": 0,
+                "warnings": 0
+              }
+            },
+            "process": {
+              "exitCode": 0,
+              "signal": null,
+              "stdoutBytes": 639,
+              "stderrBytes": 0,
+              "capturedBytes": 639,
+              "timeoutMs": 5000,
+              "maxOutputBytes": 1048576
+            },
+            "coverage": {
+              "checked": 1,
+              "empty": false,
+              "counts": {
+                "current": 1,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "diagnosticCounts": {
+    "error": 0,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": "arcshape/citations-v1",
+    "productProvider": null,
+    "proposal": null
+  }
+}
+{
+  "valid": false,
+  "docs": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-section-directories-rASbqF/docs/architecture",
+  "sections": 0,
+  "diagnostics": [
+    "required arc42 section 01 is missing"
+  ],
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "compatibility",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 0,
+        "edges": 0
+      }
+    },
+    "structure": {
+      "status": "invalid",
+      "required": true,
+      "diagnostics": [
+        {
+          "code": "STRUCTURE_INVALID",
+          "severity": "error",
+          "file": "docs/architecture",
+          "message": "required arc42 section 01 is missing"
+        }
+      ]
+    },
+    "links": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "productCitations": {
+      "status": "not-applicable",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "liveConsumers": 0,
+        "typedBindings": 0
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "unavailable",
+      "expectedSections": [],
+      "observedSections": [],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 0,
+      "edges": 0
+    },
+    "nativeCitations": {
+      "checked": 0,
+      "empty": true
+    },
+    "productCitations": {
+      "liveConsumers": 0,
+      "typedBindings": 0
+    }
+  },
+  "diagnosticCounts": {
+    "error": 1,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": null,
+    "productProvider": null,
+    "proposal": null
+  }
+}
+{
+  "valid": false,
+  "docs": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-section-directories-OFWP9w/docs/architecture",
+  "sections": 0,
+  "diagnostics": [
+    "01-introduction-and-goals: duplicate section number 01 (also 01-duplicate)"
+  ],
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "compatibility",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 0,
+        "edges": 0
+      }
+    },
+    "structure": {
+      "status": "invalid",
+      "required": true,
+      "diagnostics": [
+        {
+          "code": "STRUCTURE_INVALID",
+          "severity": "error",
+          "file": "docs/architecture",
+          "message": "01-introduction-and-goals: duplicate section number 01 (also 01-duplicate)"
+        }
+      ]
+    },
+    "links": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "productCitations": {
+      "status": "not-applicable",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "liveConsumers": 0,
+        "typedBindings": 0
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "unavailable",
+      "expectedSections": [],
+      "observedSections": [],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 0,
+      "edges": 0
+    },
+    "nativeCitations": {
+      "checked": 0,
+      "empty": true
+    },
+    "productCitations": {
+      "liveConsumers": 0,
+      "typedBindings": 0
+    }
+  },
+  "diagnosticCounts": {
+    "error": 1,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": null,
+    "productProvider": null,
+    "proposal": null
+  }
+}
+{
+  "valid": false,
+  "docs": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-section-directories-ENbSFl/docs/architecture",
+  "sections": 0,
+  "diagnostics": [
+    "02-constraints/README.md: missing required frontmatter key \"description\""
+  ],
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "compatibility",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 0,
+        "edges": 0
+      }
+    },
+    "structure": {
+      "status": "invalid",
+      "required": true,
+      "diagnostics": [
+        {
+          "code": "STRUCTURE_INVALID",
+          "severity": "error",
+          "file": "docs/architecture",
+          "message": "02-constraints/README.md: missing required frontmatter key \"description\""
+        }
+      ]
+    },
+    "links": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "productCitations": {
+      "status": "not-applicable",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "liveConsumers": 0,
+        "typedBindings": 0
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "unavailable",
+      "expectedSections": [],
+      "observedSections": [],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 0,
+      "edges": 0
+    },
+    "nativeCitations": {
+      "checked": 0,
+      "empty": true
+    },
+    "productCitations": {
+      "liveConsumers": 0,
+      "typedBindings": 0
+    }
+  },
+  "diagnosticCounts": {
+    "error": 1,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": null,
+    "productProvider": null,
+    "proposal": null
+  }
+}
+{
+  "valid": false,
+  "docs": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-section-directories-jTVIgC/docs/architecture",
+  "sections": 0,
+  "diagnostics": [
+    "01-introduction-and-goals/supporting.md: supporting documents cannot carry arc42-section; only 01-introduction-and-goals/README.md defines section 01"
+  ],
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "compatibility",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 0,
+        "edges": 0
+      }
+    },
+    "structure": {
+      "status": "invalid",
+      "required": true,
+      "diagnostics": [
+        {
+          "code": "STRUCTURE_INVALID",
+          "severity": "error",
+          "file": "docs/architecture",
+          "message": "01-introduction-and-goals/supporting.md: supporting documents cannot carry arc42-section; only 01-introduction-and-goals/README.md defines section 01"
+        }
+      ]
+    },
+    "links": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "productCitations": {
+      "status": "not-applicable",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "liveConsumers": 0,
+        "typedBindings": 0
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "unavailable",
+      "expectedSections": [],
+      "observedSections": [],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 0,
+      "edges": 0
+    },
+    "nativeCitations": {
+      "checked": 0,
+      "empty": true
+    },
+    "productCitations": {
+      "liveConsumers": 0,
+      "typedBindings": 0
+    }
+  },
+  "diagnosticCounts": {
+    "error": 1,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": null,
+    "productProvider": null,
+    "proposal": null
+  }
+}
+{
+  "valid": false,
+  "docs": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-section-directories-2ts3sp/docs/architecture",
+  "sections": 0,
+  "diagnostics": [
+    "01-Invalid_Name: invalid section directory name; use NN-slug with lowercase letters, numbers, and hyphens"
+  ],
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "compatibility",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 0,
+        "edges": 0
+      }
+    },
+    "structure": {
+      "status": "invalid",
+      "required": true,
+      "diagnostics": [
+        {
+          "code": "STRUCTURE_INVALID",
+          "severity": "error",
+          "file": "docs/architecture",
+          "message": "01-Invalid_Name: invalid section directory name; use NN-slug with lowercase letters, numbers, and hyphens"
+        }
+      ]
+    },
+    "links": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "productCitations": {
+      "status": "not-applicable",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "liveConsumers": 0,
+        "typedBindings": 0
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "unavailable",
+      "expectedSections": [],
+      "observedSections": [],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 0,
+      "edges": 0
+    },
+    "nativeCitations": {
+      "checked": 0,
+      "empty": true
+    },
+    "productCitations": {
+      "liveConsumers": 0,
+      "typedBindings": 0
+    }
+  },
+  "diagnosticCounts": {
+    "error": 1,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": null,
+    "productProvider": null,
+    "proposal": null
+  }
+}
+{
+  "valid": false,
+  "docs": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-section-directories-GaDKqG/docs/architecture",
+  "sections": 0,
+  "diagnostics": [
+    "notes.md: unexpected root-level Markdown file; use a section directory for supporting material"
+  ],
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "compatibility",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 0,
+        "edges": 0
+      }
+    },
+    "structure": {
+      "status": "invalid",
+      "required": true,
+      "diagnostics": [
+        {
+          "code": "STRUCTURE_INVALID",
+          "severity": "error",
+          "file": "docs/architecture",
+          "message": "notes.md: unexpected root-level Markdown file; use a section directory for supporting material"
+        }
+      ]
+    },
+    "links": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "productCitations": {
+      "status": "not-applicable",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "liveConsumers": 0,
+        "typedBindings": 0
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "unavailable",
+      "expectedSections": [],
+      "observedSections": [],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 0,
+      "edges": 0
+    },
+    "nativeCitations": {
+      "checked": 0,
+      "empty": true
+    },
+    "productCitations": {
+      "liveConsumers": 0,
+      "typedBindings": 0
+    }
+  },
+  "diagnosticCounts": {
+    "error": 1,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": null,
+    "productProvider": null,
+    "proposal": null
+  }
+}
+{
+  "valid": false,
+  "docs": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-section-directories-aq4gL9/docs/architecture",
+  "sections": 0,
+  "diagnostics": [
+    "README.md: README must not carry arc42-section (it is navigation, not a section)"
+  ],
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "compatibility",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 0,
+        "edges": 0
+      }
+    },
+    "structure": {
+      "status": "invalid",
+      "required": true,
+      "diagnostics": [
+        {
+          "code": "STRUCTURE_INVALID",
+          "severity": "error",
+          "file": "docs/architecture",
+          "message": "README.md: README must not carry arc42-section (it is navigation, not a section)"
+        }
+      ]
+    },
+    "links": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "productCitations": {
+      "status": "not-applicable",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "liveConsumers": 0,
+        "typedBindings": 0
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "unavailable",
+      "expectedSections": [],
+      "observedSections": [],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 0,
+      "edges": 0
+    },
+    "nativeCitations": {
+      "checked": 0,
+      "empty": true
+    },
+    "productCitations": {
+      "liveConsumers": 0,
+      "typedBindings": 0
+    }
+  },
+  "diagnosticCounts": {
+    "error": 1,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": null,
+    "productProvider": null,
+    "proposal": null
+  }
+}
+{
+  "valid": true,
+  "docs": "/home/juan/.cache/arcshape-129-integrated-checks/run-tmp/arcshape-section-directories-sTtIfV/docs/architecture",
+  "sections": 12,
+  "title": "Architecture Documentation",
+  "diagnostics": [],
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "compatibility",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 0,
+        "edges": 0
+      }
+    },
+    "structure": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "links": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "empty",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "consumers": [
+          "docs/architecture/01-introduction-and-goals.md",
+          "docs/architecture/02-constraints.md",
+          "docs/architecture/03-context-and-scope.md",
+          "docs/architecture/04-solution-strategy.md",
+          "docs/architecture/05-building-block-view.md",
+          "docs/architecture/06-runtime-view.md",
+          "docs/architecture/07-deployment-view.md",
+          "docs/architecture/08-crosscutting-concepts.md",
+          "docs/architecture/09-architecture-decisions.md",
+          "docs/architecture/10-quality-requirements.md",
+          "docs/architecture/11-risks-and-technical-debt.md",
+          "docs/architecture/12-glossary.md",
+          "docs/architecture/README.md"
+        ],
+        "consumerCount": 13,
+        "citationCount": 0,
+        "empty": true,
+        "counts": {
+          "current": 0,
+          "stale": 0,
+          "missing": 0,
+          "malformed": 0,
+          "unsupported": 0,
+          "unavailable": 0
+        }
+      }
+    },
+    "productCitations": {
+      "status": "not-applicable",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "liveConsumers": 0,
+        "typedBindings": 0
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "legacy-default",
+      "expectedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "observedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 0,
+      "edges": 0
+    },
+    "nativeCitations": {
+      "consumers": [
+        "docs/architecture/01-introduction-and-goals.md",
+        "docs/architecture/02-constraints.md",
+        "docs/architecture/03-context-and-scope.md",
+        "docs/architecture/04-solution-strategy.md",
+        "docs/architecture/05-building-block-view.md",
+        "docs/architecture/06-runtime-view.md",
+        "docs/architecture/07-deployment-view.md",
+        "docs/architecture/08-crosscutting-concepts.md",
+        "docs/architecture/09-architecture-decisions.md",
+        "docs/architecture/10-quality-requirements.md",
+        "docs/architecture/11-risks-and-technical-debt.md",
+        "docs/architecture/12-glossary.md",
+        "docs/architecture/README.md"
+      ],
+      "consumerCount": 13,
+      "citationCount": 0,
+      "empty": true,
+      "counts": {
+        "current": 0,
+        "stale": 0,
+        "missing": 0,
+        "malformed": 0,
+        "unsupported": 0,
+        "unavailable": 0
+      }
+    },
+    "productCitations": {
+      "liveConsumers": 0,
+      "typedBindings": 0
+    }
+  },
+  "diagnosticCounts": {
+    "error": 0,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": "arcshape/citations-v1",
+    "productProvider": null,
+    "proposal": null
+  }
+}
+ ✓ tests/section-directories.test.mjs (80 tests) 51799ms
+     ✓ maps an absolute symlink reader back to canonical typed bindings  766ms
+     ✓ validates links from the canonical reader root reached through an alias  1020ms
+     ✓ reports a stale expected proposal base through runValidate  507ms
+     ✓ reports a missing proposed relation endpoint through runValidate  495ms
+     ✓ reports a cited target removed by a guarded proposal through runValidate  1005ms
+     ✓ fails native validation for invalid UTF-8 consumers in strict, no marker  475ms
+     ✓ fails native validation for invalid UTF-8 consumers in strict, marker  417ms
+     ✓ fails native validation for invalid UTF-8 consumers in compatibility with citations, no marker  523ms
+     ✓ fails native validation for invalid UTF-8 consumers in compatibility with citations, marker  435ms
+     ✓ surfaces located graph errors and fails both policy modes for duplicate identity  371ms
+     ✓ surfaces located graph errors and fails both policy modes for relation endpoint kind  326ms
+     ✓ surfaces located graph errors and fails both policy modes for relation cardinality  391ms
+     ✓ surfaces located graph errors and fails both policy modes for composition cycle  382ms
+     ✓ surfaces located graph errors and fails both policy modes for unsupported contract version  318ms
+     ✓ fails proposal citation validation for invalid UTF-8 consumers in strict, no marker  816ms
+     ✓ fails proposal citation validation for invalid UTF-8 consumers in strict, marker  827ms
+     ✓ fails proposal citation validation for invalid UTF-8 consumers in compatibility with citations, no marker  815ms
+     ✓ fails proposal citation validation for invalid UTF-8 consumers in compatibility with citations, marker  762ms
+     ✓ applies the published validation check matrix for compatibility, citations  426ms
+     ✓ applies the published validation check matrix for compatibility, links and citations  512ms
+     ✓ applies the published validation check matrix for strict, no flags  465ms
+     ✓ applies the published validation check matrix for strict, links  467ms
+     ✓ applies the published validation check matrix for strict, citations  397ms
+     ✓ applies the published validation check matrix for strict, links and citations  461ms
+     ✓ maps native current citations in every applicable policy cell  3063ms
+     ✓ maps native stale citations in every applicable policy cell  3185ms
+     ✓ maps native missing citations in every applicable policy cell  3024ms
+     ✓ maps native malformed citations in every applicable policy cell  3030ms
+     ✓ maps native unsupported citations in every applicable policy cell  3164ms
+     ✓ evaluates a clean native replacement with unchanged consumers in compatibility citations mode  1071ms
+     ✓ evaluates a clean native replacement with unchanged consumers in compatibility links and citations mode  1069ms
+     ✓ evaluates a clean native replacement with unchanged consumers in strict citations mode  1103ms
+     ✓ evaluates a clean native replacement with unchanged consumers in strict links and citations mode  1045ms
+     ✓ does not gate on a stale native source removed by a guarded proposal in compatibility citations mode  983ms
+     ✓ does not gate on a stale native source removed by a guarded proposal in compatibility links and citations mode  980ms
+     ✓ does not gate on a stale native source removed by a guarded proposal in strict citations mode  1060ms
+     ✓ does not gate on a stale native source removed by a guarded proposal in strict links and citations mode  1003ms
+     ✓ fails on a malformed native marker in an added proposal in compatibility citations mode  846ms
+     ✓ fails on a malformed native marker in an added proposal in compatibility links and citations mode  850ms
+     ✓ fails on a malformed native marker in an added proposal in strict citations mode  855ms
+     ✓ fails on a malformed native marker in an added proposal in strict links and citations mode  839ms
+     ✓ applies removals without requiring a proposal directory  406ms
+     ✓ treats a new proposal ProductShape marker as not requested in strict mode  1708ms
+     ✓ does not gate on a ProductShape marker removed from the virtual source set  899ms
+     ✓ keeps canonical reader paths relative to a symlinked project root  339ms
+     ✓ loads an explicit example reader root as the selected source scope  786ms
+     ✓ validates canonical links and citations, including supporting Markdown  1598ms
+     ✓ builds stable supporting-document routes and source links  1742ms
+
+ Test Files  2 passed (2)
+      Tests  117 passed (117)
+   Start at  16:55:19
+   Duration  53.09s (transform 908ms, setup 0ms, import 1.77s, tests 82.15s, environment 0ms)
+

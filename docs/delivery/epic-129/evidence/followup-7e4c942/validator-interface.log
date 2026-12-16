@@ -1,0 +1,15 @@
+
+> test
+> vitest run --reporter=default tests/section-directories.test.mjs -t reports a proposed interface with an invalid owner kind through runValidate
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-candidate/arcshape
+
+ ✓ tests/section-directories.test.mjs (80 tests | 79 skipped) 962ms
+     ✓ reports a proposed interface with an invalid owner kind through runValidate  955ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 79 skipped (80)
+   Start at  16:58:39
+   Duration  2.34s (transform 510ms, setup 0ms, import 1.11s, tests 962ms, environment 0ms)
+
