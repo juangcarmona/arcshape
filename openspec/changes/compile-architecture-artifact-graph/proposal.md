@@ -13,6 +13,7 @@ Architecture validation and the reader currently interpret section-oriented Mark
 - Discover configured architecture sources once and expose the same classified inventory to graph compilation and reader/export selection, preserving untyped narrative and reporting unsupported typed output.
 - Compile deterministic, scoped graph snapshots with stable identities, authored and derived relations, locations, lifecycle, diagnostics, and global rules. Complete the documented endpoint `connections` inverses and preserve declared `product-ref` bindings as qualified external edges in that same projection.
 - Add explicit disposable index creation/checking and content-bound freshness; read-only callers rebuild in memory or fail without writing managed state.
+- Reduce repeated post-read directory observations only inside the private native-current CLI inventory, retaining full per-file pre-read containment and descriptor binding, final immutable-lineage confirmation, complete byte hashing and whole-path fallback. Public readers and product policy remain unchanged.
 - Add complete-file virtual proposal replacements, additions, and removals guarded by admitted digest contracts and expected base content; keep current and proposed graphs distinct.
 - Preserve existing `loadDocs` behavior for legacy section documents while allowing typed supporting artifacts to carry section membership.
 - Keep query presentation, output budgets, pagination, and cursors in #133; keep signature implementation and verification in #134.
