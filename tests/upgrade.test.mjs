@@ -36,6 +36,8 @@ const concurrentStaleOwnerRecoveryTimeout =
   process.platform === "win32" || process.platform === "darwin"
     ? 20_000
     : 5_000;
+const liveOwnerStagingFixtureTimeout =
+  process.platform === "win32" ? 20_000 : 5_000;
 const sortObject = (value) =>
   Array.isArray(value)
     ? value.map(sortObject)
@@ -1862,6 +1864,7 @@ describe("native architecture upgrade", () => {
     ).toContain("arcshape/v1");
   });
 
+  // prettier-ignore
   it("leaves a live owner's staged publication untouched when another apply contends", async () => {
     const root = await adopter();
     const report = await runUpgrade(["--format", "json"], {
@@ -2018,7 +2021,7 @@ describe("native architecture upgrade", () => {
     await expect(readFile(targetPath)).rejects.toMatchObject({
       code: "ENOENT",
     });
-  });
+  }, liveOwnerStagingFixtureTimeout);
 
   it("refuses rollback while an apply child owns the journal", async () => {
     const root = await adopter();
