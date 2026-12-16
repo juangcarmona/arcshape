@@ -561,6 +561,33 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
         "arcshape:IF-RESERVE",
       );
 
+      const impact = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "impact",
+          "--id",
+          "IF-RESERVE",
+          "--depth",
+          "0",
+          "--format",
+          "json",
+          "--max-bytes",
+          "16384",
+        ],
+        { cwd: queryRepository, timeout: 30_000 },
+      );
+      expect(impact.exitCode, impact.stderr).toBe(0);
+      expect(Buffer.byteLength(impact.stdout, "utf8")).toBeLessThanOrEqual(
+        16384,
+      );
+      expect(JSON.parse(impact.stdout)).toMatchObject({
+        schema: "arcshape/impact-v1",
+        request: { id: "arcshape:IF-RESERVE", direction: "incoming" },
+      });
+
       const unknown = await runNpm(
         ["exec", "--offline", "--", "arcshape", "context", "--id", "missing"],
         { cwd: queryRepository, timeout: 30_000 },

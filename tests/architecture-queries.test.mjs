@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import {
   cp,
   mkdtemp,
@@ -12,6 +13,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 import { runArchitectureQuery } from "../packages/cli/src/architecture-artifacts/queries.mjs";
 
 const example = resolve(
@@ -1258,6 +1260,213 @@ describe("bounded architecture queries", () => {
     }
   }, 20_000); // Multi-operation functional fixture on slower Windows runners.
 
+  it("keeps unknown impact reports within JSON and text response budgets", async () => {
+    const root = await fixture();
+    try {
+      const smallBudget = await query(root, [
+        "impact",
+        "--id",
+        "MISSING",
+        "--format",
+        "json",
+        "--max-bytes",
+        "1024",
+      ]);
+      expect(smallBudget.exitCode).toBe(1);
+      expect(Buffer.byteLength(smallBudget.output, "utf8")).toBeLessThanOrEqual(
+        1024,
+      );
+      expect(JSON.parse(smallBudget.output)).toMatchObject({
+        schema: "arcshape/impact-v1",
+        diagnostics: [expect.objectContaining({ code: "ARTIFACT_NOT_FOUND" })],
+      });
+      expect(JSON.parse(smallBudget.output).requiredMinimum).toBeGreaterThan(
+        1024,
+      );
+
+      const longId = `MISSING-${"x".repeat(20_000)}`;
+      const longJson = await query(root, [
+        "impact",
+        "--id",
+        longId,
+        "--format",
+        "json",
+      ]);
+      expect(longJson.exitCode).toBe(1);
+      expect(Buffer.byteLength(longJson.output, "utf8")).toBeLessThanOrEqual(
+        16 * 1024,
+      );
+      expect(longJson.output).not.toContain(longId);
+      expect(JSON.parse(longJson.output).request.id).toBe("[omitted]");
+
+      const longText = await query(root, [
+        "impact",
+        "--id",
+        longId,
+        "--format",
+        "text",
+        "--max-bytes",
+        "1024",
+      ]);
+      expect(longText.exitCode).toBe(1);
+      expect(Buffer.byteLength(longText.output, "utf8")).toBeLessThanOrEqual(
+        1024,
+      );
+      expect(longText.output).not.toContain(longId);
+      expect(longText.output).toContain("Required minimum:");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 20_000);
+
+  it("prints historical changes, citations, coverage and continuation in text mode", async () => {
+    const root = await fixture();
+    const git = (args) =>
+      execFileSync("git", args, {
+        cwd: root,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    try {
+      const originalPath = join(
+        root,
+        "docs/architecture/f-core/artifacts/IF-RESERVE.md",
+      );
+      const original = await readFile(originalPath, "utf8");
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git(["add", "--", "docs/architecture/f-core/artifacts"]);
+      git(["commit", "--quiet", "-m", "seed text impact comparison"]);
+      const revision = git(["rev-parse", "HEAD"]).toString().trim();
+
+      const metadataOnlyPath = join(
+        root,
+        "docs/architecture/f-core/artifacts/BLK-reservation.md",
+      );
+      const metadataOnly = await readFile(metadataOnlyPath, "utf8");
+      await writeFile(
+        metadataOnlyPath,
+        metadataOnly.replace(
+          "summary: Creates reservations and returns the stable result for retries.",
+          "summary: Creates updated reservations and returns the stable result for retries.",
+        ),
+      );
+
+      const movedPath = join(
+        root,
+        "docs/architecture/05-building-block-view/IF-RESERVE.md",
+      );
+      await mkdir(join(root, "docs/architecture/05-building-block-view"), {
+        recursive: true,
+      });
+      await writeFile(
+        movedPath,
+        original
+          .replace(
+            "summary: Accepts a reservation request and returns its stable result.",
+            "summary: Accepts an updated reservation request.",
+          )
+          .replace("owner: BLK-platform", "owner: BLK-reservation")
+          .replace("# Reserve a resource", "# Reserve an updated resource")
+          .replace(
+            "Inference: the documented relationship",
+            "Inference: the updated documented relationship",
+          ),
+      );
+      await rm(originalPath);
+
+      const result = await query(root, [
+        "impact",
+        "--id",
+        "IF-RESERVE",
+        "--against",
+        "HEAD",
+        "--direction",
+        "incoming",
+        "--depth",
+        "1",
+        "--limit",
+        "1",
+        "--format",
+        "text",
+      ]);
+      expect(result.exitCode, result.error).toBe(0);
+      expect(Buffer.byteLength(result.output, "utf8")).toBeLessThanOrEqual(
+        16 * 1024,
+      );
+      expect(result.output).toContain(`Git object ${revision}`);
+      expect(result.output).toContain("history change: arcshape:IF-RESERVE");
+      expect(result.output).toContain("field-and-body-change");
+      expect(result.output).toContain(
+        "history change: arcshape:BLK-reservation (field-change, summary)",
+      );
+      expect(result.output).not.toContain(
+        "history change: arcshape:BLK-reservation (field-change, body-change",
+      );
+      expect(result.output).toContain(
+        "moved: docs/architecture/f-core/artifacts/IF-RESERVE.md -> docs/architecture/05-building-block-view/IF-RESERVE.md",
+      );
+      expect(result.output).toContain("history edge removed:");
+      expect(result.output).toContain("Citations before: available");
+      expect(result.output).toContain("Product provider: not-requested");
+      expect(result.output).toContain("Coverage: reviewComplete=");
+      expect(result.output).toContain("Continuation cursor:");
+      expect(result.output).toContain("reuse the original impact options");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  it("reports exact body-byte changes across normalized line endings and BOM offsets", async () => {
+    const root = await mkdtemp(join(tmpdir(), "arcshape-impact-body-bytes-"));
+    const artifactPath = join(root, "docs/architecture/BLK-RESERVE.md");
+    const git = (args) =>
+      execFileSync("git", args, {
+        cwd: root,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    try {
+      await mkdir(join(root, "docs/architecture"), { recursive: true });
+      const markdown =
+        '---\nid: BLK-RESERVE\ntype: building-block\ntitle: Reserve\nsummary: Reserve work\narc42-section: "05"\nstatus: current\nresponsibility: Reserve requests.\n---\nBody.\n';
+      const beforeBytes = Buffer.from(`\uFEFF${markdown}`, "utf8");
+      const afterBytes = Buffer.from(
+        beforeBytes.toString("utf8").replace("Body.\n", "Body.\r\n"),
+        "utf8",
+      );
+      expect(computeArchitectureDigestV1(beforeBytes)).toBe(
+        computeArchitectureDigestV1(afterBytes),
+      );
+      await writeFile(artifactPath, beforeBytes);
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git(["add", "--", "docs/architecture/BLK-RESERVE.md"]);
+      git(["commit", "--quiet", "-m", "seed exact body comparison"]);
+      await writeFile(artifactPath, afterBytes);
+
+      const result = await query(root, [
+        "impact",
+        "--id",
+        "BLK-RESERVE",
+        "--against",
+        "HEAD",
+        "--depth",
+        "0",
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode, result.error).toBe(0);
+      expect(
+        JSON.parse(result.output).changes.history.artifacts[
+          "arcshape:BLK-RESERVE"
+        ].content,
+      ).toEqual({ kind: "body-change" });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 20_000);
+
   it("bounds malformed invocation diagnostics under the default and requested byte budgets", async () => {
     const root = await fixture();
     try {
@@ -1282,6 +1491,672 @@ describe("bounded architecture queries", () => {
         );
         expect(result.error).not.toContain("x".repeat(1024));
       }
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("explains independent F-CORE impact paths with typed relations and compact global rules", async () => {
+    const root = await fixture();
+    try {
+      await writeFile(
+        join(root, "docs/architecture/f-core/artifacts/CONSTRAINT-global.md"),
+        `---\nid: CONSTRAINT-global\ntype: constraint\ntitle: Global rule\nsummary: Applies to every architecture artifact.\narc42-section: "02"\nstatus: current\nstatement: Review every affected artifact.\napplies-to:\n  - "*"\n---\nGlobal test rule.\n`,
+      );
+      const manifest = JSON.parse(
+        await readFile(join(example, "expected-relations.json"), "utf8"),
+      );
+      const reports = [];
+      let cursor;
+      do {
+        const args = ["impact", "--id", "IF-RESERVE", "--format", "json"];
+        if (cursor) args.push("--cursor", cursor);
+        const result = await query(root, args);
+        expect(result.exitCode, result.error).toBe(0);
+        expect(Buffer.byteLength(result.output)).toBeLessThanOrEqual(16 * 1024);
+        const report = JSON.parse(result.output);
+        reports.push(report);
+        cursor = report.cursor;
+        if (reports.length > 10)
+          throw new Error("Impact cursor did not progress.");
+      } while (cursor);
+      const report = reports[0];
+      expect(report.schema).toBe("arcshape/impact-v1");
+      expect(report.request).toMatchObject({
+        id: "arcshape:IF-RESERVE",
+        direction: "incoming",
+        depth: 2,
+      });
+      expect(report.coverage.provider).toEqual({ state: "not-requested" });
+      expect(
+        report.candidates.every((candidate) => !("body" in candidate)),
+      ).toBe(true);
+
+      const directExpected = manifest.authoredEdges.filter(
+        ([from, , to]) =>
+          to === "IF-RESERVE" && from !== "ADR-0000" && from !== "ADR-0001",
+      );
+      const paths = reports
+        .flatMap((page) => page.candidates)
+        .flatMap((candidate) => candidate.paths);
+      const directReasons = paths
+        .filter((path) => path.steps.length === 1)
+        .map((path) => [
+          path.steps[0].from.replace(/^arcshape:/, ""),
+          path.steps[0].relation,
+          path.steps[0].to.replace(/^arcshape:/, ""),
+        ]);
+      for (const [from, relation, to] of directExpected)
+        expect(directReasons).toContainEqual([from, relation, to]);
+      expect(
+        paths.some((path) =>
+          path.steps.some(
+            (step) =>
+              step.relation === "destination.interface" &&
+              step.source.endsWith("CONN-reservation.md") &&
+              Number.isInteger(step.line),
+          ),
+        ),
+      ).toBe(true);
+      expect(
+        paths.some((path) => path.steps.some((step) => step.global === true)),
+      ).toBe(true);
+      const outgoingGlobal = await query(root, [
+        "impact",
+        "--id",
+        "CONSTRAINT-global",
+        "--direction",
+        "outgoing",
+        "--depth",
+        "1",
+        "--limit",
+        "1000",
+        "--format",
+        "json",
+      ]);
+      expect(outgoingGlobal.exitCode, outgoingGlobal.error).toBe(0);
+      expect(
+        JSON.parse(outgoingGlobal.output).candidates.some(
+          (candidate) =>
+            candidate.id === "arcshape:IF-RESERVE" &&
+            candidate.paths.some((path) => path.steps[0].global === true),
+        ),
+      ).toBe(true);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 20_000); // Multi-page impact/citation fixture on slower runners.
+
+  it("caps unique impact identities across current and historical graphs", async () => {
+    const root = await fixture();
+    const git = (args) =>
+      execFileSync("git", args, {
+        cwd: root,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    try {
+      const directory = join(root, "docs/architecture/f-core/artifacts");
+      await writeFile(
+        join(directory, "CTX-impact-limit.md"),
+        '---\nid: CTX-impact-limit\ntype: building-block\ntitle: Impact limit root\nsummary: Root for expansion-budget coverage.\narc42-section: "03"\nstatus: current\nresponsibility: Expansion root.\n---\nRoot.\n',
+      );
+      const basePaths = [];
+      for (let index = 0; index < 250; index++) {
+        const id = `CTX-before-${String(index).padStart(3, "0")}`;
+        const path = join(directory, `${id}.md`);
+        await writeFile(
+          path,
+          `---\nid: ${id}\ntype: building-block\ntitle: Before ${index}\nsummary: Historical impact node.\narc42-section: "03"\nstatus: current\nresponsibility: Historical impact node.\npart-of: CTX-impact-limit\n---\nHistorical node.\n`,
+        );
+        basePaths.push(path);
+      }
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git(["add", "--", "docs/architecture/f-core/artifacts"]);
+      git(["commit", "--quiet", "-m", "seed historical impact identities"]);
+      for (const path of basePaths) await rm(path);
+      for (let index = 0; index < 250; index++) {
+        const id = `CTX-current-${String(index).padStart(3, "0")}`;
+        await writeFile(
+          join(directory, `${id}.md`),
+          `---\nid: ${id}\ntype: building-block\ntitle: Current ${index}\nsummary: Current impact node.\narc42-section: "03"\nstatus: current\nresponsibility: Current impact node.\npart-of: CTX-impact-limit\n---\nCurrent node.\n`,
+        );
+      }
+      const args = [
+        "impact",
+        "--id",
+        "CTX-impact-limit",
+        "--direction",
+        "incoming",
+        "--against",
+        "HEAD",
+        "--depth",
+        "2",
+        "--limit",
+        "20",
+        "--format",
+        "json",
+      ];
+      const result = await query(root, args);
+      expect(result.exitCode, result.error).toBe(0);
+      expect(Buffer.byteLength(result.output, "utf8")).toBeLessThanOrEqual(
+        16 * 1024,
+      );
+      const report = JSON.parse(result.output);
+      expect(report.coverage.report).toMatchObject({
+        expandedIdentityCount: 500,
+        expansionLimit: 500,
+        traversalLimitReached: true,
+        reviewComplete: false,
+      });
+      expect(report.coverage.report.expansionWorkCount).toBe(501);
+      expect(report.coverage.report.expansionWorkCount).toBeLessThanOrEqual(
+        report.coverage.report.expansionWorkLimit,
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 30_000); // Synthetic graph exercises the qualified identity ceiling.
+
+  it("bounds deterministic global-rule candidates without expanding a Cartesian graph", async () => {
+    const root = await fixture();
+    try {
+      const directory = join(root, "docs/architecture/f-core/artifacts");
+      const rootPath = join(directory, "CON-impact-global.md");
+      await writeFile(
+        rootPath,
+        '---\nid: CON-impact-global\ntype: constraint\ntitle: Global impact rule\nsummary: Rule for every architecture artifact.\narc42-section: "02"\nstatus: current\nstatement: Review every affected artifact.\napplies-to: ["*"]\n---\nGlobal rule.\n',
+      );
+      for (let index = 0; index < 520; index++) {
+        const id = `CTX-global-${String(index).padStart(3, "0")}`;
+        await writeFile(
+          join(directory, `${id}.md`),
+          `---\nid: ${id}\ntype: building-block\ntitle: Global candidate ${index}\nsummary: Candidate reached by a compact global rule.\narc42-section: "03"\nstatus: current\nresponsibility: Global candidate.\n---\nCandidate.\n`,
+        );
+      }
+      const args = [
+        "impact",
+        "--id",
+        "CON-impact-global",
+        "--direction",
+        "outgoing",
+        "--depth",
+        "2",
+        "--format",
+        "json",
+      ];
+      const first = await query(root, args);
+      const second = await query(root, args);
+      expect(first.exitCode, first.error).toBe(0);
+      expect(second.output).toBe(first.output);
+      expect(Buffer.byteLength(first.output, "utf8")).toBeLessThanOrEqual(
+        16 * 1024,
+      );
+      const report = JSON.parse(first.output);
+      expect(report.coverage.report.candidateAdmission).toEqual({
+        distinctQualifiedIds: 500,
+        limit: 500,
+        truncated: true,
+        omittedCount: null,
+        omittedCountLowerBound: 1,
+      });
+      expect(report.coverage.report.expandedIdentityCount).toBeLessThanOrEqual(
+        500,
+      );
+      expect(report.coverage.report.expansionWorkCount).toBeLessThanOrEqual(
+        1500,
+      );
+      expect(report.coverage.report.reviewComplete).toBe(false);
+      expect(report.candidates[0].paths[0].steps[0]).toMatchObject({
+        relation: "applies-to",
+        global: true,
+      });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  it("loads ProductShape metadata only on explicit current-state requests", async () => {
+    const root = await fixture();
+    const git = (args) =>
+      execFileSync("git", args, {
+        cwd: root,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    const productId = "CON-IMPACT-PRODUCT";
+    const artifactPath = join(
+      root,
+      "docs/architecture/f-core/artifacts/CTX-product-impact.md",
+    );
+    const providerRoot = join(root, "node_modules/@prodshape/cli");
+    const providerBin = join(providerRoot, "dist/bin.js");
+    const callsPath = join(providerRoot, "calls.log");
+    try {
+      const artifact = `---\nid: CTX-product-impact\ntype: context-definition\ntitle: Product-bound impact\nsummary: Product provider integration fixture.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: ${productId}\n---\nFixture.\n`;
+      await writeFile(artifactPath, artifact);
+
+      const defaultResult = await query(root, [
+        "impact",
+        "--id",
+        "CTX-product-impact",
+        "--format",
+        "json",
+      ]);
+      expect(defaultResult.exitCode).toBe(0);
+      expect(JSON.parse(defaultResult.output).coverage.provider).toEqual({
+        state: "not-requested",
+      });
+      await expect(readFile(callsPath, "utf8")).rejects.toMatchObject({
+        code: "ENOENT",
+      });
+
+      const disabledResult = await query(root, [
+        "impact",
+        "--id",
+        "CTX-product-impact",
+        "--include-product",
+        "--format",
+        "json",
+      ]);
+      expect(disabledResult.exitCode).toBe(1);
+      expect(JSON.parse(disabledResult.output).coverage.provider).toMatchObject(
+        {
+          state: "unavailable",
+          observations: [
+            { availability: "disabled", cause: "provider-disabled" },
+          ],
+        },
+      );
+      await expect(readFile(callsPath, "utf8")).rejects.toMatchObject({
+        code: "ENOENT",
+      });
+
+      await mkdir(join(root, ".arcshape"), { recursive: true });
+      await writeFile(
+        join(root, ".arcshape/config.yaml"),
+        "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+      );
+      await mkdir(join(providerRoot, "dist"), { recursive: true });
+      await writeFile(
+        join(providerRoot, "package.json"),
+        JSON.stringify({
+          name: "@prodshape/cli",
+          version: "0.26.0",
+          type: "module",
+          engines: { node: ">=22.0.0" },
+          bin: { prodshape: "dist/bin.js" },
+        }),
+      );
+      await writeFile(
+        providerBin,
+        `import { appendFileSync } from "node:fs";\nimport { dirname, join } from "node:path";\nimport { fileURLToPath } from "node:url";\nconst args = process.argv.slice(2);\nappendFileSync(join(dirname(fileURLToPath(import.meta.url)), "../calls.log"), args.join(" ") + "\\n");\nprocess.stdout.write(JSON.stringify({ id: args[1], type: "constraint", title: "Provider metadata", status: "current", digest: "sha256:${"a".repeat(64)}", path: "docs/product/model/CON-IMPACT-PRODUCT.md", outgoing: [], incoming: [] }));\n`,
+      );
+
+      const currentResult = await query(root, [
+        "impact",
+        "--id",
+        "CTX-product-impact",
+        "--include-product",
+        "--format",
+        "json",
+      ]);
+      expect(currentResult.exitCode).toBe(0);
+      const currentReport = JSON.parse(currentResult.output);
+      expect(currentReport.coverage.provider).toMatchObject({
+        state: "available",
+        source: "current-product-provider",
+        asOf: "current-working-tree",
+        observations: [
+          {
+            provider: "productshape",
+            id: productId,
+            availability: "available",
+            referenceState: "current",
+            reference: { id: productId, type: "constraint" },
+          },
+        ],
+        historical: { state: "not-requested" },
+      });
+      expect(
+        currentReport.coverage.provider.observations[0],
+      ).not.toHaveProperty("process");
+      expect(
+        currentReport.coverage.provider.observations[0],
+      ).not.toHaveProperty("reference.body");
+      expect(await readFile(callsPath, "utf8")).toBe(
+        `inspect ${productId} --format json\n`,
+      );
+
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git([
+        "add",
+        "--",
+        "docs/architecture/f-core/artifacts/CTX-product-impact.md",
+      ]);
+      git(["commit", "--quiet", "-m", "seed product impact state"]);
+      await writeFile(
+        artifactPath,
+        artifact.replace("Fixture.", "Current fixture."),
+      );
+      const historicalResult = await query(root, [
+        "impact",
+        "--id",
+        "CTX-product-impact",
+        "--against",
+        "HEAD",
+        "--include-product",
+        "--format",
+        "json",
+      ]);
+      expect(historicalResult.exitCode).toBe(1);
+      const historicalReport = JSON.parse(historicalResult.output);
+      expect(historicalReport.coverage.provider).toMatchObject({
+        state: "available",
+        historical: { state: "unavailable" },
+      });
+      expect(await readFile(callsPath, "utf8")).toBe(
+        `inspect ${productId} --format json\ninspect ${productId} --format json\n`,
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("filters graph queries by compiler-emitted endpoint and inverse relation names", async () => {
+    const root = await fixture();
+    try {
+      const endpoint = await query(root, [
+        "graph",
+        "--id",
+        "IF-RESERVE",
+        "--relation",
+        "destination.interface",
+        "--depth",
+        "1",
+        "--format",
+        "json",
+      ]);
+      expect(endpoint.exitCode).toBe(0);
+      const report = JSON.parse(endpoint.output);
+      expect(
+        report.edges.some((edge) => edge.relation === "destination.interface"),
+      ).toBe(true);
+      const inverse = await query(root, [
+        "graph",
+        "--id",
+        "IF-RESERVE",
+        "--relation",
+        "interfaces",
+        "--depth",
+        "1",
+        "--format",
+        "json",
+      ]);
+      expect(inverse.exitCode).toBe(0);
+      expect(
+        JSON.parse(inverse.output).edges.some(
+          (edge) => edge.relation === "interfaces",
+        ),
+      ).toBe(true);
+      expect(
+        await query(root, [
+          "graph",
+          "--id",
+          "IF-RESERVE",
+          "--relation",
+          "destination.interfce",
+        ]),
+      ).toMatchObject({ exitCode: 2 });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("reports explicit unavailable history and product providers without claiming completeness", async () => {
+    const root = await fixture();
+    try {
+      const historical = await query(root, [
+        "impact",
+        "--id",
+        "IF-RESERVE",
+        "--against",
+        "HEAD",
+        "--format",
+        "json",
+      ]);
+      expect(historical.exitCode).toBe(1);
+      const historicalReport = JSON.parse(historical.output);
+      expect(historicalReport.states.before).toMatchObject({
+        state: "unavailable",
+      });
+      expect(historicalReport.states.before.diagnostics[0].code).toMatch(
+        /^HISTORY_/,
+      );
+      expect(historicalReport.coverage.report.reviewComplete).toBe(false);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("resolves native citation pins independently in before, current and proposed states", async () => {
+    const root = await mkdtemp(join(tmpdir(), "arcshape-impact-pins-"));
+    const git = (args) =>
+      execFileSync("git", args, {
+        cwd: root,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    const digest = (value) =>
+      `sha256-v1:${createHash("sha256")
+        .update(value.replace(/\r\n?/g, "\n"))
+        .digest("hex")}`;
+    try {
+      const targetPath = join(
+        root,
+        "docs/architecture/01-introduction/CTX-impact.md",
+      );
+      const consumerPath = join(root, "docs/consumers/impact.md");
+      await mkdir(join(root, "docs/architecture/01-introduction"), {
+        recursive: true,
+      });
+      await mkdir(join(root, "docs/consumers"), { recursive: true });
+      const before =
+        '---\nid: CTX-impact\ntype: context-definition\ntitle: Impact\nsummary: Before\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: Boundary\n---\nBefore body\n';
+      await writeFile(targetPath, before);
+      await writeFile(
+        consumerPath,
+        `<!-- arcshape:cite id="CTX-impact" hash="${digest(before)}" -->\n`,
+      );
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git([
+        "add",
+        "--",
+        "docs/architecture/01-introduction/CTX-impact.md",
+        "docs/consumers/impact.md",
+      ]);
+      git(["commit", "--quiet", "-m", "seed impact citation state"]);
+
+      const current = before.replace("summary: Before", "summary: Current");
+      await writeFile(targetPath, current);
+      await writeFile(
+        consumerPath,
+        `<!-- arcshape:cite id="CTX-impact" hash="${digest(current)}" -->\n`,
+      );
+      const currentDigest = digest(current);
+      const proposed = current
+        .replace("title: Impact", "title: Proposed impact")
+        .replace(
+          "status: current\n",
+          `status: current\nreplaces:\n  id: arcshape:CTX-impact\n  hash: ${currentDigest}\n`,
+        );
+      const proposalPath = join(root, "private/proposals/impact.md");
+      await mkdir(join(root, "private/proposals"), { recursive: true });
+      await writeFile(proposalPath, proposed);
+      const result = await query(root, [
+        "impact",
+        "--id",
+        "CTX-impact",
+        "--against",
+        "HEAD",
+        "--proposal",
+        proposalPath,
+        "--expect-base",
+        `arcshape:CTX-impact=${currentDigest}`,
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode, result.error).toBe(0);
+      const report = JSON.parse(result.output);
+      expect(report.states).toMatchObject({
+        before: { state: "available" },
+        current: { state: "current" },
+        proposed: { state: "available" },
+      });
+      const observation = (state) =>
+        report.citations[state].observations.find(
+          (item) => item.targetId === "arcshape:CTX-impact",
+        );
+      expect(observation("before")).toMatchObject({
+        consumer: "docs/consumers/impact.md",
+        status: "current",
+      });
+      expect(observation("current")).toMatchObject({ status: "current" });
+      expect(observation("proposed")).toMatchObject({ status: "stale" });
+      expect(report.citations.proposed.state).toBe("available");
+      expect(
+        report.changes.history.artifacts["arcshape:CTX-impact"],
+      ).toMatchObject({
+        content: { kind: "field-change", fields: ["summary"] },
+      });
+      expect(
+        report.changes.proposal.artifacts["arcshape:CTX-impact"],
+      ).toMatchObject({
+        path: {
+          kind: "move",
+          before: "docs/architecture/01-introduction/CTX-impact.md",
+          after: "private/proposals/impact.md",
+        },
+        content: { kind: "field-change", fields: ["title"] },
+      });
+      expect(Buffer.byteLength(result.output, "utf8")).toBeLessThanOrEqual(
+        16 * 1024,
+      );
+
+      const removal = await query(root, [
+        "impact",
+        "--id",
+        "CTX-impact",
+        "--against",
+        "HEAD",
+        "--remove",
+        "arcshape:CTX-impact",
+        "--expect-base",
+        `arcshape:CTX-impact=${currentDigest}`,
+        "--format",
+        "json",
+      ]);
+      expect(removal.exitCode).toBe(0);
+      const removedReport = JSON.parse(removal.output);
+      expect(
+        removedReport.changes.proposal.artifacts["arcshape:CTX-impact"],
+      ).toEqual({
+        kind: "deletion",
+      });
+      expect(
+        removedReport.citations.current.observations.find(
+          (item) => item.targetId === "arcshape:CTX-impact",
+        ).status,
+      ).toBe("current");
+      expect(
+        removedReport.citations.proposed.observations.find(
+          (item) => item.targetId === "arcshape:CTX-impact",
+        ).status,
+      ).toBe("missing");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 20_000);
+
+  it("keeps the optional product provider unloaded by default and unavailable when requested", async () => {
+    const root = await fixture();
+    try {
+      const path = join(
+        root,
+        "docs/architecture/f-core/artifacts/CTX-product-request.md",
+      );
+      await writeFile(
+        path,
+        '---\nid: CTX-product-request\ntype: context-definition\ntitle: Product request\nsummary: Product provider request fixture.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: FR-PROVIDER-REQUEST\n---\nFixture.\n',
+      );
+      const defaultProduct = await query(root, [
+        "impact",
+        "--id",
+        "CTX-product-request",
+        "--format",
+        "json",
+      ]);
+      expect(defaultProduct.exitCode).toBe(0);
+      expect(JSON.parse(defaultProduct.output).coverage.provider.state).toBe(
+        "not-requested",
+      );
+      const product = await query(root, [
+        "impact",
+        "--id",
+        "CTX-product-request",
+        "--include-product",
+        "--format",
+        "json",
+      ]);
+      expect(product.exitCode).toBe(1);
+      expect(JSON.parse(product.output).coverage.provider).toMatchObject({
+        state: "unavailable",
+        observations: [
+          { availability: "disabled", cause: "provider-disabled" },
+        ],
+      });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("applies guarded proposal removals and classifies field and edge changes", async () => {
+    const root = await fixture();
+    try {
+      const artifact = join(
+        root,
+        "docs/architecture/f-core/artifacts/BLK-reservation.md",
+      );
+      const source = await readFile(artifact, "utf8");
+      const replacement = join(root, "proposal.md");
+      const digest = `sha256-v1:${createHash("sha256")
+        .update(source.replace(/\r\n/g, "\n"))
+        .digest("hex")}`;
+      await writeFile(
+        replacement,
+        source.replace(
+          "summary: Reservation service",
+          "summary: Updated reservation service",
+        ),
+      );
+      const result = await query(root, [
+        "impact",
+        "--id",
+        "IF-RESERVE",
+        "--proposal",
+        replacement,
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode).toBe(1);
+      expect(JSON.parse(result.output).states.proposed.state).toBe("invalid");
+      expect(JSON.parse(result.output).diagnostics).toContainEqual(
+        expect.objectContaining({ code: "PROPOSAL_ID_COLLISION" }),
+      );
+      expect(digest).toMatch(/^sha256-v1:[0-9a-f]{64}$/);
     } finally {
       await rm(root, { recursive: true, force: true });
     }

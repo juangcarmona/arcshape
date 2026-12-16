@@ -36,7 +36,7 @@ npx arcshape agents uninstall --yes
 
 ArcShape records owned file hashes in `.arcshape/agent-capabilities.json` (or `~/.arcshape/agent-capabilities.json` for user scope). Updates replace only unchanged files ArcShape manages; uninstall removes only unchanged managed files. Edited and untracked files are preserved and reported, and conflicts produce a non-zero exit status. The exact unchanged assistant files from package version 0.1.1 are offered for removal during a confirmed agent capability operation; edited legacy files remain untouched. Agent capabilities ship with the npm package and install offline. ArcShape does not install marketplace plugins, contact an agent service, or execute capability scripts.
 
-The CLI provides repository setup (`init`), resumable evidence-round bookkeeping (`session`), bounded native architecture queries (`artifacts`, `graph`, and `context`), arc42 Markdown structure, local-link and optional ProductShape citation validation (`validate`), Obsidian and Confluence sync (`sync`), and a self-contained reader site (`site build`). Native architecture queries are read-only and do not invoke ProductShape. The separately installed skills cover reverse engineering, arc42 authoring, ADRs, C4 diagrams, and documentation connections.
+The CLI provides repository setup (`init`), resumable evidence-round bookkeeping (`session`), bounded native architecture queries (`artifacts`, `graph`, `context`, and `impact`), arc42 Markdown structure, local-link and optional ProductShape citation validation (`validate`), Obsidian and Confluence sync (`sync`), and a self-contained reader site (`site build`). Native architecture queries are read-only and do not invoke ProductShape unless an impact request explicitly includes `--include-product`. The separately installed skills cover reverse engineering, arc42 authoring, ADRs, C4 diagrams, and documentation connections.
 
 Discover metadata, read one selected artifact, or request a bounded context. Filters combine with OR among repeated values and AND across filter types. Text output is the default; JSON output is also byte-bounded. `graph --bulk --format json` is the explicit complete metadata export.
 
@@ -45,10 +45,16 @@ npx arcshape artifacts list --type architecture-decision --status current
 npx arcshape artifacts show ADR-0002 --format json
 npx arcshape graph --id IF-RESERVE --relation applies-to --direction incoming --depth 2
 npx arcshape context --id IF-RESERVE --purpose decision --max-bytes 16384
+npx arcshape impact --id IF-RESERVE --direction incoming --depth 2
+npx arcshape impact --id IF-RESERVE --against main --proposal docs/architecture/05-building-block-view/artifacts/BLK-storage.md
 npx arcshape graph --bulk --format json
 ```
 
 Discovery returns at most twenty items by default. Larger results use a snapshot-bound `--cursor`; raise `--max-bytes` (minimum 1024) when whole results do not fit. Decision context reports unknown legacy coverage and unresolved evidence without treating caller acknowledgement as completeness.
+
+`impact` explains bounded structural review candidates through typed graph paths and separates current, historical, and proposal states. It defaults to incoming paths at depth two and returns at most four shortest meaningful paths per candidate. Historical reads use objects already present locally and return unavailable when objects, selected source contracts, or configured roots cannot be read safely. `--proposal` accepts an existing repository-relative Markdown source; `--remove` selects an artifact for removal; `--expect-base ID=digest` guards a proposal against its recorded base; `--against` resolves one commit once. Proposals remain overlays and are never written or promoted. The 500 distinct qualified identity-admission and 1,500 path/state expansion-work limits are shared across compared states. Candidate truncation reports an honest lower bound when remaining neighbors were not enumerated; truncated paths, changes, or report units are also reported in coverage. Output is bounded to 16 KiB by default and uses the same snapshot-bound cursor behavior as other queries. Impact candidates are review guidance, not approval, completeness, semantic validation, or a ProductShape certification.
+
+`--include-product` is an additional explicit request. It resolves only already-qualified ProductShape references on the current state through the public metadata adapter and the repository's separate `.arcshape/config.yaml` permission. Product history and proposal references are labeled unavailable or not evaluated; they are not inferred from today's model. Without that flag, impact does not load the provider.
 
 Validate arc42 structure and local links. ProductShape checks are explicit and require an opt-in in `.arcshape/config.yaml`:
 

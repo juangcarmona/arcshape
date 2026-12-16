@@ -96,7 +96,7 @@ if (command === "--version" || command === "-v") {
     process.stderr.write(`arcshape citations: ${error.message}\n`);
     process.exitCode = 2;
   }
-} else if (["artifacts", "graph", "context"].includes(command)) {
+} else if (["artifacts", "graph", "context", "impact"].includes(command)) {
   try {
     const { runArchitectureQuery } =
       await import("../architecture-artifacts/queries.mjs");
@@ -148,6 +148,9 @@ function printHelp(stream = process.stdout) {
   );
   stream.write(
     `  context --id <id> [options]               Read a bounded architecture context\n`,
+  );
+  stream.write(
+    `  impact --id <id> [options]                Explain bounded architecture change reach\n`,
   );
   stream.write(
     `  --help, --version                        Show help or the installed version\n\n`,

@@ -1,10 +1,15 @@
 import { createHash } from "node:crypto";
 import {
+  createProposalGraph,
   loadFreshArchitectureGraph,
   readRepositoryEvidence,
   readScopedSource,
+  selectArchitectureLifecycle,
   verifyArchitectureGraphSnapshot,
 } from "./graph.mjs";
+import { loadHistoricalArchitectureGraph } from "./history.mjs";
+import { evaluateArchitectureCitationSources } from "./citations/verify.mjs";
+import { computeArchitectureDigestV1 } from "./citations/digest-v1.mjs";
 import {
   ARC42_SECTIONS,
   ARTIFACT_TYPES,
@@ -15,6 +20,10 @@ import { digestEvidenceBytes } from "./evidence/digest.mjs";
 
 const DEFAULT_BUDGET = 16 * 1024;
 const DISCOVERY_LIMIT = 20;
+const IMPACT_EXPANSION_LIMIT = 500;
+const IMPACT_EXPANSION_WORK_LIMIT = IMPACT_EXPANSION_LIMIT * 3;
+const IMPACT_PATH_LIMIT = 4;
+const IMPACT_PRODUCT_REFERENCE_LIMIT = 8;
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 const compare = (a, b) => a.localeCompare(b, "en");
 const normalize = (value) => String(value).trim().toLowerCase();
@@ -39,6 +48,11 @@ function parseOptions(args, command) {
     "--purpose",
     "--bulk",
     "--acknowledge",
+    "--against",
+    "--proposal",
+    "--remove",
+    "--expect-base",
+    "--include-product",
   ]);
   for (let i = 0; i < args.length; i++) {
     const key = args[i];
@@ -50,9 +64,9 @@ function parseOptions(args, command) {
       throw Object.assign(new Error(`Unknown option '${key}'.`), {
         exitCode: 2,
       });
-    if (key === "--bulk") {
+    if (key === "--bulk" || key === "--include-product") {
       if (options.has(key))
-        throw Object.assign(new Error("Option '--bulk' may be used once."), {
+        throw Object.assign(new Error(`Option '${key}' may be used once.`), {
           exitCode: 2,
         });
       options.set(key, [true]);
@@ -76,6 +90,8 @@ function parseOptions(args, command) {
     "--cursor",
     "--id",
     "--purpose",
+    "--against",
+    "--include-product",
   ];
   for (const key of singleton)
     if ((options.get(key)?.length ?? 0) > 1)
@@ -88,7 +104,8 @@ function parseOptions(args, command) {
     throw Object.assign(new Error("--format must be text or json."), {
       exitCode: 2,
     });
-  const direction = get("--direction") ?? "both";
+  const direction =
+    get("--direction") ?? (command === "impact" ? "incoming" : "both");
   if (!["incoming", "outgoing", "both"].includes(direction))
     throw Object.assign(
       new Error("--direction must be incoming, outgoing or both."),
@@ -110,7 +127,7 @@ function parseOptions(args, command) {
   };
   const maxBytes = number("--max-bytes", DEFAULT_BUDGET, 1024);
   const limit = number("--limit", DISCOVERY_LIMIT, 1, 1000);
-  const depth = number("--depth", 1, 0, 100);
+  const depth = number("--depth", command === "impact" ? 2 : 1, 0, 100);
   if ((get("--cursor")?.length ?? 0) > 4096)
     throw Object.assign(new Error("--cursor exceeds 4096 characters."), {
       exitCode: 2,
@@ -139,6 +156,10 @@ function parseOptions(args, command) {
       ),
       { exitCode: 2 },
     );
+  if (command === "impact" && !get("--id"))
+    throw Object.assign(new Error("impact requires --id <identity>."), {
+      exitCode: 2,
+    });
   if (command !== "context" && purpose)
     throw Object.assign(new Error("--purpose is supported only by context."), {
       exitCode: 2,
@@ -185,6 +206,20 @@ function parseOptions(args, command) {
       { exitCode: 2 },
     );
   }
+  if (
+    command !== "impact" &&
+    [
+      "--against",
+      "--proposal",
+      "--remove",
+      "--expect-base",
+      "--include-product",
+    ].some((key) => options.has(key))
+  )
+    throw Object.assign(
+      new Error("Comparison, proposal and product options require impact."),
+      { exitCode: 2 },
+    );
   if (command === "graph" && options.has("--bulk")) {
     const allowedForBulk = new Set(["--format", "--bulk"]);
     for (const key of options.keys())
@@ -230,6 +265,11 @@ function parseOptions(args, command) {
     id: get("--id"),
     cursor: get("--cursor"),
     bulk: options.has("--bulk"),
+    against: get("--against"),
+    proposalFiles: options.get("--proposal") ?? [],
+    removals: options.get("--remove") ?? [],
+    expectBase: options.get("--expect-base") ?? [],
+    includeProduct: options.has("--include-product"),
     acknowledge: options.get("--acknowledge") ?? [],
     filters: Object.fromEntries(
       ["--type", "--section", "--tag", "--status"].map((key) => [
@@ -351,6 +391,306 @@ function boundedCoverage(values, limit = 20) {
   };
 }
 
+function summarizeCitationState(result, relevantTargets = new Set()) {
+  if (result?.schema !== "arcshape/citations-v1")
+    return {
+      state: "unavailable",
+      diagnostics: (result?.diagnostics ?? []).slice(0, 8),
+      diagnosticsOmitted: Math.max(0, (result?.diagnostics?.length ?? 0) - 8),
+    };
+  const observationLimit = 12;
+  const ordered = [...result.citations].sort((left, right) => {
+    const leftRelevant = relevantTargets.has(left.targetId) ? 0 : 1;
+    const rightRelevant = relevantTargets.has(right.targetId) ? 0 : 1;
+    return (
+      leftRelevant - rightRelevant ||
+      compare(left.consumer, right.consumer) ||
+      left.line - right.line ||
+      compare(left.targetId, right.targetId)
+    );
+  });
+  return {
+    state: "available",
+    source: result.source,
+    coverage: {
+      consumerCount: result.coverage.consumerCount,
+      consumers: result.coverage.consumers.slice(0, observationLimit),
+      consumersOmitted: Math.max(
+        0,
+        result.coverage.consumers.length - observationLimit,
+      ),
+      citationCount: result.coverage.citationCount,
+      empty: result.coverage.empty,
+    },
+    counts: result.counts,
+    observations: ordered.slice(0, observationLimit).map((citation) => ({
+      consumer: citation.consumer,
+      line: citation.line,
+      targetId: citation.targetId,
+      status: citation.status,
+      targetPath: citation.targetPath,
+      targetLifecycle: citation.targetLifecycle,
+      navigationStatus: citation.navigationStatus,
+      navigationPath: citation.navigationPath,
+      diagnostics: citation.diagnostics.map(({ code }) => code),
+    })),
+    observationsOmitted: Math.max(0, ordered.length - observationLimit),
+    exitCode: result.exitCode,
+  };
+}
+
+async function resolveImpactProductReferences(
+  root,
+  graph,
+  identity,
+  page,
+  { historyRequested, proposalRequested },
+) {
+  const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
+  const selectedIds = new Set([
+    identity,
+    ...page
+      .filter((item) => item.paths.some((path) => path.state === "current"))
+      .map((item) => item.id),
+  ]);
+  const references = new Map();
+  for (const id of selectedIds) {
+    const node = nodes.get(id);
+    if (!node) continue;
+    for (const field of ["product-ref", "external-ref"]) {
+      const reference = node.metadata?.[field];
+      if (
+        typeof reference?.provider !== "string" ||
+        typeof reference?.id !== "string"
+      )
+        continue;
+      const key = `${normalize(reference.provider)}\0${reference.id}`;
+      const item = references.get(key) ?? {
+        provider: reference.provider,
+        id: reference.id,
+        architectureSources: [],
+      };
+      item.architectureSources.push({ id, source: node.source, field });
+      references.set(key, item);
+    }
+  }
+  const ordered = [...references.values()].sort((left, right) =>
+    compare(
+      `${normalize(left.provider)}\0${left.id}`,
+      `${normalize(right.provider)}\0${right.id}`,
+    ),
+  );
+  for (const reference of ordered) {
+    reference.architectureSources.sort((left, right) =>
+      compare(
+        `${left.id}\0${left.source}\0${left.field}`,
+        `${right.id}\0${right.source}\0${right.field}`,
+      ),
+    );
+    reference.architectureSourceCount = reference.architectureSources.length;
+    reference.architectureSources = reference.architectureSources.slice(0, 12);
+    reference.architectureSourcesOmitted =
+      reference.architectureSourceCount - reference.architectureSources.length;
+  }
+  const selected = ordered.slice(0, IMPACT_PRODUCT_REFERENCE_LIMIT);
+  const unsupported = selected.filter(
+    (reference) => normalize(reference.provider) !== "productshape",
+  );
+  const supported = selected.filter(
+    (reference) => normalize(reference.provider) === "productshape",
+  );
+  let outcomes = [];
+  if (supported.length) {
+    const { resolveProductMetadata } =
+      await import("../product-provider-v1.mjs");
+    outcomes = await Promise.all(
+      supported.map(async (reference) => ({
+        reference,
+        outcome: await resolveProductMetadata({ root, id: reference.id }),
+      })),
+    );
+  }
+  const observations = [
+    ...unsupported.map((reference) => ({
+      ...reference,
+      availability: "unsupported",
+      cause: "provider-unsupported",
+      message: `No public metadata adapter is available for provider '${reference.provider}'.`,
+    })),
+    ...outcomes.map(({ reference, outcome }) => ({
+      provider: reference.provider,
+      id: reference.id,
+      architectureSources: reference.architectureSources,
+      schema: outcome.schema,
+      availability: outcome.availability,
+      ...(outcome.packageVersion
+        ? { packageVersion: outcome.packageVersion }
+        : {}),
+      ...(outcome.referenceState
+        ? { referenceState: outcome.referenceState }
+        : {}),
+      ...(outcome.reference
+        ? {
+            reference: {
+              id: outcome.reference.id,
+              type: outcome.reference.type,
+              title: outcome.reference.title,
+              lifecycle: outcome.reference.lifecycle,
+              source: outcome.reference.source,
+              digest: outcome.reference.digest,
+            },
+          }
+        : {}),
+      ...(outcome.cause ? { cause: outcome.cause } : {}),
+      ...(outcome.message ? { message: outcome.message } : {}),
+      ...(outcome.coverage ? { coverage: outcome.coverage } : {}),
+    })),
+  ].sort((left, right) =>
+    compare(
+      `${normalize(left.provider)}\0${left.id}`,
+      `${normalize(right.provider)}\0${right.id}`,
+    ),
+  );
+  const allResolved =
+    ordered.length === 0 ||
+    (ordered.length <= IMPACT_PRODUCT_REFERENCE_LIMIT &&
+      observations.length === ordered.length &&
+      observations.every(
+        (item) =>
+          item.availability === "available" &&
+          item.referenceState === "current",
+      ));
+  return {
+    state:
+      ordered.length === 0
+        ? "empty"
+        : allResolved
+          ? "available"
+          : "unavailable",
+    source: "current-product-provider",
+    asOf: "current-working-tree",
+    referenceLimit: IMPACT_PRODUCT_REFERENCE_LIMIT,
+    referenceCount: ordered.length,
+    checked: observations.length,
+    observations,
+    omitted: Math.max(0, ordered.length - observations.length),
+    historical: historyRequested
+      ? {
+          state: "unavailable",
+          reason:
+            "The public ProductShape adapter resolves current metadata only.",
+        }
+      : { state: "not-requested" },
+    proposed: proposalRequested
+      ? {
+          state: "not-evaluated",
+          reason:
+            "Proposal files are not incorporated into the current product model.",
+        }
+      : { state: "not-requested" },
+  };
+}
+
+async function evaluateCurrentCitations(graph, scope, source) {
+  const inventory = new Map(scope.inventory.map((item) => [item.path, item]));
+  const paths = new Set([
+    ...graph.nodes.map((node) => node.source),
+    ...scope.inventory
+      .filter((item) => item.roles.includes("consumer"))
+      .map((item) => item.path),
+  ]);
+  const sourceBytes = new Map();
+  for (const path of paths) {
+    const item = inventory.get(path);
+    if (!item)
+      throw Object.assign(
+        new Error("Selected citation source is unavailable."),
+        {
+          code: "SOURCE_CHANGED",
+        },
+      );
+    try {
+      sourceBytes.set(path, await readScopedSource(scope, item));
+    } catch (error) {
+      throw Object.assign(new Error(error.message), { code: "SOURCE_CHANGED" });
+    }
+  }
+  return {
+    result: evaluateArchitectureCitationSources({
+      graph,
+      scope,
+      sourceBytes,
+      source,
+    }),
+    sourceBytes,
+  };
+}
+
+async function evaluateProposalCitations(
+  proposalGraph,
+  proposal,
+  currentBytes,
+) {
+  const graph = proposalGraph;
+  const scope = proposal.scope;
+  if (!scope?.inventory || !proposal.sourceBytes)
+    throw Object.assign(new Error("Proposal source snapshot is unavailable."), {
+      code: "SOURCE_CHANGED",
+    });
+  const sourceBytes = new Map(currentBytes);
+  for (const [path, bytes] of proposal.sourceBytes)
+    sourceBytes.set(path, bytes);
+  for (const node of graph.nodes) {
+    const bytes = sourceBytes.get(node.source);
+    if (!Buffer.isBuffer(bytes))
+      throw Object.assign(new Error("Proposal source bytes are unavailable."), {
+        code: "SOURCE_CHANGED",
+      });
+    if (computeArchitectureDigestV1(bytes) !== node.sourceDigest)
+      throw Object.assign(
+        new Error("Proposal source changed during citation evaluation."),
+        {
+          code: "SOURCE_CHANGED",
+        },
+      );
+  }
+  for (const consumer of scope.inventory.filter((item) =>
+    item.roles.includes("consumer"),
+  )) {
+    if (!sourceBytes.has(consumer.path))
+      throw Object.assign(
+        new Error("Proposal consumer bytes are unavailable."),
+        {
+          code: "SOURCE_CHANGED",
+        },
+      );
+  }
+  return evaluateArchitectureCitationSources({
+    graph,
+    scope,
+    sourceBytes,
+    source: "proposal-overlay",
+  });
+}
+
+async function confirmProposalSourceBytes(scope, proposal) {
+  for (const guard of proposal?.sourceGuards ?? []) {
+    let bytes;
+    try {
+      bytes = await readRepositoryEvidence(scope, guard.path);
+    } catch (error) {
+      throw Object.assign(new Error("Proposal source changed during impact."), {
+        code: "SOURCE_CHANGED",
+        cause: error,
+      });
+    }
+    if (`sha256:${sha256(bytes)}` !== guard.rawDigest)
+      throw Object.assign(new Error("Proposal source changed during impact."), {
+        code: "SOURCE_CHANGED",
+      });
+  }
+}
+
 function providerStubs(edges, nodes) {
   const known = new Set(nodes.map((node) => node.id));
   const ids = [
@@ -426,6 +766,445 @@ function traverse(graph, roots, query) {
       ),
     ),
     adjacency: { nodes, outgoing, incoming, relationCounts },
+  };
+}
+
+function impactPathKey(path) {
+  return path
+    .map(
+      (step) =>
+        `${step.state}\0${step.from}\0${step.relation}\0${step.to}\0${step.source}\0${step.field}\0${step.line ?? ""}\0${step.traversal}`,
+    )
+    .join("\u0001");
+}
+
+function artifactBody(sourceBytes, node) {
+  const bytes = sourceBytes?.get(node.source);
+  const range = node.bodyByteRange;
+  if (
+    !Buffer.isBuffer(bytes) ||
+    !Number.isSafeInteger(range?.offset) ||
+    !Number.isSafeInteger(range?.length) ||
+    range.offset < 0 ||
+    range.length < 0 ||
+    range.offset + range.length > bytes.length
+  )
+    return undefined;
+  return bytes.subarray(range.offset, range.offset + range.length);
+}
+
+function compareImpactGraphs(
+  before,
+  after,
+  beforeSourceBytes,
+  afterSourceBytes,
+) {
+  const beforeNodes = new Map(
+    (before?.nodes ?? []).map((node) => [node.id, node]),
+  );
+  const afterNodes = new Map(
+    (after?.nodes ?? []).map((node) => [node.id, node]),
+  );
+  const changes = {};
+  for (const [id, current] of afterNodes) {
+    const previous = beforeNodes.get(id);
+    if (!previous) changes[id] = { kind: "addition" };
+    else {
+      const change = {};
+      if (previous.source !== current.source)
+        change.path = {
+          kind: "move",
+          before: previous.source,
+          after: current.source,
+        };
+      const sourceChanged = previous.sourceDigest !== current.sourceDigest;
+      const previousBody = artifactBody(beforeSourceBytes, previous);
+      const currentBody = artifactBody(afterSourceBytes, current);
+      const bodyChanged =
+        previousBody && currentBody
+          ? !previousBody.equals(currentBody)
+          : undefined;
+      if (sourceChanged || bodyChanged) {
+        const beforeFields = { ...previous.metadata };
+        const afterFields = { ...current.metadata };
+        for (const value of [beforeFields, afterFields]) {
+          delete value.file;
+          delete value.bodyByteRange;
+          delete value.fieldLines;
+        }
+        const fields = [
+          ...new Set([
+            ...Object.keys(beforeFields),
+            ...Object.keys(afterFields),
+          ]),
+        ]
+          .filter(
+            (field) =>
+              JSON.stringify(beforeFields[field]) !==
+              JSON.stringify(afterFields[field]),
+          )
+          .sort(compare);
+        change.content =
+          fields.length && bodyChanged
+            ? { kind: "field-and-body-change", fields, bodyChanged: true }
+            : fields.length
+              ? { kind: "field-change", fields }
+              : bodyChanged
+                ? { kind: "body-change" }
+                : { kind: "source-change" };
+      }
+      if (Object.keys(change).length) changes[id] = change;
+    }
+  }
+  for (const id of beforeNodes.keys())
+    if (!afterNodes.has(id)) changes[id] = { kind: "deletion" };
+  const edgeKey = (edge) => `${edge.from}\0${edge.relation}\0${edge.to}`;
+  const beforeEdges = new Map(
+    (before?.edges ?? []).map((edge) => [edgeKey(edge), edge]),
+  );
+  const afterEdges = new Map(
+    (after?.edges ?? []).map((edge) => [edgeKey(edge), edge]),
+  );
+  changes.edges = {
+    added: [...afterEdges]
+      .filter(([key]) => !beforeEdges.has(key))
+      .map(([, edge]) => edge)
+      .sort((left, right) => compare(edgeKey(left), edgeKey(right))),
+    removed: [...beforeEdges]
+      .filter(([key]) => !afterEdges.has(key))
+      .map(([, edge]) => edge)
+      .sort((left, right) => compare(edgeKey(left), edgeKey(right))),
+  };
+  return changes;
+}
+
+function boundImpactChanges(changes, artifactLimit = 20, edgeLimit = 20) {
+  const artifactEntries = Object.entries(changes)
+    .filter(([id]) => id !== "edges")
+    .sort(([left], [right]) => compare(left, right));
+  const addedEdges = changes.edges?.added ?? [];
+  const removedEdges = changes.edges?.removed ?? [];
+  return {
+    artifacts: Object.fromEntries(artifactEntries.slice(0, artifactLimit)),
+    artifactCount: artifactEntries.length,
+    edges: {
+      added: addedEdges.slice(0, edgeLimit),
+      removed: removedEdges.slice(0, edgeLimit),
+      addedCount: addedEdges.length,
+      removedCount: removedEdges.length,
+    },
+    omitted: {
+      artifacts: Math.max(0, artifactEntries.length - artifactLimit),
+      addedEdges: Math.max(0, addedEdges.length - edgeLimit),
+      removedEdges: Math.max(0, removedEdges.length - edgeLimit),
+    },
+  };
+}
+
+function compareImpactEdges(left, right) {
+  return compare(
+    `${left.from}\0${left.relation}\0${left.to}\0${left.source}\0${left.field}\0${left.line ?? ""}`,
+    `${right.from}\0${right.relation}\0${right.to}\0${right.source}\0${right.field}\0${right.line ?? ""}`,
+  );
+}
+
+function* impactNeighbors(
+  adjacency,
+  currentId,
+  query,
+  orderedNodes,
+  globalRules,
+) {
+  const fixed = [
+    ...(query.direction !== "incoming"
+      ? (adjacency.outgoing.get(currentId) ?? [])
+      : []),
+    ...(query.direction !== "outgoing"
+      ? (adjacency.incoming.get(currentId) ?? [])
+      : []),
+  ];
+  if (query.direction !== "outgoing") {
+    for (const rule of globalRules) {
+      if (rule.id === currentId) continue;
+      const ruleNode = adjacency.nodes.get(rule.id);
+      fixed.push({
+        from: rule.id,
+        to: currentId,
+        relation: rule.field,
+        source: rule.source,
+        field: rule.field,
+        authored: true,
+        global: true,
+        ...(ruleNode?.metadata?.fieldLines?.[rule.field]
+          ? { line: ruleNode.metadata.fieldLines[rule.field] }
+          : {}),
+      });
+    }
+  }
+  fixed.sort(compareImpactEdges);
+  const outgoingRules =
+    query.direction === "incoming"
+      ? []
+      : globalRules.filter(
+          (rule) =>
+            rule.id === currentId &&
+            (!query.relations.length ||
+              query.relations.some(
+                (relation) => normalize(relation) === normalize(rule.field),
+              )),
+        );
+  let fixedIndex = 0;
+  let ruleIndex = 0;
+  let nodeIndex = 0;
+  const nextGlobal = () => {
+    while (ruleIndex < outgoingRules.length) {
+      const rule = outgoingRules[ruleIndex];
+      while (nodeIndex < orderedNodes.length) {
+        const node = orderedNodes[nodeIndex++];
+        if (node.id === currentId) continue;
+        const ruleNode = adjacency.nodes.get(rule.id);
+        return {
+          from: rule.id,
+          to: node.id,
+          relation: rule.field,
+          source: rule.source,
+          field: rule.field,
+          authored: true,
+          global: true,
+          ...(ruleNode?.metadata?.fieldLines?.[rule.field]
+            ? { line: ruleNode.metadata.fieldLines[rule.field] }
+            : {}),
+        };
+      }
+      ruleIndex += 1;
+      nodeIndex = 0;
+    }
+    return undefined;
+  };
+  let global = nextGlobal();
+  while (fixedIndex < fixed.length || global) {
+    if (
+      !global ||
+      (fixedIndex < fixed.length &&
+        compareImpactEdges(fixed[fixedIndex], global) <= 0)
+    ) {
+      yield fixed[fixedIndex++];
+    } else {
+      yield global;
+      global = nextGlobal();
+    }
+  }
+}
+
+function impactReach(
+  graph,
+  root,
+  query,
+  state = "current",
+  expansionBudget = {
+    qualifiedIds: new Set(),
+    expandedIds: new Set(),
+    expandedByState: new Set(),
+    workCount: 0,
+    candidateLimitReached: false,
+  },
+) {
+  const adjacency = buildAdjacency(graph);
+  const { nodes, relationCounts } = adjacency;
+  const orderedNodes = [...nodes.values()].sort((left, right) =>
+    compare(left.id, right.id),
+  );
+  const globalRules = [...(graph.globalRules ?? [])].sort((left, right) =>
+    compare(
+      `${left.id}\0${left.field}\0${left.source}`,
+      `${right.id}\0${right.field}\0${right.source}`,
+    ),
+  );
+  const nodePaths = new Map();
+  const pathOmissions = new Map();
+  const shortestDepth = new Map([[root.id, 0]]);
+  const expanded = new Set();
+  const processedPaths = new Set();
+  const queue = [{ id: root.id, ids: [root.id], steps: [] }];
+  const unresolvedPaths = new Map();
+  let alternativesOmitted = 0;
+  let cycleEdgesSkipped = 0;
+  let limitReached = false;
+  let candidateLimitReached = false;
+  let filteredEdges = 0;
+
+  expansionBudget.qualifiedIds.add(root.id);
+
+  while (queue.length) {
+    const current = queue.shift();
+    if (current.steps.length >= query.depth) continue;
+    const currentPathKey = impactPathKey(current.steps);
+    if (processedPaths.has(`${current.id}\0${currentPathKey}`)) continue;
+    processedPaths.add(`${current.id}\0${currentPathKey}`);
+    const expansionIdentity = `${state}\0${current.id}`;
+    if (!expansionBudget.expandedByState.has(expansionIdentity)) {
+      if (
+        !expansionBudget.qualifiedIds.has(current.id) &&
+        expansionBudget.qualifiedIds.size >= IMPACT_EXPANSION_LIMIT
+      ) {
+        limitReached = true;
+        continue;
+      }
+      expansionBudget.expandedByState.add(expansionIdentity);
+      expansionBudget.expandedIds.add(current.id);
+      expanded.add(current.id);
+    }
+    if (expansionBudget.workCount >= IMPACT_EXPANSION_WORK_LIMIT) {
+      limitReached = true;
+      continue;
+    }
+    expansionBudget.workCount += 1;
+
+    for (const edge of impactNeighbors(
+      adjacency,
+      current.id,
+      query,
+      orderedNodes,
+      globalRules,
+    )) {
+      if (
+        query.relations.length &&
+        !query.relations.some(
+          (relation) => normalize(relation) === normalize(edge.relation),
+        )
+      ) {
+        filteredEdges += 1;
+        continue;
+      }
+      const traversal = edge.to === current.id ? "incoming" : "outgoing";
+      const nextId = traversal === "incoming" ? edge.from : edge.to;
+      if (current.ids.includes(nextId)) {
+        cycleEdgesSkipped += 1;
+        continue;
+      }
+      if (
+        !expansionBudget.qualifiedIds.has(nextId) &&
+        expansionBudget.qualifiedIds.size >= IMPACT_EXPANSION_LIMIT
+      ) {
+        candidateLimitReached = true;
+        expansionBudget.candidateLimitReached = true;
+        break;
+      }
+      expansionBudget.qualifiedIds.add(nextId);
+      const step = {
+        state,
+        from: edge.from,
+        to: edge.to,
+        relation: edge.relation,
+        source: edge.source,
+        field: edge.field,
+        authored: edge.authored,
+        traversal,
+        ...(edge.line ? { line: edge.line } : {}),
+        ...(edge.global ? { global: true } : {}),
+      };
+      const nextSteps = [...current.steps, step];
+      const nextNode = nodes.get(nextId);
+      if (!nextNode) {
+        const paths = unresolvedPaths.get(nextId) ?? [];
+        const key = impactPathKey(nextSteps);
+        if (!paths.some((path) => impactPathKey(path) === key)) {
+          if (paths.length < IMPACT_PATH_LIMIT) paths.push(nextSteps);
+          else alternativesOmitted += 1;
+        }
+        unresolvedPaths.set(nextId, paths);
+        continue;
+      }
+      const nextDepth = nextSteps.length;
+      const knownDepth = shortestDepth.get(nextId);
+      if (knownDepth !== undefined && knownDepth < nextDepth) continue;
+      if (knownDepth === undefined) shortestDepth.set(nextId, nextDepth);
+      let paths = nodePaths.get(nextId);
+      if (!paths) {
+        paths = [];
+        nodePaths.set(nextId, paths);
+      }
+      const pathKey = impactPathKey(nextSteps);
+      if (!paths.some((path) => impactPathKey(path) === pathKey)) {
+        if (paths.length >= IMPACT_PATH_LIMIT) {
+          alternativesOmitted += 1;
+          pathOmissions.set(nextId, (pathOmissions.get(nextId) ?? 0) + 1);
+          continue;
+        }
+        paths.push(nextSteps);
+      }
+      if (nextDepth < query.depth)
+        queue.push({
+          id: nextId,
+          ids: [...current.ids, nextId],
+          steps: nextSteps,
+        });
+    }
+  }
+
+  const items = [...nodePaths.keys()]
+    .filter((id) => id !== root.id)
+    .sort(compare)
+    .map((id) => ({
+      ...nodeMetadata(nodes.get(id), relationCounts),
+      disposition: "review-candidate",
+      paths: nodePaths.get(id).map((steps) => ({
+        state,
+        depth: steps.length,
+        steps,
+      })),
+      alternativesOmitted: pathOmissions.get(id) ?? 0,
+    }));
+  const unresolved = [...unresolvedPaths]
+    .sort(([left], [right]) => compare(left, right))
+    .map(([id, paths]) => ({
+      id,
+      paths: paths.map((steps) => ({
+        state,
+        depth: steps.length,
+        steps,
+      })),
+    }));
+  const untypedArchitecture = graph.inventory.filter(
+    (item) =>
+      item.roles.includes("architecture") &&
+      item.classification === "untyped-source",
+  ).length;
+  const consumerSources = graph.inventory.filter((item) =>
+    item.roles.includes("consumer"),
+  );
+  const relationFilteredCount = query.relations.length
+    ? graph.edges.length -
+      graph.edges.filter((edge) =>
+        query.relations.some(
+          (relation) => normalize(relation) === normalize(edge.relation),
+        ),
+      ).length
+    : 0;
+  return {
+    items,
+    unresolved,
+    coverage: {
+      typedArtifacts: graph.nodes.length,
+      untypedArchitectureSources: untypedArchitecture,
+      consumerRoots: graph.roots.consumer,
+      selectedConsumerSources: consumerSources.length,
+      unresolvedRelationCount: unresolved.length,
+      filteredRelationCount: relationFilteredCount,
+      traversal: {
+        expandedIdentities: expanded.size,
+        expansionLimit: IMPACT_EXPANSION_LIMIT,
+        limitReached: limitReached || candidateLimitReached,
+        candidateLimitReached,
+        candidateOmissions: candidateLimitReached
+          ? { exact: false, countLowerBound: 1 }
+          : { exact: true, count: 0 },
+        cycleEdgesSkipped,
+        pathsPerCandidate: IMPACT_PATH_LIMIT,
+        alternativePathsOmitted: alternativesOmitted,
+        filteredEdgesConsidered: filteredEdges,
+      },
+    },
   };
 }
 
@@ -618,6 +1397,112 @@ function decodeCursor(cursor, graph, queryHash) {
 
 function serialize(result, format) {
   if (format === "json") return `${JSON.stringify(result)}\n`;
+  if (result.schema === "arcshape/impact-v1") {
+    const candidates = result.candidates ?? result.items ?? [];
+    const lines = [
+      `Architecture impact: ${candidates.length} review candidate(s)`,
+      `Snapshot: ${result.snapshot}`,
+      `Request: ${result.request.id} (${result.request.direction}, depth ${result.request.depth})`,
+    ];
+    for (const [name, state] of Object.entries(result.states ?? {})) {
+      const revision = state.provenance?.revision;
+      lines.push(
+        `${name} state: ${state.state}${revision ? `; Git object ${revision}` : ""}`,
+      );
+    }
+    for (const [comparison, delta] of Object.entries(result.changes ?? {})) {
+      for (const [id, change] of Object.entries(delta.artifacts ?? {})) {
+        const details = [
+          change.kind,
+          change.path?.kind,
+          change.content?.kind,
+          ...(change.content?.fields ?? []),
+        ]
+          .filter(Boolean)
+          .join(", ");
+        lines.push(`${comparison} change: ${id} (${details})`);
+        if (change.path?.kind === "move")
+          lines.push(`  moved: ${change.path.before} -> ${change.path.after}`);
+      }
+      for (const kind of ["added", "removed"])
+        for (const edge of delta.edges?.[kind] ?? [])
+          lines.push(
+            `${comparison} edge ${kind}: ${edge.from} --${edge.relation}--> ${edge.to} (${edge.source}${edge.line ? `:${edge.line}` : ""})`,
+          );
+      const omitted = delta.omitted;
+      if (omitted) {
+        const count = Object.values(omitted).reduce(
+          (total, value) => total + value,
+          0,
+        );
+        if (count) lines.push(`${comparison} changes omitted: ${count}`);
+      }
+    }
+    for (const [state, citations] of Object.entries(result.citations ?? {})) {
+      const counts = citations.counts
+        ? Object.entries(citations.counts)
+            .map(([status, count]) => `${status}=${count}`)
+            .join(", ")
+        : citations.state;
+      lines.push(
+        `Citations ${state}: ${citations.state}${counts ? ` (${counts})` : ""}; ${citations.observations?.length ?? 0} observation(s)`,
+      );
+      for (const observation of citations.observations ?? [])
+        lines.push(
+          `  citation ${observation.consumer}:${observation.line} -> ${observation.targetId} ${observation.status}`,
+        );
+    }
+    for (const candidate of candidates) {
+      lines.push(
+        `\n${candidate.id}  ${candidate.type}  [${candidate.status}]`,
+        `  ${candidate.title}`,
+        `  ${candidate.source}`,
+      );
+      for (const path of candidate.paths ?? []) {
+        const explanation = path.steps
+          .map(
+            (step) =>
+              `${step.relation} at ${step.source}${step.line ? `:${step.line}` : ""}`,
+          )
+          .join(" -> ");
+        lines.push(`  ${path.state} path: ${explanation}`);
+      }
+    }
+    lines.push(
+      `Candidates omitted: ${result.omissions?.count ?? 0}${result.omissions?.reason ? ` (${result.omissions.reason})` : ""}`,
+    );
+    const coverage = result.coverage ?? {};
+    const reportCoverage = coverage.report ?? {};
+    lines.push(
+      `Coverage: reviewComplete=${reportCoverage.reviewComplete ?? false}; identities=${reportCoverage.expandedIdentityCount ?? 0}/${reportCoverage.expansionLimit ?? IMPACT_EXPANSION_LIMIT}; expansionWork=${reportCoverage.expansionWorkCount ?? 0}/${reportCoverage.expansionWorkLimit ?? IMPACT_EXPANSION_WORK_LIMIT}; semanticCompleteness=${coverage.semanticCompleteness ?? false}`,
+    );
+    if (reportCoverage.traversalLimitReached)
+      lines.push("Traversal limit reached; candidate coverage is incomplete.");
+    if (reportCoverage.candidateAdmission?.truncated)
+      lines.push(
+        `Candidate admission truncated; at least ${reportCoverage.candidateAdmission.omittedCountLowerBound} identity(ies) omitted.`,
+      );
+    if (reportCoverage.omittedChanges)
+      lines.push(`Changes omitted: ${reportCoverage.omittedChanges}`);
+    const provider = coverage.provider;
+    if (provider)
+      lines.push(
+        `Product provider: ${provider.state}${provider.observations?.length ? `; ${provider.observations.length} observation(s)` : ""}`,
+      );
+    for (const observation of provider?.observations ?? [])
+      lines.push(
+        `  product ${observation.id}: ${observation.availability}${observation.referenceState ? `/${observation.referenceState}` : ""}`,
+      );
+    if (result.hasMore)
+      lines.push(
+        `Continuation cursor: ${result.cursor} (reuse the original impact options)`,
+      );
+    for (const diagnostic of result.diagnostics ?? [])
+      lines.push(`${diagnostic.code}: ${diagnostic.message}`);
+    if (result.requiredMinimum !== undefined)
+      lines.push(`Required minimum: ${result.requiredMinimum} bytes`);
+    return `${lines.join("\n")}\n`;
+  }
   const lines = [
     `Architecture ${result.kind}: ${result.items.length} item(s)`,
     `Snapshot: ${result.snapshot}`,
@@ -645,6 +1530,67 @@ function serialize(result, format) {
     for (const diagnostic of result.diagnostics)
       lines.push(`${diagnostic.code}: ${diagnostic.message}`);
   return `${lines.join("\n")}\n`;
+}
+
+function serializeImpactWithinBudget(result, format, maxBytes) {
+  const output = serialize(result, format);
+  const requiredMinimum = Buffer.byteLength(output, "utf8");
+  if (requiredMinimum <= maxBytes) return { output, tooSmall: false };
+
+  const originalDiagnostic = result.diagnostics?.[0];
+  const id = result.request?.id;
+  const compact = {
+    schema: "arcshape/impact-v1",
+    assessment: "structural-review-candidates",
+    snapshot: result.snapshot,
+    request: {
+      ...(typeof id === "string" && Buffer.byteLength(id, "utf8") <= 128
+        ? { id }
+        : { id: "[omitted]" }),
+      direction: result.request?.direction ?? "incoming",
+      depth: result.request?.depth ?? 2,
+    },
+    states: {},
+    changes: {},
+    citations: {},
+    diagnostics: [
+      {
+        code: originalDiagnostic?.code ?? "BUDGET_TOO_SMALL",
+        message:
+          "The complete impact report exceeds --max-bytes; details were omitted.",
+      },
+    ],
+    coverage: {
+      semanticCompleteness: false,
+      responseTruncated: true,
+      provider: { state: "not-reported" },
+    },
+    candidates: [],
+    omissions: { count: null, reason: "response-budget" },
+    hasMore: false,
+    requiredMinimum,
+  };
+  let compactOutput = serialize(compact, format);
+  if (Buffer.byteLength(compactOutput, "utf8") > maxBytes) {
+    compact.request.id = "[omitted]";
+    compact.snapshot = undefined;
+    compactOutput = serialize(compact, format);
+  }
+  if (Buffer.byteLength(compactOutput, "utf8") > maxBytes) {
+    const minimal = {
+      schema: "arcshape/impact-v1",
+      request: { id: "[omitted]", direction: "incoming", depth: 2 },
+      diagnostics: [
+        {
+          code: "BUDGET_TOO_SMALL",
+          message: "Impact response exceeds the requested byte budget.",
+        },
+      ],
+      requiredMinimum,
+    };
+    compactOutput = serialize(minimal, format);
+  }
+  return { output: compactOutput, tooSmall: true };
 }
 
 function writeBoundedDiagnostics(
@@ -907,17 +1853,19 @@ async function executeAttempt(root, command, query) {
     ? query.filters.status
     : ["current"];
   const graphStatuses =
-    command === "artifacts" &&
-    query.positional[0] === "show" &&
-    !query.filters.status.length
-      ? ["draft", "proposed", "current", "superseded", "retired"]
-      : command === "context" &&
-          query.purpose === "decision" &&
+    command === "impact"
+      ? CURRENT_STATUSES
+      : command === "artifacts" &&
+          query.positional[0] === "show" &&
           !query.filters.status.length
         ? ["draft", "proposed", "current", "superseded", "retired"]
-        : command === "context" && query.purpose === "decision"
+        : command === "context" &&
+            query.purpose === "decision" &&
+            !query.filters.status.length
           ? ["draft", "proposed", "current", "superseded", "retired"]
-          : statuses;
+          : command === "context" && query.purpose === "decision"
+            ? ["draft", "proposed", "current", "superseded", "retired"]
+            : statuses;
   const loaded = await loadFreshArchitectureGraph(root, {
     statuses: graphStatuses,
   });
@@ -931,7 +1879,23 @@ async function executeAttempt(root, command, query) {
       ],
       exitCode: 1,
     };
-  const graph = loaded.graph;
+  const allStatusesGraph = loaded.graph;
+  const graph =
+    command === "impact"
+      ? selectArchitectureLifecycle(allStatusesGraph, {
+          statuses,
+        }).graph
+      : allStatusesGraph;
+  if (!graph)
+    return {
+      error: [
+        {
+          code: "GRAPH_LIFECYCLE_SELECTION_INVALID",
+          message: "Requested impact lifecycle selection is unavailable.",
+        },
+      ],
+      exitCode: 1,
+    };
   const scope = loaded.scope;
   if (!scope)
     throw Object.assign(new Error("GRAPH_SNAPSHOT_INVALID"), {
@@ -943,6 +1907,440 @@ async function executeAttempt(root, command, query) {
     sourceSnapshotFreshness: "verified-before-emission",
     scope: graph.roots,
   };
+  if (command === "impact") {
+    const identity = query.id.includes(":") ? query.id : `arcshape:${query.id}`;
+    const historical = query.against
+      ? await loadHistoricalArchitectureGraph(root, query.against)
+      : undefined;
+    const beforeGraph =
+      historical?.state === "available" ? historical.graph : undefined;
+    const rootNode = graph.nodes.find((node) => node.id === identity);
+    const beforeRoot = beforeGraph?.nodes.find((node) => node.id === identity);
+    let proposal;
+    if (
+      query.proposalFiles.length ||
+      query.removals.length ||
+      query.expectBase.length
+    )
+      proposal = await createProposalGraph(graph, query.proposalFiles, {
+        root,
+        removals: query.removals,
+        expectBase: query.expectBase,
+      });
+    const proposalGraph = proposal?.graph;
+    const proposalRoot = proposalGraph?.nodes.find(
+      (node) => node.id === identity,
+    );
+    const currentCitations = await evaluateCurrentCitations(
+      allStatusesGraph,
+      scope,
+      loaded.source,
+    );
+    const beforeCitations =
+      historical?.state === "available"
+        ? evaluateArchitectureCitationSources({
+            graph: historical.citationGraph ?? beforeGraph,
+            scope: historical.scope,
+            sourceBytes: historical.sourceBytes,
+            source: historical.source,
+          })
+        : undefined;
+    const proposedCitations = proposalGraph
+      ? await evaluateProposalCitations(
+          proposalGraph,
+          proposal,
+          currentCitations.sourceBytes,
+        )
+      : undefined;
+    const diagnostics = [
+      ...(historical?.diagnostics ?? []),
+      ...(proposal?.diagnostics ?? []),
+    ];
+    const currentState = {
+      state: "current",
+      provenance: {
+        source: loaded.source,
+        snapshot: base.snapshot,
+        roots: graph.roots,
+      },
+    };
+    const reportBase = {
+      ...base,
+      schema: "arcshape/impact-v1",
+      assessment: "structural-review-candidates",
+      request: {
+        id: identity,
+        direction: query.direction,
+        relations: normalizedValues(query.relations),
+        depth: query.depth,
+      },
+      states: {
+        current: currentState,
+        ...(historical
+          ? {
+              before:
+                historical.state === "available"
+                  ? {
+                      state: "available",
+                      provenance: {
+                        source: historical.source,
+                        revision: historical.revision,
+                        roots: historical.graph.roots,
+                      },
+                    }
+                  : historical,
+            }
+          : {}),
+        ...(proposal
+          ? {
+              proposed: {
+                state: proposalGraph ? "available" : "invalid",
+                ...(proposalGraph
+                  ? {
+                      provenance: {
+                        snapshot: `${proposalGraph.scopeFingerprint}:${proposalGraph.inventoryFingerprint}`,
+                        overlay: proposalGraph.overlayFingerprint ?? null,
+                      },
+                    }
+                  : {}),
+              },
+            }
+          : {}),
+      },
+      citations: {
+        current: summarizeCitationState(
+          currentCitations.result,
+          new Set([identity]),
+        ),
+        ...(historical
+          ? {
+              before:
+                historical.state === "available"
+                  ? summarizeCitationState(beforeCitations, new Set([identity]))
+                  : {
+                      state: "unavailable",
+                      diagnostics: historical.diagnostics ?? [],
+                    },
+            }
+          : {}),
+        ...(proposal
+          ? {
+              proposed: proposalGraph
+                ? summarizeCitationState(proposedCitations, new Set([identity]))
+                : {
+                    state: "unavailable",
+                    diagnostics: proposal.diagnostics ?? [],
+                  },
+            }
+          : {}),
+      },
+      changes: {},
+      diagnostics: diagnostics.slice(0, 20),
+      diagnosticsCount: diagnostics.length,
+      diagnosticsOmitted: Math.max(0, diagnostics.length - 20),
+      coverage: {
+        semanticCompleteness: false,
+        provider: query.includeProduct
+          ? { state: "not-run", reason: "identity-unavailable" }
+          : { state: "not-requested" },
+      },
+    };
+    if (!rootNode && !beforeRoot && !proposalRoot) {
+      const report = {
+        ...reportBase,
+        candidates: [],
+        coverage: {
+          ...reportBase.coverage,
+          identityAvailable: false,
+        },
+        diagnostics: [
+          {
+            code: "ARTIFACT_NOT_FOUND",
+            message: `Unknown artifact '${query.id}' in all available states.`,
+          },
+        ],
+        omissions: { count: 0 },
+        hasMore: false,
+      };
+      await confirmProposalSourceBytes(scope, proposal);
+      await confirmSnapshot(loaded, scope, graph);
+      const bounded = serializeImpactWithinBudget(
+        report,
+        query.format,
+        query.maxBytes,
+      );
+      return {
+        result: report,
+        exitCode: 1,
+        output: bounded.output,
+      };
+    }
+    const expansionBudget = {
+      qualifiedIds: new Set(),
+      expandedIds: new Set(),
+      expandedByState: new Set(),
+      workCount: 0,
+      candidateLimitReached: false,
+    };
+    const reach = rootNode
+      ? impactReach(graph, rootNode, query, "current", expansionBudget)
+      : { items: [], unresolved: [], coverage: {} };
+    const beforeReach = beforeRoot
+      ? impactReach(beforeGraph, beforeRoot, query, "before", expansionBudget)
+      : undefined;
+    const proposedReach =
+      proposalRoot && proposalGraph
+        ? impactReach(
+            proposalGraph,
+            proposalRoot,
+            query,
+            "proposed",
+            expansionBudget,
+          )
+        : undefined;
+    const proposedSourceBytes = new Map(currentCitations.sourceBytes);
+    for (const [path, bytes] of proposal?.sourceBytes ?? [])
+      proposedSourceBytes.set(path, bytes);
+    const rawChanges = {
+      ...(historical?.state === "available"
+        ? {
+            history: compareImpactGraphs(
+              beforeGraph,
+              graph,
+              historical.sourceBytes,
+              currentCitations.sourceBytes,
+            ),
+          }
+        : {}),
+      ...(proposalGraph
+        ? {
+            proposal: compareImpactGraphs(
+              graph,
+              proposalGraph,
+              currentCitations.sourceBytes,
+              proposedSourceBytes,
+            ),
+          }
+        : {}),
+    };
+    const changes = Object.fromEntries(
+      Object.entries(rawChanges).map(([state, stateChanges]) => [
+        state,
+        boundImpactChanges(stateChanges),
+      ]),
+    );
+    const traversalLimitReached = [reach, beforeReach, proposedReach].some(
+      (stateReach) => stateReach?.coverage?.traversal?.limitReached,
+    );
+    const queryHash = sha256(
+      JSON.stringify({
+        command,
+        id: identity,
+        direction: query.direction,
+        depth: query.depth,
+        relations: normalizedValues(query.relations),
+        against: query.against ?? null,
+        proposals: query.proposalFiles,
+        removals: query.removals,
+        expectBase: query.expectBase,
+        overlay: proposalGraph?.overlayFingerprint ?? null,
+        historicalRevision: historical?.revision ?? null,
+        limit: query.limit,
+        format: query.format,
+        order: "id-and-located-shortest-path",
+      }),
+    );
+    const start = decodeCursor(query.cursor, graph, queryHash);
+    const candidateMap = new Map(
+      reach.items.map((item) => [item.id, { ...item, paths: [...item.paths] }]),
+    );
+    for (const item of proposedReach?.items ?? []) {
+      const previous = candidateMap.get(item.id);
+      if (previous) previous.paths.push(...item.paths);
+      else candidateMap.set(item.id, item);
+    }
+    for (const item of beforeReach?.items ?? []) {
+      const previous = candidateMap.get(item.id);
+      if (previous) previous.paths.push(...item.paths);
+      else candidateMap.set(item.id, item);
+    }
+    const relevantCitationTargets = new Set([
+      identity,
+      ...candidateMap.keys(),
+      ...Object.keys(changes.proposal?.artifacts ?? {}),
+      ...Object.keys(changes.history?.artifacts ?? {}),
+    ]);
+    reportBase.citations.current = summarizeCitationState(
+      currentCitations.result,
+      relevantCitationTargets,
+    );
+    if (historical?.state === "available")
+      reportBase.citations.before = summarizeCitationState(
+        beforeCitations,
+        relevantCitationTargets,
+      );
+    if (proposalGraph)
+      reportBase.citations.proposed = summarizeCitationState(
+        proposedCitations,
+        relevantCitationTargets,
+      );
+    for (const item of candidateMap.values()) {
+      const unique = new Map(
+        item.paths.map((path) => [impactPathKey(path.steps), path]),
+      );
+      const orderedPaths = [...unique.values()].sort(
+        (left, right) =>
+          left.depth - right.depth ||
+          compare(left.state, right.state) ||
+          compare(impactPathKey(left.steps), impactPathKey(right.steps)),
+      );
+      const omitted = Math.max(0, orderedPaths.length - IMPACT_PATH_LIMIT);
+      item.paths = orderedPaths.slice(0, IMPACT_PATH_LIMIT);
+      item.alternativesOmitted = (item.alternativesOmitted ?? 0) + omitted;
+    }
+    const candidates = [...candidateMap.values()].sort((a, b) =>
+      compare(a.id, b.id),
+    );
+    if (start > candidates.length)
+      throw Object.assign(new Error("CURSOR_INVALID"), {
+        code: "CURSOR_INVALID",
+      });
+    let pageSize = query.limit;
+    let page = candidates.slice(start, start + pageSize);
+    let end = start + page.length;
+    let productProvider;
+    if (query.includeProduct) {
+      productProvider = await resolveImpactProductReferences(
+        root,
+        graph,
+        identity,
+        page,
+        {
+          historyRequested: Boolean(query.against),
+          proposalRequested: Boolean(proposal),
+        },
+      );
+      reportBase.coverage.provider = productProvider;
+    }
+    let wrapped;
+    do {
+      wrapped = withinBudget(
+        {
+          ...reportBase,
+          unresolved: reach.unresolved.slice(0, 20),
+          unresolvedOmitted: Math.max(0, reach.unresolved.length - 20),
+          changes,
+          coverage: {
+            ...reportBase.coverage,
+            ...reach.coverage,
+            states: {
+              current: reach.coverage,
+              ...(beforeReach ? { before: beforeReach.coverage } : {}),
+              ...(proposedReach ? { proposed: proposedReach.coverage } : {}),
+            },
+            unresolvedPathsOmitted: Math.max(0, reach.unresolved.length - 20),
+            report: {
+              omittedCandidates: 0,
+              expandedIdentityCount: expansionBudget.expandedIds.size,
+              expansionWorkCount: expansionBudget.workCount,
+              expansionLimit: IMPACT_EXPANSION_LIMIT,
+              expansionWorkLimit: IMPACT_EXPANSION_WORK_LIMIT,
+              candidateAdmission: {
+                distinctQualifiedIds: expansionBudget.qualifiedIds.size,
+                limit: IMPACT_EXPANSION_LIMIT,
+                truncated: expansionBudget.candidateLimitReached,
+                omittedCount: expansionBudget.candidateLimitReached ? null : 0,
+                omittedCountLowerBound: expansionBudget.candidateLimitReached
+                  ? 1
+                  : 0,
+              },
+              traversalLimitReached,
+              reviewComplete:
+                (!historical || historical.state === "available") &&
+                (!proposal || Boolean(proposalGraph)) &&
+                (!query.includeProduct ||
+                  ((productProvider.state === "available" ||
+                    productProvider.state === "empty") &&
+                    !query.against)) &&
+                !traversalLimitReached,
+            },
+          },
+          nextCursor: (position) =>
+            cursorFor(start + position, graph, queryHash),
+        },
+        page,
+        query.format,
+        query.maxBytes,
+        pageSize,
+        "byte-budget",
+        (result) => {
+          const beyondPage = Math.max(0, candidates.length - end);
+          if (beyondPage) {
+            const previousReason = result.omissions.reason;
+            result.omissions.count += beyondPage;
+            result.omissions.reason = previousReason
+              ? previousReason === "byte-budget"
+                ? "byte-budget-and-discovery-limit"
+                : previousReason
+              : "discovery-limit";
+            if (!result.hasMore) {
+              result.hasMore = true;
+              result.cursor = cursorFor(end, graph, queryHash);
+            }
+          }
+          result.coverage.report.omittedCandidates = result.omissions.count;
+          result.coverage.report.omittedChanges = Object.values(changes).reduce(
+            (total, stateChanges) =>
+              total +
+              Object.values(stateChanges.omitted).reduce(
+                (sum, count) => sum + count,
+                0,
+              ),
+            0,
+          );
+          result.coverage.report.reviewComplete =
+            result.omissions.count === 0 &&
+            result.coverage.report.omittedChanges === 0 &&
+            (!historical || historical.state === "available") &&
+            (!proposal || Boolean(proposalGraph)) &&
+            (!query.includeProduct ||
+              ((productProvider.state === "available" ||
+                productProvider.state === "empty") &&
+                !query.against)) &&
+            !traversalLimitReached &&
+            result.coverage.unresolvedRelationCount === 0 &&
+            result.unresolvedOmitted === 0;
+          result.candidates = result.items;
+          delete result.items;
+        },
+      );
+      if (!wrapped.tooSmall || pageSize === 0) break;
+      pageSize -= 1;
+      page = candidates.slice(start, start + pageSize);
+      end = start + page.length;
+    } while (true);
+    await confirmProposalSourceBytes(scope, proposal);
+    await confirmSnapshot(loaded, scope, graph);
+    const bounded = serializeImpactWithinBudget(
+      wrapped.result,
+      query.format,
+      query.maxBytes,
+    );
+    return {
+      result: wrapped.result,
+      exitCode:
+        wrapped.tooSmall ||
+        bounded.tooSmall ||
+        (historical && historical.state !== "available") ||
+        (query.includeProduct &&
+          (productProvider.state === "unavailable" ||
+            Boolean(query.against))) ||
+        (proposal && !proposalGraph)
+          ? 1
+          : 0,
+      output: bounded.output,
+    };
+  }
   if (command === "artifacts") {
     if (!["list", "show"].includes(query.positional[0]))
       throw Object.assign(
@@ -1309,7 +2707,7 @@ export async function runArchitectureQuery(
   const [command, ...tail] = args;
   let query;
   try {
-    if (!["artifacts", "graph", "context"].includes(command))
+    if (!["artifacts", "graph", "context", "impact"].includes(command))
       throw Object.assign(new Error(`Unknown query command '${command}'.`), {
         exitCode: 2,
       });
@@ -1374,5 +2772,5 @@ export async function runArchitectureQuery(
 }
 
 export function architectureQueryHelp() {
-  return `Architecture queries\n\n  artifacts list [filters]     Discover artifact metadata\n  artifacts show <id>          Read one selected artifact\n  graph [--bulk --format json] Show scoped graph metadata\n  context --id <id> [options]  Read a bounded architecture context\n\nOptions: --format text|json --search <text> --type <type> --section <01..12>\n        --tag <tag> --status <status> --relation <name> --direction incoming|outgoing|both\n        --depth <n> --max-bytes <n> --limit <n> --cursor <token>\n        context: --purpose decision --acknowledge <warning-code>\n`;
+  return `Architecture queries\n\n  artifacts list [filters]     Discover artifact metadata\n  artifacts show <id>          Read one selected artifact\n  graph [--bulk --format json] Show scoped graph metadata\n  context --id <id> [options]  Read a bounded architecture context\n  impact --id <id> [options]   Explain bounded architecture change reach\n\nOptions: --format text|json --search <text> --type <type> --section <01..12>\n        --tag <tag> --status <status> --relation <name> --direction incoming|outgoing|both\n        --depth <n> --max-bytes <n> --limit <n> --cursor <token>\n        context: --purpose decision --acknowledge <warning-code>\n        impact: --against <revision> --proposal <path> --remove <id> --expect-base <id=digest> --include-product\n`;
 }
