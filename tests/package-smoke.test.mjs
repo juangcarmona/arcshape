@@ -286,6 +286,22 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
         ),
         `---\nid: IF-PACKED\ntype: context-definition\ntitle: Packed target\nsummary: Packed target summary\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: Packed target definition\n---\nPacked content.\n`,
       );
+      const treeDiagram = await readFile(
+        join(
+          packageRoot,
+          "../../docs/architecture/08-crosscutting-concepts/diagrams/tree.archify.json",
+        ),
+        "utf8",
+      );
+      const sectionReadme = join(
+        repository,
+        "docs/architecture/01-introduction-and-goals/README.md",
+      );
+      const originalSectionReadme = await readFile(sectionReadme, "utf8");
+      await writeFile(
+        sectionReadme,
+        `${originalSectionReadme}\n\`\`\`archify\n${treeDiagram}\n\`\`\`\n`,
+      );
       const citationCreated = await runNpm(
         [
           "exec",
@@ -330,6 +346,157 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
         schema: "arcshape/citations-v1",
         counts: { current: 1, stale: 0 },
       });
+
+      const packedSnapshot = join(repository, "packed-architecture.html");
+      const packedFolder = join(repository, "packed-architecture-site");
+      const snapshotBuild = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "site",
+          "build",
+          "--docs",
+          "docs/architecture",
+          "--format",
+          "snapshot",
+          "--out",
+          packedSnapshot,
+        ],
+        { cwd: repository, timeout: 60_000 },
+      );
+      expect(snapshotBuild.exitCode, snapshotBuild.stderr).toBe(0);
+      expect(snapshotBuild.stdout).toMatch(/snapshot-unit-map byte/);
+      const snapshotHtml = await readFile(packedSnapshot, "utf8");
+      const snapshotData = JSON.parse(
+        snapshotHtml.match(
+          /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
+        )[1],
+      );
+      const rendererVersion =
+        snapshotData.publication.provenance.rendererVersion;
+      expect(rendererVersion).toMatch(/^sha256:[a-f0-9]{64}$/);
+
+      const folderBuild = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "site",
+          "build",
+          "--docs",
+          "docs/architecture",
+          "--format",
+          "interactive",
+          "--out",
+          packedFolder,
+          "--site-base",
+          "/preview/docs/",
+        ],
+        { cwd: repository, timeout: 60_000 },
+      );
+      expect(folderBuild.exitCode, folderBuild.stderr).toBe(0);
+      expect(folderBuild.stdout).toMatch(/folder-resource byte/);
+      const folderManifest = JSON.parse(
+        await readFile(join(packedFolder, "publication.json"), "utf8"),
+      );
+      expect(folderManifest.provenance.rendererVersion).toBe(rendererVersion);
+      expect(
+        await readFile(join(packedFolder, "index.html"), "utf8"),
+      ).toContain("script-src 'self'");
+      const firstUnit = folderManifest.units[0];
+      expect(
+        await readFile(
+          join(packedFolder, folderManifest.resources[firstUnit.key]),
+          "utf8",
+        ),
+      ).toContain(`register("${firstUnit.key}"`);
+
+      const packageLock = join(repository, "package-lock.json");
+      const unrelatedLock = JSON.parse(await readFile(packageLock, "utf8"));
+      unrelatedLock.unrelatedAdopterMetadata = "does-not-change-renderer";
+      await writeFile(packageLock, JSON.stringify(unrelatedLock));
+      const secondSnapshot = join(
+        repository,
+        "packed-architecture-repeat.html",
+      );
+      const repeatBuild = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "site",
+          "build",
+          "--docs",
+          "docs/architecture",
+          "--format",
+          "snapshot",
+          "--out",
+          secondSnapshot,
+        ],
+        { cwd: repository, timeout: 60_000 },
+      );
+      expect(repeatBuild.exitCode, repeatBuild.stderr).toBe(0);
+      expect(await readFile(secondSnapshot, "utf8")).toBe(snapshotHtml);
+
+      const installedTreeRenderer = join(
+        repository,
+        "node_modules/@arcshape/cli/assets/archify/renderers/tree/render-tree.mjs",
+      );
+      const originalTreeRenderer = await readFile(
+        installedTreeRenderer,
+        "utf8",
+      );
+      expect(originalTreeRenderer.match(/margin:\s*32,/g)).toHaveLength(1);
+      await writeFile(
+        installedTreeRenderer,
+        originalTreeRenderer.replace("margin: 32,", "margin: 48,"),
+      );
+      const changedAssetSnapshot = join(
+        repository,
+        "packed-architecture-renderer-change.html",
+      );
+      const changedAssetBuild = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "site",
+          "build",
+          "--docs",
+          "docs/architecture",
+          "--format",
+          "snapshot",
+          "--out",
+          changedAssetSnapshot,
+        ],
+        { cwd: repository, timeout: 60_000 },
+      );
+      expect(changedAssetBuild.exitCode, changedAssetBuild.stderr).toBe(0);
+      const changedAssetHtml = await readFile(changedAssetSnapshot, "utf8");
+      const changedAssetData = JSON.parse(
+        changedAssetHtml.match(
+          /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
+        )[1],
+      );
+      expect(changedAssetData.publication.provenance.rendererVersion).not.toBe(
+        rendererVersion,
+      );
+      expect(changedAssetHtml).not.toBe(snapshotHtml);
+      const treeUnit = Object.values(snapshotData.units).find((unit) =>
+        unit.html.includes("Capability decomposition"),
+      );
+      const changedTreeUnit = Object.values(changedAssetData.units).find(
+        (unit) => unit.html.includes("Capability decomposition"),
+      );
+      expect(treeUnit).toBeDefined();
+      expect(changedTreeUnit?.html).not.toBe(treeUnit?.html);
+      await writeFile(installedTreeRenderer, originalTreeRenderer);
+      await writeFile(sectionReadme, originalSectionReadme);
 
       const queryRepository = join(sandbox, "native-query-repository");
       await mkdir(queryRepository, { recursive: true });
@@ -730,7 +897,9 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
         ],
         { cwd: repository, timeout: 30_000 },
       );
-      expect(repeated.exitCode).toBe(0);
+      expect(repeated.exitCode, `${repeated.stderr}\n${repeated.stdout}`).toBe(
+        0,
+      );
       expect(repeated.stdout).toContain("unchanged");
 
       const authored = "Maintainer-authored architecture index\n";

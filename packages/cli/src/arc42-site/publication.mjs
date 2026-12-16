@@ -71,6 +71,66 @@ export function sourceUnitKey(source) {
   return createHash("sha256").update(String(source)).digest("hex").slice(0, 24);
 }
 
+/**
+ * Select rendered units only when the shared source inventory grants the
+ * architecture role. Typed source units must also belong to the selected
+ * graph lifecycle view. This pure projection is shared by publication modes.
+ */
+export function projectAllowedArchitectureUnits({
+  inventory,
+  graph,
+  units = [],
+}) {
+  if (!Array.isArray(inventory) || !Array.isArray(units))
+    throw new TypeError(
+      "Allowed-unit projection requires inventory and units.",
+    );
+  if (!graph || !Array.isArray(graph.nodes))
+    throw new TypeError("Allowed-unit projection requires the selected graph.");
+
+  const inventoryByPath = new Map(inventory.map((item) => [item.path, item]));
+  const selectedNodeBySource = new Map(
+    graph.nodes.map((node) => [node.source, node]),
+  );
+  const seen = new Set();
+  const projected = [];
+  for (const unit of units) {
+    if (!unit || typeof unit.source !== "string")
+      throw new TypeError("Every rendered unit must have a source path.");
+    if (seen.has(unit.source))
+      throw new TypeError(`Rendered source unit is duplicated: ${unit.source}`);
+    seen.add(unit.source);
+    const source = inventoryByPath.get(unit.source);
+    if (!source?.roles?.includes("architecture")) continue;
+    if (
+      source.classification === "typed-artifact" &&
+      !selectedNodeBySource.has(unit.source)
+    )
+      continue;
+    if (source.digest && unit.digest && source.digest !== unit.digest)
+      throw new Error(
+        `${unit.source}: rendered unit digest does not match the shared source inventory`,
+      );
+    projected.push({
+      ...unit,
+      digest: unit.digest ?? source.digest ?? null,
+    });
+  }
+
+  const represented = new Set(projected.map((unit) => unit.source));
+  const unsupported = [...selectedNodeBySource.values()]
+    .filter((node) => !represented.has(node.source))
+    .map((node) => ({ id: node.id, source: node.source }))
+    .sort((left, right) => left.id.localeCompare(right.id, "en"));
+
+  return {
+    units: projected.sort((left, right) =>
+      left.source.localeCompare(right.source, "en"),
+    ),
+    unsupported,
+  };
+}
+
 /** Build the disposable, deterministic view of the shared architecture graph. */
 export function createArchitecturePublication({
   graph,
@@ -84,9 +144,12 @@ export function createArchitecturePublication({
 }) {
   if (!graph || graph.schema !== "arcshape/graph-v1")
     throw new TypeError("Publication requires an arcshape/graph-v1 graph.");
-  const unitBySource = new Map(units.map((unit) => [unit.source, unit]));
-  const citationStates = summarizeCitations(citationReport);
-  const allowedUnits = units
+  const unitProjection = projectAllowedArchitectureUnits({
+    inventory: graph.inventory,
+    graph,
+    units,
+  });
+  const allowedUnits = unitProjection.units
     .map(({ source, title, summary, html, digest, sourceLink }) => ({
       key: sourceUnitKey(source),
       source,
@@ -97,6 +160,8 @@ export function createArchitecturePublication({
       html,
     }))
     .sort((a, b) => a.source.localeCompare(b.source, "en"));
+  const unitBySource = new Map(allowedUnits.map((unit) => [unit.source, unit]));
+  const citationStates = summarizeCitations(citationReport);
   const publishedUnits = new Map(allowedUnits.map((unit) => [unit.key, unit]));
   const nodes = graph.nodes
     .map((node) => ({
@@ -181,6 +246,7 @@ export function createArchitecturePublication({
         source: citationReport?.source ?? null,
         available: Boolean(citationReport && citationReport.source),
       },
+      unsupportedTypedSources: unitProjection.unsupported,
     },
     nodes,
     edges,

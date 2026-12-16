@@ -10,7 +10,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -24,6 +24,7 @@ import {
   buildUnitResource,
   createArchitecturePublication,
   encodePublicationJson,
+  projectAllowedArchitectureUnits,
   sourceUnitKey,
 } from "../packages/cli/src/arc42-site/publication.mjs";
 import { verifyArchitectureCitations } from "../packages/cli/src/architecture-artifacts/citations/verify.mjs";
@@ -91,6 +92,56 @@ afterEach(async () => {
 });
 
 describe("architecture publication projection", () => {
+  it("projects only shared-inventory architecture units in the selected graph", () => {
+    const projection = projectAllowedArchitectureUnits({
+      inventory: [
+        { path: "docs/architecture/README.md", roles: ["architecture"] },
+        {
+          path: "docs/architecture/current.md",
+          roles: ["architecture"],
+          classification: "typed-artifact",
+        },
+        {
+          path: "docs/architecture/old.md",
+          roles: ["architecture"],
+          classification: "typed-artifact",
+        },
+        {
+          path: "docs/architecture/private.md",
+          roles: ["consumer"],
+        },
+      ],
+      graph: {
+        nodes: [
+          {
+            id: "arcshape:BLK-current",
+            source: "docs/architecture/current.md",
+          },
+          {
+            id: "arcshape:BLK-missing",
+            source: "docs/architecture/missing.md",
+          },
+        ],
+      },
+      units: [
+        { source: "docs/architecture/README.md", html: "narrative" },
+        { source: "docs/architecture/current.md", html: "current" },
+        { source: "docs/architecture/old.md", html: "superseded" },
+        { source: "docs/architecture/private.md", html: "private" },
+      ],
+    });
+
+    expect(projection.units.map(({ source }) => source)).toEqual([
+      "docs/architecture/current.md",
+      "docs/architecture/README.md",
+    ]);
+    expect(projection.unsupported).toEqual([
+      { id: "arcshape:BLK-missing", source: "docs/architecture/missing.md" },
+    ]);
+    expect(JSON.stringify(projection)).not.toContain("private");
+    expect(JSON.stringify(projection)).not.toContain("superseded");
+  });
+
   it("keeps graph identity, separate citation and navigation states, and no source bodies in metadata", () => {
     const body = "<p>\u003c/script> private-body-sentinel</p>";
     const publication = createArchitecturePublication({
@@ -154,14 +205,28 @@ describe("architecture publication projection", () => {
 
   it("orders canonical metadata deterministically and safely encodes executable unit resources", () => {
     const left = createArchitecturePublication({
-      graph,
+      graph: {
+        ...graph,
+        inventory: [
+          { path: "a.md", roles: ["architecture"] },
+          { path: "b.md", roles: ["architecture"] },
+        ],
+      },
       units: [
         { source: "z.md", title: "Z", html: "<p>Z</p>" },
         { source: "a.md", title: "A", html: "<p>A</p>" },
       ],
     });
     const right = createArchitecturePublication({
-      graph: { ...graph, nodes: [...graph.nodes], edges: [...graph.edges] },
+      graph: {
+        ...graph,
+        inventory: [
+          { path: "a.md", roles: ["architecture"] },
+          { path: "b.md", roles: ["architecture"] },
+        ],
+        nodes: [...graph.nodes],
+        edges: [...graph.edges],
+      },
       units: [
         { source: "a.md", title: "A", html: "<p>A</p>" },
         { source: "z.md", title: "Z", html: "<p>Z</p>" },
@@ -182,7 +247,13 @@ describe("architecture publication projection", () => {
 
   it("uses unique allowlisted resource paths for every publication unit", () => {
     const publication = createArchitecturePublication({
-      graph,
+      graph: {
+        ...graph,
+        inventory: [
+          { path: "docs/architecture/a.md", roles: ["architecture"] },
+          { path: "docs/architecture/b.md", roles: ["architecture"] },
+        ],
+      },
       units: [
         { source: "docs/architecture/a.md", title: "A", html: "A" },
         { source: "docs/architecture/b.md", title: "B", html: "B" },
@@ -198,6 +269,96 @@ describe("architecture publication projection", () => {
 });
 
 describe("generated publication contract", () => {
+  it("loads only the sections declared by the shared project profile", async () => {
+    const root = await mkdtemp(join(tmpdir(), "arcshape-139-partial-profile-"));
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Partial profile", {
+      sectionNumbers: ["01"],
+      profile: ["01"],
+    });
+    const snapshot = join(root, "published.html");
+    buildSite(root, ["--format", "snapshot", "--out", snapshot]);
+    const html = await readFile(snapshot, "utf8");
+    const publication = JSON.parse(
+      html.match(
+        /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
+      )[1],
+    ).publication;
+
+    expect(publication.coverage.profile).toMatchObject({
+      profileSource: "declared",
+      expectedSections: ["01"],
+      observedSections: ["01"],
+      missingSections: [],
+    });
+    expect(publication.coverage.missingSections).toEqual([]);
+  });
+
+  it("reports narrative sections even when the graph has no typed artifacts", async () => {
+    const root = await mkdtemp(join(tmpdir(), "arcshape-139-legacy-"));
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Legacy narrative");
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    execFileSync("git", ["config", "user.name", "ArcShape Test"], {
+      cwd: root,
+    });
+    execFileSync("git", ["config", "user.email", "test@arcshape.invalid"], {
+      cwd: root,
+    });
+    execFileSync("git", ["add", "docs/architecture"], { cwd: root });
+    execFileSync("git", ["commit", "-qm", "fixture"], { cwd: root });
+    const revision = execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: root,
+      encoding: "utf8",
+    }).trim();
+    const snapshot = join(root, "published.html");
+    buildSite(root, ["--format", "snapshot", "--out", snapshot]);
+    const html = await readFile(snapshot, "utf8");
+    buildSite(root, ["--format", "snapshot", "--out", snapshot]);
+    expect(await readFile(snapshot, "utf8")).toBe(html);
+    const publication = JSON.parse(
+      html.match(
+        /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
+      )[1],
+    ).publication;
+
+    expect(publication.coverage.typedArtifactCount).toBe(0);
+    expect(publication.coverage.profile.observedSections).toEqual(
+      Array.from({ length: 12 }, (_, index) =>
+        String(index + 1).padStart(2, "0"),
+      ),
+    );
+    expect(publication.coverage.missingSections).toEqual([]);
+    expect(publication.provenance.sourceRevision).toBe(revision);
+    expect(publication.provenance.rendererVersion).toMatch(
+      /^sha256:[a-f0-9]{64}$/,
+    );
+
+    const sectionPath = join(root, "docs/architecture/01-section-01/README.md");
+    await writeFile(
+      sectionPath,
+      (await readFile(sectionPath, "utf8")) +
+        "\nDirty source under the same HEAD.\n",
+    );
+    buildSite(root, ["--format", "snapshot", "--out", snapshot]);
+    const changedHtml = await readFile(snapshot, "utf8");
+    const changedPublication = JSON.parse(
+      changedHtml.match(
+        /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
+      )[1],
+    ).publication;
+    expect(
+      execFileSync("git", ["rev-parse", "HEAD"], {
+        cwd: root,
+        encoding: "utf8",
+      }).trim(),
+    ).toBe(revision);
+    expect(changedPublication.provenance.graphInventoryFingerprint).not.toBe(
+      publication.provenance.graphInventoryFingerprint,
+    );
+    expect(changedHtml).not.toBe(html);
+  }, 120_000);
+
   it("builds graph and bodies from the selected implicit custom reader root", async () => {
     const root = await mkdtemp(join(tmpdir(), "arcshape-139-custom-root-"));
     tempRoots.push(root);
@@ -296,6 +457,74 @@ describe("generated publication contract", () => {
     ).toThrow(/ARTIFACT_SCHEMA_INVALID/);
   }, 120_000);
 
+  it("retries one changed-source publication and preserves the prior snapshot after a second race", async () => {
+    const root = await mkdtemp(join(tmpdir(), "arcshape-139-race-"));
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Race fixture");
+    const output = join(root, "published.html");
+    const sectionPath = join(root, "docs/architecture/01-section-01/README.md");
+    buildSite(root, ["--format", "snapshot", "--out", output]);
+    const previousOutput = await readFile(output);
+    let stdout = "";
+    let stderr = "";
+    let progressLines = 0;
+    let mutations = Promise.resolve();
+    const child = spawn(
+      process.execPath,
+      [
+        join(repository, "packages/cli/src/bin/arcshape.mjs"),
+        "site",
+        "build",
+        "--docs",
+        "docs/architecture",
+        "--format",
+        "snapshot",
+        "--out",
+        output,
+        "--diagram-engine",
+        "mermaid",
+      ],
+      {
+        cwd: root,
+        env: {
+          ...process.env,
+          GITHUB_ACTIONS: "true",
+          PUPPETEER_SKIP_DOWNLOAD: "true",
+        },
+      },
+    );
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk.toString();
+      const observedLines = [
+        ...stdout.matchAll(/arc42-snapshot: \d+ sections,/g),
+      ].length;
+      while (progressLines < observedLines && progressLines < 2) {
+        progressLines += 1;
+        const race = progressLines;
+        mutations = mutations.then(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 0));
+          await writeFile(
+            sectionPath,
+            (await readFile(sectionPath, "utf8")) +
+              `\nInjected race ${race}.\n`,
+          );
+        });
+      }
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk.toString();
+    });
+    const [exitCode] = await once(child, "close");
+    await mutations;
+
+    expect(progressLines).toBe(2);
+    expect(exitCode).toBe(2);
+    expect(stdout + stderr).toContain(
+      "Architecture sources changed while publishing",
+    );
+    expect(await readFile(output)).toEqual(previousOutput);
+  }, 120_000);
+
   it("matches the admitted F-CORE graph and excludes consumer bodies in both build modes", async () => {
     const root = await makeFcoreRepository();
     const consumerPath = "openspec/a12-review-consumer.md";
@@ -361,7 +590,7 @@ describe("generated publication contract", () => {
     );
     const output = join(root, "published-folder");
     const snapshot = join(root, "published.html");
-    buildSite(root, [
+    const folderBuildLog = buildSite(root, [
       "--format",
       "interactive",
       "--out",
@@ -375,7 +604,7 @@ describe("generated publication contract", () => {
       "--status",
       "superseded",
     ]);
-    buildSite(root, [
+    const snapshotBuildLog = buildSite(root, [
       "--format",
       "snapshot",
       "--out",
@@ -411,6 +640,13 @@ describe("generated publication contract", () => {
       statuses: ["current", "proposed", "superseded"],
     }).graph;
     expect(manifest.schema).toBe("arcshape/publication-v1");
+    expect(expected.artifactFiles).toHaveLength(25);
+    expect(manifest.coverage.architectureSourceCount).toBe(38);
+    expect(manifest.units).toHaveLength(38);
+    for (const log of [folderBuildLog, snapshotBuildLog])
+      expect(log).toMatch(
+        /publication-bodies: 38 unit\(s\), \d+ UTF-8 source-body byte\(s\), \d+ folder-resource byte\(s\), \d+ snapshot-unit-map byte\(s\), \d+ no-script fallback byte\(s\), \d+ total generated representation byte\(s\)/,
+      );
     expect(manifest.nodes.map((node) => node.id).sort()).toEqual(
       expected.expectedIdentities.slice().sort(),
     );
@@ -475,6 +711,13 @@ describe("generated publication contract", () => {
     ).toBe(1);
     const allFiles = await generatedFileContents(output);
     const snapshotHtml = await readFile(snapshot, "utf8");
+    const staticFallbacks = [generatedHtml, snapshotHtml].map((html) =>
+      [...html.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)]
+        .map((match) => match[1])
+        .join("\n"),
+    );
+    for (const fallback of staticFallbacks)
+      expect(fallback.match(/The service implements/g)).toHaveLength(1);
     expect(allFiles.join("\n") + snapshotHtml).not.toContain(
       "consumer-body-secret",
     );
@@ -542,12 +785,29 @@ async function makeFcoreRepository() {
   return root;
 }
 
-async function writeReaderFixture(root, relativePath, title) {
+async function writeReaderFixture(
+  root,
+  relativePath,
+  title,
+  {
+    sectionNumbers = Array.from({ length: 12 }, (_, index) =>
+      String(index + 1).padStart(2, "0"),
+    ),
+    profile,
+  } = {},
+) {
   const docs = join(root, relativePath);
   await mkdir(docs, { recursive: true });
   await writeFile(join(docs, "README.md"), `# ${title}\n`);
-  for (let index = 1; index <= 12; index += 1) {
-    const number = String(index).padStart(2, "0");
+  if (profile) {
+    const configDirectory = join(root, ".arcshape");
+    await mkdir(configDirectory, { recursive: true });
+    await writeFile(
+      join(configDirectory, "config.yaml"),
+      `schema: arcshape/v1\nsection-profile: [${profile.map((section) => `"${section}"`).join(", ")}]\n`,
+    );
+  }
+  for (const number of sectionNumbers) {
     const directory = join(docs, `${number}-section-${number}`);
     await mkdir(directory, { recursive: true });
     await writeFile(
@@ -558,7 +818,7 @@ async function writeReaderFixture(root, relativePath, title) {
 }
 
 function buildSite(root, args, docsDir = "docs/architecture") {
-  execFileSync(
+  return execFileSync(
     process.execPath,
     [
       join(repository, "packages/cli/src/bin/arcshape.mjs"),
@@ -577,7 +837,8 @@ function buildSite(root, args, docsDir = "docs/architecture") {
         GITHUB_ACTIONS: "true",
         PUPPETEER_SKIP_DOWNLOAD: "true",
       },
-      stdio: "pipe",
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
       timeout: 120_000,
     },
   );

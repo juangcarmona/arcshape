@@ -1605,6 +1605,9 @@ export function buildSnapshotHtml({
     ...section,
     supporting: navigationBreadcrumbs(section.supporting ?? []),
   }));
+  const typedSourceByPath = new Map(
+    (publication?.nodes ?? []).map((node) => [node.source, node]),
+  );
 
   const navItems = preparedSections
     .map((s) => {
@@ -1717,7 +1720,24 @@ export function buildSnapshotHtml({
     '<button type="button" id="nav-backdrop" aria-label="Close navigation" hidden></button>',
     '<main id="main">',
     '  <div id="content"></div>',
-    `<noscript><style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe{display:none!important}</style><nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>${[readme, ...preparedSections].map((document, i) => `<article id="static-${i}"><h1>${esc(document.title)}</h1>${document.html}${(document.supporting ?? []).map((s) => `<section><h2>${esc(s.title)}</h2>${s.html}</section>`).join("")}</article>`).join("")}</noscript>`,
+    `<noscript><style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe{display:none!important}</style><nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>${[
+      readme,
+      ...preparedSections,
+    ]
+      .map(
+        (document, i) =>
+          `<article id="static-${i}"><h1>${esc(document.title)}</h1>${document.html}${(
+            document.supporting ?? []
+          )
+            .map((supporting) => {
+              const artifact = typedSourceByPath.get(supporting.source);
+              return artifact
+                ? `<section><h2><a href="#static-artifact-${esc(artifact.localId)}">${esc(supporting.title)}</a></h2><p>Open the architecture artifact detail below.</p></section>`
+                : `<section><h2>${esc(supporting.title)}</h2>${supporting.html}</section>`;
+            })
+            .join("")}</article>`,
+      )
+      .join("")}</noscript>`,
     publication?.nodes?.length
       ? `<noscript><nav aria-label="Static artifacts"><h2>Architecture artifacts</h2><ol>${publication.nodes.map((node) => `<li><a href="#static-artifact-${esc(node.localId)}">${esc(node.title)} · ${esc(node.id)}</a></li>`).join("")}</ol></nav>${publication.nodes
           .map((node) => {

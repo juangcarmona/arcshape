@@ -8,8 +8,8 @@
 <!-- pdac:cite id="FR-ARCHITECTURE-CITATIONS" digest="sha256:c048439bf6d2610e12f9cae2dab226f376ee2231937b27512202acc974eb12ad" -->
 <!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
 
-- [ ] 1.1 Record exact accepted #132 graph/profile and #134 report/state revisions before dependent publication work; verify API calls and state labels against those producers, not a local replacement parser.
-- [ ] 1.2 Bind the #142 e85c8a3 full S/L producer and F-CORE manifest to publication fixtures; verify generated source counts, expected identities and authored-edge oracle before using them for byte/request measurements.
+- [x] 1.1 Record exact accepted #132 graph/profile and #134 report/state revisions before dependent publication work; verify API calls and state labels against those producers, not a local replacement parser.
+- [x] 1.2 Bind the #142 e85c8a3 full S/L producer and F-CORE manifest to publication fixtures; verify generated source counts, expected identities and authored-edge oracle before using them for byte/request measurements.
 
 ## 2. Project graph metadata and source units
 

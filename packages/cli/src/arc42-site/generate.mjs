@@ -14,11 +14,12 @@
  *
  * Default output: <docsDir>/../arc42-snapshot.html  (sibling of the docs folder)
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { createHash } from "node:crypto";
 import { resolve, join, dirname, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadDocs, Diagnostic } from "./loadDocs.mjs";
 import {
   renderMarkdown,
@@ -32,13 +33,19 @@ import { buildSnapshotHtml } from "./shell.mjs";
 import {
   buildUnitResource,
   createArchitecturePublication,
+  encodePublicationJson,
 } from "./publication.mjs";
 import {
   loadFreshArchitectureGraph,
+  readScopedSource,
+  selectArchitectureLifecycle,
   verifyArchitectureGraphSnapshot,
 } from "../architecture-artifacts/graph.mjs";
-import { verifyArchitectureCitations } from "../architecture-artifacts/citations/verify.mjs";
-import { sectionCoverageFor } from "../architecture-artifacts/index.mjs";
+import { evaluateArchitectureCitationSources } from "../architecture-artifacts/citations/verify.mjs";
+import {
+  CURRENT_STATUSES,
+  sectionCoverageFor,
+} from "../architecture-artifacts/index.mjs";
 import {
   parseNativeDiagram,
   renderNativeDiagrams,
@@ -144,6 +151,88 @@ async function gitSourceContext(docsDir, sourceRefOverride) {
   }
 }
 
+async function rendererFingerprint() {
+  const rendererFiles = [
+    "generate.mjs",
+    "shell.mjs",
+    "loadDocs.mjs",
+    "render.mjs",
+    "publication.mjs",
+    "prepare-diagrams.mjs",
+    "native-diagrams.mjs",
+    "native-viewer.mjs",
+    "native-png.mjs",
+    "native-previews.mjs",
+    "browser-options.mjs",
+    "mermaid-native.mjs",
+    "native-mermaid.mjs",
+    "mermaid-parser.mjs",
+    "publish-directory.mjs",
+  ];
+  const hash = createHash("sha256");
+  for (const file of rendererFiles) {
+    hash.update(file).update("\0");
+    hash.update(await readFile(new URL(`./${file}`, import.meta.url)));
+    hash.update("\0");
+  }
+  for (const [label, path] of [
+    ["cli-package", new URL("../../package.json", import.meta.url)],
+    ["brand-asset", new URL("./arcshape-lockup.webp", import.meta.url)],
+    [
+      "archify-validator",
+      new URL(
+        "../../assets/archify/renderers/shared/validator.mjs",
+        import.meta.url,
+      ),
+    ],
+    [
+      "archify-cli-renderer",
+      new URL("../../assets/archify/renderers/shared/cli.mjs", import.meta.url),
+    ],
+  ]) {
+    hash.update(label).update("\0");
+    hash.update(await readFile(path));
+    hash.update("\0");
+  }
+  const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+  const archifyRoot = join(packageRoot, "assets/archify");
+  const rendererAssets = [
+    ...(await listPackagedFiles(join(archifyRoot, "renderers"))),
+    ...(await listPackagedFiles(join(archifyRoot, "locales"))),
+    ...(await listPackagedFiles(join(archifyRoot, "schemas"))),
+    join(archifyRoot, "assets/template.html"),
+  ]
+    .map((path) => ({
+      path: relative(packageRoot, path).split(sep).join("/"),
+      absolutePath: path,
+    }))
+    .sort((left, right) =>
+      left.path < right.path ? -1 : left.path > right.path ? 1 : 0,
+    );
+  for (const { path, absolutePath } of rendererAssets) {
+    hash
+      .update("archify-renderer-asset")
+      .update("\0")
+      .update(path)
+      .update("\0");
+    hash.update(await readFile(absolutePath));
+    hash.update("\0");
+  }
+  return `sha256:${hash.digest("hex")}`;
+}
+
+async function listPackagedFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...(await listPackagedFiles(path)));
+    else if (entry.isFile()) files.push(path);
+    else throw new Error(`Unsupported packaged renderer asset: ${path}`);
+  }
+  return files;
+}
+
 function githubRepositoryUrl(remote) {
   const match =
     /^(?:https:\/\/github\.com\/|git@github\.com:)([^/]+\/[^/]+?)(?:\.git)?$/.exec(
@@ -152,7 +241,7 @@ function githubRepositoryUrl(remote) {
   return match ? `https://github.com/${match[1]}` : undefined;
 }
 
-async function main() {
+async function main(attempt = 0) {
   const { positional, flags } = parseArgs(process.argv.slice(2));
   if (positional.length !== 1) usage(1);
   const docsDir = resolve(positional[0]);
@@ -169,18 +258,37 @@ async function main() {
     throw new Diagnostic("--diagram-engine must be auto or mermaid");
 
   const projectRoot = process.cwd();
-  const selected = await loadFreshArchitectureGraph(projectRoot, {
-    statuses: flags.status,
+  const loaded = await loadFreshArchitectureGraph(projectRoot, {
+    statuses: CURRENT_STATUSES,
     scopeOptions: { readerDocsDir: docsDir },
   });
-  if (!selected.graph || !selected.scope) {
-    const details = (selected.diagnostics ?? [])
+  if (!loaded.graph || !loaded.scope) {
+    const sourceChanged = (loaded.diagnostics ?? []).some(
+      (item) => item.code === "SOURCE_CHANGED",
+    );
+    if (sourceChanged && attempt === 0) return main(1);
+    const details = (loaded.diagnostics ?? [])
       .map(({ file, code, message }) => `${file}: ${code}: ${message}`)
       .join("\n  - ");
     throw new Diagnostic(
       `Architecture graph is invalid; publication was not generated${details ? `:\n  - ${details}` : "."}`,
     );
   }
+  const lifecycle = selectArchitectureLifecycle(loaded.graph, {
+    statuses: flags.status,
+  });
+  if (!lifecycle.graph) {
+    const details = (lifecycle.diagnostics ?? [])
+      .map(({ file, code, message }) => `${file}: ${code}: ${message}`)
+      .join("\n  - ");
+    throw new Diagnostic(
+      `Architecture lifecycle selection is invalid${details ? `:\n  - ${details}` : "."}`,
+    );
+  }
+  const selected = {
+    ...loaded,
+    graph: lifecycle.graph,
+  };
 
   let docs;
   try {
@@ -190,10 +298,12 @@ async function main() {
       statuses: flags.status,
     });
   } catch (error) {
-    if (error instanceof Diagnostic) {
-      process.stderr.write(`arc42-snapshot: ${error.message}\n`);
-      process.exit(2);
-    }
+    if (
+      error instanceof Diagnostic &&
+      /SOURCE_CHANGED/.test(error.message) &&
+      attempt === 0
+    )
+      return main(1);
     throw error;
   }
 
@@ -437,13 +547,50 @@ async function main() {
       })),
     ]),
   ];
-  const citationReport = await verifyArchitectureCitations({
-    root: projectRoot,
-    scopeOptions: { readerDocsDir: docsDir },
+  // Citation status is evaluated from the same current graph, scope inventory,
+  // and exact source bytes as this publication attempt. Consumer bodies are
+  // read only for citation evaluation and never enter the allowed unit map.
+  const citationSourceBytes = new Map();
+  const citationPaths = new Set([
+    ...selected.scope.inventory
+      .filter((item) => item.roles?.includes("consumer"))
+      .map((item) => item.path),
+    ...loaded.graph.nodes.map((node) => node.source),
+  ]);
+  const inventoryByPath = new Map(
+    selected.scope.inventory.map((item) => [item.path, item]),
+  );
+  for (const path of [...citationPaths].sort()) {
+    const item = inventoryByPath.get(path);
+    if (!item) continue;
+    try {
+      const bytes =
+        docs.sourceBytes.get(path) ??
+        (await readScopedSource(selected.scope, item));
+      if (
+        bytes.length !== item.bytes ||
+        `sha256:${createHash("sha256").update(bytes).digest("hex")}` !==
+          item.rawDigest
+      )
+        continue;
+      citationSourceBytes.set(path, bytes);
+    } catch {
+      // The final snapshot check below retries source races once and rejects
+      // any mixed observation after the retry is exhausted.
+    }
+  }
+  const citationReport = evaluateArchitectureCitationSources({
+    graph: loaded.graph,
+    scope: selected.scope,
+    sourceBytes: citationSourceBytes,
+    consumers: [...citationPaths].filter((path) =>
+      inventoryByPath.get(path)?.roles?.includes("consumer"),
+    ),
+    source: loaded.source,
   });
   const coverage = sectionCoverageFor(
     selected.scope.config,
-    selected.graph.nodes.map((node) => node.section).filter(Boolean),
+    docs.sections.map((section) => section.number),
   );
   const publication = createArchitecturePublication({
     graph: selected.graph,
@@ -452,6 +599,7 @@ async function main() {
     statuses: selected.graph.lifecycleSelection?.statuses ?? flags.status,
     capability: interactive ? "folder-interactive" : "self-contained",
     sourceRevision: revision,
+    rendererVersion: await rendererFingerprint(),
     coverage,
   });
   if (interactive) {
@@ -470,10 +618,15 @@ async function main() {
     projectRoot,
     { readerDocsDir: docsDir },
   );
-  if (!finalSnapshot.fresh)
+  if (!finalSnapshot.fresh) {
+    const changed = finalSnapshot.diagnostics?.some(
+      (item) => item.code === "SOURCE_CHANGED",
+    );
+    if (changed && attempt === 0) return main(1);
     throw new Diagnostic(
       `Architecture sources changed while publishing; retry after edits settle (${(finalSnapshot.diagnostics ?? []).map((item) => item.code).join(", ") || "SOURCE_CHANGED"}).`,
     );
+  }
 
   const html = `${generatedMarker}\n${buildSnapshotHtml({
     interactive,
@@ -492,6 +645,32 @@ async function main() {
       await readFile(new URL("./arcshape-lockup.webp", import.meta.url))
     ).toString("base64"),
   })}`;
+
+  const uniqueBodyBytes = [...publication.units.values()].reduce(
+    (total, unit) => total + Buffer.byteLength(unit.html, "utf8"),
+    0,
+  );
+  const resourceBytes = [...generatedFiles.entries()]
+    .filter(([path]) => path.startsWith("units/"))
+    .reduce((total, [, content]) => total + Buffer.byteLength(content), 0);
+  const dataJson =
+    /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/.exec(
+      html,
+    )?.[1];
+  const snapshotUnitMapBytes = dataJson
+    ? Buffer.byteLength(
+        encodePublicationJson(JSON.parse(dataJson).units ?? {}),
+        "utf8",
+      )
+    : 0;
+  const noScriptBytes = [
+    ...html.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g),
+  ].reduce((total, match) => total + Buffer.byteLength(match[1], "utf8"), 0);
+  const generatedBodyRepresentationBytes =
+    resourceBytes + snapshotUnitMapBytes + noScriptBytes;
+  process.stdout.write(
+    `publication-bodies: ${publication.units.size} unit(s), ${uniqueBodyBytes} UTF-8 source-body byte(s), ${resourceBytes} folder-resource byte(s), ${snapshotUnitMapBytes} snapshot-unit-map byte(s), ${noScriptBytes} no-script fallback byte(s), ${generatedBodyRepresentationBytes} total generated representation byte(s)\n`,
+  );
 
   if (interactive) {
     generatedFiles.set("index.html", html);

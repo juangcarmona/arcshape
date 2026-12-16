@@ -5,6 +5,7 @@
  * omits part of the documentation.
  */
 import { readdir, realpath } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import {
   join,
   basename,
@@ -170,11 +171,22 @@ export async function loadDocs(docsDir, options = {}) {
   const inventoryByPath = new Map(
     architectureInventory.map((item) => [item.path, item]),
   );
+  const sourceBytes = new Map();
   const readSource = async (path) => {
     const item = inventoryByPath.get(path);
     if (!item)
       throw new Diagnostic(`${path}: source is outside the shared inventory`);
-    return (await readScopedSource(sourceScope, item)).toString("utf8");
+    const bytes = await readScopedSource(sourceScope, item);
+    if (
+      bytes.length !== item.bytes ||
+      `sha256:${createHash("sha256").update(bytes).digest("hex")}` !==
+        item.rawDigest
+    )
+      throw new Diagnostic(
+        `${path}: SOURCE_CHANGED while reading the shared source inventory`,
+      );
+    sourceBytes.set(path, bytes);
+    return bytes.toString("utf8");
   };
   const includedPrefixes = new Set(inventoryPaths);
   for (const path of inventoryPaths) {
@@ -295,6 +307,17 @@ export async function loadDocs(docsDir, options = {}) {
     sectionCoverage = sectionCoverageFor({}, []);
   }
 
+  let sectionCoverage;
+  try {
+    sectionCoverage = sectionCoverageFor(
+      sourceScope.config,
+      candidates.map(({ number }) => number),
+    );
+  } catch (error) {
+    problems.push(`.arcshape/config.yaml: ${error.message}`);
+    sectionCoverage = sectionCoverageFor({}, []);
+  }
+
   const sections = [];
   const typedSourcesHandled = new Set();
   const seenNumbers = new Map();
@@ -401,6 +424,7 @@ export async function loadDocs(docsDir, options = {}) {
 
   return {
     sourceRoot: docsRelative,
+    sourceBytes,
     readme: {
       file: readmeName,
       title: String(
