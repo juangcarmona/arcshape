@@ -1,0 +1,444 @@
+{
+  "sourceBase": "72009c7a13554bb4fd8b1370541ca48091ade91b",
+  "worker": "fd0aeb7b37f6ba88ea72505e0885c0c7c6c1daee",
+  "integratedTestBlob": "6fa8b2cd27ba71ce4c80347cd8771cdebe77ce6a",
+  "integration": "Worker combined48b-to-fd0a patch plus already accepted3dfa Close/search transition; complete diff against worker contains only that earlier transition. No production source changed.",
+  "review": "Sol accepted whole6.2 source after real artifact touch, touch-owned observations, actual text-relation navigation/history and separated desktop console/page errors.",
+  "result": {
+    "passed": 1,
+    "skipped": 15,
+    "seconds": 83.81,
+    "journeys": 8,
+    "touchPages": 8
+  },
+  "raw": {
+    "file": "integrated-browser.log",
+    "sha256": "37bed040904ad8ba794fbf7be14b6916b9a0bc6bde4f908fbb3647d14bf73f95"
+  },
+  "observations": {
+    "desktop": [
+      {
+        "journey": "folder-file",
+        "transport": "file",
+        "browser": "chromium",
+        "browserVersion": "156.0.8078.4",
+        "nodeVersion": "v22.22.1",
+        "manifest": {
+          "schema": "arcshape/publication-v1",
+          "nodes": 25,
+          "edges": 88,
+          "units": 38
+        },
+        "viewports": [
+          "1440x900",
+          "1920x1080",
+          "768x1024",
+          "360x800"
+        ],
+        "touch": "hasTouch context and real tap interaction",
+        "requests": 4,
+        "unitRequests": 3,
+        "responses": [
+          200,
+          200,
+          200,
+          200
+        ],
+        "cspMeta": "default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-ZIpzthdYtVs2nxNW8XHmjoE/wLGmfmbDCCcbuvNc4g0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        "externalRequests": 0,
+        "consoleErrors": [],
+        "expectedRetryConsoleErrors": [],
+        "pageErrors": [],
+        "timingTargets": "unchanged; not measured by this interaction matrix"
+      },
+      {
+        "journey": "folder-static",
+        "transport": "static-http",
+        "browser": "chromium",
+        "browserVersion": "156.0.8078.4",
+        "nodeVersion": "v22.22.1",
+        "manifest": {
+          "schema": "arcshape/publication-v1",
+          "nodes": 25,
+          "edges": 88,
+          "units": 38
+        },
+        "viewports": [
+          "1440x900",
+          "1920x1080",
+          "768x1024",
+          "360x800"
+        ],
+        "touch": "hasTouch context and real tap interaction",
+        "requests": 5,
+        "unitRequests": 4,
+        "responses": [
+          200,
+          503,
+          200,
+          200,
+          200
+        ],
+        "cspMeta": "default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-ZIpzthdYtVs2nxNW8XHmjoE/wLGmfmbDCCcbuvNc4g0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        "externalRequests": 0,
+        "consoleErrors": [
+          "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+        ],
+        "expectedRetryConsoleErrors": [
+          "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+        ],
+        "pageErrors": [],
+        "timingTargets": "unchanged; not measured by this interaction matrix"
+      },
+      {
+        "journey": "snapshot-file",
+        "transport": "file",
+        "browser": "chromium",
+        "browserVersion": "156.0.8078.4",
+        "nodeVersion": "v22.22.1",
+        "manifest": {
+          "schema": "arcshape/publication-v1",
+          "nodes": 25,
+          "edges": 88,
+          "units": 38
+        },
+        "viewports": [
+          "1440x900",
+          "1920x1080",
+          "768x1024",
+          "360x800"
+        ],
+        "touch": "hasTouch context and real tap interaction",
+        "requests": 1,
+        "unitRequests": 0,
+        "responses": [
+          200
+        ],
+        "cspMeta": "default-src 'none'; img-src data:; script-src 'sha256-hNj3kDucCyHNvCkNNC/anIe7u7Zi7P/TeeLqeIKfTrQ='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        "externalRequests": 0,
+        "consoleErrors": [],
+        "expectedRetryConsoleErrors": [],
+        "pageErrors": [],
+        "timingTargets": "unchanged; not measured by this interaction matrix"
+      },
+      {
+        "journey": "snapshot-static",
+        "transport": "static-http",
+        "browser": "chromium",
+        "browserVersion": "156.0.8078.4",
+        "nodeVersion": "v22.22.1",
+        "manifest": {
+          "schema": "arcshape/publication-v1",
+          "nodes": 25,
+          "edges": 88,
+          "units": 38
+        },
+        "viewports": [
+          "1440x900",
+          "1920x1080",
+          "768x1024",
+          "360x800"
+        ],
+        "touch": "hasTouch context and real tap interaction",
+        "requests": 1,
+        "unitRequests": 0,
+        "responses": [
+          200
+        ],
+        "cspMeta": "default-src 'none'; img-src data:; script-src 'sha256-hNj3kDucCyHNvCkNNC/anIe7u7Zi7P/TeeLqeIKfTrQ='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        "externalRequests": 0,
+        "consoleErrors": [],
+        "expectedRetryConsoleErrors": [],
+        "pageErrors": [],
+        "timingTargets": "unchanged; not measured by this interaction matrix"
+      },
+      {
+        "journey": "folder-file",
+        "transport": "file",
+        "browser": "firefox",
+        "browserVersion": "157.0",
+        "nodeVersion": "v22.22.1",
+        "manifest": {
+          "schema": "arcshape/publication-v1",
+          "nodes": 25,
+          "edges": 88,
+          "units": 38
+        },
+        "viewports": [
+          "1440x900",
+          "1920x1080",
+          "768x1024",
+          "360x800"
+        ],
+        "touch": "hasTouch context and real tap interaction",
+        "requests": 0,
+        "unitRequests": 0,
+        "responses": [],
+        "cspMeta": "default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-ZIpzthdYtVs2nxNW8XHmjoE/wLGmfmbDCCcbuvNc4g0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        "externalRequests": 0,
+        "consoleErrors": [],
+        "expectedRetryConsoleErrors": [],
+        "pageErrors": [],
+        "timingTargets": "unchanged; not measured by this interaction matrix"
+      },
+      {
+        "journey": "folder-static",
+        "transport": "static-http",
+        "browser": "firefox",
+        "browserVersion": "157.0",
+        "nodeVersion": "v22.22.1",
+        "manifest": {
+          "schema": "arcshape/publication-v1",
+          "nodes": 25,
+          "edges": 88,
+          "units": 38
+        },
+        "viewports": [
+          "1440x900",
+          "1920x1080",
+          "768x1024",
+          "360x800"
+        ],
+        "touch": "hasTouch context and real tap interaction",
+        "requests": 5,
+        "unitRequests": 4,
+        "responses": [
+          200,
+          503,
+          200,
+          200,
+          200
+        ],
+        "cspMeta": "default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-ZIpzthdYtVs2nxNW8XHmjoE/wLGmfmbDCCcbuvNc4g0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        "externalRequests": 0,
+        "consoleErrors": [],
+        "expectedRetryConsoleErrors": [],
+        "pageErrors": [],
+        "timingTargets": "unchanged; not measured by this interaction matrix"
+      },
+      {
+        "journey": "snapshot-file",
+        "transport": "file",
+        "browser": "firefox",
+        "browserVersion": "157.0",
+        "nodeVersion": "v22.22.1",
+        "manifest": {
+          "schema": "arcshape/publication-v1",
+          "nodes": 25,
+          "edges": 88,
+          "units": 38
+        },
+        "viewports": [
+          "1440x900",
+          "1920x1080",
+          "768x1024",
+          "360x800"
+        ],
+        "touch": "hasTouch context and real tap interaction",
+        "requests": 0,
+        "unitRequests": 0,
+        "responses": [],
+        "cspMeta": "default-src 'none'; img-src data:; script-src 'sha256-hNj3kDucCyHNvCkNNC/anIe7u7Zi7P/TeeLqeIKfTrQ='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        "externalRequests": 0,
+        "consoleErrors": [],
+        "expectedRetryConsoleErrors": [],
+        "pageErrors": [],
+        "timingTargets": "unchanged; not measured by this interaction matrix"
+      },
+      {
+        "journey": "snapshot-static",
+        "transport": "static-http",
+        "browser": "firefox",
+        "browserVersion": "157.0",
+        "nodeVersion": "v22.22.1",
+        "manifest": {
+          "schema": "arcshape/publication-v1",
+          "nodes": 25,
+          "edges": 88,
+          "units": 38
+        },
+        "viewports": [
+          "1440x900",
+          "1920x1080",
+          "768x1024",
+          "360x800"
+        ],
+        "touch": "hasTouch context and real tap interaction",
+        "requests": 1,
+        "unitRequests": 0,
+        "responses": [
+          200
+        ],
+        "cspMeta": "default-src 'none'; img-src data:; script-src 'sha256-hNj3kDucCyHNvCkNNC/anIe7u7Zi7P/TeeLqeIKfTrQ='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        "externalRequests": 0,
+        "consoleErrors": [],
+        "expectedRetryConsoleErrors": [],
+        "pageErrors": [],
+        "timingTargets": "unchanged; not measured by this interaction matrix"
+      }
+    ],
+    "touch": [
+      {
+        "journey": "folder-file",
+        "browser": "chromium",
+        "browserVersion": "156.0.8078.4",
+        "requests": 2,
+        "responses": [
+          200,
+          200
+        ],
+        "consoleErrors": [],
+        "pageErrors": [],
+        "cspMeta": "default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-ZIpzthdYtVs2nxNW8XHmjoE/wLGmfmbDCCcbuvNc4g0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        "externalRequests": 0
+      },
+      {
+        "journey": "folder-static",
+        "browser": "chromium",
+        "browserVersion": "156.0.8078.4",
+        "requests": 2,
+        "responses": [
+          200,
+          200
+        ],
+        "consoleErrors": [],
+        "pageErrors": [],
+        "cspMeta": "default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-ZIpzthdYtVs2nxNW8XHmjoE/wLGmfmbDCCcbuvNc4g0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        "externalRequests": 0
+      },
+      {
+        "journey": "snapshot-file",
+        "browser": "chromium",
+        "browserVersion": "156.0.8078.4",
+        "requests": 1,
+        "responses": [
+          200
+        ],
+        "consoleErrors": [],
+        "pageErrors": [],
+        "cspMeta": "default-src 'none'; img-src data:; script-src 'sha256-hNj3kDucCyHNvCkNNC/anIe7u7Zi7P/TeeLqeIKfTrQ='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        "externalRequests": 0
+      },
+      {
+        "journey": "snapshot-static",
+        "browser": "chromium",
+        "browserVersion": "156.0.8078.4",
+        "requests": 1,
+        "responses": [
+          200
+        ],
+        "consoleErrors": [],
+        "pageErrors": [],
+        "cspMeta": "default-src 'none'; img-src data:; script-src 'sha256-hNj3kDucCyHNvCkNNC/anIe7u7Zi7P/TeeLqeIKfTrQ='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        "externalRequests": 0
+      },
+      {
+        "journey": "folder-file",
+        "browser": "firefox",
+        "browserVersion": "157.0",
+        "requests": 0,
+        "responses": [],
+        "consoleErrors": [],
+        "pageErrors": [],
+        "cspMeta": "default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-ZIpzthdYtVs2nxNW8XHmjoE/wLGmfmbDCCcbuvNc4g0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        "externalRequests": 0
+      },
+      {
+        "journey": "folder-static",
+        "browser": "firefox",
+        "browserVersion": "157.0",
+        "requests": 2,
+        "responses": [
+          200,
+          200
+        ],
+        "consoleErrors": [],
+        "pageErrors": [],
+        "cspMeta": "default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-ZIpzthdYtVs2nxNW8XHmjoE/wLGmfmbDCCcbuvNc4g0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        "externalRequests": 0
+      },
+      {
+        "journey": "snapshot-file",
+        "browser": "firefox",
+        "browserVersion": "157.0",
+        "requests": 0,
+        "responses": [],
+        "consoleErrors": [],
+        "pageErrors": [],
+        "cspMeta": "default-src 'none'; img-src data:; script-src 'sha256-hNj3kDucCyHNvCkNNC/anIe7u7Zi7P/TeeLqeIKfTrQ='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        "externalRequests": 0
+      },
+      {
+        "journey": "snapshot-static",
+        "browser": "firefox",
+        "browserVersion": "157.0",
+        "requests": 1,
+        "responses": [
+          200
+        ],
+        "consoleErrors": [],
+        "pageErrors": [],
+        "cspMeta": "default-src 'none'; img-src data:; script-src 'sha256-hNj3kDucCyHNvCkNNC/anIe7u7Zi7P/TeeLqeIKfTrQ='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+        "externalRequests": 0
+      }
+    ]
+  },
+  "screenshots": [
+    {
+      "file": "chromium-1440-initial-overview.png",
+      "sha256": "6489f0f37725df1fb0979c4c2d4f25bfbed2eb3a8d28f3af0d8ea384bbdb94a8"
+    },
+    {
+      "file": "chromium-1920-dark-selected.png",
+      "sha256": "cc82d5e7ced548e25bf073495d268ad6429c842ce1b3f8f474bc29fbac01c5ca"
+    },
+    {
+      "file": "chromium-360-dark-touch-selected.png",
+      "sha256": "abe1e6d3b93ccfa24178326d8c33226587290ccbb898b0c58fd8348e24a8219d"
+    },
+    {
+      "file": "chromium-768-dark-detail.png",
+      "sha256": "53fe7518950c18a5febd92638e75d3517eb4f2e47a5f171cf1b7996c98d7b558"
+    },
+    {
+      "file": "chromium-forced-colors.png",
+      "sha256": "57a5548f3e4d17f6b40282e0e5b0e7fad99515c028db487c6542a38325c82806"
+    },
+    {
+      "file": "chromium-reduced-motion.png",
+      "sha256": "c07036500c4d3e90e5d3c9df7d6b7a591db554586b342503b37967edcff016f4"
+    },
+    {
+      "file": "firefox-1440-initial-overview.png",
+      "sha256": "e7a55cc157511aceb2583a6c78e092e558a83d2961dc1a4842333917ebafe2ae"
+    },
+    {
+      "file": "firefox-1920-dark-selected.png",
+      "sha256": "8a919893ff74154c2ccc294ac9b96f72fa22cd271d28b271fe7d362ceb548032"
+    },
+    {
+      "file": "firefox-360-dark-touch-selected.png",
+      "sha256": "7e534adb04bf1f50f0c679d47ab13057661cdba2735331c8f6124e20d6e16172"
+    },
+    {
+      "file": "firefox-768-dark-detail.png",
+      "sha256": "e9c7d90e4ef6dc16054fe769b5196c3f568c207f63e2f28594eb70364f933c3e"
+    },
+    {
+      "file": "firefox-forced-colors.png",
+      "sha256": "dddf69fc55d351acc34fa315ca99816ccf88112eb40358765738d66b54aae385"
+    },
+    {
+      "file": "firefox-reduced-motion.png",
+      "sha256": "8a919893ff74154c2ccc294ac9b96f72fa22cd271d28b271fe7d362ceb548032"
+    }
+  ],
+  "visualReview": "Root inspected representative Chromium light overview/dark selected/mobile and Firefox forced-color screenshots. Other saved rendered states are retained for review; this is not human-reader acceptance.",
+  "limits": [
+    "Real hasTouch browser context and pointerType touch were observed, not physical-device qualification.",
+    "R3 timing targets unchanged and not measured by this interaction matrix.",
+    "Full S/L performance, platform qualification and six human readers remain separate.",
+    "Safari/WebKit excluded by owner choice."
+  ],
+  "reporter": "The first identical-source integrated run passed83.31s but its default agent reporter suppressed passing console output. This second run only changes reporter/console interception to retain browser/network observations."
+}

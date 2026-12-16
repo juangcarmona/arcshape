@@ -61,10 +61,10 @@ snapshot output. These results establish source and output consistency at that
 revision; the large generated representations and current performance limits
 remain visible in the evidence.
 
-Native task reconciliation records Explorer 11/16, exports 11/13 and final
+Native task reconciliation records Explorer 12/16, publication 6/14, exports 11/13 and final
 qualification preparation 3/3. Final qualification remains 0/3 and real reader
-sessions remain 0/6. The expanded Explorer transport journeys and remaining
-publication/export criteria are being checked before any further task closure.
+sessions remain 0/6. The eight Explorer browser/transport journeys and the actual packed native/Mermaid
+compatibility case pass. Remaining publication and export criteria stay explicit.
 
 At public `f4c3774`, Linux Node 22/24 and Windows Node 24 pass. Windows Node 24
 runs the actual packed installation and all three export/conflict shapes; 638
@@ -76,6 +76,9 @@ budget. Corrected-source hosted results remain necessary. CodeQL, Security,
 Assurance, product model, repository conventions and portal checks pass at
 `f4c3774`. Safari/WebKit remains excluded by owner choice.
 
+- [Complete Explorer browser/transport journeys and rendered states](../issue-140/evidence/transport-matrix-fd0aeb7/review.json).
+- [Actual packed legacy native/Mermaid compatibility](../issue-139/evidence/legacy-diagrams-22c6cdb/review.json).
+- [Ordinary export/publication compatibility and outside-layout limits](../issue-141/evidence/export-compatibility-2d7b880/review.json).
 - [Latest exact-head hosted results and remaining platform failures](evidence/hosted-f4c-checkpoint.json).
 - [Reviewed Close/search synchronization and both-engine check](evidence/provider-close-3dfa999/review.json).
 - [Bounded offline npm diagnostics](evidence/npm-diagnostics-90e9d64/review.json).

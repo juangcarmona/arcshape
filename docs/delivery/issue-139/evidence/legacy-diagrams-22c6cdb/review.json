@@ -1,0 +1,37 @@
+{
+  "sourceBase": "72009c7a13554bb4fd8b1370541ca48091ade91b",
+  "worker": "22c6cdb53337ca8e91df9edeea1e661064fb6c14",
+  "testBlob": "189823cb3cdb0d1396f3f99f6e0aad5f890c8a62",
+  "review": "Sol accepted complete publication task2.1 conditional on this actual packed pass and an explicit compatibility-mode evidence label. Prior admitted F-CORE supplies independent qualified node/edge/citation parity.",
+  "result": {
+    "files": 1,
+    "passed": 1,
+    "seconds": 87.36
+  },
+  "coverage": [
+    "Actual npm tarball installs and executes the public CLI without ProductShape.",
+    "The default earlier folder/snapshot builds retain the native diagram contract.",
+    "Explicit --diagram-engine mermaid builds both formats with native Archify JSON and titled Mermaid in the same authored legacy runtime README.",
+    "Exact manifest source/key/digest binds decoded snapshot and registered folder HTML; readable fallback contains both rendered diagrams.",
+    "Exactly one IF-PACKED graph node and no edges: diagrams and narrative do not synthesize artifact topology.",
+    "Authored runtime Markdown remains unchanged."
+  ],
+  "raw": {
+    "file": "packed.log",
+    "sha256": "785b46dab5144a625dae47a263255fecf8fda688f3ecd167a0c81ee9c2a2ab01"
+  },
+  "initialOracleCorrections": {
+    "explanation": "The new literal Mermaid-renderer expectation was incompatible with default auto mode, which intentionally converts supported Mermaid to Archify. Explicit Mermaid mode now tests that existing compatibility contract. Exact canonical source selection and safe JSON payload decoding also replace weak HTML-substring/raw-wrapper assertions. These were test-oracle corrections, not production regressions.",
+    "privateFullFailureLogs": [
+      {
+        "path": "/home/juan/.cache/arcshape-139-a11-validation/d059-packed.log",
+        "sha256": "5ccecc81415be9a6b26307bc3d20e2b4b765899c8a61f78f95b1788e9d4fadf2"
+      },
+      {
+        "path": "/home/juan/.cache/arcshape-139-a11-validation/ebb8-packed.log",
+        "sha256": "61606873aa07ee2ea06824d4910e4949482a2a98f411c77061c9325ca1fae875"
+      }
+    ]
+  },
+  "limits": "Task3.2 actual diagram-bearing reader/search/source/diagram interaction remains open. This package pass does not qualify every platform, full S/L performance, physical touch devices or real readers."
+}

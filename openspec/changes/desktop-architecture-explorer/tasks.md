@@ -55,7 +55,7 @@
 <!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
 
 - [x] 6.1 Prepare a clearly synthetic stale-citation consumer through the public CLI and a fixed source-reviewed five-task answer key over canonical F-CORE states/relations/authority; verify every task is exercisable in actual output and no real-reader result or approval is fabricated.
-- [ ] 6.2 Run actual Chromium/Firefox pointer/keyboard/touch/text/history/appearance journeys across folder file/static and snapshot file/static, including non-root hosting and required sizes; record browser/build/fixture/network/CSP evidence and unchanged R3 timing targets, keeping full #142 measurements and real humans separate.
+- [x] 6.2 Run actual Chromium/Firefox pointer/keyboard/touch/text/history/appearance journeys across folder file/static and snapshot file/static, including non-root hosting and required sizes; record browser/build/fixture/network/CSP evidence and unchanged R3 timing targets, keeping full #142 measurements and real humans separate.
 - [ ] 6.3 Integrate accepted optional #135 observations and #136 source policy, run proper-environment repository/packed checks and map evidence to A12 acceptance; verify standalone use without ProductShape and documented capability split.
 - [ ] 6.4 Refresh current public ProductShape citations, run strict native validation/current-provider enumeration and inspect full diff; verify classified current documents, current citations, user-facing help and release intent match actual behavior.
 
@@ -70,3 +70,5 @@
 - Synchronize only implemented requirements; preserve existing canonical purposes and diagram contracts.
 - Hand real-reader protocol/outcomes to #142 and stable eligibility to #143; missing human evidence remains visible and blocks stable eligibility under accepted Q2.
 - Combine reviewed source only in the isolated candidate until release-line eligibility is established; no publication is implied.
+
+Task 6.2 was admitted after Sol reviewed `fd0aeb7` and root passed all eight browser/build/transport journeys. [Exact observations, source binding and screenshots](../../../docs/delivery/issue-140/evidence/transport-matrix-fd0aeb7/review.json) retain the 83.81-second run, actual text and touch activation, and separate console/page-error records. R3 timing targets, full S/L/platform qualification and real readers remain separate.
