@@ -2190,6 +2190,12 @@ describe("architecture graph inventory and index", () => {
       );
       await rename(replacementPath, architecturePath);
     };
+    const mutationErrorDetails = (error) => ({
+      code: typeof error?.code === "string" ? error.code.slice(0, 80) : null,
+      syscall:
+        typeof error?.syscall === "string" ? error.syscall.slice(0, 80) : null,
+      message: String(error?.message ?? error).slice(0, 240),
+    });
     const cacheFiles = async () => (await readdir(cacheDirectory)).sort();
     try {
       await writeFile(architecturePath, block("a"));
@@ -2197,23 +2203,48 @@ describe("architecture graph inventory and index", () => {
       const originalCache = await readFile(cachePath);
 
       let replacementCount = 0;
+      let replacementAttempts = 0;
+      const replacementErrors = [];
       let initialReads = 0;
       const retried = await withSourceReadHook(
         architecturePath,
         async (phase) => {
           if (phase !== "before-read") return;
           initialReads += 1;
-          if (replacementCount === 0) {
-            replacementCount += 1;
-            await replaceSource("once");
+          if (replacementAttempts === 0) {
+            replacementAttempts += 1;
+            try {
+              await replaceSource("once");
+              replacementCount += 1;
+            } catch (error) {
+              replacementErrors.push(mutationErrorDetails(error));
+              throw error;
+            }
           }
         },
         () => runArchitectureIndex([], { root }),
       );
+      const replacementBytes = await readFile(architecturePath);
+      const intendedReplacementBytes = Buffer.from(
+        `${block("a")}Atomic replacement once.\n`,
+      );
+      const replacementObservation = {
+        attempts: replacementAttempts,
+        completed: replacementCount,
+        errors: replacementErrors,
+        sourceBytes: replacementBytes.length,
+        sourceDigest: `sha256:${createHash("sha256").update(replacementBytes).digest("hex")}`,
+      };
+      expect(replacementErrors, JSON.stringify(replacementObservation)).toEqual(
+        [],
+      );
+      expect(replacementBytes, JSON.stringify(replacementObservation)).toEqual(
+        intendedReplacementBytes,
+      );
       expect(retried.exitCode).toBe(0);
+      expect(replacementAttempts).toBe(1);
       expect(replacementCount).toBe(1);
       expect(initialReads).toBe(4);
-      const replacementBytes = await readFile(architecturePath);
       const retriedCache = await readFile(cachePath);
       const retriedCacheDocument = JSON.parse(retriedCache.toString("utf8"));
       const retriedCacheInventory = retriedCacheDocument.graph.inventory.find(
@@ -2256,20 +2287,47 @@ describe("architecture graph inventory and index", () => {
       );
 
       let repeatedReplacements = 0;
+      let repeatedReplacementAttempts = 0;
+      const repeatedReplacementErrors = [];
       const exhausted = await withSourceReadHook(
         architecturePath,
         async (phase) => {
           if (phase !== "before-read") return;
-          repeatedReplacements += 1;
-          await replaceSource(repeatedReplacements);
+          repeatedReplacementAttempts += 1;
+          try {
+            await replaceSource(repeatedReplacementAttempts);
+            repeatedReplacements += 1;
+          } catch (error) {
+            repeatedReplacementErrors.push(mutationErrorDetails(error));
+            throw error;
+          }
         },
         () => runArchitectureIndex([], { root }),
+      );
+      const exhaustedSourceBytes = await readFile(architecturePath);
+      const exhaustedMutationObservation = {
+        attempts: repeatedReplacementAttempts,
+        completed: repeatedReplacements,
+        errors: repeatedReplacementErrors,
+        sourceBytes: exhaustedSourceBytes.length,
+        sourceDigest: `sha256:${createHash("sha256").update(exhaustedSourceBytes).digest("hex")}`,
+      };
+      expect(
+        repeatedReplacementErrors,
+        JSON.stringify(exhaustedMutationObservation),
+      ).toEqual([]);
+      expect(
+        repeatedReplacements,
+        JSON.stringify(exhaustedMutationObservation),
+      ).toBe(2);
+      expect(exhaustedSourceBytes).toEqual(
+        Buffer.from(`${block("a")}Atomic replacement 2.\n`),
       );
       expect(exhausted.exitCode).toBe(1);
       expect(exhausted.diagnostics).toContainEqual(
         expect.objectContaining({ code: "SOURCE_CHANGED" }),
       );
-      expect(repeatedReplacements).toBe(2);
+      expect(repeatedReplacementAttempts).toBe(2);
       expect(await readFile(cachePath)).toEqual(retriedCache);
       expect(await cacheFiles()).toEqual([".gitignore", "index-v2.json"]);
     } finally {
