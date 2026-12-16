@@ -525,7 +525,6 @@ async function loadProjectScopeWithInventoryReader(
   ]);
   const matcher = createSourceExclusionMatcher(config);
   const excludedSubtrees = [
-    ...DEFAULT_EXCLUDED_SUBTREES,
     ...(Array.isArray(config.exclusions) ? config.exclusions : [])
       .filter(
         (pattern) => typeof pattern === "string" && !pattern.startsWith("!"),
@@ -533,8 +532,27 @@ async function loadProjectScopeWithInventoryReader(
       .filter((pattern) => /\/\*\*(?:\/\*)?$/.test(pattern))
       .map((pattern) => pattern.replace(/\/\*\*(?:\/\*)?$/, "")),
   ];
+  const isNormalizedPosixPath = (path) =>
+    typeof path === "string" &&
+    path.length > 0 &&
+    !path.startsWith("/") &&
+    !path.includes("\\") &&
+    path.split("/").every((part) => part && part !== "." && part !== "..");
+  const useDefaultExclusionPrefixChecks =
+    sep === "/" &&
+    [
+      ...roots,
+      ...configuredConsumerRoots,
+      ...supplementaryRoots,
+      ...supplementaryFiles,
+    ].every(isNormalizedPosixPath);
   const isExcluded = (path) =>
     matcher.ignores(path) ||
+    DEFAULT_EXCLUDED_SUBTREES.some((excludedRoot) => {
+      if (useDefaultExclusionPrefixChecks && isNormalizedPosixPath(path))
+        return path === excludedRoot || path.startsWith(`${excludedRoot}/`);
+      return inside(excludedRoot, path);
+    }) ||
     excludedSubtrees.some(
       (excludedRoot) => path === excludedRoot || inside(excludedRoot, path),
     );

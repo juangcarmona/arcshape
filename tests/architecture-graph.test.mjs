@@ -948,6 +948,158 @@ describe("architecture graph inventory and index", () => {
     }
   });
 
+  it("keeps default subtree exclusions boundary-safe and custom exclusions unchanged", async () => {
+    const root = await project();
+    try {
+      await mkdir(join(root, "docs/architecture/proposals"), {
+        recursive: true,
+      });
+      await mkdir(join(root, "docs/architecture/proposals-nearby"), {
+        recursive: true,
+      });
+      await mkdir(join(root, "docs/architecture/custom-excluded"), {
+        recursive: true,
+      });
+      await mkdir(join(root, "docs/architecture/custom-excluded-nearby"), {
+        recursive: true,
+      });
+      await mkdir(join(root, ".arcshape/cache"), { recursive: true });
+      await mkdir(join(root, ".arcshape/cache-nearby"), { recursive: true });
+      await writeFile(
+        join(root, ".arcshape/config.yaml"),
+        "schema: arcshape/v1\nexclusions: [docs/architecture/custom-excluded/**, docs/architecture/01-introduction/ignored.md, '!docs/architecture/01-introduction/reopened.md']\n",
+      );
+      await writeFile(
+        join(root, "docs/architecture/proposals/blocked.md"),
+        block("default-proposal"),
+      );
+      await writeFile(
+        join(root, "docs/architecture/proposals-nearby/kept.md"),
+        block("nearby-proposal"),
+      );
+      await writeFile(
+        join(root, "docs/architecture/custom-excluded/blocked.md"),
+        block("custom-excluded"),
+      );
+      await writeFile(
+        join(root, "docs/architecture/custom-excluded-nearby/kept.md"),
+        block("custom-nearby"),
+      );
+      await writeFile(
+        join(root, "docs/architecture/01-introduction/ignored.md"),
+        block("custom-ignored"),
+      );
+      await writeFile(
+        join(root, "docs/architecture/01-introduction/reopened.md"),
+        block("custom-negated"),
+      );
+      await writeFile(join(root, ".arcshape/cache/blocked.md"), "blocked\n");
+      await writeFile(
+        join(root, ".arcshape/cache-nearby/kept.md"),
+        "nearby consumer\n",
+      );
+      if (process.platform !== "win32") {
+        await mkdir(join(root, "docs/architecture/Proposals"));
+        await writeFile(
+          join(root, "docs/architecture/Proposals/kept.md"),
+          block("case-different"),
+        );
+      }
+
+      const result = await compileArchitectureGraph(root, {
+        supplementaryRoots: [
+          "docs/architecture/proposals",
+          ".arcshape/cache",
+          ".arcshape/cache-nearby",
+        ],
+      });
+
+      expect(result.diagnostics).toEqual([]);
+      expect(result.graph.nodes.map(({ localId }) => localId)).toEqual(
+        expect.arrayContaining([
+          "nearby-proposal",
+          "custom-nearby",
+          "custom-negated",
+        ]),
+      );
+      expect(result.graph.nodes.map(({ localId }) => localId)).not.toContain(
+        "default-proposal",
+      );
+      expect(result.graph.nodes.map(({ localId }) => localId)).not.toContain(
+        "custom-excluded",
+      );
+      expect(result.graph.nodes.map(({ localId }) => localId)).not.toContain(
+        "custom-ignored",
+      );
+      if (process.platform !== "win32")
+        expect(result.graph.nodes.map(({ localId }) => localId)).not.toContain(
+          "case-different",
+        );
+      expect(result.scope.blockedSupplementaryPaths).toEqual(
+        expect.arrayContaining([
+          "docs/architecture/proposals",
+          ".arcshape/cache",
+        ]),
+      );
+      expect(result.scope.inventory.map(({ path }) => path)).toContain(
+        ".arcshape/cache-nearby/kept.md",
+      );
+      expect(result.scope.inventory.map(({ path }) => path)).not.toContain(
+        ".arcshape/cache/blocked.md",
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("preserves scope results for configured roots with dot segments and rejects absolute roots", async () => {
+    const root = await project();
+    try {
+      const source = join(root, "docs/architecture/01-introduction/current.md");
+      await writeFile(source, block("current"));
+      await mkdir(join(root, ".arcshape/cache-nearby"), { recursive: true });
+      await writeFile(
+        join(root, ".arcshape/cache-nearby/note.md"),
+        "consumer note\n",
+      );
+
+      const normalized = await compileArchitectureGraph(root, {
+        roots: ["docs/architecture"],
+        supplementaryRoots: [".arcshape/cache-nearby"],
+      });
+      const dotSegments = await compileArchitectureGraph(root, {
+        roots: ["docs/architecture/01-introduction/.."],
+        supplementaryRoots: [".arcshape/temporary/../cache-nearby"],
+      });
+      expect(dotSegments.diagnostics).toEqual(normalized.diagnostics);
+      expect(dotSegments.graph.nodes).toEqual(normalized.graph.nodes);
+      expect(dotSegments.graph.edges).toEqual(normalized.graph.edges);
+      expect(dotSegments.scope.inventory).toEqual(normalized.scope.inventory);
+
+      await expect(
+        readScopedSource(normalized.scope, {
+          path: "docs/architecture/proposals/../01-introduction/current.md",
+          roles: ["architecture"],
+        }),
+      ).rejects.toThrow("SOURCE_SCOPE_EXCLUDED");
+
+      const absoluteRoot = await loadProjectScope(root, {
+        roots: [join(root, "docs/architecture")],
+      });
+      expect(absoluteRoot.traversalDiagnostics).toContainEqual(
+        expect.objectContaining({ code: "SOURCE_ROOT_ESCAPE" }),
+      );
+      const invalidSupplementaryFile = await loadProjectScope(root, {
+        supplementaryFiles: ["docs/architecture/01-introduction/../current.md"],
+      });
+      expect(invalidSupplementaryFile.traversalDiagnostics).toContainEqual(
+        expect.objectContaining({ code: "SOURCE_ROOT_ESCAPE" }),
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("keeps consumer inventory separate from native artifacts", async () => {
     const root = await project();
     try {
