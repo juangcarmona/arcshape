@@ -22,7 +22,7 @@
 
 - [x] 3.1 Implement the published eight-cell compatibility/strict by `--links`/`--citations` matrix and exact selected-outcome table; verify native current/stale/missing/malformed/unsupported/unavailable plus ProductShape stale/tampered/unresolved/operational outcomes in each applicable cell and ensure strict without `--citations` never starts ProductShape.
 - [x] 3.2 Add the additive `arcshape/validation-v1` JSON fields and stable located diagnostics while preserving existing fields; verify status labels and 0/1/2 boundaries with stale, unavailable, malformed, unreadable, unsupported-version, and bad-flag fixtures.
-- [ ] 3.3 Add `--proposal <directory>` and repeatable `--remove <id>` through the admitted overlay API; verify addition/removal/replacement guards and compare hashes for source, hidden/ignored/untracked files, index, caches, and saved state before and after runs.
+- [x] 3.3 Add `--proposal <directory>` and repeatable `--remove <id>` through the admitted overlay API; verify addition/removal/replacement guards and compare hashes for source, hidden/ignored/untracked files, index, caches, and saved state before and after runs.
 
 ## 4. Integrate optional ProductShape checks
 
@@ -42,4 +42,11 @@
   regression, and proposal read-only inventory regression.
 - Lint, formatting, typecheck, generated schema checks, strict OpenSpec validation, and CLI help passed.
 - ProductShape OpenSpec verification reported 48 documents (45 bound, 3 exempt, 0 unclassified) and 399 current citations (0 stale, tampered, or unresolved).
-- The validator's proposal and provider tests compare filesystem inventories before and after read-only operations, including hidden and ignored files. Git index/cache preservation is not qualified here; task 3.3 remains open.
+- The validator's proposal and provider tests compare filesystem inventories before and after read-only operations, including hidden and ignored files. The final independent five-case dirty-Git inventory probe qualifies source, consumer, index, cache and saved-state preservation at `fa111e870610467434a7f19b56cd80b5214cf42d`; Sol independently reran and accepted its bounded evidence.
+
+- Final task 3.3 evidence: `docs/delivery/epic-129/evidence/validation-dirty-invariance-probe-current.json`.
+  Five cases returned 0/0/0/0/1 as expected and retained all 143 file/directory/symlink
+  inventory records, including staged/unstaged tracked edits, ignored/untracked bytes,
+  real `.git/index`, graph cache and saved session. The reproducer asserts the candidate
+  Git revision remains fixed before and after the operation. This is Linux native
+  validation evidence, not provider/platform/performance or whole-issue qualification.
