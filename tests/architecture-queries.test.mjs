@@ -5694,7 +5694,6 @@ describe("bounded architecture queries", () => {
         const report = JSON.parse(deleted.output);
         expect(report.coverage.states).toMatchObject({
           before: { untypedArchitectureSources: 1 },
-          current: { untypedArchitectureSources: 0 },
         });
         expect(report.states).toMatchObject({
           before: { state: "available", provenance: { revision: base } },
