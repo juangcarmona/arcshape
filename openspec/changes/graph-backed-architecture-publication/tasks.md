@@ -19,7 +19,7 @@
 <!-- pdac:cite id="TERM-ARCHITECTURE-DOCUMENTATION" digest="sha256:3148ecba24f0d84c054d7860d68fff2c62b352ede2ce166a3405c7be088a7007" -->
 
 - [x] 2.1 Implement versioned publication metadata and a shared allowed-source unit map; document projection fields and verify F-CORE qualified node/edge/citation parity against the admitted graph/report, including legacy narrative and diagrams without synthetic topology.
-- [ ] 2.2 Enforce architecture-role selection, current/default lifecycle and repeatable --status selection on the existing build command, effective roots/exclusions and partial-profile coverage; verify proposal/cache/private/consumer bodies are absent from every generated representation and invalid graph/unsupported units return truthful located diagnostics.
+- [x] 2.2 Enforce architecture-role selection, current/default lifecycle and repeatable --status selection on the existing build command, effective roots/exclusions and partial-profile coverage; verify proposal/cache/private/consumer bodies are absent from every generated representation and invalid graph/unsupported units return truthful located diagnostics.
 - [x] 2.3 Bind graph/config/compiler/renderer and actual source-content identity to deterministic provenance; verify repeated byte-identical builds, dirty-source changes under unchanged Git HEAD and no canonical wall-clock metadata.
 
 ## 3. Share resource loading and stable routes
@@ -50,7 +50,7 @@
 <!-- pdac:cite id="UC-PUBLISH-ARCHITECTURE-VIEW" digest="sha256:9ce6cd65b911aeec3601b986283f966a0232a1c59a3534f975fff4c3abddea9c" -->
 <!-- pdac:cite id="UC-READ-ARCHITECTURE" digest="sha256:43f7ea1726a9e26689b8741f153ad919563655653584b9cc13bca10885e8b985" -->
 
-- [ ] 5.1 Exercise accepted #135 provider and #136 validator contracts on the isolated candidate; verify optional provider states and shared partial-profile/invalid-graph policy without inventing independent rules, then map actual evidence to A11-AC1 through A11-AC8.
+- [x] 5.1 Exercise accepted #135 provider and #136 validator contracts on the isolated candidate; verify optional provider states and shared partial-profile/invalid-graph policy without inventing independent rules, then map actual evidence to A11-AC1 through A11-AC8.
 - [ ] 5.2 Run proper-environment repository checks, actual packed package publication-mode tests and complete S/L publication byte/body/request accounting; verify docs/help and release intent match delivered behavior while final #142 latency/platform/human qualification remains explicitly separate.
 - [ ] 5.3 Refresh current public ProductShape citations, run native strict change validation and current-provider enumeration, and inspect the complete source diff; verify all documents are classified, citations current and no source/acceptance/publication claim exceeds evidence.
 
@@ -64,3 +64,5 @@
 Task 2.1 was admitted after Sol reviewed `22c6cdb` and root passed the actual packed CLI smoke in 87.36 seconds. [The current A11 map](../../../docs/delivery/issue-139/current-a11-evidence-map.md) combines the prior F-CORE identity/edge/citation oracle with a real legacy section containing native Archify and explicitly selected Mermaid rendering, without synthetic graph topology. Task 3.2 retains its separate diagram-bearing reader interaction criteria.
 
 Task 3.2 is admitted after Sol reviewed `8fef0b68` and the integrated diagram-bearing legacy reader journey passed in Chromium and Firefox. [Results and boundaries](../../../docs/delivery/issue-139/evidence/legacy-reader-8fef0b6/review.json) bind search, artifact detail, nested native viewer, Mermaid and readable no-script output; earlier source-link tests and historical S/L accounting supply the remaining distinct evidence.
+
+Tasks 2.2 and 5.1 are admitted after Sol reviewed the actual profile/lifecycle/custom-root builds, ordinary source exclusions, located invalid/unsupported outcomes and shared provider/validator integrations. [The refreshed A11 map](../../../docs/delivery/issue-139/current-a11-evidence-map.md) retains the separate unperformed hostile task 4.2 and full-scale latency boundaries.

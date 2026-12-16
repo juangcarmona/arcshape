@@ -1,0 +1,16 @@
+{
+  "workerRevision": "33b2c4e83f209562e06fdbc21ff82d5b1cbf9469",
+  "integrationRevision": "8ec827d648f80a625daa3b68d8d001ed92ebaa8a",
+  "result": "1 passed, 49 unselected; actual impact dispatch for stale and missing guards.",
+  "authorReportedResult": "50/50 query-file tests; stdout was not retained as a file, so the recorded root focused run supplies the durable new-case proof.",
+  "sourceBinding": "Root verified exact test-file, production source, assets and package/lock equality with the frozen worker.",
+  "rawLog": {
+    "path": "integrated.log",
+    "sha256": "a39e4a756db1a3ba43a76d36295f6bf4e1150df00e152242dd5a3b8aab24e44b"
+  },
+  "review": "Sol READY for whole native impact task 3.1 with prior valid overlay, invalid after-state, collision and manual revalidation guidance.",
+  "limits": [
+    "Partial current-impact paths are useful evidence, not a valid proposed graph.",
+    "No full F-HISTORY, installed provider, performance, platform or release qualification follows."
+  ]
+}

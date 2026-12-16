@@ -25,7 +25,7 @@
 
 ## 3. Integrate guarded proposals, source safety and optional product paths
 
-- [ ] 3.1 Integrate actual #132 replacements/removals/absence guards with bounded base/proposed explanations; verify stale/missing guards, colliding additions and invalid after-state return exit 1 with useful partial evidence; document immediate revalidation before manual incorporation without promotion or auto-refresh.
+- [x] 3.1 Integrate actual #132 replacements/removals/absence guards with bounded base/proposed explanations; verify stale/missing guards, colliding additions and invalid after-state return exit 1 with useful partial evidence; document immediate revalidation before manual incorporation without promotion or auto-refresh.
 - [ ] 3.2 Use shared selected-byte/final-snapshot checks and whole-operation retry; verify actual concurrent current changes during history/selected reads cause consistent retry or repeated SOURCE_CHANGED, and cursors reject changed current/proposal/base provenance.
 - [ ] 3.3 Verify recursive hidden/ignored/untracked/file/cache/checkpoint and Git HEAD/index/ref inventories before/after current/history/proposal and unavailable-history paths; document current-only non-Git operation and zero fetch/checkout/stash/reset/stage behavior.
 - [ ] 3.4 Integrate explicit optional #135 public provider paths with accurate current-provider versus historical-product provenance; verify standalone installed/absent default loads no provider and unavailable requested checks remain unavailable without copied definitions.
@@ -47,3 +47,5 @@
 
 - Sync/archive only actual completed delivery tasks after review, preserving the existing canonical spec and archive history through native OpenSpec.
 - Keep isolated candidate admission distinct from issue completion, #142/#143 eligibility, the real six-reader stable gate and any release-line merge/publication.
+
+Task 3.1 is admitted after Sol reviewed `33b2c4e` and root passed its focused public-impact guard case. [Exact evidence](../../../docs/delivery/issue-137/evidence/impact-guards-33b2c4e/review.json) preserves stale/missing located failures, exit 1, useful current paths and source/graph immutability; prior overlay/collision cases and shipped immediate-revalidation guidance supply the remaining criteria.

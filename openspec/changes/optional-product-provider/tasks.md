@@ -53,7 +53,7 @@ pdac-scope: cited
 <!-- pdac:cite id="BR-PRODUCT-DEFINITION-AUTHORITY" digest="sha256:8d9b3498c0c04f5546618e31fe405629dc9d08183c03d72d4d1af5f50cf182ba" -->
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
 
-- [ ] 3.4 Connect the downstream graph/citation consumers for context, validation, impact and publication through the single adapter; verify their native results and provider references after those owning integrations are implemented.
+- [x] 3.4 Connect the downstream graph/citation consumers for context, validation, impact and publication through the single adapter; verify their native results and provider references after those owning integrations are implemented.
 
 <!-- pdac:cite id="FR-PRODUCT-DEFINITION-LINKS" digest="sha256:74009436847602c7b25d8c5760d174ba41daf45dd7b0895ae0b9929c123d45fe" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
@@ -109,4 +109,6 @@ pdac-scope: cited
 - Source `36c536ba0a3c324b9d59eee049d1e6ab981e37f0` is Sol-admitted after independent failed-context, failed-citation, wrong-consumer and nine-reference omission probes. Seven focused checks include actual public ProductShape 0.26 integration; the actual packed-CLI test passed after the final reporting fix.
 - Integration `afa5505079102c68316c00c5f4b7fd0ab97658dd` passes the complete standard pipeline: 518 tests in 50 files, schema generation, formatting, lint, typecheck and build. Current native provider enumeration remains 57 documents / 554 current citations, zero diagnostics.
 - Required bindings need successful selected expansion and the exact consumer's current public pin; failed operations retain their original bounded diagnostics. Operation and reference omission counts remain separate. Default context never invokes the provider and cannot clear unchecked required bindings.
-- Tasks 3.4 and 4.2 remain open for complete downstream publication integration and current hosted/packed platform qualification. This checkpoint does not archive the whole change, close the issue, prove S/L targets or authorize release.
+- At that checkpoint, tasks 3.4 and 4.2 remained open for downstream publication integration and hosted/packed platform qualification. This checkpoint does not archive the whole change, close the issue, prove S/L targets or authorize release.
+
+Task 3.4 is now admitted after Sol reviewed the context/impact, validation and publication integrations through `product-provider-v1.mjs`. Actual public 0.26.0 context/validation and packed publication cases, plus owned impact provider observations, exercise the four native consumers. Public `faebfff` Linux Node 22/24 runs pass all 657 tests. Task 4.2 remains open for its complete actual packed absent/present platform qualification; this admission makes no broader installed-impact or release claim.
