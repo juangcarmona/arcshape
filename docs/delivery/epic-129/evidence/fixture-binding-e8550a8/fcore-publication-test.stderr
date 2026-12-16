@@ -1,0 +1,41 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+Error: browserType.launch: Failed to launch the browser process.
+Browser logs:
+
+<launching> /home/juan/.cache/ms-playwright/firefox-1555/firefox/firefox -no-remote -headless -profile /home/juan/.cache/lighthouse/tmp/playwright_firefoxdev_profile-ETBLln -juggler-pipe -silent
+<launched> pid=560005
+[pid=560005][err] [560007] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM
+[pid=560005][err] XPCOMGlueLoad error for file /home/juan/.cache/ms-playwright/firefox-1555/firefox/libmozgtk.so:
+[pid=560005][err] libgtk-3.so.0: cannot open shared object file: No such file or directory
+[pid=560005][err] Couldn't load XPCOM.
+[pid=560005] <process did exit: exitCode=255, signal=null>
+[pid=560005] starting temporary directories cleanup
+Call log:
+[2m  - <launching> /home/juan/.cache/ms-playwright/firefox-1555/firefox/firefox -no-remote -headless -profile /home/juan/.cache/lighthouse/tmp/playwright_firefoxdev_profile-ETBLln -juggler-pipe -silent[22m
+[2m  - <launched> pid=560005[22m
+[2m  - [pid=560005][err] [560007] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM[22m
+[2m  - [pid=560005][err] XPCOMGlueLoad error for file /home/juan/.cache/ms-playwright/firefox-1555/firefox/libmozgtk.so:[22m
+[2m  - [pid=560005][err] libgtk-3.so.0: cannot open shared object file: No such file or directory[22m
+[2m  - [pid=560005][err] Couldn't load XPCOM.[22m
+[2m  - [pid=560005] <process did exit: exitCode=255, signal=null>[22m
+[2m  - [pid=560005] starting temporary directories cleanup[22m
+[2m  - [pid=560005] <gracefully close start>[22m
+[2m  - [pid=560005] <kill>[22m
+[2m  - [pid=560005] <skipped force kill spawnedProcess.killed=false processClosed=true>[22m
+[2m  - [pid=560005] finished temporary directories cleanup[22m
+[2m  - [pid=560005] <gracefully close end>[22m
+
+ ❯ exerciseGeneratedViews tests/architecture-publication.test.mjs:1795:41
+    1793|     delayedUnitPath = `/preview/docs/units/${sectionOne.key}.js`;
+    1794|     for (const browserType of [chromium, firefox]) {
+    1795|       const browser = await browserType.launch({
+       |                                         ^
+    1796|         headless: true,
+    1797|         args: browserType === chromium ? ["--no-sandbox"] : [],
+ ❯ tests/architecture-publication.test.mjs:1102:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

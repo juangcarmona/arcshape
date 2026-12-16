@@ -48,10 +48,13 @@ At public `ad7a0b9`, Linux and macOS pass on Node 22/24. Security,
 CodeQL, assurance and portal pass. Both Windows jobs still fail the packed
 fixture's total deadline; Node 24 also exposes an initial mobile-selection race.
 The reviewed UI correction waits for actual selection before clearing search.
-The packed fixture is being split into bounded setup and independent shape cases;
-new hosted evidence is required. The retained fresh-cache Linux replay passes
+The reviewed packed fixture now separates bounded setup and independent shape cases,
+requires offline installation to succeed and settles work before cleanup. Its five
+checks pass locally; new hosted evidence is required. The retained fresh-cache Linux replay passes
 with ProductShape absent. Safari/WebKit remains excluded by owner choice.
 
+- [Latest packed checks and the explicit strict-validation conflict](evidence/batch-06215b5/review.json).
+- [Partial fixture binding, source states and limits](evidence/explorer-producer-fixture-binding.json).
 - [Hosted ad7 checkpoint and exact Windows failures](evidence/hosted-ad7-checkpoint.json).
 - [Integrated local checks and exact source-bound raw results](evidence/replacement-candidate/review.json).
 - [Installed package, workload identities, raw S/L results and limits](evidence/installed-bounded-diagnostics-85d4.json).

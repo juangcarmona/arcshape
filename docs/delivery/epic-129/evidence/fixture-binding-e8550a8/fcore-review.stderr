@@ -1,0 +1,8 @@
+file:///tmp/arcshape-140-full-producer-fixture/build-fcore-review.mjs:56
+    if (JSON.stringify(identities(publication)) !== JSON.stringify(expected.expectedIdentities.map((id) => `arcshape:${id}`).sort())) throw new Error('F-CORE qualified identities differ from independent expected manifest');
+                                                                                                                                            ^
+
+Error: F-CORE qualified identities differ from independent expected manifest
+    at file:///tmp/arcshape-140-full-producer-fixture/build-fcore-review.mjs:56:141
+
+Node.js v22.22.1
