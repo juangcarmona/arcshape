@@ -10,6 +10,7 @@
 import { escapeHtml as esc } from "./render.mjs";
 import { createHash } from "node:crypto";
 import { nativeReaderStyle, nativeReaderScript } from "./native-viewer.mjs";
+import { sourceUnitKey } from "./publication.mjs";
 
 /* ------------------------------------------------------------------ */
 /* Design tokens: a calm engineering instrument in two appearances.   */
@@ -488,6 +489,117 @@ kbd {
 .section-legend [data-category="concepts"] { --category:var(--cat-concepts); }
 .section-legend [data-category="other"] { --category:var(--cat-other); }
 @media(max-width:650px) { .section-cards { grid-template-columns:1fr; } }
+/* ---- Architecture Explorer ---- */
+body.explorer-active aside.nav { display:none; }
+body.explorer-active main#main { min-height:0; overflow:hidden; padding:0; scroll-behavior:auto; }
+body.explorer-active #content { height:100%; min-height:0; }
+.explorer-workspace { display:grid; grid-template-columns:240px minmax(0,1fr) 360px; height:100%; min-height:0; background:var(--bg); }
+.explorer-rail,.explorer-center,.explorer-detail { min-width:0; min-height:0; overflow:auto; }
+.explorer-rail { padding:.85rem .75rem; border-right:1px solid var(--line); background:var(--panel); }
+.explorer-center { display:flex; flex-direction:column; gap:.65rem; padding:.8rem 1rem; }
+.explorer-detail { padding:1rem; border-left:1px solid var(--line); background:var(--panel); }
+.explorer-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:.5rem; }
+.explorer-heading h2,.explorer-detail h2 { margin:0; font-size:1.05rem; }
+.explorer-eyebrow { color:var(--muted); font:600 .68rem/1.35 var(--mono); letter-spacing:.08em; text-transform:uppercase; }
+.explorer-field { display:grid; gap:.25rem; margin:.65rem 0; color:var(--muted); font-size:.78rem; }
+.explorer-field input[type='search'] { width:100%; min-height:2.55rem; padding:.45rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; }
+.explorer-filter-group { margin:.6rem 0; border-top:1px solid var(--line); padding-top:.55rem; }
+.explorer-filter-group h3 { margin:0 0 .35rem; color:var(--muted); font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; }
+.explorer-checks { display:grid; gap:.15rem; }
+.explorer-check { display:flex; align-items:center; gap:.45rem; min-height:1.8rem; color:var(--text); font-size:.79rem; }
+.explorer-check input { width:1rem; height:1rem; margin:0; accent-color:var(--accent); }
+.explorer-included { margin:.7rem 0 0; padding:.6rem; border:1px solid var(--line); border-radius:4px; color:var(--muted); font-size:.76rem; }
+.explorer-tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.35rem; }
+.explorer-tile { min-width:0; min-height:3.3rem; padding:.35rem .4rem; border:1px solid var(--line); border-radius:4px; background:var(--raise); color:var(--text); text-align:left; cursor:pointer; }
+.explorer-tile:hover,.explorer-tile[aria-pressed='true'] { border-color:var(--accent); background:var(--accent-soft); }
+.explorer-tile strong { display:block; font:600 .72rem/1.2 var(--mono); }
+.explorer-tile span { display:block; overflow:hidden; color:var(--muted); font-size:.68rem; text-overflow:ellipsis; white-space:nowrap; }
+.explorer-tile small { display:block; color:var(--muted); font-size:.62rem; line-height:1.3; overflow-wrap:anywhere; }
+.explorer-map-head { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.explorer-map-head h2 { margin:0; font-size:.95rem; }
+.explorer-count { color:var(--muted); font-size:.72rem; }
+.explorer-expand { min-height:2rem; padding:.2rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); cursor:pointer; }
+.explorer-toolbar { display:flex; flex-wrap:wrap; gap:.35rem .65rem; align-items:end; padding:.45rem .55rem; border:1px solid var(--line); border-radius:5px; background:var(--panel); }
+.explorer-toolbar label { display:grid; gap:.15rem; color:var(--muted); font-size:.68rem; }
+.explorer-toolbar select { min-height:2rem; max-width:11rem; padding:.2rem .35rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; }
+.explorer-edge.is-hidden,.explorer-edge-label-leader.is-hidden,.explorer-edge-label.is-hidden { display:none; }
+.explorer-canvas { position:relative; flex:1 1 16rem; min-height:15rem; overflow:auto; border:1px solid var(--line); border-radius:5px; background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 5%,var(--raise)),var(--raise) 72%); }
+.explorer-svg { display:block; width:max(100%, 840px); height:auto; min-height:100%; }
+.explorer-edge { fill:none; stroke:var(--edge); stroke-width:1.5; marker-end:url(#explorer-arrow); }
+.explorer-edge[data-kind='composition'] { stroke-dasharray:none; stroke-width:3; }
+.explorer-edge[data-kind='runtime'] { stroke-dasharray:6 4; }
+.explorer-edge[data-kind='deployment'] { stroke-dasharray:2 4; stroke-width:2; }
+.explorer-edge[data-kind='reference'] { stroke-width:1.25; }
+.explorer-edge.is-highlight { stroke:var(--accent); stroke-width:3; }
+.explorer-edge-label-leader { fill:none; stroke:var(--muted); stroke-width:1.5; stroke-dasharray:3 3; pointer-events:none; }
+.explorer-edge-label-leader.is-highlight { stroke:var(--accent); stroke-width:2; }
+.explorer-edge-label { fill:var(--ink); font:600 12px var(--mono); paint-order:stroke; stroke:var(--raise); stroke-width:4px; stroke-linejoin:round; pointer-events:none; }
+.explorer-node { cursor:pointer; outline:none; }
+.explorer-node rect { fill:var(--panel); stroke:var(--line-strong); stroke-width:1.5; rx:6; }
+.explorer-node[data-kind='building-block'] rect,.explorer-node[data-kind='architecture-decision'] rect { stroke:var(--cat-concepts); }
+.explorer-node[data-kind='risk'] rect,.explorer-node[data-kind='quality-scenario'] rect { stroke:var(--cat-quality); }
+.explorer-node[data-kind='interface'] rect { stroke:var(--cat-views); }
+.explorer-node text { fill:var(--ink); font:600 17.5px var(--sans); pointer-events:none; }
+.explorer-node .explorer-node-type,.explorer-node .explorer-node-status { fill:var(--muted); font:600 16px var(--sans); }
+.explorer-node.is-selected rect,.explorer-node.is-preview rect,.explorer-node:focus rect { stroke:var(--accent); stroke-width:3; filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 65%,transparent)); }
+.explorer-node.is-related rect { stroke:color-mix(in srgb,var(--accent) 62%,var(--line-strong)); stroke-width:2; }
+.explorer-node.is-selected.is-related rect,.explorer-node:focus.is-related rect { stroke:var(--accent); stroke-width:3; filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 65%,transparent)); }
+.explorer-svg.has-preview .explorer-node.is-selected:not(.is-preview):not(:focus) rect { stroke:var(--line-strong); stroke-width:1.5; filter:none; }
+.explorer-node.is-dimmed { filter:saturate(.6); }
+.explorer-legend { display:flex; flex-wrap:wrap; gap:.35rem .85rem; color:var(--muted); font-size:.7rem; }
+.explorer-legend span { display:inline-flex; align-items:center; gap:.3rem; }
+.explorer-legend i { width:1.1rem; border-top:2px solid var(--edge); }
+.explorer-legend i[data-kind='composition'] { border-top-width:3px; }
+.explorer-legend i[data-kind='runtime'] { border-top-style:dashed; }
+.explorer-legend i[data-kind='deployment'] { border-top-style:dotted; }
+.explorer-legend i[data-kind='reference'] { border-top-width:1px; }
+.explorer-relations { min-height:4rem; max-height:9rem; overflow:auto; border-top:1px solid var(--line); padding-top:.45rem; }
+.explorer-relations h3 { margin:0 0 .3rem; font-size:.75rem; }
+.explorer-relation-list { display:grid; gap:.3rem; margin:0; padding:0; list-style:none; }
+.explorer-relation-list a { display:block; max-width:100%; padding:.28rem .4rem; border:1px solid var(--line); border-radius:3px; background:var(--raise); font-size:.7rem; line-height:1.35; overflow-wrap:anywhere; }
+.explorer-relation-list .direction { margin-right:.25rem; color:var(--muted); white-space:nowrap; }
+.explorer-empty { margin:auto; max-width:26rem; padding:1rem; color:var(--muted); text-align:center; }
+.explorer-detail .detail-title { overflow-wrap:anywhere; }
+.explorer-detail .detail-id { margin:.2rem 0 .65rem; color:var(--muted); font: .72rem/1.4 var(--mono); overflow-wrap:anywhere; }
+.explorer-detail dl { display:grid; grid-template-columns:7rem minmax(0,1fr); gap:.3rem .55rem; margin:.8rem 0; font-size:.78rem; }
+.explorer-detail dt { color:var(--muted); }
+.explorer-detail dd { min-width:0; margin:0; overflow-wrap:anywhere; }
+.explorer-detail .detail-summary { color:var(--text); font-size:.85rem; }
+.explorer-detail .detail-body { margin-top:.8rem; padding-top:.65rem; border-top:1px solid var(--line); font-size:.83rem; }
+.explorer-detail .detail-body .doc-body { max-height:23rem; overflow:auto; }
+.explorer-detail .detail-note { padding:.5rem; border-left:2px solid var(--accent); background:var(--raise); color:var(--muted); font-size:.75rem; }
+.explorer-actions { display:flex; flex-wrap:wrap; gap:.4rem; margin:.6rem 0; }
+.explorer-actions a,.explorer-actions button,.explorer-detail button { min-height:2.2rem; display:inline-flex; align-items:center; padding:.35rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.78rem; cursor:pointer; }
+body.explorer-active .skip:focus { z-index:40; }
+@media (forced-colors: active) {
+  .explorer-node rect,.explorer-tile,.explorer-actions a,.explorer-actions button { forced-color-adjust:auto; }
+  .explorer-node.is-selected rect,.explorer-node.is-preview rect,.explorer-node:focus rect { filter:none; stroke:Highlight; stroke-width:3; }
+  .explorer-edge { stroke:CanvasText; }
+  .explorer-edge.is-highlight,.explorer-edge-label-leader.is-highlight { stroke:Highlight; }
+  .explorer-edge-label-leader { stroke:CanvasText; }
+  .explorer-edge-label { fill:CanvasText; stroke:Canvas; }
+  .explorer-legend i { border-color:CanvasText; }
+  .explorer-edge[data-kind='runtime'] { stroke-dasharray:6 4; }
+  .explorer-edge[data-kind='deployment'] { stroke-dasharray:2 4; }
+}
+@media (max-width: 1000px) {
+  body.explorer-active main#main { overflow:auto; }
+  .explorer-workspace { height:auto; min-height:100%; grid-template-columns:220px minmax(0,1fr); grid-template-rows:minmax(39rem,auto) auto; }
+  .explorer-detail { grid-column:1 / -1; border-top:1px solid var(--line); border-left:0; }
+  .explorer-center { min-height:39rem; }
+}
+@media (max-width: 600px) {
+  .explorer-workspace { display:flex; flex-direction:column; min-height:100%; }
+  .explorer-rail,.explorer-center,.explorer-detail { overflow:visible; }
+  .explorer-rail { border-right:0; border-bottom:1px solid var(--line); }
+  .explorer-center { min-height:36rem; padding:.7rem; }
+  .explorer-detail { border-left:0; border-top:1px solid var(--line); }
+  .explorer-detail .detail-title { scroll-margin-top:1rem; }
+  .explorer-tiles { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .explorer-tile { min-height:2.9rem; }
+  .explorer-canvas { min-height:17rem; }
+  .explorer-detail dl { grid-template-columns:6.5rem minmax(0,1fr); }
+}
 @media print {
   body { overflow: visible; }
   aside.nav, header.site .appearance, header.site .iconbtn { display: none; }
@@ -511,6 +623,70 @@ const script = String.raw`
   var DATA = JSON.parse(dataEl.textContent || '{}');
   var README = DATA.readme || {};
   var SECTIONS = DATA.sections || [];
+  var PUBLICATION = DATA.publication || null;
+  var UNIT_DATA = DATA.units || {};
+  var UNIT_RECORDS = {};
+  var UNIT_PENDING = {};
+  function isAllowedUnit(key) {
+    return !!(PUBLICATION && Object.prototype.hasOwnProperty.call(PUBLICATION.resources || {}, key));
+  }
+  function registerUnit(key, unit) {
+    if (!isAllowedUnit(key) || !unit || unit.key !== key || typeof unit.html !== 'string') return;
+    UNIT_RECORDS[key] = unit;
+    if (UNIT_PENDING[key]) {
+      UNIT_PENDING[key].resolve(unit);
+      delete UNIT_PENDING[key];
+    }
+  }
+  function loadUnit(key) {
+    if (!isAllowedUnit(key)) return Promise.reject(new Error('This source unit is not published.'));
+    if (UNIT_RECORDS[key]) return Promise.resolve(UNIT_RECORDS[key]);
+    if (UNIT_DATA[key] && typeof UNIT_DATA[key].html === 'string') {
+      UNIT_RECORDS[key] = UNIT_DATA[key];
+      return Promise.resolve(UNIT_RECORDS[key]);
+    }
+    if (UNIT_PENDING[key]) return UNIT_PENDING[key].promise;
+    var resource = (PUBLICATION.resources || {})[key];
+    if (typeof resource !== 'string' || resource !== 'units/' + key + '.js')
+      return Promise.reject(new Error('The publication resource mapping is invalid.'));
+    var scriptNode = doc.createElement('script');
+    var resolveUnit;
+    var rejectUnit;
+    var promise = new Promise(function (resolve, reject) {
+      resolveUnit = resolve;
+      rejectUnit = reject;
+    });
+    var settled = false;
+    UNIT_PENDING[key] = {
+      promise: promise,
+      resolve: function (unit) { settled = true; resolveUnit(unit); scriptNode.remove(); },
+    };
+    scriptNode.src = resource;
+    scriptNode.async = true;
+    scriptNode.onerror = function () {
+      if (settled) return;
+      delete UNIT_PENDING[key];
+      scriptNode.remove();
+      rejectUnit(new Error('The local source resource could not be loaded. Retry this route.'));
+    };
+    doc.head.appendChild(scriptNode);
+    return promise;
+  }
+  window.arcshapePublicationUnits = { register: registerUnit };
+  function artifactRoute(id) { return '#/artifact/' + encodeURIComponent(id); }
+  function parseArtifactRoute(route) {
+    var match = /^#\/artifact\/([^/?#]+)$/.exec(route || '');
+    if (!match) return null;
+    var id;
+    try { id = decodeURIComponent(match[1]); } catch (error) { return null; }
+    return PUBLICATION && PUBLICATION.nodes.some(function (node) { return node.id === id; }) ? id : null;
+  }
+  window.arcshapePublication = {
+    manifest: PUBLICATION,
+    loadUnit: loadUnit,
+    artifactRoute: artifactRoute,
+    parseArtifactRoute: parseArtifactRoute
+  };
   var byNumber = {};
   for (var i = 0; i < SECTIONS.length; i += 1) byNumber[SECTIONS[i].number] = SECTIONS[i];
 
@@ -526,19 +702,33 @@ const script = String.raw`
   var index = null;
   function buildIndex() {
     index = [];
-    var push = function (number, route, where, text) {
+    var push = function (number, route, where, text, unitKey) {
       var plain = text.replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ');
-      index.push({ number: number, route: route, where: where, text: plain });
+      index.push({ number: number, route: route, where: where, text: plain, unitKey: unitKey || null });
     };
-    push('', '#/', 'Overview', (README.title || '') + ' ' + (README.html || ''));
+    push('', '#/', 'Overview', (README.title || '') + ' ' + (README.description || '') + ' ' + (README.html || ''), README.unitKey);
     for (var i = 0; i < SECTIONS.length; i += 1) {
       var s = SECTIONS[i];
-      push(s.number, '#/section/' + s.number, s.title, s.title + ' ' + s.description + ' ' + (s.html || ''));
+      push(s.number, '#/section/' + s.number, s.title, s.title + ' ' + s.description + ' ' + (s.html || ''), s.unitKey);
       for (var d = 0; d < (s.supporting || []).length; d += 1) {
         var supporting = s.supporting[d];
-        push(s.number, supporting.route, supporting.title, supporting.title + ' ' + (supporting.description || '') + ' ' + (supporting.html || ''));
+        push(s.number, supporting.route, supporting.title, supporting.title + ' ' + (supporting.description || '') + ' ' + (supporting.html || ''), supporting.unitKey);
       }
     }
+    (PUBLICATION && PUBLICATION.nodes || []).forEach(function (node) {
+      push(node.section || '', artifactRoute(node.id), node.title, node.title + ' ' + (node.summary || '') + ' ' + node.type, node.unitKey);
+    });
+  }
+  function loadSearchBodies() {
+    var keys = (PUBLICATION && PUBLICATION.units || []).map(function (unit) { return unit.key; });
+    return Promise.all(keys.map(function (key) { return loadUnit(key).catch(function () { return null; }); })).then(function () {
+      index = null;
+      buildIndex();
+      index.forEach(function (entry) {
+        var record = entry.unitKey && UNIT_RECORDS[entry.unitKey];
+        if (record) entry.text += ' ' + record.html;
+      });
+    });
   }
   function search(query) {
     if (!index) buildIndex();
@@ -678,7 +868,7 @@ const script = String.raw`
     return null;
   }
 
-  function showSection(host, number, supportingMatch) {
+  function showSection(host, number, supportingMatch, routeAnchor) {
     var section = byNumber[number];
     if (!section) {
       clear(host);
@@ -702,11 +892,708 @@ const script = String.raw`
       host.appendChild(box);
       return;
     }
-    if (supportingMatch) {
-      var document = supportingMatch.document;
-      renderDoc(host, document.title, document.description, document.html || '', section, document);
-    } else renderDoc(host, section.title, section.description, section.html || '');
+    var document = supportingMatch ? supportingMatch.document : section;
+    var anchor = supportingMatch ? supportingMatch.anchor : routeAnchor || '';
+    if (!PUBLICATION) {
+      if (supportingMatch)
+        renderDoc(host, document.title, document.description, document.html || '', section, document);
+      else renderDoc(host, section.title, section.description, section.html || '');
+      scrollToAnchor(host, anchor);
+      return;
+    }
+    var requestId = routeRequestId;
+    loadUnit(document.unitKey).then(function (unit) {
+      if (requestId !== routeRequestId) return;
+      if (supportingMatch)
+        renderDoc(host, document.title, document.description, unit.html, section, document);
+      else renderDoc(host, section.title, section.description, unit.html);
+      scrollToAnchor(host, anchor);
+    }).catch(function (error) { if (requestId === routeRequestId) showRouteError(host, error.message); });
   }
+
+  function scrollToAnchor(host, anchor) {
+    if (!anchor) return;
+    try {
+      var heading = doc.getElementById(decodeURIComponent(anchor));
+      if (heading && host.contains(heading)) heading.scrollIntoView({ block: 'start' });
+    } catch (error) { /* malformed anchors leave the document at its start */ }
+  }
+
+  function showRouteError(host, message) {
+    clear(host);
+    var box = el('div', 'doc');
+    box.appendChild(el('h2', 'doc-title', 'Source unavailable'));
+    box.appendChild(el('p', null, message));
+    var retry = doc.createElement('button');
+    retry.type = 'button';
+    retry.textContent = 'Retry';
+    retry.addEventListener('click', go);
+    box.appendChild(retry);
+    host.appendChild(box);
+  }
+
+  function explorerHash(selectedId, state) {
+    var params = new URLSearchParams();
+    if (state.q) params.set('q', state.q);
+    if (state.statuses.length !== explorerStatuses.length)
+      params.set('status', state.statuses.join(','));
+    if (state.types.length !== explorerTypes.length)
+      params.set('type', state.types.join(','));
+    if (state.section) params.set('section', state.section);
+    if (state.expanded) params.set('expanded', '1');
+    if (state.relationships !== 'focused') params.set('relationships', state.relationships);
+    if (state.labels !== 'focus') params.set('labels', state.labels);
+    if (state.family !== 'all') params.set('family', state.family);
+    if (state.source !== 'all') params.set('source', state.source);
+    if (state.layout !== 'neighborhood') params.set('layout', state.layout);
+    var appearance = /[?&]a=(light|dark)/.exec(location.hash);
+    if (appearance) params.set('a', appearance[1]);
+    var base = selectedId ? artifactRoute(selectedId) : '#/explorer';
+    var query = params.toString();
+    return base + (query ? '?' + query : '');
+  }
+
+  var explorerStatuses = PUBLICATION ? (PUBLICATION.statuses || []) : [];
+  var explorerSectionLabels = {
+    '01': 'Introduction and Goals', '02': 'Architecture Constraints',
+    '03': 'Context and Scope', '04': 'Solution Strategy',
+    '05': 'Building Block View', '06': 'Runtime View',
+    '07': 'Deployment View', '08': 'Crosscutting Concepts',
+    '09': 'Architecture Decisions', '10': 'Quality Requirements',
+    '11': 'Risks and Technical Debt', '12': 'Glossary'
+  };
+  var explorerTypes = [];
+  if (PUBLICATION) {
+    var seenExplorerTypes = {};
+    PUBLICATION.nodes.forEach(function (node) {
+      if (!seenExplorerTypes[node.type]) {
+        seenExplorerTypes[node.type] = true;
+        explorerTypes.push(node.type);
+      }
+    });
+  }
+
+  function showExplorer(host, selectedId) {
+    var publication = PUBLICATION || { nodes: [], edges: [], units: [], statuses: [] };
+    var allNodes = publication.nodes || [];
+    var params = new URLSearchParams((location.hash.split('?')[1] || '').replace(/&?a=(light|dark)/g, ''));
+    var state = {
+      q: params.get('q') || '',
+      statuses: params.has('status') ? params.get('status').split(',').filter(Boolean) : explorerStatuses.slice(),
+      types: params.has('type') ? params.get('type').split(',').filter(Boolean) : explorerTypes.slice(),
+      section: params.get('section') || '',
+      expanded: params.get('expanded') === '1',
+      relationships: ['focused', 'all', 'none'].indexOf(params.get('relationships')) >= 0 ? params.get('relationships') : 'focused',
+      labels: ['focus', 'all', 'hidden'].indexOf(params.get('labels')) >= 0 ? params.get('labels') : 'focus',
+      family: ['all', 'composition', 'runtime', 'deployment', 'reference'].indexOf(params.get('family')) >= 0 ? params.get('family') : 'all',
+      source: ['all', 'authored'].indexOf(params.get('source')) >= 0 ? params.get('source') : 'all',
+      layout: ['neighborhood', 'grid'].indexOf(params.get('layout')) >= 0 ? params.get('layout') : 'neighborhood',
+    };
+    if (!allNodes.some(function (node) { return node.id === selectedId; })) selectedId = null;
+    doc.body.classList.add('explorer-active');
+    var routeId = routeRequestId;
+    var svgNS = 'http://www.w3.org/2000/svg';
+    var makeSvg = function (tag, attrs, text) {
+      var item = doc.createElementNS(svgNS, tag);
+      Object.keys(attrs || {}).forEach(function (key) { item.setAttribute(key, attrs[key]); });
+      if (text !== undefined) item.textContent = text;
+      return item;
+    };
+    var typeLabel = function (value) {
+      return String(value || 'unclassified').replace(/-/g, ' ');
+    };
+    var edgeKind = function (edge) {
+      var relation = String(edge.relation || '');
+      if (['part-of', 'contains', 'owner', 'interfaces', 'implements-interfaces', 'implemented-by'].indexOf(relation) >= 0) return 'composition';
+      if (['software', 'target', 'environment', 'deployment-assignments', 'deployed-software', 'assignments'].indexOf(relation) >= 0) return 'deployment';
+      if (['source', 'destination', 'destination.interface', 'source.interface', 'connections', 'uses-interfaces', 'used-by-scenario', 'relationship', 'uses-scenario', 'used-by-quality-scenario'].indexOf(relation) >= 0) return 'runtime';
+      return 'reference';
+    };
+    var writeState = function (id, useHistory) {
+      var hash = explorerHash(id, state);
+      if (useHistory) location.hash = hash;
+      else history.replaceState(null, '', location.pathname + location.search + hash);
+    };
+    var restoreGraphFocusAfterRoute = function (originId) {
+      window.addEventListener('hashchange', function () {
+        requestAnimationFrame(function () {
+          var target = Array.prototype.find.call(doc.querySelectorAll('.explorer-node'), function (node) { return node.getAttribute('data-id') === originId; }) || doc.querySelector('.explorer-node[tabindex="0"]') || doc.querySelector('.explorer-node');
+          if (target) {
+            Array.prototype.forEach.call(doc.querySelectorAll('.explorer-node'), function (node) { node.setAttribute('tabindex', node === target ? '0' : '-1'); });
+            target.focus();
+            target.scrollIntoView({ block: 'center', inline: 'center' });
+            var ancestor = target.parentElement;
+            while (ancestor && ancestor !== doc.body) {
+              var style = window.getComputedStyle(ancestor);
+              var rect = target.getBoundingClientRect();
+              var bounds = ancestor.getBoundingClientRect();
+              if (/(auto|scroll)/.test(style.overflowX) && ancestor.scrollWidth > ancestor.clientWidth && (rect.left < bounds.left || rect.right > bounds.right))
+                ancestor.scrollLeft += (rect.left + rect.right - bounds.left - bounds.right) / 2;
+              if (/(auto|scroll)/.test(style.overflowY) && ancestor.scrollHeight > ancestor.clientHeight && (rect.top < bounds.top || rect.bottom > bounds.bottom))
+                ancestor.scrollTop += (rect.top + rect.bottom - bounds.top - bounds.bottom) / 2;
+              ancestor = ancestor.parentElement;
+            }
+            var viewportRect = target.getBoundingClientRect();
+            if (viewportRect.left < 0 || viewportRect.right > window.innerWidth)
+              window.scrollBy((viewportRect.left + viewportRect.right - window.innerWidth) / 2, 0);
+            if (viewportRect.top < 0 || viewportRect.bottom > window.innerHeight)
+              window.scrollBy(0, (viewportRect.top + viewportRect.bottom - window.innerHeight) / 2);
+          }
+        });
+      }, { once: true });
+    };
+    var filteredNodes = function () {
+      var query = state.q.trim().toLowerCase();
+      return allNodes.filter(function (node) {
+        if (state.statuses.indexOf(node.status) < 0 || state.types.indexOf(node.type) < 0) return false;
+        if (state.section && node.section !== state.section) return false;
+        if (!query) return true;
+        var source = publication.units.find(function (unit) { return unit.key === node.unitKey; });
+        var metadata = [node.title, node.id, node.type, node.status, node.summary, node.section, source && source.source].concat(node.tags || []).join(' ').toLowerCase();
+        return metadata.indexOf(query) >= 0;
+      });
+    };
+    var render = function (focusSelector, cursor) {
+      clear(host);
+      var workspace = el('div', 'explorer-workspace');
+      workspace.setAttribute('aria-label', 'Architecture artifact explorer');
+      var rail = el('aside', 'explorer-rail');
+      rail.setAttribute('aria-label', 'Explorer filters');
+      var railHead = el('div', 'explorer-heading');
+      railHead.appendChild(el('span', 'explorer-eyebrow', 'Architecture map'));
+      railHead.appendChild(el('span', 'explorer-count', allNodes.length + ' artifacts'));
+      rail.appendChild(railHead);
+      var searchLabel = el('label', 'explorer-field');
+      searchLabel.appendChild(el('span', null, 'Search metadata'));
+      var search = doc.createElement('input');
+      search.type = 'search'; search.value = state.q; search.placeholder = 'Title, ID, kind, summary, tags';
+      search.setAttribute('aria-label', 'Search artifact metadata');
+      searchLabel.appendChild(search); rail.appendChild(searchLabel);
+      var statusGroup = el('section', 'explorer-filter-group');
+      statusGroup.id = 'explorer-status-filter';
+      statusGroup.setAttribute('aria-label', 'Included lifecycle states');
+      statusGroup.appendChild(el('h3', null, 'Included lifecycle states'));
+      var statusChecks = el('div', 'explorer-checks');
+      explorerStatuses.forEach(function (status) {
+        var label = el('label', 'explorer-check');
+        var input = doc.createElement('input'); input.type = 'checkbox'; input.value = status;
+        input.id = 'explorer-status-' + explorerStatuses.indexOf(status);
+        input.checked = state.statuses.indexOf(status) >= 0;
+        label.htmlFor = input.id;
+        label.appendChild(input); label.appendChild(el('span', null, status)); statusChecks.appendChild(label);
+      });
+      statusGroup.appendChild(statusChecks); rail.appendChild(statusGroup);
+      var typeGroup = el('section', 'explorer-filter-group');
+      typeGroup.id = 'explorer-kind-filter';
+      typeGroup.setAttribute('aria-label', 'Artifact kinds');
+      typeGroup.appendChild(el('h3', null, 'Artifact kinds'));
+      var typeChecks = el('div', 'explorer-checks');
+      explorerTypes.forEach(function (type) {
+        var label = el('label', 'explorer-check');
+        var input = doc.createElement('input'); input.type = 'checkbox'; input.value = type;
+        input.id = 'explorer-kind-' + explorerTypes.indexOf(type);
+        input.checked = state.types.indexOf(type) >= 0;
+        var typeCount = allNodes.filter(function (node) { return node.type === type; }).length;
+        label.htmlFor = input.id;
+        label.appendChild(input); label.appendChild(el('span', null, typeLabel(type) + ' · ' + typeCount)); typeChecks.appendChild(label);
+      });
+      typeGroup.appendChild(typeChecks); rail.appendChild(typeGroup);
+      var filtered = filteredNodes();
+      var stateCounts = {};
+      explorerStatuses.forEach(function (status) {
+        stateCounts[status] = allNodes.filter(function (node) { return node.status === status; }).length;
+      });
+      var included = el('p', 'explorer-included', 'Included in this publication: ' + allNodes.length + ' typed artifacts · ' + Object.keys(stateCounts).map(function (key) { return key + ' ' + stateCounts[key]; }).join(' · '));
+      rail.appendChild(included);
+      var center = el('section', 'explorer-center'); center.setAttribute('aria-label', 'Architecture graph and section overview');
+      var tiles = el('div', 'explorer-tiles');
+      SECTIONS.forEach(function (section) {
+        var sectionNodes = allNodes.filter(function (node) { return node.section === section.number; });
+        if (!sectionNodes.length) return;
+        var kinds = {};
+        sectionNodes.forEach(function (node) { kinds[node.type] = (kinds[node.type] || 0) + 1; });
+        var tile = doc.createElement('button'); tile.type = 'button'; tile.className = 'explorer-tile';
+        tile.setAttribute('aria-pressed', String(state.section === section.number));
+        tile.setAttribute('data-explorer-section', section.number);
+        tile.appendChild(el('strong', null, section.number + ' · ' + sectionNodes.length));
+        var sectionLabel = /^section\s+\d+$/i.test(section.title) ? explorerSectionLabels[section.number] : section.title;
+        tile.appendChild(el('span', null, sectionLabel || section.title));
+        var kindSummary = Object.keys(kinds).map(function (type) { return kinds[type] + ' ' + typeLabel(type); }).join(' · ');
+        tile.appendChild(el('small', null, kindSummary));
+        tile.title = sectionLabel + ': ' + sectionNodes.length + ' artifacts · ' + kindSummary;
+        tile.addEventListener('click', function () {
+          state.section = state.section === section.number ? '' : section.number;
+          writeState(selectedId, false); render('[data-explorer-section="' + section.number + '"]');
+        });
+        tiles.appendChild(tile);
+      });
+      center.appendChild(tiles);
+      var mapHead = el('div', 'explorer-map-head');
+      mapHead.appendChild(el('h2', null, state.section ? 'Section ' + state.section + ' neighborhood' : 'Typed architecture relationships'));
+      var expansion = doc.createElement('button'); expansion.type = 'button'; expansion.className = 'explorer-expand'; expansion.disabled = !selectedId; expansion.textContent = selectedId ? (state.expanded ? 'Show one hop' : 'Expand neighborhood') : 'Select a node to expand';
+      expansion.addEventListener('click', function () { state.expanded = !state.expanded; writeState(selectedId, false); render('.explorer-expand'); });
+      mapHead.appendChild(expansion); center.appendChild(mapHead);
+      var resetView = doc.createElement('button'); resetView.type = 'button'; resetView.className = 'explorer-expand explorer-reset'; resetView.textContent = 'Reset view';
+      resetView.addEventListener('click', function () { state.relationships = 'focused'; state.labels = 'focus'; state.family = 'all'; state.source = 'all'; state.layout = 'neighborhood'; state.expanded = false; selectedId = null; writeState(null, false); render('.explorer-reset'); });
+      mapHead.appendChild(resetView);
+      var toolbar = el('div', 'explorer-toolbar');
+      var addSelect = function (labelText, key, options) {
+        var label = doc.createElement('label'); label.appendChild(doc.createTextNode(labelText));
+        var select = doc.createElement('select'); select.setAttribute('aria-label', labelText);
+        options.forEach(function (option) { var item = doc.createElement('option'); item.value = option[0]; item.textContent = option[1]; select.appendChild(item); });
+        select.value = state[key];
+        select.addEventListener('change', function () { state[key] = select.value; writeState(selectedId, false); render('[aria-label="' + labelText + '"]'); });
+        label.appendChild(select); toolbar.appendChild(label);
+      };
+      addSelect('Relationships', 'relationships', [['focused','Focused'],['all','All'],['none','None']]);
+      addSelect('Labels', 'labels', [['focus','On focus'],['all','All'],['hidden','Hidden']]);
+      addSelect('Relation family', 'family', [['all','All families'],['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference']]);
+      addSelect('Relationship source', 'source', [['all','All sources'],['authored','Authored only']]);
+      addSelect('Layout', 'layout', [['neighborhood','Neighborhood'],['grid','Grid']]);
+      center.appendChild(toolbar);
+      var canvas = el('div', 'explorer-canvas');
+      var svg = makeSvg('svg', { viewBox: '0 0 392 226', class: 'explorer-svg', role: 'group', 'aria-label': 'Architecture relationship graph. Use arrow keys to move between visible artifacts, Enter to open details, and Escape to close details.' });
+      var defs = makeSvg('defs'); var marker = makeSvg('marker', { id: 'explorer-arrow', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '9', markerHeight: '9', markerUnits: 'userSpaceOnUse', orient: 'auto' });
+      marker.appendChild(makeSvg('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: 'context-stroke' })); defs.appendChild(marker); svg.appendChild(defs);
+      var currentSet = new Map(filtered.map(function (node) { return [node.id, node]; }));
+      var sourceEdges = publication.edges || [];
+      var scopedEdges = sourceEdges.filter(function (edge) { return currentSet.has(edge.from) && currentSet.has(edge.to); });
+      var scopedNeighbors = new Map(filtered.map(function (node) { return [node.id, new Set()]; }));
+      scopedEdges.forEach(function (edge) { scopedNeighbors.get(edge.from).add(edge.to); scopedNeighbors.get(edge.to).add(edge.from); });
+      var seed = allNodes.find(function (node) { return node.id === selectedId; });
+      if (!seed && filtered.length) {
+        seed = filtered.slice().sort(function (left, right) {
+          var degreeDifference = scopedNeighbors.get(right.id).size - scopedNeighbors.get(left.id).size;
+          return degreeDifference || left.id.localeCompare(right.id, 'en');
+        })[0];
+      }
+      var visible = [];
+      var visibleIds = new Set();
+      var addVisible = function (node) { if (node && !visibleIds.has(node.id) && visible.length < 120) { visibleIds.add(node.id); visible.push(node); } };
+      if (seed && currentSet.has(seed.id)) {
+        addVisible(seed);
+        if (!selectedId) {
+          var overviewNeighbors = Array.from(scopedNeighbors.get(seed.id)).sort(function (left, right) {
+            var degreeDifference = scopedNeighbors.get(right).size - scopedNeighbors.get(left).size;
+            return degreeDifference || left.localeCompare(right, 'en');
+          });
+          overviewNeighbors.slice(0, 7).forEach(function (id) { addVisible(currentSet.get(id)); });
+        } else {
+          var frontier = [seed.id]; var steps = state.expanded ? 2 : 1;
+          for (var depth = 0; depth < steps; depth += 1) {
+            var nextFrontier = [];
+            frontier.forEach(function (id) {
+              var neighbors = Array.from(scopedNeighbors.get(id) || []).sort(function (left, right) {
+                var degreeDifference = scopedNeighbors.get(right).size - scopedNeighbors.get(left).size;
+                return degreeDifference || left.localeCompare(right, 'en');
+              });
+              neighbors.forEach(function (neighbor) {
+                if (!visibleIds.has(neighbor) && visible.length < 120) { addVisible(currentSet.get(neighbor)); nextFrontier.push(neighbor); }
+              });
+            });
+            frontier = nextFrontier;
+          }
+        }
+      } else if (!seed) {
+        filtered.slice(0, 120).forEach(addVisible);
+      }
+      if (selectedId && !visibleIds.has(selectedId)) addVisible(allNodes.find(function (node) { return node.id === selectedId; }));
+      var controlScopedEdges = scopedEdges.filter(function (edge) {
+        return (state.family === 'all' || edgeKind(edge) === state.family) &&
+          (state.source !== 'authored' || edge.authored);
+      });
+      var candidateEdges = controlScopedEdges.filter(function (edge) { return visibleIds.has(edge.from) && visibleIds.has(edge.to); });
+      var visibleEdges = candidateEdges.slice(0, 300);
+      var cols = Math.max(1, Math.min(5, Math.ceil(Math.sqrt(visible.length))));
+      var rows = Math.ceil(visible.length / cols);
+      var graphWidth = 1120;
+      var xGap = cols > 1 ? Math.min(250, (graphWidth - 210) / (cols - 1)) : 156;
+      var rowGap = 118;
+      var xStart = (graphWidth - (cols - 1) * xGap) / 2;
+      var graphHeight = Math.max(340, rows * rowGap + 110);
+      var yStart = (graphHeight - (rows - 1) * rowGap) / 2;
+      canvas.style.minHeight = Math.max(280, Math.min(graphHeight, 560)) + 'px';
+      var positions = {};
+      if (state.layout === 'grid') {
+        visible.forEach(function (node, index) { positions[node.id] = { x: xStart + (index % cols) * xGap, y: yStart + Math.floor(index / cols) * rowGap }; });
+      } else {
+        var centerId = seed && visibleIds.has(seed.id) ? seed.id : visible[0] && visible[0].id;
+        var distances = new Map([[centerId, 0]]); var queue = centerId ? [centerId] : [];
+        var authoredDirections = new Map();
+        scopedEdges.forEach(function (edge) {
+          if (!edge.authored || (edge.from !== centerId && edge.to !== centerId)) return;
+          var neighbor = edge.from === centerId ? edge.to : edge.from;
+          var direction = edge.from === centerId ? 1 : -1;
+          authoredDirections.set(neighbor, authoredDirections.has(neighbor) && authoredDirections.get(neighbor) !== direction ? 0 : direction);
+        });
+        while (queue.length) {
+          var current = queue.shift();
+          Array.from(scopedNeighbors.get(current) || []).sort().forEach(function (neighbor) {
+            if (visibleIds.has(neighbor) && !distances.has(neighbor)) { distances.set(neighbor, distances.get(current) + 1); queue.push(neighbor); }
+          });
+        }
+        var buckets = new Map();
+        visible.forEach(function (node) {
+          if (node.id === centerId) return;
+          var distance = distances.get(node.id) || 1;
+          var authoredDirection = authoredDirections.get(node.id);
+          var side = authoredDirection === -1 ? -1 : authoredDirection === 1 ? 1 : (node.id < centerId ? -1 : 1);
+          var key = side * Math.min(distance, 3);
+          if (!buckets.has(key)) buckets.set(key, []);
+          buckets.get(key).push(node);
+        });
+        var maxRows = 1;
+        buckets.forEach(function (bucket) { maxRows = Math.max(maxRows, bucket.length); });
+        var maxTier = Array.from(buckets.keys()).reduce(function (maximum, key) { return Math.max(maximum, Math.abs(key)); }, 1);
+        graphWidth = Math.max(1120, maxTier * 440 + 240);
+        graphHeight = Math.max(340, maxRows * rowGap + 110);
+        canvas.style.minHeight = Math.max(280, Math.min(graphHeight, 560)) + 'px';
+        Array.from(buckets.keys()).sort(function (a,b) { return a-b; }).forEach(function (key) {
+          var bucket = buckets.get(key).sort(function (a,b) { return a.id.localeCompare(b.id, 'en'); });
+          bucket.forEach(function (node, index) { positions[node.id] = { x: graphWidth / 2 + key * 220, y: graphHeight / 2 + (index - (bucket.length - 1) / 2) * rowGap }; });
+        });
+        if (centerId) positions[centerId] = { x: graphWidth / 2, y: graphHeight / 2 };
+      }
+      var nodeById = new Map(allNodes.map(function (node) { return [node.id, node]; }));
+      var edgeGroups = new Map();
+      visibleEdges.forEach(function (edge, index) {
+        var pair = [edge.from, edge.to].sort(); var key = pair[0] + '\u0000' + pair[1];
+        if (!edgeGroups.has(key)) edgeGroups.set(key, []);
+        edgeGroups.get(key).push(index);
+      });
+      var edgeLanes = new Map();
+      edgeGroups.forEach(function (indices) {
+        indices.forEach(function (index, laneIndex) {
+          edgeLanes.set(index, (laneIndex - (indices.length - 1) / 2) * 24);
+        });
+      });
+      var rayPoint = function (origin, toward, clearance) {
+        var dx = toward.x - origin.x; var dy = toward.y - origin.y;
+        var scaleX = Math.abs(dx) < 0.001 ? Infinity : (92 + clearance) / Math.abs(dx);
+        var scaleY = Math.abs(dy) < 0.001 ? Infinity : (43 + clearance) / Math.abs(dy);
+        var scale = Math.min(scaleX, scaleY);
+        return { x: origin.x + dx * scale, y: origin.y + dy * scale };
+      };
+      var nodeBoxes = visible.map(function (node) {
+        var point = positions[node.id];
+        return { left: point.x - 92, right: point.x + 92, top: point.y - 43, bottom: point.y + 43 };
+      });
+      var collisionCellSize = 128;
+      var nodeCollisionCells = new Map(); var labelCollisionCells = new Map();
+      var addCollisionBox = function (grid, box) {
+        for (var cellX = Math.floor(box.left / collisionCellSize); cellX <= Math.floor(box.right / collisionCellSize); cellX += 1) {
+          for (var cellY = Math.floor(box.top / collisionCellSize); cellY <= Math.floor(box.bottom / collisionCellSize); cellY += 1) {
+            var key = cellX + ':' + cellY;
+            if (!grid.has(key)) grid.set(key, []);
+            grid.get(key).push(box);
+          }
+        }
+      };
+      var hasCollision = function (grid, box, padding) {
+        for (var cellX = Math.floor((box.left - padding) / collisionCellSize); cellX <= Math.floor((box.right + padding) / collisionCellSize); cellX += 1) {
+          for (var cellY = Math.floor((box.top - padding) / collisionCellSize); cellY <= Math.floor((box.bottom + padding) / collisionCellSize); cellY += 1) {
+            var items = grid.get(cellX + ':' + cellY) || [];
+            for (var item = 0; item < items.length; item += 1) {
+              var other = items[item];
+              if (box.right > other.left - padding && box.left < other.right + padding && box.bottom > other.top - padding && box.top < other.bottom + padding) return true;
+            }
+          }
+        }
+        return false;
+      };
+      nodeBoxes.forEach(function (box) { addCollisionBox(nodeCollisionCells, box); });
+      var placeLabel = function (edge, start, control, end, curveMidpoint) {
+        var half = function (point, toward) { return { x: (point.x + toward.x) / 2, y: (point.y + toward.y) / 2 }; };
+        var midpoint = curveMidpoint || half(half(start, control), half(control, end));
+        var width = Math.max(40, String(edge.relation).length * 7.4 + 10); var height = 24;
+        var chosen = null;
+        var labelOffsets = [];
+        // Keep placement search bounded to twelve rings around this relation's curve.
+        for (var radius = 24; radius <= 288; radius += 24) {
+          labelOffsets.push([0, -radius], [radius, -radius], [radius, 0], [radius, radius], [0, radius], [-radius, radius], [-radius, 0], [-radius, -radius]);
+        }
+        for (var candidate = 0; candidate < labelOffsets.length && !chosen; candidate += 1) {
+            var x = midpoint.x + labelOffsets[candidate][0];
+            var y = midpoint.y + labelOffsets[candidate][1];
+            if (x < width / 2 + 5 || x > graphWidth - width / 2 - 5 || y < height / 2 + 5 || y > graphHeight - height / 2 - 5) continue;
+            var box = { left: x - width / 2, right: x + width / 2, top: y - height / 2, bottom: y + height / 2 };
+            var hitsNode = hasCollision(nodeCollisionCells, box, 4);
+            var hitsLabel = hasCollision(labelCollisionCells, box, 4);
+            if (!hitsNode && !hitsLabel) { chosen = { x: x, y: y, box: box }; }
+        }
+        if (!chosen) chosen = { x: midpoint.x, y: midpoint.y - 100, box: { left: midpoint.x - width / 2, right: midpoint.x + width / 2, top: midpoint.y - 110, bottom: midpoint.y - 90 } };
+        addCollisionBox(labelCollisionCells, chosen.box);
+        var labelDx = midpoint.x - chosen.x; var labelDy = midpoint.y - chosen.y;
+        var labelScale = Math.min((width / 2 + 2) / Math.max(0.001, Math.abs(labelDx)), (height / 2 + 2) / Math.max(0.001, Math.abs(labelDy)));
+        var leaderEnd = { x: chosen.x + labelDx * labelScale, y: chosen.y + labelDy * labelScale };
+        var edgeKey = { 'data-from': edge.from, 'data-to': edge.to, 'data-relation': edge.relation };
+        var leader = makeSvg('path', Object.assign({ d: 'M ' + midpoint.x + ' ' + midpoint.y + ' L ' + leaderEnd.x + ' ' + leaderEnd.y, class: 'explorer-edge-label-leader', 'aria-hidden': 'true' }, edgeKey));
+        var label = makeSvg('text', Object.assign({ x: chosen.x, y: chosen.y, class: 'explorer-edge-label', 'aria-hidden': 'true', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, edgeKey), edge.relation);
+        return { leader: leader, label: label };
+      };
+      var edgeLabelLeaders = []; var edgeLabels = [];
+      visibleEdges.forEach(function (edge, index) {
+        var from = positions[edge.from]; var to = positions[edge.to];
+        if (!from || !to) return;
+        var canonicalFrom = edge.from < edge.to ? from : to; var canonicalTo = edge.from < edge.to ? to : from;
+        var pairDx = canonicalTo.x - canonicalFrom.x; var pairDy = canonicalTo.y - canonicalFrom.y;
+        var pairLength = Math.max(1, Math.sqrt(pairDx * pairDx + pairDy * pairDy));
+        var lane = edgeLanes.get(index) || 0;
+        var control = { x: (from.x + to.x) / 2 - pairDy / pairLength * lane, y: (from.y + to.y) / 2 + pairDx / pairLength * lane };
+        var start; var end; var pathData; var labelMidpoint;
+        if (state.layout === 'neighborhood' && Math.abs(from.x - to.x) > 1) {
+          var direction = to.x > from.x ? 1 : -1;
+          var portOffset = Math.max(-22, Math.min(22, lane));
+          start = { x: from.x + direction * 93, y: from.y + portOffset };
+          end = { x: to.x - direction * 101, y: to.y + portOffset };
+          var channelX = (start.x + end.x) / 2;
+          var firstControl = { x: channelX, y: start.y };
+          var secondControl = { x: channelX, y: end.y };
+          pathData = 'M ' + start.x + ' ' + start.y + ' C ' + firstControl.x + ' ' + firstControl.y + ' ' + secondControl.x + ' ' + secondControl.y + ' ' + end.x + ' ' + end.y;
+          labelMidpoint = { x: (start.x + 3 * firstControl.x + 3 * secondControl.x + end.x) / 8, y: (start.y + 3 * firstControl.y + 3 * secondControl.y + end.y) / 8 };
+        } else {
+          start = rayPoint(from, control, 1); end = rayPoint(to, control, 9);
+          pathData = 'M ' + start.x + ' ' + start.y + ' Q ' + control.x + ' ' + control.y + ' ' + end.x + ' ' + end.y;
+        }
+        var path = makeSvg('path', { d: pathData, class: 'explorer-edge', 'data-kind': edgeKind(edge), 'data-from': edge.from, 'data-to': edge.to, 'data-relation': edge.relation, 'marker-end': 'url(#explorer-arrow)' });
+        var title = makeSvg('title', {}, edge.from + ' ' + edge.relation + ' ' + edge.to + (edge.authored ? ' · authored' : ' · derived'));
+        path.appendChild(title); svg.appendChild(path);
+        var relationLabel = placeLabel(edge, start, control, end, labelMidpoint);
+        edgeLabelLeaders.push(relationLabel.leader); edgeLabels.push(relationLabel.label);
+      });
+      edgeLabelLeaders.forEach(function (leader) { svg.appendChild(leader); });
+      edgeLabels.forEach(function (label) { svg.appendChild(label); });
+      svg.setAttribute('viewBox', '0 0 ' + graphWidth + ' ' + graphHeight);
+      var nodeElements = [];
+      visible.forEach(function (node, index) {
+        var pos = positions[node.id]; var group = makeSvg('g', { class: 'explorer-node', 'data-id': node.id, 'data-kind': node.type, tabindex: index === 0 ? '0' : '-1', role: 'button', 'aria-label': node.title + ', ' + typeLabel(node.type) + ', ' + node.status + ', ' + node.id });
+        group.appendChild(makeSvg('title', {}, node.title + ' · ' + node.id));
+        group.appendChild(makeSvg('rect', { x: pos.x - 92, y: pos.y - 43, width: 184, height: 86 }));
+        group.appendChild(makeSvg('text', { x: pos.x - 80, y: pos.y - 19 }, node.title.length > 14 ? node.title.slice(0, 13) + '…' : node.title));
+        var kindWords = typeLabel(node.type).split(/\s+/);
+        var kindLines = [];
+        var kindLine = '';
+        kindWords.forEach(function (word) {
+          if (kindLine && (kindLine + ' ' + word).length > 14) { kindLines.push(kindLine); kindLine = word; }
+          else kindLine = kindLine ? kindLine + ' ' + word : word;
+        });
+        if (kindLine) kindLines.push(kindLine);
+        kindLines.slice(0, 2).forEach(function (line, lineIndex) {
+          group.appendChild(makeSvg('text', { x: pos.x - 80, y: pos.y + 3 + lineIndex * 17, class: 'explorer-node-type' }, line));
+        });
+        group.appendChild(makeSvg('text', { x: pos.x - 80, y: pos.y + (kindLines.length > 1 ? 36 : 22), class: 'explorer-node-status' }, node.status || 'unrecorded'));
+        if (node.id === selectedId) group.classList.add('is-selected');
+        group.addEventListener('click', function () { location.hash = explorerHash(node.id, state); });
+        group.addEventListener('pointerenter', function () { preview(node.id); });
+        group.addEventListener('pointerleave', function () { if (!group.matches(':focus')) preview(null); });
+        group.addEventListener('focus', function () { preview(node.id); });
+        group.addEventListener('blur', function () { preview(null); });
+        group.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); location.hash = explorerHash(node.id, state); }
+          else if (event.key === 'Escape' && selectedId) { event.preventDefault(); event.stopPropagation(); restoreGraphFocusAfterRoute(selectedId); location.hash = explorerHash(null, state); }
+          else if (/^Arrow(Up|Down|Left|Right)$/.test(event.key)) {
+            event.preventDefault(); event.stopPropagation();
+            var direction = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
+            var nextId = visible[(index + direction + visible.length) % visible.length].id;
+            var nextNode = svg.querySelector('[data-id="' + nextId.replace(/"/g, '') + '"]'); if (nextNode) { nodeElements.forEach(function (item) { item.setAttribute('tabindex', '-1'); }); nextNode.setAttribute('tabindex', '0'); nextNode.focus(); }
+          }
+        });
+        nodeElements.push(group); svg.appendChild(group);
+      });
+      var mapCount;
+      var updateDisplayedCounts = function (activeId) {
+        if (!mapCount) return;
+        var shown = visibleEdges.filter(function (edge) {
+          return state.relationships === 'all' || (state.relationships === 'focused' && (edge.from === activeId || edge.to === activeId));
+        }).length;
+        mapCount.dataset.visibleRelationships = String(shown);
+        mapCount.dataset.hiddenByDisplay = String(visibleEdges.length - shown);
+        mapCount.textContent = 'Showing ' + matchingVisibleCount + ' of ' + filtered.length + ' matching artifacts · ' + shown + ' relationships shown now (' + visibleEdges.length + ' in this view) · ' + (filtered.length - matchingVisibleCount) + ' matching artifacts and ' + (controlScopedEdges.length - visibleEdges.length) + ' relationships outside this view · ' + (allNodes.length - filtered.length) + ' artifacts and ' + (sourceEdges.length - controlScopedEdges.length) + ' relationships filtered out';
+      };
+      function preview(id) {
+        var focusedNode = doc.activeElement && doc.activeElement.closest ? doc.activeElement.closest('.explorer-node') : null;
+        var interactionId = id || (focusedNode && focusedNode.getAttribute('data-id')) || selectedId;
+        var activeId = interactionId;
+        svg.classList.toggle('has-preview', !!interactionId && (!selectedId || interactionId !== selectedId));
+        var related = new Set([activeId].filter(Boolean));
+        visibleEdges.forEach(function (edge) { if (edge.from === activeId || edge.to === activeId) { related.add(edge.from); related.add(edge.to); } });
+        nodeElements.forEach(function (item) {
+          var nodeId = item.getAttribute('data-id');
+          item.classList.toggle('is-preview', nodeId === activeId && (!selectedId || selectedId !== activeId || !id));
+          item.classList.toggle('is-related', !!activeId && related.has(nodeId) && nodeId !== activeId);
+          item.classList.toggle('is-dimmed', !!activeId && !related.has(nodeId));
+        });
+        var activeEdges = svg.querySelectorAll('.explorer-edge, .explorer-edge-label-leader, .explorer-edge-label');
+        for (var lineIndex = 0; lineIndex < activeEdges.length; lineIndex += 1) {
+          var line = activeEdges[lineIndex];
+          var touches = line.getAttribute('data-from') === activeId || line.getAttribute('data-to') === activeId;
+          var isLabel = line.classList.contains('explorer-edge-label') || line.classList.contains('explorer-edge-label-leader');
+          var edgeVisible = state.relationships === 'all' || (state.relationships === 'focused' && !!interactionId && touches);
+          var labelVisible = state.labels === 'all' || (state.labels === 'focus' && !!interactionId && touches);
+          line.classList.toggle('is-hidden', isLabel ? !edgeVisible || !labelVisible : !edgeVisible);
+          line.classList.toggle('is-highlight', !!activeId && touches);
+        }
+        updateDisplayedCounts(activeId);
+      }
+      preview(null);
+      canvas.appendChild(svg); center.appendChild(canvas);
+      var matchingVisibleCount = visible.filter(function (node) { return currentSet.has(node.id); }).length;
+      mapCount = el('p', 'explorer-count');
+      mapCount.dataset.matchingArtifacts = String(filtered.length);
+      mapCount.dataset.visibleArtifacts = String(matchingVisibleCount);
+      mapCount.dataset.offViewArtifacts = String(filtered.length - matchingVisibleCount);
+      mapCount.dataset.matchingRelationships = String(scopedEdges.length);
+      mapCount.dataset.visibleRelationships = '0';
+      mapCount.dataset.relationshipsInView = String(visibleEdges.length);
+      mapCount.dataset.offViewRelationships = String(controlScopedEdges.length - visibleEdges.length);
+      mapCount.dataset.filteredArtifacts = String(allNodes.length - filtered.length);
+      mapCount.dataset.filteredRelationships = String(sourceEdges.length - controlScopedEdges.length);
+      mapCount.setAttribute('aria-live', 'polite'); center.appendChild(mapCount); preview(null);
+      if (!filtered.length) {
+        var unclassifiedSources = publication.coverage && publication.coverage.untypedArchitectureSourceCount || 0;
+        var emptyMessage = allNodes.length
+          ? 'No artifacts match these filters. Clear a filter or search term to continue.'
+          : unclassifiedSources
+            ? 'No typed artifacts are available; ' + unclassifiedSources + ' legacy or unclassified architecture sources remain in the narrative sections.'
+            : 'This publication contains no typed artifacts or unclassified architecture sources.';
+        center.insertBefore(el('p', 'explorer-empty', emptyMessage), canvas);
+      }
+      var legend = el('div', 'explorer-legend'); legend.setAttribute('aria-label', 'Relationship types');
+      [['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference']].forEach(function (entry) { var item = el('span'); var sample = el('i'); sample.setAttribute('data-kind', entry[0]); item.appendChild(sample); item.appendChild(doc.createTextNode(entry[1])); legend.appendChild(item); }); center.appendChild(legend);
+      var detail = el('aside', 'explorer-detail'); detail.setAttribute('aria-label', 'Artifact details');
+      if (!selectedId) {
+        detail.appendChild(el('span', 'explorer-eyebrow', 'Artifact details'));
+        detail.appendChild(el('h2', null, 'Choose a node'));
+        detail.appendChild(el('p', 'detail-summary', 'Select a graph node to inspect its metadata, source and authored relationships. Pointer or keyboard focus previews neighbors without loading source text.'));
+        detail.appendChild(el('p', 'detail-note', 'Lifecycle, citation checks and evidence observations are separate records. A current pin reports a content match, not approval.'));
+      } else {
+        var selected = nodeById.get(selectedId);
+        var unit = (publication.units || []).find(function (record) { return record.key === selected.unitKey; });
+        detail.appendChild(el('span', 'explorer-eyebrow', 'Artifact details'));
+        var breadcrumb = el('nav', 'breadcrumbs'); breadcrumb.setAttribute('aria-label', 'Breadcrumb');
+        var crumbList = el('ol');
+        var overviewCrumb = el('li'); var overviewLink = doc.createElement('a'); overviewLink.href = '#/'; overviewLink.textContent = 'Overview'; overviewCrumb.appendChild(overviewLink); crumbList.appendChild(overviewCrumb);
+        var explorerCrumb = el('li'); var explorerLink = doc.createElement('a'); explorerLink.href = explorerHash(null, state); explorerLink.textContent = 'Artifacts'; explorerCrumb.appendChild(explorerLink); crumbList.appendChild(explorerCrumb);
+        var currentCrumb = el('li'); currentCrumb.setAttribute('aria-current', 'page'); currentCrumb.appendChild(el('span', null, selected.title)); crumbList.appendChild(currentCrumb); breadcrumb.appendChild(crumbList); detail.appendChild(breadcrumb);
+        detail.appendChild(el('h2', 'detail-title', selected.title));
+        detail.appendChild(el('p', 'detail-id', selected.id));
+        detail.appendChild(el('p', 'detail-summary', selected.summary || 'No summary is recorded.'));
+        var actions = el('div', 'explorer-actions');
+        var close = doc.createElement('button'); close.type = 'button'; close.textContent = 'Close details'; close.addEventListener('click', function () { restoreGraphFocusAfterRoute(selectedId); location.hash = explorerHash(null, state); }); actions.appendChild(close);
+        if (unit && unit.sourceLink) { var sourceLink = doc.createElement('a'); sourceLink.href = unit.sourceLink; sourceLink.textContent = 'Open source'; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer'; actions.appendChild(sourceLink); }
+        detail.appendChild(actions);
+        var meta = el('dl');
+        [[ 'Kind', typeLabel(selected.type) ], [ 'Authored lifecycle', selected.status || 'unrecorded' ], [ 'Section', selected.section || 'unclassified' ], [ 'Source', unit ? unit.source : selected.source ], [ 'Source digest', unit && unit.digest ? unit.digest.slice(0, 20) + '…' : 'not published' ], [ 'As-of revision', publication.provenance && publication.provenance.sourceRevision || 'not recorded' ]].forEach(function (row) { meta.appendChild(el('dt', null, row[0])); meta.appendChild(el('dd', null, row[1])); });
+        detail.appendChild(meta);
+        if (!currentSet.has(selectedId)) {
+          detail.appendChild(el('p', 'detail-note', 'This linked artifact is outside the active filters. Clear filters to reveal its neighborhood.'));
+          var reveal = doc.createElement('button'); reveal.type = 'button'; reveal.textContent = 'Clear filters and reveal';
+          reveal.addEventListener('click', function () { state.q = ''; state.section = ''; state.statuses = explorerStatuses.slice(); state.types = explorerTypes.slice(); writeState(selectedId, false); render(); });
+          detail.appendChild(reveal);
+        }
+        var citationCounts = selected.citations && selected.citations.states || {};
+        var pinCount = Object.keys(citationCounts).reduce(function (sum, key) { return sum + (citationCounts[key] || 0); }, 0);
+        var navigationCounts = selected.citations && selected.citations.navigationStates || {};
+        var navigationCount = Object.keys(navigationCounts).reduce(function (sum, key) { return sum + (navigationCounts[key] || 0); }, 0);
+        var citationAvailable = publication.coverage && publication.coverage.citationObservation && publication.coverage.citationObservation.available;
+        var citationNote;
+        if (!citationAvailable) {
+          citationNote = 'Native citation observations were unavailable at this build; no pin freshness conclusion is recorded.';
+        } else if (!pinCount) {
+          citationNote = 'No native citation pins refer to this artifact in this build. No citation content was checked for this artifact.';
+        } else {
+          var pinSummary = Object.keys(citationCounts).filter(function (key) { return citationCounts[key] > 0; }).map(function (key) { return key + ' ' + citationCounts[key]; }).join(' · ');
+          var navigationSummary = navigationCount
+            ? Object.keys(navigationCounts).filter(function (key) { return navigationCounts[key] > 0; }).map(function (key) { return key + ' ' + navigationCounts[key]; }).join(' · ')
+            : 'none recorded';
+          citationNote = 'Native citation pins at this build: ' + pinSummary + '. Navigation targets: ' + navigationSummary + '. ';
+          citationNote += citationCounts.stale
+            ? 'Stale pins need review because the cited content no longer matches its recorded pin. This check is not approval and does not determine whether the architecture is correct.'
+            : 'Current means the cited bytes matched the recorded pin. This check is not approval and does not assess evidence outside those pins.';
+        }
+        detail.appendChild(el('p', 'detail-note explorer-citation-observation', citationNote));
+        detail.appendChild(el('p', 'detail-note explorer-evidence-observation', 'Evidence verification for this artifact: not checked as of this publication build. Native citation pins report source-byte agreement separately; they do not verify evidence references.'));
+        var productReferences = ((publication.externalReferences || {}).items || []).filter(function (reference) { return (reference.causes || []).some(function (cause) { return cause.source === selected.source; }); });
+        if (productReferences.length) {
+          var productSection = el('section', 'explorer-product-references'); productSection.appendChild(el('h3', null, 'Product references at this build'));
+          var providerObservation = publication.productProvider || {};
+          var providerAsOf = providerObservation.requested
+            ? providerObservation.asOf || 'not recorded'
+            : 'not requested';
+          var hasProductShapeReference = productReferences.some(function (reference) { return reference.provider === 'productshape'; });
+          if (hasProductShapeReference)
+            productSection.appendChild(el('p', 'detail-note explorer-provider-observation', 'ProductShape provider: ' + (providerObservation.state || 'not reported') + ' · as of ' + providerAsOf + '. Provider metadata and pin states are build observations, not approval; product definition bodies are not included.'));
+          var productList = el('ul');
+          productReferences.forEach(function (reference) {
+            var observation = reference.observation;
+            var matchingPin = (observation && observation.consumers || []).find(function (consumer) { return consumer.source === selected.source; });
+            var metadataState = observation ? observation.availability + (observation.referenceState ? ' · ' + observation.referenceState : '') : 'not requested';
+            var pinState = matchingPin ? ' · consumer pin ' + matchingPin.pinState : '';
+            var lifecycle = observation && observation.reference ? ' · ProductShape lifecycle ' + observation.reference.lifecycle : '';
+            var cause = observation && observation.cause ? ' · cause ' + observation.cause : '';
+            var source = observation && observation.reference && observation.reference.source ? ' · ProductShape source ' + observation.reference.source : '';
+            var authorityNote = reference.provider === 'productshape'
+              ? ' ProductShape remains the product-intent authority; this architecture source is not a fallback product definition.'
+              : ' This publication does not substitute an architecture definition for an external provider.';
+            productList.appendChild(el('li', null, reference.id + ': ' + metadataState + cause + lifecycle + source + pinState + '.' + authorityNote));
+          });
+          productSection.appendChild(productList); detail.appendChild(productSection);
+        } else if (selected.type === 'context-definition') {
+          detail.appendChild(el('p', 'detail-note explorer-authority-note', 'This context is owned by its architecture source. No ProductShape definition is linked or substituted.'));
+        }
+        var relations = el('section', 'explorer-relations'); relations.appendChild(el('h3', null, 'Authored and derived relationships'));
+        var relationList = el('ul', 'explorer-relation-list'); var relationCount = 0;
+        (publication.edges || []).filter(function (edge) { return edge.from === selectedId || edge.to === selectedId; }).forEach(function (edge) {
+          var targetId = edge.from === selectedId ? edge.to : edge.from; var target = nodeById.get(targetId);
+          if (!target) return;
+          relationCount += 1; var item = el('li'); var link = doc.createElement('a'); link.href = explorerHash(targetId, state); link.setAttribute('data-explorer-link', targetId);
+          link.appendChild(el('span', 'direction', edge.from === selectedId ? 'Outgoing' : 'Incoming'));
+          link.appendChild(doc.createTextNode(edge.relation + ' → ' + target.title + (edge.authored ? ' · authored' : ' · derived')));
+          if (!currentSet.has(targetId)) link.title = 'This related artifact is outside the active filters.';
+          item.appendChild(link); relationList.appendChild(item);
+        });
+        if (!relationCount) relations.appendChild(el('p', null, 'No typed relationships are recorded for this artifact.'));
+        else relations.appendChild(relationList);
+        detail.appendChild(relations);
+        var bodyHost = el('section', 'detail-body'); bodyHost.appendChild(el('h3', null, 'Source narrative'));
+        var bodyStatus = el('p', null, 'Loading the published source unit…'); bodyHost.appendChild(bodyStatus); detail.appendChild(bodyHost);
+        loadUnit(selected.unitKey).then(function (loadedUnit) {
+          if (routeId !== routeRequestId || !host.contains(bodyHost)) return;
+          clear(bodyHost); bodyHost.appendChild(el('h3', null, 'Source narrative'));
+          var content = el('div', 'doc-body'); content.innerHTML = loadedUnit.html; bodyHost.appendChild(content);
+        }).catch(function () {
+          if (routeId !== routeRequestId || !host.contains(bodyHost)) return;
+          clear(bodyHost); bodyHost.appendChild(el('h3', null, 'Source narrative'));
+          bodyHost.appendChild(el('p', null, 'This source unit could not be loaded. Selected metadata remains available.'));
+          var retry = doc.createElement('button'); retry.type = 'button'; retry.textContent = 'Retry source'; retry.addEventListener('click', function () { showExplorer(host, selectedId); }); bodyHost.appendChild(retry);
+        });
+      }
+      workspace.appendChild(rail); workspace.appendChild(center); workspace.appendChild(detail); host.appendChild(workspace);
+      var mobileDetailHeading = selectedId && window.matchMedia('(max-width: 600px)').matches
+        ? detail.querySelector('.detail-title')
+        : null;
+      if (mobileDetailHeading) mobileDetailHeading.scrollIntoView({ block: 'start', behavior: 'auto' });
+      search.addEventListener('input', function () {
+        state.q = search.value; writeState(selectedId, false); var position = search.selectionStart;
+        render('.explorer-field input', position);
+      });
+      statusChecks.addEventListener('change', function (event) {
+        state.statuses = Array.prototype.slice.call(statusChecks.querySelectorAll('input:checked')).map(function (input) { return input.value; });
+        writeState(selectedId, false); render('#' + event.target.id);
+      });
+      typeChecks.addEventListener('change', function (event) {
+        state.types = Array.prototype.slice.call(typeChecks.querySelectorAll('input:checked')).map(function (input) { return input.value; });
+        writeState(selectedId, false); render('#' + event.target.id);
+      });
+      if (focusSelector) {
+        var focusTarget = host.querySelector(focusSelector);
+        if (focusTarget) { focusTarget.focus(); if (cursor !== undefined && focusTarget.setSelectionRange) focusTarget.setSelectionRange(cursor, cursor); }
+      }
+    };
+    render();
+  }
+
+  function showArtifact(host, id) { showExplorer(host, id); }
 
   /* ---------- Sidebar state ---------- */
   function setFolderOpen(folder, expanded) {
@@ -774,22 +1661,26 @@ const script = String.raw`
   }
 
   /* ---------- Router ---------- */
+  var routeRequestId = 0;
   function go() {
+    routeRequestId += 1;
     var hash = location.hash || '#/';
     var host = doc.getElementById('content');
     var route = hash.split('?')[0];
+    var artifactId = parseArtifactRoute(route);
+    var explorerRoute = route === '#/explorer' || !!artifactId;
+    doc.body.classList.toggle('explorer-active', explorerRoute);
     var m = /^#\/section\/(\d{2})(?:\/(.*))?$/.exec(route);
     var supportingMatch = m ? findSupporting(byNumber[m[1]], route) : null;
-    if (m) showSection(host, m[1], supportingMatch);
-    else showOverview(host);
-    syncNav(m ? (supportingMatch ? supportingMatch.document.route : '#/section/' + m[1]) : '#/', supportingMatch ? supportingMatch.document : null);
-    var anchor = supportingMatch ? supportingMatch.anchor : m ? m[2] || '' : /^#\/([^/]*)$/.exec(route);
-    if (!m) anchor = anchor ? anchor[1] : '';
-    if (anchor) {
-      try {
-        var heading = doc.getElementById(decodeURIComponent(anchor));
-        if (heading && host.contains(heading)) heading.scrollIntoView({ block: 'start' });
-      } catch (error) { /* malformed anchors leave the document at its start */ }
+    if (artifactId) showArtifact(host, artifactId);
+    else if (route === '#/explorer') showExplorer(host);
+    else if (m) showSection(host, m[1], supportingMatch, m[2] || '');
+    else if (route === '#/' || route === '') showOverview(host);
+    else showRouteError(host, 'This route is not included in the publication.');
+    syncNav(artifactId || route === '#/explorer' ? '#/explorer' : m ? (supportingMatch ? supportingMatch.document.route : '#/section/' + m[1]) : '#/', supportingMatch ? supportingMatch.document : null);
+    if (!m) {
+      var anchor = /^#\/([^/]*)$/.exec(route);
+      if (anchor) scrollToAnchor(host, anchor[1]);
     }
   }
 
@@ -805,8 +1696,13 @@ const script = String.raw`
     }
   }
   function setAppearance(choice) {
-    var hash = (location.hash || '#/').split('?')[0];
-    var next = choice === 'auto' ? hash : hash + (hash.indexOf('?') === -1 ? '?' : '&') + 'a=' + choice;
+    var parts = (location.hash || '#/').split('?');
+    var hash = parts[0];
+    var params = new URLSearchParams(parts[1] || '');
+    params.delete('a');
+    if (choice !== 'auto') params.set('a', choice);
+    var query = params.toString();
+    var next = hash + (query ? '?' + query : '');
     location.hash = next;
   }
 
@@ -819,6 +1715,9 @@ const script = String.raw`
     input.value = '';
     runSearch('');
     input.focus();
+    loadSearchBodies().then(function () {
+      if (!dlg.hidden) runSearch(input.value);
+    });
   }
   function closeFind() {
     doc.getElementById('find').hidden = true;
@@ -881,7 +1780,8 @@ const script = String.raw`
       return;
     }
     if (event.key === 'Escape' && doc.body.classList.contains('mobile-nav-open')) { closeMobileNav(); event.preventDefault(); return; }
-    if (typing) return;
+    var explorerControl = target && target.closest && target.closest('.explorer-workspace');
+    if (typing || explorerControl) return;
     if (event.key === '/') { openFind(); event.preventDefault(); }
     else if (event.key === '?') { doc.getElementById('keys').hidden = false; event.preventDefault(); }
     else if (event.key === 'Escape') { doc.getElementById('keys').hidden = true; }
@@ -1004,6 +1904,8 @@ export function buildSnapshotHtml({
   revision,
   brandImage,
   interactive = false,
+  publication = null,
+  publicationUnits = new Map(),
 }) {
   const pageScript = script + (interactive ? `\n${nativeReaderScript}` : "");
   const brandMark = brandImage
@@ -1017,6 +1919,13 @@ export function buildSnapshotHtml({
     ...section,
     supporting: navigationBreadcrumbs(section.supporting ?? []),
   }));
+  const typedSourceByPath = new Map(
+    (publication?.nodes ?? []).map((node) => [node.source, node]),
+  );
+  const fallbackUnitHref = (key) =>
+    publication?.resources?.[key] === `units/${key}.js`
+      ? `fallback/units/${key}.html`
+      : null;
 
   const navItems = preparedSections
     .map((s) => {
@@ -1040,19 +1949,99 @@ export function buildSnapshotHtml({
     readme: {
       title: readme.title,
       description: readme.description,
-      html: readme.html,
+      ...(publication
+        ? {
+            source: readme.source,
+            unitKey: sourceUnitKey(readme.source ?? ""),
+          }
+        : { html: readme.html }),
     },
     sections: preparedSections.map((s) => ({
       number: s.number,
       title: s.title,
       description: s.description,
-      html: s.html,
-      supporting: s.supporting ?? [],
+      ...(publication
+        ? { source: s.source, unitKey: sourceUnitKey(s.source ?? "") }
+        : { html: s.html }),
+      supporting: (s.supporting ?? []).map((document) =>
+        publication
+          ? {
+              ...document,
+              unitKey: sourceUnitKey(document.source ?? ""),
+              html: undefined,
+            }
+          : document,
+      ),
       category: sectionCategory(s.number),
       icon: sectionIcon(s.number),
       code: SECTION_CODES[Number(s.number) - 1] || "SEC",
     })),
+    publication,
+    units: interactive
+      ? {}
+      : Object.fromEntries(
+          [...publicationUnits.entries()].map(([key, unit]) => [
+            key,
+            {
+              key,
+              html: unit.html,
+              digest: unit.digest,
+            },
+          ]),
+        ),
   };
+
+  const staticDocumentFallback = [readme, ...preparedSections]
+    .map((document, i) => {
+      if (!interactive)
+        return `<article id="static-${i}"><h1>${esc(document.title)}</h1>${document.html}${(
+          document.supporting ?? []
+        )
+          .map((supporting) => {
+            const artifact = typedSourceByPath.get(supporting.source);
+            return artifact
+              ? `<section><h2><a href="#static-artifact-${esc(artifact.localId)}">${esc(supporting.title)}</a></h2><p>Open the architecture artifact detail below.</p></section>`
+              : `<section><h2>${esc(supporting.title)}</h2>${supporting.html}</section>`;
+          })
+          .join("")}</article>`;
+      const key = sourceUnitKey(document.source ?? "");
+      const href = fallbackUnitHref(key);
+      const supporting = (document.supporting ?? [])
+        .map((item) => {
+          const artifact = typedSourceByPath.get(item.source);
+          const itemHref = fallbackUnitHref(
+            artifact?.unitKey ?? sourceUnitKey(item.source ?? ""),
+          );
+          if (!itemHref) return "";
+          return `<li><a href="${esc(itemHref)}">${esc(item.title)}${artifact ? ` · ${esc(artifact.id)}` : ""}</a></li>`;
+        })
+        .filter(Boolean)
+        .join("");
+      return `<article id="static-${i}"><h1>${esc(document.title)}</h1>${document.description ? `<p>${esc(document.description)}</p>` : ""}${href ? `<p><a href="${esc(href)}">Read ${esc(document.title)}</a></p>` : ""}${supporting ? `<h2>Documents and artifacts</h2><ul>${supporting}</ul>` : ""}</article>`;
+    })
+    .join("");
+  const staticArtifactFallback = publication?.nodes?.length
+    ? interactive
+      ? `<nav aria-label="Static artifacts"><h2>Architecture artifacts</h2><ol>${publication.nodes
+          .map((node) => {
+            const href = fallbackUnitHref(node.unitKey);
+            return href
+              ? `<li><a href="${esc(href)}">${esc(node.title)} · ${esc(node.id)}</a></li>`
+              : "";
+          })
+          .join("")}</ol></nav>`
+      : `<nav aria-label="Static artifacts"><h2>Architecture artifacts</h2><ol>${publication.nodes
+          .map(
+            (node) =>
+              `<li><a href="#static-artifact-${esc(node.localId)}">${esc(node.title)} · ${esc(node.id)}</a></li>`,
+          )
+          .join("")}</ol></nav>${publication.nodes
+          .map((node) => {
+            const unit = publicationUnits.get(node.unitKey);
+            return `<article id="static-artifact-${esc(node.localId)}"><h1>${esc(node.title)}</h1><p>${esc(node.summary || "")}</p>${unit?.html || "<p>Source body is unavailable in this publication.</p>"}<p><a href="#">Back to architecture documents</a></p></article>`;
+          })
+          .join("")}`
+    : "";
 
   const lines = [
     "<!DOCTYPE html>",
@@ -1060,7 +2049,8 @@ export function buildSnapshotHtml({
     "<head>",
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; ${interactive ? "frame-src 'self'; " : ""}script-src 'sha256-${createHash("sha256").update(`\n${pageScript}\n`).digest("base64")}'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">`,
+    '<link rel="icon" href="data:,">',
+    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; ${interactive ? "frame-src 'self'; " : ""}script-src ${interactive ? "'self' " : ""}'sha256-${createHash("sha256").update(`\n${pageScript}\n`).digest("base64")}'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">`,
     '<meta name="color-scheme" content="light dark">',
     `<title>ArcShape — ${esc(stackName)} arc42 Architecture Snapshot</title>`,
     `<style>\n${style}\n${nativeReaderStyle}\n</style>`,
@@ -1072,7 +2062,7 @@ export function buildSnapshotHtml({
     `<h1><a class="brand-home" href="https://arcshape.dev" target="_blank" rel="noopener noreferrer" aria-label="ArcShape public site">${brandMark}<span class="brand-title">ArcShape</span></a></h1>`,
     `<span class="project-context" title="${esc(stackName)} · arc42">${esc(stackName)} · arc42</span>`,
     revisionShort,
-    '<nav class="primary-nav" aria-label="Primary navigation"><a href="#/" data-route="#/">Overview</a></nav>',
+    `<nav class="primary-nav" aria-label="Primary navigation"><a href="#/" data-route="#/">Overview</a>${publication?.nodes?.length ? ' <a href="#/explorer" data-route="#/explorer">Artifacts</a>' : ""}</nav>`,
     '<span class="spacer"></span>',
     '<div class="appearance" role="group" aria-label="Appearance">',
     '  <button type="button" data-appearance-set="auto" aria-pressed="true">Auto</button>',
@@ -1100,7 +2090,10 @@ export function buildSnapshotHtml({
     '<button type="button" id="nav-backdrop" aria-label="Close navigation" hidden></button>',
     '<main id="main">',
     '  <div id="content"></div>',
-    `<noscript><style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe{display:none!important}</style><nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>${[readme, ...preparedSections].map((document, i) => `<article id="static-${i}"><h1>${esc(document.title)}</h1>${document.html}${(document.supporting ?? []).map((s) => `<section><h2>${esc(s.title)}</h2>${s.html}</section>`).join("")}</article>`).join("")}</noscript>`,
+    `<noscript><style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe{display:none!important}</style><nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>${staticDocumentFallback}</noscript>`,
+    staticArtifactFallback
+      ? `<noscript>${staticArtifactFallback}</noscript>`
+      : "",
     "</main>",
     "</div>",
     '<div class="dlg" id="find" role="dialog" aria-modal="true" aria-labelledby="find-title" hidden>',
@@ -1128,4 +2121,26 @@ export function buildSnapshotHtml({
     "</html>",
   ];
   return `${lines.filter((l) => l !== "").join("\n")}\n`;
+}
+
+/** Render one already-sanitized publication unit as a script-free folder fallback. */
+export function buildStaticUnitFallbackHtml(unit) {
+  if (!unit || typeof unit.title !== "string" || typeof unit.html !== "string")
+    throw new TypeError("A static fallback requires a published unit.");
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'none'; base-uri 'self'; form-action 'none'">
+<base href="../../index.html">
+<title>${esc(unit.title)} · ArcShape architecture</title>
+<style>body{font-family:system-ui,sans-serif;line-height:1.55;max-width:76rem;margin:2rem auto;padding:0 1rem;color:#1f2430}nav{margin-bottom:2rem}pre{overflow:auto}svg{max-width:100%;height:auto}.native-viewport iframe{display:none!important}</style>
+</head>
+<body>
+<nav aria-label="Publication"><a href="#/">Back to architecture overview</a></nav>
+<main><article><h1>${esc(unit.title)}</h1>${unit.summary ? `<p>${esc(unit.summary)}</p>` : ""}${unit.html}</article></main>
+</body>
+</html>
+`;
 }

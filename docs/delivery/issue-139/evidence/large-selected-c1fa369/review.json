@@ -1,0 +1,68 @@
+{
+  "schema": "arcshape/a11-l-selected-body-review-v1",
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "source": "c1fa369a101bf5e801c19d2078d8936e0e0755c4",
+  "packageTree": "7d36df34ce00643fb10274cbba2942fcf3380119",
+  "independentReview": "Sol READY for bounded L-browser functional evidence at c1fa369; observed scope and accounting limits retained.",
+  "result": "Two engines pass zero-initial-unit, one-selected-unit, matching rendered text and reuse on reselection.",
+  "sourcePreservation": "12,002 seed files and 13 reader README additions retain expected byte lengths and SHA256; no missing/extra files or saved graph cache.",
+  "accounting": {
+    "indexContentLength": 43605222,
+    "indexInterpretation": "Declared static Content-Length, not measured browser retained body or wire transfer.",
+    "selectedUnitReceivedBodyBytes": 6915,
+    "selectedInterpretation": "Actual browser response body length, not measured wire transfer.",
+    "fullRenderedBodyMatchesGeneratedUnitField": "Raw report field means full rendered TEXT comparison with expected generated unit text; no HTML-byte equality or visual readability is inferred."
+  },
+  "qualification": "Single functional HTTP/non-root folder sample per engine, programmatic routes, reused independently verified installed package. Not SLO, human, physical-device, clean-install or full-platform qualification.",
+  "collectorFailures": "Two initial collection attempts stopped because Chromium evicted the 44 MB response from inspector cache. Final collector records static Content-Length for index and actual body bytes for the selected unit. No product page error is inferred from collector failures.",
+  "screenshots": "Root visually inspected Chromium and Firefox at 1920x1080 selected states. This is separate from human reader acceptance.",
+  "files": {
+    "build.json": {
+      "bytes": 3157,
+      "sha256": "5e7903e37cb8bb64079eb13b3323aca06b6d120c5820355f98ab57b3e7534376"
+    },
+    "package-verification.json": {
+      "bytes": 97284,
+      "sha256": "7dd2680b30398b8b51fecfe7e3b59f5c4a0e3fe2b2fa5558c87b550e47f001e5"
+    },
+    "browser-report.json": {
+      "bytes": 108808,
+      "sha256": "325dd662736ddd34071384c0c883e6d69d404cc35d0f8fc868fed53f292bdb13"
+    },
+    "source-verification.json": {
+      "bytes": 309,
+      "sha256": "fa1aed37d68b38760b0368a0ece5090c96c43b773e55a9761f4d809f6c0e2cd1"
+    },
+    "build.log": {
+      "bytes": 462,
+      "sha256": "abe25828cdf5b53cd178ce5efe435c2be1d7f07c371c1b924daf0e9d7db9f500"
+    },
+    "browser.log": {
+      "bytes": 323,
+      "sha256": "9c7f9607f0a4dd0d240a000ca6be4c04b79ae2747906eb158d07d2fb39e5eda6"
+    },
+    "collector-failure.json": {
+      "bytes": 578,
+      "sha256": "0a86fbffce0da4a83d4cb68daeca57c1a3363171a5cc75e05677a26cc8118740"
+    },
+    "browser-attempt1.log": {
+      "bytes": 376,
+      "sha256": "6e1a85ef53561bec910c922c4b1270567d7e74300fe02e73772e2e66b6ddd141"
+    },
+    "browser-attempt2.log": {
+      "bytes": 376,
+      "sha256": "0101a956894fe44d9a638df06145babd64525cd41ce1f11c4996ba665f88c383"
+    },
+    "chromium-1920-l-selected.png": {
+      "bytes": 546390,
+      "sha256": "c7cb2b567c24871970d1e5fdd8b4cc18467048e436036dd531f3b49b1e3c9be1"
+    },
+    "firefox-1920-l-selected.png": {
+      "bytes": 513873,
+      "sha256": "8997ed5f5906ffd9fa0c8b12ac7087de25ef3714cad09b45bf1301fdf64eb331"
+    }
+  }
+}

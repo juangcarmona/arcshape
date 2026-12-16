@@ -1,0 +1,60 @@
+
+> test
+> vitest run tests/architecture-queries.test.mjs --reporter=default
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+ ✓ tests/architecture-queries.test.mjs (54 tests) 62386ms
+     ✓ keeps CLI sync inventory output equal to the async library query  694ms
+     ✓ reuses verified graph source bytes for impact with exact async API output  572ms
+     ✓ reports searched roots and tags in bounded metadata without source bodies  1003ms
+     ✓ reports the complete minimum when a page cannot fit the requested byte budget  368ms
+     ✓ uses the independent F-CORE expected paths for decision selection and omits unrelated views and default history  838ms
+     ✓ counts every selected decision omitted by the page limit and reconstructs the full context  1945ms
+     ✓ keeps decision coverage incomplete on every page when earlier required evidence is unresolved  5369ms
+     ✓ leaves hidden, ignored, untracked, index, cache, ignore, and checkpoint state unchanged  536ms
+     ✓ A03 AC5 discovers a new untracked artifact from stale index state without writing  939ms
+     ✓ bounds serialized UTF-8 output and advances a snapshot-bound cursor  676ms
+     ✓ rejects a cursor after the source inventory changes  377ms
+     ✓ binds list cursors to exact case-folded search substrings  581ms
+     ✓ keeps oversized selected bodies out of budgeted output and reports the omission  381ms
+     ✓ keeps raw evidence pin states separate and legacy coverage incomplete  866ms
+     ✓ keeps required decisions incomplete when filters hide current or unknown inputs  542ms
+     ✓ keeps canonical decision bindings and unknown scope visible  1560ms
+     ✓ caps interactive graph edges while keeping bulk as the explicit full export  405ms
+     ✓ keeps compact graph budget failures within the requested UTF-8 limit  338ms
+     ✓ caps discovery at twenty items and terminates cyclic traversal with progressing graph cursors  738ms
+     ✓ binds graph cursors to their canonical root identity  1181ms
+     ✓ accepts a declared partial section profile without treating unlisted discovered sources as cleared  402ms
+     ✓ retries impact from a fresh graph after a provider-time source edit  962ms
+     ✓ rejects impact cursors after current, proposal, or historical provenance changes  2108ms
+     ✓ filters graph queries by compiler-emitted endpoint and inverse relation names  416ms
+     ✓ returns named bounded errors for malformed options and unknown identities  894ms
+     ✓ keeps unknown impact reports within JSON and text response budgets  723ms
+     ✓ prints historical changes, citations, coverage and continuation in text mode  451ms
+     ✓ compares committed F-HISTORY changes and a dirty working proposal against an independent manifest  1365ms
+     ✓ explains independent F-CORE impact paths with typed relations and compact global rules  952ms
+     ✓ caps unique impact identities across current and historical graphs  2695ms
+     ✓ bounds deterministic global-rule candidates without expanding a Cartesian graph  10395ms
+     ✓ loads ProductShape metadata only on explicit current-state requests  1629ms
+     ✓ uses the qualified public ProductShape CLI for current impact metadata only  4166ms
+     ✓ filters graph queries by compiler-emitted endpoint and inverse relation names  468ms
+     ✓ reports explicit unavailable history and product providers without claiming completeness  340ms
+     ✓ resolves native citation pins independently in before, current and proposed states  366ms
+     ✓ retains independently expected F-CORE paths and consumers when a guarded proposal removes an interface  730ms
+     ✓ keeps the optional product provider unloaded by default and unavailable when requested  533ms
+     ✓ applies guarded proposal removals and classifies field and edge changes  437ms
+     ✓ returns partial current impact for stale and missing proposal guards  1355ms
+     ✓ validates canonical F-CORE replacements through impact with scoped citations  1693ms
+     ✓ retains located required bindings in ordinary and decision context without loading the provider  1011ms
+     ✓ expands a shared product body once and requires each consumer's matching current citation  1868ms
+     ✓ keeps failed or mis-scoped public provider results from completing required bindings  2325ms
+     ✓ accounts separately for capped references and public context/citation operations  762ms
+     ✓ bounds the complete product context and retries the whole query after provider-time source changes  2230ms
+
+ Test Files  1 passed (1)
+      Tests  54 passed (54)
+   Start at  14:27:56
+   Duration  64.21s (transform 1.26s, setup 0ms, import 1.55s, tests 62.39s, environment 0ms)
+

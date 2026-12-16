@@ -1,0 +1,18 @@
+{
+  "source": "a4b6a5799d50379f3f55a4c56ed42b769ef41c66",
+  "integratedSource": "2450676ca0c5304c6de79b48e49794ad10808481",
+  "review": "Sol admits whole task 2.4 conditional on integrated PASS; fulfilled by this retained run.",
+  "passed": 1,
+  "log": "integrated.log",
+  "logSha256": "bbfd41bfac8402aef69b6b624f2966c5ae338a6bf15b865bc26ab19e46355bac",
+  "coverage": [
+    "Literal before-only incoming part-of path after current edge removal.",
+    "Pinned consumer retained at the historical revision after current consumer deletion.",
+    "Historical revision and independent current lifecycle provenance.",
+    "Prior 5d47663 and existing cases supply current/stale/missing/malformed/unsupported/unavailable observations, guarded removals and independent navigation."
+  ],
+  "limits": [
+    "No packed/platform or latency qualification is implied.",
+    "Other historical-source and retry tasks remain open."
+  ]
+}

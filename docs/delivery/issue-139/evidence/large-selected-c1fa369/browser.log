@@ -1,0 +1,2 @@
+{"browser":"chromium","nodes":10000,"initialBodyRequests":0,"selectedBodyRequests":1,"bodyMatch":true,"reselectionRequests":1,"overviewMs":1276,"selectedMs":342}
+{"browser":"firefox","nodes":10000,"initialBodyRequests":0,"selectedBodyRequests":1,"bodyMatch":true,"reselectionRequests":1,"overviewMs":1533,"selectedMs":681}

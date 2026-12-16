@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 15 skipped (16)
+   Start at  12:42:54
+   Duration  7.22s (transform 771ms, setup 0ms, import 1.34s, tests 5.56s, environment 0ms)
+

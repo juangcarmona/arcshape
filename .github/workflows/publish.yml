@@ -98,6 +98,8 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
+      - name: Cache pinned peer package for offline packed-export test
+        run: npm run test:prepare-offline-export-cache
       - run: npm test
       - run: npm run build
       - run: npm run security:audit

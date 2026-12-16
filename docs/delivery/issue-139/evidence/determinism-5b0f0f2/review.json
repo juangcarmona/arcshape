@@ -1,0 +1,16 @@
+{
+  "source": "fc6d66361d8ce5b456d396ed25a26fc9399ccbad",
+  "reviewedWorker": "5b0f0f25c7be1d0f1e8247b4b5847afdd9aa52a5",
+  "task": "2.3",
+  "review": "Sol confirmed the whole task against the actual CLI test and provenance producer. Root independently ran the integrated test.",
+  "results": {
+    "passed": 1,
+    "durationSeconds": 11.95
+  },
+  "coverage": "Real fixture Git commit; full folder path/digest inventories and complete snapshot bytes identical across repeated builds; unchanged HEAD during dirty config and source edits; independent scope/config versus inventory/content fingerprints; graph/compiler/contract/renderer/revision provenance and no canonical clock fields.",
+  "limits": "Source-level CLI correctness; no scale, browser latency, platform, real-reader or stable-release qualification.",
+  "raw": {
+    "file": "integrated-determinism.log",
+    "sha256": "32e71fa0563952581fd8cf277dce41c3e5ea37a24459dcebc9320fdfa8ad9eb9"
+  }
+}

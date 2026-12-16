@@ -8,10 +8,14 @@
     "./*": "./*",
     "./architecture-artifacts": "./src/architecture-artifacts/index.mjs",
     "./architecture-artifacts/registry": "./src/architecture-artifacts/registry.mjs",
+    "./architecture-artifacts/graph": "./src/architecture-artifacts/graph.mjs",
+    "./architecture-artifacts/citations": "./src/architecture-artifacts/citations/index.mjs",
     "./architecture-artifacts/schemas/v1/artifact.schema.json": "./src/architecture-artifacts/schemas/v1/artifact.schema.json",
     "./architecture-artifacts/schemas/v1/project.schema.json": "./src/architecture-artifacts/schemas/v1/project.schema.json",
     "./architecture-artifacts/citations/digest-v1": "./src/architecture-artifacts/citations/digest-v1.mjs",
-    "./architecture-artifacts/evidence/digest": "./src/architecture-artifacts/evidence/digest.mjs"
+    "./architecture-artifacts/evidence/digest": "./src/architecture-artifacts/evidence/digest.mjs",
+    "./architecture-artifacts/queries": "./src/architecture-artifacts/queries.mjs",
+    "./product-provider-v1": "./src/product-provider-v1.mjs"
   },
   "repository": {
     "type": "git",
@@ -31,6 +35,7 @@
   "files": [
     "src/",
     "assets/",
+    "ADOPTION.md",
     "README.md",
     "LICENSE"
   ],
@@ -48,6 +53,7 @@
     "jsdom": "27.4.0",
     "marked": "15.0.12",
     "mermaid": "12.2.0",
+    "parse5": "8.0.1",
     "puppeteer": "25.16.0",
     "yauzl": "3.4.0"
   }

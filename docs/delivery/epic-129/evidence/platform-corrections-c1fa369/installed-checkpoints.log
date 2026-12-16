@@ -1,0 +1,15 @@
+
+> test
+> vitest run tests/export-compatibility-packed.test.mjs -t installed CLI interruption
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-candidate/arcshape
+
+{"event":"packed-upgrade-interruption-checkpoint","node":"v22.22.1","execPath":"/usr/bin/node","platform":"linux","checkpoint":"prepared"}
+{"event":"packed-upgrade-interruption-checkpoint","node":"v22.22.1","execPath":"/usr/bin/node","platform":"linux","checkpoint":"published"}
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 10 skipped (12)
+   Start at  17:29:29
+   Duration  53.19s (transform 91ms, setup 0ms, import 140ms, tests 52.76s, environment 0ms)
+

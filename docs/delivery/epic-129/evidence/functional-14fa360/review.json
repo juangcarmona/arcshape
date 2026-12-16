@@ -1,0 +1,50 @@
+{
+  "sourceBase": "ee856e5ba39e3ee41cd12e7e59742dec2d215c1d",
+  "integratedSource": "14fa3606ac334068db375a159a5c43b3ea3f6e54",
+  "review": "Independent Sol functional/API source review: all four slices ready within their tested scope; no material source defects.",
+  "checks": [
+    {
+      "name": "citation-asof",
+      "source": "5d47663a64cef56247913b314eb36bc8bc592031",
+      "passed": 1,
+      "log": "citation-asof.log",
+      "sha256": "fd944c7cf89ca5e271cc6e3befd2ba63929a44b3d65bfe38fc0cd9c753f71e19"
+    },
+    {
+      "name": "impact-retry-cursors",
+      "source": "932cc573ede5e9b6d6c912baeda1161292897e1d",
+      "passed": 2,
+      "log": "impact-retry-cursors.log",
+      "sha256": "da8cdfe2f828d2a5d7222a1d40e325996986fa95c1abe4a6e3013d49f2917bbc"
+    },
+    {
+      "name": "packed-provider",
+      "source": "9aee8a37aeb3f95ae65be2cb99295561b51b1723",
+      "passed": 1,
+      "log": "packed-provider.log",
+      "sha256": "905f0a5b055835dfe88969f17c62c22c2f7b009cf125b4e7f14e5729b712df2c"
+    },
+    {
+      "name": "publication-root",
+      "source": "174cb9f0fb4e4c62eb0a4f2ad448f8e666968527",
+      "passed": 2,
+      "log": "publication-root.log",
+      "sha256": "a07c6781b501e2963da326a3db65303ee76cbbd625e891189b7373e5bb2016a0"
+    },
+    {
+      "name": "integrated-queries",
+      "source": "14fa3606ac334068db375a159a5c43b3ea3f6e54",
+      "passed": 54,
+      "log": "integrated-queries.log",
+      "sha256": "62f6029a3acd0051e95d63e66cd7db3e8bc417a8ff9d90bdaf18cc83e483dada"
+    }
+  ],
+  "sourceParity": "Exact production packages, scripts, workflows, package/lock and TypeScript configuration equal ee856e5; packed and publication test files equal their frozen reviewed workers.",
+  "limits": [
+    "Impact task 2.4 remains open pending a discriminating historical-only incoming path and consumer test.",
+    "Impact task 3.2 remains open for history-read mutation and repeated SOURCE_CHANGED observations.",
+    "Packed provider task 4.2 remains open for Windows and the remaining integration criteria. This case does not independently observe network activity or default subprocess count.",
+    "Publication temporary-root correction passed Linux only; hosted macOS confirmation remains pending.",
+    "No performance threshold, stable eligibility, real-reader outcome, release or deployment is claimed."
+  ]
+}

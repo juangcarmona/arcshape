@@ -1,0 +1,63 @@
+{
+  "worker": "808065a3041c613afce3d614563103838895d6cc",
+  "integrated": "67f11b3f976c4197c5f7ddcbef5fec7ca5053571",
+  "parity": "git diff between worker and integration for both source files exits 0",
+  "sourceFiles": {
+    "packages/cli/src/arc42-site/shell.mjs": "d2655cd57881458be94a8a2e28ae4331cfab793472332d79e4d6cf56a8518351",
+    "tests/architecture-publication.test.mjs": "aa1af779a6ba18d6b68e562c1b5715a67b049712e8b6e422fe14b5b430502562"
+  },
+  "review": "Sol READY at exact worker, conditional on final focused batch; final batch passed.",
+  "verification": {
+    "runner": "npm test -- --reporter=default tests/architecture-publication.test.mjs -t 'matches the admitted F-CORE graph and excludes consumer bodies in both build modes|keeps rendered neighborhoods within the node and relationship caps|keeps a synthetic long-title selection and its lifecycle reachable on mobile at enlarged text'",
+    "passed": 3,
+    "unrelatedSkipped": 14,
+    "testSeconds": 97.35,
+    "journeys": "Chromium and Firefox, folder and snapshot, file and non-root static HTTP (8 combinations)",
+    "otherCases": [
+      "120-node/300-edge caps",
+      "mobile long-title and enlarged text"
+    ],
+    "staticChecks": [
+      "changed-file Prettier",
+      "changed-file ESLint",
+      "git diff --check"
+    ],
+    "rawOutput": "Reported by the implementation agent from the runner tool output; a standalone raw log was not retained. The earlier 7df0be2 log is superseded and is not evidence for this passing run.",
+    "versions": {
+      "node": "v22.22.1",
+      "chromium": "156.0.8078.4",
+      "firefox": "157.0"
+    }
+  },
+  "behavior": [
+    "Quiet overview; focused direct relationships on pointer or keyboard preview.",
+    "Relationships, labels, family, source and layout controls persist in the URL.",
+    "Deterministic neighborhood tiers and separated side ports; optional grid layout.",
+    "Closing detail restores the originating visible node or overview fallback as the sole tab entry, within the viewport.",
+    "Text relations and original node/edge caps remain available."
+  ],
+  "screenshots": {
+    "chromium-1440-overview.png": {
+      "sha256": "763187c3ebe62decc10826f85d9d0624ba34729e980210ed8a6ea7e0e7719f0e",
+      "capturedAtEpoch": 1797436142.5331721
+    },
+    "chromium-1920-selected.png": {
+      "sha256": "32d8f4d318fd8af9a35c18dba2042fe737cf78d3bdeab9bd7ac9398d9103c90f",
+      "capturedAtEpoch": 1797436148.1592
+    },
+    "chromium-360-touch.png": {
+      "sha256": "bbc6375c92d9788cae1467733bed3c7faa89e6559294e435010cba341849051e",
+      "capturedAtEpoch": 1797436149.9612088
+    },
+    "firefox-1920-selected.png": {
+      "sha256": "080806bbdee9bb59a17c867800abfda3a254666a090649b7374bf1cbc396bfa6",
+      "capturedAtEpoch": 1797436185.2363837
+    }
+  },
+  "limits": [
+    "Functional checks do not qualify S/L latency, human comprehension or stable publication.",
+    "Explicit All mode and high-degree neighborhoods can still contain crossings; controls filter their display.",
+    "Safari/WebKit excluded by owner choice.",
+    "Hosted checks for this follow-up have not run yet."
+  ]
+}

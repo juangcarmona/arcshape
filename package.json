@@ -11,6 +11,7 @@
     "lint": "eslint packages/cli/src scripts tests e2e playwright.config.mjs eslint.config.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:prepare-offline-export-cache": "node scripts/prepare-offline-export-cache.mjs",
     "verify": "npm run check:architecture-artifact-schemas && npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
     "test:e2e": "playwright test",
     "test:mutation": "stryker run",

@@ -1,0 +1,32 @@
+{
+  "source": "31b3e2a3b4fc07cb9bf682ef077487fbef7b38c1",
+  "reviewedWorkers": [
+    "99dc0c78b78b889b319fc0b13f286a7af2445ca9",
+    "7235df8734e6064d30c9778b3a6c3b5ae8f5a110"
+  ],
+  "review": "Sol confirmed the whole task 2.5 and the final limitation wording. Root inspected the diff and independently ran affected integration tests.",
+  "task": "2.5",
+  "results": [
+    {
+      "files": 2,
+      "passed": 8,
+      "seconds": 7.94
+    },
+    {
+      "files": 3,
+      "passed": 18,
+      "seconds": 7.31
+    }
+  ],
+  "scope": "Authored source and vault links remain byte-preserved. Mocked multipage Confluence remaps file targets and retains authored fragments. Single-page links remain authored paths with a visible limitation. External projections disclose unsupported Explorer routes and interactions. Remote Confluence heading conventions, fragment resolution and real service acceptance remain unverified.",
+  "raw": [
+    {
+      "file": "upgrade-mapping.log",
+      "sha256": "46ed019a35f355dba3a6698d784e30088d4192c6d3eee0bd4808039daba964dd"
+    },
+    {
+      "file": "adapters.log",
+      "sha256": "935be0b1f98bf1db507a68b5080c188e2473e1353fbfed0298b407c6d6985760"
+    }
+  ]
+}

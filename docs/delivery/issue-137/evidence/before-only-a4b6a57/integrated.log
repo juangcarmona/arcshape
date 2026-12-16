@@ -1,0 +1,15 @@
+
+> test
+> vitest run tests/architecture-queries.test.mjs -t before-only incoming --reporter=default
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+ ✓ tests/architecture-queries.test.mjs (56 tests | 55 skipped) 511ms
+     ✓ retains before-only incoming paths and removed pinned consumers in history  507ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 55 skipped (56)
+   Start at  14:33:20
+   Duration  2.50s (transform 1.44s, setup 0ms, import 1.71s, tests 511ms, environment 0ms)
+

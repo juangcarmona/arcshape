@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-133-impact-cache
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 45 skipped (48)
+   Start at  12:34:30
+   Duration  3.13s (transform 813ms, setup 0ms, import 1.06s, tests 1.75s, environment 0ms)
+

@@ -1,0 +1,54 @@
+{
+  "source": "6f6643d22d3303c7f6d8d4323de68344f30f762e",
+  "workers": [
+    "9f9e0e48f3180827fe097c1af250f8381edd1f36",
+    "9b6ed4f5ace10f90c8b4c22ffa8e2e4dc5d9f287",
+    "0db48c1aa03e4b19c18a1e1f3d053612500a5b18"
+  ],
+  "review": "Sol confirmed whole tasks2.2/3.1 after correcting Close focus fallback and synchronizing complete return-focus and selected-detail predicates. Root inspected source and independently ran affected integration journeys.",
+  "results": {
+    "files": 2,
+    "passed": 5,
+    "skipped": 10,
+    "seconds": 57.22
+  },
+  "browserScope": "Legacy/true-empty case uses Chromium. F-CORE metadata/filter/interaction, 175-node hard-cap, enlarged mobile and moved-identity routing cases use Chromium and Firefox. Detailed Explorer interactions use folder static hosting; routing adds the existing file/snapshot route checks. This is not the full6.2 cross-mode matrix.",
+  "behavior": {
+    "initialFcore": {
+      "visibleNodes": 8,
+      "totalNodes": 25,
+      "visibleRelationships": 28,
+      "totalRelationships": 88
+    },
+    "maximumNeighborhood": {
+      "fixtureNodes": 175,
+      "visibleNodes": 120,
+      "visibleRelationships": 300
+    },
+    "counts": "Matching, visible, off-view and filtered counts remain distinct. OR within and AND across metadata groups. No initial/hover body load. Complete text relationship list remains available."
+  },
+  "visualScope": "Root inspected the initial eight-node overview and capped-neighborhood screenshots. The initial view is clearer; the 120/300 stress graph remains dense and does not establish readability of every graph label. Text relationships provide the complete alternative.",
+  "limits": "No whole6.2, fullS/L timing, impact completeness or human comprehension qualification.",
+  "raw": [
+    {
+      "file": "integrated-browser.log",
+      "sha256": "f94e6791327cbba9eb61aacfde311b8b07714bcf9cf76815253db95bac51cd2e"
+    },
+    {
+      "file": "chromium-1440-initial-overview.png",
+      "sha256": "063990fd637db98f29e3aa5029c310bf208e255a19e39474b8203667ba35e148"
+    },
+    {
+      "file": "chromium-bounded-neighborhood.png",
+      "sha256": "be63e086cdb57c41f2a3bc30ded8471464d487df1309f4f54fe02b20b87b4ad2"
+    },
+    {
+      "file": "firefox-1440-initial-overview.png",
+      "sha256": "a5fecb25f5054a1ee6b6c4b7d4a89aedadff158b1fcb54b92a75ea57b3b4dc89"
+    },
+    {
+      "file": "firefox-bounded-neighborhood.png",
+      "sha256": "8b479f9018383e2655c3feddd4f909a153fa1729e78b23f1246d7f4537a3f188"
+    }
+  ]
+}

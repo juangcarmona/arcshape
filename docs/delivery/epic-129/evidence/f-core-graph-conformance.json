@@ -1,0 +1,92 @@
+{
+  "sourceRevision": "754ff0866d076d5971b7cb413393644b7ac2eaaa",
+  "reviewedCoreRevision": "855fc7313745b2342f496fb2cb5dd782fb27708c",
+  "manifestSha256": "e972a516c29b9ee3a555e1727c4fc517cb549b50af425f5344d1ba1b542c7b4b",
+  "checks": [
+    {
+      "name": "Canonical F-CORE identities and independently authored edge oracle",
+      "result": "passed",
+      "nodes": 25,
+      "authoredEdges": 44,
+      "derivedEdges": 44
+    },
+    {
+      "name": "Representative documented inverse relationships",
+      "result": "passed",
+      "examples": 5
+    },
+    {
+      "name": "Repeated compilation and opposite file creation order give byte-identical graph JSON",
+      "result": "passed",
+      "graphSha256": "6c75c74632932d3da7c7aec692013f0088617ef14af1063d5f4f5398f909a361"
+    },
+    {
+      "name": "Moving unchanged interface preserves identity, content digest and authored topology",
+      "result": "passed"
+    },
+    {
+      "name": "Deleting moved interface fails with located referring source/field diagnostics",
+      "result": "passed",
+      "diagnostics": [
+        {
+          "code": "RELATIONSHIP_TARGET_MISSING",
+          "file": "docs/architecture/f-core/ADR-0000.md",
+          "field": "decides-for",
+          "message": "Target 'IF-RESERVE' does not resolve."
+        },
+        {
+          "code": "RELATIONSHIP_TARGET_MISSING",
+          "file": "docs/architecture/f-core/ADR-0001.md",
+          "field": "decides-for",
+          "message": "Target 'IF-RESERVE' does not resolve."
+        },
+        {
+          "code": "RELATIONSHIP_TARGET_MISSING",
+          "file": "docs/architecture/f-core/ADR-0002.md",
+          "field": "decides-for",
+          "message": "Target 'IF-RESERVE' does not resolve."
+        },
+        {
+          "code": "RELATIONSHIP_TARGET_MISSING",
+          "file": "docs/architecture/f-core/BLK-reservation.md",
+          "field": "implements-interfaces",
+          "message": "Target 'IF-RESERVE' does not resolve."
+        },
+        {
+          "code": "RELATIONSHIP_TARGET_MISSING",
+          "file": "docs/architecture/f-core/CONCEPT-idempotency.md",
+          "field": "applies-to",
+          "message": "Target 'IF-RESERVE' does not resolve."
+        },
+        {
+          "code": "CONNECTION_INTERFACE_INVALID",
+          "file": "docs/architecture/f-core/CONN-reservation.md",
+          "field": "destination.interface",
+          "message": "Endpoint interface must resolve to an interface."
+        },
+        {
+          "code": "RELATIONSHIP_TARGET_MISSING",
+          "file": "docs/architecture/f-core/CONSTRAINT-idempotency.md",
+          "field": "applies-to",
+          "message": "Target 'IF-RESERVE' does not resolve."
+        },
+        {
+          "code": "RELATIONSHIP_TARGET_MISSING",
+          "file": "docs/architecture/f-core/VIEW-runtime.md",
+          "field": "includes",
+          "message": "Target 'IF-RESERVE' does not resolve."
+        },
+        {
+          "code": "RELATIONSHIP_TARGET_MISSING",
+          "file": "docs/architecture/f-core/VIEW-structure.md",
+          "field": "includes",
+          "message": "Target 'IF-RESERVE' does not resolve."
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Independent local Linux conformance probe, not full issue closure, platform or performance qualification.",
+    "Derived-edge manifest supplies representative examples only."
+  ]
+}

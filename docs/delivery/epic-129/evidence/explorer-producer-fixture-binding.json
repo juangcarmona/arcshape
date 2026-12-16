@@ -1,0 +1,206 @@
+{
+  "schema": "arcshape/explorer-producer-fixture-binding-v1",
+  "scope": "Issue 140 task 1.2 producer-fixture binding only; no performance or whole-task qualification.",
+  "sourceRevision": "ad7a0b95b9ddd41c24f5e9ce9fba6c4e492d4b7d",
+  "sourceHashes": {
+    "performanceSeedGeneratorSha256": "86ad13598723dd1f8379c167163fbab1e3379f81a19410f2e0ff163e1353c49e",
+    "architectureGraphSha256": "19eab8692896653ad7f2262bd9b6cf5658933a08952523eed31985531eca5255",
+    "publicationProducerSha256": "43c6e66c6fb0f1f383dd77ec682b85ba21698390d10c8b9d5f3edaba3b41add3",
+    "fcoreExpectedRelationsSha256": "e972a516c29b9ee3a555e1727c4fc517cb549b50af425f5344d1ba1b542c7b4b"
+  },
+  "sAndL": {
+    "generatorSourceMatchesInstalledDiagnosticRevision85d4": true,
+    "historicalDiagnostic": "installed-bounded-diagnostics-85d4.json",
+    "generationCommands": [
+      "node scripts/architecture-performance-seed.mjs --profile S --out /tmp/arcshape-140-full-producer-fixture/S",
+      "node scripts/architecture-performance-seed.mjs --profile L --out /tmp/arcshape-140-full-producer-fixture/L"
+    ],
+    "generationRawOutputs": [
+      "/tmp/arcshape-140-full-producer-fixture/generate-S.stdout",
+      "/tmp/arcshape-140-full-producer-fixture/generate-L.stdout"
+    ],
+    "apiCheck": "Freshly generated fixture -> compileArchitectureGraph(root) -> selectArchitectureLifecycle(graph, { statuses: ['current','proposed','superseded'] }) -> createArchitecturePublication({ graph: selected.graph, statuses: ['current','proposed','superseded'], capability: 'snapshot' }).",
+    "result": {
+      "S": {
+        "generatorVersion": "1.2.0",
+        "seed": "arcshape-a14-perf-seed-v1",
+        "manifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+        "inventorySha256": "4b95d27da3b9ef87d30213ea6634d2f3374e6048fff05e7ba48c0e2ebdacc2dd",
+        "fileCount": 1202,
+        "artifactCount": 1000,
+        "authoredRelationshipCount": 5000,
+        "consumerCount": 200,
+        "authoredBytes": 7564087,
+        "graphTypedArtifactCount": 1000,
+        "graphInventoryFileCount": 1200,
+        "sourceStates": {
+          "current": 1000,
+          "proposed": 0,
+          "superseded": 0
+        },
+        "publication": {
+          "schema": "arcshape/publication-v1",
+          "selectedStatuses": ["current", "proposed", "superseded"],
+          "typedArtifactCount": 1000,
+          "nodeStates": {
+            "current": 1000,
+            "proposed": 0,
+            "superseded": 0
+          },
+          "unitBodyCount": 0
+        }
+      },
+      "L": {
+        "generatorVersion": "1.2.0",
+        "seed": "arcshape-a14-perf-seed-v1",
+        "manifestSha256": "e38899b3e9cd97d49a2c7d754c0082d82224d2343ff94acd5ec33748c1764447",
+        "inventorySha256": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46",
+        "fileCount": 12002,
+        "artifactCount": 10000,
+        "authoredRelationshipCount": 50000,
+        "consumerCount": 2000,
+        "authoredBytes": 64536604,
+        "graphTypedArtifactCount": 10000,
+        "graphInventoryFileCount": 12000,
+        "sourceStates": {
+          "current": 10000,
+          "proposed": 0,
+          "superseded": 0
+        },
+        "publication": {
+          "schema": "arcshape/publication-v1",
+          "selectedStatuses": ["current", "proposed", "superseded"],
+          "typedArtifactCount": 10000,
+          "nodeStates": {
+            "current": 10000,
+            "proposed": 0,
+            "superseded": 0
+          },
+          "unitBodyCount": 0
+        }
+      }
+    },
+    "rawOutput": "/tmp/arcshape-140-full-producer-fixture/publication-api-check.json"
+  },
+  "fCoreReviewBuild": {
+    "fixture": "Current package example artifacts copied into a temporary 12-section reader fixture; no source files modified.",
+    "expectedManifest": "packages/cli/src/templates/architecture/examples/f-core/expected-relations.json",
+    "commands": [
+      "node packages/cli/src/bin/arcshape.mjs site build --docs docs/architecture --format interactive --out <out>/folder --site-base /preview/docs/ --status current --status proposed --status superseded --diagram-engine mermaid",
+      "node packages/cli/src/bin/arcshape.mjs site build --docs docs/architecture --format snapshot --out <out>/snapshot.html --status current --status proposed --status superseded --diagram-engine mermaid"
+    ],
+    "result": {
+      "schema": "arcshape/publication-v1",
+      "selectedStatuses": ["proposed", "current", "superseded"],
+      "nodeCount": 25,
+      "lifecycleCounts": {
+        "current": 23,
+        "proposed": 1,
+        "superseded": 1
+      },
+      "expectedAuthoredEdgeCount": 44,
+      "folderAuthoredEdgeCount": 44,
+      "snapshotAuthoredEdgeCount": 44,
+      "folderUnits": 38,
+      "folderUnitResourceFiles": 38,
+      "snapshotUnits": 38,
+      "folderAndSnapshotIdentitySetsEqual": true,
+      "folderAndSnapshotLifecycleCountsEqual": true,
+      "folderPublicationSha256": "231921bdd2f5144248af86d9b2dc5143293a648c9522ddf4ce9d77547a1b18f4",
+      "snapshotHtmlSha256": "1573e039ab8dde897722652ce08ffa261d9ab8bc6ed13eaa2b3d6d89d5e2d1a6"
+    },
+    "rawOutput": "/tmp/arcshape-140-full-producer-fixture/fcore-review-final.stdout"
+  },
+  "failedAttempt": {
+    "command": "npx vitest run tests/architecture-publication.test.mjs -t \"matches the admitted F-CORE graph and excludes consumer bodies in both build modes\"",
+    "result": "failed after its publication assertions, when the combined test entered its browser journey",
+    "error": "Firefox could not load libgtk-3.so.0",
+    "rawStdout": "/tmp/arcshape-140-full-producer-fixture/fcore-publication-test.stdout",
+    "rawStderr": "/tmp/arcshape-140-full-producer-fixture/fcore-publication-test.stderr",
+    "usedAsPassingEvidence": false
+  },
+  "limits": [
+    "S/L graph-level publication API checks intentionally supplied no rendered units; they bind counts and lifecycle metadata, not full-size body-resource rendering.",
+    "The S/L diagnostic timings remain bound to installed package source revision 85d4 and are historical diagnostics, not current runtime qualification.",
+    "No full 5/100/10 performance protocol, browser matrix, latency claim, or human qualification was run.",
+    "A filtered existing F-CORE publication test reached its browser journey and failed to launch Firefox because libgtk-3.so.0 is unavailable; this failed run is not used as passing evidence. Direct no-browser CLI folder and snapshot builds above passed their identity, edge, unit, and lifecycle checks.",
+    "This is retrospective evidence and cannot establish that fixture binding preceded earlier browser work; task 1.2 remains unchecked pending review."
+  ],
+  "review": {
+    "worker": "e8550a868059b8ea7135c041dce432cf89da4881",
+    "result": "Sol admitted this as partial fixture evidence. Root corrected S/L status ordering to the retained raw API result; no whole-task checkbox or chronology claim.",
+    "harnessCorrections": "Two preliminary F-CORE helper runs had incorrect expected ID prefixing and status order. Their assertion failures are retained; the final helper compares the oracle qualified IDs and the requested status set correctly.",
+    "raw": [
+      {
+        "file": "fixture-binding-e8550a8/generate-S.stdout",
+        "sha256": "a586ec03768e6882edb4f14a63e95d6fc0af90af267f3b54ccfc6f41c4c61687"
+      },
+      {
+        "file": "fixture-binding-e8550a8/generate-S.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "fixture-binding-e8550a8/generate-L.stdout",
+        "sha256": "657e8dc9a2543c4db70e4610349fba210b7780780489dc3b4f3c9842af0cc935"
+      },
+      {
+        "file": "fixture-binding-e8550a8/generate-L.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "fixture-binding-e8550a8/publication-api-check.json",
+        "sha256": "17a6e5060a98038a70946a0c72244391f37bbc53a8d2e76e6771aae4cec07a2d"
+      },
+      {
+        "file": "fixture-binding-e8550a8/publication-api-check.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "fixture-binding-e8550a8/fcore-review-final.stdout",
+        "sha256": "f221ca23f905234132d3a02ef8dab2a393d085ebfbd411aab201be0297ae7ba1"
+      },
+      {
+        "file": "fixture-binding-e8550a8/fcore-review-final.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "fixture-binding-e8550a8/fcore-publication-test.stdout",
+        "sha256": "5596515bacb33448bf8d21da4bb2a8786549e4522498e68ed6a28b95a1c2bd82"
+      },
+      {
+        "file": "fixture-binding-e8550a8/fcore-publication-test.stderr",
+        "sha256": "ecef2856a8a10341c5e294b17660d24981e6e5a6f5f759779f454b84b185e128"
+      },
+      {
+        "file": "fixture-binding-e8550a8/fcore-review.stderr",
+        "sha256": "a64c380350dcc18d0f884441712f125f3dd9021d7cf6f16881f1bbe8a057e32b"
+      },
+      {
+        "file": "fixture-binding-e8550a8/fcore-review-2.stderr",
+        "sha256": "824c2ff94d3f49392f8e54061f872896c173e6289f4128ebee2057760c2460a4"
+      },
+      {
+        "sha256": "967213fe85a54bdb0e7859f4d38250194ddd76a84dd22be31e53c0824d59dc6d",
+        "historicalSource": "fixture-binding-e8550a8/build-fcore-review.mjs",
+        "retention": "The temporary helper is not shipped: its fixed temporary output paths triggered the hosted CodeQL threshold. Its SHA-256 and exact build commands/results remain recorded; the raw outputs are retained. No renamed copy or scanner exclusion is added."
+      },
+      {
+        "file": "fixture-binding-e8550a8/fcore-retry-2/build-1.stdout",
+        "sha256": "d1fe4510db90427b9bffb62a30f7eaa69d6d11a4970423d6b6006db0263b0da8"
+      },
+      {
+        "file": "fixture-binding-e8550a8/fcore-retry-2/build-1.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "fixture-binding-e8550a8/fcore-retry-2/build-2.stdout",
+        "sha256": "7b8d7ddedd00598b10ba6855daa2612f36c8a82e4d8d0c7e591c6659fb782f70"
+      },
+      {
+        "file": "fixture-binding-e8550a8/fcore-retry-2/build-2.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "sourceRemoval": "Removed the unused executable diagnostic helper after CodeQL on public3b2e1de flagged three insecure-temporary-file findings. This does not alter CLI/runtime source, fixture results or the scan threshold."
+  }
+}

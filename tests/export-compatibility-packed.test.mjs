@@ -1,0 +1,2861 @@
+import { createHash } from "node:crypto";
+import { execFileSync, spawn } from "node:child_process";
+import { createServer } from "node:https";
+import {
+  access,
+  cp,
+  lstat,
+  mkdir,
+  mkdtemp,
+  realpath,
+  readFile,
+  readdir,
+  rm,
+  rename,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+const packageRoot = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "../packages/cli",
+);
+const temporaryDirectories = [];
+const activeServers = [];
+const activeChildren = new Set();
+const activeWork = new Set();
+const packedFixture = {};
+let teardownStarted = false;
+const npmInstallOutputLimitChars = 4_000;
+const packedProviderIntegrationTimeoutMs =
+  process.platform === "win32" ? 120_000 : 60_000;
+const packedImpactIntegrationTimeoutMs =
+  process.platform === "win32" ? 90_000 : 45_000;
+const packedUpgradeInterruptionTimeoutMs =
+  process.platform === "win32" ? 90_000 : 45_000;
+// This packed lifecycle adds public native and ProductShape state checks at
+// both ends of a real installed interruption/resume/reapply/rollback flow.
+const packedCitationLifecycleTimeoutMs =
+  process.platform === "win32" ? 240_000 : 120_000;
+// Windows phase ceilings total 485s (seven OpenSSL probes, TLS, pack, and npm
+// ci); leave additional time for child termination and setup cleanup.
+const packedSetupTimeoutMs = process.platform === "win32" ? 600_000 : 300_000;
+// Removing the installed adopter is slower on Windows; inner test and command
+// budgets remain independently bounded above.
+const packedTeardownTimeoutMs = process.platform === "win32" ? 120_000 : 30_000;
+
+afterAll(async () => {
+  await runTeardownPhase("settle-fixture-work", settleFixtureWork);
+  await runTeardownPhase("close-mock-servers", () =>
+    Promise.all(activeServers.splice(0).map(closeServer)),
+  );
+  await runTeardownPhase("remove-temporary-directories", () =>
+    Promise.all(
+      temporaryDirectories
+        .splice(0)
+        .map((directory) => rm(directory, { recursive: true, force: true })),
+    ),
+  );
+}, packedTeardownTimeoutMs);
+
+async function runTeardownPhase(label, action) {
+  const startedAt = performance.now();
+  process.stderr.write(
+    `[packed-export teardown] phase=${label} status=started\n`,
+  );
+  try {
+    await action();
+  } catch (error) {
+    process.stderr.write(
+      `[packed-export teardown] phase=${label} status=failed elapsedMs=${Math.round(performance.now() - startedAt)}\n`,
+    );
+    throw error;
+  }
+  process.stderr.write(
+    `[packed-export teardown] phase=${label} status=completed elapsedMs=${Math.round(performance.now() - startedAt)}\n`,
+  );
+}
+
+function trackFixtureWork(action) {
+  if (teardownStarted)
+    throw new Error("Packed fixture work cannot start during teardown.");
+  const task = Promise.resolve().then(action);
+  const settled = task.then(
+    () => undefined,
+    () => undefined,
+  );
+  activeWork.add(settled);
+  void settled.then(() => activeWork.delete(settled));
+  return task;
+}
+
+async function settleFixtureWork() {
+  teardownStarted = true;
+  await Promise.all([...activeChildren].map(stopChild));
+  while (activeWork.size > 0) await Promise.all([...activeWork]);
+}
+
+describe("packed export compatibility", () => {
+  beforeAll(
+    () =>
+      trackFixtureWork(async () => {
+        const npmCli = process.env.npm_execpath;
+        expect(npmCli, "run this test with npm test").toBeTruthy();
+
+        packedFixture.sandbox = await mkdtemp(
+          join(tmpdir(), "arcshape-141-packed-"),
+        );
+        temporaryDirectories.push(packedFixture.sandbox);
+        const tarballs = join(packedFixture.sandbox, "tarballs");
+        const adopter = join(packedFixture.sandbox, "adopter");
+        const tlsDirectory = join(packedFixture.sandbox, "mock-confluence-tls");
+        await mkdir(tarballs, { recursive: true });
+        await mkdir(adopter, { recursive: true });
+        await mkdir(tlsDirectory, { recursive: true });
+        const tls = await createMockTlsFixtures(tlsDirectory);
+        const packed = await runPhase("npm pack", () =>
+          runCommand(
+            process.execPath,
+            [
+              npmCli,
+              "pack",
+              "--json",
+              "--silent",
+              "--ignore-scripts",
+              "--pack-destination",
+              tarballs,
+            ],
+            { cwd: packageRoot, timeoutMs: 120_000 },
+          ),
+        );
+        expect(packed.exitCode, `npm pack: ${packed.stderr}`).toBe(0);
+        const packRecord = JSON.parse(packed.stdout)[0];
+        expect(packRecord.name).toBe("@arcshape/cli");
+        expect(packRecord.shasum).toMatch(/^[a-f\d]{40}$/);
+        const tarballName = packRecord.filename;
+        const tarballPath = join(tarballs, tarballName);
+        const adopterPackage = JSON.parse(
+          await readFile(join(packageRoot, "package.json"), "utf8"),
+        );
+        await prepareOfflineAdopter(
+          adopter,
+          tarballPath,
+          packRecord,
+          adopterPackage,
+        );
+        // Windows package extraction and integrity checks are slower, so give
+        // this one offline installation a bounded, platform-specific budget.
+        const offlineInstallTimeoutMs =
+          process.platform === "win32" ? 300_000 : 120_000;
+        const installed = await runPhase("offline adopter install", () =>
+          runCommand(
+            process.execPath,
+            [
+              npmCli,
+              "ci",
+              "--ignore-scripts",
+              "--no-audit",
+              "--no-fund",
+              "--offline",
+              "--loglevel",
+              "verbose",
+              "--timing",
+            ],
+            {
+              cwd: adopter,
+              timeoutMs: offlineInstallTimeoutMs,
+              maxCapturedOutputChars: npmInstallOutputLimitChars,
+            },
+          ),
+        );
+        expect(installed.exitCode, `offline npm ci: ${installed.stderr}`).toBe(
+          0,
+        );
+        const packageDirectory = join(adopter, "node_modules/@arcshape/cli");
+        await expect(
+          lstat(join(adopter, "node_modules/@prodshape/cli")),
+        ).rejects.toMatchObject({ code: "ENOENT" });
+        const installedPackage = JSON.parse(
+          await readFile(join(packageDirectory, "package.json"), "utf8"),
+        );
+        expect(installedPackage.name).toBe("@arcshape/cli");
+        expect(installedPackage.version).toBe(
+          JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"))
+            .version,
+        );
+        expect(
+          (await lstat(join(adopter, "node_modules"))).isSymbolicLink(),
+        ).toBe(false);
+        const publicBinShim = join(
+          adopter,
+          "node_modules/.bin",
+          process.platform === "win32" ? "arcshape.cmd" : "arcshape",
+        );
+        await access(publicBinShim);
+        packedFixture.publicBin = join(
+          packageDirectory,
+          installedPackage.bin.arcshape,
+        );
+        packedFixture.packageDirectory = packageDirectory;
+        packedFixture.tls = tls;
+        packedFixture.endpoint = await startMockConfluence(tls);
+      }),
+    packedSetupTimeoutMs,
+  );
+
+  it.each(["prepared", "published"])(
+    "resumes, reapplies, and rolls back an installed CLI interruption at %s",
+    (phase) =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin, packageDirectory } = packedFixture;
+        const root = join(sandbox, `packed-upgrade-${phase}`);
+        await seedFixture(root, "F-CORE");
+        const configPath = join(root, ".arcshape/config.yaml");
+        await writeFile(configPath, "schema: arcshape/v1\n# local profile\n");
+        const originalConfig = await readFile(configPath);
+        const planPath = join(sandbox, `packed-upgrade-${phase}-plan.json`);
+        const planResult = await runInstalledCli(
+          `packed upgrade ${phase} plan`,
+          publicBin,
+          root,
+          [
+            "upgrade",
+            "--dry-run",
+            "--section-profile",
+            "01,05,09",
+            "--format",
+            "json",
+          ],
+        );
+        expect(planResult.exitCode, planResult.stderr).toBe(0);
+        const plan = JSON.parse(planResult.stdout).plan;
+        expect(plan.operations).toHaveLength(1);
+        const [operation] = plan.operations;
+        expect(operation).toMatchObject({
+          id: "append-section-profile/v1",
+          target: ".arcshape/config.yaml",
+          expected: { exists: true },
+        });
+        await writeFile(planPath, JSON.stringify(plan));
+
+        const authoredBefore = await byteInventory(root, [
+          "node_modules/",
+          ".arcshape/upgrades/",
+          ".arcshape/config.yaml",
+        ]);
+        const completeBefore = await byteInventory(root, [
+          "node_modules/",
+          ".arcshape/upgrades/",
+        ]);
+        const packageBefore = await byteInventory(packageDirectory);
+        const instrumentation = await writeUpgradeCheckpointInstrumentation(
+          sandbox,
+          publicBin,
+          phase,
+        );
+        const apply = spawnInstrumentedInstalledCli(
+          root,
+          planPath,
+          phase,
+          instrumentation,
+        );
+        const checkpoint = await waitForUpgradeCheckpoint(apply, phase);
+        expect(checkpoint).toEqual({ type: "upgrade-checkpoint", phase });
+        process.stdout.write(
+          `${JSON.stringify({
+            event: "packed-upgrade-interruption-checkpoint",
+            node: process.version,
+            execPath: process.execPath,
+            platform: process.platform,
+            checkpoint: phase,
+          })}\n`,
+        );
+
+        const journal = join(root, ".arcshape/upgrades", plan.planId);
+        const manifest = JSON.parse(
+          await readFile(join(journal, "manifest.json"), "utf8"),
+        );
+        expect(manifest).toMatchObject({
+          schema: "arcshape/upgrade-journal-v1",
+          planId: plan.planId,
+          phase: "prepared",
+          operations: [
+            {
+              target: operation.target,
+              resultDigest: operation.resultDigest,
+              phase: "prepared",
+            },
+          ],
+        });
+        const preimage = JSON.parse(
+          await readFile(join(journal, "preimages/0.json"), "utf8"),
+        );
+        expect(preimage).toMatchObject({
+          exists: true,
+          digest: operation.expected.digest,
+          bytes: originalConfig.toString("base64"),
+        });
+
+        const expectedPublishedConfig = Buffer.concat([
+          originalConfig,
+          Buffer.from(operation.parameters.suffix),
+        ]);
+        if (phase === "prepared")
+          expect(await readFile(configPath)).toEqual(originalConfig);
+        else {
+          expect(await readFile(configPath)).toEqual(expectedPublishedConfig);
+          expect(sha256Digest(expectedPublishedConfig)).toBe(
+            operation.resultDigest,
+          );
+        }
+
+        const interrupted = await interruptPackedCliChild(apply);
+        expect(interrupted.code === 0 && interrupted.signal === null).toBe(
+          false,
+        );
+        await expectByteInventory(root, authoredBefore, [
+          "node_modules/",
+          ".arcshape/upgrades/",
+          ".arcshape/config.yaml",
+        ]);
+        if (phase === "prepared")
+          expect(await readFile(configPath)).toEqual(originalConfig);
+        else
+          expect(await readFile(configPath)).toEqual(expectedPublishedConfig);
+
+        const resumed = await runInstalledCli(
+          `plain installed CLI resume after ${phase}`,
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(resumed.exitCode, resumed.stderr).toBe(0);
+        expect(resumed.stdout).toContain(`Upgrade applied (${plan.planId})`);
+        expect(await readFile(configPath)).toEqual(expectedPublishedConfig);
+        await expectByteInventory(root, authoredBefore, [
+          "node_modules/",
+          ".arcshape/upgrades/",
+          ".arcshape/config.yaml",
+        ]);
+
+        const reapplied = await runInstalledCli(
+          `plain installed CLI reapply after ${phase}`,
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(reapplied.exitCode, reapplied.stderr).toBe(0);
+        expect(reapplied.stdout).toContain(
+          `Upgrade already-applied (${plan.planId})`,
+        );
+        await expectByteInventory(root, authoredBefore, [
+          "node_modules/",
+          ".arcshape/upgrades/",
+          ".arcshape/config.yaml",
+        ]);
+
+        const rolledBack = await runInstalledCli(
+          `plain installed CLI rollback after ${phase}`,
+          publicBin,
+          root,
+          ["upgrade", "--rollback", planPath],
+        );
+        expect(rolledBack.exitCode, rolledBack.stderr).toBe(0);
+        expect(rolledBack.stdout).toContain(
+          `Upgrade rolled-back (${plan.planId})`,
+        );
+        expect(await readFile(configPath)).toEqual(originalConfig);
+        await expectByteInventory(root, completeBefore, [
+          "node_modules/",
+          ".arcshape/upgrades/",
+        ]);
+        await expectByteInventory(packageDirectory, packageBefore);
+      }),
+    packedUpgradeInterruptionTimeoutMs,
+  );
+
+  it(
+    "preserves current and stale public pins through packed upgrade recovery",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin, packageDirectory } = packedFixture;
+        const root = join(sandbox, "packed-upgrade-citation-lifecycle");
+        await seedFixture(root, "F-CORE");
+        const pins = await seedPackedUpgradeCitationStates(root, publicBin);
+        const configPath = join(root, ".arcshape/config.yaml");
+        const originalConfig = await readFile(configPath);
+        const planPath = join(sandbox, "packed-upgrade-citation-plan.json");
+        const packageBefore = await byteInventory(packageDirectory);
+        const authoredBefore = await byteInventory(root, ["node_modules/"]);
+        const preservedBefore = await byteInventory(root, [
+          "node_modules/",
+          ".arcshape/config.yaml",
+          ".arcshape/upgrades/",
+        ]);
+        await assertPackedUpgradeCitationStates(root, publicBin, pins);
+        const dryRun = await runInstalledCli(
+          "packed citation-bearing upgrade dry run",
+          publicBin,
+          root,
+          [
+            "upgrade",
+            "--dry-run",
+            "--section-profile",
+            "01,05,09",
+            "--citations",
+            "--format",
+            "json",
+          ],
+        );
+        expect(dryRun.exitCode, dryRun.stderr).toBe(0);
+        const report = JSON.parse(dryRun.stdout);
+        expect(report.plan.provider).toBe("explicit-requested");
+        expect(report.providerValidation.exitCode).toBe(0);
+        expectPackedProductValidation(report.providerValidation.result);
+        await expectByteInventory(root, authoredBefore, ["node_modules/"]);
+        await writeFile(planPath, `${JSON.stringify(report.plan)}\n`);
+
+        const operation = report.plan.operations[0];
+        expect(operation).toMatchObject({
+          id: "append-section-profile/v1",
+          target: ".arcshape/config.yaml",
+        });
+        const expectedConfig = Buffer.concat([
+          originalConfig,
+          Buffer.from(operation.parameters.suffix),
+        ]);
+        const instrumentation = await writeUpgradeCheckpointInstrumentation(
+          sandbox,
+          publicBin,
+          "published-citation-lifecycle",
+        );
+        const apply = spawnInstrumentedInstalledCli(
+          root,
+          planPath,
+          "published",
+          instrumentation,
+        );
+        expect(await waitForUpgradeCheckpoint(apply, "published")).toEqual({
+          type: "upgrade-checkpoint",
+          phase: "published",
+        });
+        expect(await readFile(configPath)).toEqual(expectedConfig);
+
+        const interrupted = await interruptPackedCliChild(apply);
+        expect(interrupted.code === 0 && interrupted.signal === null).toBe(
+          false,
+        );
+        expect(await readFile(configPath)).toEqual(expectedConfig);
+
+        const resumed = await runInstalledCli(
+          "plain packed CLI resumes citation-bearing upgrade",
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(resumed.exitCode, resumed.stderr).toBe(0);
+        expect(resumed.stdout).toContain(
+          `Upgrade applied (${report.plan.planId})`,
+        );
+        expect(await readFile(configPath)).toEqual(expectedConfig);
+
+        const reapplied = await runInstalledCli(
+          "plain packed CLI recognizes citation-bearing reapplication",
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(reapplied.exitCode, reapplied.stderr).toBe(0);
+        expect(reapplied.stdout).toContain(
+          `Upgrade already-applied (${report.plan.planId})`,
+        );
+
+        const rolledBack = await runInstalledCli(
+          "plain packed CLI rolls back citation-bearing upgrade",
+          publicBin,
+          root,
+          ["upgrade", "--rollback", planPath],
+        );
+        expect(rolledBack.exitCode, rolledBack.stderr).toBe(0);
+        expect(await readFile(configPath)).toEqual(originalConfig);
+        await assertPackedUpgradeCitationStates(root, publicBin, pins);
+        await expectByteInventory(root, preservedBefore, [
+          "node_modules/",
+          ".arcshape/config.yaml",
+          ".arcshape/upgrades/",
+        ]);
+        await expectByteInventory(packageDirectory, packageBefore);
+        expect(await realpath(pins.providerLink)).toBe(
+          pins.providerPackageRoot,
+        );
+      }),
+    packedCitationLifecycleTimeoutMs,
+  );
+
+  it.each(["flat", "directory"])(
+    "applies, recognizes reapplication, and safely rolls back an installed %s legacy layout",
+    (layout) =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin } = packedFixture;
+        const root = join(sandbox, `packed-upgrade-${layout}-legacy`);
+        if (layout === "flat") await seedPackedFlatFixture(root);
+        else await seedPackedDirectoryFixture(root);
+        const git = (args) =>
+          execFileSync("git", args, {
+            cwd: root,
+            stdio: ["ignore", "pipe", "pipe"],
+          });
+        git(["init", "--quiet"]);
+        git(["config", "user.name", "ArcShape Test"]);
+        git(["config", "user.email", "test@example.invalid"]);
+        await writeFile(join(root, ".gitignore"), ".ignored-local.md\n");
+        await mkdir(join(root, ".arcshape/cache"), { recursive: true });
+        await writeFile(
+          join(root, ".arcshape/cache/index-v2.json"),
+          '{"schema":"old-index","preserve":true}\n',
+        );
+        await mkdir(join(root, ".product"), { recursive: true });
+        await writeFile(
+          join(root, ".product/provider-mappings.json"),
+          '{"local":"mapping-remains-authored"}\n',
+        );
+        await writeFile(
+          join(root, ".arcshape/agent-capabilities.json"),
+          '{"capabilities":["local-customization"]}\n',
+        );
+        git(["add", "--all"]);
+        git(["commit", "--quiet", "-m", "seed packed flat adopter"]);
+
+        const readme =
+          layout === "flat"
+            ? join(root, "docs/architecture/README.md")
+            : join(
+                root,
+                "docs/architecture/01-introduction-and-goals/README.md",
+              );
+        await writeFile(
+          readme,
+          `${await readFile(readme, "utf8")}\nLocal unsaved architecture note.\n`,
+        );
+        await writeFile(
+          join(root, "docs/architecture/.local-state"),
+          "hidden local note\n",
+        );
+        await writeFile(
+          join(root, ".ignored-local.md"),
+          "ignored local note\n",
+        );
+        const planPath = join(sandbox, `packed-${layout}-legacy-plan.json`);
+        const beforeDryRun = await byteInventory(root);
+        const dryRun = await runInstalledCli(
+          `packed ${layout} legacy dry run`,
+          publicBin,
+          root,
+          [
+            "upgrade",
+            "--dry-run",
+            "--section-profile",
+            "01,05,09",
+            "--format",
+            "json",
+          ],
+        );
+        expect(dryRun.exitCode, dryRun.stderr).toBe(0);
+        const report = JSON.parse(dryRun.stdout);
+        expect(report).toMatchObject({
+          status: "ready",
+          plan: {
+            source: {
+              layout,
+              config: { exists: false },
+            },
+            operations: [
+              {
+                id: "create-project-config/v1",
+                parameters: { profile: ["01", "05", "09"] },
+                target: ".arcshape/config.yaml",
+                expected: { exists: false },
+              },
+            ],
+          },
+        });
+        if (layout === "flat")
+          expect(report.plan.manualActions).toContainEqual(
+            expect.objectContaining({ code: "FLAT_LAYOUT_REVIEW" }),
+          );
+        await expectByteInventory(root, beforeDryRun);
+        await writeFile(planPath, `${JSON.stringify(report.plan)}\n`);
+        const authoredBeforeApply = await byteInventory(root, [
+          ".arcshape/config.yaml",
+          ".arcshape/upgrades/",
+        ]);
+
+        const apply = await runInstalledCli(
+          `packed ${layout} legacy apply`,
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(apply.exitCode, apply.stderr).toBe(0);
+        expect(apply.stdout).toContain(
+          `Upgrade applied (${report.plan.planId})`,
+        );
+        const configPath = join(root, ".arcshape/config.yaml");
+        const adoptedConfig = await readFile(configPath);
+        expect(JSON.parse(adoptedConfig.toString("utf8"))).toEqual({
+          schema: "arcshape/v1",
+          "section-profile": ["01", "05", "09"],
+        });
+        await expectByteInventory(root, authoredBeforeApply, [
+          ".arcshape/config.yaml",
+          ".arcshape/upgrades/",
+        ]);
+
+        const reapply = await runInstalledCli(
+          `packed ${layout} legacy reapply`,
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(reapply.exitCode, reapply.stderr).toBe(0);
+        expect(reapply.stdout).toContain(
+          `Upgrade already-applied (${report.plan.planId})`,
+        );
+        expect(await readFile(configPath)).toEqual(adoptedConfig);
+        await expectByteInventory(root, authoredBeforeApply, [
+          ".arcshape/config.yaml",
+          ".arcshape/upgrades/",
+        ]);
+
+        if (layout === "flat") {
+          const localEdit = Buffer.from(`${adoptedConfig}# maintainer edit\n`);
+          await writeFile(configPath, localEdit);
+          const beforeRollback = await byteInventory(root, [
+            ".arcshape/upgrades/",
+          ]);
+          const rollback = await runInstalledCli(
+            "packed flat legacy rollback preserves later config edit",
+            publicBin,
+            root,
+            ["upgrade", "--rollback", planPath],
+          );
+          expect(rollback.exitCode).toBe(1);
+          expect(rollback.stderr).toContain("ROLLBACK_POSTCONDITION_MISMATCH");
+          expect(await readFile(configPath)).toEqual(localEdit);
+          await expectByteInventory(root, beforeRollback, [
+            ".arcshape/upgrades/",
+          ]);
+        } else {
+          const rollback = await runInstalledCli(
+            "packed directory legacy successful rollback",
+            publicBin,
+            root,
+            ["upgrade", "--rollback", planPath],
+          );
+          expect(rollback.exitCode, rollback.stderr).toBe(0);
+          expect(rollback.stdout).toContain(
+            `Upgrade rolled-back (${report.plan.planId})`,
+          );
+          await expect(lstat(configPath)).rejects.toMatchObject({
+            code: "ENOENT",
+          });
+          await expectByteInventory(root, beforeDryRun, [
+            ".arcshape/upgrades/",
+          ]);
+        }
+        expect(git(["status", "--short"]).toString()).toContain(
+          layout === "flat"
+            ? "docs/architecture/README.md"
+            : "docs/architecture/01-introduction-and-goals/README.md",
+        );
+      }),
+    packedUpgradeInterruptionTimeoutMs,
+  );
+
+  it(
+    "reports installed no-op, mixed, and unknown layouts without writes",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin } = packedFixture;
+        const noOpRoot = join(sandbox, "packed-upgrade-v1-noop");
+        await seedFixture(noOpRoot, "F-CORE");
+        const noOpBefore = await byteInventory(noOpRoot);
+        const noOp = await runInstalledCli(
+          "packed existing v1 no-op",
+          publicBin,
+          noOpRoot,
+          ["upgrade", "--dry-run", "--format", "json"],
+        );
+        expect(noOp.exitCode, noOp.stderr).toBe(0);
+        expect(JSON.parse(noOp.stdout)).toMatchObject({
+          status: "no-op",
+          plan: { source: { layout: "v1" }, operations: [] },
+        });
+        await expectByteInventory(noOpRoot, noOpBefore);
+
+        const mixedRoot = join(sandbox, "packed-upgrade-mixed-layout");
+        await seedFixture(mixedRoot, "F-CORE");
+        const docs = join(mixedRoot, "docs/architecture");
+        await cp(
+          join(docs, "01-section-01/README.md"),
+          join(docs, "01-section-01.md"),
+        );
+        const mixedBefore = await byteInventory(mixedRoot);
+        const mixed = await runInstalledCli(
+          "packed mixed layout conflict",
+          publicBin,
+          mixedRoot,
+          ["upgrade", "--dry-run", "--format", "json"],
+        );
+        expect(mixed.exitCode).toBe(1);
+        expect(JSON.parse(mixed.stdout)).toMatchObject({
+          status: "conflict",
+          plan: {
+            source: { layout: "mixed-v1" },
+            conflicts: [
+              expect.objectContaining({ code: "MIXED_LAYOUT_REVIEW_REQUIRED" }),
+            ],
+          },
+        });
+        await expectByteInventory(mixedRoot, mixedBefore);
+
+        const unknownRoot = join(sandbox, "packed-upgrade-unknown-layout");
+        await mkdir(join(unknownRoot, "docs/architecture"), {
+          recursive: true,
+        });
+        await writeFile(
+          join(unknownRoot, "docs/architecture/notes.txt"),
+          "Unclassified authored material remains untouched.\n",
+        );
+        const unknownBefore = await byteInventory(unknownRoot);
+        const unknown = await runInstalledCli(
+          "packed unknown layout conflict",
+          publicBin,
+          unknownRoot,
+          ["upgrade", "--dry-run", "--format", "json"],
+        );
+        expect(unknown.exitCode).toBe(1);
+        expect(JSON.parse(unknown.stdout).diagnostics).toContainEqual(
+          expect.objectContaining({ code: "UNRECOGNIZED_LAYOUT" }),
+        );
+        await expectByteInventory(unknownRoot, unknownBefore);
+      }),
+    packedUpgradeInterruptionTimeoutMs,
+  );
+
+  it.each(["F-LEGACY", "F-MIXED", "F-CORE"])(
+    "preserves %s sources in local vault and mocked Confluence exports",
+    (shape) =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin, tls, endpoint } = packedFixture;
+        const fixture = join(sandbox, shape.toLowerCase());
+        await seedFixture(fixture, shape);
+        const pageId = `page-${shape.toLowerCase()}`;
+        const backupPath = join(
+          fixture,
+          ".arcshape/confluence-sync",
+          `${pageId}.json.backup`,
+        );
+        await mkdir(dirname(backupPath), { recursive: true });
+        await writeFile(
+          backupPath,
+          "Existing local backup remains owned by its user.\n",
+        );
+        const architecture = join(fixture, "docs/architecture");
+        const consumerPath = join(fixture, "docs/consumer-notes/decision.md");
+        await mkdir(dirname(consumerPath), { recursive: true });
+        await writeFile(
+          consumerPath,
+          "# Consumer decision note\n\nconsumer-body-secret\n",
+        );
+        const consumerBytes = await readFile(consumerPath);
+        const sourceFiles = await markdownFiles(architecture);
+        const sourceBytes = new Map(
+          await Promise.all(
+            sourceFiles.map(async (path) => [
+              path,
+              await readFile(join(architecture, path)),
+            ]),
+          ),
+        );
+        const assertArchitectureUnchanged = async (after) => {
+          const currentFiles = await markdownFiles(architecture);
+          expect(
+            currentFiles,
+            `${shape} architecture inventory ${after}`,
+          ).toEqual(sourceFiles);
+          for (const source of sourceFiles) {
+            expect(
+              await readFile(join(architecture, source)),
+              `${shape} source bytes ${after}: ${source}`,
+            ).toEqual(sourceBytes.get(source));
+          }
+          expect(await readFile(consumerPath)).toEqual(consumerBytes);
+        };
+
+        const vault = join(fixture, "vault");
+        await mkdir(vault);
+        const initialInventory = await byteInventory(fixture);
+        expect(
+          initialInventory.has(
+            `.arcshape/confluence-sync/${pageId}.json.backup`,
+          ),
+        ).toBe(true);
+        const dryRun = await runInstalledCli(
+          `${shape} Obsidian dry run`,
+          publicBin,
+          fixture,
+          ["sync", "obsidian", "--vault", vault, "--dry-run"],
+        );
+        expect(dryRun.exitCode, `${shape} Obsidian dry run`).toBe(0);
+        const plannedVault = JSON.parse(dryRun.stdout);
+        expect(plannedVault.action).toBe("dry-run");
+        expect(plannedVault.created.length).toBeGreaterThan(0);
+        await expectByteInventory(fixture, initialInventory);
+
+        const obsidian = await runInstalledCli(
+          `${shape} Obsidian sync`,
+          publicBin,
+          fixture,
+          ["sync", "obsidian", "--vault", vault],
+        );
+        expect(obsidian.exitCode, `${shape} Obsidian sync`).toBe(0);
+        const obsidianResult = JSON.parse(obsidian.stdout);
+        expect(obsidianResult.created.length).toBeGreaterThan(0);
+        const vaultTarget = join(vault, "Architecture", shape.toLowerCase());
+        const copiedReadme = await readFile(join(vaultTarget, "README.md"));
+        expect(copiedReadme).toEqual(sourceBytes.get("README.md"));
+        const copiedManifest = JSON.parse(
+          await readFile(join(vaultTarget, ".arcshape-sync.json"), "utf8"),
+        );
+        expect(copiedManifest.version).toBe(1);
+        expect(copiedManifest.provenance.version).toBe(1);
+        for (const source of Object.keys(copiedManifest.files)) {
+          const bytes = sourceBytes.get(source);
+          if (!bytes) continue;
+          expect(
+            await readFile(join(vaultTarget, source)),
+            `${shape} exact vault copy: ${source}`,
+          ).toEqual(bytes);
+        }
+        await assertArchitectureUnchanged("after Obsidian sync");
+        const vaultRepresentation = (await textFiles(vaultTarget)).join("\n");
+        expect(vaultRepresentation).toContain("ArcShape export provenance");
+        expect(vaultRepresentation).toContain("it does not report approval");
+        expect(vaultRepresentation).toContain("unchecked");
+        expect(vaultRepresentation).not.toContain("consumer-body-secret");
+        expect(vaultRepresentation).not.toContain("docs/consumer-notes");
+        await expectByteInventory(fixture, initialInventory, ["vault/"]);
+
+        const vaultManifestPath = join(vaultTarget, ".arcshape-sync.json");
+        const vaultManifestBeforeConflict = await readFile(vaultManifestPath);
+        const editedReadmePath = join(vaultTarget, "README.md");
+        const localReadmeEdit = Buffer.from(
+          "# Local vault edit\n\nOwned by the vault user.\n",
+        );
+        await writeFile(editedReadmePath, localReadmeEdit);
+        const vaultBeforeConflict = await byteInventory(vault);
+        const vaultConflict = await runInstalledCli(
+          `${shape} Obsidian local edit conflict`,
+          publicBin,
+          fixture,
+          ["sync", "obsidian", "--vault", vault],
+        );
+        expect(vaultConflict.exitCode).toBe(1);
+        expect(JSON.parse(vaultConflict.stdout).conflicts).toContainEqual(
+          expect.objectContaining({
+            path: "README.md",
+            reason:
+              "vault copy has local edits; review or reconcile it manually",
+          }),
+        );
+        await expectByteInventory(vault, vaultBeforeConflict);
+        expect(await readFile(editedReadmePath)).toEqual(localReadmeEdit);
+        expect(await readFile(vaultManifestPath)).toEqual(
+          vaultManifestBeforeConflict,
+        );
+        await assertArchitectureUnchanged("after Obsidian edit conflict");
+
+        const confluenceDryRun = await runInstalledCli(
+          `${shape} Confluence dry run`,
+          publicBin,
+          fixture,
+          [
+            "sync",
+            "confluence",
+            "--base-url",
+            endpoint.baseUrl,
+            "--page-id",
+            pageId,
+            "--dry-run",
+          ],
+          confluenceEnvironment(tls.certificatePath),
+        );
+        expect(confluenceDryRun.exitCode, `${shape} Confluence dry run`).toBe(
+          0,
+        );
+        expect(JSON.parse(confluenceDryRun.stdout).action).toBe(
+          "dry-run-update",
+        );
+        await expectByteInventory(fixture, initialInventory, ["vault/"]);
+
+        const confluence = await runInstalledCli(
+          `${shape} mocked Confluence sync`,
+          publicBin,
+          fixture,
+          [
+            "sync",
+            "confluence",
+            "--base-url",
+            endpoint.baseUrl,
+            "--page-id",
+            pageId,
+          ],
+          confluenceEnvironment(tls.certificatePath),
+        );
+        expect(confluence.exitCode, `${shape} mocked Confluence sync`).toBe(0);
+        const confluenceResult = JSON.parse(confluence.stdout);
+        expect(confluenceResult.action).toBe("updated");
+        expect(confluenceResult.contentBytes).toBeGreaterThan(0);
+        const html = endpoint.pages.get(pageId).body.storage.value;
+        expect(html).toContain("ArcShape source provenance");
+        expect(html).toContain("docs/architecture/README.md");
+        expect(html).toContain("unchecked");
+        expect(html).toContain("it does not report approval");
+        expect(html).not.toContain("<script");
+        expect(html).not.toContain("consumer-body-secret");
+        expect(html).not.toContain("docs/consumer-notes");
+        if (shape === "F-LEGACY") {
+          expect(html).toContain("Legacy architecture narrative");
+          expect(html).toContain("ADR-0042-preserved.md");
+        } else {
+          expect(html).toContain("Reserve a resource");
+          expect(html).toContain("ADR-0002");
+          expect(html).toContain("Fixture Mermaid");
+        }
+        await assertArchitectureUnchanged("after mocked Confluence sync");
+        await expectByteInventory(fixture, initialInventory, [
+          "vault/",
+          `.arcshape/confluence-sync/${pageId}.json`,
+        ]);
+        expect(
+          endpoint.requests.filter((request) => request.pageId === pageId),
+        ).toEqual([
+          expect.objectContaining({
+            method: "GET",
+            path: `/wiki/api/v2/pages/${pageId}`,
+          }),
+          expect.objectContaining({
+            method: "GET",
+            path: `/wiki/api/v2/pages/${pageId}`,
+          }),
+          expect.objectContaining({
+            method: "PUT",
+            path: `/wiki/api/v2/pages/${pageId}`,
+          }),
+          expect.objectContaining({
+            method: "GET",
+            path: `/wiki/api/v2/pages/${pageId}`,
+          }),
+        ]);
+
+        const confluenceManifestPath = join(
+          fixture,
+          ".arcshape/confluence-sync",
+          `${pageId}.json`,
+        );
+        const confluenceManifestBeforeConflict = await readFile(
+          confluenceManifestPath,
+        );
+        const localPageEdit = "<p>Local Confluence edit remains owned.</p>";
+        const remotePage = endpoint.pages.get(pageId);
+        remotePage.body.storage.value = localPageEdit;
+        remotePage.version.number += 1;
+        const requestsBeforeConflict = endpoint.requests.filter(
+          (request) => request.pageId === pageId,
+        ).length;
+        const confluenceConflict = await runInstalledCli(
+          `${shape} Confluence remote edit conflict`,
+          publicBin,
+          fixture,
+          [
+            "sync",
+            "confluence",
+            "--base-url",
+            endpoint.baseUrl,
+            "--page-id",
+            pageId,
+          ],
+          confluenceEnvironment(tls.certificatePath),
+        );
+        expect(confluenceConflict.exitCode).toBe(1);
+        expect(JSON.parse(confluenceConflict.stdout)).toEqual(
+          expect.objectContaining({
+            action: "conflict",
+            pageId,
+            reason: expect.stringContaining(
+              "changed since ArcShape last synchronized it",
+            ),
+          }),
+        );
+        expect(remotePage.body.storage.value).toBe(localPageEdit);
+        expect(remotePage.version.number).toBe(3);
+        expect(
+          endpoint.requests.filter((request) => request.pageId === pageId),
+        ).toHaveLength(requestsBeforeConflict + 1);
+        expect(
+          endpoint.requests
+            .filter((request) => request.pageId === pageId)
+            .at(-1),
+        ).toEqual(
+          expect.objectContaining({
+            method: "GET",
+            path: `/wiki/api/v2/pages/${pageId}`,
+          }),
+        );
+        expect(await readFile(confluenceManifestPath)).toEqual(
+          confluenceManifestBeforeConflict,
+        );
+        await assertArchitectureUnchanged("after Confluence edit conflict");
+        await expectByteInventory(fixture, initialInventory, [
+          "vault/",
+          `.arcshape/confluence-sync/${pageId}.json`,
+        ]);
+      }),
+    210_000,
+  );
+
+  it(
+    "uses the qualified public provider through the installed packed CLI only when requested",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin, packageDirectory } = packedFixture;
+        const root = join(sandbox, "packed-provider-present");
+        await mkdir(join(root, "node_modules/@arcshape"), { recursive: true });
+        await mkdir(join(root, "node_modules/@prodshape"), { recursive: true });
+        await writeFile(
+          join(root, "package.json"),
+          JSON.stringify({ name: "packed-provider-present", private: true }),
+        );
+        await symlink(
+          packageDirectory,
+          join(root, "node_modules/@arcshape/cli"),
+          process.platform === "win32" ? "junction" : "dir",
+        );
+        const packedBin = join(
+          root,
+          "node_modules/@arcshape/cli",
+          relative(packageDirectory, publicBin),
+        );
+        const providerPackageRoot = await realpath(
+          resolve(packageRoot, "../../node_modules/@prodshape/cli"),
+        );
+        const providerPackage = JSON.parse(
+          await readFile(join(providerPackageRoot, "package.json"), "utf8"),
+        );
+        expect(providerPackage).toMatchObject({
+          name: "@prodshape/cli",
+          version: "0.26.0",
+        });
+        const providerBin = join(
+          providerPackageRoot,
+          providerPackage.bin.prodshape,
+        );
+
+        await seedFixture(root, "F-CORE");
+        await cp(
+          resolve(packageRoot, "../../docs/product/model"),
+          join(root, "docs/product/model"),
+          { recursive: true },
+        );
+        await cp(
+          resolve(packageRoot, "../../.product"),
+          join(root, ".product"),
+          {
+            recursive: true,
+          },
+        );
+        const configPath = join(root, ".arcshape/config.yaml");
+        await writeFile(
+          configPath,
+          `${await readFile(configPath, "utf8")}product-provider:\n  enabled: true\n`,
+        );
+        const consumerRelative =
+          "docs/architecture/01-section-01/CTX-packed-product.md";
+        const consumerPath = join(root, consumerRelative);
+        const sourceInventory = () => byteInventory(root, ["node_modules/"]);
+
+        const consumer = `---\nid: CTX-PACKED-PRODUCT\ntype: context-definition\ntitle: Packed product context\nsummary: Architecture context bound to the public packed provider.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: FR-ARC42-DOCUMENTATION\n---\nThe packed consumer owns its architecture decision.\n`;
+        await writeFile(consumerPath, consumer);
+        const beforeDefault = await sourceInventory();
+        await expect(
+          lstat(join(root, "node_modules/@prodshape/cli")),
+        ).rejects.toMatchObject({ code: "ENOENT" });
+        const defaultAbsent = await runInstalledCli(
+          "packed provider absent default context",
+          packedBin,
+          root,
+          [
+            "context",
+            "--id",
+            "CTX-PACKED-PRODUCT",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+        );
+        expect(defaultAbsent.exitCode, defaultAbsent.stderr).toBe(0);
+        expect(JSON.parse(defaultAbsent.stdout).productProvider).toMatchObject({
+          state: "not-requested",
+          observations: [],
+        });
+        expect(
+          JSON.parse(defaultAbsent.stdout).requiredProductBindings[0].state,
+        ).toBe("not-requested");
+        await expectByteInventory(root, beforeDefault, ["node_modules/"]);
+
+        const explicitAbsent = await runCommand(
+          process.execPath,
+          [
+            packedBin,
+            "context",
+            "--id",
+            "CTX-PACKED-PRODUCT",
+            "--include-product",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+          { cwd: root, timeoutMs: 30_000 },
+        );
+        expect(explicitAbsent.exitCode).toBe(1);
+        const absentReport = JSON.parse(explicitAbsent.stdout);
+        expect(absentReport.productProvider).toMatchObject({
+          state: "unavailable",
+          observations: [expect.objectContaining({ cause: "provider-absent" })],
+        });
+        expect(absentReport.requiredProductBindings[0].state).toBe(
+          "unavailable",
+        );
+        await expect(
+          lstat(join(root, "node_modules/@prodshape/cli")),
+        ).rejects.toMatchObject({ code: "ENOENT" });
+        await expectByteInventory(root, beforeDefault, ["node_modules/"]);
+
+        const providerLink = join(root, "node_modules/@prodshape/cli");
+        await symlink(
+          providerPackageRoot,
+          providerLink,
+          process.platform === "win32" ? "junction" : "dir",
+        );
+        const providerRootIdentity = await realpath(providerLink);
+        const beforeProviderReads = await sourceInventory();
+        const defaultInstalled = await runInstalledCli(
+          "packed installed provider default context",
+          packedBin,
+          root,
+          [
+            "context",
+            "--id",
+            "CTX-PACKED-PRODUCT",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+        );
+        expect(defaultInstalled.exitCode, defaultInstalled.stderr).toBe(0);
+        expect(
+          JSON.parse(defaultInstalled.stdout).productProvider,
+        ).toMatchObject({
+          state: "not-requested",
+          observations: [],
+        });
+        expect(
+          JSON.parse(defaultInstalled.stdout).requiredProductBindings[0].state,
+        ).toBe("not-requested");
+        await expectByteInventory(root, beforeProviderReads, ["node_modules/"]);
+        expect(await realpath(providerLink)).toBe(providerRootIdentity);
+
+        const inspected = await runPhase(
+          "packed public ProductShape inspect",
+          () =>
+            runCommand(
+              process.execPath,
+              [
+                providerBin,
+                "inspect",
+                "FR-ARC42-DOCUMENTATION",
+                "--format",
+                "json",
+              ],
+              {
+                cwd: root,
+                timeoutMs: 30_000,
+                maxCapturedOutputChars: 1_048_576,
+              },
+            ),
+        );
+        expect(inspected.exitCode, inspected.stderr).toBe(0);
+        expect(Buffer.byteLength(inspected.stdout, "utf8")).toBeLessThanOrEqual(
+          1_048_576,
+        );
+        const productMetadata = JSON.parse(inspected.stdout);
+        expect(productMetadata).toMatchObject({
+          id: "FR-ARC42-DOCUMENTATION",
+          status: "active",
+        });
+        await expectByteInventory(root, beforeProviderReads, ["node_modules/"]);
+
+        const cited = await runPhase("packed public ProductShape cite", () =>
+          runCommand(
+            process.execPath,
+            [
+              providerBin,
+              "cite",
+              "--id",
+              productMetadata.id,
+              "--digest",
+              productMetadata.digest,
+            ],
+            { cwd: root, timeoutMs: 30_000, maxCapturedOutputChars: 1_048_576 },
+          ),
+        );
+        expect(cited.exitCode, cited.stderr).toBe(0);
+        expect(Buffer.byteLength(cited.stdout, "utf8")).toBeLessThanOrEqual(
+          1_048_576,
+        );
+        await writeFile(
+          consumerPath,
+          `${consumer}\n<!-- ${cited.stdout.trim()} -->\n`,
+        );
+        const beforeExplicitContext = await sourceInventory();
+        const explicitContext = await runInstalledCli(
+          "packed provider explicit context",
+          packedBin,
+          root,
+          [
+            "context",
+            "--id",
+            "CTX-PACKED-PRODUCT",
+            "--include-product",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+        );
+        expect(explicitContext.exitCode, explicitContext.stderr).toBe(0);
+        const reportBytes = Buffer.byteLength(explicitContext.stdout, "utf8");
+        expect(reportBytes).toBeLessThanOrEqual(16_384);
+        const report = JSON.parse(explicitContext.stdout);
+        expect(report.productProvider).toMatchObject({
+          state: "available",
+          packageVersion: "0.26.0",
+          operations: expect.arrayContaining([
+            expect.objectContaining({
+              operation: "context",
+              status: "succeeded",
+              process: expect.objectContaining({ exitCode: 0 }),
+            }),
+            expect.objectContaining({
+              operation: "citations",
+              status: "succeeded",
+              referenceState: "current",
+              process: expect.objectContaining({ exitCode: 0 }),
+            }),
+          ]),
+        });
+        expect(report.requiredProductBindings).toEqual([
+          expect.objectContaining({
+            qualifiedId: "productshape:FR-ARC42-DOCUMENTATION",
+            state: "current-by-pin",
+          }),
+        ]);
+        expect(report.coverage.requiredProductBindings).toEqual([
+          expect.objectContaining({
+            qualifiedId: "productshape:FR-ARC42-DOCUMENTATION",
+            state: "current-by-pin",
+          }),
+        ]);
+        const body = report.items[0].productBindings[0].productContent.body;
+        expect(body).toContain("ArcShape must help maintainers");
+        expect(explicitContext.stdout.split(JSON.stringify(body))).toHaveLength(
+          2,
+        );
+        for (const operation of report.productProvider.operations) {
+          expect(operation.process.stdoutBytes).toBeLessThanOrEqual(
+            operation.process.maxOutputBytes,
+          );
+          expect(operation.process.capturedBytes).toBeLessThanOrEqual(
+            operation.process.maxOutputBytes,
+          );
+          expect(operation.process).not.toHaveProperty("stdout");
+          expect(operation.process).not.toHaveProperty("stderr");
+        }
+        await expectByteInventory(root, beforeExplicitContext, [
+          "node_modules/",
+        ]);
+        expect(await realpath(providerLink)).toBe(providerRootIdentity);
+      }),
+    packedProviderIntegrationTimeoutMs,
+  );
+
+  it(
+    "replays installed IF-RESERVE and legacy decision stops against independent guidance expectations",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin, packageDirectory } = packedFixture;
+        const root = join(sandbox, "packed-guidance-playbook");
+        await seedFixture(root, "F-CORE");
+        await expect(
+          lstat(join(dirname(dirname(packageDirectory)), "@prodshape/cli")),
+        ).rejects.toMatchObject({ code: "ENOENT" });
+        const legacyPath = "docs/architecture/04-section-04/legacy-notes.md";
+        await writeFile(
+          join(root, legacyPath),
+          "# Unclassified legacy note\n\nPreserve this authored narrative.\n",
+        );
+
+        const installedTemplateRoot = join(
+          packageDirectory,
+          "src/templates/architecture",
+        );
+        const installedGuidance = await import(
+          pathToFileURL(join(installedTemplateRoot, "guidance.mjs")).href
+        );
+        const routeExpectation = JSON.parse(
+          await readFile(
+            resolve(
+              packageRoot,
+              "../../tests/fixtures/architecture-template-routes/if-reserve.expected.json",
+            ),
+            "utf8",
+          ),
+        );
+        const route = installedGuidance.selectTemplateGuidance(
+          routeExpectation.routeId,
+        );
+        expect(route.id).toBe("IF-RESERVE");
+        expect(
+          route.templates.map(({ kind, path: selectedPath }) => ({
+            kind,
+            path: selectedPath,
+          })),
+        ).toEqual(
+          routeExpectation.selected.map(({ kind, path: selectedPath }) => ({
+            kind,
+            path: selectedPath,
+          })),
+        );
+        const readPaths = [];
+        const selectedFiles = await Promise.all(
+          route.templates.map(async ({ path: selectedPath }) => {
+            readPaths.push(selectedPath);
+            const bytes = await readFile(
+              join(installedTemplateRoot, selectedPath),
+            );
+            return { path: selectedPath, bytes: bytes.byteLength };
+          }),
+        );
+        expect(selectedFiles).toEqual(
+          routeExpectation.selected.map(({ path: selectedPath, bytes }) => ({
+            path: selectedPath,
+            bytes,
+          })),
+        );
+        expect(readPaths).toEqual(
+          routeExpectation.selected.map(
+            ({ path: selectedPath }) => selectedPath,
+          ),
+        );
+        for (const omitted of routeExpectation.omitted)
+          expect(readPaths).not.toContain(omitted.path);
+
+        const context = await runInstalledCli(
+          "packed IF-RESERVE decision context",
+          publicBin,
+          root,
+          [
+            "context",
+            "--id",
+            "IF-RESERVE",
+            "--purpose",
+            "decision",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+        );
+        expect(context.exitCode, context.stderr).toBe(0);
+        expect(Buffer.byteLength(context.stdout, "utf8")).toBeLessThanOrEqual(
+          16_384,
+        );
+        const report = JSON.parse(context.stdout);
+        const itemById = new Map(report.items.map((item) => [item.id, item]));
+        expect(itemById.get("arcshape:CONSTRAINT-idempotency")).toMatchObject({
+          type: "constraint",
+          status: "current",
+        });
+        expect(itemById.get("arcshape:ADR-0002")).toMatchObject({
+          type: "architecture-decision",
+          status: "current",
+        });
+        expect(itemById.has("arcshape:ADR-0001")).toBe(false);
+        expect(itemById.has("arcshape:CONCEPT-analytics")).toBe(false);
+        expect(report.coverage.unknownApplicability).toContainEqual({
+          id: "arcshape:CONCEPT-analytics",
+          type: "crosscutting-concept",
+          source:
+            "docs/architecture/08-section-08/artifacts/CONCEPT-analytics.md",
+        });
+        expect(report.coverage.unclassifiedSources).toContainEqual({
+          path: legacyPath,
+          section: "04",
+        });
+        expect(report.coverage.reviewComplete).toBe(false);
+        expect(context.stdout).not.toContain(
+          "An unrelated synthetic concept included to exercise selective context.",
+        );
+
+        const tooSmall = await runInstalledCli(
+          "packed required context omission stop",
+          publicBin,
+          root,
+          [
+            "context",
+            "--id",
+            "IF-RESERVE",
+            "--purpose",
+            "decision",
+            "--format",
+            "json",
+            "--max-bytes",
+            "1024",
+          ],
+        );
+        expect(tooSmall.exitCode).toBe(1);
+        const boundedReport = JSON.parse(tooSmall.stdout);
+        expect(boundedReport.diagnostics).toContainEqual(
+          expect.objectContaining({ code: "BUDGET_TOO_SMALL" }),
+        );
+        expect(boundedReport.requiredMinimum).toBeGreaterThan(1024);
+        expect(boundedReport.items).toEqual([]);
+
+        const consumerPath = "docs/architecture/09-section-09/review.md";
+        const citation = await runInstalledCli(
+          "packed citation pin for drift stop",
+          publicBin,
+          root,
+          [
+            "citations",
+            "create",
+            "--id",
+            "ADR-0002",
+            "--consumer",
+            consumerPath,
+          ],
+        );
+        expect(citation.exitCode, citation.stderr).toBe(0);
+        await writeFile(
+          join(root, consumerPath),
+          `# Review evidence\n\n${citation.stdout.trim()}\n`,
+        );
+        const decisionPath = join(
+          root,
+          "docs/architecture/09-section-09/artifacts/ADR-0002.md",
+        );
+        const decisionSource = await readFile(decisionPath, "utf8");
+        const changedDecision = decisionSource.replace(
+          "A current synthetic decision keeps idempotency keys with reservation outcomes.",
+          "A changed synthetic decision keeps idempotency keys with reservation outcomes.",
+        );
+        expect(changedDecision).not.toBe(decisionSource);
+        await writeFile(decisionPath, changedDecision);
+        const drift = await runInstalledCli(
+          "packed stale citation stop",
+          publicBin,
+          root,
+          [
+            "citations",
+            "verify",
+            "--consumer",
+            consumerPath,
+            "--format",
+            "json",
+          ],
+        );
+        expect(drift.exitCode).toBe(1);
+        expect(JSON.parse(drift.stdout)).toMatchObject({
+          counts: { stale: 1 },
+        });
+
+        const proposalDigest = `sha256-v1:${createHash("sha256")
+          .update(changedDecision.replace(/\r\n?/g, "\n"))
+          .digest("hex")}`;
+        const proposalDirectory = join(root, ".arcshape/proposals");
+        await mkdir(proposalDirectory, { recursive: true });
+        await writeFile(
+          join(proposalDirectory, "ADR-0002.md"),
+          changedDecision
+            .replace(
+              "title: Persist retry identity with reservation outcomes",
+              "title: Reviewed retry identity with reservation outcomes",
+            )
+            .replace(
+              "status: current",
+              `status: current\nreplaces:\n  id: arcshape:ADR-0002\n  hash: ${proposalDigest}`,
+            ),
+        );
+        const validation = await runInstalledCli(
+          "packed guarded proposal validation before maintainer review",
+          publicBin,
+          root,
+          [
+            "validate",
+            "--proposal",
+            ".arcshape/proposals",
+            "--expect-base",
+            `arcshape:ADR-0002=${proposalDigest}`,
+            "--format",
+            "json",
+          ],
+        );
+        expect(validation.exitCode, validation.stderr).toBe(0);
+        expect(JSON.parse(validation.stdout).checks.proposal).toMatchObject({
+          status: "verified",
+          required: true,
+        });
+      }),
+    packedProviderIntegrationTimeoutMs,
+  );
+
+  it(
+    "explains packed F-CORE impact across current, historical, guarded, and provider states",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin } = packedFixture;
+        const root = join(sandbox, "packed-impact");
+        await seedFixture(root, "F-CORE");
+        const configPath = join(root, ".arcshape/config.yaml");
+        await writeFile(
+          configPath,
+          `${await readFile(configPath, "utf8")}product-provider:\n  enabled: true\n`,
+        );
+        await cp(
+          resolve(packageRoot, "../../docs/product/model"),
+          join(root, "docs/product/model"),
+          { recursive: true },
+        );
+        await cp(
+          resolve(packageRoot, "../../.product"),
+          join(root, ".product"),
+          {
+            recursive: true,
+          },
+        );
+        const productContext = `---\nid: CTX-PACKED-IMPACT-PRODUCT\ntype: context-definition\ntitle: Packed impact product context\nsummary: Product metadata is optional for architecture impact.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: FR-ARC42-DOCUMENTATION\n---\nThe architecture remains locally authoritative.\n`;
+        await writeFile(
+          join(
+            root,
+            "docs/architecture/01-section-01/artifacts/CTX-PACKED-IMPACT-PRODUCT.md",
+          ),
+          productContext,
+        );
+
+        const git = (args) =>
+          execFileSync("git", args, {
+            cwd: root,
+            stdio: ["ignore", "pipe", "pipe"],
+          });
+        git(["init", "--quiet"]);
+        git(["config", "user.name", "ArcShape Test"]);
+        git(["config", "user.email", "test@example.invalid"]);
+        git(["add", "--", ".arcshape/config.yaml", ".product", "docs"]);
+        git(["commit", "--quiet", "-m", "seed packed F-CORE impact fixture"]);
+        const base = git(["rev-parse", "HEAD"]).toString().trim();
+        const initialIndex = await readFile(join(root, ".git/index"));
+        const baseInventory = await byteInventory(root, [".git/"]);
+
+        const current = await runInstalledCli(
+          "packed current F-CORE impact",
+          publicBin,
+          root,
+          [
+            "impact",
+            "--id",
+            "IF-RESERVE",
+            "--direction",
+            "incoming",
+            "--depth",
+            "1",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+        );
+        expect(current.exitCode, current.stderr).toBe(0);
+        expect(Buffer.byteLength(current.stdout, "utf8")).toBeLessThanOrEqual(
+          16_384,
+        );
+        const currentReport = JSON.parse(current.stdout);
+        expect(currentReport).toMatchObject({
+          schema: "arcshape/impact-v1",
+          states: { current: { state: "current" } },
+          coverage: { provider: { state: "not-requested" } },
+        });
+        const currentPaths = currentReport.candidates
+          .flatMap((candidate) => candidate.paths ?? [])
+          .filter((path) => path.steps.length === 1)
+          .map((path) => [
+            path.steps[0].from,
+            path.steps[0].relation,
+            path.steps[0].to,
+            path.steps[0].source,
+          ]);
+        const expectedIncomingPaths = [
+          [
+            "arcshape:BLK-reservation",
+            "implements-interfaces",
+            "arcshape:IF-RESERVE",
+            "docs/architecture/05-section-05/artifacts/BLK-reservation.md",
+          ],
+          [
+            "arcshape:CONN-reservation",
+            "destination.interface",
+            "arcshape:IF-RESERVE",
+            "docs/architecture/05-section-05/artifacts/CONN-reservation.md",
+          ],
+        ];
+        for (const expected of expectedIncomingPaths)
+          expect(currentPaths).toContainEqual(expected);
+        expect(
+          currentReport.candidates.every((candidate) => !("body" in candidate)),
+        ).toBe(true);
+
+        const interfacePath = join(
+          root,
+          "docs/architecture/05-section-05/artifacts/IF-RESERVE.md",
+        );
+        const initialInterface = await readFile(interfacePath, "utf8");
+        await writeFile(
+          interfacePath,
+          initialInterface.replace(
+            "Inference: the documented relationship and behavior follow from the synthetic contract above.",
+            "Inference: the reviewed relationship and behavior follow from the synthetic contract above.",
+          ),
+        );
+        const workingInterface = await readFile(interfacePath, "utf8");
+        const comparison = await runInstalledCli(
+          "packed F-CORE historical comparison",
+          publicBin,
+          root,
+          [
+            "impact",
+            "--id",
+            "IF-RESERVE",
+            "--against",
+            base,
+            "--depth",
+            "1",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+        );
+        expect(comparison.exitCode, comparison.stderr).toBe(0);
+        const comparisonReport = JSON.parse(comparison.stdout);
+        expect(comparisonReport.states.before).toMatchObject({
+          state: "available",
+          provenance: { revision: base },
+        });
+        expect(
+          comparisonReport.changes.history.artifacts["arcshape:IF-RESERVE"]
+            .content,
+        ).toEqual({ kind: "body-change" });
+
+        const expectedBaseDigest = `sha256-v1:${createHash("sha256")
+          .update(workingInterface.replace(/\r\n?/g, "\n"))
+          .digest("hex")}`;
+        const removal = await runCommand(
+          process.execPath,
+          [
+            publicBin,
+            "impact",
+            "--id",
+            "IF-RESERVE",
+            "--against",
+            base,
+            "--remove",
+            "arcshape:IF-RESERVE",
+            "--expect-base",
+            `arcshape:IF-RESERVE=${expectedBaseDigest}`,
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+          { cwd: root, timeoutMs: 30_000 },
+        );
+        expect(removal.exitCode).toBe(1);
+        expect(Buffer.byteLength(removal.stdout, "utf8")).toBeLessThanOrEqual(
+          16_384,
+        );
+        const removalReport = JSON.parse(removal.stdout);
+        expect(removalReport.states).toMatchObject({
+          before: { state: "available", provenance: { revision: base } },
+          current: { state: "current" },
+          proposed: { state: "invalid" },
+        });
+        expect(removalReport.diagnostics).toContainEqual(
+          expect.objectContaining({ code: "RELATIONSHIP_TARGET_MISSING" }),
+        );
+        expect(removalReport.diagnostics).not.toContainEqual(
+          expect.objectContaining({ code: "PROPOSAL_STALE_GUARD" }),
+        );
+        const beforePaths = removalReport.candidates.flatMap((candidate) =>
+          (candidate.paths ?? [])
+            .filter((path) => path.state === "before")
+            .map((path) => [
+              path.steps[0]?.from,
+              path.steps[0]?.relation,
+              path.steps[0]?.to,
+              path.steps[0]?.source,
+            ]),
+        );
+        for (const expected of expectedIncomingPaths)
+          expect(beforePaths).toContainEqual(expected);
+        expect(removalReport.coverage.provider).toEqual({
+          state: "not-requested",
+        });
+
+        const providerPackageRoot = await realpath(
+          resolve(packageRoot, "../../node_modules/@prodshape/cli"),
+        );
+        const providerPackage = JSON.parse(
+          await readFile(join(providerPackageRoot, "package.json"), "utf8"),
+        );
+        expect(providerPackage).toMatchObject({
+          name: "@prodshape/cli",
+          version: "0.26.0",
+        });
+        const providerLink = join(root, "node_modules/@prodshape/cli");
+        await expect(lstat(providerLink)).rejects.toMatchObject({
+          code: "ENOENT",
+        });
+        const absentProduct = await runCommand(
+          process.execPath,
+          [
+            publicBin,
+            "impact",
+            "--id",
+            "CTX-PACKED-IMPACT-PRODUCT",
+            "--include-product",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+          { cwd: root, timeoutMs: 30_000 },
+        );
+        expect(absentProduct.exitCode).toBe(1);
+        expect(
+          JSON.parse(absentProduct.stdout).coverage.provider,
+        ).toMatchObject({
+          state: "unavailable",
+          observations: [expect.objectContaining({ cause: "provider-absent" })],
+        });
+        await expect(lstat(providerLink)).rejects.toMatchObject({
+          code: "ENOENT",
+        });
+        await mkdir(dirname(providerLink), { recursive: true });
+        await symlink(
+          providerPackageRoot,
+          providerLink,
+          process.platform === "win32" ? "junction" : "dir",
+        );
+        const providerRootIdentity = await realpath(providerLink);
+        const defaultWithProvider = await runInstalledCli(
+          "packed impact leaves installed provider unrequested by default",
+          publicBin,
+          root,
+          [
+            "impact",
+            "--id",
+            "CTX-PACKED-IMPACT-PRODUCT",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+        );
+        expect(defaultWithProvider.exitCode, defaultWithProvider.stderr).toBe(
+          0,
+        );
+        expect(
+          JSON.parse(defaultWithProvider.stdout).coverage.provider,
+        ).toEqual({ state: "not-requested" });
+        const explicitProduct = await runInstalledCli(
+          "packed impact explicitly requests public ProductShape metadata",
+          publicBin,
+          root,
+          [
+            "impact",
+            "--id",
+            "CTX-PACKED-IMPACT-PRODUCT",
+            "--include-product",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384",
+          ],
+        );
+        expect(explicitProduct.exitCode, explicitProduct.stderr).toBe(0);
+        const productReport = JSON.parse(explicitProduct.stdout);
+        expect(productReport.coverage.provider).toMatchObject({
+          state: "available",
+          source: "current-product-provider",
+          asOf: "current-working-tree",
+          observations: [
+            expect.objectContaining({
+              provider: "productshape",
+              id: "FR-ARC42-DOCUMENTATION",
+              availability: "available",
+              reference: expect.objectContaining({
+                type: "functional-requirement",
+                lifecycle: "active",
+              }),
+            }),
+          ],
+          historical: { state: "not-requested" },
+        });
+        expect(JSON.stringify(productReport)).not.toContain(
+          "ArcShape must help maintainers",
+        );
+        expect(await realpath(providerLink)).toBe(providerRootIdentity);
+
+        const afterInventory = await byteInventory(root, [
+          ".git/",
+          "node_modules/",
+        ]);
+        const expectedInventory = new Map(
+          [...baseInventory]
+            .map(([path, bytes]) => [
+              path,
+              path === "docs/architecture/05-section-05/artifacts/IF-RESERVE.md"
+                ? Buffer.from(workingInterface)
+                : bytes,
+            ])
+            .sort(([left], [right]) => left.localeCompare(right)),
+        );
+        expect([...afterInventory.keys()]).toEqual([
+          ...expectedInventory.keys(),
+        ]);
+        for (const [path, bytes] of expectedInventory)
+          expect(
+            afterInventory.get(path),
+            `authored bytes after impact: ${path}`,
+          ).toEqual(bytes);
+        expect(await readFile(join(root, ".git/index"))).toEqual(initialIndex);
+        expect(git(["rev-parse", "HEAD"]).toString().trim()).toBe(base);
+        expect(await realpath(providerLink)).toBe(providerRootIdentity);
+      }),
+    packedImpactIntegrationTimeoutMs,
+  );
+});
+
+describe("packed fixture process lifecycle", () => {
+  it("waits for timed-out child processes to close", async () => {
+    const command = runCommand(
+      process.execPath,
+      [
+        "-e",
+        "process.stdout.write('fixture stdout'); process.stderr.write('fixture stderr'); setTimeout(() => {}, 30000)",
+      ],
+      { timeoutMs: 1_000 },
+    );
+    await expect(command).rejects.toMatchObject({
+      code: "ETIMEDOUT",
+      stdout: "fixture stdout",
+      stderr: "fixture stderr",
+    });
+    expect(activeChildren.size).toBe(0);
+
+    let boundedError;
+    try {
+      await runCommand(
+        process.execPath,
+        [
+          "-e",
+          "process.stdout.write('x'.repeat(4096)); process.stderr.write('y'.repeat(4096)); setTimeout(() => {}, 30000)",
+        ],
+        { timeoutMs: 1_000, maxCapturedOutputChars: 512 },
+      );
+    } catch (error) {
+      boundedError = error;
+    }
+    expect(boundedError).toMatchObject({ code: "ETIMEDOUT" });
+    expect(Object.keys(boundedError)).toEqual(
+      expect.arrayContaining(["stdout", "stderr"]),
+    );
+    expect(boundedError.stdout).toHaveLength(512);
+    expect(boundedError.stderr).toHaveLength(512);
+    expect(boundedError.stdout.endsWith("x")).toBe(true);
+    expect(boundedError.stderr.endsWith("y")).toBe(true);
+    expect(activeChildren.size).toBe(0);
+  });
+
+  it("settles in-flight fixture work and blocks new commands at teardown", async () => {
+    let continueWork;
+    let signalWorkStarted;
+    const workStarted = new Promise((resolveStarted) => {
+      signalWorkStarted = resolveStarted;
+    });
+    const work = trackFixtureWork(async () => {
+      signalWorkStarted();
+      await new Promise((resolveContinue) => {
+        continueWork = resolveContinue;
+      });
+      return runCommand(process.execPath, ["-e", "process.exit(0)"], {
+        timeoutMs: 1_000,
+      });
+    });
+    const rejectedWork = expect(work).rejects.toThrow(
+      "cannot start during teardown",
+    );
+    await workStarted;
+    const teardown = settleFixtureWork();
+    continueWork();
+    await teardown;
+    await rejectedWork;
+    expect(activeWork.size).toBe(0);
+    expect(activeChildren.size).toBe(0);
+  });
+});
+
+async function runInstalledCli(
+  label,
+  publicBin,
+  cwd,
+  args,
+  extraEnvironment = {},
+) {
+  try {
+    return await runPhase(label, () =>
+      runCommand(process.execPath, [publicBin, ...args], {
+        cwd,
+        env: { ...process.env, ...extraEnvironment },
+        timeoutMs: 30_000,
+      }),
+    );
+  } catch (error) {
+    return {
+      exitCode: error.code ?? error.signal,
+      stdout: error.stdout ?? "",
+      stderr: error.stderr ?? "",
+    };
+  }
+}
+
+async function runPhase(label, action) {
+  const startedAt = performance.now();
+  try {
+    const result = await action();
+    const elapsed = Math.round(performance.now() - startedAt);
+    if (result?.exitCode !== undefined && result.exitCode !== 0) {
+      console.error(
+        `[packed-export] ${label} exited ${result.exitCode} after ${elapsed}ms\n${result.stderr}\n${result.stdout}`,
+      );
+    } else console.info(`[packed-export] ${label}: ${elapsed}ms`);
+    return result;
+  } catch (error) {
+    console.error(
+      `[packed-export] ${label} failed after ${Math.round(performance.now() - startedAt)}ms`,
+      error,
+    );
+    throw error;
+  }
+}
+
+function runCommand(executable, args, options) {
+  if (teardownStarted)
+    throw new Error("A packed fixture command cannot start during teardown.");
+  const {
+    cwd,
+    env = process.env,
+    timeoutMs,
+    maxCapturedOutputChars = Number.POSITIVE_INFINITY,
+  } = options;
+  const child = spawn(executable, args, {
+    cwd,
+    env,
+    windowsHide: true,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const record = {
+    child,
+    closed: false,
+    closePromise: null,
+    terminationPromise: null,
+  };
+  let stdout = "";
+  let stderr = "";
+  let spawnError;
+  let timedOut = false;
+  child.stdout
+    .setEncoding("utf8")
+    .on(
+      "data",
+      (chunk) =>
+        (stdout = appendCapturedOutput(stdout, chunk, maxCapturedOutputChars)),
+    );
+  child.stderr
+    .setEncoding("utf8")
+    .on(
+      "data",
+      (chunk) =>
+        (stderr = appendCapturedOutput(stderr, chunk, maxCapturedOutputChars)),
+    );
+  child.on("error", (error) => {
+    spawnError = error;
+  });
+  record.closePromise = new Promise((resolveClose) => {
+    child.once("close", (code, signal) => {
+      record.closed = true;
+      activeChildren.delete(record);
+      resolveClose({ code, signal });
+    });
+  });
+  activeChildren.add(record);
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    void terminateChild(record);
+  }, timeoutMs);
+  return record.closePromise.then(({ code, signal }) => {
+    clearTimeout(timeout);
+    if (spawnError) throw spawnError;
+    if (timedOut) {
+      const error = new Error(
+        [
+          `Command exceeded ${timeoutMs}ms and exited after termination.`,
+          stdout
+            ? `stdout (last 4000 chars):\n${stdout.slice(-4000)}`
+            : "stdout: <empty>",
+          stderr
+            ? `stderr (last 4000 chars):\n${stderr.slice(-4000)}`
+            : "stderr: <empty>",
+        ].join("\n"),
+      );
+      error.code = "ETIMEDOUT";
+      error.stdout = stdout;
+      error.stderr = stderr;
+      throw error;
+    }
+    return {
+      stdout,
+      stderr,
+      signal,
+      exitCode: code === 0 ? 0 : (code ?? signal),
+    };
+  });
+}
+
+async function writeUpgradeCheckpointInstrumentation(
+  sandbox,
+  publicBin,
+  phase,
+) {
+  const canonicalPublicBin = await realpath(publicBin);
+  const directory = join(sandbox, `upgrade-checkpoint-${phase}-hook`);
+  await mkdir(directory, { recursive: true });
+  const canonicalDirectory = await realpath(directory);
+  const loaderPath = join(canonicalDirectory, "loader.mjs");
+  const preloadPath = join(canonicalDirectory, "preload.mjs");
+  const wrapperPath = join(canonicalDirectory, "upgrade-wrapper.mjs");
+  const matchDiagnosticsPath = join(
+    canonicalDirectory,
+    "loader-identity-mismatches.jsonl",
+  );
+  await writeFile(
+    loaderPath,
+    `import { appendFileSync, realpathSync } from "node:fs";\nimport { fileURLToPath } from "node:url";\nlet target;\nfunction canonicalModulePath(url) {\n  try { return realpathSync.native(fileURLToPath(url)); } catch { return undefined; }\n}\nexport function initialize(data) { target = data; }\nexport async function resolve(specifier, context, nextResolve) {\n  if (specifier === "./upgrade.mjs") {\n    const parentPath = canonicalModulePath(context.parentURL);\n    const expectedPath = canonicalModulePath(target.cliUrl);\n    if (parentPath && expectedPath && parentPath === expectedPath)\n      return { url: target.wrapperUrl, shortCircuit: true };\n    appendFileSync(process.env.ARCSHAPE_TEST_UPGRADE_MATCH_LOG, JSON.stringify({ parentUrl: context.parentURL, targetCliUrl: target.cliUrl, parentPath, expectedPath }) + "\\n");\n  }\n  return nextResolve(specifier, context);\n}\n`,
+  );
+  await writeFile(
+    preloadPath,
+    `import { register } from "node:module";\nregister(process.env.ARCSHAPE_TEST_UPGRADE_LOADER, import.meta.url, {\n  data: {\n    cliUrl: process.env.ARCSHAPE_TEST_UPGRADE_CLI_URL,\n    wrapperUrl: process.env.ARCSHAPE_TEST_UPGRADE_WRAPPER_URL,\n  },\n});\n`,
+  );
+  await writeFile(
+    wrapperPath,
+    `const { runUpgrade: runInstalledUpgrade } = await import(process.env.ARCSHAPE_TEST_UPGRADE_MODULE_URL);\nexport function runUpgrade(args) {\n  return runInstalledUpgrade(args, {\n    onCheckpoint: async (phase) => {\n      if (phase !== process.env.ARCSHAPE_TEST_UPGRADE_CHECKPOINT) return;\n      if (!process.send) throw new Error("Upgrade checkpoint IPC is unavailable.");\n      const released = new Promise((resolve) => {\n        const onMessage = (message) => {\n          if (message?.type !== "release-upgrade-checkpoint" || message.phase !== phase) return;\n          process.off("message", onMessage);\n          resolve();\n        };\n        process.on("message", onMessage);\n      });\n      process.send({ type: "upgrade-checkpoint", phase });\n      await released;\n    },\n  });\n}\n`,
+  );
+  await writeFile(matchDiagnosticsPath, "");
+  return {
+    canonicalPublicBin,
+    loaderUrl: pathToFileURL(await realpath(loaderPath)).href,
+    preloadPath: pathToFileURL(await realpath(preloadPath)).href,
+    wrapperUrl: pathToFileURL(await realpath(wrapperPath)).href,
+    upgradeModuleUrl: new URL(
+      "./upgrade.mjs",
+      pathToFileURL(canonicalPublicBin),
+    ).href,
+    cliUrl: pathToFileURL(canonicalPublicBin).href,
+    matchDiagnosticsPath,
+    phase,
+  };
+}
+
+function spawnInstrumentedInstalledCli(cwd, planPath, phase, instrumentation) {
+  if (teardownStarted)
+    throw new Error("A packed fixture command cannot start during teardown.");
+  const child = spawn(
+    process.execPath,
+    [
+      "--import",
+      instrumentation.preloadPath,
+      instrumentation.canonicalPublicBin,
+      "upgrade",
+      "--apply",
+      planPath,
+    ],
+    {
+      cwd,
+      env: {
+        ...process.env,
+        ARCSHAPE_TEST_UPGRADE_LOADER: instrumentation.loaderUrl,
+        ARCSHAPE_TEST_UPGRADE_CLI_URL: instrumentation.cliUrl,
+        ARCSHAPE_TEST_UPGRADE_WRAPPER_URL: instrumentation.wrapperUrl,
+        ARCSHAPE_TEST_UPGRADE_MODULE_URL: instrumentation.upgradeModuleUrl,
+        ARCSHAPE_TEST_UPGRADE_CHECKPOINT: phase,
+        ARCSHAPE_TEST_UPGRADE_MATCH_LOG: instrumentation.matchDiagnosticsPath,
+      },
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe", "ipc"],
+    },
+  );
+  let stdout = "";
+  let stderr = "";
+  let checkpointResolve;
+  let checkpointReject;
+  const checkpointPromise = new Promise((resolve, reject) => {
+    checkpointResolve = resolve;
+    checkpointReject = reject;
+  });
+  const record = {
+    child,
+    closed: false,
+    closePromise: null,
+    terminationPromise: null,
+    checkpointPromise,
+    matchDiagnosticsPath: instrumentation.matchDiagnosticsPath,
+  };
+  child.stdout.setEncoding("utf8").on("data", (chunk) => {
+    stdout = appendCapturedOutput(stdout, chunk, 32_768);
+  });
+  child.stderr.setEncoding("utf8").on("data", (chunk) => {
+    stderr = appendCapturedOutput(stderr, chunk, 32_768);
+  });
+  child.once("error", checkpointReject);
+  child.on("message", (message) => {
+    if (message?.type === "upgrade-checkpoint" && message.phase === phase)
+      checkpointResolve(message);
+  });
+  record.closePromise = new Promise((resolveClose) => {
+    child.once("close", (code, signal) => {
+      record.closed = true;
+      activeChildren.delete(record);
+      resolveClose({ code, signal, stdout, stderr });
+    });
+  });
+  activeChildren.add(record);
+  return record;
+}
+
+async function waitForUpgradeCheckpoint(record, phase) {
+  let timeout;
+  try {
+    return await Promise.race([
+      record.checkpointPromise,
+      record.closePromise.then(async (result) => {
+        const mismatchLog = await readFile(record.matchDiagnosticsPath, "utf8")
+          .then((content) => content.trim())
+          .catch(() => "unavailable");
+        throw new Error(
+          `Installed CLI exited before the ${phase} checkpoint: ${JSON.stringify(result)}; loader identity mismatches: ${mismatchLog || "none recorded"}`,
+        );
+      }),
+      new Promise((_, reject) => {
+        timeout = setTimeout(
+          () => reject(new Error(`Installed CLI did not reach ${phase}.`)),
+          30_000,
+        );
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function interruptPackedCliChild(record) {
+  await terminateChild(record);
+  return record.closePromise;
+}
+
+function sha256Digest(bytes) {
+  return `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
+}
+
+function terminateChild(record) {
+  if (record.closed) return record.closePromise;
+  if (record.terminationPromise) return record.terminationPromise;
+  record.child.kill();
+  const forceKill = setTimeout(() => {
+    if (!record.closed) record.child.kill("SIGKILL");
+  }, 1_000);
+  record.terminationPromise = record.closePromise.finally(() =>
+    clearTimeout(forceKill),
+  );
+  return record.terminationPromise;
+}
+
+function appendCapturedOutput(current, chunk, maximumCharacters) {
+  const output = current + chunk;
+  return output.length > maximumCharacters
+    ? output.slice(-maximumCharacters)
+    : output;
+}
+
+async function stopChild(record) {
+  await terminateChild(record);
+}
+
+async function prepareOfflineAdopter(adopter, tarballPath, packRecord, pkg) {
+  const packageName = "arcshape-packed-adopter";
+  const tarballSpecifier = `file:${relative(adopter, tarballPath)
+    .split(sep)
+    .join("/")}`;
+  const repositoryRoot = join(packageRoot, "../..");
+  const rootPackage = JSON.parse(
+    await readFile(join(repositoryRoot, "package.json"), "utf8"),
+  );
+  const lock = JSON.parse(
+    await readFile(join(repositoryRoot, "package-lock.json"), "utf8"),
+  );
+  const peerCacheRecords = JSON.parse(
+    await readFile(
+      join(
+        repositoryRoot,
+        "tests/fixtures/export-compatibility/offline-peer-cache-records.json",
+      ),
+      "utf8",
+    ),
+  );
+  const peerCachePath = "node_modules/tailwindcss";
+  const rootIntegrityByPath = Object.fromEntries(
+    Object.entries(lock.packages)
+      .filter(([, record]) => record.integrity)
+      .map(([path, record]) => [path, record.integrity]),
+  );
+  lock.packages = Object.fromEntries(
+    Object.entries(lock.packages).filter(([, record]) => !record.dev),
+  );
+  const adopterManifest = {
+    name: packageName,
+    version: "1.0.0",
+    private: true,
+    dependencies: { [pkg.name]: tarballSpecifier },
+    overrides: rootPackage.overrides,
+  };
+  await writeFile(
+    join(adopter, "package.json"),
+    `${JSON.stringify(adopterManifest, null, 2)}\n`,
+  );
+
+  // Reuse the repository's exact dependency closure and intentional overrides.
+  lock.name = packageName;
+  lock.packages[""] = adopterManifest;
+  delete lock.packages["packages/cli"];
+  lock.packages[`node_modules/${pkg.name}`] = {
+    version: pkg.version,
+    resolved: tarballSpecifier,
+    integrity: packRecord.integrity,
+    dependencies: pkg.dependencies,
+    bin: pkg.bin,
+    engines: pkg.engines,
+  };
+  lock.packages[peerCachePath] = peerCacheRecords.tailwindcss;
+  for (const [path, record] of Object.entries(lock.packages)) {
+    if (!record.integrity || path === `node_modules/${pkg.name}`) continue;
+    if (path === peerCachePath) {
+      expect(record.integrity).toBe(peerCacheRecords.tailwindcss.integrity);
+      continue;
+    }
+    expect(record.integrity, `cached package integrity: ${path}`).toBe(
+      rootIntegrityByPath[path],
+    );
+  }
+  await writeFile(
+    join(adopter, "package-lock.json"),
+    `${JSON.stringify(lock, null, 2)}\n`,
+  );
+}
+
+function confluenceEnvironment(certificatePath) {
+  return {
+    CONFLUENCE_EMAIL: "fixture@example.invalid",
+    CONFLUENCE_API_TOKEN: "local-test-token",
+    NODE_EXTRA_CA_CERTS: certificatePath,
+  };
+}
+
+async function createMockTlsFixtures(directory) {
+  const openssl = await findOpenSsl();
+  const configPath = join(directory, "openssl.cnf");
+  const certificatePath = join(directory, "localhost.crt");
+  const keyPath = join(directory, "localhost.key");
+  await writeFile(
+    configPath,
+    [
+      "[req]",
+      "prompt = no",
+      "distinguished_name = subject",
+      "x509_extensions = server_extensions",
+      "[subject]",
+      "CN = localhost",
+      "[server_extensions]",
+      "basicConstraints = critical,CA:TRUE",
+      "keyUsage = critical,digitalSignature,keyEncipherment,keyCertSign",
+      "subjectAltName = @subject_alt_names",
+      "[subject_alt_names]",
+      "DNS.1 = localhost",
+      "IP.1 = 127.0.0.1",
+      "",
+    ].join("\n"),
+  );
+  const certificate = await runPhase("create mock HTTPS certificate", () =>
+    runCommand(
+      openssl,
+      [
+        "req",
+        "-batch",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-sha256",
+        "-days",
+        "1",
+        "-config",
+        configPath,
+        "-keyout",
+        keyPath,
+        "-out",
+        certificatePath,
+      ],
+      { timeoutMs: 30_000 },
+    ),
+  );
+  expect(
+    certificate.exitCode,
+    `OpenSSL certificate: ${certificate.stderr}`,
+  ).toBe(0);
+  return { certificatePath, keyPath };
+}
+
+async function findOpenSsl() {
+  const candidates = ["openssl"];
+  if (process.platform === "win32") {
+    for (const root of [
+      process.env.ProgramFiles,
+      process.env["ProgramFiles(x86)"],
+      process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, "Programs"),
+    ]) {
+      if (root) {
+        candidates.push(join(root, "Git", "usr", "bin", "openssl.exe"));
+        candidates.push(join(root, "Git", "mingw64", "bin", "openssl.exe"));
+      }
+    }
+  }
+  for (const candidate of candidates) {
+    try {
+      const version = await runCommand(candidate, ["version"], {
+        timeoutMs: 5_000,
+      });
+      if (version.exitCode === 0) return candidate;
+    } catch {
+      // Try the next standard executable location without exposing command output.
+    }
+  }
+  throw new Error(
+    "OpenSSL is required to create an ephemeral certificate for the local HTTPS fixture.",
+  );
+}
+
+async function startMockConfluence(tls) {
+  const pages = new Map();
+  const requests = [];
+  const server = createServer(
+    {
+      cert: await readFile(tls.certificatePath),
+      key: await readFile(tls.keyPath),
+    },
+    async (request, response) => {
+      const path = new URL(request.url, `https://${request.headers.host}`)
+        .pathname;
+      const pageId = decodeURIComponent(path.split("/").at(-1));
+      requests.push({ method: request.method, pageId, path });
+      const chunks = [];
+      for await (const chunk of request) chunks.push(chunk);
+      let page = pages.get(pageId) ?? {
+        id: pageId,
+        title: `Fixture ${pageId}`,
+        status: "current",
+        version: { number: 1 },
+        body: { storage: { value: "<p></p>" } },
+      };
+      if (request.method === "PUT") {
+        const update = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+        page = {
+          ...page,
+          version: { number: update.version.number },
+          body: { storage: { value: update.body.value } },
+        };
+        pages.set(pageId, page);
+      } else if (request.method !== "GET") {
+        response.writeHead(405);
+        response.end();
+        return;
+      }
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(JSON.stringify(page));
+    },
+  );
+  activeServers.push(server);
+  await new Promise((resolveListen, rejectListen) => {
+    server.once("error", rejectListen);
+    server.listen(0, "127.0.0.1", resolveListen);
+  });
+  const address = server.address();
+  return {
+    pages,
+    requests,
+    baseUrl: `https://127.0.0.1:${address.port}/wiki`,
+  };
+}
+
+function closeServer(server) {
+  return new Promise((resolveClose, rejectClose) => {
+    server.close((error) => (error ? rejectClose(error) : resolveClose()));
+    server.closeAllConnections();
+  });
+}
+
+async function byteInventory(root, excludedPaths = []) {
+  const excluded = excludedPaths.map((path) => path.replaceAll("\\", "/"));
+  const result = new Map();
+  async function visit(directory, prefix = "") {
+    const entries = await readdir(join(directory, prefix), {
+      withFileTypes: true,
+    });
+    await Promise.all(
+      entries.map(async (entry) => {
+        const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
+        if (
+          excluded.some((path) => {
+            const normalizedPath = path.replace(/\/$/, "");
+            return (
+              relativePath === normalizedPath ||
+              (path.endsWith("/") && relativePath.startsWith(path))
+            );
+          })
+        )
+          return;
+        if (entry.isDirectory()) await visit(directory, relativePath);
+        else
+          result.set(
+            relativePath,
+            await readFile(join(directory, relativePath)),
+          );
+      }),
+    );
+  }
+  await visit(root);
+  return new Map(
+    [...result].sort(([left], [right]) => left.localeCompare(right)),
+  );
+}
+
+async function expectByteInventory(root, expected, excludedPaths = []) {
+  const actual = await byteInventory(root, excludedPaths);
+  expect([...actual.keys()]).toEqual([...expected.keys()]);
+  for (const [path, content] of expected)
+    expect(actual.get(path), `unchanged adopter bytes: ${path}`).toEqual(
+      content,
+    );
+}
+
+async function seedPackedUpgradeCitationStates(root, publicBin) {
+  const repositoryRoot = resolve(packageRoot, "../..");
+  await cp(
+    join(repositoryRoot, "docs/product/model"),
+    join(root, "docs/product/model"),
+    { recursive: true },
+  );
+  await cp(join(repositoryRoot, ".product"), join(root, ".product"), {
+    recursive: true,
+  });
+  const configPath = join(root, ".arcshape/config.yaml");
+  await writeFile(
+    configPath,
+    "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+  );
+
+  const providerPackageRoot = await realpath(
+    resolve(packageRoot, "../../node_modules/@prodshape/cli"),
+  );
+  const providerPackage = JSON.parse(
+    await readFile(join(providerPackageRoot, "package.json"), "utf8"),
+  );
+  expect(providerPackage).toMatchObject({
+    name: "@prodshape/cli",
+    version: "0.26.0",
+  });
+  const providerBin = join(providerPackageRoot, providerPackage.bin.prodshape);
+  const providerLink = join(root, "node_modules/@prodshape/cli");
+  await mkdir(dirname(providerLink), { recursive: true });
+  await symlink(
+    providerPackageRoot,
+    providerLink,
+    process.platform === "win32" ? "junction" : "dir",
+  );
+
+  const productPinConsumer = "docs/architecture/01-section-01/README.md";
+  const productPins = [];
+  for (const id of ["FR-ARC42-DOCUMENTATION", "FR-ARCHITECTURE-UPGRADE"]) {
+    const inspected = await runPhase(`public ProductShape inspect ${id}`, () =>
+      runCommand(
+        process.execPath,
+        [providerBin, "inspect", id, "--format", "json"],
+        { cwd: root, timeoutMs: 30_000 },
+      ),
+    );
+    expect(inspected.exitCode, inspected.stderr).toBe(0);
+    const metadata = JSON.parse(inspected.stdout);
+    expect(metadata).toMatchObject({ id, status: "active" });
+    const cited = await runPhase(`public ProductShape cite ${id}`, () =>
+      runCommand(
+        process.execPath,
+        [providerBin, "cite", "--id", id, "--digest", metadata.digest],
+        { cwd: root, timeoutMs: 30_000 },
+      ),
+    );
+    expect(cited.exitCode, cited.stderr).toBe(0);
+    productPins.push({ id, metadata, payload: cited.stdout.trim() });
+  }
+  expect(productPins[0].metadata.digest).not.toBe(
+    productPins[1].metadata.digest,
+  );
+  const productConsumerPath = join(root, productPinConsumer);
+  const staleProductPin = productPins[1];
+  await writeFile(
+    productConsumerPath,
+    `${await readFile(productConsumerPath, "utf8")}\n${productPins
+      .map(({ payload }) => `<!-- ${payload} -->`)
+      .join("\n")}\n`,
+  );
+
+  const staleProductPath = join(root, staleProductPin.metadata.path);
+  await writeFile(
+    staleProductPath,
+    Buffer.concat([
+      await readFile(staleProductPath),
+      Buffer.from(
+        "\nLocal wording changed after the public citation was created.\n",
+      ),
+    ]),
+  );
+  const changedProduct = await runPhase(
+    "public ProductShape confirms the deliberately stale target changed",
+    () =>
+      runCommand(
+        process.execPath,
+        [providerBin, "inspect", staleProductPin.id, "--format", "json"],
+        { cwd: root, timeoutMs: 30_000 },
+      ),
+  );
+  expect(changedProduct.exitCode, changedProduct.stderr).toBe(0);
+  expect(JSON.parse(changedProduct.stdout).digest).not.toBe(
+    staleProductPin.metadata.digest,
+  );
+  const nativeCurrentConsumer = "docs/architecture/01-section-01/README.md";
+  const nativeStaleConsumer = "docs/architecture/05-section-05/README.md";
+  const createNativePin = async (id, consumer) => {
+    const result = await runInstalledCli(
+      `installed public native citation create ${id}`,
+      publicBin,
+      root,
+      [
+        "citations",
+        "create",
+        "--id",
+        id,
+        "--consumer",
+        consumer,
+        "--format",
+        "json",
+      ],
+    );
+    expect(result.exitCode, result.stderr).toBe(0);
+    const created = JSON.parse(result.stdout);
+    expect(created).toMatchObject({ ok: true, targetId: `arcshape:${id}` });
+    return created.text;
+  };
+  const currentNativeText = await createNativePin(
+    "CTX-reservation",
+    nativeCurrentConsumer,
+  );
+  const staleNativeText = await createNativePin(
+    "IF-RESERVE",
+    nativeStaleConsumer,
+  );
+  for (const [consumer, text] of [
+    [nativeCurrentConsumer, currentNativeText],
+    [nativeStaleConsumer, staleNativeText],
+  ]) {
+    const consumerPath = join(root, consumer);
+    await writeFile(
+      consumerPath,
+      `${await readFile(consumerPath, "utf8")}\n${text}\n`,
+    );
+  }
+  const staleNativeTarget = join(
+    root,
+    "docs/architecture/05-section-05/artifacts/IF-RESERVE.md",
+  );
+  await writeFile(
+    staleNativeTarget,
+    Buffer.concat([
+      await readFile(staleNativeTarget),
+      Buffer.from(
+        "\nLocal architecture wording changed after citation creation.\n",
+      ),
+    ]),
+  );
+
+  return {
+    nativeCurrentConsumer,
+    nativeStaleConsumer,
+    providerLink,
+    providerPackageRoot,
+  };
+}
+
+async function assertPackedUpgradeCitationStates(root, publicBin, pins) {
+  const nativeResult = await runInstalledCli(
+    "installed public native citation verification",
+    publicBin,
+    root,
+    ["citations", "verify", "--format", "json"],
+  );
+  expect(nativeResult.exitCode).toBe(1);
+  const native = JSON.parse(nativeResult.stdout);
+  const nativeFor = (id, consumer) =>
+    native.citations.find(
+      (citation) =>
+        citation.targetId === `arcshape:${id}` &&
+        citation.consumer === consumer,
+    );
+  expect(
+    nativeFor("CTX-reservation", pins.nativeCurrentConsumer),
+  ).toMatchObject({ status: "current", navigationStatus: "current" });
+  expect(nativeFor("IF-RESERVE", pins.nativeStaleConsumer)).toMatchObject({
+    status: "stale",
+    navigationStatus: "current",
+  });
+
+  const validation = await runInstalledCli(
+    "installed CLI validates actual ProductShape citations",
+    publicBin,
+    root,
+    ["validate", "--citations", "--format", "json"],
+  );
+  expect(validation.exitCode, validation.stderr).toBe(0);
+  const report = JSON.parse(validation.stdout);
+  expectPackedProductValidation(report);
+}
+
+function expectPackedProductValidation(report) {
+  expect(report).toMatchObject({ valid: true });
+  expect(report.checks.productCitations).toMatchObject({
+    status: "stale",
+    required: true,
+    coverage: { checked: 2 },
+  });
+  expect(report.productCitations).toMatchObject({
+    status: "stale",
+    summary: { total: 2, current: 1, stale: 1 },
+    provider: {
+      availability: "available",
+      operation: "citations",
+      packageVersion: "0.26.0",
+    },
+  });
+  expect(
+    report.productCitations.citations.map(({ id, status }) => [id, status]),
+  ).toEqual(
+    expect.arrayContaining([
+      ["FR-ARC42-DOCUMENTATION", "current"],
+      ["FR-ARCHITECTURE-UPGRADE", "stale"],
+    ]),
+  );
+}
+
+async function seedFixture(root, shape) {
+  const docs = join(root, "docs/architecture");
+  await mkdir(docs, { recursive: true });
+  await mkdir(join(root, ".arcshape"), { recursive: true });
+  if (shape === "F-LEGACY") {
+    await writeFile(
+      join(root, ".arcshape/config.yaml"),
+      'schema: arcshape/v1\nsection-profile: ["01", "09"]\n',
+    );
+    await writeFile(
+      join(docs, "README.md"),
+      "# Legacy architecture\n\n[Decision](09-architecture-decisions/ADR-0042-preserved.md)\n",
+    );
+    await writeSection(
+      docs,
+      "01",
+      "Introduction and Goals",
+      "Legacy architecture narrative.",
+    );
+    await writeSection(
+      docs,
+      "09",
+      "Architecture Decisions",
+      "Legacy decision collection.",
+    );
+    await writeFile(
+      join(docs, "09-architecture-decisions/ADR-0042-preserved.md"),
+      "# ADR 0042: Preserve the route\n\nStatus: Accepted\n\nThe authored decision remains unchanged.\n",
+    );
+    return;
+  }
+
+  await writeFile(
+    join(root, ".arcshape/config.yaml"),
+    `schema: arcshape/v1\nsection-profile: [${Array.from({ length: 12 }, (_, index) => `"${String(index + 1).padStart(2, "0")}"`).join(", ")}]\n`,
+  );
+  await writeFile(
+    join(docs, "README.md"),
+    `# ${shape}\n\nCanonical architecture fixture.\n`,
+  );
+  const sectionDirectories = new Map();
+  for (let index = 1; index <= 12; index += 1) {
+    const number = String(index).padStart(2, "0");
+    const directory = join(docs, `${number}-section-${number}`);
+    await writeSection(
+      docs,
+      number,
+      `Section ${number}`,
+      `Fixture section ${number}.`,
+    );
+    sectionDirectories.set(number, directory);
+  }
+  if (shape === "F-MIXED") {
+    await writeFile(
+      join(sectionDirectories.get("05"), "legacy-notes.md"),
+      "# Legacy notes\n\nNarrative content beside typed artifacts.\n",
+    );
+  }
+  const artifactRoot = join(
+    packageRoot,
+    "src/templates/architecture/examples/f-core/artifacts",
+  );
+  for (const filename of await readdir(artifactRoot)) {
+    if (!filename.endsWith(".md")) continue;
+    const content = await readFile(join(artifactRoot, filename), "utf8");
+    const section = /^arc42-section:\s*["']?(\d{2})/m.exec(content)?.[1];
+    if (!section || !sectionDirectories.has(section))
+      throw new Error(`Missing section for F-CORE artifact ${filename}`);
+    const target = join(sectionDirectories.get(section), "artifacts");
+    await mkdir(target, { recursive: true });
+    await writeFile(join(target, filename), content);
+  }
+  const gallery = join(sectionDirectories.get("08"), "diagram-gallery.md");
+  await writeFile(
+    gallery,
+    "# Diagram gallery\n\n```mermaid\nflowchart LR\n  A[Fixture Mermaid] --> B[Published]\n```\n",
+  );
+}
+
+async function seedPackedFlatFixture(root) {
+  const docs = join(root, "docs/architecture");
+  await cp(resolve(packageRoot, "assets/architecture"), docs, {
+    recursive: true,
+  });
+  for (const entry of await readdir(docs, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !/^\d{2}-/.test(entry.name)) continue;
+    const directory = join(docs, entry.name);
+    await rename(join(directory, "README.md"), join(docs, `${entry.name}.md`));
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
+async function seedPackedDirectoryFixture(root) {
+  await cp(
+    resolve(packageRoot, "assets/architecture"),
+    join(root, "docs/architecture"),
+    {
+      recursive: true,
+    },
+  );
+}
+
+async function writeSection(docs, number, title, body) {
+  const directory = join(
+    docs,
+    `${number}-${title.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`,
+  );
+  await mkdir(directory, { recursive: true });
+  await writeFile(
+    join(directory, "README.md"),
+    `---\ntitle: ${title}\narc42-section: "${number}"\ndescription: Export compatibility fixture.\n---\n\n# ${title}\n\n${body}\n`,
+  );
+}
+
+async function markdownFiles(directory, prefix = "") {
+  const entries = await readdir(join(directory, prefix), {
+    withFileTypes: true,
+  });
+  const files = await Promise.all(
+    entries.map(async (entry) => {
+      const path = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) return markdownFiles(directory, path);
+      return entry.name.endsWith(".md") ? [path] : [];
+    }),
+  );
+  return files.flat().sort();
+}
+
+async function textFiles(directory, prefix = "") {
+  const entries = await readdir(join(directory, prefix), {
+    withFileTypes: true,
+  });
+  const files = await Promise.all(
+    entries.map(async (entry) => {
+      const path = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) return textFiles(directory, path);
+      return readFile(join(directory, path), "utf8");
+    }),
+  );
+  return files.flat();
+}

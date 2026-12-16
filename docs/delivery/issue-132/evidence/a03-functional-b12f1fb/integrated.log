@@ -1,0 +1,18 @@
+
+> test
+> vitest run tests/architecture-graph.test.mjs tests/architecture-queries.test.mjs -t A03 AC --maxWorkers=2 --reporter=default --disableConsoleIntercept
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+ ✓ tests/architecture-graph.test.mjs (47 tests | 45 skipped) 1279ms
+     ✓ A03 AC1 keeps full F-CORE bytes and relation sets stable across reversed input order  878ms
+     ✓ A03 AC2 preserves IF-RESERVE identity on an unchanged move and locates references after deletion  395ms
+ ✓ tests/architecture-queries.test.mjs (49 tests | 48 skipped) 1328ms
+     ✓ A03 AC5 discovers a new untracked artifact from stale index state without writing  1325ms
+
+ Test Files  2 passed (2)
+      Tests  3 passed | 93 skipped (96)
+   Start at  13:47:47
+   Duration  2.41s (transform 986ms, setup 0ms, import 1.61s, tests 2.61s, environment 0ms)
+

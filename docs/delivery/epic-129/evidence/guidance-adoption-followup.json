@@ -1,0 +1,126 @@
+{
+  "repository": { "fullName": "juangcarmona/arcshape", "id": 1421716074 },
+  "sourceAdmissions": {
+    "decisionCoverage": "19f125da1b4b67f039e607d976c880e6f6fc871d",
+    "boundedGuidance": [
+      "72ed0bef1c90f4753ca961b40ac617aacc6fbefa",
+      "de287d6c07c04eed4047567e47121cc65d1733b9",
+      "d7d82d64293c201ca9d786162d2538d3a377aaff"
+    ],
+    "durableOwnerPublication": "de1fc3b398ac1407a187b739edd3cbad591cd0f9",
+    "adoptionGuide": "fbdd68235591b65f385a3a100a83cb694d522328",
+    "adoptionReplay": "1aa3478bc61210e297c0c83279a1ade04a5f495d",
+    "readerConsumerChecks": [
+      "2265801a5993ced43fb97e075a43f0c80bb89388",
+      "3f2893c42834df34421ac06e46f638a6fc9d323c"
+    ],
+    "boundedConfluenceFixture": "d300032b8def625228f7db658d12e2aa7b9e42f5",
+    "singlePageConfluenceFixture": "60d636a06ea85e363905b1347cd6e81f9b73290f",
+    "windowsFunctionalQueryBudget": "bede83cd90be5810eaeb24a6a81e115c7687b439",
+    "compactRecoveryFixtures": "3a37828a03218611c11dfd6927d0300b6943edc8",
+    "packedExportOracles": [
+      "6b52831a44c09028df6965b72123b83ba9f612b0",
+      "9be0edfb980f4e0fcbbdced8f3770abd03b89085"
+    ],
+    "reviewScope": "Sol ordinary functional and documentation reviews; not completion of the interrupted broad security audit"
+  },
+  "checks": {
+    "source": "52e946a5fb2e72147f12aff59fb02faa3f79c549",
+    "postMergeChecksSource": "ae28c1df42a98d4990cb7d9c36c43c13413a5f89",
+    "postMergeSchemasFormatLintTypesBuildAndCommitlint": "passed",
+    "postMergeNativeAndProductCounts": "unchanged: 24/24 items, 72 documents and 693 current pins",
+    "schemas": "passed",
+    "format": "passed",
+    "lint": "passed",
+    "typecheck": "passed",
+    "build": "passed",
+    "nativeValidation": { "mode": "default-all", "passed": 24, "failed": 0 },
+    "productCitations": {
+      "documents": 72,
+      "current": 693,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 0,
+      "errors": 0,
+      "warnings": 0
+    },
+    "fullSuiteAttempt": {
+      "source": "c09ea5c6aedf9d579e49cf5d42ddaa00b3518f2c",
+      "command": "GITHUB_ACTIONS=true LD_LIBRARY_PATH=<recorded browser libraries> npm test -- --maxWorkers=2",
+      "passed": 585,
+      "failed": 4,
+      "files": 53,
+      "durationSeconds": 275.14,
+      "countQualification": "Includes two compiled duplicate tests in dist/tests/check-product-model-status.test.js; 587 canonical source cases in 52 files.",
+      "failures": [
+        "ADR capability template/index/decision rules and installed-consumer alignment require follow-up",
+        "Architecture evidence and preservation guidance require contract alignment",
+        "Architecture reference routing compares an older unmanaged installed copy",
+        "C4 evidence, preservation and rendering guidance require contract alignment"
+      ],
+      "state": "failed; repaired by the later focused guidance checks, not rewritten as a full-suite pass"
+    },
+    "finalAffectedClosure": {
+      "source": "1b7ed8fb3b3cbe1fdc930132f7f7384be6c43932",
+      "passed": 83,
+      "failed": 0,
+      "files": 7,
+      "durationSeconds": 48.26,
+      "scope": "Agents, ADR/arc42/C4 workflows, upgrade, single-page Confluence and packed export compatibility",
+      "guidance": "Actual fresh-target install/update verifies the complete canonical file projections for Codex and Claude. Existing unmanaged repository copies were preserved as conflicts.",
+      "upgradeEvidenceLimit": "Marker-byte preservation and one real current product pin are proved; the stronger current/stale native/product lifecycle requirement remains open. The rejected task-2.5 closure was not integrated.",
+      "fullFreshHostedSuite": "pending"
+    }
+  },
+  "packedRuntime": {
+    "source": "52e946a5fb2e72147f12aff59fb02faa3f79c549",
+    "version": "0.4.0",
+    "sha256": "3a2c34540d0e78ad13003a7f68b58d9e6bad7c7e9a2827cdd1b20ce5726d2fc4",
+    "files": 411,
+    "unpackedBytes": 4831773,
+    "guards": { "maximumFiles": 420, "maximumUnpackedBytes": 5242880 },
+    "installedAdopterModesPassed": 8,
+    "upgradeAndObsidianMarkdownFilesPreserved": 15,
+    "qualification": "Linux installed-package functional checks; no platform or latency extrapolation"
+  },
+  "vendorAndLicensing": {
+    "source": "54fe25d5ad1e4b9a5635945c09aaa8df1970f4f4",
+    "distributedBindingHelperSha256": "8b8607b1ac904ecf8c6d477a46108a81892f0552fc33a5c7448871d92806e280",
+    "allVendorInventoryHashes": "passed",
+    "actualPackedSbom": "passed with npm 10.9.9",
+    "licensePolicy": "passed",
+    "components": 252,
+    "existingActiveExceptions": 5,
+    "exceptionChanges": false,
+    "failedAttempt": "An earlier offline-only SBOM install failed with ENOTCACHED for ajv; the subsequent actual install and policy check passed."
+  },
+  "hostedBaseline": {
+    "source": "6292f0968e91d7411c6b507578e7431609defedc",
+    "ciRun": 49742938543,
+    "quality": {
+      "ubuntu22": "failed3",
+      "ubuntu24": "failed",
+      "macos22": "failed4",
+      "macos24": "failed4",
+      "windows22": "failed15",
+      "windows24": "failed7"
+    },
+    "codeqlRun": 49742938344,
+    "remainingRawCodeqlFindings": 1,
+    "codeqlRule": "js/file-system-race",
+    "codeqlLocation": "packages/cli/src/bin/upgrade.mjs:1525",
+    "security": "vendor hash failed; dependency audit and secret scan passed",
+    "assurance": "passed",
+    "engineeringPortal": "passed",
+    "interpretation": "Historical failures retained. Source repairs require fresh hosted results."
+  },
+  "qualification": {
+    "performance": "not qualified",
+    "realReaders": { "required": 6, "recorded": 0 },
+    "requiredBrowsers": ["Chromium", "Firefox"],
+    "safariWebkit": "excluded by owner choice",
+    "stableEligible": false,
+    "releaseLineMerge": false,
+    "publication": false
+  }
+}

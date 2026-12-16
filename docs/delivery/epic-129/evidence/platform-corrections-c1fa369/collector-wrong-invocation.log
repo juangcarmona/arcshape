@@ -1,0 +1,34 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-candidate/arcshape
+
+ ❯ tests/export-compatibility-packed.test.mjs (12 tests | 12 skipped) 42ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/export-compatibility-packed.test.mjs > packed export compatibility
+AssertionError: run this test with npm test: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ tests/export-compatibility-packed.test.mjs:78:55
+     76|       trackFixtureWork(async () => {
+     77|         const npmCli = process.env.npm_execpath;
+     78|         expect(npmCli, "run this test with npm test").toBeTruthy();
+       |                                                       ^
+     79|
+     80|         packedFixture.sandbox = await mkdtemp(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  12 skipped (12)
+   Start at  17:29:15
+   Duration  479ms (transform 96ms, setup 0ms, import 160ms, tests 42ms, environment 0ms)
+
+
+::error file=/home/juan/.codex/worktrees/arcshape-129-candidate/arcshape/tests/export-compatibility-packed.test.mjs,title=tests/export-compatibility-packed.test.mjs > packed export compatibility,line=78,column=55::AssertionError: run this test with npm test: expected undefined to be truthy%0A%0A- Expected:%0Atrue%0A%0A+ Received:%0Aundefined%0A%0A ❯ tests/export-compatibility-packed.test.mjs:78:55%0A%0A

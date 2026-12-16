@@ -1,0 +1,15 @@
+{
+  "source": "9eb2a2c94e004a96131e75276a7bb558fdbc567b",
+  "worker": "90e9d64bca6cb29e5fcc58863f6dfd746822cd07",
+  "review": "Sol accepted bounded verbose/timing capture for the offline npm phase only; default full npm-pack JSON capture and exit/cleanup guards are unchanged. Root verified exact integrated test-source equality.",
+  "results": {
+    "passed": 2,
+    "skipped": 3,
+    "seconds": 2.48
+  },
+  "limits": "No further timeout increase or full install rerun. Actual Windows22 phase diagnosis awaits the next hosted candidate.",
+  "raw": {
+    "file": "focused.log",
+    "sha256": "e997fecdfcdbb7e879d7dc0e2fb10cc34eaf9fd9bfa5c3d24f307877d57d9d4b"
+  }
+}

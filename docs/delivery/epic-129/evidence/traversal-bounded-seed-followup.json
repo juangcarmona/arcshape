@@ -1,0 +1,83 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "sourceAdmissions": {
+    "traversal": "0e6d820dc97222a87b46c7d2c67538ffea49adbd",
+    "textCorrection": "76f8ba5922ee3cb72fbb0dc7e3ba476669a3f566",
+    "canonicalCounterFixture": "5027055a31ff9f3a2e3beecbd19956f42987dc14",
+    "boundedSeedProducer": "546fef596c42d22b13c25e6f18aaaae30942b49d",
+    "integratedRoot": "83f513663eba53d237373a0f3471ecbc38c72411",
+    "review": "Sol accepted each frozen source slice; producer files admitted through a valid aggregate commit without rewriting worker history."
+  },
+  "traversalContract": {
+    "visited": "coverage.traversal.distinctVisitedIdentities",
+    "depth": "coverage.traversal.maximumDiscoveredDepth",
+    "compactGlobals": "coverage.compactGlobalSelectedCount",
+    "scope": "Actual existing graph identities discovered before filtering/pagination, root depth zero. Decision applicability closure is unchanged and can exceed requested ordinary depth. Global selections and graph-wide uncertainty scans remain separate.",
+    "rootCheck": {
+      "command": "npm test -- tests/architecture-queries.test.mjs -t 'CLI sync inventory|independent F-CORE expected paths|compact graph budget|cyclic traversal|filtered graph'",
+      "passed": 4,
+      "skipped": 41,
+      "seconds": 4.45,
+      "rawLog": "/tmp/root-epic-traversal-canonical.log"
+    }
+  },
+  "producer": {
+    "version": "1.2.0",
+    "root": "A14-INTERFACE-000065",
+    "expectedVisitedCount": 6,
+    "expectedMaximumDepth": 2,
+    "expectedContextAndDecisionIdentities": 6,
+    "expectedImpactCandidates": 5,
+    "authoredEdges": 6,
+    "authorCheck": "4/4 S/L deterministic-generation, exact counts, byte ranges, schema, inventory, evidence-pin and independently declared component checks pass.",
+    "independentReviewCheck": "Exact frozen archive: S-only producer check passed 1, skipped 3, 3.08 seconds. Initial narrow filter executed no tests and is not cited as passing. L was not repeated by the reviewer.",
+    "preserved": "Original fixed queries and deep connected diagnostic; total S/L artifacts, authored edges, consumers, kinds and byte contracts.",
+    "notClaimed": "No latency qualification; runner task 2.2 and installed diagnostic task 2.3 remain open."
+  },
+  "hostedCheckpoint": {
+    "head": "c6261c73b09319102a857b712123b57977850a9a",
+    "ciRun": 49764165402,
+    "success": [
+      "Product model",
+      "Repository conventions",
+      "Ubuntu Node 22",
+      "Ubuntu Node 24",
+      "CodeQL run 49764165434",
+      "Security run 49764165411",
+      "Assurance run 49764165419",
+      "Portal run 49764165575"
+    ],
+    "failed": {
+      "macOS Node 22": "603 passed, 1 failed: canonical-target counter 0 instead of 3",
+      "macOS Node 24": "603 passed, 1 failed: canonical-target counter 0 instead of 3",
+      "Windows Node 24": "590 passed, 1 failed, 13 skipped: canonical-target counter 0 instead of 3"
+    },
+    "pending": ["Windows Node 22"],
+    "correction": "5027055 binds the spy to the canonical target and normalizes string paths. Async zero reads, CLI three reads and output equality assertions are retained. Fresh hosted execution is required."
+  },
+  "integratedChecks": {
+    "formattingLintTypes": "Passed at 5027055; producer author separately passed affected lint.",
+    "nativeValidation": "24/24 at 5027055",
+    "provider": "72 current documents, 698 current citations, zero diagnostics at 5027055",
+    "commitlint": "Passed e641d6a..83f5136; an initial incorrectly forwarded npx invocation executed no lint and is excluded."
+  },
+  "followupHostedCheckpoint": {
+    "head": "3ebd1bfb4a84d9bbade6f7d1b51bd45a42340983",
+    "ciRun": 49766812465,
+    "success": "Both Ubuntu and macOS Node 22/24 cells, product model and repository conventions; CodeQL, Security and portal also pass.",
+    "failed": "Windows Node 24 job 153315227366: 590 passed, 1 failed, 13 skipped. CLI/library output equality passes; the path-spelling spy still records zero reads instead of three.",
+    "pending": "Windows Node 22 at this checkpoint",
+    "correction": "bce06e34097a6249563b454f77ad77aded3d5f31 counts actual opened dev/ino identity instead of another path-spelling normalization. The original async-zero, CLI-three and complete-output-equality assertions remain.",
+    "rootCheck": "Focused case passed 1, skipped 44, 2.99 seconds; lint/format/diff passed. Raw log: /tmp/root-epic-inventory-identity-fixture.log. This is Linux evidence; fresh Windows execution remains required."
+  },
+  "remaining": [
+    "Bounded runner integration and exact installed-package diagnostics.",
+    "Binding full S/L protocol, all other applicable qualification rows and performance targets.",
+    "Fresh hosted verification of the new source and canonical counter correction.",
+    "Six actual reader sessions; no sessions or outcomes are fabricated.",
+    "Draft/release isolation remains in force; no issue closure, merge or publication."
+  ]
+}

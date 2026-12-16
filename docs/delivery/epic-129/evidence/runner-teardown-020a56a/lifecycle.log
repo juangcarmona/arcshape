@@ -1,0 +1,13 @@
+
+> test
+> vitest run tests/export-compatibility-packed.test.mjs -t packed fixture process lifecycle
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-candidate/arcshape
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 12 skipped (14)
+   Start at  18:25:51
+   Duration  2.56s (transform 149ms, setup 0ms, import 222ms, tests 2.05s, environment 0ms)
+

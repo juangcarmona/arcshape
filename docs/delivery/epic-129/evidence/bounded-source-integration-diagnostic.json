@@ -1,0 +1,453 @@
+{
+  "sourceRevision": "a8926547440bd75bd3514e7597367b16aff0024a",
+  "sourceTree": "4c1079ae5e7babeca15237ad395c6e7b72cb63a8",
+  "generatorVersion": "1.2.0",
+  "qualificationEligible": false,
+  "protocolLimit": "One fresh process for index, context, decision context and impact; no query warm-ups, installed package, reference isolation or threshold comparisons.",
+  "kind": "source-only integration diagnostic; not installed-package or SLO qualification",
+  "source": "/home/juan/.codex/worktrees/arcshape-129-completion/arcshape",
+  "root": "/home/juan/.cache/lighthouse/tmp/root-arcshape-bounded-XmM25H",
+  "expected": {
+    "queryId": "bounded-decision-neighborhood",
+    "rootId": "A14-INTERFACE-000065",
+    "maxDepth": 2,
+    "expectedVisitedCount": 6,
+    "expectedMaximumDepth": 2,
+    "expectedContextArtifactCount": 6,
+    "expectedDecisionArtifactCount": 6,
+    "expectedImpactCandidateCount": 5,
+    "expectedContextArtifactIds": [
+      "A14-ARCHITECTURE-DECISION-000129",
+      "A14-BUILDING-BLOCK-000197",
+      "A14-CONSTRAINT-000194",
+      "A14-INTERFACE-000065",
+      "A14-QUALITY-SCENARIO-000035",
+      "A14-RISK-000131"
+    ],
+    "expectedDecisionArtifactIds": [
+      "A14-ARCHITECTURE-DECISION-000129",
+      "A14-BUILDING-BLOCK-000197",
+      "A14-CONSTRAINT-000194",
+      "A14-INTERFACE-000065",
+      "A14-QUALITY-SCENARIO-000035",
+      "A14-RISK-000131"
+    ],
+    "expectedImpactCandidateIds": [
+      "A14-ARCHITECTURE-DECISION-000129",
+      "A14-BUILDING-BLOCK-000197",
+      "A14-CONSTRAINT-000194",
+      "A14-QUALITY-SCENARIO-000035",
+      "A14-RISK-000131"
+    ],
+    "expectedArtifacts": [
+      {
+        "role": "decision",
+        "id": "A14-ARCHITECTURE-DECISION-000129",
+        "type": "architecture-decision",
+        "path": "docs/architecture/09-architecture-decisions/a14-architecture-decision-000129.md"
+      },
+      {
+        "role": "owning-building-block",
+        "id": "A14-BUILDING-BLOCK-000197",
+        "type": "building-block",
+        "path": "docs/architecture/05-building-block-view/a14-building-block-000197.md"
+      },
+      {
+        "role": "applicable-constraint",
+        "id": "A14-CONSTRAINT-000194",
+        "type": "constraint",
+        "path": "docs/architecture/02-constraints/a14-constraint-000194.md"
+      },
+      {
+        "role": "root-interface",
+        "id": "A14-INTERFACE-000065",
+        "type": "interface",
+        "path": "docs/architecture/05-building-block-view/a14-interface-000065.md"
+      },
+      {
+        "role": "quality-scenario",
+        "id": "A14-QUALITY-SCENARIO-000035",
+        "type": "quality-scenario",
+        "path": "docs/architecture/11-risks-and-technical-debt/a14-quality-scenario-000035.md"
+      },
+      {
+        "role": "risk",
+        "id": "A14-RISK-000131",
+        "type": "risk",
+        "path": "docs/architecture/11-risks-and-technical-debt/a14-risk-000131.md"
+      }
+    ],
+    "expectedPaths": [
+      [
+        "A14-INTERFACE-000065"
+      ],
+      [
+        "A14-INTERFACE-000065",
+        "A14-BUILDING-BLOCK-000197"
+      ],
+      [
+        "A14-INTERFACE-000065",
+        "A14-CONSTRAINT-000194"
+      ],
+      [
+        "A14-INTERFACE-000065",
+        "A14-ARCHITECTURE-DECISION-000129"
+      ],
+      [
+        "A14-INTERFACE-000065",
+        "A14-QUALITY-SCENARIO-000035"
+      ],
+      [
+        "A14-INTERFACE-000065",
+        "A14-BUILDING-BLOCK-000197",
+        "A14-RISK-000131"
+      ]
+    ],
+    "expectedEdges": [
+      {
+        "from": "A14-ARCHITECTURE-DECISION-000129",
+        "relation": "decides-for",
+        "to": "A14-BUILDING-BLOCK-000197"
+      },
+      {
+        "from": "A14-ARCHITECTURE-DECISION-000129",
+        "relation": "decides-for",
+        "to": "A14-INTERFACE-000065"
+      },
+      {
+        "from": "A14-CONSTRAINT-000194",
+        "relation": "applies-to",
+        "to": "A14-INTERFACE-000065"
+      },
+      {
+        "from": "A14-INTERFACE-000065",
+        "relation": "owner",
+        "to": "A14-BUILDING-BLOCK-000197"
+      },
+      {
+        "from": "A14-QUALITY-SCENARIO-000035",
+        "relation": "concerns",
+        "to": "A14-INTERFACE-000065"
+      },
+      {
+        "from": "A14-RISK-000131",
+        "relation": "affects",
+        "to": "A14-BUILDING-BLOCK-000197"
+      }
+    ]
+  },
+  "rows": [
+    {
+      "args": [
+        "index"
+      ],
+      "exitCode": 0,
+      "stderr": "",
+      "elapsedMilliseconds": 9522.858054,
+      "outputBytes": 120
+    },
+    {
+      "args": [
+        "context",
+        "--id",
+        "A14-INTERFACE-000065",
+        "--depth",
+        "2",
+        "--limit",
+        "500",
+        "--format",
+        "json"
+      ],
+      "exitCode": 0,
+      "stderr": "",
+      "elapsedMilliseconds": 1327.194872,
+      "outputBytes": 11319,
+      "items": [
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "type": "architecture-decision",
+          "source": "docs/architecture/09-architecture-decisions/a14-architecture-decision-000129.md",
+          "bodyBytes": 6921
+        }
+      ],
+      "omissions": {
+        "count": 5,
+        "reason": "byte-budget"
+      },
+      "coverage": {
+        "traversal": {
+          "distinctVisitedIdentities": 6,
+          "maximumDiscoveredDepth": 2
+        },
+        "omittedEdges": 0,
+        "reviewComplete": false
+      }
+    },
+    {
+      "args": [
+        "context",
+        "--id",
+        "A14-INTERFACE-000065",
+        "--purpose",
+        "decision",
+        "--depth",
+        "2",
+        "--limit",
+        "500",
+        "--format",
+        "json"
+      ],
+      "exitCode": 0,
+      "stderr": "",
+      "elapsedMilliseconds": 1302.504495000001,
+      "outputBytes": 10208,
+      "items": [
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "type": "architecture-decision",
+          "source": "docs/architecture/09-architecture-decisions/a14-architecture-decision-000129.md",
+          "bodyBytes": 6921
+        }
+      ],
+      "omissions": {
+        "count": 5,
+        "reason": "byte-budget"
+      },
+      "coverage": {
+        "reviewComplete": false,
+        "unknownApplicability": [],
+        "unknownApplicabilityCount": 0,
+        "unknownApplicabilityOmitted": 0,
+        "unclassifiedSources": [],
+        "unclassifiedSourcesCount": 0,
+        "unclassifiedSourcesOmitted": 0,
+        "filteredRequired": [],
+        "filteredRequiredCount": 0,
+        "filteredRequiredOmitted": 0,
+        "acknowledgements": [],
+        "traversal": {
+          "distinctVisitedIdentities": 6,
+          "maximumDiscoveredDepth": 2
+        },
+        "compactGlobalSelectedCount": 0,
+        "excludedNonCurrent": 0,
+        "omittedEdges": 0
+      }
+    },
+    {
+      "args": [
+        "impact",
+        "--id",
+        "A14-INTERFACE-000065",
+        "--depth",
+        "2",
+        "--limit",
+        "500",
+        "--format",
+        "json"
+      ],
+      "exitCode": 0,
+      "stderr": "",
+      "elapsedMilliseconds": 5578.943636000002,
+      "outputBytes": 10654,
+      "candidates": [
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "paths": [
+            {
+              "state": "current",
+              "depth": 1,
+              "steps": [
+                {
+                  "state": "current",
+                  "from": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+                  "to": "arcshape:A14-INTERFACE-000065",
+                  "relation": "decides-for",
+                  "source": "docs/architecture/09-architecture-decisions/a14-architecture-decision-000129.md",
+                  "field": "decides-for",
+                  "authored": true,
+                  "traversal": "incoming",
+                  "line": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "paths": [
+            {
+              "state": "current",
+              "depth": 1,
+              "steps": [
+                {
+                  "state": "current",
+                  "from": "arcshape:A14-BUILDING-BLOCK-000197",
+                  "to": "arcshape:A14-INTERFACE-000065",
+                  "relation": "interfaces",
+                  "source": "docs/architecture/05-building-block-view/a14-interface-000065.md",
+                  "field": "owner",
+                  "authored": false,
+                  "traversal": "incoming",
+                  "line": 9
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "paths": [
+            {
+              "state": "current",
+              "depth": 1,
+              "steps": [
+                {
+                  "state": "current",
+                  "from": "arcshape:A14-CONSTRAINT-000194",
+                  "to": "arcshape:A14-INTERFACE-000065",
+                  "relation": "applies-to",
+                  "source": "docs/architecture/02-constraints/a14-constraint-000194.md",
+                  "field": "applies-to",
+                  "authored": true,
+                  "traversal": "incoming",
+                  "line": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "paths": [
+            {
+              "state": "current",
+              "depth": 1,
+              "steps": [
+                {
+                  "state": "current",
+                  "from": "arcshape:A14-QUALITY-SCENARIO-000035",
+                  "to": "arcshape:A14-INTERFACE-000065",
+                  "relation": "concerns",
+                  "source": "docs/architecture/11-risks-and-technical-debt/a14-quality-scenario-000035.md",
+                  "field": "concerns",
+                  "authored": true,
+                  "traversal": "incoming",
+                  "line": 11
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "paths": [
+            {
+              "state": "current",
+              "depth": 2,
+              "steps": [
+                {
+                  "state": "current",
+                  "from": "arcshape:A14-BUILDING-BLOCK-000197",
+                  "to": "arcshape:A14-INTERFACE-000065",
+                  "relation": "interfaces",
+                  "source": "docs/architecture/05-building-block-view/a14-interface-000065.md",
+                  "field": "owner",
+                  "authored": false,
+                  "traversal": "incoming",
+                  "line": 9
+                },
+                {
+                  "state": "current",
+                  "from": "arcshape:A14-RISK-000131",
+                  "to": "arcshape:A14-BUILDING-BLOCK-000197",
+                  "relation": "affects",
+                  "source": "docs/architecture/11-risks-and-technical-debt/a14-risk-000131.md",
+                  "field": "affects",
+                  "authored": true,
+                  "traversal": "incoming",
+                  "line": 10
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "omissions": {
+        "count": 0
+      },
+      "coverage": {
+        "semanticCompleteness": false,
+        "provider": {
+          "state": "not-requested"
+        },
+        "typedArtifacts": 1000,
+        "untypedArchitectureSources": 0,
+        "consumerRoots": [
+          "docs/consumers"
+        ],
+        "selectedConsumerSources": 200,
+        "unresolvedRelationCount": 0,
+        "filteredRelationCount": 0,
+        "traversal": {
+          "expandedIdentities": 5,
+          "expansionLimit": 500,
+          "limitReached": false,
+          "candidateLimitReached": false,
+          "candidateOmissions": {
+            "exact": true,
+            "count": 0
+          },
+          "cycleEdgesSkipped": 4,
+          "pathsPerCandidate": 4,
+          "alternativePathsOmitted": 0,
+          "filteredEdgesConsidered": 0
+        },
+        "states": {
+          "current": {
+            "typedArtifacts": 1000,
+            "untypedArchitectureSources": 0,
+            "consumerRoots": [
+              "docs/consumers"
+            ],
+            "selectedConsumerSources": 200,
+            "unresolvedRelationCount": 0,
+            "filteredRelationCount": 0,
+            "traversal": {
+              "expandedIdentities": 5,
+              "expansionLimit": 500,
+              "limitReached": false,
+              "candidateLimitReached": false,
+              "candidateOmissions": {
+                "exact": true,
+                "count": 0
+              },
+              "cycleEdgesSkipped": 4,
+              "pathsPerCandidate": 4,
+              "alternativePathsOmitted": 0,
+              "filteredEdgesConsidered": 0
+            }
+          }
+        },
+        "unresolvedPathsOmitted": 0,
+        "report": {
+          "omittedCandidates": 0,
+          "expandedIdentityCount": 5,
+          "expansionWorkCount": 5,
+          "expansionLimit": 500,
+          "expansionWorkLimit": 1500,
+          "candidateAdmission": {
+            "distinctQualifiedIds": 6,
+            "limit": 500,
+            "truncated": false,
+            "omittedCount": 0,
+            "omittedCountLowerBound": 0
+          },
+          "traversalLimitReached": false,
+          "reviewComplete": true,
+          "omittedChanges": 0
+        }
+      }
+    }
+  ]
+}

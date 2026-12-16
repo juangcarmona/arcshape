@@ -1,0 +1,20 @@
+{
+  "workerRevision": "38921dd31ae5a2c7c2b5070a85634f8fa2c58822",
+  "integrationRevision": "0df0e17abdff4bf5be207ced0693c477fb9a6f35",
+  "result": "2 passed, 41 unselected; Node 22.22.1 Linux.",
+  "review": "Sol READY: an explicit readiness/release handshake holds the prepared owner while a separate contender is rejected for ownership; the owner then completes. Immediate close/error listeners preserve settlement.",
+  "changes": [
+    "Removed fixed 1200ms readiness window and late close registration.",
+    "The two real-child fixture phases remain bounded; test budget is 60s Windows/30s other.",
+    "Only the named Git rollback fixture uses 20s on Windows, retaining 5s elsewhere."
+  ],
+  "rawLog": {
+    "path": "integrated.log",
+    "sha256": "1bbc73f0847181edd07d0af5e803186147310707e9e7e037d9cadc13afd5efa0"
+  },
+  "limits": [
+    "Hosted faeb Windows failures are recorded in ../hosted-faeb-checkpoint.json; these local results do not prove their correction on Windows.",
+    "An owner closing before PREPARED can delay failure reporting until the bounded 20s phase guard; it cannot produce a false pass.",
+    "Product operation deadlines, offline install deadline and performance thresholds are unchanged."
+  ]
+}

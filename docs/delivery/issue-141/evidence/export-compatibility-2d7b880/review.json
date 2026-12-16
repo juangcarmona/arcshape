@@ -1,0 +1,22 @@
+{
+  "sourceBase": "72009c7a13554bb4fd8b1370541ca48091ade91b",
+  "worker": "2d7b8808770b0e2bbdabe34a8bb7b89f3bf79118",
+  "testBlob": "bd3faea6b41f35498ac386b429076cf9750bde5c",
+  "review": "Sol accepted bounded ordinary task3.3 coverage after canonical proposal exclusion, default proposed filtering, valid snapshot output and exact-path absence fixes.",
+  "result": {
+    "passed": 5,
+    "files": 2,
+    "seconds": 9.51
+  },
+  "raw": {
+    "file": "integrated.log",
+    "sha256": "111021ede850b198b0a18cf43fcad12f091115b2b28f616fadd27efcca1b1a0a"
+  },
+  "coverage": [
+    "Actual folder and snapshot canonical source/key/digest mapping for ordinary and typed selected units.",
+    "No excluded cache, consumer, canonical proposal-subtree or unselected proposed body in generated representations.",
+    "Current typed appendix retains canonical export projection and pin; both publication formats emit a located unsupported-reader-layout diagnostic without output.",
+    "Authored bytes retained."
+  ],
+  "limits": "Hostile metadata remains unperformed, so whole native task3.3 stays open. No real vault/service or final platform/performance/human qualification claim."
+}

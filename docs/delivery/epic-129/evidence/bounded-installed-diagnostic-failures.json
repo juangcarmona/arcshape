@@ -1,0 +1,29 @@
+{
+  "scope": "Two actual installed-package diagnostic attempts; neither qualifies performance or completes task 2.3.",
+  "attempts": [
+    {
+      "sourceRevision": "b36932d48bfe14b97cdc618deabf6beeecb4e6fb",
+      "exitCode": 1,
+      "command": "node scripts/architecture-performance-qualification.mjs --diagnostic --profile S --warmups 1 --samples 1 --build-samples 1",
+      "stdoutBytes": 0,
+      "stderr": "S/bounded-decision-neighborhood-decision returned an edge omission count inconsistent with its fixed oracle.\n",
+      "stderrSha256": "57fea18da9d891671f818bfe9dbab16b71a8df79b45da6395b8c15d2013cfcbe",
+      "status": "failed; no qualifying report",
+      "packageIdentity": null,
+      "packageIdentityLimit": "The runner emitted no report before failure and cleaned its temporary package; no tarball digest was retained."
+    },
+    {
+      "sourceRevision": "4438a24df0e2f62e7f8af55e6a842c5a84ed530d",
+      "exitCode": 1,
+      "command": "node scripts/architecture-performance-qualification.mjs --diagnostic --profile S --warmups 1 --samples 1 --build-samples 1",
+      "stdoutBytes": 0,
+      "stderr": "S/bounded-decision-neighborhood-decision returned an edge omission count inconsistent with its fixed oracle.\n",
+      "stderrSha256": "57fea18da9d891671f818bfe9dbab16b71a8df79b45da6395b8c15d2013cfcbe",
+      "status": "failed; no qualifying report",
+      "packageIdentity": null,
+      "packageIdentityLimit": "The runner emitted no report before failure and cleaned its temporary package; no tarball digest was retained."
+    }
+  ],
+  "rootCause": "The decision query uses six authored edges. The first runner expected authored plus inverse edges. The attempted correction passed an override which boundedQuery did not accept, leaving the same incorrect twelve-edge oracle.",
+  "nextCheck": "Regression must exercise actual runner queryRows wiring before another installed attempt."
+}

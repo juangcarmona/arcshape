@@ -1,0 +1,106 @@
+{
+  "sourceBase": "0fba4806a7ac230a03f965bbfbbc75d1243f4882",
+  "verifiedWorkingTree": "Includes the reviewed task admissions and evidence committed with this record.",
+  "static": {
+    "formatAndLint": "Both exit 0 on the merged source/test working tree.",
+    "typeAndBuild": "Reuse prior exit-0 checks at 8634349; production packages, scripts, workflows, package/lock and TypeScript configuration are unchanged."
+  },
+  "nativeAll": {
+    "totals": {
+      "items": 24,
+      "passed": 24,
+      "failed": 0
+    },
+    "byType": {
+      "change": {
+        "items": 17,
+        "passed": 17,
+        "failed": 0
+      },
+      "spec": {
+        "items": 7,
+        "passed": 7,
+        "failed": 0
+      }
+    }
+  },
+  "strictCurrentChanges": {
+    "totals": {
+      "items": 17,
+      "passed": 17,
+      "failed": 0
+    },
+    "byType": {
+      "change": {
+        "items": 17,
+        "passed": 17,
+        "failed": 0
+      }
+    }
+  },
+  "citations": {
+    "totalDocuments": 72,
+    "currentDocuments": 72,
+    "bound": 69,
+    "exempt": 3,
+    "unclassified": 0,
+    "totalCitations": 698,
+    "current": 698,
+    "stale": 0,
+    "tampered": 0,
+    "unresolved": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+  "impactProgress": {
+    "total": 14,
+    "complete": 7,
+    "remaining": 7
+  },
+  "citationPopulationParity": "Every document record and citation field except line number, preserving multiplicity, equals ../prepublish-9eb2a2c/citations-current.json.",
+  "taskFiles": [
+    {
+      "path": "openspec/changes/compile-architecture-artifact-graph/tasks.md",
+      "sha256": "1ad03020a2c8c26e067a6da9657a16ca7b616c0ae60cd2a1c6f2db288817f752"
+    },
+    {
+      "path": "openspec/changes/optional-product-provider/tasks.md",
+      "sha256": "7e516809e3adeaf198b5a16d50542c04f6d60a86aaa3799caf35c50bb95254c2"
+    },
+    {
+      "path": "openspec/changes/explainable-architecture-impact/tasks.md",
+      "sha256": "2e9ad6f066d044fb909ceb67543e1fb2894d4dc73e271f610c635002bc232a30"
+    },
+    {
+      "path": "openspec/changes/graph-backed-architecture-publication/tasks.md",
+      "sha256": "3c4bb781305fb9f36a137d4ab0990cbc40e1d7431edb84d6290d2897e0c1cfa3"
+    }
+  ],
+  "raw": [
+    {
+      "kind": "native-all",
+      "sha256": "8b86523e2471442cb9b65c9f6e25a145bd2ebc85f81b8c590c6b6ce80cb412d6",
+      "privatePath": "/home/juan/.cache/arcshape-129-current-verification/final-0fba480-native-all.json"
+    },
+    {
+      "kind": "native-strict",
+      "sha256": "68f5e8070d35a5f26af5431b1377eb4b10779bf64dfb406733827a6a99e34549",
+      "privatePath": "/home/juan/.cache/arcshape-129-current-verification/final-0fba480-native-strict.json"
+    },
+    {
+      "kind": "pins",
+      "sha256": "593328161397e8ff84b011de594fdf7a2637b98ff6d9fd921abd738926db59b1",
+      "privatePath": "/home/juan/.cache/arcshape-129-current-verification/final-0fba480-pins.json"
+    },
+    {
+      "kind": "impact",
+      "sha256": "04813e2096dbe7136de0824eb67d39753b1a360870275fb82dcca428bf078a61",
+      "privatePath": "/home/juan/.cache/arcshape-129-current-verification/final-0fba480-impact.json"
+    }
+  ],
+  "limits": [
+    "Global --all --strict retains the known canonical requirement/citation length conflict; current changes all pass strict validation.",
+    "Windows fixture repairs need hosted confirmation; packed-provider Windows presence remains open.",
+    "Full S/L latency targets and six real-reader sessions remain unqualified."
+  ]
+}

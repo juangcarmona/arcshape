@@ -1,0 +1,93 @@
+{
+  "schema": "arcshape-snapshot-folder-reconciliation-v1",
+  "baseRevision": "f8d23e475e843ffeff84426bf868100a0f243029",
+  "sourceRevision": "817b9a2de54161decd38de06a4cf3d94f40747bc",
+  "result": "passed",
+  "method": {
+    "snapshotData": "Read arc42-data JSON from each generated snapshot and parsed it as JSON.",
+    "metadata": "Deep-compared the complete embedded publication object to the folder publication.json. Normalized only publication.capability because the snapshot is self-contained and folder mode is folder-interactive.",
+    "unitResources": "Parsed each folder units/<key>.js registration according to the actual buildUnitResource wrapper and JSON-parsed its arguments. Compared every full {key, html, digest} object with the snapshot unit map. No generated JavaScript was evaluated or executed.",
+    "sourceOracle": "Re-ran the existing source-output reconciliation helper without rebuilding. It verified seed source inventories and folder node/source mappings; its SHA-256 remained unchanged. Snapshot mapping was independently compared to the folder publication oracle here."
+  },
+  "profiles": {
+    "S": {
+      "snapshot": {
+        "sha256": "724cb5b5f612b307ffdc32e15576410a6f0f3bbb1ef88dde26708798183f866a",
+        "bytes": 20489634,
+        "embeddedPublicationJsonBytes": 11926890,
+        "snapshotUnitMapBytes": 8083497
+      },
+      "folder": {
+        "publicationJsonSha256": "41e027502bb309f5fa269f23a04449b62f864edb1536300196f92714415e1459",
+        "publicationJsonBytes": 4682522,
+        "emptyInitialIndexUnitMapBytes": 2
+      },
+      "reconciled": {
+        "metadataDifferencesAfterCapabilityNormalization": 0,
+        "nodes": 1000,
+        "edges": 10000,
+        "units": 1013,
+        "unitResourcesParsedWithoutExecution": 1013,
+        "unitBodyUtf8BytesCompared": 7412190,
+        "unitBodyOrDigestMismatches": 0,
+        "statusCounts": {
+          "current": 1000,
+          "proposed": 0,
+          "superseded": 0
+        }
+      }
+    },
+    "L": {
+      "snapshot": {
+        "sha256": "0cbab149d18b6c4b34c412466d6bf422a6e37b42b90f8cc6e485fe1dd5595c3d",
+        "bytes": 176906082,
+        "embeddedPublicationJsonBytes": 106582630,
+        "snapshotUnitMapBytes": 68253258
+      },
+      "folder": {
+        "publicationJsonSha256": "bc7d9b1ff18b5f3f4760758482392bc68361d2f0b4e136afb505d5ff9c5640b0",
+        "publicationJsonBytes": 46754506,
+        "emptyInitialIndexUnitMapBytes": 2
+      },
+      "reconciled": {
+        "metadataDifferencesAfterCapabilityNormalization": 0,
+        "nodes": 10000,
+        "edges": 100000,
+        "units": 10013,
+        "unitResourcesParsedWithoutExecution": 10013,
+        "unitBodyUtf8BytesCompared": 62383154,
+        "unitBodyOrDigestMismatches": 0,
+        "statusCounts": {
+          "current": 10000,
+          "proposed": 0,
+          "superseded": 0
+        }
+      }
+    }
+  },
+  "reconciliationHelper": {
+    "path": "/home/juan/.cache/arcshape-139-140-full-publication-evidence/verify-full-publication.mjs",
+    "sha256": "03b0b7b900aa4cec56fd1be17a2cd72688845629a267ef2509c702ab5baee63f",
+    "reportPath": "/home/juan/.cache/arcshape-139-140-full-publication-evidence/source-output-reconciliation.json",
+    "reportSha256": "69a87d06c71b51eb9327622face9ff7c24bafc85407eaf314d8043e4878c53cd",
+    "recheckCommand": "node /home/juan/.cache/arcshape-139-140-full-publication-evidence/verify-full-publication.mjs",
+    "recheckStdoutSha256": "a7b839ccdbddacb0dd1f49496807ee38d8298a97fcd116e0a0e3aebd1fb235be"
+  },
+  "snapshotComparator": {
+    "path": "/home/juan/.cache/arcshape-139-140-full-publication-evidence/compare-snapshot-publications.mjs",
+    "sha256": "5f84fe80af10ec055e583cbf221c6b7c12eda724baf71f5efcec59b88926efe4",
+    "command": "node --max-old-space-size=8192 /home/juan/.cache/arcshape-139-140-full-publication-evidence/compare-snapshot-publications.mjs",
+    "rawOutputPath": "/home/juan/.cache/arcshape-139-140-full-publication-evidence/snapshot-folder-comparison.ndjson",
+    "rawOutputSha256": "b003ac2b315f2c7dfe52ddf8c13ab6cf373b838e2bee0784288aa9a5c991c7b2"
+  },
+  "limits": [
+    "No build was run in this reconciliation step.",
+    "This compares generated package artifacts and fixture mappings. It does not establish performance thresholds, browser interaction qualification, human review, or whole-task completion."
+  ],
+  "retainedRawOutput": "full-publication-817b9a2/snapshot-folder-comparison.ndjson",
+  "reviewAdmission": {
+    "worker": "2285639e2f7b3caedf5c15f8d86bace79c0b7436",
+    "reviewer": "Sol",
+    "scope": "Independent source and retained-hash inspection; no redundant comparator/build rerun. Historical817b9a2 evidence only."
+  }
+}

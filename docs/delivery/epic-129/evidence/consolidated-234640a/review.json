@@ -1,0 +1,75 @@
+{
+  "integration": "234640ad9834a586bc1627348078cd31ed2ff600",
+  "includedHeads": {
+    "foundation147": "4dbafebb033a00de50f71ec5249e2e805fcfa4ea",
+    "templates148": "37384f73887691ff0f3d093651b8f668b54c2317",
+    "evidence149": "16b96435217c518c73ae891385259a97a51320b0",
+    "fixtures150": "e903a6ecf911d028128e5a96b817c41d4907613d"
+  },
+  "resolution": "Foundation merge preserves the prior candidate tree. Template merge preserves current canonical specs/archival and newer F-CORE data, adding its documentation erratum. Evidence merge preserves existing public API assertions and adds reviewed shipped digest/path assertions.",
+  "packageSmoke": {
+    "source": "7813e0064773cfa673515ef471ac9a626563b5df",
+    "passed": 1,
+    "testSeconds": 86.56,
+    "browserEnvironment": "GITHUB_ACTIONS=true selects the existing repository CI browser launch options.",
+    "sha256": "fd4bb7c8d6938b1bacde187a67e5b314a46a6090e5efb73ac8375277f55e48a9"
+  },
+  "review": "Sol READY for consolidation after package smoke passed. Upgrade and monitor follow-ups have separate exact-source reviews.",
+  "limits": [
+    "Consolidation does not establish full epic acceptance or stable publication.",
+    "Remaining hosted checks bind the next published candidate head.",
+    "Real reader sessions remain 0/6."
+  ],
+  "qualificationMonitor": {
+    "worker": "c08cec346721c57beb552702adabeca248f21f91",
+    "integration": "9bd159ff42c45beb3ec7fb7eceae33bb9a733058",
+    "review": "Sol READY; timing boundaries, protocol defaults and eligibility gates retained.",
+    "focusedTestsPassed": 2,
+    "diagnostic": {
+      "profile": "S",
+      "samplesPerRow": 1,
+      "buildSamples": 1,
+      "status": "diagnostic-only",
+      "qualificationEligible": false,
+      "queryMilliseconds": {
+        "list-architecture-views": 1829.055133,
+        "show-first-artifact": 1524.752381,
+        "bounded-context-architecture-view": 1778.276635,
+        "bounded-decision-neighborhood": 1559.782491,
+        "bounded-decision-neighborhood-decision": 1625.403133,
+        "decision-context-deep-diagnostic": 1757.011643,
+        "impact-depth-two": 1830.042579,
+        "bounded-decision-neighborhood-impact": 1770.94454
+      },
+      "rawReport": "/home/juan/.cache/arcshape-129-evidence/checkpoint-smoke-c08cec3/diagnostic.json",
+      "rawSha256": "f4aaf2a36ec2284e9b2ab5793a3bfc44533a1fad207868d28351a07947ee244e"
+    },
+    "limits": [
+      "The diagnostic was run with the checkpoint patch uncommitted; its recorded dirty-monitor provenance is retained in the raw report.",
+      "It tests persistence and reveals unresolved latency; it is not binding performance qualification.",
+      "The earlier full run disappeared without a report or known exit status and establishes no qualifying result."
+    ]
+  },
+  "packageSourceParity": "The packages/cli subtree matches 73f367d; this integration batch changes documentation, tests and the external qualification monitor.",
+  "nativeAndProductChecks": {
+    "changes": [
+      "safe-architecture-adoption-upgrade",
+      "architecture-final-qualification"
+    ],
+    "strictValidation": "passed",
+    "citations": {
+      "totalDocuments": 72,
+      "currentDocuments": 72,
+      "bound": 69,
+      "exempt": 3,
+      "unclassified": 0,
+      "totalCitations": 698,
+      "current": 698,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 0,
+      "errors": 0,
+      "warnings": 0
+    }
+  }
+}

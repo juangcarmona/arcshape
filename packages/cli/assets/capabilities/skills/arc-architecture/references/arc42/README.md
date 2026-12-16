@@ -31,6 +31,10 @@ This index maps the twelve standard arc42 sections to focused guidance. Read onl
 - Follow the project’s chosen arc42 adaptation; do not add empty sections merely to match the template.
 - Section folders are extension points. Add focused Markdown documents for topics that need more detail and link them from that section README.
 
+## Repository section layouts
+
+ArcShape reads either canonical numbered section directories (`NN-slug/README.md`) or legacy flat section files (`NN-slug.md`). A section number must use one layout only; canonical directories own their supporting Markdown. Check `.arcshape/config.yaml` before treating an omitted section as a gap: without `section-profile`, validation expects all twelve sections; a declared profile names the required section numbers. Existing sections outside that profile are still validated. These are reader and validation rules, not a requirement to reshape an adapted architecture. For a deliberate migration, use the [upgrade and recovery guide](../tasks/upgrade-and-recovery.md).
+
 ## Sources and content license
 
 The tip and example files preserve their complete source-page text with attribution and source metadata. Image references point to the upstream `docs.arc42.org` host; binary media is not copied into the ArcShape package. Consult only the files relevant to the task. See [SOURCES.md](./SOURCES.md) for the per-page register and license scope. The upstream [CC BY-SA 4.0 license](https://creativecommons.org/licenses/by-sa/4.0/) applies to this arc42-derived subtree, not the ArcShape software.

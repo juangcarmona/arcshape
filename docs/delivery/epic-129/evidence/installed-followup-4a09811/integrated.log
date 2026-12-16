@@ -1,0 +1,13 @@
+
+> test
+> vitest run tests/export-compatibility-packed.test.mjs tests/architecture-queries.test.mjs tests/product-citations.test.mjs -t preserves current and stale public pins through packed upgrade recovery|replays installed IF-RESERVE|loads ProductShape metadata only on explicit current-state requests|preserves the public unknown-ID result when the configured model is empty
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-candidate/arcshape
+
+
+ Test Files  3 passed (3)
+      Tests  4 passed | 104 skipped (108)
+   Start at  17:43:31
+   Duration  61.67s (transform 1.03s, setup 0ms, import 1.71s, tests 64.06s, environment 1ms)
+

@@ -1,19 +1,12 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import {
-  basename,
-  dirname,
-  join,
-  posix,
-  relative,
-  resolve,
-  sep,
-} from "node:path";
-import { lstat, readdir } from "node:fs/promises";
+import { basename, dirname, join, relative, sep } from "node:path";
 import { JSDOM } from "jsdom";
 import createDOMPurify from "dompurify";
 import { marked, Renderer } from "marked";
 import { loadDocs } from "../arc42-site/loadDocs.mjs";
+import { createCanonicalExportProjection } from "../arc42-site/export-projection.mjs";
+import { renderExportProvenance } from "./export-provenance.mjs";
 
 const DOMPurify = createDOMPurify(new JSDOM("").window);
 
@@ -32,37 +25,84 @@ export async function syncConfluencePages(options) {
     );
   const auth = `Basic ${Buffer.from(`${email}:${token}`).toString("base64")}`;
   const docsDir = join(process.cwd(), options.docs ?? "docs/architecture");
-  const docs = await loadDocs(docsDir);
+  const projection = await createCanonicalExportProjection({
+    root: process.cwd(),
+    docsDir,
+    includes: options.include ?? [],
+    statuses: options.statuses,
+    includeProduct: options.includeProduct,
+  });
+  const docs = await loadDocs(docsDir, {
+    root: process.cwd(),
+    scope: projection.scope,
+    statuses: projection.statuses,
+  });
   const sections = docs.sections.flatMap((section) => [
     ...section.supporting.map((document) => ({
       source: toRepoPath(docsDir, document.file),
       title: `${prefix} — ${section.title} · ${document.title}`,
       body: document.body,
+      provenanceSource: toRepoPath(docsDir, document.file),
     })),
     {
       source: toRepoPath(docsDir, section.file),
       title: `${prefix} — ${section.title}`,
       body: section.body,
+      provenanceSource: toRepoPath(docsDir, section.file),
     },
   ]);
-  const includedPages = await loadIncludedPages(options.include ?? []);
   const sectionSources = new Set(sections.map((section) => section.source));
+  sectionSources.add(toRepoPath(docsDir, docs.readme.file));
+  const includedPages = projection.units
+    .filter(
+      (unit) =>
+        unit.role === "supplementary" ||
+        projection.includeSelections.some((selection) =>
+          selection.kind === "file"
+            ? selection.path === unit.source
+            : unit.source.startsWith(`${selection.path}/`),
+        ),
+    )
+    .filter((unit) => !sectionSources.has(unit.source))
+    .map((unit) => includedPage(unit));
   sections.push(
-    ...includedPages
-      .filter((page) => !sectionSources.has(page.source))
-      .map((page) => ({
-        ...page,
-        title: `${prefix} — ${page.title}`,
-      })),
+    ...includedPages.map((page) => ({
+      ...page,
+      title: `${prefix} — ${page.title}`,
+    })),
   );
   const readme = {
     source: toRepoPath(docsDir, docs.readme.file),
     title: `${prefix} — ${docs.readme.title}`,
     body: docs.readme.body,
     index: true,
+    provenanceSource: null,
   };
   const allPages = [...sections, readme];
   const pageBySource = new Map(allPages.map((page) => [page.source, page]));
+  const blockedIncludes = projection.blockedIncludes;
+  const duplicateTitles = new Set();
+  const seenTitles = new Set();
+  for (const page of allPages) {
+    if (seenTitles.has(page.title)) duplicateTitles.add(page.title);
+    seenTitles.add(page.title);
+  }
+  if (blockedIncludes.length || duplicateTitles.size) {
+    const outcomes = [
+      ...blockedIncludes.map((selection) => ({
+        action: "conflict",
+        source: selection.path,
+        reason: `explicit include is ${selection.state}; excluded or empty content is not exported`,
+      })),
+      ...[...duplicateTitles].map((title) => ({
+        action: "conflict",
+        title,
+        reason: "multiple source documents map to the same Confluence title",
+      })),
+    ];
+    printResult(outcomes, "partial");
+    return { exitCode: 1, outcomes };
+  }
   const manifestPath = join(
     process.cwd(),
     ".arcshape",
@@ -86,7 +126,13 @@ export async function syncConfluencePages(options) {
           action: "create",
           title: page.title,
           previewBytes: Buffer.byteLength(
-            await renderPage(page, pageBySource, manifest.pages, baseUrl),
+            await renderPage(
+              page,
+              pageBySource,
+              manifest.pages,
+              baseUrl,
+              projection,
+            ),
           ),
         });
         continue;
@@ -98,6 +144,7 @@ export async function syncConfluencePages(options) {
         pageBySource,
         manifest.pages,
         baseUrl,
+        projection,
       );
       const targetDigest = digest(html);
       const localDigest = targetDigest;
@@ -122,7 +169,18 @@ export async function syncConfluencePages(options) {
   // Publish section pages first so the README index can link to their IDs.
   const createdSources = new Set();
   for (const page of [...sections, readme]) {
-    const html = await renderPage(page, pageBySource, manifest.pages, baseUrl);
+    const html = await renderPage(
+      page,
+      pageBySource,
+      manifest.pages,
+      baseUrl,
+      projection,
+    );
+    const freshness = await projection.verifyFresh();
+    if (!freshness.fresh) {
+      outcomes.push(staleSourceOutcome(page.source));
+      break;
+    }
     const outcome = await syncPage({
       page,
       html,
@@ -132,14 +190,21 @@ export async function syncConfluencePages(options) {
       parentId,
       manifest,
       manifestPath,
+      projection,
     });
     outcomes.push(outcome);
     if (outcome.action === "created") createdSources.add(page.source);
-    if (outcome.action === "error" || outcome.action === "conflict") break;
+    if (
+      outcome.stop ||
+      outcome.action === "error" ||
+      outcome.action === "conflict"
+    )
+      break;
   }
 
   let failed = outcomes.some(
-    (item) => item.action === "error" || item.action === "conflict",
+    (item) =>
+      item.stop || item.action === "error" || item.action === "conflict",
   );
   if (!failed && createdSources.size > 0) {
     // A newly created page can link to another newly created page. Re-render
@@ -150,9 +215,20 @@ export async function syncConfluencePages(options) {
         pageBySource,
         manifest.pages,
         baseUrl,
+        projection,
       );
       const record = manifest.pages[page.source];
       if (!record || record.sourceDigest === digest(html)) continue;
+      const freshness = await projection.verifyFresh();
+      if (!freshness.fresh) {
+        recordFollowUpFailure(
+          outcomes,
+          page,
+          staleSourceOutcome(page.source, record),
+        );
+        failed = true;
+        break;
+      }
       const outcome = await syncPage({
         page,
         html,
@@ -162,11 +238,14 @@ export async function syncConfluencePages(options) {
         parentId,
         manifest,
         manifestPath,
+        projection,
       });
-      const index = outcomes.findIndex((item) => item.source === page.source);
-      if (outcome.action === "error" || outcome.action === "conflict") {
-        if (index >= 0) outcomes[index] = outcome;
-        else outcomes.push(outcome);
+      if (
+        outcome.stop ||
+        outcome.action === "error" ||
+        outcome.action === "conflict"
+      ) {
+        recordFollowUpFailure(outcomes, page, outcome);
         failed = true;
         break;
       }
@@ -185,6 +264,7 @@ async function syncPage({
   parentId,
   manifest,
   manifestPath,
+  projection,
 }) {
   const targetDigest = digest(html);
   const existing = manifest.pages[page.source];
@@ -227,11 +307,19 @@ async function syncPage({
         sourceDigest: targetDigest,
       };
       await writePagesManifest(manifestPath, manifest);
+      const afterCreate = await projection.verifyFresh();
       return {
         source: page.source,
         action: "created",
         pageId: String(remote.id),
         title: page.title,
+        ...(afterCreate.fresh
+          ? {}
+          : {
+              stop: true,
+              reason:
+                "canonical sources changed after this page was created; remaining pages were not published",
+            }),
       };
     } catch (error) {
       return {
@@ -245,6 +333,8 @@ async function syncPage({
   try {
     const pageId = safePageId(existing.pageId);
     const remote = await getPage(baseUrl, pageId, auth);
+    const afterRead = await projection.verifyFresh();
+    if (!afterRead.fresh) return staleSourceOutcome(page.source, existing);
     const currentHtml = remote.body?.storage?.value ?? "";
     const currentDigest = digest(currentHtml);
     if (currentDigest === targetDigest) {
@@ -319,12 +409,20 @@ async function syncPage({
     existing.digest = digest(updated.body?.storage?.value ?? html);
     existing.sourceDigest = targetDigest;
     await writePagesManifest(manifestPath, manifest);
+    const afterUpdate = await projection.verifyFresh();
     return {
       source: page.source,
       action: "updated",
       pageId: existing.pageId,
       title: updated.title,
       version: updated.version.number,
+      ...(afterUpdate.fresh
+        ? {}
+        : {
+            stop: true,
+            reason:
+              "canonical sources changed after this page was updated; remaining pages were not published",
+          }),
     };
   } catch (error) {
     return {
@@ -336,7 +434,36 @@ async function syncPage({
   }
 }
 
-async function renderPage(page, pageBySource, pageRecords, baseUrl) {
+function staleSourceOutcome(source, existing) {
+  return {
+    source,
+    ...(existing?.pageId ? { pageId: existing.pageId } : {}),
+    action: "error",
+    stop: true,
+    reason: "canonical sources changed before this page could be synchronized",
+  };
+}
+
+function recordFollowUpFailure(outcomes, page, failure) {
+  const index = outcomes.findIndex((item) => item.source === page.source);
+  if (index < 0) {
+    outcomes.push(failure);
+    return;
+  }
+  outcomes[index] = {
+    ...outcomes[index],
+    stop: true,
+    followUp: failure,
+  };
+}
+
+async function renderPage(
+  page,
+  pageBySource,
+  pageRecords,
+  baseUrl,
+  projection,
+) {
   const parts = [];
   if (page.index) {
     parts.push(await marked.parse(page.body));
@@ -361,99 +488,49 @@ async function renderPage(page, pageBySource, pageRecords, baseUrl) {
     renderer.link = (token) => {
       const localPage = resolvePageLink(page.source, token.href, pageBySource);
       if (!localPage) return renderLink(token);
-      const target = pageRecords[localPage.source];
+      const target = pageRecords[localPage.page.source];
       if (!target?.pageId) return renderLink(token);
-      return `<a href="${escapeHtml(pageUrl(baseUrl, target.pageId))}"${token.title ? ` title="${escapeHtml(token.title)}"` : ""}>${token.text}</a>`;
+      return `<a href="${escapeHtml(`${pageUrl(baseUrl, target.pageId)}${localPage.fragment}`)}"${token.title ? ` title="${escapeHtml(token.title)}"` : ""}>${token.text}</a>`;
     };
     parts.push(await marked.parse(page.body, { renderer }));
   }
+  parts.push(
+    renderExportProvenance(projection, page.provenanceSource ?? undefined),
+  );
   return DOMPurify.sanitize(parts.join("\n"), {
     ALLOW_DATA_ATTR: false,
   }).trim();
 }
 
-async function loadIncludedPages(includes) {
-  const repository = resolve(process.cwd());
-  const files = new Set();
-  for (const include of includes) {
-    const target = resolve(repository, include);
-    if (!isInside(repository, target))
-      throw new Error(`--include must stay inside the repository: ${include}`);
-    await collectIncludedFiles(repository, target, files);
-  }
-  const pages = [];
-  for (const file of [...files].sort()) {
-    const content = await readFile(file, "utf8");
-    const source = relative(repository, file).split(sep).join("/");
-    const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(content);
-    const body = frontmatter ? content.slice(frontmatter[0].length) : content;
-    const frontmatterTitle = /^title:\s*["']?(.+?)["']?\s*$/m.exec(
-      frontmatter?.[1] ?? "",
-    )?.[1];
-    const headingTitle = /^#\s+(.+?)\s*$/m.exec(body)?.[1];
-    pages.push({
-      source,
-      title: frontmatterTitle ?? headingTitle ?? basename(file, ".md"),
-      body,
-    });
-  }
-  return pages;
-}
-
-async function collectIncludedFiles(repository, target, files) {
-  let info;
-  try {
-    info = await lstat(target);
-  } catch (error) {
-    if (error.code === "ENOENT")
-      throw new Error(
-        `--include path does not exist: ${relative(repository, target)}`,
-      );
-    throw error;
-  }
-  if (info.isSymbolicLink())
-    throw new Error(
-      `--include path cannot be a symbolic link: ${relative(repository, target)}`,
-    );
-  if (info.isFile()) {
-    if (target.toLowerCase().endsWith(".md")) files.add(target);
-    else
-      throw new Error(
-        `--include file must be Markdown: ${relative(repository, target)}`,
-      );
-    return;
-  }
-  if (!info.isDirectory())
-    throw new Error(
-      `--include path must be a file or directory: ${relative(repository, target)}`,
-    );
-  for (const entry of await readdir(target, { withFileTypes: true })) {
-    if (entry.isSymbolicLink()) continue;
-    const child = join(target, entry.name);
-    if (entry.isDirectory())
-      await collectIncludedFiles(repository, child, files);
-    else if (entry.isFile() && entry.name.toLowerCase().endsWith(".md"))
-      files.add(child);
-  }
+function includedPage(unit) {
+  const content = unit.bytes.toString("utf8");
+  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(content);
+  const body = frontmatter ? content.slice(frontmatter[0].length) : content;
+  const frontmatterTitle = /^title:\s*["']?(.+?)["']?\s*$/m.exec(
+    frontmatter?.[1] ?? "",
+  )?.[1];
+  const headingTitle = /^#\s+(.+?)\s*$/m.exec(body)?.[1];
+  return {
+    source: unit.source,
+    title: frontmatterTitle ?? headingTitle ?? basename(unit.source, ".md"),
+    body,
+    provenanceSource: unit.source,
+  };
 }
 
 function toRepoPath(docsDir, file) {
   return relative(process.cwd(), join(docsDir, file)).split(sep).join("/");
 }
 
-function isInside(root, path) {
-  const rel = relative(root, path);
-  return (
-    rel === "" ||
-    (!rel.startsWith(`..${sep}`) && rel !== ".." && !rel.startsWith(sep))
-  );
-}
-
 function resolvePageLink(source, href, pageBySource) {
   if (!href || href.startsWith("#")) return null;
   let url;
   try {
-    url = new URL(href, "https://arcshape.invalid");
+    const encodedSource = source
+      .split("/")
+      .map((segment) => encodeURIComponent(segment))
+      .join("/");
+    url = new URL(href, new URL(encodedSource, "https://arcshape.invalid/"));
   } catch {
     return null;
   }
@@ -463,8 +540,8 @@ function resolvePageLink(source, href, pageBySource) {
   )
     return null;
   const target = decodeURIComponent(url.pathname).replace(/^\/+/, "");
-  const resolved = posix.normalize(posix.join(posix.dirname(source), target));
-  return pageBySource.get(resolved) ?? null;
+  const page = pageBySource.get(target);
+  return page ? { page, fragment: url.hash } : null;
 }
 
 async function getPage(baseUrl, pageId, auth) {

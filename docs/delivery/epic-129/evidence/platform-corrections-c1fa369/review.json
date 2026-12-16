@@ -1,0 +1,54 @@
+{
+  "schema": "arcshape/platform-fixture-corrections-v1",
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "previousHostedSource": "c1fa369a101bf5e801c19d2078d8936e0e0755c4",
+  "previousHostedRun": "https://github.com/juangcarmona/arcshape/actions/runs/49854674325",
+  "previousHostedResults": {
+    "ubuntuNode22": "691 passed /62 files",
+    "ubuntuNode24": "691 passed /62 files",
+    "macosNode22": "691 passed /62 files",
+    "macosNode24": "690 passed /1 stale-impact-cursor outer-fixture5000ms timeout",
+    "windowsNode22": "666 ordinary passed /13 skipped; packed10 passed /2 checkpoint preload URL errors",
+    "windowsNode24": "666 ordinary passed /13 skipped; packed10 passed /2 checkpoint preload URL errors"
+  },
+  "corrections": [
+    {
+      "reviewedWorker": "b97420e5f3f4ccbcb6723954e5623731b9343b30",
+      "integrated": "3c9b172",
+      "change": "Existing repeated-query integration wrapper uses20s on macOS and Windows; Linux remains5s. No assertion, runtime limit or product performance target changes.",
+      "review": "Sol READY exact worker",
+      "rootFocused": "1 passed /55 skipped,3.66s on Linux. This is not macOS confirmation."
+    },
+    {
+      "reviewedWorker": "1932d608fd6f66d765d105e1d90e6262e6af4e24",
+      "integrated": "9a578a8",
+      "change": "Test checkpoint preload passed to Node --import as a file URL, preserving exact instrumentation guards. No product runtime change.",
+      "review": "Sol READY exact worker",
+      "rootFocused": "Actual installed prepared and published checkpoints2 passed /10 skipped,53.19s on Linux, including plain installed resume/reapply/rollback. This is not Windows confirmation."
+    }
+  ],
+  "packageTree": "7d36df34ce00643fb10274cbba2942fcf3380119",
+  "runtimeParity": "packages/cli matches previous hosted c1fa369 exactly. Changes are two test fixtures and reviewed large-profile functional evidence.",
+  "limits": [
+    "New exact-head hosted CI still required before merge.",
+    "One initial root repeat called Vitest directly rather than npm test; suite setup rejected missing npm_execpath and no test ran. Retained separately; corrected npm test invocation passes.",
+    "Whole epic performance, full adopter/platform qualification and six actual readers remain open. No stable publication eligibility."
+  ],
+  "files": {
+    "installed-checkpoints.log": {
+      "bytes": 633,
+      "sha256": "902ef286f4c84c878f208da926a33cf7b1b07b3605d6ac2008997bc8d1c35d8a"
+    },
+    "impact-cursor.log": {
+      "bytes": 258,
+      "sha256": "3c126967f76b10e9ea5f965a913fb354e97f8aacf4c7b0fd1392743a7b70594f"
+    },
+    "collector-wrong-invocation.log": {
+      "bytes": 1438,
+      "sha256": "2f31349260aefe3dece4ef97fe1483d0d3ab2c545f641960701cd7eb6c5b8c2d"
+    }
+  }
+}

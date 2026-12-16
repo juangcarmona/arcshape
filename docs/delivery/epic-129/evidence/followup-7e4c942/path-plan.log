@@ -1,0 +1,70 @@
+
+> test
+> vitest run --reporter=default tests/architecture-graph.test.mjs tests/architecture-queries.test.mjs tests/architecture-query-race.test.mjs
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-candidate/arcshape
+
+ ✓ tests/architecture-query-race.test.mjs (2 tests) 1219ms
+     ✓ retries a same-size, restored-mtime edit and emits only the retried revision  751ms
+     ✓ returns SOURCE_CHANGED after the second shared snapshot check also observes an edit  466ms
+ ✓ tests/architecture-graph.test.mjs (47 tests) 6909ms
+     ✓ A03 AC1 keeps full F-CORE bytes and relation sets stable across reversed input order  486ms
+     ✓ A03 AC2 preserves IF-RESERVE identity on an unchanged move and locates references after deletion  351ms
+     ✓ rejects legacy and incomplete citation caches read-only and keeps cached queries parser-free  709ms
+     ✓ retries citation capture races before replacing the owned cache  314ms
+     ✓ keeps explicit product bindings external in graph, context and publication  310ms
+     ✓ validates F-CORE overlays against full lifecycle history before presentation selection  1391ms
+ ✓ tests/architecture-queries.test.mjs (56 tests) 63236ms
+     ✓ keeps CLI sync inventory output equal to the async library query  751ms
+     ✓ reuses verified graph source bytes for impact with exact async API output  499ms
+     ✓ reports searched roots and tags in bounded metadata without source bodies  952ms
+     ✓ reports the complete minimum when a page cannot fit the requested byte budget  368ms
+     ✓ uses the independent F-CORE expected paths for decision selection and omits unrelated views and default history  905ms
+     ✓ counts every selected decision omitted by the page limit and reconstructs the full context  2034ms
+     ✓ keeps decision coverage incomplete on every page when earlier required evidence is unresolved  5043ms
+     ✓ leaves hidden, ignored, untracked, index, cache, ignore, and checkpoint state unchanged  491ms
+     ✓ checks read-only impact files  1989ms
+     ✓ A03 AC5 discovers a new untracked artifact from stale index state without writing  915ms
+     ✓ bounds serialized UTF-8 output and advances a snapshot-bound cursor  720ms
+     ✓ rejects a cursor after the source inventory changes  392ms
+     ✓ binds list cursors to exact case-folded search substrings  670ms
+     ✓ keeps oversized selected bodies out of budgeted output and reports the omission  453ms
+     ✓ keeps raw evidence pin states separate and legacy coverage incomplete  813ms
+     ✓ keeps required decisions incomplete when filters hide current or unknown inputs  504ms
+     ✓ keeps canonical decision bindings and unknown scope visible  1427ms
+     ✓ caps interactive graph edges while keeping bulk as the explicit full export  385ms
+     ✓ keeps compact graph budget failures within the requested UTF-8 limit  422ms
+     ✓ caps discovery at twenty items and terminates cyclic traversal with progressing graph cursors  767ms
+     ✓ binds graph cursors to their canonical root identity  1295ms
+     ✓ accepts a declared partial section profile without treating unlisted discovered sources as cleared  461ms
+     ✓ retries impact after provider edit  852ms
+     ✓ rejects stale impact cursors  2273ms
+     ✓ filters graph queries by compiler-emitted endpoint and inverse relation names  399ms
+     ✓ returns named bounded errors for malformed options and unknown identities  912ms
+     ✓ keeps unknown impact reports within JSON and text response budgets  890ms
+     ✓ prints historical changes, citations, coverage and continuation in text mode  406ms
+     ✓ compares committed F-HISTORY changes and a dirty working proposal against an independent manifest  1445ms
+     ✓ explains independent F-CORE impact paths with typed relations and compact global rules  899ms
+     ✓ caps unique impact identities across current and historical graphs  2748ms
+     ✓ bounds deterministic global-rule candidates without expanding a Cartesian graph  9878ms
+     ✓ loads ProductShape metadata only on explicit current-state requests  1596ms
+     ✓ uses the qualified public ProductShape CLI for current impact metadata only  3667ms
+     ✓ filters graph queries by compiler-emitted endpoint and inverse relation names  417ms
+     ✓ resolves native citation pins independently in before, current and proposed states  330ms
+     ✓ retains independently expected F-CORE paths and consumers when a guarded proposal removes an interface  731ms
+     ✓ keeps the optional product provider unloaded by default and unavailable when requested  547ms
+     ✓ applies guarded proposal removals and classifies field and edge changes  466ms
+     ✓ returns partial current impact for stale and missing proposal guards  1291ms
+     ✓ validates canonical F-CORE replacements through impact with scoped citations  1555ms
+     ✓ retains located required bindings in ordinary and decision context without loading the provider  957ms
+     ✓ expands a shared product body once and requires each consumer's matching current citation  2081ms
+     ✓ keeps failed or mis-scoped public provider results from completing required bindings  2247ms
+     ✓ accounts separately for capped references and public context/citation operations  621ms
+     ✓ bounds the complete product context and retries the whole query after provider-time source changes  2113ms
+
+ Test Files  3 passed (3)
+      Tests  105 passed (105)
+   Start at  16:49:06
+   Duration  64.03s (transform 681ms, setup 0ms, import 1.38s, tests 71.36s, environment 0ms)
+

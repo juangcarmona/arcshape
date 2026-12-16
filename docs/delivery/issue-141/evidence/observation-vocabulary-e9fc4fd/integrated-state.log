@@ -1,0 +1,13 @@
+
+> test
+> vitest run --run tests/export-provenance-states.test.mjs
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  11:48:16
+   Duration  27.12s (transform 2.28s, setup 0ms, import 2.92s, tests 23.92s, environment 0ms)
+

@@ -1,0 +1,14 @@
+
+> test
+> vitest run --reporter=default tests/product-citations.test.mjs -t fails closed for an external permission symlink without invoking ProductShape
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-candidate/arcshape
+
+ ✓ tests/product-citations.test.mjs (35 tests | 34 skipped) 253ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 34 skipped (35)
+   Start at  16:41:11
+   Duration  1.43s (transform 600ms, setup 0ms, import 907ms, tests 253ms, environment 0ms)
+

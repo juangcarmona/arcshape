@@ -1,0 +1,35 @@
+{
+  "schema": "arcshape/installed-followup-review-v1",
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "source": "4a09811c56acba930ecbc1808964457e463e9c2e",
+  "review": "Sol READY exact workers9858fe8,1d5f311,1101d94 subject to combined replay; root replay now passes.",
+  "workers": {
+    "pinLifecycle": "9858fe86ff4af48e1500fc118307b5f4c364ecc8",
+    "providerEvidence": "1d5f311f07281856b8a967ff274b60d3cdb6e3c5",
+    "installedGuidance": "1101d94e9d064c82f7930ce7834a891c1622eaf6"
+  },
+  "rootResult": {
+    "passed": 4,
+    "skippedByNameFilter": 104,
+    "filesPassed": 3,
+    "seconds": 61.67,
+    "node": "v22.22.1",
+    "platform": "Linux",
+    "log": "integrated.log",
+    "logSha256": "9d5ddf461271f8532a96e18cba30800908b99e3fa4619fe4840a8413b27656d6"
+  },
+  "pinScope": "Actual installed native citations and actual public ProductShape0.26 seed one current and one stale pin each. Status checks occur before upgrade and after rollback; final authored/model/ADR/docs/package bytes match the pre-upgrade inventory. Interruption/resume/reapply/rollback are exercised. No status verification after every intermediate phase is claimed.",
+  "providerScope": "Default list and impact calls after recording provider installation leave its marker absent; explicit impact proves the marker works. An absent configured product tree retains the public available-provider/missing-reference/unknown-id process-failure result rather than inventing a model-specific status.",
+  "guidanceScope": "The installed router matches the independent selected/omitted path and UTF-8 byte oracle. Installed CLI covers current decision sources, legacy unknown/unclassified and required-budget stops, ordinary source drift, and guarded virtual proposal validation. The adopter has no ProductShape package. No actual assistant or human acceptance is claimed.",
+  "preservedCorrection": "Node checkpoint preload remains a file URL.",
+  "remaining": [
+    "Required exact-head hosted CI and main integration.",
+    "Whole#138 complete adopter/platform qualification and remaining task3.3/3.4 acceptance.",
+    "Whole#76 instruction-like evidence case remains unperformed.",
+    "Product-provider whole-issue closure still requires final acceptance reconciliation.",
+    "Performance and six human readers remain unqualified."
+  ]
+}

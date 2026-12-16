@@ -1,0 +1,58 @@
+{
+  "schema": "arcshape/impact-qualification-v1",
+  "qualification": "packed-cli-functional",
+  "result": "passed",
+  "source": {
+    "repository": "juangcarmona/arcshape",
+    "worktreeCommit": "29363531b7b4a488cb6386cfeaf81f9004e184dc",
+    "package": "@arcshape/cli",
+    "packageVersion": "0.4.0",
+    "tarball": "arcshape-cli-0.4.0.tgz",
+    "tarballSha256": "b5057a370054a86042743c2627096f8d6a997a31bd3f997e8a0b9c1e666100ee"
+  },
+  "environment": {
+    "node": "v22.22.1",
+    "npm": "9.2.0",
+    "git": "2.53.0",
+    "npmOffline": true,
+    "installScripts": false
+  },
+  "fixture": {
+    "source": "packages/cli/src/templates/architecture/examples/f-core/artifacts",
+    "baseCommit": "6f7d44b0421bd477d4434f9bb62632c1f2b08c08",
+    "consumer": "docs/consumers/reservation.md",
+    "expectedIncomingEdges": [
+      [
+        "arcshape:BLK-reservation",
+        "implements-interfaces",
+        "arcshape:IF-RESERVE",
+        "docs/architecture/f-core/artifacts/BLK-reservation.md"
+      ],
+      [
+        "arcshape:CONN-reservation",
+        "destination.interface",
+        "arcshape:IF-RESERVE",
+        "docs/architecture/f-core/artifacts/CONN-reservation.md"
+      ]
+    ]
+  },
+  "observations": {
+    "currentImpact": {
+      "exitCode": 0,
+      "schema": "arcshape/impact-v1",
+      "candidatePathCount": 8
+    },
+    "guardedInterfaceRemoval": {
+      "exitCode": 1,
+      "historyRevision": "6f7d44b0421bd477d4434f9bb62632c1f2b08c08",
+      "proposalState": "invalid",
+      "beforeCitationStatus": "current",
+      "beforeCandidateCount": 6,
+      "staleGuardDiagnostic": false
+    }
+  },
+  "limits": [
+    "The guarded deletion keeps useful historical paths while the proposed graph is invalid because live architecture edges still reference the removed interface.",
+    "This local package run does not qualify the optional public ProductShape provider, reference S/L latency, hosted platforms, human review, or release eligibility."
+  ]
+}

@@ -1,0 +1,15 @@
+
+> test
+> vitest run tests/architecture-publication.test.mjs -t keeps one legacy section --maxWorkers=2 --reporter=default --disableConsoleIntercept
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+ ✓ tests/architecture-publication.test.mjs (17 tests | 16 skipped) 23242ms
+     ✓ keeps one legacy section with native and Mermaid diagrams readable across publication routes  23239ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 16 skipped (17)
+   Start at  13:46:33
+   Duration  24.32s (transform 368ms, setup 0ms, import 836ms, tests 23.24s, environment 0ms)
+

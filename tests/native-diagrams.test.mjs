@@ -30,7 +30,14 @@ import {
   buildNativeViewer,
   nativeFigure,
 } from "../packages/cli/src/arc42-site/native-viewer.mjs";
-import { buildSnapshotHtml } from "../packages/cli/src/arc42-site/shell.mjs";
+import {
+  buildSnapshotHtml,
+  buildStaticUnitFallbackHtml,
+} from "../packages/cli/src/arc42-site/shell.mjs";
+import {
+  buildUnitResource,
+  sourceUnitKey,
+} from "../packages/cli/src/arc42-site/publication.mjs";
 import {
   renderMarkdown,
   extractNativeSources,
@@ -47,7 +54,7 @@ const fixture = (type) =>
     new URL(`./fixtures/native-diagrams/${type}.json`, import.meta.url),
     "utf8",
   );
-let results, sources, browser, server, url, directory;
+let results, sources, browser, server, url, directory, runtimeKey;
 beforeAll(async () => {
   sources = await Promise.all(nativeTypes.map(fixture));
   results = await renderNativeDiagrams(sources);
@@ -58,32 +65,56 @@ beforeAll(async () => {
     await mkdtemp(join(tmpdir(), "arcshape-native-test-")),
   );
   const sequence = results.find((r) => r.type === "sequence");
+  const runtimeSource = "docs/architecture/06-runtime.md";
+  runtimeKey = sourceUnitKey(runtimeSource);
+  const runtimeHtml =
+    nativeFigure(sequence, true) +
+    '<div style="height:1600px">Document continues</div>';
+  const runtimeUnit = {
+    html: runtimeHtml,
+    digest: `sha256:${createHash("sha256").update(runtimeHtml).digest("hex")}`,
+  };
   const html = buildSnapshotHtml({
     stackName: "Native diagrams",
     interactive: true,
     readme: {
-      title: "Sequence",
-      html:
-        nativeFigure(sequence, true) +
-        '<div style="height:1600px">Document continues</div>',
+      title: "Architecture",
+      source: "README.md",
+      html: "",
     },
     sections: [
       {
         number: "06",
         title: "Runtime",
-        html:
-          nativeFigure(sequence, true) +
-          '<div style="height:1600px">Document continues</div>',
+        source: runtimeSource,
+        html: "",
       },
     ],
+    publication: {
+      resources: { [runtimeKey]: `units/${runtimeKey}.js` },
+      nodes: [],
+    },
   });
   const files = new Map([
     ["/index.html", html],
+    [`/units/${runtimeKey}.js`, buildUnitResource(runtimeKey, runtimeUnit)],
     ["/diagrams/sequence/index.html", buildNativeViewer(sequence)],
+    [
+      `/fallback/units/${runtimeKey}.html`,
+      buildStaticUnitFallbackHtml({
+        title: "Runtime",
+        html: runtimeHtml,
+      }),
+    ],
   ]);
   server = createServer((req, res) => {
-    const body = files.get(new URL(req.url, "http://localhost").pathname);
-    res.writeHead(body ? 200 : 404, { "Content-Type": "text/html" });
+    const pathname = new URL(req.url, "http://localhost").pathname;
+    const body = files.get(pathname);
+    res.writeHead(body ? 200 : 404, {
+      "Content-Type": pathname.endsWith(".js")
+        ? "text/javascript; charset=utf-8"
+        : "text/html; charset=utf-8",
+    });
     res.end(body ?? "Not found");
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -531,18 +562,40 @@ describe("native viewer in a browser", () => {
   it("exposes static diagrams with JavaScript disabled", async () => {
     const page = await browser.newPage();
     await page.setJavaScriptEnabled(false);
-    for (const path of ["/index.html", "/diagrams/sequence/index.html"]) {
-      await page.goto(url + path);
-      expect(
-        await page.$eval(
-          'img[alt="Confirmar una reserva"]',
-          (image) =>
-            image.getBoundingClientRect().width > 0 &&
-            image.complete &&
-            image.naturalWidth > 0,
-        ),
-      ).toBe(true);
-    }
+    await page.goto(url + "/index.html");
+    expect(await page.$('img[alt="Confirmar una reserva"]')).toBeNull();
+    const readRuntime = await page.$(
+      `a[href="fallback/units/${runtimeKey}.html"]`,
+    );
+    expect(readRuntime).not.toBeNull();
+    expect(await readRuntime.evaluate((link) => link.textContent)).toBe(
+      "Read Runtime",
+    );
+    const navigation = page.waitForNavigation();
+    await readRuntime.click();
+    await navigation;
+    expect(new URL(page.url()).pathname).toBe(
+      `/fallback/units/${runtimeKey}.html`,
+    );
+    expect(
+      await page.$eval(
+        'img[alt="Confirmar una reserva"]',
+        (image) =>
+          image.getBoundingClientRect().width > 0 &&
+          image.complete &&
+          image.naturalWidth > 0,
+      ),
+    ).toBe(true);
+    await page.goto(url + "/diagrams/sequence/index.html");
+    expect(
+      await page.$eval(
+        'img[alt="Confirmar una reserva"]',
+        (image) =>
+          image.getBoundingClientRect().width > 0 &&
+          image.complete &&
+          image.naturalWidth > 0,
+      ),
+    ).toBe(true);
     await page.close();
   });
   it("keeps the static fallback when the viewer cannot load", async () => {

@@ -1,0 +1,95 @@
+{
+  "head": "c99abe2240eec4d0441491d5df2c70472467e7fe",
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "observedAt": "2026-12-16T13:28:00Z",
+  "ciRun": 49803761745,
+  "jobs": [
+    {
+      "id": 153442345803,
+      "name": "Repository conventions",
+      "conclusion": "success"
+    },
+    {
+      "id": 153442346605,
+      "name": "Product model",
+      "conclusion": "success"
+    },
+    {
+      "id": 153442346837,
+      "name": "Quality / ubuntu-latest / Node 22",
+      "conclusion": "success"
+    },
+    {
+      "id": 153442346744,
+      "name": "Quality / ubuntu-latest / Node 24",
+      "conclusion": "success"
+    },
+    {
+      "id": 153442346632,
+      "name": "Quality / macos-latest / Node 22",
+      "conclusion": "success"
+    },
+    {
+      "id": 153442346417,
+      "name": "Quality / macos-latest / Node 24",
+      "conclusion": "success"
+    },
+    {
+      "id": 153442346797,
+      "name": "Quality / windows-latest / Node 22",
+      "conclusion": "failure"
+    },
+    {
+      "id": 153442346604,
+      "name": "Quality / windows-latest / Node 24",
+      "conclusion": "failure"
+    }
+  ],
+  "otherWorkflows": {
+    "Security": 49803761722,
+    "CodeQL": 49803761707,
+    "Portal": 49803761748,
+    "Assurance": 49803761790
+  },
+  "otherWorkflowConclusion": "All success",
+  "testCounts": {
+    "linux22": {
+      "passed": 655,
+      "files": 60
+    },
+    "windows22": {
+      "passed": 639,
+      "skipped": 16,
+      "setupFailed": true
+    },
+    "windows24": {
+      "passed": 639,
+      "skipped": 16,
+      "setupFailed": true
+    }
+  },
+  "windowsOfflineInstall": {
+    "node22TimeoutMs": 300044,
+    "node24TimeoutMs": 300041,
+    "observedPhase": "npm reifyNode unpacking dependencies; completions continued through273874ms on Node22 and264223ms on Node24. No stalled-process conclusion.",
+    "node22LastCompleted": [
+      {
+        "package": "mermaid",
+        "ms": 251495
+      },
+      {
+        "package": "es-toolkit",
+        "ms": 273874
+      }
+    ],
+    "node24LastCompleted": {
+      "package": "react-stately",
+      "ms": 264223
+    },
+    "nextExperiment": "Reviewed Windows-only suite scheduling isolates packed-export installation after the regular suite. Deadlines, all required tests and actual offline npm installation are preserved. I/O contention is a hypothesis; hosted results must establish its effect."
+  },
+  "limits": "Exact-head CI only. No final performance, physical-device, human or stable eligibility claim."
+}

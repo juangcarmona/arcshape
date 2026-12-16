@@ -1,0 +1,39 @@
+
+> test
+> vitest run tests/export-compatibility-packed.test.mjs -t uses the qualified public provider through the installed packed CLI only when requested --reporter=default
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-135-packed-provider-presence/arcshape
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility
+[packed-export] create mock HTTPS certificate: 48ms
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility
+[packed-export] npm pack: 1520ms
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility
+[packed-export] offline adopter install: 7558ms
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility > uses the qualified public provider through the installed packed CLI only when requested
+[packed-export] packed provider absent default context: 1108ms
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility > uses the qualified public provider through the installed packed CLI only when requested
+[packed-export] packed installed provider default context: 1237ms
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility > uses the qualified public provider through the installed packed CLI only when requested
+[packed-export] packed public ProductShape inspect: 641ms
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility > uses the qualified public provider through the installed packed CLI only when requested
+[packed-export] packed public ProductShape cite: 419ms
+
+stdout | tests/export-compatibility-packed.test.mjs > packed export compatibility > uses the qualified public provider through the installed packed CLI only when requested
+[packed-export] packed provider explicit context: 2468ms
+
+ ✓ tests/export-compatibility-packed.test.mjs (6 tests | 5 skipped) 19020ms
+     ✓ uses the qualified public provider through the installed packed CLI only when requested  9351ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  14:22:10
+   Duration  19.43s (transform 78ms, setup 0ms, import 126ms, tests 19.02s, environment 0ms)
+

@@ -1,0 +1,134 @@
+{
+  "status": "local diagnostic; not S/L performance qualification",
+  "source": {
+    "baselineHead": "290cf2b645718cacc990a531d4cb5ea988eb82e4",
+    "baselinePublicModuleSha256": "481a8222fcfd27c9c5e6c649a91e8e64d5074a4442f4f071d2aa3fb29361570d",
+    "generatedPublicModuleSha256": "36e47c1bb7263c73f604ba98eff2ab7554fa359a3312868a4875ea6767d005da",
+    "registrySha256": "9192d2a7d6b38bdae6855c32c672e88bd68f1e04bd8129ad91a12e53dc5f1b3f",
+    "projectSchemaSha256": "4311f21d78826c94afca5d090fc47c9052c009b3da736590137190131ea98338",
+    "projectSchemaBytes": 1384,
+    "generatedValidatorSha256": "f5c75b88d2165a6a93ddf7927d8c5126bce0596d7614b2e2b66de89221a4e47c",
+    "generatedValidatorBytes": 10889
+  },
+  "environment": {
+    "node": "v22.22.1",
+    "platform": "linux",
+    "architecture": "x64",
+    "host": "bastion",
+    "cpu": "Intel(R) Core(TM) i9-10900X CPU @ 3.70GHz"
+  },
+  "method": {
+    "samplesPerRoute": 5,
+    "freshProcess": true,
+    "wrapper": "Import the complete public architecture-artifacts module, then validate the same valid, malformed roots/exclusions/profile/provider, prototype-sensitive unknown-property, and Unicode config fixtures.",
+    "cli": "Run the actual artifacts list --format json command from temporary projects containing one valid architecture artifact. Compare an uncached diagnostic route and a fresh cached-metadata route with a real index present.",
+    "timing": "Wrapper reports import plus validation duration inside each process. CLI reports parent-measured process wall time. Baseline and generated runs used identical fixtures, Node binary, host, and package dependencies.",
+    "outputBytes": "Wrapper serialized diagnostics: 2157 bytes for both versions. Uncached CLI valid output: 561 bytes for both; invalid stderr: 427 bytes for both. Cached CLI output: 553 bytes for both. Statuses and output content matched."
+  },
+  "wrapper": {
+    "baselineMs": [119.030534, 136.519768, 124.089099, 138.505566, 136.320982],
+    "baselineMedianMs": 136.320982,
+    "generatedMs": [37.378173, 40.027803, 32.809416, 31.338435, 30.898139],
+    "generatedMedianMs": 32.809416,
+    "diagnosticsEqual": true,
+    "baselineAjvCommonJsModules": 83,
+    "generatedAjvCommonJsModules": [
+      "ajv/dist/runtime/ucs2length.js",
+      "ajv/dist/runtime/equal.js"
+    ],
+    "generatedAjvCompilerLoaded": false,
+    "browserOrPublicationDependenciesLoaded": false
+  },
+  "uncachedCliDiagnostic": {
+    "validConfig": {
+      "baselineMs": [484.132285, 498.015829, 547.582652, 503.026498, 641.53075],
+      "baselineMedianMs": 503.026498,
+      "generatedMs": [
+        482.741486, 510.031863, 547.757731, 510.100401, 445.017336
+      ],
+      "generatedMedianMs": 510.031863,
+      "exitStatus": 0,
+      "outputBytes": 561,
+      "outputEqual": true
+    },
+    "invalidConfig": {
+      "baselineMs": [289.03688, 281.97489, 327.269232, 310.782234, 293.701427],
+      "baselineMedianMs": 293.701427,
+      "generatedMs": [
+        202.728462, 242.207738, 217.360515, 185.248481, 192.402213
+      ],
+      "generatedMedianMs": 202.728462,
+      "exitStatus": 1,
+      "outputBytes": 427,
+      "diagnosticsEqual": true
+    },
+    "performanceClaim": "No full CLI speedup is claimed: the valid route median did not improve, and these local measurements are not the accepted S/L qualification protocol."
+  },
+  "freshCachedMetadataCli": {
+    "fixture": {
+      "indexBytes": 2555,
+      "indexSha256": "ab78909b3cd9cf829375056ae8e075f265e64d597885c26a2f7955e65f624adf",
+      "command": "artifacts list --format json",
+      "realIndexPresent": true
+    },
+    "baselineMs": [368.562373, 374.58014, 312.789144, 300.948667, 391.667684],
+    "baselineMedianMs": 368.562373,
+    "generatedMs": [265.08857, 229.155904, 243.278125, 264.318064, 213.82751],
+    "generatedMedianMs": 243.278125,
+    "exitStatus": 0,
+    "outputBytes": 553,
+    "outputEqual": true,
+    "baselineAjvCommonJsModules": 83,
+    "generatedAjvCommonJsModules": [
+      "ajv/dist/runtime/ucs2length.js",
+      "ajv/dist/runtime/equal.js"
+    ],
+    "generatedAjvCompilerLoaded": false,
+    "generatedBrowserOrPublicationPackagesLoaded": false,
+    "generatedEsmPackageImportCount": 6,
+    "generatedEsmAjvImports": [],
+    "generatedEsmBrowserOrPublicationImports": [],
+    "performanceClaim": "Local diagnostic evidence only; it does not establish full S/L performance qualification or the query latency targets."
+  },
+  "packedConsumer": {
+    "filename": "arcshape-cli-0.4.0.tgz",
+    "packedBytes": 1013924,
+    "unpackedBytes": 4551060,
+    "files": 401,
+    "guard": "Within the existing 5 MiB and 420 file limits.",
+    "generatedValidatorIncluded": true,
+    "generatedValidatorBytes": 10889,
+    "consumer": "Extracted the actual npm tarball into an independent temporary consumer and resolved public API and CLI from the packed package; dependency packages were linked from this worktree's existing lockfile install.",
+    "publicApiValidConfigDiagnostics": [],
+    "publicApiInvalidConfigCodes": [
+      "PROJECT_CONFIG_SCHEMA_INVALID",
+      "PROJECT_CONFIG_FIELD_UNKNOWN"
+    ],
+    "cliValidExitStatus": 0,
+    "cliInvalidExitStatus": 1,
+    "cliInvalidConfigCodes": [
+      "PROJECT_CONFIG_SCHEMA_INVALID",
+      "PROJECT_CONFIG_FIELD_UNKNOWN"
+    ]
+  },
+  "nativeProviderEnumeration": {
+    "command": "PATH=$PWD/node_modules/.bin:$PATH prodshape citations verify --provider openspec --root . --format json",
+    "provider": "openspec",
+    "summary": {
+      "totalDocuments": 55,
+      "currentDocuments": 55,
+      "bound": 52,
+      "exempt": 3,
+      "unclassified": 0,
+      "totalCitations": 505,
+      "current": 505,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 0,
+      "errors": 0,
+      "warnings": 0
+    },
+    "enumeratedCurrentContextDocuments": 55,
+    "result": "Complete local current OpenSpec enumeration; no S/L eligibility or full-epic completion claim."
+  }
+}

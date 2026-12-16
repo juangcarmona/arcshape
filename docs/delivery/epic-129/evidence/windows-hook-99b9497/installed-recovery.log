@@ -1,0 +1,15 @@
+
+> test
+> vitest run tests/export-compatibility-packed.test.mjs -t resumes, reapplies, and rolls back an installed CLI interruption|preserves current and stale public pins through packed upgrade recovery|replays installed IF-RESERVE
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-candidate/arcshape
+
+{"event":"packed-upgrade-interruption-checkpoint","node":"v22.22.1","execPath":"/usr/bin/node","platform":"linux","checkpoint":"prepared"}
+{"event":"packed-upgrade-interruption-checkpoint","node":"v22.22.1","execPath":"/usr/bin/node","platform":"linux","checkpoint":"published"}
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 10 skipped (14)
+   Start at  18:02:33
+   Duration  106.15s (transform 89ms, setup 0ms, import 135ms, tests 105.76s, environment 0ms)
+

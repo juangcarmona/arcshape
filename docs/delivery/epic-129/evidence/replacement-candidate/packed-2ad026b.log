@@ -1,0 +1,17 @@
+
+> test:prepare-offline-export-cache
+> node scripts/prepare-offline-export-cache.mjs
+
+
+> test
+> vitest run --run tests/export-compatibility-packed.test.mjs
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  11:28:30
+   Duration  42.61s (transform 320ms, setup 0ms, import 579ms, tests 41.76s, environment 0ms)
+

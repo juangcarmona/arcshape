@@ -1,0 +1,79 @@
+{
+  "head": "3b2e1de169d1519e33cd65c15841f71955547b62",
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "observedAt": "2026-12-16T12:19:00Z",
+  "ciRun": 49792395524,
+  "jobs": [
+    {
+      "id": 153403050757,
+      "name": "Repository conventions",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153403050977,
+      "name": "Quality / windows-latest / Node 22",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 153403051036,
+      "name": "Quality / macos-latest / Node 22",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    {
+      "id": 153403051066,
+      "name": "Quality / windows-latest / Node 24",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 153403051211,
+      "name": "Quality / macos-latest / Node 24",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153403051284,
+      "name": "Quality / ubuntu-latest / Node 24",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153403051430,
+      "name": "Product model",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153403051435,
+      "name": "Quality / ubuntu-latest / Node 22",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "findings": [
+    {
+      "job": 153403050977,
+      "issues": [
+        "Packed fixture: OpenSSL was not found for its ephemeral HTTPS certificate.",
+        "Upgrade recovery fixture: recorded inode 9288674232841267 disagreed with stat inode 9288674232841268; source diagnosis pending."
+      ]
+    },
+    {
+      "job": 153403051066,
+      "issues": [
+        "Packed fixture: offline adopter installation exceeded its 120000ms phase budget; lifecycle teardown completed, source diagnosis pending."
+      ]
+    },
+    {
+      "run": 49792395653,
+      "issue": "CodeQL reported insecure temporary output paths in an unused executable evidence helper. The helper is removed in public91ec2b without scanner exclusions; fresh hosted verification is required."
+    }
+  ],
+  "limits": "macOS22 was still running at this observation. Linux22/24 and macOS24 success is exact-head source CI, not final performance, human or stable-release qualification."
+}

@@ -1,0 +1,156 @@
+{
+  "observedAt": "2026-12-16T14:35:00Z",
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "source": "5be9b9526c5b42ed90cc8ec8f6605ad52f431844",
+  "run": {
+    "id": 49817120518,
+    "url": "https://github.com/juangcarmona/arcshape/actions/runs/49817120518",
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  "jobs": [
+    {
+      "id": 153489274286,
+      "name": "Product model",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49817120518/job/153489274286",
+      "startedAt": "2026-12-16T14:15:04Z",
+      "completedAt": "2026-12-16T14:16:12Z"
+    },
+    {
+      "id": 153489274874,
+      "name": "Quality / macos-latest / Node 24",
+      "conclusion": "failure",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49817120518/job/153489274874",
+      "startedAt": "2026-12-16T14:15:04Z",
+      "completedAt": "2026-12-16T14:21:58Z",
+      "tests": {
+        "passed": 672,
+        "failed": 1,
+        "files": 62
+      },
+      "failure": "Ordinary publication fixture passes macOS /var temporary alias as output; output policy rejects the alias. Fixture-only realpath correction admitted locally, hosted confirmation pending."
+    },
+    {
+      "id": 153489274937,
+      "name": "Quality / ubuntu-latest / Node 24",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49817120518/job/153489274937",
+      "startedAt": "2026-12-16T14:15:20Z",
+      "completedAt": "2026-12-16T14:21:29Z",
+      "tests": {
+        "passed": 673,
+        "failed": 0,
+        "files": 62
+      }
+    },
+    {
+      "id": 153489274977,
+      "name": "Quality / macos-latest / Node 22",
+      "conclusion": "failure",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49817120518/job/153489274977",
+      "startedAt": "2026-12-16T14:15:04Z",
+      "completedAt": "2026-12-16T14:27:53Z",
+      "tests": {
+        "passed": 672,
+        "failed": 1,
+        "files": 62
+      },
+      "failure": "Ordinary publication fixture passes macOS /var temporary alias as output; output policy rejects the alias. Fixture-only realpath correction admitted locally, hosted confirmation pending."
+    },
+    {
+      "id": 153489274987,
+      "name": "Repository conventions",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49817120518/job/153489274987",
+      "startedAt": "2026-12-16T14:15:04Z",
+      "completedAt": "2026-12-16T14:16:24Z"
+    },
+    {
+      "id": 153489275005,
+      "name": "Quality / windows-latest / Node 22",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49817120518/job/153489275005",
+      "startedAt": "2026-12-16T14:15:03Z",
+      "completedAt": "2026-12-16T14:33:13Z",
+      "regularTests": {
+        "passed": 655,
+        "skipped": 13,
+        "filesPassed": 59,
+        "filesSkipped": 2
+      },
+      "isolatedPackedExportTests": {
+        "passed": 5,
+        "failed": 0
+      },
+      "offlineInstallMilliseconds": 206556
+    },
+    {
+      "id": 153489275241,
+      "name": "Quality / ubuntu-latest / Node 22",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49817120518/job/153489275241",
+      "startedAt": "2026-12-16T14:15:04Z",
+      "completedAt": "2026-12-16T14:22:20Z",
+      "tests": {
+        "passed": 673,
+        "failed": 0,
+        "files": 62
+      }
+    },
+    {
+      "id": 153489275252,
+      "name": "Quality / windows-latest / Node 24",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49817120518/job/153489275252",
+      "startedAt": "2026-12-16T14:15:03Z",
+      "completedAt": "2026-12-16T14:31:57Z",
+      "regularTests": {
+        "passed": 655,
+        "skipped": 13,
+        "filesPassed": 59,
+        "filesSkipped": 2
+      },
+      "isolatedPackedExportTests": {
+        "passed": 5,
+        "failed": 0
+      },
+      "offlineInstallMilliseconds": 219015
+    }
+  ],
+  "otherChecks": [
+    {
+      "name": "CodeQL",
+      "id": 49817120690,
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49817120690"
+    },
+    {
+      "name": "Publish ArcShape engineering portal",
+      "id": 49817120574,
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49817120574"
+    },
+    {
+      "name": "Security",
+      "id": 49817120707,
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49817120707"
+    },
+    {
+      "name": "Assurance",
+      "id": 49817120575,
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49817120575"
+    }
+  ],
+  "limits": [
+    "Windows source suite has 13 explicitly skipped cases; their coverage is not established by these jobs.",
+    "New packed provider-presence and impact source cases are later local changes, not part of this head.",
+    "The realpath fixture repair needs new hosted macOS confirmation.",
+    "No stable eligibility, performance threshold or human-reader pass is implied."
+  ]
+}

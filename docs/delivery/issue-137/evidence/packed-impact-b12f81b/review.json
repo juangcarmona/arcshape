@@ -1,0 +1,23 @@
+{
+  "source": "b12f81b4c22bf06094946b5722f2adca54e51ae6",
+  "parent": "9aee8a37aeb3f95ae65be2cb99295561b51b1723",
+  "integratedSource": "e6c0ce8edea3223a9c6c72c3e36a2d3282d74d79",
+  "review": "Sol READY for bounded integration; task 4.1 remains open.",
+  "passed": 1,
+  "log": "frozen-worker.log",
+  "logSha256": "6ac5b2f8028d9da5a0ff8a5e77d30d1569e2c3c3a3e5bcd8ba3f491916cdc4e3",
+  "sourceParity": "Integrated packed test, production packages, scripts, package/lock, .product and canonical product model exactly equal the frozen worker.",
+  "coverage": [
+    "One actual pack/offline install reused by all suite fixtures; no second ArcShape install.",
+    "Literal F-CORE typed incoming paths through the installed public bin.",
+    "Real historical Git base versus working body modification.",
+    "Guarded removal retains before paths and explicit invalid proposed-graph diagnostics.",
+    "Default product observations remain not requested; explicit absence remains unavailable.",
+    "Explicit installed public ProductShape 0.26.0 returns current metadata without model bodies; byte bounds remain enforced."
+  ],
+  "limits": [
+    "Linux Node 22.22.1 focused evidence only; hosted cross-platform results for these new cases are pending.",
+    "The complete F-HISTORY/A08-AC1..7 and final task 4.1 qualification remain open.",
+    "No independent network trace, stable eligibility, performance or human-reader pass is claimed."
+  ]
+}

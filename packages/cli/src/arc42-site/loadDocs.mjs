@@ -4,10 +4,29 @@
  * a broken model fails generation rather than producing a page that silently
  * omits part of the documentation.
  */
-import { readdir, readFile } from "node:fs/promises";
-import { join, basename, dirname, sep } from "node:path";
+import { readdir, realpath } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import {
+  join,
+  basename,
+  dirname,
+  sep,
+  relative,
+  resolve,
+  isAbsolute,
+} from "node:path";
 import * as yaml from "js-yaml";
 import { isGeneratedCompanion } from "./bundle-format.mjs";
+import {
+  parseArtifactMarkdown,
+  validateParsedArtifact,
+  CURRENT_STATUSES,
+  sectionCoverageFor,
+} from "../architecture-artifacts/index.mjs";
+import {
+  loadProjectScope,
+  readScopedSource,
+} from "../architecture-artifacts/graph.mjs";
 
 const ALLOWED_KEYS = new Set(["title", "arc42-section", "description"]);
 const SECTION_FILE = /^(\d{2})-(.+)\.md$/;
@@ -21,6 +40,44 @@ export class Diagnostic extends Error {
     super(message);
     this.name = "Diagnostic";
   }
+}
+
+export function isOutsideRoot(path, pathApi = { sep, isAbsolute }) {
+  return (
+    path === ".." ||
+    path.startsWith(`..${pathApi.sep}`) ||
+    pathApi.isAbsolute(path)
+  );
+}
+
+async function resolveDocsRelative(scope, docsDir, requestedPath) {
+  let realDocsDir;
+  try {
+    realDocsDir = await realpath(docsDir);
+  } catch {
+    return requestedPath;
+  }
+  const physicalPath = relative(scope.root, realDocsDir);
+  if (isOutsideRoot(physicalPath)) return requestedPath;
+
+  const architecturePaths = new Set();
+  for (const item of scope.inventory) {
+    if (!item.roles?.includes("architecture")) continue;
+    let parent = dirname(item.path).split(sep).join("/");
+    while (parent && parent !== ".") {
+      architecturePaths.add(parent);
+      parent = dirname(parent).split(sep).join("/");
+    }
+  }
+  for (const path of [...architecturePaths].sort()) {
+    try {
+      if ((await realpath(resolve(scope.root, path))) === realDocsDir)
+        return path;
+    } catch {
+      // Stale or unsafe inventory paths remain excluded by the source scope.
+    }
+  }
+  return physicalPath.split(sep).join("/");
 }
 
 /**
@@ -61,14 +118,112 @@ export function parseFrontmatter(raw, fileName) {
  * @param {string} docsDir absolute path to the docs/architecture folder
  * @returns {{ readme: object, sections: object[], stackName: string }}
  */
-export async function loadDocs(docsDir) {
+export async function loadDocs(docsDir, options = {}) {
+  docsDir = resolve(docsDir);
+  let projectRoot = options.root ? resolve(options.root) : undefined;
+  let scopeOptions = options.scopeOptions ?? {};
+  if (!projectRoot && options.scope?.root) projectRoot = resolve(process.cwd());
+  if (!projectRoot) {
+    const canonicalLayout =
+      basename(docsDir) === "architecture" &&
+      basename(dirname(docsDir)) === "docs";
+    projectRoot = canonicalLayout ? resolve(docsDir, "../..") : docsDir;
+    if (!canonicalLayout) scopeOptions = { ...scopeOptions, roots: ["."] };
+  }
+  const requestedDocsRelative = relative(projectRoot, docsDir)
+    .split(sep)
+    .join("/");
+  let sourceScope = options.scope;
+  if (!sourceScope) {
+    sourceScope = await loadReaderScope(docsDir, projectRoot, scopeOptions);
+  }
+  let docsRelative = requestedDocsRelative;
+  if (options.scope) {
+    let requestedRootMatchesScope = false;
+    try {
+      requestedRootMatchesScope =
+        (await realpath(projectRoot)) === sourceScope.root;
+    } catch {
+      // Retain the verified scope root when the requested root cannot resolve.
+    }
+    if (!requestedRootMatchesScope)
+      docsRelative = relative(sourceScope.root, docsDir).split(sep).join("/");
+  }
+  docsRelative = await resolveDocsRelative(sourceScope, docsDir, docsRelative);
+  const scopeProblems = [
+    ...(sourceScope.configDiagnostics ?? []),
+    ...(sourceScope.traversalDiagnostics ?? []),
+  ];
+  if (scopeProblems.length)
+    throw new Diagnostic(
+      `ArcShape source scope is unsafe or invalid; source symlinks must resolve safely:\n  - ${scopeProblems
+        .map(({ file, code, message }) => `${file}: ${code}: ${message}`)
+        .join("\n  - ")}`,
+    );
+  // Consumer discovery can include documents under conventional architecture
+  // paths, but that role alone never grants publication eligibility.
+  const architectureInventory = sourceScope.inventory.filter((item) =>
+    item.roles?.includes("architecture"),
+  );
+  const sourcePath = (...parts) =>
+    [docsRelative, ...parts].filter(Boolean).join("/");
+  const inventoryPaths = new Set(architectureInventory.map(({ path }) => path));
+  const inventoryByPath = new Map(
+    architectureInventory.map((item) => [item.path, item]),
+  );
+  const sourceBytes = new Map();
+  const readSource = async (path) => {
+    const item = inventoryByPath.get(path);
+    if (!item)
+      throw new Diagnostic(`${path}: source is outside the shared inventory`);
+    const bytes = await readScopedSource(sourceScope, item);
+    if (
+      bytes.length !== item.bytes ||
+      `sha256:${createHash("sha256").update(bytes).digest("hex")}` !==
+        item.rawDigest
+    )
+      throw new Diagnostic(
+        `${path}: SOURCE_CHANGED while reading the shared source inventory`,
+      );
+    sourceBytes.set(path, bytes);
+    return bytes.toString("utf8");
+  };
+  const includedPrefixes = new Set(inventoryPaths);
+  for (const path of inventoryPaths) {
+    let parent = dirname(path).split(sep).join("/");
+    while (parent && parent !== ".") {
+      includedPrefixes.add(parent);
+      parent = dirname(parent).split(sep).join("/");
+    }
+  }
+  const included = (path) => inventoryPaths.has(path);
+  const includedUnder = (path) => includedPrefixes.has(path);
+  const requestedStatuses = options.statuses ?? ["current"];
+  if (
+    !Array.isArray(requestedStatuses) ||
+    requestedStatuses.length === 0 ||
+    requestedStatuses.some(
+      (status) =>
+        typeof status !== "string" || !CURRENT_STATUSES.includes(status),
+    )
+  )
+    throw new Diagnostic(
+      `Lifecycle selection must be a non-empty list of admitted statuses (${CURRENT_STATUSES.join(", ")}).`,
+    );
   const entries = await readdir(docsDir, { withFileTypes: true });
   const mdFiles = entries
-    .filter((entry) => entry.isFile() && /\.md$/i.test(entry.name))
+    .filter(
+      (entry) =>
+        entry.isFile() &&
+        /\.md$/i.test(entry.name) &&
+        included(sourcePath(entry.name)),
+    )
     .map((entry) => entry.name)
     .sort();
   const directoryNames = entries
-    .filter((entry) => entry.isDirectory())
+    .filter(
+      (entry) => entry.isDirectory() && includedUnder(sourcePath(entry.name)),
+    )
     .map((entry) => entry.name)
     .sort();
 
@@ -98,7 +253,7 @@ export async function loadDocs(docsDir) {
   }
 
   // --- README: navigation index, never a section itself.
-  const readmeRaw = await readFile(join(docsDir, readmeName), "utf8");
+  const readmeRaw = await readSource(sourcePath(readmeName));
   const readmeParsed = /^---\r?\n/.test(readmeRaw)
     ? parseFrontmatter(readmeRaw, readmeName)
     : { frontmatter: {}, body: readmeRaw };
@@ -141,8 +296,19 @@ export async function loadDocs(docsDir) {
       `${docsDir}: no NN-slug section directories or legacy NN-slug.md section files found`,
     );
   }
+  let sectionCoverage;
+  try {
+    sectionCoverage = sectionCoverageFor(
+      sourceScope.config,
+      candidates.map(({ number }) => number),
+    );
+  } catch (error) {
+    problems.push(`.arcshape/config.yaml: ${error.message}`);
+    sectionCoverage = sectionCoverageFor({}, []);
+  }
 
   const sections = [];
+  const typedSourcesHandled = new Set();
   const seenNumbers = new Map();
   for (const candidate of candidates) {
     const { kind, name, number } = candidate;
@@ -159,12 +325,30 @@ export async function loadDocs(docsDir) {
 
     const section =
       kind === "directory"
-        ? await readSectionDirectory(docsDir, name, number, problems)
-        : await readSectionFile(docsDir, name, number, problems);
+        ? await readSectionDirectory(
+            docsDir,
+            name,
+            number,
+            problems,
+            inventoryPaths,
+            requestedStatuses,
+            docsRelative,
+            includedPrefixes,
+            typedSourcesHandled,
+            readSource,
+          )
+        : await readSectionFile(
+            docsDir,
+            name,
+            number,
+            problems,
+            sourcePath(name),
+            readSource,
+          );
     if (section) sections.push(section);
   }
 
-  for (const number of SECTION_NUMBERS) {
+  for (const number of sectionCoverage.expectedSections) {
     if (!seenNumbers.has(number))
       problems.push(`required arc42 section ${number} is missing`);
   }
@@ -179,6 +363,47 @@ export async function loadDocs(docsDir) {
 
   sections.sort((left, right) => left.number.localeCompare(right.number));
 
+  const renderedFiles = new Set([
+    readmeName,
+    ...sections.flatMap((section) => [
+      section.file,
+      ...(section.supporting ?? []).map(({ file }) => file),
+    ]),
+  ]);
+  for (const file of typedSourcesHandled) renderedFiles.add(sourcePath(file));
+  for (const section of sections) {
+    renderedFiles.add(sourcePath(section.file));
+    for (const item of section.supporting ?? [])
+      renderedFiles.add(sourcePath(item.file));
+  }
+  for (const item of architectureInventory) {
+    if (renderedFiles.has(item.path)) continue;
+    let typed = item.classification === "typed-artifact";
+    if (!typed) {
+      try {
+        const raw = await readSource(item.path);
+        const parsed = parseArtifactMarkdown(raw, item.path);
+        typed = parsed.typed && Object.hasOwn(parsed.metadata ?? {}, "type");
+      } catch (error) {
+        problems.push(
+          `${item.path}: could not classify shared source (${error.message})`,
+        );
+        continue;
+      }
+    }
+    if (typed)
+      problems.push(
+        `${item.path}: typed source is in the shared inventory but is not supported by this reader layout`,
+      );
+  }
+  if (problems.length > 0) {
+    const error = new Diagnostic(
+      `arc42 document contract violations:\n  - ${problems.join("\n  - ")}`,
+    );
+    error.problems = problems;
+    throw error;
+  }
+
   // Derive a name from the docsDir's parent (e.g. .../my-project/docs/architecture → "my-project").
   // Falls back to the docsDir folder name itself if there is no meaningful parent.
   const parent = basename(dirname(docsDir));
@@ -187,6 +412,8 @@ export async function loadDocs(docsDir) {
     parent === "docs" ? grandparent : parent || basename(docsDir);
 
   return {
+    sourceRoot: docsRelative,
+    sourceBytes,
     readme: {
       file: readmeName,
       title: String(
@@ -196,15 +423,47 @@ export async function loadDocs(docsDir) {
       body: readmeParsed.body,
     },
     sections,
+    sectionCoverage,
     stackName,
   };
 }
 
-async function readSectionDirectory(docsDir, directory, number, problems) {
-  const readmePath = join(docsDir, directory, "README.md");
+/**
+ * Resolve the source scope used by both the publication graph and its reader
+ * bodies. A selected reader directory may replace only the implicit default
+ * architecture root; project configuration and explicit roots stay intact.
+ */
+export async function loadReaderScope(docsDir, projectRoot, scopeOptions = {}) {
+  return loadProjectScope(resolve(projectRoot), {
+    ...scopeOptions,
+    readerDocsDir: resolve(docsDir),
+  });
+}
+
+async function readSectionDirectory(
+  docsDir,
+  directory,
+  number,
+  problems,
+  inventoryPaths,
+  requestedStatuses,
+  docsRelative,
+  includedPrefixes,
+  typedSourcesHandled,
+  readSource,
+) {
+  const sectionReadme = [docsRelative, directory, "README.md"]
+    .filter(Boolean)
+    .join("/");
+  if (!inventoryPaths.has(sectionReadme)) {
+    problems.push(
+      `${sectionReadme}: section README is not present in the shared source inventory`,
+    );
+    return undefined;
+  }
   let raw;
   try {
-    raw = await readFile(readmePath, "utf8");
+    raw = await readSource(sectionReadme);
   } catch (error) {
     if (error.code === "ENOENT") {
       problems.push(
@@ -233,6 +492,12 @@ async function readSectionDirectory(docsDir, directory, number, problems) {
     directory,
     number,
     problems,
+    inventoryPaths,
+    requestedStatuses,
+    docsRelative,
+    includedPrefixes,
+    typedSourcesHandled,
+    readSource,
   );
   return {
     ...section,
@@ -243,8 +508,15 @@ async function readSectionDirectory(docsDir, directory, number, problems) {
   };
 }
 
-async function readSectionFile(docsDir, name, number, problems) {
-  const raw = await readFile(join(docsDir, name), "utf8");
+async function readSectionFile(
+  docsDir,
+  name,
+  number,
+  problems,
+  sourceFile,
+  readSource,
+) {
+  const raw = await readSource(sourceFile);
   let parsed;
   try {
     parsed = parseFrontmatter(raw, name);
@@ -293,6 +565,12 @@ async function collectSupportingDocuments(
   directory,
   number,
   problems,
+  inventoryPaths,
+  requestedStatuses,
+  docsRelative,
+  includedPrefixes,
+  typedSourcesHandled,
+  readSource,
   current = "",
 ) {
   const entries = await readdir(join(sectionRoot, current), {
@@ -303,6 +581,16 @@ async function collectSupportingDocuments(
     left.name.localeCompare(right.name),
   )) {
     const relativePath = current ? join(current, entry.name) : entry.name;
+    const sourceFile = [
+      docsRelative,
+      directory,
+      relativePath.split(sep).join("/"),
+    ]
+      .filter(Boolean)
+      .join("/");
+    if (entry.isDirectory()) {
+      if (!includedPrefixes.has(sourceFile)) continue;
+    } else if (!inventoryPaths.has(sourceFile)) continue;
     if (entry.isDirectory()) {
       documents.push(
         ...(await collectSupportingDocuments(
@@ -310,6 +598,12 @@ async function collectSupportingDocuments(
           directory,
           number,
           problems,
+          inventoryPaths,
+          requestedStatuses,
+          docsRelative,
+          includedPrefixes,
+          typedSourcesHandled,
+          readSource,
           relativePath,
         )),
       );
@@ -319,14 +613,31 @@ async function collectSupportingDocuments(
     if (relativePath.split(sep).join("/") === "README.md") continue;
 
     const file = `${directory}/${relativePath}`.split(sep).join("/");
-    const raw = await readFile(join(sectionRoot, relativePath), "utf8");
+    const raw = await readSource(sourceFile);
     if (isGeneratedCompanion(raw)) continue;
     let body = raw;
+    let artifact;
     if (/^---\r?\n[\s\S]*?\r?\n---\r?\n/.test(raw)) {
       try {
         const parsed = parseFrontmatter(raw, file);
         body = parsed.body;
-        if (Object.hasOwn(parsed.frontmatter, "arc42-section"))
+        const typed = parseArtifactMarkdown(raw, file);
+        // Legacy ADRs commonly use an `id` field without ArcShape's `type`;
+        // keep those as ordinary supporting documents.
+        if (typed.typed && Object.hasOwn(parsed.frontmatter, "type")) {
+          typedSourcesHandled.add(file);
+          const issues = validateParsedArtifact(typed, {
+            file,
+            containingSection: number,
+          });
+          for (const issue of issues)
+            problems.push(
+              `${file}:${issue.line ? `${issue.line}:` : ""} ${issue.code} ${issue.field}: ${issue.message}`,
+            );
+          if (!requestedStatuses.includes(typed.metadata.status)) continue;
+          artifact = typed.metadata;
+          body = typed.body;
+        } else if (Object.hasOwn(parsed.frontmatter, "arc42-section"))
           problems.push(
             `${file}: supporting documents cannot carry arc42-section; only ${directory}/README.md defines section ${number}`,
           );
@@ -348,6 +659,7 @@ async function collectSupportingDocuments(
       description: "",
       body,
       section: number,
+      ...(artifact ? { artifact } : {}),
     });
   }
   return documents;

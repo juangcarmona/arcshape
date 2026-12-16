@@ -1,0 +1,49 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "source": "99b9497ccf4b8998aa0a0eded18230bc3c7b3d48",
+  "installedTestSource": "c538539",
+  "unchangedCliGitTree": "7d36df34ce00643fb10274cbba2942fcf3380119",
+  "review": "Sol READY Windows fixture series2884410+0f7b7ce, ordering5331825, classifier427310a+21d663b.",
+  "rootReplay": {
+    "platform": "Linux",
+    "node": "v22.22.1",
+    "passed": 4,
+    "skippedByNameFilter": 10,
+    "seconds": 106.15,
+    "cases": [
+      "prepared interruption and recovery",
+      "published interruption and recovery",
+      "native and public ProductShape current/stale pins before upgrade and after rollback",
+      "installed standalone guidance playbook"
+    ]
+  },
+  "scanner": {
+    "image": "ghcr.io/trufflesecurity/trufflehog:3.99.2",
+    "base": "693692611cd506f1e384bc4c764488eb3eb97254",
+    "head": "99b9497ccf4b8998aa0a0eded18230bc3c7b3d48",
+    "rootCleanClonePrRange": "accepted exactly two reviewed unverified digest findings",
+    "synthetic": "actual synthetic finding rejected; mixed reviewed/synthetic findings rejected; malformed diagnostic sentinel excluded",
+    "fullHistory": "author diagnostic rejects three historical PrivateKey fixture findings; no additional exceptions added; not a full-history pass"
+  },
+  "quality": [
+    "changed-source formatting passed",
+    "changed-source ESLint passed",
+    "typecheck passed",
+    "commitlint ff966ee..99b9497 passed",
+    "CLI source unchanged from ff966ee and c1fa369"
+  ],
+  "limits": [
+    "Canonical Windows path matching is a tested Linux fixture correction; its Windows cause remains a hypothesis until hosted CI.",
+    "Required exact-head hosted CI remains pending. macOS22 at ff966ee was cancelled for runner capacity, not a source failure.",
+    "Whole adopter/platform qualification remains open. Pin states are not checked after every intermediate phase.",
+    "Performance and six real-reader outcomes remain unqualified; stable publication remains held."
+  ],
+  "logs": {
+    "installed-recovery.log": "d28a5f1bdd04bd4c54c6619513ada053c82e388703f2c21f33469fa8d7f48577",
+    "scanner-synthetic.log": "644705e4039477997ab68987f77a6e5292b7b330a465e42cea1bd18856de709e",
+    "scanner-real-pr.log": "f6303f9fb6a1e97dee7ffba31236ce3376b1548236d142736653db3691ca4247"
+  }
+}

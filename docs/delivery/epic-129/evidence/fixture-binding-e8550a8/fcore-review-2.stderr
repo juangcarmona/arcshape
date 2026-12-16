@@ -1,0 +1,8 @@
+file:///tmp/arcshape-140-full-producer-fixture/build-fcore-review.mjs:57
+    if (JSON.stringify(publication.statuses) !== JSON.stringify(['current', 'proposed', 'superseded'])) throw new Error('review lifecycle selection is not explicit');
+                                                                                                              ^
+
+Error: review lifecycle selection is not explicit
+    at file:///tmp/arcshape-140-full-producer-fixture/build-fcore-review.mjs:57:111
+
+Node.js v22.22.1

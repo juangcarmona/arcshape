@@ -1,0 +1,5229 @@
+import { createHash } from "node:crypto";
+import {
+  cp,
+  mkdir,
+  mkdtemp,
+  rename,
+  realpath,
+  readFile,
+  readdir,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, extname, join, resolve, sep } from "node:path";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  chromium,
+  expect as playwrightExpect,
+  firefox,
+} from "@playwright/test";
+import {
+  buildUnitResource,
+  createArchitecturePublication,
+  encodePublicationJson,
+  projectAllowedArchitectureUnits,
+  sourceUnitKey,
+} from "../packages/cli/src/arc42-site/publication.mjs";
+import { verifyArchitectureCitations } from "../packages/cli/src/architecture-artifacts/citations/verify.mjs";
+import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
+
+// The partial-profile contract invokes the real CLI against a temporary project.
+// Keep this named fixture budget separate from any product performance target.
+const productPublicationFixtureTimeout = 20_000;
+
+const graph = {
+  schema: "arcshape/graph-v1",
+  compilerVersion: "test-compiler",
+  contractVersion: "arcshape/v1",
+  scopeFingerprint: "scope-hash",
+  inventoryFingerprint: "inventory-hash",
+  roots: { architecture: ["docs/architecture"], consumer: ["openspec"] },
+  inventory: [
+    { path: "docs/architecture/01/BLK-a.md", roles: ["architecture"] },
+    { path: "openspec/private.md", roles: ["consumer"] },
+  ],
+  nodes: [
+    {
+      id: "arcshape:BLK-a",
+      localId: "BLK-a",
+      type: "building-block",
+      title: "A",
+      summary: "Summary",
+      status: "current",
+      section: "05",
+      source: "docs/architecture/01/BLK-a.md",
+      sourceDigest: "sha256-source",
+      applicability: {
+        appliesTo: { state: "unknown" },
+        decidesFor: { state: "unknown" },
+      },
+    },
+  ],
+  edges: [
+    {
+      from: "arcshape:BLK-a",
+      to: "arcshape:IF-a",
+      relation: "implements-interfaces",
+      source: "docs/architecture/01/BLK-a.md",
+      field: "implements-interfaces",
+      authored: true,
+      line: 12,
+    },
+    {
+      from: "arcshape:IF-a",
+      to: "arcshape:BLK-a",
+      relation: "implemented-by",
+      source: "docs/architecture/01/BLK-a.md",
+      field: "implements-interfaces",
+      authored: false,
+      line: 12,
+    },
+  ],
+};
+
+const repository = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const tempRoots = [];
+
+async function createCanonicalTempDirectory(prefix) {
+  return realpath(await mkdtemp(join(tmpdir(), prefix)));
+}
+
+afterEach(async () => {
+  await Promise.all(
+    tempRoots
+      .splice(0)
+      .map((root) => rm(root, { recursive: true, force: true })),
+  );
+});
+
+describe("architecture publication projection", () => {
+  it("projects only shared-inventory architecture units in the selected graph", () => {
+    const projection = projectAllowedArchitectureUnits({
+      inventory: [
+        { path: "docs/architecture/README.md", roles: ["architecture"] },
+        {
+          path: "docs/architecture/current.md",
+          roles: ["architecture"],
+          classification: "typed-artifact",
+        },
+        {
+          path: "docs/architecture/old.md",
+          roles: ["architecture"],
+          classification: "typed-artifact",
+        },
+        {
+          path: "docs/architecture/private.md",
+          roles: ["consumer"],
+        },
+      ],
+      graph: {
+        nodes: [
+          {
+            id: "arcshape:BLK-current",
+            source: "docs/architecture/current.md",
+          },
+          {
+            id: "arcshape:BLK-missing",
+            source: "docs/architecture/missing.md",
+          },
+        ],
+      },
+      units: [
+        { source: "docs/architecture/README.md", html: "narrative" },
+        { source: "docs/architecture/current.md", html: "current" },
+        { source: "docs/architecture/old.md", html: "superseded" },
+        { source: "docs/architecture/private.md", html: "private" },
+      ],
+    });
+
+    expect(projection.units.map(({ source }) => source)).toEqual([
+      "docs/architecture/current.md",
+      "docs/architecture/README.md",
+    ]);
+    expect(projection.unsupported).toEqual([
+      { id: "arcshape:BLK-missing", source: "docs/architecture/missing.md" },
+    ]);
+    expect(JSON.stringify(projection)).not.toContain("private");
+    expect(JSON.stringify(projection)).not.toContain("superseded");
+  });
+
+  it("keeps graph identity, separate citation and navigation states, and no source bodies in metadata", () => {
+    const body = "<p>\u003c/script> private-body-sentinel</p>";
+    const publication = createArchitecturePublication({
+      graph,
+      citationReport: {
+        schema: "arcshape/citations-v1",
+        source: "memory",
+        citations: [
+          {
+            targetId: "arcshape:BLK-a",
+            status: "stale",
+            navigationStatus: "current",
+          },
+          {
+            targetId: "arcshape:BLK-a",
+            status: "current",
+            navigationStatus: "stale",
+          },
+        ],
+      },
+      units: [
+        {
+          source: "docs/architecture/01/BLK-a.md",
+          title: "A",
+          summary: "Summary",
+          digest: "sha256-source",
+          html: body,
+        },
+      ],
+      statuses: ["current"],
+      capability: "folder-interactive",
+    });
+
+    expect(publication.manifest.schema).toBe("arcshape/publication-v1");
+    expect(publication.manifest.nodes[0]).toMatchObject({
+      id: "arcshape:BLK-a",
+      unitKey: sourceUnitKey("docs/architecture/01/BLK-a.md"),
+      citations: {
+        states: { current: 1, stale: 1, missing: 0 },
+        navigationStates: { current: 1, stale: 1, missing: 0 },
+      },
+    });
+    expect(publication.manifest.edges.map((edge) => edge.authored)).toEqual([
+      true,
+      false,
+    ]);
+    expect(publication.manifest.coverage.citationStates).toMatchObject({
+      current: 1,
+      stale: 1,
+      malformed: 0,
+      unsupported: 0,
+      unavailable: 0,
+    });
+    expect(JSON.stringify(publication.manifest)).not.toContain(body);
+    expect(JSON.stringify(publication.manifest)).not.toContain("private.md");
+    expect(
+      publication.units.get(sourceUnitKey("docs/architecture/01/BLK-a.md"))
+        .html,
+    ).toBe(body);
+  });
+
+  it("orders canonical metadata deterministically and safely encodes executable unit resources", () => {
+    const left = createArchitecturePublication({
+      graph: {
+        ...graph,
+        inventory: [
+          { path: "a.md", roles: ["architecture"] },
+          { path: "b.md", roles: ["architecture"] },
+        ],
+      },
+      units: [
+        { source: "z.md", title: "Z", html: "<p>Z</p>" },
+        { source: "a.md", title: "A", html: "<p>A</p>" },
+      ],
+    });
+    const right = createArchitecturePublication({
+      graph: {
+        ...graph,
+        inventory: [
+          { path: "a.md", roles: ["architecture"] },
+          { path: "b.md", roles: ["architecture"] },
+        ],
+        nodes: [...graph.nodes],
+        edges: [...graph.edges],
+      },
+      units: [
+        { source: "a.md", title: "A", html: "<p>A</p>" },
+        { source: "z.md", title: "Z", html: "<p>Z</p>" },
+      ],
+    });
+    expect(encodePublicationJson(left.manifest)).toBe(
+      encodePublicationJson(right.manifest),
+    );
+
+    const key = sourceUnitKey("docs/architecture/01/BLK-a.md");
+    const resource = buildUnitResource(key, { html: "</script><img src=x>" });
+    expect(resource).toContain(
+      `window.arcshapePublicationUnits.register("${key}"`,
+    );
+    expect(resource.toLowerCase()).not.toContain("</script>");
+    expect(createHash("sha256").update(key).digest("hex")).toHaveLength(64);
+  });
+
+  it("uses unique allowlisted resource paths for every publication unit", () => {
+    const publication = createArchitecturePublication({
+      graph: {
+        ...graph,
+        inventory: [
+          { path: "docs/architecture/a.md", roles: ["architecture"] },
+          { path: "docs/architecture/b.md", roles: ["architecture"] },
+        ],
+      },
+      units: [
+        { source: "docs/architecture/a.md", title: "A", html: "A" },
+        { source: "docs/architecture/b.md", title: "B", html: "B" },
+      ],
+    });
+    expect(Object.values(publication.manifest.resources)).toEqual(
+      Object.keys(publication.manifest.resources).map(
+        (key) => `units/${key}.js`,
+      ),
+    );
+    expect(new Set(Object.values(publication.manifest.resources)).size).toBe(2);
+  });
+});
+
+describe("generated publication contract", () => {
+  it(
+    "loads only the sections declared by the shared project profile",
+    async () => {
+      const root = await createCanonicalTempDirectory(
+        "arcshape-139-partial-profile-",
+      );
+      tempRoots.push(root);
+      await writeReaderFixture(root, "docs/architecture", "Partial profile", {
+        sectionNumbers: ["01"],
+        profile: ["01"],
+      });
+      const snapshot = join(root, "published.html");
+      buildSite(root, ["--format", "snapshot", "--out", snapshot]);
+      const html = await readFile(snapshot, "utf8");
+      const publication = JSON.parse(
+        html.match(
+          /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
+        )[1],
+      ).publication;
+
+      expect(publication.coverage.profile).toMatchObject({
+        profileSource: "declared",
+        expectedSections: ["01"],
+        observedSections: ["01"],
+        missingSections: [],
+      });
+      expect(publication.coverage.missingSections).toEqual([]);
+    },
+    productPublicationFixtureTimeout,
+  );
+
+  it("reports narrative sections even when the graph has no typed artifacts", async () => {
+    const root = await createCanonicalTempDirectory("arcshape-139-legacy-");
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Legacy narrative");
+    execFileSync("git", ["init", "-q"], { cwd: root });
+    execFileSync("git", ["config", "user.name", "ArcShape Test"], {
+      cwd: root,
+    });
+    execFileSync("git", ["config", "user.email", "test@arcshape.invalid"], {
+      cwd: root,
+    });
+    execFileSync("git", ["add", "docs/architecture"], { cwd: root });
+    execFileSync("git", ["commit", "-qm", "fixture"], { cwd: root });
+    const revision = execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: root,
+      encoding: "utf8",
+    }).trim();
+    const snapshot = join(root, "published.html");
+    buildSite(root, ["--format", "snapshot", "--out", snapshot]);
+    const html = await readFile(snapshot, "utf8");
+    buildSite(root, ["--format", "snapshot", "--out", snapshot]);
+    expect(await readFile(snapshot, "utf8")).toBe(html);
+    const publication = JSON.parse(
+      html.match(
+        /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
+      )[1],
+    ).publication;
+
+    expect(publication.coverage.typedArtifactCount).toBe(0);
+    expect(publication.coverage.profile.observedSections).toEqual(
+      Array.from({ length: 12 }, (_, index) =>
+        String(index + 1).padStart(2, "0"),
+      ),
+    );
+    expect(publication.coverage.missingSections).toEqual([]);
+    expect(publication.provenance.sourceRevision).toBe(revision);
+    expect(publication.provenance.rendererVersion).toMatch(
+      /^sha256:[a-f0-9]{64}$/,
+    );
+
+    const interactive = join(root, "published-reader");
+    buildSite(root, ["--format", "interactive", "--out", interactive]);
+    const interactiveHtml = await readFile(
+      join(interactive, "index.html"),
+      "utf8",
+    );
+    const payloadMatch = interactiveHtml.match(
+      /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
+    );
+    const pageData = JSON.parse(payloadMatch[1]);
+    expect(
+      pageData.publication.coverage.untypedArchitectureSourceCount,
+    ).toBeGreaterThan(0);
+    const browser = await chromium.launch({
+      headless: true,
+      args: ["--no-sandbox"],
+    });
+    try {
+      const page = await browser.newPage();
+      await page.setContent(interactiveHtml);
+      await page.evaluate(() => {
+        location.hash = "#/explorer";
+      });
+      await playwrightExpect(page.locator(".explorer-empty")).toContainText(
+        "legacy or unclassified architecture sources remain in the narrative sections",
+      );
+      const trulyEmpty = structuredClone(pageData);
+      trulyEmpty.publication.nodes = [];
+      trulyEmpty.publication.edges = [];
+      trulyEmpty.publication.coverage.typedArtifactCount = 0;
+      trulyEmpty.publication.coverage.untypedArchitectureSourceCount = 0;
+      const emptyHtml = interactiveHtml.replace(
+        payloadMatch[0],
+        `<script id="arc42-data" type="application/json">${encodePublicationJson(trulyEmpty)}</script>`,
+      );
+      await page.setContent(emptyHtml);
+      await page.evaluate(() => {
+        location.hash = "#/explorer";
+      });
+      await playwrightExpect(page.locator(".explorer-empty")).toHaveText(
+        "This publication contains no typed artifacts or unclassified architecture sources.",
+      );
+    } finally {
+      await browser.close();
+    }
+
+    const sectionPath = join(root, "docs/architecture/01-section-01/README.md");
+    await writeFile(
+      sectionPath,
+      (await readFile(sectionPath, "utf8")) +
+        "\nDirty source under the same HEAD.\n",
+    );
+    buildSite(root, ["--format", "snapshot", "--out", snapshot]);
+    const changedHtml = await readFile(snapshot, "utf8");
+    const changedPublication = JSON.parse(
+      changedHtml.match(
+        /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
+      )[1],
+    ).publication;
+    expect(
+      execFileSync("git", ["rev-parse", "HEAD"], {
+        cwd: root,
+        encoding: "utf8",
+      }).trim(),
+    ).toBe(revision);
+    expect(changedPublication.provenance.graphInventoryFingerprint).not.toBe(
+      publication.provenance.graphInventoryFingerprint,
+    );
+    expect(changedHtml).not.toBe(html);
+  }, 120_000);
+
+  it("keeps one legacy section with native and Mermaid diagrams readable across publication routes", async () => {
+    const root = await createCanonicalTempDirectory(
+      "arcshape-139-legacy-diagrams-",
+    );
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Legacy diagrams");
+
+    const architecture = join(root, "docs/architecture");
+    const sectionSource = join(architecture, "01-section-01/README.md");
+    const legacyMarkdown =
+      '---\ntitle: Section 01\narc42-section: "01"\ndescription: Legacy section with supported diagrams.\n---\n\n' +
+      "# Section 01\n\n" +
+      "This legacy route marker keeps the authored section searchable.\n\n" +
+      "Legacy context is a separately searchable architecture source.\n\n" +
+      "```archify\n" +
+      (await readFile(
+        new URL("./fixtures/native-diagrams/sequence.json", import.meta.url),
+        "utf8",
+      )) +
+      "\n```\n\n" +
+      "```mermaid\nflowchart LR\naccTitle: Legacy reader and shared unit\nReader[Legacy reader] --> Unit[Shared publication unit]\n```\n";
+    await writeFile(sectionSource, legacyMarkdown);
+    await writeFile(
+      join(architecture, "01-section-01/CTX-LEGACY.md"),
+      '---\nid: CTX-LEGACY\ntype: context-definition\ntitle: Legacy context\nsummary: A typed source linked from the legacy section.\narc42-section: "01"\nstatus: current\nschema: arcshape/v1\ncategory: capability\ndefinition: A minimal authored context for publication routing.\n---\n\n# Legacy context\n\nThis body belongs to the architecture source.\n',
+    );
+
+    const folder = join(root, "published-folder");
+    const snapshot = join(root, "published-snapshot.html");
+    // buildSite selects Mermaid explicitly; the default auto mode may convert
+    // supported Mermaid flowcharts into native figures.
+    const folderLog = buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      folder,
+    ]);
+    const snapshotLog = buildSite(root, [
+      "--format",
+      "snapshot",
+      "--out",
+      snapshot,
+    ]);
+    expect(folderLog).toContain("publication-bodies:");
+    expect(snapshotLog).toContain("publication-bodies:");
+
+    const folderManifest = JSON.parse(
+      await readFile(join(folder, "publication.json"), "utf8"),
+    );
+    const snapshotHtml = await readFile(snapshot, "utf8");
+    const snapshotData = readSnapshotData(snapshotHtml);
+    const sourcePath = "docs/architecture/01-section-01/README.md";
+    const sectionUnit = folderManifest.units.find(
+      (unit) => unit.source === sourcePath,
+    );
+    expect(sectionUnit).toBeDefined();
+    const snapshotSectionUnit = snapshotData.publication.units.find(
+      (unit) => unit.source === sourcePath,
+    );
+    expect(snapshotSectionUnit).toMatchObject({
+      key: sectionUnit.key,
+      source: sectionUnit.source,
+      digest: sectionUnit.digest,
+    });
+    const folderBody = await readPublishedUnitBody(folder, sectionUnit.key);
+    const snapshotBody = snapshotData.units[sectionUnit.key]?.html;
+    for (const body of [folderBody, snapshotBody]) {
+      expect(body).toContain(
+        "This legacy route marker keeps the authored section searchable.",
+      );
+      expect(body).toContain("Legacy reader and shared unit");
+      expect(body).toContain('class="diagram"');
+      expect(body).toContain("Renderer: Mermaid");
+    }
+    expect(folderBody).toContain('class="native-diagram"');
+    expect(folderBody).toContain("data-native-frame");
+    expect(folderBody).toContain("native-open");
+    expect(snapshotBody).toContain('class="native-diagram"');
+    expect(snapshotBody).toContain("<img");
+    expect(snapshotBody).not.toContain("data-native-frame");
+    expect(snapshotBody).not.toContain("native-open");
+
+    const expectedArtifact = {
+      id: "arcshape:CTX-LEGACY",
+      source: "docs/architecture/01-section-01/CTX-LEGACY.md",
+    };
+    const artifactUnit = folderManifest.units.find(
+      (unit) => unit.source === expectedArtifact.source,
+    );
+    expect(artifactUnit).toBeDefined();
+    const artifactBody = await readPublishedUnitBody(folder, artifactUnit.key);
+    expect(snapshotData.units[artifactUnit.key]?.html).toBe(artifactBody);
+    for (const publication of [folderManifest, snapshotData.publication]) {
+      expect(publication.nodes).toHaveLength(1);
+      expect(publication.nodes[0]).toMatchObject(expectedArtifact);
+      expect(publication.edges).toEqual([]);
+    }
+    expect(snapshotData.publication.nodes[0]).toMatchObject({
+      sourceDigest: folderManifest.nodes[0].sourceDigest,
+    });
+
+    const server = await servePublicationRoutes(folder, snapshot);
+    try {
+      const baseUrl = server.baseUrl;
+      for (const browserType of [chromium, firefox]) {
+        const browser = await browserType.launch({
+          headless: true,
+          args: browserType === chromium ? ["--no-sandbox"] : [],
+        });
+        try {
+          for (const entry of [
+            {
+              name: "folder-file",
+              url: pathToFileURL(join(folder, "index.html")).href,
+              folderMode: true,
+            },
+            {
+              name: "folder-static",
+              url: `${baseUrl}index.html`,
+              folderMode: true,
+            },
+            {
+              name: "snapshot-file",
+              url: pathToFileURL(snapshot).href,
+              folderMode: false,
+            },
+            {
+              name: "snapshot-static",
+              url: `${baseUrl}snapshot.html`,
+              folderMode: false,
+            },
+          ]) {
+            await verifyLegacyDiagramJourney(browser, entry, {
+              expectedSectionBody: entry.folderMode ? folderBody : snapshotBody,
+              expectedArtifactBody: artifactBody,
+              artifactId: expectedArtifact.id,
+              openNativeViewer: entry.name === "folder-static",
+            });
+          }
+          await verifyLegacyDiagramFallbacks(browser, baseUrl);
+        } finally {
+          await browser.close();
+        }
+      }
+    } finally {
+      await server.close();
+    }
+  }, 120_000);
+
+  it("records explicit body-free ProductShape observations and exact consumer pins", async () => {
+    const root = await createCanonicalTempDirectory("arcshape-139-product-");
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Provider fixture");
+    const id = "FR-PUBLICATION-OBSERVATION";
+    const digest = `sha256:${"a".repeat(64)}`;
+    const source = "docs/architecture/01-section-01/CTX-product.md";
+    await writeFile(
+      join(root, source),
+      `---\nid: CTX-product\ntype: context-definition\ntitle: Product-linked context\nsummary: Architecture retains a product reference.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: ${id}\n---\nArchitecture-owned text.\n\n<!-- pdac:cite id="${id}" digest="${digest}" -->\n`,
+    );
+    const calls = await installProductObservationFixture(root, {
+      id,
+      digest,
+      lifecycle: "proposed",
+    });
+    const output = join(root, "published.html");
+
+    buildSite(root, ["--format", "snapshot", "--out", output]);
+    expect(await exists(calls)).toBe(false);
+    const defaultPublication = readSnapshotPublication(
+      await readFile(output, "utf8"),
+    );
+    expect(defaultPublication.productProvider).toMatchObject({
+      requested: false,
+      state: "not-requested",
+      referencesReported: 0,
+    });
+
+    await mkdir(join(root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(root, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+    const log = buildSite(root, [
+      "--format",
+      "snapshot",
+      "--out",
+      output,
+      "--include-product",
+    ]);
+    const html = await readFile(output, "utf8");
+    const publication = readSnapshotPublication(html);
+    expect(log).toContain("publication-bodies:");
+    expect(publication.productProvider).toMatchObject({
+      requested: true,
+      state: "available",
+      asOf: "publication-build",
+      referenceCount: 1,
+      referencesReported: 1,
+      consumersReported: 1,
+    });
+    expect(publication.productProvider.references[0]).toMatchObject({
+      id: `productshape:${id}`,
+      availability: "available",
+      referenceState: "current",
+      reference: { lifecycle: "proposed", digest },
+      consumers: [{ source, pinState: "current" }],
+    });
+    expect(JSON.stringify(publication.productProvider)).not.toContain(
+      "PRODUCT_BODY_SECRET",
+    );
+    expect(html).not.toContain("PRODUCT_BODY_SECRET");
+    expect(html).toContain("Product references at this build");
+    expect((await readFile(calls, "utf8")).trim().split("\n")).toHaveLength(2);
+
+    await installProductObservationFixture(root, {
+      id,
+      digest,
+      lifecycle: "proposed",
+      citationSource: "docs/architecture/01-section-01/OTHER.md",
+    });
+    buildSite(root, [
+      "--format",
+      "snapshot",
+      "--out",
+      output,
+      "--include-product",
+    ]);
+    const wrongConsumer = readSnapshotPublication(
+      await readFile(output, "utf8"),
+    ).productProvider;
+    expect(wrongConsumer.consumers).toMatchObject([
+      { source, availability: "available", referenceState: "current" },
+    ]);
+    expect(wrongConsumer.references[0].consumers).toMatchObject([
+      { source, pinState: "missing" },
+    ]);
+  }, 60_000);
+
+  it("keeps explicit ProductShape requests disabled without permission and exposes stale pins", async () => {
+    const denied = await createCanonicalTempDirectory(
+      "arcshape-139-product-denied-",
+    );
+    tempRoots.push(denied);
+    await writeReaderFixture(denied, "docs/architecture", "Denied fixture");
+    const id = "FR-DENIED-OBSERVATION";
+    const digest = `sha256:${"b".repeat(64)}`;
+    const source = "docs/architecture/01-section-01/CTX-product.md";
+    await writeProductReference(denied, source, id, digest);
+    const deniedCalls = await installProductObservationFixture(denied, {
+      id,
+      digest,
+    });
+    const deniedOutput = join(denied, "published.html");
+    buildSite(denied, [
+      "--format",
+      "snapshot",
+      "--out",
+      deniedOutput,
+      "--include-product",
+    ]);
+    expect(await exists(deniedCalls)).toBe(false);
+    expect(
+      readSnapshotPublication(await readFile(deniedOutput, "utf8"))
+        .productProvider.references[0],
+    ).toMatchObject({ availability: "disabled", cause: "provider-disabled" });
+
+    const stale = await createCanonicalTempDirectory(
+      "arcshape-139-product-stale-",
+    );
+    tempRoots.push(stale);
+    await writeReaderFixture(stale, "docs/architecture", "Stale fixture");
+    await writeProductReference(stale, source, id, digest);
+    await mkdir(join(stale, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(stale, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+    await installProductObservationFixture(stale, {
+      id,
+      digest,
+      citationStatus: "stale",
+    });
+    const staleOutput = join(stale, "published.html");
+    buildSite(stale, [
+      "--format",
+      "snapshot",
+      "--out",
+      staleOutput,
+      "--include-product",
+    ]);
+    expect(
+      readSnapshotPublication(await readFile(staleOutput, "utf8"))
+        .productProvider.references[0].consumers[0],
+    ).toMatchObject({ source, pinState: "stale" });
+
+    const unresolved = await createCanonicalTempDirectory(
+      "arcshape-139-product-unresolved-",
+    );
+    tempRoots.push(unresolved);
+    await writeReaderFixture(unresolved, "docs/architecture", "Unresolved");
+    await writeProductReference(unresolved, source, id, digest);
+    await mkdir(join(unresolved, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(unresolved, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+    await installProductObservationFixture(unresolved, {
+      id,
+      digest,
+      citationStatus: "unresolved",
+    });
+    const unresolvedOutput = join(unresolved, "published.html");
+    buildSite(unresolved, [
+      "--format",
+      "snapshot",
+      "--out",
+      unresolvedOutput,
+      "--include-product",
+    ]);
+    expect(
+      readSnapshotPublication(await readFile(unresolvedOutput, "utf8"))
+        .productProvider.references[0].consumers[0],
+    ).toMatchObject({ source, pinState: "unresolved" });
+
+    const missing = await createCanonicalTempDirectory(
+      "arcshape-139-product-missing-",
+    );
+    tempRoots.push(missing);
+    await writeReaderFixture(missing, "docs/architecture", "Missing");
+    await writeProductReference(missing, source, id, digest);
+    await mkdir(join(missing, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(missing, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+    await installProductObservationFixture(missing, {
+      id,
+      digest,
+      missing: true,
+    });
+    const missingOutput = join(missing, "published.html");
+    buildSite(missing, [
+      "--format",
+      "snapshot",
+      "--out",
+      missingOutput,
+      "--include-product",
+    ]);
+    expect(
+      readSnapshotPublication(await readFile(missingOutput, "utf8"))
+        .productProvider.references[0],
+    ).toMatchObject({
+      availability: "available",
+      referenceState: "missing",
+      cause: "unknown-id",
+      consumers: [{ source, pinState: "missing" }],
+    });
+
+    const absent = await createCanonicalTempDirectory(
+      "arcshape-139-product-absent-",
+    );
+    tempRoots.push(absent);
+    await writeReaderFixture(absent, "docs/architecture", "Absent provider");
+    await writeProductReference(absent, source, id, digest);
+    await mkdir(join(absent, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(absent, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+    const absentOutput = join(absent, "published.html");
+    buildSite(absent, [
+      "--format",
+      "snapshot",
+      "--out",
+      absentOutput,
+      "--include-product",
+    ]);
+    expect(
+      readSnapshotPublication(await readFile(absentOutput, "utf8"))
+        .productProvider.references[0],
+    ).toMatchObject({
+      availability: "absent",
+      cause: "provider-absent",
+      consumers: [{ source, pinState: "unavailable" }],
+    });
+  }, 90_000);
+
+  it("renders as-of citation and provider observations without changing authority", async () => {
+    const root = await createCanonicalTempDirectory("arcshape-140-authority-");
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Authority fixture");
+    const source = "docs/architecture/01-section-01/CTX-product.md";
+    const sourcePath = join(root, source);
+    const artifactId = "CTX-PRODUCT-LINK";
+    await writeFile(
+      sourcePath,
+      `---\nid: ${artifactId}\ntype: context-definition\ntitle: Product-linked context\nsummary: Architecture links to an authoritative product source.\narc42-section: "01"\nstatus: current\nschema: arcshape/v1\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: FR-PUBLICATION-INTENT\n---\n\n# Product-linked context\n\nThis architecture source records the link; it does not copy the product definition.\n`,
+    );
+    const localSource = join(
+      root,
+      "docs/architecture/01-section-01/CTX-LOCAL.md",
+    );
+    await writeFile(
+      localSource,
+      '---\nid: CTX-LOCAL\ntype: context-definition\ntitle: Local context\nsummary: Architecture-owned local context.\narc42-section: "01"\nstatus: current\nschema: arcshape/v1\ncategory: capability\ndefinition: This local definition is the context authority.\n---\n\n# Local context\n\nThe local architecture definition remains authoritative.\n',
+    );
+    await mkdir(join(root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(root, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+
+    const cli = join(repository, "packages/cli/src/bin/arcshape.mjs");
+    const consumer = "openspec/architecture-authority-pin.md";
+    await mkdir(join(root, "openspec"), { recursive: true });
+    const pin = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [
+          cli,
+          "citations",
+          "create",
+          "--root",
+          root,
+          "--id",
+          artifactId,
+          "--consumer",
+          consumer,
+          "--format",
+          "json",
+        ],
+        { cwd: root, encoding: "utf8" },
+      ),
+    );
+    expect(pin.ok).toBe(true);
+    await writeFile(
+      join(root, consumer),
+      `# Native citation fixture\n\n${pin.text}\n`,
+    );
+    await writeFile(
+      sourcePath,
+      `${await readFile(sourcePath, "utf8")}\nAuthored after the pin was created.\n`,
+    );
+    const output = join(root, "published");
+    buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      output,
+      "--site-base",
+      "/",
+      "--include-product",
+    ]);
+    const manifest = JSON.parse(
+      await readFile(join(output, "publication.json"), "utf8"),
+    );
+    expect(
+      manifest.nodes.find((node) => node.id === `arcshape:${artifactId}`),
+    ).toMatchObject({ citations: { states: { stale: 1 } } });
+    expect(manifest.productProvider).toMatchObject({
+      requested: true,
+      state: "absent",
+      asOf: "publication-build",
+      references: [
+        {
+          id: "productshape:FR-PUBLICATION-INTENT",
+          availability: "absent",
+          cause: "provider-absent",
+        },
+      ],
+    });
+    expect(JSON.stringify(manifest.productProvider)).not.toContain(
+      "PRODUCT_BODY_SECRET",
+    );
+
+    const server = createServer(async (request, response) => {
+      const path = resolve(
+        output,
+        decodeURIComponent(
+          new URL(request.url, "http://127.0.0.1").pathname.slice(1),
+        ),
+      );
+      if (path !== output && !path.startsWith(`${output}${sep}`)) {
+        response.writeHead(404);
+        response.end("Not found");
+        return;
+      }
+      try {
+        const body = await readFile(path);
+        response.writeHead(200, {
+          "Content-Type": path.endsWith(".js")
+            ? "text/javascript; charset=utf-8"
+            : path.endsWith(".json")
+              ? "application/json; charset=utf-8"
+              : "text/html; charset=utf-8",
+        });
+        response.end(body);
+      } catch {
+        response.writeHead(404);
+        response.end("Not found");
+      }
+    });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    try {
+      for (const browserType of [chromium, firefox]) {
+        const browser = await browserType.launch({
+          headless: true,
+          args: browserType === chromium ? ["--no-sandbox"] : [],
+        });
+        try {
+          const page = await browser.newPage({
+            viewport: { width: 1440, height: 900 },
+          });
+          await page.goto(
+            `http://127.0.0.1:${server.address().port}/index.html#/explorer?a=light`,
+          );
+          const search = page.getByRole("searchbox", {
+            name: "Search artifact metadata",
+          });
+          await search.fill(artifactId);
+          await playwrightExpect(
+            page.locator(`.explorer-node[data-id="arcshape:${artifactId}"]`),
+          ).toHaveCount(1);
+          await page
+            .locator(`.explorer-node[data-id="arcshape:${artifactId}"]`)
+            .click();
+          const detail = page.locator(".explorer-detail");
+          await playwrightExpect(detail.locator(".detail-title")).toHaveText(
+            "Product-linked context",
+          );
+          await playwrightExpect(
+            detail.locator(".explorer-citation-observation"),
+          ).toContainText("stale 1");
+          await playwrightExpect(
+            detail.locator(".explorer-citation-observation"),
+          ).toContainText("Stale pins need review");
+          await playwrightExpect(
+            detail.locator(".explorer-citation-observation"),
+          ).toContainText("Navigation targets: current 1");
+          await playwrightExpect(
+            detail.locator(".explorer-provider-observation"),
+          ).toContainText(
+            "ProductShape provider: absent · as of publication-build",
+          );
+          await playwrightExpect(
+            detail.locator(".explorer-product-references li"),
+          ).toContainText("cause provider-absent");
+          await playwrightExpect(
+            detail.locator(".explorer-product-references li"),
+          ).toContainText("not a fallback product definition");
+          await playwrightExpect(
+            detail.locator(".detail-body .doc-body"),
+          ).toContainText("it does not copy the product definition");
+          await playwrightExpect(detail).not.toContainText(
+            "PRODUCT_BODY_SECRET",
+          );
+
+          await detail.getByRole("button", { name: "Close details" }).click();
+          await expect
+            .poll(() =>
+              page.evaluate((id) => {
+                const focused = document.activeElement;
+                const rect = focused?.getBoundingClientRect();
+                return {
+                  route: location.hash.split("?")[0],
+                  emptyDetail:
+                    document.querySelector(".explorer-detail h2")
+                      ?.textContent === "Choose a node",
+                  focusedArtifact: focused?.dataset.id === id,
+                  focusVisible:
+                    Boolean(rect) &&
+                    rect.width > 0 &&
+                    rect.height > 0 &&
+                    rect.bottom > 0 &&
+                    rect.top < window.innerHeight,
+                };
+              }, `arcshape:${artifactId}`),
+            )
+            .toEqual({
+              route: "#/explorer",
+              emptyDetail: true,
+              focusedArtifact: true,
+              focusVisible: true,
+            });
+          await search.fill("CTX-LOCAL");
+          await playwrightExpect(
+            page.locator('.explorer-node[data-id="arcshape:CTX-LOCAL"]'),
+          ).toHaveCount(1);
+          await page
+            .locator('.explorer-node[data-id="arcshape:CTX-LOCAL"]')
+            .click();
+          await playwrightExpect(
+            page.locator(".explorer-authority-note"),
+          ).toContainText("owned by its architecture source");
+          await playwrightExpect(
+            page.locator(".explorer-detail .detail-body .doc-body"),
+          ).toContainText(
+            "local architecture definition remains authoritative",
+          );
+          await playwrightExpect(
+            page.locator(".explorer-product-references"),
+          ).toHaveCount(0);
+        } finally {
+          await browser.close();
+        }
+      }
+    } finally {
+      server.close();
+      await once(server, "close");
+    }
+  }, 120_000);
+
+  it("renders checked-state boundaries across public ProductShape and native observations", async () => {
+    const root = await createCanonicalTempDirectory(
+      "arcshape-140-state-matrix-",
+    );
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "State matrix fixture");
+    await cp(
+      join(repository, "docs/product/model"),
+      join(root, "docs/product/model"),
+      { recursive: true },
+    );
+    await cp(join(repository, ".product"), join(root, ".product"), {
+      recursive: true,
+    });
+    await mkdir(join(root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(root, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+
+    const productShapeBin = join(
+      repository,
+      "node_modules/@prodshape/cli/dist/bin.js",
+    );
+    const productPackage = join(repository, "node_modules/@prodshape/cli");
+    const adopterPackage = join(root, "node_modules/@prodshape/cli");
+    await mkdir(dirname(adopterPackage), { recursive: true });
+    await symlink(
+      productPackage,
+      adopterPackage,
+      process.platform === "win32" ? "junction" : "dir",
+    );
+
+    const productId = "FR-ARC42-DOCUMENTATION";
+    const firstInspect = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [productShapeBin, "inspect", productId, "--format", "json"],
+        { cwd: root, encoding: "utf8" },
+      ),
+    );
+    const productSource = join(root, firstInspect.path);
+    await writeFile(
+      productSource,
+      `${await readFile(productSource, "utf8")}\n<!-- PRODUCT_BODY_SECRET -->\n`,
+    );
+    const inspected = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [productShapeBin, "inspect", productId, "--format", "json"],
+        { cwd: root, encoding: "utf8" },
+      ),
+    );
+    const productPayload = execFileSync(
+      process.execPath,
+      [
+        productShapeBin,
+        "cite",
+        "--id",
+        productId,
+        "--digest",
+        inspected.digest,
+      ],
+      { cwd: root, encoding: "utf8" },
+    ).trim();
+    expect(productPayload).toMatch(
+      /^pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:[a-f0-9]{64}"$/,
+    );
+
+    const evidenceBytes = Buffer.from(
+      "# Authored evidence reference\nThis source is intentionally not fetched by the site build.\n",
+    );
+    await mkdir(join(root, "evidence"), { recursive: true });
+    await writeFile(join(root, "evidence/observation.md"), evidenceBytes);
+    const evidenceDigest = `sha256:${createHash("sha256").update(evidenceBytes).digest("hex")}`;
+    const originalProductContext =
+      "docs/architecture/01-section-01/CTX-PRODUCT.md";
+    const movedProductContext =
+      "docs/architecture/01-section-01/CTX-PRODUCT-MOVED.md";
+    const productContext = `---\nid: CTX-PRODUCT\ntype: context-definition\ntitle: Product-linked proposed context\nsummary: Architecture retains a product reference and authored evidence link.\narc42-section: "01"\nstatus: proposed\nschema: arcshape/v1\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: ${productId}\nevidence:\n  - path: evidence/observation.md\n    digest: ${evidenceDigest}\n---\n\n# Product-linked proposed context\n\nThis architecture source links to product intent without copying its definition.\n\n<!-- ${productPayload} -->\n`;
+    await writeFile(join(root, originalProductContext), productContext);
+
+    const supersededPath = "docs/architecture/01-section-01/CTX-SUPERSEDED.md";
+    await writeFile(
+      join(root, supersededPath),
+      '---\nid: CTX-SUPERSEDED\ntype: context-definition\ntitle: Superseded local context\nsummary: This authored architecture context is superseded.\narc42-section: "01"\nstatus: superseded\nschema: arcshape/v1\ncategory: capability\ndefinition: Architecture-owned historical context.\n---\n\n# Superseded local context\n\nThe authored lifecycle is not a citation state.\n',
+    );
+
+    const arcshapeBin = join(repository, "packages/cli/src/bin/arcshape.mjs");
+    const createNativePin = (id, consumer) =>
+      JSON.parse(
+        execFileSync(
+          process.execPath,
+          [
+            arcshapeBin,
+            "citations",
+            "create",
+            "--root",
+            root,
+            "--id",
+            id,
+            "--consumer",
+            consumer,
+            "--format",
+            "json",
+          ],
+          { cwd: root, encoding: "utf8" },
+        ),
+      );
+    const proposedConsumer = "openspec/proposed-context.md";
+    const supersededConsumer = "openspec/superseded-context.md";
+    await mkdir(join(root, "openspec"), { recursive: true });
+    const proposedPin = createNativePin("CTX-PRODUCT", proposedConsumer);
+    const supersededPin = createNativePin("CTX-SUPERSEDED", supersededConsumer);
+    expect(proposedPin.ok).toBe(true);
+    expect(supersededPin.ok).toBe(true);
+    await writeFile(
+      join(root, proposedConsumer),
+      `# Proposed context review\n\n${proposedPin.text}\n`,
+    );
+    await writeFile(
+      join(root, supersededConsumer),
+      `# Superseded context review\n\n${supersededPin.text}\n`,
+    );
+    await mkdir(dirname(join(root, movedProductContext)), { recursive: true });
+    await rename(
+      join(root, originalProductContext),
+      join(root, movedProductContext),
+    );
+    await writeFile(
+      join(root, supersededPath),
+      `${await readFile(join(root, supersededPath), "utf8")}\nAuthored after pin creation.\n`,
+    );
+
+    const outputAvailable = join(root, "published-available");
+    const outputNotRequested = join(root, "published-not-requested");
+    const outputUnavailable = join(root, "published-unavailable");
+    const common = [
+      "--format",
+      "interactive",
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+    ];
+    buildSite(root, [
+      ...common,
+      "--out",
+      outputAvailable,
+      "--site-base",
+      "/available/",
+      "--include-product",
+    ]);
+    buildSite(root, [
+      ...common,
+      "--out",
+      outputNotRequested,
+      "--site-base",
+      "/not-requested/",
+    ]);
+
+    const availableManifest = JSON.parse(
+      await readFile(join(outputAvailable, "publication.json"), "utf8"),
+    );
+    expect(availableManifest.productProvider).toMatchObject({
+      requested: true,
+      state: "available",
+      packageVersion: "0.26.0",
+      asOf: "publication-build",
+    });
+    expect(availableManifest.productProvider.references[0]).toMatchObject({
+      id: `productshape:${productId}`,
+      availability: "available",
+      referenceState: "current",
+      reference: {
+        lifecycle: inspected.status,
+        source: inspected.path,
+        digest: inspected.digest,
+      },
+      consumers: [{ source: movedProductContext, pinState: "current" }],
+    });
+    expect(
+      availableManifest.nodes.find(
+        (node) => node.id === "arcshape:CTX-PRODUCT",
+      ),
+    ).toMatchObject({
+      status: "proposed",
+      citations: { states: { current: 1 }, navigationStates: { stale: 1 } },
+    });
+    expect(
+      availableManifest.nodes.find(
+        (node) => node.id === "arcshape:CTX-SUPERSEDED",
+      ),
+    ).toMatchObject({
+      status: "superseded",
+      citations: { states: { stale: 1 }, navigationStates: { current: 1 } },
+    });
+    expect(
+      await readFile(join(outputAvailable, "index.html"), "utf8"),
+    ).not.toContain("PRODUCT_BODY_SECRET");
+
+    const copiedManifest = JSON.parse(
+      await readFile(join(productPackage, "package.json"), "utf8"),
+    );
+    await rm(adopterPackage, { recursive: true, force: true });
+    await mkdir(adopterPackage, { recursive: true });
+    await writeFile(
+      join(adopterPackage, "package.json"),
+      JSON.stringify(copiedManifest),
+    );
+    buildSite(root, [
+      ...common,
+      "--out",
+      outputUnavailable,
+      "--site-base",
+      "/unavailable/",
+      "--include-product",
+    ]);
+    const unavailableManifest = JSON.parse(
+      await readFile(join(outputUnavailable, "publication.json"), "utf8"),
+    );
+    expect(unavailableManifest.productProvider).toMatchObject({
+      requested: true,
+      state: "unavailable",
+      asOf: "publication-build",
+    });
+    expect(unavailableManifest.productProvider.references[0]).toMatchObject({
+      availability: "unavailable",
+      cause: "public-bin-unreadable",
+    });
+    const notRequestedManifest = JSON.parse(
+      await readFile(join(outputNotRequested, "publication.json"), "utf8"),
+    );
+    expect(notRequestedManifest.productProvider).toMatchObject({
+      requested: false,
+      state: "not-requested",
+      referencesReported: 0,
+    });
+
+    const outputs = new Map([
+      ["available", outputAvailable],
+      ["not-requested", outputNotRequested],
+      ["unavailable", outputUnavailable],
+    ]);
+    const server = createServer(async (request, response) => {
+      const segments = new URL(request.url, "http://127.0.0.1").pathname
+        .split("/")
+        .filter(Boolean);
+      const output = outputs.get(segments[0]);
+      if (!output) {
+        response.writeHead(404);
+        response.end("Not found");
+        return;
+      }
+      const relative = segments.slice(1).join("/") || "index.html";
+      const path = resolve(output, decodeURIComponent(relative));
+      if (path !== output && !path.startsWith(`${output}${sep}`)) {
+        response.writeHead(404);
+        response.end("Not found");
+        return;
+      }
+      try {
+        const body = await readFile(path);
+        response.writeHead(200, {
+          "Content-Type": path.endsWith(".js")
+            ? "text/javascript; charset=utf-8"
+            : path.endsWith(".json")
+              ? "application/json; charset=utf-8"
+              : "text/html; charset=utf-8",
+        });
+        response.end(body);
+      } catch {
+        response.writeHead(404);
+        response.end("Not found");
+      }
+    });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    try {
+      for (const browserType of [chromium, firefox]) {
+        const browser = await browserType.launch({
+          headless: true,
+          args: browserType === chromium ? ["--no-sandbox"] : [],
+        });
+        try {
+          const page = await browser.newPage({
+            viewport: { width: 1440, height: 900 },
+          });
+          const visitArtifact = async (base, id) => {
+            await page.goto(
+              `http://127.0.0.1:${server.address().port}/${base}/index.html#/explorer?a=light`,
+            );
+            const search = page.getByRole("searchbox", {
+              name: "Search artifact metadata",
+            });
+            await search.fill(id);
+            const node = page.locator(
+              `.explorer-node[data-id="arcshape:${id}"]`,
+            );
+            await playwrightExpect(node).toHaveCount(1);
+            await node.click();
+            return page.locator(".explorer-detail");
+          };
+          const detail = await visitArtifact("available", "CTX-PRODUCT");
+          await playwrightExpect(detail.locator("dl")).toContainText(
+            "proposed",
+          );
+          await playwrightExpect(
+            detail.locator(".explorer-citation-observation"),
+          ).toContainText("current 1");
+          await playwrightExpect(
+            detail.locator(".explorer-citation-observation"),
+          ).toContainText("Navigation targets: stale 1");
+          await playwrightExpect(
+            detail.locator(".explorer-evidence-observation"),
+          ).toContainText("not checked as of this publication build");
+          await playwrightExpect(
+            detail.locator(".explorer-provider-observation"),
+          ).toContainText(
+            "ProductShape provider: available · as of publication-build",
+          );
+          await playwrightExpect(
+            detail.locator(".explorer-product-references li"),
+          ).toContainText("ProductShape lifecycle active");
+          await playwrightExpect(
+            detail.locator(".explorer-product-references li"),
+          ).toContainText(inspected.path);
+          await playwrightExpect(
+            detail.locator(".explorer-product-references li"),
+          ).toContainText("consumer pin current");
+          await playwrightExpect(detail).not.toContainText(
+            "PRODUCT_BODY_SECRET",
+          );
+          await playwrightExpect(detail).toContainText(
+            "not a fallback product definition",
+          );
+
+          const unavailableDetail = await visitArtifact(
+            "unavailable",
+            "CTX-PRODUCT",
+          );
+          await playwrightExpect(
+            unavailableDetail.locator(".explorer-provider-observation"),
+          ).toContainText(
+            "ProductShape provider: unavailable · as of publication-build",
+          );
+          await playwrightExpect(
+            unavailableDetail.locator(".explorer-product-references li"),
+          ).toContainText("cause public-bin-unreadable");
+          await playwrightExpect(unavailableDetail).toContainText(
+            "not a fallback product definition",
+          );
+
+          const notRequestedDetail = await visitArtifact(
+            "not-requested",
+            "CTX-PRODUCT",
+          );
+          await playwrightExpect(
+            notRequestedDetail.locator(".explorer-provider-observation"),
+          ).toContainText(
+            "ProductShape provider: not-requested · as of not requested",
+          );
+          await playwrightExpect(
+            notRequestedDetail.locator(".explorer-product-references li"),
+          ).toContainText("not requested");
+
+          const supersededDetail = await visitArtifact(
+            "available",
+            "CTX-SUPERSEDED",
+          );
+          await playwrightExpect(supersededDetail.locator("dl")).toContainText(
+            "superseded",
+          );
+          await playwrightExpect(
+            supersededDetail.locator(".explorer-citation-observation"),
+          ).toContainText("stale 1");
+          await playwrightExpect(
+            supersededDetail.locator(".explorer-citation-observation"),
+          ).toContainText("Stale pins need review");
+          await playwrightExpect(
+            supersededDetail.locator(".explorer-citation-observation"),
+          ).toContainText("Navigation targets: current 1");
+          await playwrightExpect(
+            supersededDetail.locator(".explorer-evidence-observation"),
+          ).toContainText("not checked as of this publication build");
+        } finally {
+          await browser.close();
+        }
+      }
+    } finally {
+      server.close();
+      await once(server, "close");
+    }
+  }, 180_000);
+
+  it("retries provider-time source races after observations and preserves prior publication on recurrence", async () => {
+    const root = await createCanonicalTempDirectory(
+      "arcshape-139-provider-race-",
+    );
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Provider race");
+    const id = "FR-RACING-OBSERVATION";
+    const digest = `sha256:${"c".repeat(64)}`;
+    const source = "docs/architecture/01-section-01/CTX-product.md";
+    await writeProductReference(root, source, id, digest);
+    const output = join(root, "published.html");
+    buildSite(root, ["--format", "snapshot", "--out", output]);
+    const previous = await readFile(output);
+    await mkdir(join(root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(root, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+    const racedSource = join(root, "docs/architecture/01-section-01/README.md");
+    const calls = await installProductObservationFixture(root, {
+      id,
+      digest,
+      mutatePath: racedSource,
+    });
+
+    expect(() =>
+      buildSite(root, [
+        "--format",
+        "snapshot",
+        "--out",
+        output,
+        "--include-product",
+      ]),
+    ).toThrow(/Architecture sources changed while publishing/);
+    const operations = (await readFile(calls, "utf8"))
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    expect(
+      operations.filter(({ operation }) => operation === "inspect"),
+    ).toHaveLength(2);
+    expect(
+      operations.filter(({ operation }) => operation === "citations"),
+    ).toHaveLength(2);
+    expect(await readFile(output)).toEqual(previous);
+  }, 90_000);
+
+  it("builds graph and bodies from the selected implicit custom reader root", async () => {
+    const root = await createCanonicalTempDirectory(
+      "arcshape-139-custom-root-",
+    );
+    tempRoots.push(root);
+    const output = await createCanonicalTempDirectory(
+      "arcshape-139-custom-publication-",
+    );
+    tempRoots.push(output);
+    await writeReaderFixture(root, "docs/architecture", "Default graph");
+    await writeFile(
+      join(root, "docs/architecture/01-section-01/BLK-default.md"),
+      '---\nid: BLK-default\ntype: building-block\ntitle: Default graph node\nsummary: Default graph node.\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: Decoy root.\n---\n\n# Default graph node\n',
+    );
+    await writeReaderFixture(
+      root,
+      "examples/custom-reader",
+      "Selected custom reader",
+    );
+    const customArtifact = join(
+      root,
+      "examples/custom-reader/01-section-01/CTX-custom.md",
+    );
+    await writeFile(
+      customArtifact,
+      '---\nid: CTX-custom\ntype: context-definition\ntitle: Custom root context\nsummary: Custom root context.\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: Valid custom root artifact.\n---\n\n# Custom root context\n',
+    );
+    const customDigest = computeArchitectureDigestV1(
+      await readFile(customArtifact),
+    );
+    await mkdir(join(root, "openspec"), { recursive: true });
+    await writeFile(
+      join(root, "openspec/custom-reader-consumer.md"),
+      `# Custom reader consumer\n\n<!-- arcshape:cite id="CTX-custom" hash="${customDigest}" -->\n`,
+    );
+    const customReport = await verifyArchitectureCitations({
+      root,
+      scopeOptions: {
+        readerDocsDir: join(root, "examples/custom-reader"),
+      },
+    });
+    expect(customReport.diagnostics).toEqual([]);
+    expect(customReport.counts).toMatchObject({
+      current: 1,
+      unavailable: 0,
+    });
+    buildSite(
+      root,
+      ["--format", "interactive", "--out", output],
+      "examples/custom-reader",
+    );
+
+    const manifest = JSON.parse(
+      await readFile(join(output, "publication.json"), "utf8"),
+    );
+    const html = await readFile(join(output, "index.html"), "utf8");
+    expect(manifest.nodes.map((node) => node.id)).toEqual([
+      "arcshape:CTX-custom",
+    ]);
+    expect(manifest.nodes[0].citations.states.current).toBe(1);
+    expect(manifest.coverage.citationStates).toMatchObject({
+      current: 1,
+      unavailable: 0,
+    });
+    expect(html).not.toContain("Selected custom reader");
+    const customReadme = manifest.units.find(
+      (unit) => unit.source === "examples/custom-reader/README.md",
+    );
+    expect(customReadme).toBeDefined();
+    const customUnitResource = await readFile(
+      join(output, "units", `${customReadme.key}.js`),
+      "utf8",
+    );
+    const customFallback = await readFile(
+      join(output, "fallback", "units", `${customReadme.key}.html`),
+      "utf8",
+    );
+    expect(customUnitResource).toContain("Selected custom reader");
+    expect(customFallback).toContain("Selected custom reader");
+
+    await symlink(
+      join(root, "examples/custom-reader"),
+      join(root, "custom-reader-alias"),
+      "dir",
+    );
+    const aliasOutput = join(output, "alias-site");
+    buildSite(
+      root,
+      ["--format", "interactive", "--out", aliasOutput],
+      "custom-reader-alias",
+    );
+    const aliasManifest = JSON.parse(
+      await readFile(join(aliasOutput, "publication.json"), "utf8"),
+    );
+    expect(aliasManifest.units).toHaveLength(14);
+    expect(aliasManifest.units.every((unit) => unit.key && unit.digest)).toBe(
+      true,
+    );
+    expect(aliasManifest.units[0].source).toMatch(/^examples\/custom-reader\//);
+
+    await mkdir(join(root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(root, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\narchitecture-roots: [docs/architecture]\nconsumer-roots: [openspec]\n",
+    );
+    expect(() =>
+      buildSite(
+        root,
+        ["--format", "interactive", "--out", join(output, "configured")],
+        "examples/custom-reader",
+      ),
+    ).toThrow(/ARTIFACT_SCHEMA_INVALID/);
+  }, 120_000);
+
+  it("retries one changed-source publication and preserves the prior snapshot after a second race", async () => {
+    const root = await createCanonicalTempDirectory("arcshape-139-race-");
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Race fixture");
+    const output = join(root, "published.html");
+    const sectionPath = join(root, "docs/architecture/01-section-01/README.md");
+    buildSite(root, ["--format", "snapshot", "--out", output]);
+    const previousOutput = await readFile(output);
+    let stdout = "";
+    let stderr = "";
+    let progressLines = 0;
+    let mutations = Promise.resolve();
+    const child = spawn(
+      process.execPath,
+      [
+        join(repository, "packages/cli/src/bin/arcshape.mjs"),
+        "site",
+        "build",
+        "--docs",
+        "docs/architecture",
+        "--format",
+        "snapshot",
+        "--out",
+        output,
+        "--diagram-engine",
+        "mermaid",
+      ],
+      {
+        cwd: root,
+        env: {
+          ...process.env,
+          GITHUB_ACTIONS: "true",
+          PUPPETEER_SKIP_DOWNLOAD: "true",
+        },
+      },
+    );
+    child.stdout.on("data", (chunk) => {
+      stdout += chunk.toString();
+      const observedLines = [
+        ...stdout.matchAll(/arc42-snapshot: \d+ sections,/g),
+      ].length;
+      while (progressLines < observedLines && progressLines < 2) {
+        progressLines += 1;
+        const race = progressLines;
+        mutations = mutations.then(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 0));
+          await writeFile(
+            sectionPath,
+            (await readFile(sectionPath, "utf8")) +
+              `\nInjected race ${race}.\n`,
+          );
+        });
+      }
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk.toString();
+    });
+    const [exitCode] = await once(child, "close");
+    await mutations;
+
+    expect(progressLines).toBe(2);
+    expect(exitCode).toBe(2);
+    expect(stdout + stderr).toContain(
+      "Architecture sources changed while publishing",
+    );
+    expect(await readFile(output)).toEqual(previousOutput);
+  }, 120_000);
+
+  // Eight rendered journeys plus fixture builds and reader checks need a separate bounded budget.
+  it("matches the admitted F-CORE graph and excludes consumer bodies in both build modes", async () => {
+    const root = await makeFcoreRepository();
+    const consumerPath = "openspec/a12-review-consumer.md";
+    const generatedPin = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [
+          join(repository, "packages/cli/src/bin/arcshape.mjs"),
+          "citations",
+          "create",
+          "--root",
+          root,
+          "--id",
+          "IF-RESERVE",
+          "--consumer",
+          consumerPath,
+          "--format",
+          "json",
+        ],
+        { cwd: root, encoding: "utf8" },
+      ),
+    );
+    expect(generatedPin.ok).toBe(true);
+    await writeFile(
+      join(root, consumerPath),
+      `# Synthetic stale citation review\n\n${generatedPin.text}\n`,
+    );
+    const interfacePath = join(
+      root,
+      "docs/architecture/05-section-05/f-core/IF-RESERVE.md",
+    );
+    const originalInterface = await readFile(interfacePath, "utf8");
+    await writeFile(
+      interfacePath,
+      originalInterface.replace(
+        "summary: Accepts a reservation request",
+        "summary: Accepts a changed reservation request",
+      ),
+    );
+    const staleRun = spawnSync(
+      process.execPath,
+      [
+        join(repository, "packages/cli/src/bin/arcshape.mjs"),
+        "citations",
+        "verify",
+        "--root",
+        root,
+        "--consumer",
+        consumerPath,
+        "--format",
+        "json",
+      ],
+      { cwd: root, encoding: "utf8" },
+    );
+    expect(staleRun.error).toBeUndefined();
+    expect(staleRun.status).toBe(1);
+    const staleReport = JSON.parse(staleRun.stdout);
+    expect(staleReport.citations).toContainEqual(
+      expect.objectContaining({
+        status: "stale",
+        targetId: "arcshape:IF-RESERVE",
+      }),
+    );
+    const output = join(root, "published-folder");
+    const snapshot = join(root, "published.html");
+    const folderBuildLog = buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      output,
+      "--site-base",
+      "/preview/docs/",
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+    ]);
+    const snapshotBuildLog = buildSite(root, [
+      "--format",
+      "snapshot",
+      "--out",
+      snapshot,
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+    ]);
+    const manifest = JSON.parse(
+      await readFile(`${output}/publication.json`, "utf8"),
+    );
+    const resourceNames = await readdir(`${output}/units`);
+    const generatedHtml = await readFile(`${output}/index.html`, "utf8");
+    const dataText = generatedHtml.match(
+      /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
+    )?.[1];
+    const expected = JSON.parse(
+      await readFile(
+        join(
+          repository,
+          "packages/cli/src/templates/architecture/examples/f-core/expected-relations.json",
+        ),
+        "utf8",
+      ),
+    );
+    const compiled =
+      await import("../packages/cli/src/architecture-artifacts/graph.mjs");
+    const result = await compiled.compileArchitectureGraph(root);
+    const selected = compiled.selectArchitectureLifecycle(result.graph, {
+      statuses: ["current", "proposed", "superseded"],
+    }).graph;
+    expect(manifest.schema).toBe("arcshape/publication-v1");
+    expect(expected.artifactFiles).toHaveLength(25);
+    expect(manifest.coverage.architectureSourceCount).toBe(38);
+    expect(manifest.units).toHaveLength(38);
+    for (const log of [folderBuildLog, snapshotBuildLog])
+      expect(log).toMatch(
+        /publication-bodies: 38 unit\(s\), \d+ UTF-8 source-body byte\(s\), \d+ folder unit resource\(s\)\/\d+ byte\(s\), \d+ folder fallback page\(s\)\/\d+ byte\(s\), \d+ snapshot-unit-map byte\(s\), \d+ no-script index byte\(s\), \d+ total generated representation byte\(s\)/,
+      );
+    const readBodyAccounting = (log) => {
+      const match =
+        /publication-bodies: 38 unit\(s\), (\d+) UTF-8 source-body byte\(s\), (\d+) folder unit resource\(s\)\/(\d+) byte\(s\), (\d+) folder fallback page\(s\)\/(\d+) byte\(s\), (\d+) snapshot-unit-map byte\(s\), (\d+) no-script index byte\(s\), (\d+) total generated representation byte\(s\)/.exec(
+          log,
+        );
+      expect(match).not.toBeNull();
+      const [
+        ,
+        unique,
+        folderResourceCount,
+        folderResources,
+        fallbackPageCount,
+        fallbackPages,
+        snapshotUnitMap,
+        noScriptIndex,
+        total,
+      ] = match.map(Number);
+      expect(total).toBe(
+        folderResources + fallbackPages + snapshotUnitMap + noScriptIndex,
+      );
+      return {
+        unique,
+        folderResourceCount,
+        folderResources,
+        fallbackPageCount,
+        fallbackPages,
+        snapshotUnitMap,
+        noScriptIndex,
+        total,
+      };
+    };
+    const folderBodyAccounting = readBodyAccounting(folderBuildLog);
+    const snapshotBodyAccounting = readBodyAccounting(snapshotBuildLog);
+    expect(folderBodyAccounting.unique).toBe(snapshotBodyAccounting.unique);
+    expect(folderBodyAccounting.folderResourceCount).toBe(38);
+    expect(folderBodyAccounting.folderResources).toBeGreaterThan(0);
+    expect(folderBodyAccounting.fallbackPageCount).toBe(38);
+    expect(folderBodyAccounting.fallbackPages).toBeGreaterThan(0);
+    expect(folderBodyAccounting.snapshotUnitMap).toBe(2);
+    expect(folderBodyAccounting.noScriptIndex).toBeGreaterThan(0);
+    expect(snapshotBodyAccounting.folderResourceCount).toBe(0);
+    expect(snapshotBodyAccounting.fallbackPageCount).toBe(0);
+    expect(snapshotBodyAccounting.folderResources).toBe(0);
+    expect(snapshotBodyAccounting.snapshotUnitMap).toBeGreaterThan(0);
+    expect(snapshotBodyAccounting.noScriptIndex).toBeGreaterThan(0);
+    expect(manifest.nodes.map((node) => node.id).sort()).toEqual(
+      expected.expectedIdentities.slice().sort(),
+    );
+    expect(
+      sortRows(
+        manifest.edges
+          .filter((edge) => edge.authored)
+          .map(canonicalPublicationEdge),
+      ),
+    ).toEqual(
+      sortRows(
+        expected.authoredEdges.map(([from, relation, to]) => [
+          `arcshape:${from}`,
+          relation,
+          `arcshape:${to}`,
+        ]),
+      ),
+    );
+    expect(manifest.nodes.map((node) => node.id)).toEqual(
+      selected.nodes.map((node) => node.id),
+    );
+    expect(
+      manifest.nodes.find((node) => node.id === "arcshape:IF-RESERVE").tags,
+    ).toContain("review-interface-tag");
+    expect(
+      manifest.edges.map((edge) => [
+        edge.from,
+        edge.relation,
+        edge.to,
+        edge.authored,
+      ]),
+    ).toEqual(
+      selected.edges.map((edge) => [
+        edge.from,
+        edge.relation,
+        edge.to,
+        edge.authored,
+      ]),
+    );
+    expect(resourceNames).toEqual(
+      expect.arrayContaining(
+        Object.keys(manifest.resources).map((key) => `${key}.js`),
+      ),
+    );
+    expect(
+      JSON.parse(dataText).sections.every(
+        (section) => !Object.hasOwn(section, "html"),
+      ),
+    ).toBe(true);
+    expect(JSON.parse(dataText).units).toEqual({});
+    expect(manifest.coverage).toHaveProperty("citationStates");
+    expect(generatedHtml).toContain("script-src 'self'");
+    expect(
+      manifest.nodes.find((node) => node.id === "arcshape:ADR-0001").status,
+    ).toBe("proposed");
+    expect(
+      manifest.nodes.find((node) => node.id === "arcshape:ADR-0000").status,
+    ).toBe("superseded");
+    expect(
+      manifest.nodes.find((node) => node.id === "arcshape:IF-RESERVE").citations
+        .states.stale,
+    ).toBe(1);
+    const allFiles = await generatedFileContents(output);
+    const snapshotHtml = await readFile(snapshot, "utf8");
+    const snapshotFallbacks = [snapshotHtml].map((html) =>
+      [...html.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)]
+        .map((match) => match[1])
+        .join("\n"),
+    );
+    for (const fallback of snapshotFallbacks)
+      expect(fallback.match(/The service implements/g)).toHaveLength(1);
+    const reservationUnit = manifest.units.find((unit) =>
+      unit.source.endsWith("/BLK-reservation.md"),
+    );
+    const reservationFallback = await readFile(
+      join(output, "fallback", "units", `${reservationUnit.key}.html`),
+      "utf8",
+    );
+    expect(generatedHtml).not.toContain("The service implements");
+    expect(generatedHtml).toContain(
+      `href="fallback/units/${reservationUnit.key}.html"`,
+    );
+    expect(reservationFallback).toContain("The service implements");
+    expect(reservationFallback).toContain("script-src 'none'");
+    expect(allFiles.join("\n") + snapshotHtml).not.toContain(
+      "consumer-body-secret",
+    );
+    expect(snapshotHtml).toContain('"schema":"arcshape/publication-v1"');
+    expect(snapshotHtml).not.toContain('script src="units/');
+
+    await exerciseGeneratedViews(
+      output,
+      snapshot,
+      manifest,
+      manifest.nodes.find((node) => node.id === "arcshape:BLK-reservation").id,
+    );
+  }, 180_000);
+
+  it("keeps rendered neighborhoods within the node and relationship caps", async () => {
+    const root = await makeFcoreRepository();
+    await addLargeFcoreNeighborhood(root, 150);
+    const output = join(root, "bounded-overview");
+    buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      output,
+      "--site-base",
+      "/",
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+    ]);
+    const manifest = JSON.parse(
+      await readFile(join(output, "publication.json"), "utf8"),
+    );
+    expect(manifest.nodes.length).toBeGreaterThan(120);
+    expect(manifest.edges.length).toBeGreaterThan(300);
+
+    const server = createServer(async (request, response) => {
+      const requestPath = new URL(request.url, "http://127.0.0.1").pathname;
+      const file = resolve(output, `.${requestPath}`);
+      if (file !== output && !file.startsWith(`${output}${sep}`)) {
+        response.writeHead(404);
+        response.end();
+        return;
+      }
+      try {
+        const body = await readFile(file);
+        const type = file.endsWith(".js")
+          ? "text/javascript"
+          : file.endsWith(".json")
+            ? "application/json"
+            : "text/html";
+        response.writeHead(200, { "Content-Type": `${type}; charset=utf-8` });
+        response.end(body);
+      } catch {
+        response.writeHead(404);
+        response.end();
+      }
+    });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const pageUrl = `http://127.0.0.1:${server.address().port}/index.html#/explorer`;
+    try {
+      for (const browserType of [chromium, firefox]) {
+        const browser = await browserType.launch({
+          headless: true,
+          args: browserType === chromium ? ["--no-sandbox"] : [],
+        });
+        try {
+          const page = await browser.newPage({
+            viewport: { width: 1440, height: 900 },
+          });
+          await page.goto(pageUrl);
+          await expect
+            .poll(() => page.locator(".explorer-node").count())
+            .toBe(8);
+          const overview = await page
+            .locator(".explorer-center > .explorer-count")
+            .evaluate((element) => ({ ...element.dataset }));
+          expect(overview).toMatchObject({
+            matchingArtifacts: String(manifest.nodes.length),
+            visibleArtifacts: "8",
+            offViewArtifacts: String(manifest.nodes.length - 8),
+            matchingRelationships: String(manifest.edges.length),
+            filteredArtifacts: "0",
+            filteredRelationships: "0",
+          });
+          await page
+            .getByRole("combobox", { name: "Relationships" })
+            .selectOption("all");
+          await page
+            .locator('.explorer-node[data-id="arcshape:BLK-platform"]')
+            .click();
+          await expect
+            .poll(() => page.locator(".explorer-node").count())
+            .toBe(120);
+          await expect
+            .poll(() => page.locator(".explorer-edge").count())
+            .toBe(300);
+          const bounded = await page.evaluate(() => {
+            const count = document.querySelector(
+              ".explorer-center > .explorer-count",
+            );
+            const ids = [...document.querySelectorAll(".explorer-node")].map(
+              (node) => node.dataset.id,
+            );
+            const edges = [...document.querySelectorAll(".explorer-edge")].map(
+              (edge) => [
+                edge.dataset.from,
+                edge.dataset.relation,
+                edge.dataset.to,
+              ],
+            );
+            return { ids, edges, counts: { ...count.dataset } };
+          });
+          expect(bounded.ids).toHaveLength(120);
+          expect(new Set(bounded.ids).size).toBe(120);
+          expect(bounded.edges).toHaveLength(300);
+          expect(bounded.counts).toMatchObject({
+            matchingArtifacts: String(manifest.nodes.length),
+            visibleArtifacts: "120",
+            offViewArtifacts: String(manifest.nodes.length - 120),
+            matchingRelationships: String(manifest.edges.length),
+            visibleRelationships: "300",
+            offViewRelationships: String(manifest.edges.length - 300),
+            filteredArtifacts: "0",
+            filteredRelationships: "0",
+          });
+          const expected = manifest.edges
+            .filter(
+              (edge) =>
+                bounded.ids.includes(edge.from) &&
+                bounded.ids.includes(edge.to),
+            )
+            .slice(0, 300)
+            .map((edge) => [edge.from, edge.relation, edge.to]);
+          expect(bounded.edges).toEqual(expected);
+          await page.screenshot({
+            path: `/tmp/arcshape-140-explorer-${browserType.name()}-bounded-neighborhood.png`,
+          });
+        } finally {
+          await browser.close();
+        }
+      }
+    } finally {
+      server.close();
+      await once(server, "close");
+    }
+  }, 120_000);
+
+  it("keeps a synthetic long-title selection and its lifecycle reachable on mobile at enlarged text", async () => {
+    const root = await makeFcoreRepository();
+    const canonicalPath = join(
+      root,
+      "docs/architecture/05-section-05/f-core/IF-RESERVE.md",
+    );
+    const canonical = await readFile(canonicalPath, "utf8");
+    const longTitle =
+      "Synthetic mobile interface for reserving a shared resource across multiple independently managed schedules";
+    const variant = canonical
+      .replace("id: IF-RESERVE", "id: IF-MOBILE-LONG-TITLE")
+      .replace("title: Reserve a resource", `title: ${longTitle}`)
+      .replace("# Reserve a resource", `# ${longTitle}`);
+    expect(variant).not.toBe(canonical);
+    expect(canonical).toContain("id: IF-RESERVE");
+    const variantPath = join(
+      root,
+      "docs/architecture/05-section-05/f-core/IF-MOBILE-LONG-TITLE.md",
+    );
+    await writeFile(variantPath, variant);
+
+    const output = join(root, "published-folder");
+    buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      output,
+      "--site-base",
+      "/preview/docs/",
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+    ]);
+    const manifest = JSON.parse(
+      await readFile(join(output, "publication.json"), "utf8"),
+    );
+    const syntheticNode = manifest.nodes.find(
+      (node) => node.id === "arcshape:IF-MOBILE-LONG-TITLE",
+    );
+    expect(syntheticNode).toMatchObject({
+      title: longTitle,
+      status: "current",
+    });
+    expect(manifest.nodes).toHaveLength(26);
+    expect(await readFile(canonicalPath, "utf8")).toBe(canonical);
+
+    const server = createServer(async (request, response) => {
+      const url = new URL(request.url, "http://127.0.0.1");
+      const prefix = "/preview/docs/";
+      if (!url.pathname.startsWith(prefix)) {
+        response.writeHead(404);
+        response.end("Not found");
+        return;
+      }
+      const relative = url.pathname.slice(prefix.length) || "index.html";
+      const path = resolve(output, relative);
+      if (
+        path !== resolve(output) &&
+        !path.startsWith(`${resolve(output)}${sep}`)
+      ) {
+        response.writeHead(404);
+        response.end("Not found");
+        return;
+      }
+      try {
+        const body = await readFile(path);
+        const type = path.endsWith(".js")
+          ? "text/javascript"
+          : path.endsWith(".json")
+            ? "application/json"
+            : "text/html";
+        response.writeHead(200, { "Content-Type": `${type}; charset=utf-8` });
+        response.end(body);
+      } catch {
+        response.writeHead(404);
+        response.end("Not found");
+      }
+    });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const baseUrl = `http://127.0.0.1:${server.address().port}/preview/docs/`;
+    const screenshotDirectory = join(
+      tmpdir(),
+      "arcshape-140-mobile-longtitle-proof",
+    );
+    await mkdir(screenshotDirectory, { recursive: true });
+    try {
+      for (const browserType of [chromium, firefox]) {
+        const browser = await browserType.launch({
+          headless: true,
+          args: browserType === chromium ? ["--no-sandbox"] : [],
+        });
+        try {
+          const page = await browser.newPage({
+            viewport: { width: 768, height: 1024 },
+          });
+          await page.goto(`${baseUrl}index.html#/explorer?a=light`);
+          const search = page.getByRole("searchbox", {
+            name: "Search artifact metadata",
+          });
+          await search.fill("IF-MOBILE-LONG-TITLE");
+          const node = page.locator(
+            '.explorer-node[data-id="arcshape:IF-MOBILE-LONG-TITLE"]',
+          );
+          await playwrightExpect(node).toBeVisible();
+          const detailId = page.locator(".explorer-detail .detail-id");
+          await node.click();
+          await playwrightExpect(detailId).toHaveText(
+            "arcshape:IF-MOBILE-LONG-TITLE",
+          );
+          await playwrightExpect
+            .poll(() => page.evaluate(() => location.hash))
+            .toContain("IF-MOBILE-LONG-TITLE");
+          await search.fill("");
+
+          const detailTitle = page.locator(".explorer-detail .detail-title");
+          await playwrightExpect(detailId).toHaveText(
+            "arcshape:IF-MOBILE-LONG-TITLE",
+          );
+          await playwrightExpect(detailTitle).toHaveText(longTitle);
+          await playwrightExpect(
+            page.locator(".explorer-detail dl"),
+          ).toContainText("Authored lifecycle");
+          await playwrightExpect(
+            page.locator(".explorer-detail dl"),
+          ).toContainText("current");
+          await playwrightExpect(
+            page.locator(".explorer-detail .detail-body .doc-body"),
+          ).toBeVisible();
+
+          const relationInventory = await page.evaluate((id) => {
+            const nodes = window.arcshapePublication.manifest.nodes;
+            const edges = window.arcshapePublication.manifest.edges
+              .filter((edge) => edge.from === id || edge.to === id)
+              .map((edge) => {
+                const targetId = edge.from === id ? edge.to : edge.from;
+                return {
+                  relation: edge.relation,
+                  title: nodes.find((node) => node.id === targetId).title,
+                };
+              });
+            return {
+              edges,
+              links: [
+                ...document.querySelectorAll(".explorer-relation-list a"),
+              ].map((link) => link.textContent.trim()),
+            };
+          }, "arcshape:IF-MOBILE-LONG-TITLE");
+          expect(relationInventory.links).toHaveLength(
+            relationInventory.edges.length,
+          );
+          for (const edge of relationInventory.edges)
+            expect(relationInventory.links).toEqual(
+              expect.arrayContaining([
+                expect.stringContaining(`${edge.relation} → ${edge.title}`),
+              ]),
+            );
+
+          const readTypography = () =>
+            page.evaluate(() => {
+              const lifecycleTerm = [
+                ...document.querySelectorAll(".explorer-detail dl dt"),
+              ].find((term) => term.textContent === "Authored lifecycle");
+              const elements = {
+                title: document.querySelector(".detail-title"),
+                qualifiedIdentity: document.querySelector(".detail-id"),
+                lifecycle: lifecycleTerm.nextElementSibling,
+                summary: document.querySelector(".detail-summary"),
+                searchLabel: document.querySelector(".explorer-field"),
+                searchInput: document.querySelector(".explorer-field input"),
+                filterLabel: [
+                  ...document.querySelectorAll("#explorer-kind-filter label"),
+                ].find((label) => label.textContent.includes("interface ·")),
+                closeAction: document.querySelector(".explorer-actions button"),
+                textRelation: document.querySelector(
+                  ".explorer-relation-list a",
+                ),
+              };
+              const html = Object.fromEntries(
+                Object.entries(elements).map(([name, element]) => {
+                  const style = getComputedStyle(element);
+                  return [
+                    name,
+                    {
+                      fontSize: Number.parseFloat(style.fontSize),
+                      scrollWidth: element.scrollWidth,
+                      clientWidth: element.clientWidth,
+                      scrollHeight: element.scrollHeight,
+                      clientHeight: element.clientHeight,
+                    },
+                  ];
+                }),
+              );
+              const graphText = (selector) => {
+                const element = document.querySelector(selector);
+                return element ? getComputedStyle(element).fontSize : null;
+              };
+              return {
+                html,
+                graph: {
+                  nodeTitle: graphText(
+                    ".explorer-node text:not(.explorer-node-type):not(.explorer-node-status)",
+                  ),
+                  nodeType: graphText(".explorer-node-type"),
+                  nodeStatus: graphText(".explorer-node-status"),
+                  relationLabel: graphText(".explorer-edge-label"),
+                },
+                documentWidth: document.documentElement.scrollWidth,
+                viewportWidth: window.innerWidth,
+              };
+            });
+          const baselineTypography = await readTypography();
+          expect(baselineTypography.graph).toEqual({
+            nodeTitle: "17.5px",
+            nodeType: "16px",
+            nodeStatus: "16px",
+            relationLabel: "12px",
+          });
+          await page.evaluate(() => {
+            document.documentElement.style.fontSize = "200%";
+          });
+          await page.setViewportSize({ width: 360, height: 800 });
+          const enlargedTypography = await readTypography();
+          for (const key of Object.keys(baselineTypography.html)) {
+            expect(
+              enlargedTypography.html[key].fontSize,
+            ).toBeGreaterThanOrEqual(
+              baselineTypography.html[key].fontSize * 1.95,
+            );
+            expect(
+              enlargedTypography.html[key].fontSize,
+            ).toBeGreaterThanOrEqual(20);
+            expect(
+              enlargedTypography.html[key].scrollWidth,
+              `${key} text should wrap rather than clip horizontally`,
+            ).toBeLessThanOrEqual(enlargedTypography.html[key].clientWidth);
+            expect(
+              enlargedTypography.html[key].scrollHeight,
+              `${key} text should remain vertically readable`,
+            ).toBeLessThanOrEqual(enlargedTypography.html[key].clientHeight);
+          }
+          const expectedEnlargedFontSizes = {
+            title: 33.6,
+            qualifiedIdentity: 23.04,
+            lifecycle: 24.96,
+            summary: 27.2,
+            searchLabel: 24.96,
+            searchInput: 24.96,
+            filterLabel: 25.28,
+            closeAction: 24.96,
+            textRelation: 22.4,
+          };
+          for (const [key, expectedSize] of Object.entries(
+            expectedEnlargedFontSizes,
+          ))
+            expect(enlargedTypography.html[key].fontSize).toBeCloseTo(
+              expectedSize,
+              1,
+            );
+          expect(enlargedTypography.graph).toEqual(baselineTypography.graph);
+          expect(enlargedTypography.documentWidth).toBeLessThanOrEqual(
+            enlargedTypography.viewportWidth,
+          );
+          const relationLinks = page.locator(".explorer-relation-list a");
+          await expect
+            .poll(() => relationLinks.count())
+            .toBe(relationInventory.edges.length);
+          for (
+            let index = 0;
+            index < relationInventory.edges.length;
+            index += 1
+          ) {
+            const relationLink = relationLinks.nth(index);
+            await relationLink.scrollIntoViewIfNeeded();
+            const relationViewport = await relationLink.evaluate((link) => {
+              const rect = link.getBoundingClientRect();
+              return {
+                top: rect.top,
+                bottom: rect.bottom,
+                left: rect.left,
+                right: rect.right,
+                width: window.innerWidth,
+                height: window.innerHeight,
+              };
+            });
+            expect(relationViewport.top).toBeGreaterThanOrEqual(0);
+            expect(relationViewport.bottom).toBeLessThanOrEqual(
+              relationViewport.height,
+            );
+            expect(relationViewport.left).toBeGreaterThanOrEqual(0);
+            expect(relationViewport.right).toBeLessThanOrEqual(
+              relationViewport.width,
+            );
+          }
+
+          const interfaceFilter = page
+            .locator("#explorer-kind-filter label")
+            .filter({ hasText: /interface ·/ })
+            .locator("input");
+          await interfaceFilter.scrollIntoViewIfNeeded();
+          await playwrightExpect(interfaceFilter).toBeVisible();
+          const filterViewport = await interfaceFilter.evaluate((input) => {
+            const rect = input.getBoundingClientRect();
+            return {
+              top: rect.top,
+              bottom: rect.bottom,
+              left: rect.left,
+              right: rect.right,
+              width: window.innerWidth,
+              height: window.innerHeight,
+            };
+          });
+          expect(filterViewport.top).toBeGreaterThanOrEqual(0);
+          expect(filterViewport.bottom).toBeLessThanOrEqual(
+            filterViewport.height,
+          );
+          expect(filterViewport.left).toBeGreaterThanOrEqual(0);
+          expect(filterViewport.right).toBeLessThanOrEqual(
+            filterViewport.width,
+          );
+          await interfaceFilter.uncheck();
+          await playwrightExpect(detailId).toHaveText(
+            "arcshape:IF-MOBILE-LONG-TITLE",
+          );
+          const lifecycleValue = page.locator(".explorer-detail dl dd").nth(1);
+          await lifecycleValue.scrollIntoViewIfNeeded();
+          const lifecycleViewport = await lifecycleValue.evaluate((value) => {
+            const rect = value.getBoundingClientRect();
+            return {
+              top: rect.top,
+              bottom: rect.bottom,
+              left: rect.left,
+              right: rect.right,
+              width: window.innerWidth,
+              height: window.innerHeight,
+            };
+          });
+          expect(lifecycleViewport.top).toBeGreaterThanOrEqual(0);
+          expect(lifecycleViewport.bottom).toBeLessThanOrEqual(
+            lifecycleViewport.height,
+          );
+          expect(lifecycleViewport.left).toBeGreaterThanOrEqual(0);
+          expect(lifecycleViewport.right).toBeLessThanOrEqual(
+            lifecycleViewport.width,
+          );
+          await playwrightExpect(
+            page.getByRole("button", { name: "Clear filters and reveal" }),
+          ).toBeVisible();
+          const revealFilters = page.getByRole("button", {
+            name: "Clear filters and reveal",
+          });
+          await revealFilters.scrollIntoViewIfNeeded();
+          const revealMetrics = await revealFilters.evaluate((button) => {
+            const style = getComputedStyle(button);
+            const rect = button.getBoundingClientRect();
+            return {
+              fontSize: Number.parseFloat(style.fontSize),
+              minHeight: Number.parseFloat(style.minHeight),
+              scrollWidth: button.scrollWidth,
+              clientWidth: button.clientWidth,
+              scrollHeight: button.scrollHeight,
+              clientHeight: button.clientHeight,
+              viewport: {
+                top: rect.top,
+                bottom: rect.bottom,
+                left: rect.left,
+                right: rect.right,
+                width: window.innerWidth,
+                height: window.innerHeight,
+              },
+            };
+          });
+          expect(revealMetrics.fontSize).toBeCloseTo(24.96, 1);
+          expect(revealMetrics.minHeight).toBeGreaterThanOrEqual(44);
+          expect(revealMetrics.scrollWidth).toBeLessThanOrEqual(
+            revealMetrics.clientWidth,
+          );
+          expect(revealMetrics.scrollHeight).toBeLessThanOrEqual(
+            revealMetrics.clientHeight,
+          );
+          expect(revealMetrics.viewport.top).toBeGreaterThanOrEqual(0);
+          expect(revealMetrics.viewport.bottom).toBeLessThanOrEqual(
+            revealMetrics.viewport.height,
+          );
+          expect(revealMetrics.viewport.left).toBeGreaterThanOrEqual(0);
+          expect(revealMetrics.viewport.right).toBeLessThanOrEqual(
+            revealMetrics.viewport.width,
+          );
+          await page.screenshot({
+            path: join(
+              screenshotDirectory,
+              `${browserType === chromium ? "chromium" : "firefox"}-360-enlarged-filtered.png`,
+            ),
+            fullPage: true,
+          });
+
+          const closeDetails = page.getByRole("button", {
+            name: "Close details",
+          });
+          await revealFilters.scrollIntoViewIfNeeded();
+          await playwrightExpect(revealFilters).toBeVisible();
+          await revealFilters.click();
+          await playwrightExpect(detailId).toHaveText(
+            "arcshape:IF-MOBILE-LONG-TITLE",
+          );
+          await playwrightExpect(
+            page.locator(".explorer-detail dl"),
+          ).toContainText("current");
+          await closeDetails.scrollIntoViewIfNeeded();
+          await playwrightExpect(closeDetails).toBeVisible();
+          const closeViewport = await closeDetails.evaluate((button) => {
+            const rect = button.getBoundingClientRect();
+            return {
+              top: rect.top,
+              bottom: rect.bottom,
+              left: rect.left,
+              right: rect.right,
+              width: window.innerWidth,
+              height: window.innerHeight,
+            };
+          });
+          expect(closeViewport.top).toBeGreaterThanOrEqual(0);
+          expect(closeViewport.bottom).toBeLessThanOrEqual(
+            closeViewport.height,
+          );
+          expect(closeViewport.left).toBeGreaterThanOrEqual(0);
+          expect(closeViewport.right).toBeLessThanOrEqual(closeViewport.width);
+          await closeDetails.click();
+          await playwrightExpect(
+            page.locator(".explorer-detail h2"),
+          ).toHaveText("Choose a node");
+          const readReturnedFocus = () =>
+            page.evaluate(() => {
+              const active = document.activeElement;
+              const rect = active.getBoundingClientRect();
+              return {
+                id: active.getAttribute("data-id"),
+                tagName: active.tagName,
+                isGraphEntry: active.matches(".explorer-node"),
+                isRovingEntry: active.matches('.explorer-node[tabindex="0"]'),
+                rect: {
+                  top: rect.top,
+                  bottom: rect.bottom,
+                  left: rect.left,
+                  right: rect.right,
+                },
+                viewport: { width: innerWidth, height: innerHeight },
+                hash: location.hash,
+                visibleGraphEntries:
+                  document.querySelectorAll(".explorer-node").length,
+                visibleInViewport:
+                  rect.bottom > 0 &&
+                  rect.top < window.innerHeight &&
+                  rect.right > 0 &&
+                  rect.left < window.innerWidth,
+              };
+            });
+          await playwrightExpect
+            .poll(async () => {
+              const focus = await readReturnedFocus();
+              return (
+                focus.isGraphEntry &&
+                focus.isRovingEntry &&
+                focus.visibleInViewport &&
+                focus.id !== "arcshape:IF-MOBILE-LONG-TITLE"
+              );
+            })
+            .toBe(true);
+          const returnedFocus = await readReturnedFocus();
+          expect(returnedFocus.isGraphEntry).toBe(true);
+          expect(returnedFocus.isRovingEntry).toBe(true);
+          expect(returnedFocus.visibleInViewport).toBe(true);
+          expect(returnedFocus.id).not.toBe("arcshape:IF-MOBILE-LONG-TITLE");
+          expect(await page.evaluate(() => location.hash)).not.toContain(
+            "IF-MOBILE-LONG-TITLE",
+          );
+        } finally {
+          await browser.close();
+        }
+      }
+    } finally {
+      server.close();
+      await once(server, "close");
+    }
+  }, 120_000);
+});
+
+async function makeFcoreRepository() {
+  const root = await createCanonicalTempDirectory("arcshape-139-fcore-");
+  tempRoots.push(root);
+  const architecture = join(root, "docs/architecture");
+  await mkdir(architecture, { recursive: true });
+  await writeFile(
+    join(architecture, "README.md"),
+    "# F-CORE\n\nSynthetic architecture fixture.\n",
+  );
+  const sections = new Map();
+  for (let index = 1; index <= 12; index += 1) {
+    const number = String(index).padStart(2, "0");
+    const slug = `${number}-section-${number}`;
+    const directory = join(architecture, slug);
+    const deepContent =
+      number === "01"
+        ? `${Array.from({ length: 60 }, (_, row) => `\nParagraph ${row + 1} keeps the deep anchor below the initial viewport.`).join("")}\n\n## Deep anchor\n\nThis heading exercises deferred section-route scrolling.\n`
+        : "";
+    await mkdir(directory, { recursive: true });
+    await writeFile(
+      join(directory, "README.md"),
+      `---\ntitle: Section ${number}\narc42-section: "${number}"\ndescription: Synthetic section ${number}.\n---\n\n# Section ${number}\n${deepContent}`,
+    );
+    sections.set(number, directory);
+  }
+  const source = join(
+    repository,
+    "packages/cli/src/templates/architecture/examples/f-core/artifacts",
+  );
+  for (const name of await readdir(source)) {
+    if (!name.endsWith(".md")) continue;
+    let content = await readFile(join(source, name), "utf8");
+    if (name === "IF-RESERVE.md")
+      content = content.replace(
+        "status: current",
+        "status: current\ntags: [review-interface-tag]",
+      );
+    const number = /^arc42-section:\s*["']?(\d{2})/m.exec(content)?.[1];
+    if (!number || !sections.has(number))
+      throw new Error(`Missing section for F-CORE artifact ${name}`);
+    const folder = join(sections.get(number), "f-core");
+    await mkdir(folder, { recursive: true });
+    await writeFile(join(folder, name), content);
+  }
+  await mkdir(join(root, "openspec"), { recursive: true });
+  await writeFile(
+    join(root, "openspec/private-consumer.md"),
+    "consumer-body-secret\n",
+  );
+  return root;
+}
+
+async function addLargeFcoreNeighborhood(root, count = 150) {
+  const directory = join(root, "docs/architecture/05-section-05/f-core");
+  for (let index = 0; index < count; index += 1) {
+    const suffix = String(index).padStart(3, "0");
+    const id = `BLK-SCALE-${suffix}`;
+    await writeFile(
+      join(directory, `${id}.md`),
+      `---\nid: ${id}\ntype: building-block\ntitle: Scale block ${suffix}\nsummary: Synthetic block for rendered neighborhood limits.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nresponsibility: Exercises graph bounds in a deterministic fixture.\npart-of: BLK-platform\nimplements-interfaces:\n  - IF-RESERVE\n---\n\n# Scale block ${suffix}\n\nSynthetic fixture only.\n`,
+    );
+  }
+}
+
+async function writeReaderFixture(
+  root,
+  relativePath,
+  title,
+  {
+    sectionNumbers = Array.from({ length: 12 }, (_, index) =>
+      String(index + 1).padStart(2, "0"),
+    ),
+    profile,
+  } = {},
+) {
+  const docs = join(root, relativePath);
+  await mkdir(docs, { recursive: true });
+  await writeFile(join(docs, "README.md"), `# ${title}\n`);
+  if (profile) {
+    const configDirectory = join(root, ".arcshape");
+    await mkdir(configDirectory, { recursive: true });
+    await writeFile(
+      join(configDirectory, "config.yaml"),
+      `schema: arcshape/v1\nsection-profile: [${profile.map((section) => `"${section}"`).join(", ")}]\n`,
+    );
+  }
+  for (const number of sectionNumbers) {
+    const directory = join(docs, `${number}-section-${number}`);
+    await mkdir(directory, { recursive: true });
+    await writeFile(
+      join(directory, "README.md"),
+      `---\ntitle: Section ${number}\narc42-section: "${number}"\ndescription: Fixture section.\n---\n\n# Section ${number}\n`,
+    );
+  }
+}
+
+function buildSite(root, args, docsDir = "docs/architecture") {
+  return execFileSync(
+    process.execPath,
+    [
+      join(repository, "packages/cli/src/bin/arcshape.mjs"),
+      "site",
+      "build",
+      "--docs",
+      docsDir,
+      ...args,
+      "--diagram-engine",
+      "mermaid",
+    ],
+    {
+      cwd: root,
+      env: {
+        ...process.env,
+        GITHUB_ACTIONS: "true",
+        PUPPETEER_SKIP_DOWNLOAD: "true",
+      },
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: 120_000,
+    },
+  );
+}
+
+async function exists(path) {
+  try {
+    await readFile(path);
+    return true;
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  }
+}
+
+function readSnapshotData(html) {
+  const match =
+    /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/.exec(
+      html,
+    );
+  if (!match)
+    throw new Error("Generated snapshot publication data is missing.");
+  return JSON.parse(match[1]);
+}
+
+function readSnapshotPublication(html) {
+  return readSnapshotData(html).publication;
+}
+
+async function readPublishedUnitBody(folder, key) {
+  const resource = await readFile(join(folder, "units", `${key}.js`), "utf8");
+  const match =
+    /^window\.arcshapePublicationUnits\.register\("[a-f0-9]{24}",(\{[\s\S]*\})\);\s*$/.exec(
+      resource,
+    );
+  if (!match)
+    throw new Error(`Generated publication unit ${key} is malformed.`);
+  return JSON.parse(match[1]).html;
+}
+
+async function servePublicationRoutes(folder, snapshot) {
+  const server = createServer(async (request, response) => {
+    const url = new URL(request.url, "http://127.0.0.1");
+    const prefix = "/preview/docs/";
+    if (!url.pathname.startsWith(prefix)) {
+      response.writeHead(404);
+      response.end("Not found");
+      return;
+    }
+    let relativePath;
+    try {
+      relativePath = decodeURIComponent(url.pathname.slice(prefix.length));
+    } catch {
+      response.writeHead(400);
+      response.end("Invalid path");
+      return;
+    }
+    const snapshotRequest = relativePath === "snapshot.html";
+    const root = resolve(snapshotRequest ? dirname(snapshot) : folder);
+    const path = snapshotRequest
+      ? resolve(snapshot)
+      : resolve(root, relativePath || "index.html");
+    if (path !== root && !path.startsWith(`${root}${sep}`)) {
+      response.writeHead(404);
+      response.end("Not found");
+      return;
+    }
+    try {
+      const body = await readFile(path);
+      const contentType =
+        {
+          ".css": "text/css",
+          ".html": "text/html",
+          ".js": "text/javascript",
+          ".json": "application/json",
+          ".png": "image/png",
+          ".svg": "image/svg+xml",
+          ".webp": "image/webp",
+        }[extname(path)] ?? "application/octet-stream";
+      response.writeHead(200, {
+        "Content-Type": `${contentType}; charset=utf-8`,
+      });
+      response.end(body);
+    } catch {
+      response.writeHead(404);
+      response.end("Not found");
+    }
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  return {
+    baseUrl: `http://127.0.0.1:${server.address().port}/preview/docs/`,
+    close: () =>
+      new Promise((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()));
+      }),
+  };
+}
+
+async function verifyLegacyDiagramJourney(
+  browser,
+  entry,
+  { expectedSectionBody, expectedArtifactBody, artifactId, openNativeViewer },
+) {
+  const page = await browser.newPage();
+  const pageErrors = [];
+  const externalRequests = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("request", (request) => {
+    if (
+      /^https?:/.test(request.url()) &&
+      !request.url().startsWith("http://127.0.0.1:")
+    )
+      externalRequests.push(request.url());
+  });
+  try {
+    await page.goto(`${entry.url}#/`, { waitUntil: "domcontentloaded" });
+    await page.locator(".section-card strong").first().waitFor();
+    const sectionLink = page.locator('#arc42-nav a[data-route="#/section/01"]');
+    await playwrightExpect(sectionLink).toBeVisible();
+    await sectionLink.click();
+    await playwrightExpect(page.locator("#content .doc-title")).toHaveText(
+      "Section 01",
+    );
+    const sectionBody = page.locator("#content article.doc > .doc-body");
+    await playwrightExpect(sectionBody).toContainText(
+      "This legacy route marker keeps the authored section searchable.",
+    );
+    await expectLegacySectionText(page, expectedSectionBody);
+    await playwrightExpect(
+      page.locator("#content .doc-body figure.native-diagram"),
+    ).toBeVisible();
+    await playwrightExpect(
+      page.locator("#content .doc-body figure.diagram svg"),
+    ).toBeVisible();
+
+    if (entry.folderMode) {
+      const nativeFrame = page.locator("#content iframe[data-native-frame]");
+      await playwrightExpect(nativeFrame).toHaveCount(1);
+      await page
+        .frameLocator("#content iframe[data-native-frame]")
+        .frameLocator("iframe")
+        .locator(".diagram-container > svg")
+        .waitFor();
+      if (openNativeViewer) {
+        const popupPromise = page.waitForEvent("popup");
+        await page.locator("#content .native-open").click();
+        const popup = await popupPromise;
+        try {
+          await popup
+            .frameLocator("iframe")
+            .locator(".diagram-container > svg")
+            .waitFor();
+        } finally {
+          await popup.close();
+        }
+      }
+    } else {
+      await playwrightExpect(
+        page.locator("#content .doc-body figure.native-diagram iframe"),
+      ).toHaveCount(0);
+      await playwrightExpect(
+        page.locator("#content .doc-body figure.native-diagram img"),
+      ).toBeVisible();
+    }
+
+    await page.locator("#ov-find").click();
+    await page.locator("#find-input").fill("legacy route marker");
+    const searchResult = page.locator('#find-results a[href="#/section/01"]');
+    await playwrightExpect(searchResult).toBeVisible();
+    await searchResult.click();
+    await playwrightExpect(page.locator("#content .doc-title")).toHaveText(
+      "Section 01",
+    );
+    await expectLegacySectionText(page, expectedSectionBody);
+
+    await page.locator("#ov-find").click();
+    await page.locator("#find-input").fill("Legacy context");
+    const artifactResult = page.locator('#find-results a[href^="#/artifact/"]');
+    await playwrightExpect(artifactResult).toBeVisible();
+    await artifactResult.click();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toHaveText(artifactId);
+    const artifactBody = page.locator(
+      ".explorer-detail .detail-body .doc-body",
+    );
+    await playwrightExpect(artifactBody).toContainText(
+      "This body belongs to the architecture source.",
+    );
+    expect(await artifactBody.evaluate((body) => body.innerHTML)).toBe(
+      expectedArtifactBody,
+    );
+    await page.goBack();
+    await playwrightExpect(page.locator("#content .doc-title")).toHaveText(
+      "Section 01",
+    );
+    await expectLegacySectionText(page, expectedSectionBody);
+    expect(pageErrors).toEqual([]);
+    expect(externalRequests).toEqual([]);
+  } finally {
+    await page.close();
+  }
+}
+
+async function expectLegacySectionText(page, expectedBody) {
+  const actualText = await page
+    .locator("#content article.doc > .doc-body")
+    .evaluate((body) => {
+      const textBody = body.cloneNode(true);
+      textBody.querySelectorAll("figure").forEach((figure) => figure.remove());
+      return textBody.textContent.replace(/\s+/g, " ").trim();
+    });
+  const expectedText = await page.evaluate((html) => {
+    const expectedBody = document.createElement("div");
+    expectedBody.innerHTML = html;
+    expectedBody
+      .querySelectorAll("figure")
+      .forEach((figure) => figure.remove());
+    return expectedBody.textContent.replace(/\s+/g, " ").trim();
+  }, expectedBody);
+  expect(actualText).toBe(expectedText);
+}
+
+async function verifyLegacyDiagramFallbacks(browser, baseUrl) {
+  const folderContext = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const folderPage = await folderContext.newPage();
+    await folderPage.goto(`${baseUrl}index.html`);
+    const readSection = folderPage.getByRole("link", {
+      name: "Read Section 01",
+    });
+    await playwrightExpect(readSection).toBeVisible();
+    await readSection.click();
+    await playwrightExpect(folderPage.locator("main article")).toContainText(
+      "This legacy route marker keeps the authored section searchable.",
+    );
+    await playwrightExpect(
+      folderPage.locator("main article figure.native-diagram img"),
+    ).toBeVisible();
+    await playwrightExpect(
+      folderPage.locator("main article figure.diagram svg"),
+    ).toBeVisible();
+    const artifactPage = await folderContext.newPage();
+    await artifactPage.goto(`${baseUrl}index.html`);
+    const artifactNavigation = artifactPage.getByRole("navigation", {
+      name: "Static artifacts",
+    });
+    await artifactNavigation.getByRole("link").click();
+    await playwrightExpect(artifactPage.locator("main article")).toContainText(
+      "This body belongs to the architecture source.",
+    );
+  } finally {
+    await folderContext.close();
+  }
+
+  const snapshotContext = await browser.newContext({
+    javaScriptEnabled: false,
+  });
+  try {
+    const snapshotPage = await snapshotContext.newPage();
+    await snapshotPage.goto(`${baseUrl}snapshot.html`);
+    await snapshotPage.locator('a[href="#static-1"]').click();
+    const section = snapshotPage.locator("#static-1");
+    await playwrightExpect(section).toContainText(
+      "This legacy route marker keeps the authored section searchable.",
+    );
+    await playwrightExpect(
+      section.locator("figure.native-diagram img"),
+    ).toBeVisible();
+    await playwrightExpect(section.locator("figure.diagram svg")).toBeVisible();
+    await snapshotPage
+      .getByRole("link", { name: "Legacy context · arcshape:CTX-LEGACY" })
+      .click();
+    await playwrightExpect(
+      snapshotPage.locator("#static-artifact-CTX-LEGACY"),
+    ).toContainText("This body belongs to the architecture source.");
+  } finally {
+    await snapshotContext.close();
+  }
+}
+
+async function writeProductReference(root, source, id, digest) {
+  await writeFile(
+    join(root, source),
+    `---\nid: CTX-product\ntype: context-definition\ntitle: Product-linked context\nsummary: Architecture retains a product reference.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: ${id}\n---\nArchitecture-owned text.\n\n<!-- pdac:cite id="${id}" digest="${digest}" -->\n`,
+  );
+}
+
+async function installProductObservationFixture(
+  root,
+  {
+    id,
+    digest,
+    lifecycle = "current",
+    citationStatus = "current",
+    citationSource,
+    mutatePath,
+    missing = false,
+  },
+) {
+  const packageRoot = join(root, "node_modules/@prodshape/cli");
+  const bin = join(packageRoot, "dist/bin.js");
+  const calls = join(packageRoot, "calls.jsonl");
+  await mkdir(join(packageRoot, "dist"), { recursive: true });
+  await writeFile(
+    join(packageRoot, "package.json"),
+    JSON.stringify({
+      name: "@prodshape/cli",
+      version: "0.26.0",
+      engines: { node: ">=22.0.0" },
+      bin: { prodshape: "dist/bin.js" },
+    }),
+  );
+  const fixture = JSON.stringify({
+    id,
+    digest,
+    lifecycle,
+    citationStatus,
+    citationSource,
+    mutatePath,
+    missing,
+  });
+  await writeFile(
+    bin,
+    `import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+const fixture = ${fixture};
+const [operation, ...args] = process.argv.slice(2);
+appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ operation, args }) + "\\n");
+if (operation === "inspect") {
+  if (fixture.mutatePath) writeFileSync(fixture.mutatePath, readFileSync(fixture.mutatePath, "utf8") + "\\nProvider mutation.\\n");
+  if (fixture.missing) { process.stderr.write("Unknown artifact ID: " + fixture.id); process.exitCode = 1; }
+  else process.stdout.write(JSON.stringify({ id: fixture.id, type: "functional-requirement", title: "Synthetic provider metadata", status: fixture.lifecycle, digest: fixture.digest, path: "docs/product/model/requirements/fixture.md", outgoing: [], incoming: [] }));
+} else if (operation === "citations") {
+  process.stdout.write(JSON.stringify({ schema: "product-definition-as-code/citations/v1alpha1", citations: [{ id: fixture.id, digest: fixture.digest, status: fixture.citationStatus, source: fixture.citationSource ?? args[1] }], diagnostics: [] }));
+} else process.exitCode = 2;
+`,
+  );
+  return calls;
+}
+
+async function exerciseGeneratedViews(folder, snapshot, manifest, artifactId) {
+  const sectionOne = manifest.units.find((unit) =>
+    unit.source.endsWith("/01-section-01/README.md"),
+  );
+  if (!sectionOne) throw new Error("F-CORE section 01 unit is missing");
+  let delayedUnitPath = null;
+  const server = createServer(async (request, response) => {
+    const url = new URL(request.url, "http://127.0.0.1");
+    const prefix = "/preview/docs/";
+    if (!url.pathname.startsWith(prefix)) {
+      response.writeHead(404);
+      response.end("Not found");
+      return;
+    }
+    const relative = url.pathname.slice(prefix.length) || "index.html";
+    const root = resolve(folder);
+    const snapshotRequest = relative === "snapshot.html";
+    if (delayedUnitPath && url.pathname === delayedUnitPath)
+      await new Promise((resolve) => setTimeout(resolve, 350));
+    const path = snapshotRequest ? resolve(snapshot) : resolve(root, relative);
+    const allowedRoot = snapshotRequest ? dirname(resolve(snapshot)) : root;
+    if (path !== allowedRoot && !path.startsWith(`${allowedRoot}${sep}`)) {
+      response.writeHead(404);
+      response.end("Not found");
+      return;
+    }
+    try {
+      const body = await readFile(path);
+      const type = path.endsWith(".js")
+        ? "text/javascript"
+        : path.endsWith(".json")
+          ? "application/json"
+          : "text/html";
+      response.writeHead(200, { "Content-Type": `${type}; charset=utf-8` });
+      response.end(body);
+    } catch {
+      response.writeHead(404);
+      response.end("Not found");
+    }
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const baseUrl = `http://127.0.0.1:${server.address().port}/preview/docs/`;
+  try {
+    delayedUnitPath = `/preview/docs/units/${sectionOne.key}.js`;
+    for (const browserType of [chromium, firefox]) {
+      const browser = await browserType.launch({
+        headless: true,
+        args: browserType === chromium ? ["--no-sandbox"] : [],
+      });
+      try {
+        await verifyReaderPage(
+          browser,
+          `${baseUrl}index.html`,
+          artifactId,
+          true,
+          true,
+        );
+        const journeys = [
+          {
+            name: "folder-file",
+            entryUrl: pathToFileURL(join(folder, "index.html")).href,
+            snapshotMode: false,
+            retrySourceUnit: false,
+          },
+          {
+            name: "folder-static",
+            entryUrl: `${baseUrl}index.html`,
+            snapshotMode: false,
+            retrySourceUnit: true,
+          },
+          {
+            name: "snapshot-file",
+            entryUrl: pathToFileURL(snapshot).href,
+            snapshotMode: true,
+            retrySourceUnit: false,
+          },
+          {
+            name: "snapshot-static",
+            entryUrl: `${baseUrl}snapshot.html`,
+            snapshotMode: true,
+            retrySourceUnit: false,
+          },
+        ];
+        for (const journey of journeys) {
+          await verifyExplorerInteractions(
+            browser,
+            journey.entryUrl,
+            manifest,
+            {
+              ...journey,
+              browserLabel: browserType.name(),
+              captureScreenshots: journey.name === "folder-static",
+              publicationDirectory: folder,
+            },
+          );
+        }
+        await verifyReaderPage(
+          browser,
+          `${pathToFileURL(join(folder, "index.html")).href}`,
+          artifactId,
+          true,
+        );
+        await verifyReaderPage(
+          browser,
+          pathToFileURL(snapshot).href,
+          artifactId,
+          false,
+        );
+        await verifyReaderPage(
+          browser,
+          `${baseUrl}snapshot.html`,
+          artifactId,
+          false,
+        );
+        await verifyAnchorAndStaleRoute(browser, baseUrl);
+        const staticContext = await browser.newContext({
+          javaScriptEnabled: false,
+        });
+        try {
+          const staticPage = await staticContext.newPage();
+          await staticPage.goto(`${baseUrl}index.html`);
+          await playwrightExpect(
+            staticPage.getByRole("link", { name: "Read Section 01" }),
+          ).toBeVisible();
+          await staticPage
+            .getByRole("link", { name: "Read Section 01" })
+            .click();
+          await playwrightExpect(
+            staticPage.locator("main article"),
+          ).toContainText("Deep anchor");
+          await staticPage
+            .getByRole("link", { name: "Back to architecture overview" })
+            .click();
+          await playwrightExpect(
+            staticPage.getByRole("link", { name: "Read Section 01" }),
+          ).toBeVisible();
+        } finally {
+          await staticContext.close();
+        }
+      } finally {
+        await browser.close();
+      }
+    }
+  } finally {
+    server.close();
+    await once(server, "close");
+  }
+}
+
+async function verifyExplorerInteractions(
+  browser,
+  entryUrl,
+  manifest,
+  {
+    name: journeyName,
+    snapshotMode,
+    retrySourceUnit,
+    captureScreenshots,
+    browserLabel,
+    publicationDirectory,
+  },
+) {
+  const screenshot = (state) =>
+    `/tmp/arcshape-140-${journeyName}-${browserLabel}-${state}.png`;
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+  });
+  let unitRequests = 0;
+  let unitFailures = retrySourceUnit ? 1 : 0;
+  const requests = [];
+  const responses = [];
+  const consoleErrors = [];
+  const pageErrors = [];
+  const externalRequests = [];
+  const highlightState = async () =>
+    page.evaluate(() => {
+      const leaders = [
+        ...document.querySelectorAll(".explorer-edge-label-leader"),
+      ];
+      const paths = [...document.querySelectorAll(".explorer-edge")];
+      const matches = paths.map((path) => {
+        const leader = leaders.find(
+          (item) =>
+            item.dataset.from === path.dataset.from &&
+            item.dataset.to === path.dataset.to &&
+            item.dataset.relation === path.dataset.relation,
+        );
+        return (
+          Boolean(leader) &&
+          path.classList.contains("is-highlight") ===
+            leader.classList.contains("is-highlight")
+        );
+      });
+      const selectedNode = document.querySelector(".explorer-node.is-selected");
+      const selectedRect = selectedNode?.querySelector("rect");
+      return {
+        allMatch: matches.every(Boolean),
+        selectedFocus: selectedNode
+          ? {
+              focused: document.activeElement === selectedNode,
+              stroke: getComputedStyle(selectedRect).stroke,
+              strokeWidth: getComputedStyle(selectedRect).strokeWidth,
+              accent: getComputedStyle(document.documentElement)
+                .getPropertyValue("--accent")
+                .trim(),
+            }
+          : null,
+        previewIds: [
+          ...document.querySelectorAll(".explorer-node.is-preview"),
+        ].map((node) => node.dataset.id),
+        highlightedPairs: paths
+          .filter((path) => path.classList.contains("is-highlight"))
+          .map((path) => [path.dataset.from, path.dataset.to]),
+        highlighted: leaders.filter((item) =>
+          item.classList.contains("is-highlight"),
+        ).length,
+        plain: leaders.filter(
+          (item) => !item.classList.contains("is-highlight"),
+        ).length,
+      };
+    });
+  const explorerContrast = async () =>
+    page.evaluate(() => {
+      const rgb = (value) =>
+        value.trim().startsWith("#")
+          ? (() => {
+              let hex = value.trim().slice(1);
+              if (hex.length === 3)
+                hex = hex
+                  .split("")
+                  .map((channel) => channel + channel)
+                  .join("");
+              return [0, 2, 4].map((index) =>
+                Number.parseInt(hex.slice(index, index + 2), 16),
+              );
+            })()
+          : value
+              .match(/[\d.]+/g)
+              .slice(0, 3)
+              .map(Number);
+      const luminance = (value) =>
+        rgb(value)
+          .map((channel) => channel / 255)
+          .map((channel) =>
+            channel <= 0.04045
+              ? channel / 12.92
+              : ((channel + 0.055) / 1.055) ** 2.4,
+          )
+          .reduce(
+            (total, channel, index) =>
+              total + channel * [0.2126, 0.7152, 0.0722][index],
+            0,
+          );
+      const ratio = (foreground, background) => {
+        const first = luminance(foreground);
+        const second = luminance(background);
+        return (
+          (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05)
+        );
+      };
+      const saturate = (color, amount) => {
+        const [red, green, blue] = rgb(color);
+        const gray = red * 0.213 + green * 0.715 + blue * 0.072;
+        return [red, green, blue].map(
+          (channel) => gray * (1 - amount) + channel * amount,
+        );
+      };
+      const cssColor = (channels) => `rgb(${channels.join(" ")})`;
+      const style = getComputedStyle(document.documentElement);
+      const raise = style.getPropertyValue("--raise").trim();
+      const accent = style.getPropertyValue("--accent").trim();
+      const raised = rgb(raise);
+      const accented = rgb(accent);
+      const canvasPaint = [
+        raise,
+        cssColor(
+          raised.map(
+            (channel, index) => channel * 0.95 + accented[index] * 0.05,
+          ),
+        ),
+      ];
+      const paths = [...document.querySelectorAll(".explorer-edge")];
+      const leaders = [
+        ...document.querySelectorAll(".explorer-edge-label-leader"),
+      ];
+      const canvasRatios = (elements) =>
+        elements.flatMap((element) =>
+          canvasPaint.map((paint) =>
+            ratio(getComputedStyle(element).stroke, paint),
+          ),
+        );
+      const nodeLabels = [
+        ...document.querySelectorAll(".explorer-node"),
+      ].flatMap((node) => {
+        const filter = getComputedStyle(node).filter;
+        const amount = filter.startsWith("saturate(")
+          ? Number.parseFloat(filter.slice(9))
+          : 1;
+        const fill = saturate(
+          getComputedStyle(node.querySelector("rect")).fill,
+          amount,
+        );
+        return [
+          node.querySelector("text"),
+          node.querySelector(".explorer-node-type"),
+          node.querySelector(".explorer-node-status"),
+        ]
+          .filter(Boolean)
+          .map((label) =>
+            ratio(
+              cssColor(saturate(getComputedStyle(label).fill, amount)),
+              cssColor(fill),
+            ),
+          );
+      });
+      const selected = document.querySelector(".explorer-node:focus");
+      const focusedRect = selected?.querySelector("rect");
+      const focusColor = focusedRect && getComputedStyle(focusedRect).stroke;
+      const focusFill = focusedRect && getComputedStyle(focusedRect).fill;
+      const legendSwatches = [
+        ...document.querySelectorAll(".explorer-legend i"),
+      ];
+      const tokens = getComputedStyle(document.documentElement);
+      return {
+        canvasPaint,
+        edgeRatios: canvasRatios(paths),
+        leaderRatios: canvasRatios(leaders),
+        nodeTextRatios: nodeLabels,
+        focusRatios: focusedRect
+          ? [
+              ratio(focusColor, focusFill),
+              ...canvasPaint.map((paint) => ratio(focusColor, paint)),
+            ]
+          : [],
+        focusStrokeWidth:
+          focusedRect && getComputedStyle(focusedRect).strokeWidth,
+        focusMatchesAccent:
+          focusedRect && rgb(focusColor).join(",") === rgb(accent).join(","),
+        legendRatios: legendSwatches.flatMap((swatch) =>
+          canvasPaint.map((paint) =>
+            ratio(getComputedStyle(swatch).borderTopColor, paint),
+          ),
+        ),
+        mutedMatches: leaders
+          .filter((leader) => !leader.classList.contains("is-highlight"))
+          .every(
+            (leader) =>
+              rgb(getComputedStyle(leader).stroke).join(",") ===
+              rgb(tokens.getPropertyValue("--muted")).join(","),
+          ),
+        accentMatches: leaders
+          .filter((leader) => leader.classList.contains("is-highlight"))
+          .every(
+            (leader) =>
+              rgb(getComputedStyle(leader).stroke).join(",") ===
+              rgb(tokens.getPropertyValue("--accent")).join(","),
+          ),
+        dimmedNodes: document.querySelectorAll(".explorer-node.is-dimmed")
+          .length,
+      };
+    });
+  const assertExplorerContrast = async (appearance) => {
+    const measurements = await explorerContrast();
+    expect(measurements.edgeRatios.length).toBeGreaterThan(8);
+    expect(Math.min(...measurements.edgeRatios)).toBeGreaterThanOrEqual(3);
+    expect(Math.min(...measurements.leaderRatios)).toBeGreaterThanOrEqual(3);
+    expect(Math.min(...measurements.nodeTextRatios)).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    expect(Math.min(...measurements.focusRatios)).toBeGreaterThanOrEqual(3);
+    expect(measurements.focusStrokeWidth).toBe("3px");
+    expect(measurements.focusMatchesAccent).toBe(true);
+    expect(Math.min(...measurements.legendRatios)).toBeGreaterThanOrEqual(3);
+    expect(measurements.mutedMatches).toBe(true);
+    expect(measurements.accentMatches).toBe(true);
+    expect(measurements.dimmedNodes).toBeGreaterThan(0);
+    console.info(
+      "[explorer-rendered-contrast]",
+      JSON.stringify({
+        appearance,
+        canvasPaint: measurements.canvasPaint,
+        textMinimum: Math.min(...measurements.nodeTextRatios),
+        edgeMinimum: Math.min(...measurements.edgeRatios),
+        leaderMinimum: Math.min(...measurements.leaderRatios),
+        focusMinimum: Math.min(...measurements.focusRatios),
+        legendMinimum: Math.min(...measurements.legendRatios),
+        focusStrokeWidth: measurements.focusStrokeWidth,
+        dimmedNodes: measurements.dimmedNodes,
+      }),
+    );
+    return measurements;
+  };
+  if (retrySourceUnit)
+    await page.route("**/units/*.js", async (route) => {
+      if (unitFailures > 0) {
+        unitFailures -= 1;
+        await route.fulfill({
+          status: 503,
+          body: "synthetic source-unit failure",
+        });
+      } else await route.continue();
+    });
+  page.on("request", (request) => {
+    requests.push(request.url());
+    if (/\/units\/[a-f0-9]{24}\.js$/.test(request.url())) unitRequests += 1;
+    if (
+      /^https?:/.test(request.url()) &&
+      !request.url().startsWith("http://127.0.0.1:")
+    )
+      externalRequests.push(request.url());
+  });
+  page.on("response", (response) =>
+    responses.push({ url: response.url(), status: response.status() }),
+  );
+  page.on("console", (message) => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  try {
+    await page.goto(`${entryUrl}#/explorer?a=light`, {
+      waitUntil: "domcontentloaded",
+    });
+    const workspace = page.locator(".explorer-workspace");
+    await workspace.waitFor();
+    const desktopColumns = await workspace.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const rail = element
+        .querySelector(".explorer-rail")
+        .getBoundingClientRect();
+      const center = element
+        .querySelector(".explorer-center")
+        .getBoundingClientRect();
+      const detail = element
+        .querySelector(".explorer-detail")
+        .getBoundingClientRect();
+      return {
+        display: style.display,
+        rail: rail.width,
+        center: center.width,
+        detail: detail.width,
+      };
+    });
+    expect(desktopColumns).toMatchObject({
+      display: "grid",
+      rail: 240,
+      detail: 360,
+    });
+    expect(desktopColumns.center).toBeGreaterThan(300);
+    await playwrightExpect(
+      page.locator(".explorer-node").first(),
+    ).toBeVisible();
+    const initialGraph = await page.evaluate(() => {
+      const visibleIds = [...document.querySelectorAll(".explorer-node")].map(
+        (node) => node.dataset.id,
+      );
+      const nodeBoxes = [...document.querySelectorAll(".explorer-node")].map(
+        (node) => node.getBoundingClientRect(),
+      );
+      const labels = [
+        ...document.querySelectorAll(".explorer-edge-label:not(.is-hidden)"),
+      ].map((label) => label.getBoundingClientRect());
+      const visibleEdges = [...document.querySelectorAll(".explorer-edge")].map(
+        (edge) => ({
+          from: edge.dataset.from,
+          relation: edge.dataset.relation,
+          to: edge.dataset.to,
+          kind: edge.dataset.kind,
+          marker: edge.getAttribute("marker-end"),
+        }),
+      );
+      const labelsOverlap = labels.some((box, index) =>
+        labels
+          .slice(index + 1)
+          .some(
+            (other) =>
+              box.right > other.left + 1 &&
+              box.left < other.right - 1 &&
+              box.bottom > other.top + 1 &&
+              box.top < other.bottom - 1,
+          ),
+      );
+      const counts = document.querySelector(
+        ".explorer-center > .explorer-count",
+      );
+      return {
+        visibleIds: visibleIds.sort(),
+        visibleEdges,
+        labelsOverlap,
+        nodeBoxesOverlap: nodeBoxes.some((box, index) =>
+          nodeBoxes
+            .slice(index + 1)
+            .some(
+              (other) =>
+                box.right > other.left + 1 &&
+                box.left < other.right - 1 &&
+                box.bottom > other.top + 1 &&
+                box.top < other.bottom - 1,
+            ),
+        ),
+        nodesWithinView: [...document.querySelectorAll(".explorer-node")].every(
+          (node) => {
+            const box = node.getBoundingClientRect();
+            const graph = document
+              .querySelector(".explorer-svg")
+              .getBoundingClientRect();
+            return (
+              box.left >= graph.left &&
+              box.right <= graph.right &&
+              box.top >= graph.top &&
+              box.bottom <= graph.bottom
+            );
+          },
+        ),
+        counts: { ...counts.dataset },
+        displayedRelationships: document.querySelectorAll(
+          ".explorer-edge:not(.is-hidden)",
+        ).length,
+        visibleLabels: labels.length,
+      };
+    });
+    const initialIds = [
+      "arcshape:BLK-reservation",
+      "arcshape:CONCEPT-idempotency",
+      "arcshape:CONN-reservation",
+      "arcshape:DEP-reservation",
+      "arcshape:IF-RESERVE",
+      "arcshape:VIEW-deployment",
+      "arcshape:VIEW-runtime",
+      "arcshape:VIEW-structure",
+    ];
+    expect(initialGraph.visibleIds).toEqual(initialIds);
+    expect(initialGraph.labelsOverlap).toBe(false);
+    expect(initialGraph.nodeBoxesOverlap).toBe(false);
+    expect(initialGraph.nodesWithinView).toBe(true);
+    expect(
+      await page.getByRole("combobox", { name: "Relationships" }).inputValue(),
+    ).toBe("focused");
+    expect(
+      await page.getByRole("combobox", { name: "Labels" }).inputValue(),
+    ).toBe("focus");
+    expect(
+      await page.getByRole("combobox", { name: "Layout" }).inputValue(),
+    ).toBe("neighborhood");
+    expect(Number(initialGraph.counts.visibleRelationships)).toBe(0);
+    expect(Number(initialGraph.counts.visibleRelationships)).toBe(
+      initialGraph.displayedRelationships,
+    );
+    expect(initialGraph.visibleLabels).toBe(0);
+    const expectedInitialEdges = manifest.edges
+      .filter(
+        (edge) =>
+          initialIds.includes(edge.from) && initialIds.includes(edge.to),
+      )
+      .map((edge) => [edge.from, edge.relation, edge.to])
+      .sort((left, right) => left.join("\0").localeCompare(right.join("\0")));
+    const actualInitialEdges = initialGraph.visibleEdges
+      .map((edge) => [edge.from, edge.relation, edge.to])
+      .sort((left, right) => left.join("\0").localeCompare(right.join("\0")));
+    expect(actualInitialEdges).toEqual(expectedInitialEdges);
+    expect(new Set(initialGraph.visibleEdges.map((edge) => edge.kind))).toEqual(
+      new Set(["composition", "deployment", "reference", "runtime"]),
+    );
+    const kindsByRelation = {
+      "part-of": "composition",
+      contains: "composition",
+      owner: "composition",
+      interfaces: "composition",
+      "implements-interfaces": "composition",
+      "implemented-by": "composition",
+      software: "deployment",
+      target: "deployment",
+      environment: "deployment",
+      "deployment-assignments": "deployment",
+      "deployed-software": "deployment",
+      assignments: "deployment",
+      source: "runtime",
+      destination: "runtime",
+      "destination.interface": "runtime",
+      "source.interface": "runtime",
+      connections: "runtime",
+      "uses-interfaces": "runtime",
+      "used-by-scenario": "runtime",
+      relationship: "runtime",
+      "uses-scenario": "runtime",
+      "used-by-quality-scenario": "runtime",
+    };
+    expect(
+      initialGraph.visibleEdges.map((edge) => [
+        edge.relation,
+        edge.kind,
+        kindsByRelation[edge.relation] || "reference",
+      ]),
+    ).toEqual(
+      initialGraph.visibleEdges.map((edge) => [
+        edge.relation,
+        kindsByRelation[edge.relation] || "reference",
+        kindsByRelation[edge.relation] || "reference",
+      ]),
+    );
+    expect(
+      initialGraph.visibleEdges.every(
+        (edge) => edge.marker === "url(#explorer-arrow)",
+      ),
+    ).toBe(true);
+    expect(initialGraph.counts).toMatchObject({
+      matchingArtifacts: "25",
+      visibleArtifacts: "8",
+      offViewArtifacts: "17",
+      matchingRelationships: "88",
+      offViewRelationships: "60",
+      relationshipsInView: "28",
+      filteredArtifacts: "0",
+      filteredRelationships: "0",
+    });
+    const relationshipsControl = page.getByRole("combobox", {
+      name: "Relationships",
+    });
+    const labelsControl = page.getByRole("combobox", { name: "Labels" });
+    await relationshipsControl.selectOption("all");
+    await labelsControl.selectOption("all");
+    await expect
+      .poll(() => page.locator(".explorer-edge.is-hidden").count())
+      .toBe(0);
+    await expect
+      .poll(() => page.locator(".explorer-edge-label.is-hidden").count())
+      .toBe(0);
+    await expect
+      .poll(() =>
+        page
+          .locator(".explorer-center > .explorer-count")
+          .getAttribute("data-visible-relationships"),
+      )
+      .toBe("28");
+    await page
+      .getByRole("combobox", { name: "Relation family" })
+      .selectOption("composition");
+    const compositionCount = await page.locator(".explorer-edge").count();
+    expect(compositionCount).toBeGreaterThan(0);
+    expect(compositionCount).toBeLessThan(28);
+    const compositionEdges = await page
+      .locator(".explorer-edge")
+      .evaluateAll((edges) =>
+        edges
+          .map((edge) => [
+            edge.dataset.from,
+            edge.dataset.relation,
+            edge.dataset.to,
+          ])
+          .sort(),
+      );
+    const expectedCompositionEdges = manifest.edges
+      .filter(
+        (edge) =>
+          initialIds.includes(edge.from) &&
+          initialIds.includes(edge.to) &&
+          [
+            "part-of",
+            "contains",
+            "owner",
+            "interfaces",
+            "implements-interfaces",
+            "implemented-by",
+          ].includes(edge.relation),
+      )
+      .map((edge) => [edge.from, edge.relation, edge.to])
+      .sort();
+    expect(compositionEdges).toEqual(expectedCompositionEdges);
+    await page
+      .getByRole("combobox", { name: "Relationship source" })
+      .selectOption("authored");
+    const authoredCompositionEdges = await page
+      .locator(".explorer-edge")
+      .evaluateAll((edges) =>
+        edges.map((edge) => ({
+          identity: [edge.dataset.from, edge.dataset.relation, edge.dataset.to],
+          title: edge.querySelector("title")?.textContent || "",
+        })),
+      );
+    expect(
+      authoredCompositionEdges.every((edge) =>
+        edge.title.endsWith("· authored"),
+      ),
+    ).toBe(true);
+    expect(
+      authoredCompositionEdges.map((edge) => edge.identity).sort(),
+    ).toEqual(
+      expectedCompositionEdges
+        .filter(
+          ([from, relation, to]) =>
+            manifest.edges.find(
+              (edge) =>
+                edge.from === from &&
+                edge.to === to &&
+                edge.relation === relation,
+            )?.authored,
+        )
+        .sort(),
+    );
+    await page.getByRole("combobox", { name: "Layout" }).selectOption("grid");
+    await expect
+      .poll(() => page.evaluate(() => location.hash))
+      .toContain("layout=grid");
+    await relationshipsControl.selectOption("none");
+    await labelsControl.selectOption("hidden");
+    await expect
+      .poll(() => page.locator(".explorer-edge:not(.is-hidden)").count())
+      .toBe(0);
+    await page.getByRole("button", { name: "Reset view" }).click();
+    await expect
+      .poll(() => page.evaluate(() => location.hash))
+      .toBe("#/explorer?a=light");
+    await expect
+      .poll(() =>
+        page.getByRole("combobox", { name: "Relationships" }).inputValue(),
+      )
+      .toBe("focused");
+    await expect.poll(() => page.locator(".explorer-node").count()).toBe(8);
+    const includedStates = page.locator(".explorer-included");
+    await playwrightExpect(includedStates).toContainText("25 typed artifacts");
+    await playwrightExpect(includedStates).toContainText("current 23");
+    await playwrightExpect(includedStates).toContainText("proposed 1");
+    await playwrightExpect(includedStates).toContainText("superseded 1");
+    expect(unitRequests).toBe(0);
+    if (!snapshotMode) {
+      const unknownUnitKey = "f".repeat(24);
+      expect(manifest.resources).not.toHaveProperty(unknownUnitKey);
+      const scriptsBeforeLookup = await page
+        .locator("script[src*='units/']")
+        .count();
+      const lookup = await page.evaluate(async (key) => {
+        try {
+          await window.arcshapePublication.loadUnit(key);
+          return { message: null };
+        } catch (error) {
+          return { message: error.message };
+        }
+      }, unknownUnitKey);
+      expect(lookup.message).toBe("This source unit is not published.");
+      expect(unitRequests).toBe(0);
+      expect(await page.locator("script[src*='units/']").count()).toBe(
+        scriptsBeforeLookup,
+      );
+      expect(
+        requests.filter((request) =>
+          request.includes(`/units/${unknownUnitKey}.js`),
+        ),
+      ).toHaveLength(0);
+    }
+    if (captureScreenshots)
+      await page.screenshot({
+        path: screenshot("1440-initial-overview"),
+      });
+    await page.locator(".explorer-node").first().focus();
+    const contrast = await page.evaluate(() => {
+      const rgb = (value) =>
+        value
+          .match(/[\d.]+/g)
+          .slice(0, 3)
+          .map(Number);
+      const luminance = (color) => {
+        const [r, g, b] = rgb(color)
+          .map((value) => value / 255)
+          .map((value) =>
+            value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
+          );
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const ratio = (foreground, background) => {
+        const a = luminance(foreground),
+          b = luminance(background);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      };
+      const node = document.querySelector(".explorer-node");
+      const rect = node.querySelector("rect");
+      const nodeFill = getComputedStyle(rect).fill;
+      const screenScale = Math.abs(node.getScreenCTM().a);
+      const tile = document.querySelector(".explorer-tile");
+      const tileCount = tile.querySelector("small");
+      const focus = getComputedStyle(rect).stroke;
+      return {
+        nodeTitle: ratio(
+          getComputedStyle(node.querySelector("text")).fill,
+          nodeFill,
+        ),
+        nodeKind: ratio(
+          getComputedStyle(node.querySelector(".explorer-node-type")).fill,
+          nodeFill,
+        ),
+        nodeTitlePixels:
+          parseFloat(getComputedStyle(node.querySelector("text")).fontSize) *
+          screenScale,
+        nodeKindPixels:
+          parseFloat(
+            getComputedStyle(node.querySelector(".explorer-node-type"))
+              .fontSize,
+          ) * screenScale,
+        nodeStatusPixels:
+          parseFloat(
+            getComputedStyle(node.querySelector(".explorer-node-status"))
+              .fontSize,
+          ) * screenScale,
+        sectionKinds: ratio(
+          getComputedStyle(tileCount).color,
+          getComputedStyle(tile).backgroundColor,
+        ),
+        focus: ratio(focus, nodeFill),
+      };
+    });
+    expect(contrast.nodeTitle).toBeGreaterThanOrEqual(4.5);
+    expect(contrast.nodeKind).toBeGreaterThanOrEqual(4.5);
+    expect(contrast.sectionKinds).toBeGreaterThanOrEqual(4.5);
+    expect(contrast.focus).toBeGreaterThanOrEqual(3);
+    expect(contrast.nodeTitlePixels).toBeGreaterThanOrEqual(12);
+    expect(contrast.nodeKindPixels).toBeGreaterThanOrEqual(12);
+    expect(contrast.nodeStatusPixels).toBeGreaterThanOrEqual(12);
+
+    const firstNode = page.locator(".explorer-node").first();
+    await firstNode.hover();
+    await playwrightExpect(firstNode).toHaveClass(/is-preview/);
+    expect(unitRequests).toBe(0);
+    await page
+      .locator(".explorer-field input")
+      .fill("no-such-architecture-record");
+    await playwrightExpect(page.locator(".explorer-empty")).toContainText(
+      "No artifacts match",
+    );
+    await expect
+      .poll(() =>
+        page
+          .locator(".explorer-center > .explorer-count")
+          .getAttribute("data-filtered-artifacts"),
+      )
+      .toBe("25");
+    await page.locator(".explorer-field input").fill("reserve resource");
+    await playwrightExpect(page.locator(".explorer-empty")).toContainText(
+      "No artifacts match",
+    );
+    await page.locator(".explorer-field input").fill("review-interface-tag");
+    await playwrightExpect(page.locator(".explorer-node")).toHaveCount(1);
+    await page.locator(".explorer-field input").fill("");
+    const setExplorerFilter = async (group, value, checked) => {
+      const input = page.locator(`${group} input[value="${value}"]`);
+      if ((await input.isChecked()) !== checked)
+        await input.setChecked(checked);
+    };
+    await setExplorerFilter("#explorer-status-filter", "superseded", false);
+    const kindValues = await page
+      .locator("#explorer-kind-filter input")
+      .evaluateAll((inputs) => inputs.map((input) => input.value));
+    for (const kind of kindValues)
+      if (kind !== "architecture-decision")
+        await setExplorerFilter("#explorer-kind-filter", kind, false);
+    await expect
+      .poll(() =>
+        page
+          .locator(".explorer-center > .explorer-count")
+          .getAttribute("data-matching-artifacts"),
+      )
+      .toBe("2");
+    await setExplorerFilter("#explorer-kind-filter", "building-block", true);
+    await expect
+      .poll(() =>
+        page
+          .locator(".explorer-center > .explorer-count")
+          .getAttribute("data-matching-artifacts"),
+      )
+      .toBe("4");
+    await setExplorerFilter("#explorer-status-filter", "current", false);
+    await expect
+      .poll(() =>
+        page
+          .locator(".explorer-center > .explorer-count")
+          .getAttribute("data-matching-artifacts"),
+      )
+      .toBe("1");
+    await page.locator('[data-explorer-section="09"]').click();
+    await expect
+      .poll(() =>
+        page
+          .locator(".explorer-center > .explorer-count")
+          .getAttribute("data-matching-artifacts"),
+      )
+      .toBe("1");
+    await page.locator('[data-explorer-section="09"]').click();
+    await setExplorerFilter("#explorer-status-filter", "current", true);
+    await setExplorerFilter("#explorer-status-filter", "superseded", true);
+    for (const kind of kindValues)
+      await setExplorerFilter("#explorer-kind-filter", kind, true);
+    const stableInitialIds = await page
+      .locator(".explorer-node")
+      .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sort());
+    expect(stableInitialIds).toEqual(initialIds);
+    expect(unitRequests).toBe(0);
+    await page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]').click();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toContainText("arcshape:IF-RESERVE");
+    await playwrightExpect(
+      page.locator(".explorer-detail .explorer-citation-observation"),
+    ).toContainText("stale 1");
+    if (retrySourceUnit) {
+      await playwrightExpect(
+        page.locator(".explorer-detail .detail-body"),
+      ).toContainText("This source unit could not be loaded");
+      expect(unitRequests).toBe(1);
+    } else {
+      await playwrightExpect(
+        page.locator(".explorer-detail .detail-body .doc-body"),
+      ).toBeVisible();
+      await playwrightExpect(
+        page.locator(".explorer-detail .detail-body .doc-body"),
+      ).toContainText("Accepts a reservation request");
+      if (snapshotMode) expect(unitRequests).toBe(0);
+    }
+    const staleRelationCount = await page.evaluate(
+      () =>
+        window.arcshapePublication.manifest.edges.filter(
+          (edge) =>
+            edge.from === "arcshape:IF-RESERVE" ||
+            edge.to === "arcshape:IF-RESERVE",
+        ).length,
+    );
+    await expect
+      .poll(() => page.locator(".explorer-relation-list a").count())
+      .toBe(staleRelationCount);
+    await page.mouse.move(0, 0);
+    await expect
+      .poll(() => page.locator(".explorer-edge.is-highlight").count())
+      .toBeGreaterThan(0);
+    if (retrySourceUnit) {
+      await page.getByRole("button", { name: "Retry source" }).click();
+      await playwrightExpect(
+        page.locator(".explorer-detail .detail-body .doc-body"),
+      ).toBeVisible();
+      expect(unitRequests).toBe(2);
+    }
+
+    const keyboardNode = page.locator(".explorer-node").first();
+    const selectedId = await keyboardNode.getAttribute("data-id");
+    await keyboardNode.focus();
+    await page.keyboard.press("ArrowRight");
+    const arrowFocusedId = await page.evaluate(() =>
+      document.activeElement?.getAttribute("data-id"),
+    );
+    expect(arrowFocusedId).not.toBe(selectedId);
+    await page.keyboard.press("Enter");
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-title"),
+    ).toBeVisible();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toContainText(arrowFocusedId);
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-body .doc-body"),
+    ).toBeVisible();
+    if (retrySourceUnit) expect(unitRequests).toBeGreaterThanOrEqual(2);
+    else if (snapshotMode) expect(unitRequests).toBe(0);
+    const relationCount = await page.evaluate(
+      (id) =>
+        window.arcshapePublication.manifest.edges.filter(
+          (edge) => edge.from === id || edge.to === id,
+        ).length,
+      arrowFocusedId,
+    );
+    await expect
+      .poll(() => page.locator(".explorer-relation-list a").count())
+      .toBe(relationCount);
+    await page.mouse.move(0, 0);
+    await expect
+      .poll(() => page.locator(".explorer-edge.is-highlight").count())
+      .toBeGreaterThan(0);
+    await page.goBack();
+    await playwrightExpect(page.locator(".explorer-workspace")).toBeVisible();
+    await page.goForward();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toContainText(arrowFocusedId);
+
+    await page
+      .locator(".explorer-field input")
+      .fill("outside-active-filter-check");
+    await playwrightExpect(
+      page.getByRole("button", { name: "Clear filters and reveal" }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Clear filters and reveal" })
+      .click();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-body .doc-body"),
+    ).toBeVisible();
+
+    for (const filterId of ["explorer-status-0", "explorer-kind-0"]) {
+      const filter = page.locator(`#${filterId}`);
+      const wasChecked = await filter.isChecked();
+      await filter.focus();
+      await page.keyboard.press("Space");
+      await playwrightExpect(page.locator(`#${filterId}`)).toBeFocused();
+      await expect
+        .poll(() => page.locator(`#${filterId}`).isChecked())
+        .toBe(!wasChecked);
+      await page.keyboard.press("Space");
+      await playwrightExpect(page.locator(`#${filterId}`)).toBeFocused();
+      await expect
+        .poll(() => page.locator(`#${filterId}`).isChecked())
+        .toBe(wasChecked);
+    }
+
+    await page.locator(".explorer-field input").fill("arcshape");
+    await page.evaluate(() => {
+      location.hash = "#/explorer?q=arcshape&a=light";
+    });
+    await expect
+      .poll(() => page.locator(".explorer-node").count())
+      .toBe(initialIds.length);
+    const branchId = await page.evaluate(() => {
+      const { nodes, edges } = window.arcshapePublication.manifest;
+      return nodes.find((node) => {
+        const neighbors = new Set(
+          edges
+            .filter((edge) => edge.from === node.id || edge.to === node.id)
+            .map((edge) => (edge.from === node.id ? edge.to : edge.from)),
+        );
+        return neighbors.size >= 2;
+      })?.id;
+    });
+    expect(branchId).toBeTruthy();
+    await page.evaluate((id) => {
+      location.hash =
+        window.arcshapePublication.artifactRoute(id) + "?q=arcshape&a=light";
+    }, branchId);
+    await expect
+      .poll(() => page.locator(".explorer-node").count())
+      .toBeGreaterThanOrEqual(3);
+    const branchOrder = await page
+      .locator(".explorer-node")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute("data-id")),
+      );
+    expect(branchOrder[0]).toBe(branchId);
+    expect(new Set(branchOrder).size).toBe(branchOrder.length);
+    const branchNeighbors = await page.evaluate((id) => {
+      const { edges } = window.arcshapePublication.manifest;
+      return new Set(
+        edges
+          .filter((edge) => edge.from === id || edge.to === id)
+          .map((edge) => (edge.from === id ? edge.to : edge.from)),
+      ).size;
+    }, branchId);
+    expect(branchNeighbors).toBeGreaterThanOrEqual(2);
+    await page.locator(`.explorer-node[data-id="${branchId}"]`).focus();
+    for (const expectedId of branchOrder.slice(1).concat(branchId)) {
+      await page.keyboard.press("ArrowRight");
+      await expect
+        .poll(() =>
+          page.evaluate(() => document.activeElement?.getAttribute("data-id")),
+        )
+        .toBe(expectedId);
+    }
+    await page.keyboard.press("ArrowLeft");
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.activeElement?.getAttribute("data-id")),
+      )
+      .toBe(branchOrder.at(-1));
+    await page.keyboard.press("ArrowDown");
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.activeElement?.getAttribute("data-id")),
+      )
+      .toBe(branchOrder[0]);
+    await page.keyboard.press("ArrowUp");
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.activeElement?.getAttribute("data-id")),
+      )
+      .toBe(branchOrder.at(-1));
+    await page.locator(`.explorer-node[data-id="${branchId}"]`).focus();
+    const graphRoute = await page.evaluate(() => location.hash);
+    await page.keyboard.press("/");
+    await playwrightExpect(page.locator("#find")).toBeHidden();
+    await expect
+      .poll(() => page.evaluate(() => location.hash))
+      .toBe(graphRoute);
+    await page.keyboard.press("?");
+    await playwrightExpect(page.locator("#keys")).toBeHidden();
+    await expect
+      .poll(() => page.evaluate(() => location.hash))
+      .toBe(graphRoute);
+    await page.locator(`.explorer-node[data-id="${branchId}"]`).focus();
+    await page.keyboard.press("Enter");
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toContainText(branchId);
+    await expect
+      .poll(() => page.evaluate(() => location.hash))
+      .toContain("q=arcshape");
+    await page.goBack();
+    await playwrightExpect(page.locator(".explorer-workspace")).toBeVisible();
+    await playwrightExpect(page.locator(".explorer-field input")).toHaveValue(
+      "arcshape",
+    );
+    await page.goForward();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toContainText(branchId);
+    await playwrightExpect(page.locator(".explorer-field input")).toHaveValue(
+      "arcshape",
+    );
+    await page.locator(`.explorer-node[data-id="${branchId}"]`).focus();
+    await page.keyboard.press("Escape");
+    await playwrightExpect(page.locator(".explorer-detail h2")).toHaveText(
+      "Choose a node",
+    );
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.activeElement?.getAttribute("data-id")),
+      )
+      .toBe(initialIds[0]);
+    await page.locator('.explorer-node[tabindex="0"]').focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect
+      .poll(() =>
+        page.evaluate(() => !!document.activeElement?.closest(".explorer-svg")),
+      )
+      .toBe(false);
+    expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe(
+      "BODY",
+    );
+
+    const searchInput = page.locator(".explorer-field input");
+    await searchInput.fill("arcshape");
+    await searchInput.evaluate((input) => input.setSelectionRange(4, 4));
+    await page.keyboard.press("ArrowLeft");
+    await playwrightExpect(searchInput).toBeFocused();
+    expect(await searchInput.evaluate((input) => input.selectionStart)).toBe(3);
+    await page.keyboard.press("ArrowRight");
+    expect(await searchInput.evaluate((input) => input.selectionStart)).toBe(4);
+    await searchInput.pressSequentially("/?");
+    await playwrightExpect(searchInput).toHaveValue("arcs/?hape");
+    await playwrightExpect(page.locator("#find")).toBeHidden();
+    await playwrightExpect(page.locator("#keys")).toBeHidden();
+    await page.locator(".explorer-field input").fill("");
+
+    const bodyRequestsBeforeGraphCheck = unitRequests;
+    await page.evaluate((id) => {
+      location.hash = window.arcshapePublication.artifactRoute(id) + "?a=light";
+    }, "arcshape:ADR-0000");
+    await playwrightExpect(
+      page.locator('.explorer-node[data-id="arcshape:ADR-0000"]'),
+    ).toHaveClass(/is-selected/);
+    const graphEvidence = await page.evaluate(() => {
+      const visibleIds = new Set(
+        [...document.querySelectorAll(".explorer-node")].map((node) =>
+          node.getAttribute("data-id"),
+        ),
+      );
+      const expected = window.arcshapePublication.manifest.edges
+        .filter((edge) => visibleIds.has(edge.from) && visibleIds.has(edge.to))
+        .map((edge) => `${edge.from}\u0000${edge.relation}\u0000${edge.to}`)
+        .sort();
+      const paths = [...document.querySelectorAll(".explorer-edge")];
+      const labels = [...document.querySelectorAll(".explorer-edge-label")];
+      const leaders = [
+        ...document.querySelectorAll(".explorer-edge-label-leader"),
+      ];
+      const actual = paths
+        .map(
+          (path) =>
+            `${path.dataset.from}\u0000${path.dataset.relation}\u0000${path.dataset.to}`,
+        )
+        .sort();
+      const labelRelations = labels
+        .map(
+          (label) =>
+            `${label.dataset.from}\u0000${label.dataset.relation}\u0000${label.dataset.to}`,
+        )
+        .sort();
+      const leaderRelations = leaders
+        .map(
+          (leader) =>
+            `${leader.dataset.from}\u0000${leader.dataset.relation}\u0000${leader.dataset.to}`,
+        )
+        .sort();
+      const leaderAnchors = leaders.map((leader) => {
+        const key = `${leader.dataset.from}\u0000${leader.dataset.relation}\u0000${leader.dataset.to}`;
+        const edge = paths.find(
+          (path) =>
+            `${path.dataset.from}\u0000${path.dataset.relation}\u0000${path.dataset.to}` ===
+            key,
+        );
+        const anchor = leader.getPointAtLength(0);
+        let nearest = Infinity;
+        for (let sample = 0; sample <= 80; sample += 1) {
+          const point = edge.getPointAtLength(
+            (edge.getTotalLength() * sample) / 80,
+          );
+          nearest = Math.min(
+            nearest,
+            Math.hypot(anchor.x - point.x, anchor.y - point.y),
+          );
+        }
+        return nearest;
+      });
+      const labelBoxes = labels.map((label) => label.getBoundingClientRect());
+      const labelsOverlap = labelBoxes.some((box, index) =>
+        labelBoxes
+          .slice(index + 1)
+          .some(
+            (other) =>
+              box.right > other.left + 1 &&
+              box.left < other.right - 1 &&
+              box.bottom > other.top + 1 &&
+              box.top < other.bottom - 1,
+          ),
+      );
+      const boundaries = paths.map((path) => {
+        const start = path.getPointAtLength(0);
+        const end = path.getPointAtLength(path.getTotalLength());
+        const extent = (point, id) => {
+          const rect = document
+            .querySelector(`.explorer-node[data-id="${CSS.escape(id)}"] rect`)
+            .getBBox();
+          return Math.max(
+            Math.abs(point.x - (rect.x + rect.width / 2)) / (rect.width / 2),
+            Math.abs(point.y - (rect.y + rect.height / 2)) / (rect.height / 2),
+          );
+        };
+        return {
+          source: extent(start, path.dataset.from),
+          target: extent(end, path.dataset.to),
+          marker: path.getAttribute("marker-end"),
+        };
+      });
+      return {
+        expected,
+        actual,
+        labelRelations,
+        leaderRelations,
+        leaderAnchors,
+        labelsOverlap,
+        boundaries,
+      };
+    });
+    expect(graphEvidence.expected.length).toBeGreaterThan(8);
+    expect(graphEvidence.actual).toEqual(graphEvidence.expected);
+    expect(graphEvidence.labelRelations).toEqual(graphEvidence.expected);
+    expect(graphEvidence.leaderRelations).toEqual(graphEvidence.expected);
+    expect(
+      graphEvidence.leaderAnchors.every((distance) => distance < 1.5),
+    ).toBe(true);
+    expect(graphEvidence.labelsOverlap).toBe(false);
+    expect(
+      graphEvidence.boundaries.every(
+        ({ source, target, marker }) =>
+          source >= 0.99 &&
+          source <= 1.05 &&
+          target > 1.06 &&
+          target < 1.25 &&
+          marker === "url(#explorer-arrow)",
+      ),
+      JSON.stringify(graphEvidence.boundaries),
+    ).toBe(true);
+    expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
+    const oneHopCount = await page.locator(".explorer-node").count();
+    await page.getByRole("button", { name: "Expand neighborhood" }).click();
+    await playwrightExpect(
+      page.getByRole("button", { name: "Show one hop" }),
+    ).toBeVisible();
+    await expect
+      .poll(() => page.locator(".explorer-node").count())
+      .toBeGreaterThan(oneHopCount);
+    expect(await page.locator(".explorer-node").count()).toBeLessThanOrEqual(
+      120,
+    );
+    expect(await page.locator(".explorer-edge").count()).toBeLessThanOrEqual(
+      300,
+    );
+    await page.getByRole("button", { name: "Show one hop" }).click();
+    await expect
+      .poll(() => page.locator(".explorer-node").count())
+      .toBe(oneHopCount);
+    expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
+    await page.evaluate(() => {
+      location.hash = "#/explorer?a=light";
+    });
+    await expect
+      .poll(() => page.locator(".explorer-node").count())
+      .toBe(initialIds.length);
+    const dimTargetId = await page.evaluate(() => {
+      const { nodes, edges } = window.arcshapePublication.manifest;
+      const visibleIds = new Set(
+        [...document.querySelectorAll(".explorer-node")].map(
+          (node) => node.dataset.id,
+        ),
+      );
+      return nodes.find((node) => {
+        const neighbors = new Set(
+          edges
+            .filter((edge) => edge.from === node.id || edge.to === node.id)
+            .map((edge) => (edge.from === node.id ? edge.to : edge.from)),
+        );
+        const visibleNeighborCount = [...neighbors].filter((id) =>
+          visibleIds.has(id),
+        ).length;
+        return (
+          visibleIds.has(node.id) && visibleNeighborCount < visibleIds.size - 1
+        );
+      })?.id;
+    });
+    expect(dimTargetId).toBeTruthy();
+    const dimTarget = page.locator(`.explorer-node[data-id="${dimTargetId}"]`);
+    await dimTarget.hover();
+    await playwrightExpect(dimTarget).toHaveClass(/is-preview/);
+    await dimTarget.focus();
+    const lightContrast = await assertExplorerContrast("light");
+    const selectedHighlight = await highlightState();
+    expect(selectedHighlight.allMatch).toBe(true);
+    expect(selectedHighlight.highlighted).toBeGreaterThan(0);
+    expect(selectedHighlight.plain).toBeGreaterThan(0);
+    if (captureScreenshots)
+      await page.screenshot({
+        path: screenshot("1440-light-dimmed"),
+      });
+    await page.evaluate((id) => {
+      location.hash = window.arcshapePublication.artifactRoute(id) + "?a=light";
+    }, "arcshape:ADR-0000");
+    await playwrightExpect(
+      page.locator('.explorer-node[data-id="arcshape:ADR-0000"]'),
+    ).toHaveClass(/is-selected/);
+    await page.locator('.explorer-node[data-id="arcshape:ADR-0000"]').focus();
+    await page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]').hover();
+    const hoverHighlight = await highlightState();
+    expect(hoverHighlight.allMatch).toBe(true);
+    expect(hoverHighlight.highlighted).toBeGreaterThan(0);
+    expect(hoverHighlight.previewIds).toEqual(["arcshape:IF-RESERVE"]);
+    expect(hoverHighlight.selectedFocus).toMatchObject({
+      focused: true,
+      strokeWidth: "3px",
+    });
+    expect(
+      hoverHighlight.highlightedPairs.every((pair) =>
+        pair.includes("arcshape:IF-RESERVE"),
+      ),
+    ).toBe(true);
+    await page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]').focus();
+    await page.keyboard.press("ArrowRight");
+    const keyboardFocusedId = await page.evaluate(() =>
+      document.activeElement?.getAttribute("data-id"),
+    );
+    expect(keyboardFocusedId).toBeTruthy();
+    expect(keyboardFocusedId).not.toBe("arcshape:IF-RESERVE");
+    const keyboardHighlight = await highlightState();
+    expect(keyboardHighlight.allMatch).toBe(true);
+    expect(keyboardHighlight.highlighted).toBeGreaterThan(0);
+    expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
+    if (captureScreenshots)
+      await page.screenshot({
+        path: screenshot("1440-light-selected"),
+      });
+
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.getByRole("button", { name: "Dark", exact: true }).click();
+    await playwrightExpect(page.locator("html")).toHaveAttribute(
+      "data-appearance",
+      "dark",
+    );
+    await page.evaluate(() => {
+      location.hash = "#/explorer?a=dark";
+    });
+    await expect
+      .poll(() => page.locator(".explorer-node").count())
+      .toBe(initialIds.length);
+    await dimTarget.hover();
+    await dimTarget.focus();
+    const darkContrast = await assertExplorerContrast("dark");
+    if (captureScreenshots)
+      await page.screenshot({
+        path: screenshot("1920-dark-dimmed"),
+      });
+    await page.evaluate((id) => {
+      location.hash = window.arcshapePublication.artifactRoute(id) + "?a=dark";
+    }, "arcshape:ADR-0000");
+    await playwrightExpect(
+      page.locator('.explorer-node[data-id="arcshape:ADR-0000"]'),
+    ).toHaveClass(/is-selected/);
+    await page.locator('.explorer-node[data-id="arcshape:ADR-0000"]').focus();
+    const darkHighlight = await highlightState();
+    expect(darkHighlight.allMatch).toBe(true);
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-title"),
+    ).toBeVisible();
+    if (captureScreenshots)
+      await page.screenshot({
+        path: screenshot("1920-dark-selected"),
+      });
+
+    await page
+      .getByRole("combobox", { name: "Relationships" })
+      .selectOption("all");
+    await page.getByRole("combobox", { name: "Labels" }).selectOption("all");
+    await expect
+      .poll(() => page.locator(".explorer-edge-label.is-hidden").count())
+      .toBe(0);
+    const selectedNode = page.locator(".explorer-node.is-selected");
+    const selectedIdBeforeModes = await selectedNode.getAttribute("data-id");
+    const edgeKindsBeforeModes = await page
+      .locator(".explorer-edge")
+      .evaluateAll((edges) =>
+        [...new Set(edges.map((edge) => edge.dataset.kind))].sort(),
+      );
+    await selectedNode.focus();
+    await page.emulateMedia({ forcedColors: "active" });
+    const forcedColors = await page.evaluate(() => {
+      const selected = document.querySelector(".explorer-node.is-selected");
+      const rect = selected?.querySelector("rect");
+      const keyword = (value) => {
+        const probe = document.createElement("span");
+        probe.style.color = value;
+        document.body.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      };
+      const edges = [...document.querySelectorAll(".explorer-edge")];
+      const normalEdge = edges.find(
+        (edge) => !edge.classList.contains("is-highlight"),
+      );
+      const highlightedEdge = edges.find((edge) =>
+        edge.classList.contains("is-highlight"),
+      );
+      const labels = [...document.querySelectorAll(".explorer-edge-label")];
+      const normalLeader = document.querySelector(
+        ".explorer-edge-label-leader:not(.is-highlight)",
+      );
+      const highlightedLeader = document.querySelector(
+        ".explorer-edge-label-leader.is-highlight",
+      );
+      const relationCount = window.arcshapePublication.manifest.edges.filter(
+        (edge) =>
+          edge.from === selected?.dataset.id ||
+          edge.to === selected?.dataset.id,
+      ).length;
+      const edgeTypeStyles = Object.fromEntries(
+        ["composition", "runtime", "deployment", "reference"].map((kind) => [
+          kind,
+          edges.find((edge) => edge.dataset.kind === kind)
+            ? getComputedStyle(edges.find((edge) => edge.dataset.kind === kind))
+                .strokeDasharray
+            : null,
+        ]),
+      );
+      const legendTypeStyles = Object.fromEntries(
+        [...document.querySelectorAll(".explorer-legend i")].map((item) => [
+          item.dataset.kind,
+          getComputedStyle(item).borderTopStyle,
+        ]),
+      );
+      return {
+        active: matchMedia("(forced-colors: active)").matches,
+        selectedId: selected?.dataset.id,
+        selectedKind: selected?.dataset.kind,
+        selectedStroke: rect && getComputedStyle(rect).stroke,
+        highlightColor: keyword("Highlight"),
+        filter: rect && getComputedStyle(rect).filter,
+        strokeWidth: rect && getComputedStyle(rect).strokeWidth,
+        edgeCount: edges.length,
+        edgeStroke: normalEdge && getComputedStyle(normalEdge).stroke,
+        highlightedEdgeStroke:
+          highlightedEdge && getComputedStyle(highlightedEdge).stroke,
+        canvasText: keyword("CanvasText"),
+        highlightColorValue: keyword("Highlight"),
+        leaderStroke: normalLeader && getComputedStyle(normalLeader).stroke,
+        highlightedLeaderStroke:
+          highlightedLeader && getComputedStyle(highlightedLeader).stroke,
+        labelFill: labels[0] && getComputedStyle(labels[0]).fill,
+        canvasColor: keyword("Canvas"),
+        visibleLabels: labels.filter(
+          (label) => getComputedStyle(label).display !== "none",
+        ).length,
+        labelCount: labels.length,
+        labelsMatchRelations: labels.every(
+          (label) => label.textContent.trim() === label.dataset.relation,
+        ),
+        relationCount,
+        visibleRelationCount: document.querySelectorAll(
+          ".explorer-relation-list a",
+        ).length,
+        directionCount: document.querySelectorAll(
+          ".explorer-relation-list .direction",
+        ).length,
+        edgeKinds: [...new Set(edges.map((edge) => edge.dataset.kind))].sort(),
+        legendCount: document.querySelectorAll(".explorer-legend i").length,
+        edgeTypeStyles,
+        legendTypeStyles,
+      };
+    });
+    if (forcedColors.active) {
+      expect(forcedColors.selectedId).toBe(selectedIdBeforeModes);
+      expect(forcedColors.selectedKind).toBeTruthy();
+      expect(forcedColors.selectedStroke).toBe(forcedColors.highlightColor);
+      expect(forcedColors.filter).toBe("none");
+      expect(forcedColors.strokeWidth).toBe("3px");
+      expect(forcedColors.edgeStroke).toBe(forcedColors.canvasText);
+      expect(forcedColors.highlightedEdgeStroke).toBe(
+        forcedColors.highlightColorValue,
+      );
+      expect(forcedColors.leaderStroke).toBe(forcedColors.canvasText);
+      expect(forcedColors.highlightedLeaderStroke).toBe(
+        forcedColors.highlightColorValue,
+      );
+      expect(forcedColors.labelFill).toBe(forcedColors.canvasText);
+      expect(forcedColors.visibleLabels).toBe(forcedColors.labelCount);
+      expect(forcedColors.labelsMatchRelations).toBe(true);
+      expect(forcedColors.visibleRelationCount).toBe(
+        forcedColors.relationCount,
+      );
+      expect(forcedColors.directionCount).toBe(forcedColors.relationCount);
+      expect(forcedColors.edgeKinds).toEqual(edgeKindsBeforeModes);
+      expect(forcedColors.legendCount).toBe(4);
+      expect(
+        Object.values(forcedColors.edgeTypeStyles).some(
+          (strokeDasharray) => strokeDasharray !== null,
+        ),
+      ).toBe(true);
+      expect(forcedColors.legendTypeStyles.composition).toBe("solid");
+      expect(forcedColors.legendTypeStyles.runtime).toBe("dashed");
+      expect(forcedColors.legendTypeStyles.deployment).toBe("dotted");
+      if (captureScreenshots)
+        await page.screenshot({
+          path: screenshot("forced-colors"),
+        });
+    } else {
+      console.info(
+        `[explorer-forced-colors] ${browserLabel}: unverified; browser did not activate forced-colors emulation`,
+      );
+    }
+
+    await page.emulateMedia({ forcedColors: "none", reducedMotion: "reduce" });
+    const reducedMotion = await page.evaluate(() => {
+      const selected = document.querySelector(".explorer-node.is-selected");
+      const durations = [...document.querySelectorAll("*")].flatMap(
+        (element) => {
+          const style = getComputedStyle(element);
+          return [
+            ...style.transitionDuration.split(","),
+            ...style.animationDuration.split(","),
+          ].map((value) => {
+            const amount = Number.parseFloat(value);
+            return value.trim().endsWith("ms") ? amount : amount * 1000;
+          });
+        },
+      );
+      const selectedId = selected?.dataset.id;
+      return {
+        active: matchMedia("(prefers-reduced-motion: reduce)").matches,
+        forcedColors: matchMedia("(forced-colors: active)").matches,
+        selectedId,
+        selected: Boolean(selected),
+        edgeCount: document.querySelectorAll(".explorer-edge").length,
+        labelCount: document.querySelectorAll(".explorer-edge-label").length,
+        relationCount: window.arcshapePublication.manifest.edges.filter(
+          (edge) => edge.from === selectedId || edge.to === selectedId,
+        ).length,
+        visibleRelationCount: document.querySelectorAll(
+          ".explorer-relation-list a",
+        ).length,
+        directionCount: document.querySelectorAll(
+          ".explorer-relation-list .direction",
+        ).length,
+        edgeKinds: [
+          ...new Set(
+            [...document.querySelectorAll(".explorer-edge")].map(
+              (edge) => edge.dataset.kind,
+            ),
+          ),
+        ].sort(),
+        legendCount: document.querySelectorAll(".explorer-legend i").length,
+        longestMotionMs: Math.max(0, ...durations),
+      };
+    });
+    expect(reducedMotion.active).toBe(true);
+    expect(reducedMotion.forcedColors).toBe(false);
+    expect(reducedMotion.selectedId).toBe(selectedIdBeforeModes);
+    expect(reducedMotion.selected).toBe(true);
+    expect(reducedMotion.edgeCount).toBeGreaterThan(0);
+    expect(reducedMotion.labelCount).toBeGreaterThan(0);
+    expect(reducedMotion.visibleRelationCount).toBe(
+      reducedMotion.relationCount,
+    );
+    expect(reducedMotion.directionCount).toBe(reducedMotion.relationCount);
+    expect(reducedMotion.edgeKinds).toEqual(edgeKindsBeforeModes);
+    expect(reducedMotion.legendCount).toBe(4);
+    expect(reducedMotion.longestMotionMs).toBeLessThanOrEqual(0.001);
+    if (captureScreenshots)
+      await page.screenshot({
+        path: screenshot("reduced-motion"),
+      });
+    const darkLabelColor = await page
+      .locator(".explorer-node.is-selected text")
+      .first()
+      .evaluate((label) => getComputedStyle(label).fill);
+    await page.getByRole("button", { name: "Light", exact: true }).click();
+    await playwrightExpect(page.locator("html")).toHaveAttribute(
+      "data-appearance",
+      "light",
+    );
+    const reducedMotionInteraction = await page.evaluate(() => {
+      const selected = document.querySelector(".explorer-node.is-selected");
+      return {
+        selectedId: selected?.dataset.id,
+        labelColor: getComputedStyle(selected?.querySelector("text")).fill,
+        relationCount: document.querySelectorAll(".explorer-relation-list a")
+          .length,
+        directionCount: document.querySelectorAll(
+          ".explorer-relation-list .direction",
+        ).length,
+        edgeCount: document.querySelectorAll(".explorer-edge").length,
+        motionReduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      };
+    });
+    expect(reducedMotionInteraction.selectedId).toBe(selectedIdBeforeModes);
+    expect(reducedMotionInteraction.labelColor).not.toBe(darkLabelColor);
+    expect(reducedMotionInteraction.relationCount).toBe(
+      reducedMotion.relationCount,
+    );
+    expect(reducedMotionInteraction.directionCount).toBe(
+      reducedMotion.relationCount,
+    );
+    expect(reducedMotionInteraction.edgeCount).toBe(reducedMotion.edgeCount);
+    expect(reducedMotionInteraction.motionReduced).toBe(true);
+    await page.getByRole("button", { name: "Dark", exact: true }).click();
+    await playwrightExpect(page.locator("html")).toHaveAttribute(
+      "data-appearance",
+      "dark",
+    );
+    console.info(
+      `[explorer-special-rendered-states] ${browserLabel} ` +
+        JSON.stringify({
+          forcedColors: forcedColors.active
+            ? {
+                selectedStroke: forcedColors.selectedStroke,
+                edgeStroke: forcedColors.edgeStroke,
+                highlightedStroke: forcedColors.highlightedEdgeStroke,
+                visibleLabels: forcedColors.visibleLabels,
+                relationCount: forcedColors.visibleRelationCount,
+                directionCount: forcedColors.directionCount,
+              }
+            : "unverified: unsupported emulation",
+          reducedMotion: {
+            longestMotionMs: reducedMotion.longestMotionMs,
+            selectedId: reducedMotion.selectedId,
+            visibleRelations: reducedMotion.visibleRelationCount,
+            directionCount: reducedMotion.directionCount,
+            appearanceToggleRetainedSelection: true,
+          },
+          contrast: {
+            lightText: Math.min(...lightContrast.nodeTextRatios),
+            lightEdge: Math.min(...lightContrast.edgeRatios),
+            darkText: Math.min(...darkContrast.nodeTextRatios),
+            darkEdge: Math.min(...darkContrast.edgeRatios),
+          },
+        }),
+    );
+    await page.emulateMedia({
+      forcedColors: "none",
+      reducedMotion: "no-preference",
+    });
+
+    const previousRelationState = await page.evaluate(() => ({
+      id: document.querySelector(".explorer-node.is-selected")?.dataset.id,
+      search: document.querySelector(".explorer-field input")?.value ?? "",
+      checks: [...document.querySelectorAll('input[type="checkbox"]')].map(
+        (input) => ({ id: input.id, checked: input.checked }),
+      ),
+      appearance: document.documentElement.dataset.appearance,
+    }));
+    expect(previousRelationState.id).toBeTruthy();
+    const relationLink = page
+      .locator(".explorer-relation-list a[data-explorer-link]")
+      .first();
+    await playwrightExpect(relationLink).toBeVisible();
+    const relationTargetId =
+      await relationLink.getAttribute("data-explorer-link");
+    expect(relationTargetId).toBeTruthy();
+    expect(relationTargetId).not.toBe(previousRelationState.id);
+    const relationNode = manifest.nodes.find(
+      ({ id }) => id === relationTargetId,
+    );
+    expect(relationNode).toBeDefined();
+    const relationUnit = manifest.units.find(
+      ({ source }) => source === relationNode.source,
+    );
+    expect(relationUnit).toBeDefined();
+    const relationResource = await readFile(
+      join(publicationDirectory, manifest.resources[relationUnit.key]),
+      "utf8",
+    );
+    const relationPayload = JSON.parse(
+      relationResource
+        .slice(relationResource.indexOf(",") + 1)
+        .trim()
+        .replace(/\);\s*$/, ""),
+    );
+    expect(relationPayload.key).toBe(relationUnit.key);
+    expect(relationPayload.digest).toBe(relationUnit.digest);
+    await relationLink.click();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toHaveText(relationTargetId);
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-title"),
+    ).toHaveText(relationNode.title);
+    await expect
+      .poll(() =>
+        page
+          .locator(".explorer-detail .detail-body .doc-body")
+          .evaluate((body) => body.innerHTML),
+      )
+      .toBe(relationPayload.html);
+    await page.goBack();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toHaveText(previousRelationState.id);
+    await expect
+      .poll(() =>
+        page.evaluate(() => ({
+          id: document.querySelector(".explorer-node.is-selected")?.dataset.id,
+          search: document.querySelector(".explorer-field input")?.value ?? "",
+          checks: [...document.querySelectorAll('input[type="checkbox"]')].map(
+            (input) => ({ id: input.id, checked: input.checked }),
+          ),
+          appearance: document.documentElement.dataset.appearance,
+        })),
+      )
+      .toEqual(previousRelationState);
+
+    const hashBeforeOriginClose = await page.evaluate(() => location.hash);
+    await page.evaluate(() => {
+      location.hash =
+        window.arcshapePublication.artifactRoute("arcshape:IF-RESERVE") +
+        "?a=dark";
+    });
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toHaveText("arcshape:IF-RESERVE");
+    await page.getByRole("button", { name: "Close details" }).click();
+    await playwrightExpect
+      .poll(() =>
+        page.evaluate(() => document.activeElement?.getAttribute("data-id")),
+      )
+      .toBe("arcshape:IF-RESERVE");
+    await playwrightExpect(
+      page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]'),
+    ).toHaveAttribute("tabindex", "0");
+    await page.evaluate((hash) => {
+      location.hash = hash;
+    }, hashBeforeOriginClose);
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toHaveText(previousRelationState.id);
+
+    await page.setViewportSize({ width: 768, height: 1024 });
+    const mediumWidth = await page.evaluate(() => ({
+      page: document.documentElement.scrollWidth,
+      viewport: window.innerWidth,
+      detail: document.querySelector(".explorer-detail").getBoundingClientRect()
+        .width,
+    }));
+    expect(mediumWidth.page).toBeLessThanOrEqual(mediumWidth.viewport);
+    expect(mediumWidth.detail).toBeGreaterThan(500);
+    if (captureScreenshots)
+      await page.screenshot({
+        path: screenshot("768-dark-selected"),
+      });
+    if (captureScreenshots)
+      await page.locator(".explorer-detail").screenshot({
+        path: screenshot("768-dark-detail"),
+      });
+    await page.setViewportSize({ width: 360, height: 800 });
+    const mobileWidth = await page.evaluate(() => ({
+      page: document.documentElement.scrollWidth,
+      viewport: window.innerWidth,
+      workspace: getComputedStyle(document.querySelector(".explorer-workspace"))
+        .display,
+    }));
+    expect(mobileWidth.page).toBeLessThanOrEqual(mobileWidth.viewport);
+    expect(mobileWidth.workspace).toBe("flex");
+    await playwrightExpect(page.locator(".explorer-detail")).toBeVisible();
+    {
+      const touchPage = await browser.newPage({
+        viewport: { width: 360, height: 800 },
+        hasTouch: true,
+      });
+      const touchRequests = [];
+      const touchResponses = [];
+      const touchConsoleErrors = [];
+      const touchPageErrors = [];
+      const touchExternalRequests = [];
+      try {
+        touchPage.on("request", (request) => {
+          touchRequests.push(request.url());
+          if (
+            /^https?:/.test(request.url()) &&
+            !request.url().startsWith("http://127.0.0.1:")
+          )
+            touchExternalRequests.push(request.url());
+        });
+        touchPage.on("response", (response) =>
+          touchResponses.push({
+            url: response.url(),
+            status: response.status(),
+          }),
+        );
+        touchPage.on("console", (message) => {
+          if (message.type() === "error")
+            touchConsoleErrors.push(message.text());
+        });
+        touchPage.on("pageerror", (error) =>
+          touchPageErrors.push(error.message),
+        );
+        await touchPage.addInitScript(() => {
+          window.lastExplorerPointerType = null;
+          document.addEventListener(
+            "pointerdown",
+            (event) => {
+              window.lastExplorerPointerType = event.pointerType;
+            },
+            true,
+          );
+        });
+        await touchPage.goto(`${entryUrl}#/explorer?a=dark`, {
+          waitUntil: "domcontentloaded",
+        });
+        const touchNodeLocator = touchPage.locator(".explorer-node").first();
+        await playwrightExpect(touchNodeLocator).toBeVisible();
+        const initialTouchNodeCount = await touchPage
+          .locator(".explorer-node")
+          .count();
+        const touchTarget = await touchNodeLocator.getAttribute("data-id");
+        const touchNode = manifest.nodes.find(({ id }) => id === touchTarget);
+        expect(touchNode).toBeDefined();
+        await touchNodeLocator.evaluate((node) => {
+          node.scrollIntoView({ block: "center", inline: "center" });
+          for (
+            let ancestor = node.parentElement;
+            ancestor;
+            ancestor = ancestor.parentElement
+          ) {
+            const style = getComputedStyle(ancestor);
+            const canScrollY =
+              /(auto|scroll)/.test(style.overflowY) &&
+              ancestor.scrollHeight > ancestor.clientHeight;
+            const canScrollX =
+              /(auto|scroll)/.test(style.overflowX) &&
+              ancestor.scrollWidth > ancestor.clientWidth;
+            if (!canScrollY && !canScrollX) continue;
+            const nodeRect = node.getBoundingClientRect();
+            const ancestorRect = ancestor.getBoundingClientRect();
+            if (canScrollY && nodeRect.top < ancestorRect.top) {
+              ancestor.scrollTop -= ancestorRect.top - nodeRect.top + 2;
+            } else if (canScrollY && nodeRect.bottom > ancestorRect.bottom) {
+              ancestor.scrollTop += nodeRect.bottom - ancestorRect.bottom + 2;
+            }
+            if (canScrollX && nodeRect.left < ancestorRect.left)
+              ancestor.scrollLeft -= ancestorRect.left - nodeRect.left + 2;
+            else if (canScrollX && nodeRect.right > ancestorRect.right)
+              ancestor.scrollLeft += nodeRect.right - ancestorRect.right + 2;
+          }
+        });
+        const touchNodeViewport = await touchNodeLocator.evaluate((node) => {
+          const rect = node.getBoundingClientRect();
+          return {
+            top: rect.top,
+            bottom: rect.bottom,
+            left: rect.left,
+            right: rect.right,
+            width: window.innerWidth,
+            height: window.innerHeight,
+          };
+        });
+        expect(touchNodeViewport.top).toBeGreaterThanOrEqual(0);
+        expect(touchNodeViewport.bottom).toBeLessThanOrEqual(
+          touchNodeViewport.height,
+        );
+        expect(touchNodeViewport.left).toBeGreaterThanOrEqual(0);
+        expect(touchNodeViewport.right).toBeLessThanOrEqual(
+          touchNodeViewport.width,
+        );
+        const touchCenter = {
+          x: (touchNodeViewport.left + touchNodeViewport.right) / 2,
+          y: (touchNodeViewport.top + touchNodeViewport.bottom) / 2,
+        };
+        expect(
+          await touchNodeLocator.evaluate((node, point) => {
+            const target = document
+              .elementFromPoint(point.x, point.y)
+              ?.closest(".explorer-node");
+            return target?.getAttribute("data-id") === node.dataset.id;
+          }, touchCenter),
+        ).toBe(true);
+        const touchUnit = manifest.units.find(
+          ({ source }) => source === touchNode.source,
+        );
+        expect(touchUnit).toBeDefined();
+        const touchResourcePath = join(
+          publicationDirectory,
+          manifest.resources[touchUnit.key],
+        );
+        const touchResource = await readFile(touchResourcePath, "utf8");
+        const touchPayload = JSON.parse(
+          touchResource
+            .slice(touchResource.indexOf(",") + 1)
+            .trim()
+            .replace(/\);\s*$/, ""),
+        );
+        await touchPage.evaluate(() => {
+          window.lastExplorerPointerType = null;
+        });
+        await touchPage.touchscreen.tap(touchCenter.x, touchCenter.y);
+        await expect
+          .poll(() => touchPage.evaluate(() => window.lastExplorerPointerType))
+          .toBe("touch");
+        await playwrightExpect(
+          touchPage.locator(".explorer-detail .detail-id"),
+        ).toHaveText(touchTarget);
+        await playwrightExpect(
+          touchPage.locator(`.explorer-node[data-id="${touchTarget}"]`),
+        ).toHaveClass(/is-selected/);
+        await playwrightExpect(
+          touchPage.locator(".explorer-detail .detail-title"),
+        ).toHaveText(touchNode.title);
+        const selectedBody = touchPage.locator(
+          ".explorer-detail .detail-body .doc-body",
+        );
+        await expect
+          .poll(() => selectedBody.evaluate((body) => body.innerHTML))
+          .toBe(touchPayload.html);
+        const detailViewport = await touchPage
+          .locator(".explorer-detail .detail-title")
+          .evaluate((element) => {
+            const rect = element.getBoundingClientRect();
+            const headerBottom = document
+              .querySelector("header.site")
+              .getBoundingClientRect().bottom;
+            return {
+              top: rect.top,
+              bottom: rect.bottom,
+              height: window.innerHeight,
+              headerBottom,
+            };
+          });
+        expect(detailViewport.top).toBeGreaterThanOrEqual(
+          detailViewport.headerBottom,
+        );
+        expect(detailViewport.top).toBeLessThan(detailViewport.height);
+        expect(detailViewport.bottom).toBeGreaterThan(0);
+        if (captureScreenshots)
+          await touchPage.screenshot({
+            path: screenshot("360-dark-touch-selected"),
+          });
+        await touchPage.getByRole("button", { name: "Close details" }).tap();
+        await expect
+          .poll(() => touchPage.evaluate(() => window.lastExplorerPointerType))
+          .toBe("touch");
+        await playwrightExpect(
+          touchPage.locator(".explorer-detail h2"),
+        ).toHaveText("Choose a node");
+        await expect
+          .poll(() =>
+            touchPage.evaluate(() =>
+              document.activeElement?.getAttribute("data-id"),
+            ),
+          )
+          .toBe(touchTarget);
+        await playwrightExpect(touchPage.locator(".explorer-node")).toHaveCount(
+          initialTouchNodeCount,
+        );
+        if (captureScreenshots)
+          await touchPage.screenshot({
+            path: screenshot("360-dark-touch-center"),
+          });
+        const touchCspMeta = await touchPage
+          .locator('meta[http-equiv="Content-Security-Policy"]')
+          .getAttribute("content");
+        expect(touchCspMeta).toContain("script-src");
+        expect(touchExternalRequests).toEqual([]);
+        expect(touchPageErrors).toEqual([]);
+        expect(
+          touchConsoleErrors.filter((message) =>
+            /Content Security Policy|\bCSP\b/i.test(message),
+          ),
+        ).toEqual([]);
+        console.info(
+          "[explorer-touch-observation]",
+          JSON.stringify({
+            journey: journeyName,
+            browser: browserLabel,
+            browserVersion: browser.version(),
+            requests: touchRequests.length,
+            responses: touchResponses.map(({ status }) => status),
+            consoleErrors: touchConsoleErrors,
+            pageErrors: touchPageErrors,
+            cspMeta: touchCspMeta,
+            externalRequests: touchExternalRequests.length,
+          }),
+        );
+      } finally {
+        await touchPage.close();
+      }
+    }
+    const cspMeta = await page
+      .locator('meta[http-equiv="Content-Security-Policy"]')
+      .getAttribute("content");
+    expect(cspMeta).toContain("script-src");
+    expect(externalRequests).toEqual([]);
+    expect(pageErrors).toEqual([]);
+    expect(
+      consoleErrors.filter((message) =>
+        /Content Security Policy|\bCSP\b/i.test(message),
+      ),
+    ).toEqual([]);
+    const expectedRetryConsoleErrors = retrySourceUnit
+      ? consoleErrors.filter((message) =>
+          /503|synthetic source-unit failure/i.test(message),
+        )
+      : [];
+    console.info(
+      "[explorer-6.2-journey]",
+      JSON.stringify({
+        journey: journeyName,
+        transport: entryUrl.startsWith("file:") ? "file" : "static-http",
+        browser: browserLabel,
+        browserVersion: browser.version(),
+        nodeVersion: process.version,
+        manifest: {
+          schema: manifest.schema,
+          nodes: manifest.nodes.length,
+          edges: manifest.edges.length,
+          units: manifest.units.length,
+        },
+        viewports: ["1440x900", "1920x1080", "768x1024", "360x800"],
+        touch: "hasTouch context and real tap interaction",
+        requests: requests.length,
+        unitRequests,
+        responses: responses.map(({ status }) => status),
+        cspMeta,
+        externalRequests: externalRequests.length,
+        consoleErrors,
+        expectedRetryConsoleErrors,
+        pageErrors,
+        timingTargets: "unchanged; not measured by this interaction matrix",
+      }),
+    );
+  } finally {
+    await page.close();
+  }
+}
+
+async function verifyAnchorAndStaleRoute(browser, baseUrl) {
+  const page = await browser.newPage();
+  try {
+    await page.goto(`${baseUrl}index.html#/`, {
+      waitUntil: "domcontentloaded",
+    });
+    await page.locator(".section-card strong").first().waitFor();
+    const sectionOneRequest = page.waitForRequest((request) =>
+      /\/units\/[a-f0-9]{24}\.js$/.test(request.url()),
+    );
+    await page.evaluate(() => {
+      location.hash = "#/section/01/deep-anchor";
+    });
+    await sectionOneRequest;
+    await page.evaluate(() => {
+      location.hash = "#/section/02";
+    });
+    await playwrightExpect(page.locator("#content .doc-title")).toHaveText(
+      "Section 02",
+    );
+    await page.waitForTimeout(450);
+    await playwrightExpect(page.locator("#content .doc-title")).toHaveText(
+      "Section 02",
+    );
+    expect(await page.locator("#main").evaluate((main) => main.scrollTop)).toBe(
+      0,
+    );
+
+    await page.evaluate(() => {
+      location.hash = "#/section/01/deep-anchor";
+    });
+    await page.locator("#deep-anchor").waitFor();
+    await expect
+      .poll(() => page.locator("#main").evaluate((main) => main.scrollTop))
+      .toBeGreaterThan(20);
+  } finally {
+    await page.close();
+  }
+}
+
+function canonicalPublicationEdge(edge) {
+  if (edge.relation === "source") return [edge.from, "source.element", edge.to];
+  if (edge.relation === "destination")
+    return [edge.from, "destination.element", edge.to];
+  if (edge.relation === "relationship")
+    return [edge.from, `steps[${edge.index}].relationship`, edge.to];
+  return [edge.from, edge.relation, edge.to];
+}
+
+function sortRows(rows) {
+  return rows.map((row) => JSON.stringify(row)).sort();
+}
+
+async function verifyReaderPage(
+  browser,
+  entry,
+  artifactId,
+  folderMode,
+  expectUnitRequest = false,
+) {
+  const page = await browser.newPage();
+  const errors = [];
+  const externalRequests = [];
+  const unitRequests = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (request) => {
+    if (/\/units\/[a-f0-9]{24}\.js$/.test(request.url()))
+      unitRequests.push(request.url());
+    if (
+      /^https?:/.test(request.url()) &&
+      !request.url().startsWith("http://127.0.0.1:")
+    )
+      externalRequests.push(request.url());
+  });
+  await page.goto(`${entry}#/`, { waitUntil: "domcontentloaded" });
+  await page.locator(".section-card strong").first().waitFor();
+  const initialUnits = await page.evaluate(
+    () =>
+      performance
+        .getEntriesByType("resource")
+        .filter((entry) => /\/units\/[a-f0-9]{24}\.js$/.test(entry.name))
+        .length,
+  );
+  if (folderMode) expect(initialUnits).toBe(0);
+  await page.evaluate(() => {
+    location.hash = "#/section/01/deep-anchor";
+  });
+  await page.locator("#deep-anchor").waitFor();
+  await expect
+    .poll(() => page.locator("#main").evaluate((main) => main.scrollTop))
+    .toBeGreaterThan(20);
+  const route = `#/artifact/${encodeURIComponent(artifactId)}`;
+  await page.evaluate((hash) => {
+    location.hash = hash;
+  }, route);
+  await page
+    .locator(".doc-body")
+    .getByText(/Creates reservations and returns the stable result for retries/)
+    .waitFor();
+  if (expectUnitRequest) expect(unitRequests.length).toBeGreaterThan(0);
+  const publicationApi = await page.evaluate(
+    (id) => ({
+      schema: window.arcshapePublication.manifest.schema,
+      parsed: window.arcshapePublication.parseArtifactRoute(
+        window.arcshapePublication.artifactRoute(id),
+      ),
+    }),
+    artifactId,
+  );
+  expect(publicationApi).toEqual({
+    schema: "arcshape/publication-v1",
+    parsed: artifactId,
+  });
+  const unitsBeforeExplorer = await page.evaluate(
+    () =>
+      performance
+        .getEntriesByType("resource")
+        .filter((resource) => /\/units\/[a-f0-9]{24}\.js$/.test(resource.name))
+        .length,
+  );
+  await page.goto(`${entry}#/explorer`, { waitUntil: "domcontentloaded" });
+  await page.locator(".explorer-node").first().waitFor();
+  const explorerUnitsAfterRoute = await page.evaluate(
+    () =>
+      performance
+        .getEntriesByType("resource")
+        .filter((resource) => /\/units\/[a-f0-9]{24}\.js$/.test(resource.name))
+        .length,
+  );
+  expect(explorerUnitsAfterRoute).toBe(unitsBeforeExplorer);
+  expect(externalRequests).toEqual([]);
+  expect(
+    errors.filter((message) =>
+      /Content Security Policy|CSP|script/i.test(message),
+    ),
+  ).toEqual([]);
+  await page.close();
+}
+
+async function generatedFileContents(root) {
+  const values = [];
+  async function collect(directory) {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const path = join(directory, entry.name);
+      if (entry.isDirectory()) await collect(path);
+      else if (entry.isFile()) values.push(await readFile(path, "utf8"));
+    }
+  }
+  await collect(root);
+  return values;
+}

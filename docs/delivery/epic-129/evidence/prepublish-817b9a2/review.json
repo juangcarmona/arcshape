@@ -1,0 +1,43 @@
+{
+  "source": "817b9a2de54161decd38de06a4cf3d94f40747bc",
+  "nativeAll": {
+    "passed": 24,
+    "failed": 0
+  },
+  "strictCurrentChanges": {
+    "passed": 17,
+    "failed": 0
+  },
+  "citations": {
+    "totalDocuments": 72,
+    "currentDocuments": 72,
+    "bound": 69,
+    "exempt": 3,
+    "unclassified": 0,
+    "totalCitations": 698,
+    "current": 698,
+    "stale": 0,
+    "tampered": 0,
+    "unresolved": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+  "citationPopulationParity": {
+    "baseline": "../batch-06215b5/citations-a6107d4.json",
+    "baselineSha256": "ece864f7dd8d5634afbbdf010e467512ccaf5bd3cb05acf970f22a8dcc03daa8",
+    "compared": "Document records normalized by path and all citation fields except line number, preserving multiplicity. Discovery ordering is not treated as semantic. All698 match the retained full population.",
+    "normalizedPopulationSha256": "aeca6e38c96a9ffd529440ef5ab16e61469f106680cad7ddc792775a403d8370",
+    "currentRawReportSha256": "d25d47bd093cf8e114b774d07c221dc609e41c0f29e9b71891b2878a9611b6f8"
+  },
+  "scope": "Default validation passes24current specs/changes; strict mode passes17current changes. Global --all --strict retains the separately recorded legacy citation-length conflict. No rule/citation/policy waiver was applied.",
+  "raw": [
+    {
+      "file": "native-all.json",
+      "sha256": "f8b74751788d04b4e497c84d189a24846e9e8921b9c4f0cba57888243ba8c5d0"
+    },
+    {
+      "file": "native-changes-strict.json",
+      "sha256": "27196af0ef02536c27b1bb764e04a0b439e8a7ba96095317bcff163ac9c8bd3d"
+    }
+  ]
+}

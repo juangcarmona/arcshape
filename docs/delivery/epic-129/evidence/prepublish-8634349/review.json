@@ -1,0 +1,68 @@
+{
+  "source": "8634349d3c1af5274a2cda7861835957b7bc9bc6",
+  "static": "format, lint, typecheck and build all exit 0 after the integrated tests.",
+  "nativeAll": {
+    "totals": {
+      "items": 24,
+      "passed": 24,
+      "failed": 0
+    },
+    "byType": {
+      "change": {
+        "items": 17,
+        "passed": 17,
+        "failed": 0
+      },
+      "spec": {
+        "items": 7,
+        "passed": 7,
+        "failed": 0
+      }
+    }
+  },
+  "strictCurrentChanges": {
+    "totals": {
+      "items": 17,
+      "passed": 17,
+      "failed": 0
+    },
+    "byType": {
+      "change": {
+        "items": 17,
+        "passed": 17,
+        "failed": 0
+      }
+    }
+  },
+  "citations": {
+    "totalDocuments": 72,
+    "currentDocuments": 72,
+    "bound": 69,
+    "exempt": 3,
+    "unclassified": 0,
+    "totalCitations": 698,
+    "current": 698,
+    "stale": 0,
+    "tampered": 0,
+    "unresolved": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+  "citationPopulationParity": {
+    "baseline": "../prepublish-9eb2a2c/citations-current.json",
+    "comparison": "All document records and every citation field except line number, preserving multiplicity, exactly equal.",
+    "currentRaw": "/home/juan/.cache/arcshape-129-current-verification/citations-8634349.json",
+    "currentRawSha256": "84a9b4d142e78ea86afad2a141ede93545078c169314f7bc44b66568c40e23fc"
+  },
+  "raw": [
+    {
+      "file": "native-all.json",
+      "sha256": "570f3ff510a64e7dd33976364fd916cf144cbb372e160b5ca78523cbad3047a8"
+    },
+    {
+      "file": "native-changes-strict.json",
+      "sha256": "bd3fc6ec83a6eae7d11a72ca1bdc506720692d10975f121c1e5337137160a7d7"
+    }
+  ],
+  "limits": "Global --all --strict retains the separately recorded canonical requirement/citation length conflict. Final S/L protocol, hosted platform qualification and six actual readers remain open."
+}
