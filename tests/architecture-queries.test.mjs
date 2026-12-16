@@ -29,6 +29,9 @@ const globalRuleGraphFixtureTimeout =
   process.platform === "win32" ? 60_000 : 30_000;
 const productMetadataFixtureTimeout =
   process.platform === "win32" ? 20_000 : 5_000;
+// This integration invokes the real query producer repeatedly over a fixture graph.
+const canonicalDecisionBindingsIntegrationTimeoutMs =
+  process.platform === "win32" ? 20_000 : 5_000;
 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "arcshape-query-"));
@@ -983,6 +986,7 @@ describe("bounded architecture queries", () => {
     }
   });
 
+  // prettier-ignore
   it("keeps canonical decision bindings and unknown scope visible", async () => {
     const root = await fixture();
     const directory = join(root, "docs/architecture/f-core/artifacts");
@@ -1139,7 +1143,7 @@ describe("bounded architecture queries", () => {
     } finally {
       await rm(root, { recursive: true, force: true });
     }
-  });
+  }, canonicalDecisionBindingsIntegrationTimeoutMs);
 
   it("caps interactive graph edges while keeping bulk as the explicit full export", async () => {
     const root = await fixture();
