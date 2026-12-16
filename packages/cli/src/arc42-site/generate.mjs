@@ -30,6 +30,16 @@ import { prepareDiagrams } from "./prepare-diagrams.mjs";
 import { checkPreview } from "./native-previews.mjs";
 import { buildSnapshotHtml } from "./shell.mjs";
 import {
+  buildUnitResource,
+  createArchitecturePublication,
+} from "./publication.mjs";
+import {
+  loadFreshArchitectureGraph,
+  verifyArchitectureGraphSnapshot,
+} from "../architecture-artifacts/graph.mjs";
+import { verifyArchitectureCitations } from "../architecture-artifacts/citations/verify.mjs";
+import { sectionCoverageFor } from "../architecture-artifacts/index.mjs";
+import {
   parseNativeDiagram,
   renderNativeDiagrams,
 } from "./native-diagrams.mjs";
@@ -70,10 +80,12 @@ function parseArgs(argv) {
       arg === "--out" ||
       arg === "--title" ||
       arg === "--source-ref" ||
-      arg === "--site-base"
+      arg === "--site-base" ||
+      arg === "--status"
     ) {
       if (!argv[i + 1] || argv[i + 1].startsWith("--")) usage(1);
-      flags[arg.slice(2)] = argv[i + 1];
+      if (arg === "--status") (flags.status ??= []).push(argv[i + 1]);
+      else flags[arg.slice(2)] = argv[i + 1];
       i += 1;
     } else if (arg === "--help" || arg === "-h") {
       usage(0);
@@ -86,6 +98,17 @@ function parseArgs(argv) {
   const siteBase = flags["site-base"] ?? "/";
   if (!siteBase.startsWith("/") || !siteBase.endsWith("/"))
     throw new Error("--site-base must start and end with a slash");
+  const statuses = flags.status ?? ["current"];
+  if (
+    statuses.length === 0 ||
+    statuses.some(
+      (status) => !["current", "proposed", "superseded"].includes(status),
+    )
+  )
+    throw new Diagnostic(
+      "--status must be repeated with admitted states: current, proposed, superseded",
+    );
+  flags.status = [...new Set(statuses)];
   return { positional, flags };
 }
 
@@ -145,9 +168,26 @@ async function main() {
   if (!["auto", "mermaid"].includes(diagramEngine))
     throw new Diagnostic("--diagram-engine must be auto or mermaid");
 
+  const projectRoot = process.cwd();
+  const selected = await loadFreshArchitectureGraph(projectRoot, {
+    statuses: flags.status,
+  });
+  if (!selected.graph || !selected.scope) {
+    const details = (selected.diagnostics ?? [])
+      .map(({ file, code, message }) => `${file}: ${code}: ${message}`)
+      .join("\n  - ");
+    throw new Diagnostic(
+      `Architecture graph is invalid; publication was not generated${details ? `:\n  - ${details}` : "."}`,
+    );
+  }
+
   let docs;
   try {
-    docs = await loadDocs(docsDir, { root: process.cwd() });
+    docs = await loadDocs(docsDir, {
+      root: projectRoot,
+      scope: selected.scope,
+      statuses: flags.status,
+    });
   } catch (error) {
     if (error instanceof Diagnostic) {
       process.stderr.write(`arc42-snapshot: ${error.message}\n`);
@@ -298,6 +338,11 @@ async function main() {
 
   const revision = await gitRevision(docsDir);
   const sourceContext = await gitSourceContext(docsDir, flags["source-ref"]);
+  const docsRelativePath = relative(selected.scope.root, docsDir)
+    .split(sep)
+    .join("/");
+  const repositoryPath = (file) =>
+    [docsRelativePath, file].filter(Boolean).join("/");
   const toSourcePath = (file) =>
     sourceContext
       ? relative(sourceContext.root, join(docsDir, file)).split(sep).join("/")
@@ -346,6 +391,7 @@ async function main() {
       });
       supporting.push({
         route: document.route,
+        source: repositoryPath(document.file),
         relativeFile: document.relativeFile,
         title: document.title,
         description: document.description,
@@ -354,6 +400,7 @@ async function main() {
     }
     sectionsRendered.push({
       number: section.number,
+      source: repositoryPath(section.file),
       title: section.title,
       description: section.description,
       html: rendered.html,
@@ -361,9 +408,74 @@ async function main() {
     });
   }
 
+  const selectedDigests = new Map(
+    selected.scope.inventory.map((item) => [item.path, item.digest]),
+  );
+  const unitInputs = [
+    {
+      source: repositoryPath(docs.readme.file),
+      title: docs.readme.title,
+      summary: docs.readme.description,
+      html: readmeRendered.html,
+      digest: selectedDigests.get(repositoryPath(docs.readme.file)) ?? null,
+      sourceLink: toSourcePath(docs.readme.file),
+    },
+    ...docs.sections.flatMap((section, index) => [
+      {
+        source: repositoryPath(section.file),
+        title: section.title,
+        summary: section.description,
+        html: sectionsRendered[index].html,
+        digest: selectedDigests.get(repositoryPath(section.file)) ?? null,
+        sourceLink: toSourcePath(section.file),
+      },
+      ...section.supporting.map((document, documentIndex) => ({
+        source: repositoryPath(document.file),
+        title: document.title,
+        summary: document.description,
+        html: sectionsRendered[index].supporting[documentIndex].html,
+        digest: selectedDigests.get(repositoryPath(document.file)) ?? null,
+        sourceLink: toSourcePath(document.file),
+      })),
+    ]),
+  ];
+  const citationReport = await verifyArchitectureCitations({
+    root: projectRoot,
+  });
+  const coverage = sectionCoverageFor(
+    selected.scope.config,
+    selected.graph.nodes.map((node) => node.section).filter(Boolean),
+  );
+  const publication = createArchitecturePublication({
+    graph: selected.graph,
+    citationReport,
+    units: unitInputs,
+    statuses: selected.graph.lifecycleSelection?.statuses ?? flags.status,
+    capability: interactive ? "folder-interactive" : "self-contained",
+    sourceRevision: revision,
+    coverage,
+  });
+  if (interactive) {
+    for (const [key, unit] of publication.units)
+      generatedFiles.set(`units/${key}.js`, buildUnitResource(key, unit));
+    generatedFiles.set(
+      "publication.json",
+      `${JSON.stringify(publication.manifest, null, 2)}\n`,
+    );
+  }
+  const finalSnapshot = await verifyArchitectureGraphSnapshot({
+    graph: selected.graph,
+    scope: selected.scope,
+  });
+  if (!finalSnapshot.fresh)
+    throw new Diagnostic(
+      `Architecture sources changed while publishing; retry after edits settle (${(finalSnapshot.diagnostics ?? []).map((item) => item.code).join(", ") || "SOURCE_CHANGED"}).`,
+    );
+
   const html = `${generatedMarker}\n${buildSnapshotHtml({
     interactive,
     readme: {
+      source: repositoryPath(docs.readme.file),
       title: docs.readme.title,
       description: docs.readme.description,
       html: readmeRendered.html,
@@ -371,6 +483,8 @@ async function main() {
     sections: sectionsRendered,
     stackName,
     revision,
+    publication: publication.manifest,
+    publicationUnits: publication.units,
     brandImage: (
       await readFile(new URL("./arcshape-lockup.webp", import.meta.url))
     ).toString("base64"),

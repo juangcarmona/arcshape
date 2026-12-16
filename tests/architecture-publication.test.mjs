@@ -1,0 +1,553 @@
+import { createHash } from "node:crypto";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve, sep } from "node:path";
+import { execFileSync } from "node:child_process";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { afterEach, describe, expect, it } from "vitest";
+import { chromium, firefox } from "@playwright/test";
+import {
+  buildUnitResource,
+  createArchitecturePublication,
+  encodePublicationJson,
+  sourceUnitKey,
+} from "../packages/cli/src/arc42-site/publication.mjs";
+
+const graph = {
+  schema: "arcshape/graph-v1",
+  compilerVersion: "test-compiler",
+  contractVersion: "arcshape/v1",
+  scopeFingerprint: "scope-hash",
+  inventoryFingerprint: "inventory-hash",
+  roots: { architecture: ["docs/architecture"], consumer: ["openspec"] },
+  inventory: [
+    { path: "docs/architecture/01/BLK-a.md", roles: ["architecture"] },
+    { path: "openspec/private.md", roles: ["consumer"] },
+  ],
+  nodes: [
+    {
+      id: "arcshape:BLK-a",
+      localId: "BLK-a",
+      type: "building-block",
+      title: "A",
+      summary: "Summary",
+      status: "current",
+      section: "05",
+      source: "docs/architecture/01/BLK-a.md",
+      sourceDigest: "sha256-source",
+      applicability: {
+        appliesTo: { state: "unknown" },
+        decidesFor: { state: "unknown" },
+      },
+    },
+  ],
+  edges: [
+    {
+      from: "arcshape:BLK-a",
+      to: "arcshape:IF-a",
+      relation: "implements-interfaces",
+      source: "docs/architecture/01/BLK-a.md",
+      field: "implements-interfaces",
+      authored: true,
+      line: 12,
+    },
+    {
+      from: "arcshape:IF-a",
+      to: "arcshape:BLK-a",
+      relation: "implemented-by",
+      source: "docs/architecture/01/BLK-a.md",
+      field: "implements-interfaces",
+      authored: false,
+      line: 12,
+    },
+  ],
+};
+
+const repository = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const tempRoots = [];
+
+afterEach(async () => {
+  await Promise.all(
+    tempRoots
+      .splice(0)
+      .map((root) => rm(root, { recursive: true, force: true })),
+  );
+});
+
+describe("architecture publication projection", () => {
+  it("keeps graph identity, separate citation and navigation states, and no source bodies in metadata", () => {
+    const body = "<p>\u003c/script> private-body-sentinel</p>";
+    const publication = createArchitecturePublication({
+      graph,
+      citationReport: {
+        schema: "arcshape/citations-v1",
+        source: "memory",
+        citations: [
+          {
+            targetId: "arcshape:BLK-a",
+            status: "stale",
+            navigationStatus: "current",
+          },
+          {
+            targetId: "arcshape:BLK-a",
+            status: "current",
+            navigationStatus: "stale",
+          },
+        ],
+      },
+      units: [
+        {
+          source: "docs/architecture/01/BLK-a.md",
+          title: "A",
+          summary: "Summary",
+          digest: "sha256-source",
+          html: body,
+        },
+      ],
+      statuses: ["current"],
+      capability: "folder-interactive",
+    });
+
+    expect(publication.manifest.schema).toBe("arcshape/publication-v1");
+    expect(publication.manifest.nodes[0]).toMatchObject({
+      id: "arcshape:BLK-a",
+      unitKey: sourceUnitKey("docs/architecture/01/BLK-a.md"),
+      citations: {
+        states: { current: 1, stale: 1, missing: 0 },
+        navigationStates: { current: 1, stale: 1, missing: 0 },
+      },
+    });
+    expect(publication.manifest.edges.map((edge) => edge.authored)).toEqual([
+      true,
+      false,
+    ]);
+    expect(publication.manifest.coverage.citationStates).toMatchObject({
+      current: 1,
+      stale: 1,
+      malformed: 0,
+      unsupported: 0,
+      unavailable: 0,
+    });
+    expect(JSON.stringify(publication.manifest)).not.toContain(body);
+    expect(JSON.stringify(publication.manifest)).not.toContain("private.md");
+    expect(
+      publication.units.get(sourceUnitKey("docs/architecture/01/BLK-a.md"))
+        .html,
+    ).toBe(body);
+  });
+
+  it("orders canonical metadata deterministically and safely encodes executable unit resources", () => {
+    const left = createArchitecturePublication({
+      graph,
+      units: [
+        { source: "z.md", title: "Z", html: "<p>Z</p>" },
+        { source: "a.md", title: "A", html: "<p>A</p>" },
+      ],
+    });
+    const right = createArchitecturePublication({
+      graph: { ...graph, nodes: [...graph.nodes], edges: [...graph.edges] },
+      units: [
+        { source: "a.md", title: "A", html: "<p>A</p>" },
+        { source: "z.md", title: "Z", html: "<p>Z</p>" },
+      ],
+    });
+    expect(encodePublicationJson(left.manifest)).toBe(
+      encodePublicationJson(right.manifest),
+    );
+
+    const key = sourceUnitKey("docs/architecture/01/BLK-a.md");
+    const resource = buildUnitResource(key, { html: "</script><img src=x>" });
+    expect(resource).toContain(
+      `window.arcshapePublicationUnits.register("${key}"`,
+    );
+    expect(resource.toLowerCase()).not.toContain("</script>");
+    expect(createHash("sha256").update(key).digest("hex")).toHaveLength(64);
+  });
+
+  it("uses unique allowlisted resource paths for every publication unit", () => {
+    const publication = createArchitecturePublication({
+      graph,
+      units: [
+        { source: "docs/architecture/a.md", title: "A", html: "A" },
+        { source: "docs/architecture/b.md", title: "B", html: "B" },
+      ],
+    });
+    expect(Object.values(publication.manifest.resources)).toEqual(
+      Object.keys(publication.manifest.resources).map(
+        (key) => `units/${key}.js`,
+      ),
+    );
+    expect(new Set(Object.values(publication.manifest.resources)).size).toBe(2);
+  });
+});
+
+describe("generated publication contract", () => {
+  it("matches the admitted F-CORE graph and excludes consumer bodies in both build modes", async () => {
+    const root = await makeFcoreRepository();
+    const output = join(root, "published-folder");
+    const snapshot = join(root, "published.html");
+    buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      output,
+      "--site-base",
+      "/preview/docs/",
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+    ]);
+    buildSite(root, [
+      "--format",
+      "snapshot",
+      "--out",
+      snapshot,
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+    ]);
+    const manifest = JSON.parse(
+      await readFile(`${output}/publication.json`, "utf8"),
+    );
+    const resourceNames = await readdir(`${output}/units`);
+    const generatedHtml = await readFile(`${output}/index.html`, "utf8");
+    const dataText = generatedHtml.match(
+      /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
+    )?.[1];
+    const expected = JSON.parse(
+      await readFile(
+        join(
+          repository,
+          "packages/cli/src/templates/architecture/examples/f-core/expected-relations.json",
+        ),
+        "utf8",
+      ),
+    );
+    const compiled =
+      await import("../packages/cli/src/architecture-artifacts/graph.mjs");
+    const result = await compiled.compileArchitectureGraph(root);
+    const selected = compiled.selectArchitectureLifecycle(result.graph, {
+      statuses: ["current", "proposed", "superseded"],
+    }).graph;
+    expect(manifest.schema).toBe("arcshape/publication-v1");
+    expect(manifest.nodes.map((node) => node.id).sort()).toEqual(
+      expected.expectedIdentities.slice().sort(),
+    );
+    expect(
+      sortRows(
+        manifest.edges
+          .filter((edge) => edge.authored)
+          .map(canonicalPublicationEdge),
+      ),
+    ).toEqual(
+      sortRows(
+        expected.authoredEdges.map(([from, relation, to]) => [
+          `arcshape:${from}`,
+          relation,
+          `arcshape:${to}`,
+        ]),
+      ),
+    );
+    expect(manifest.nodes.map((node) => node.id)).toEqual(
+      selected.nodes.map((node) => node.id),
+    );
+    expect(
+      manifest.edges.map((edge) => [
+        edge.from,
+        edge.relation,
+        edge.to,
+        edge.authored,
+      ]),
+    ).toEqual(
+      selected.edges.map((edge) => [
+        edge.from,
+        edge.relation,
+        edge.to,
+        edge.authored,
+      ]),
+    );
+    expect(resourceNames).toEqual(
+      expect.arrayContaining(
+        Object.keys(manifest.resources).map((key) => `${key}.js`),
+      ),
+    );
+    expect(
+      JSON.parse(dataText).sections.every(
+        (section) => !Object.hasOwn(section, "html"),
+      ),
+    ).toBe(true);
+    expect(JSON.parse(dataText).units).toEqual({});
+    expect(manifest.coverage).toHaveProperty("citationStates");
+    expect(generatedHtml).toContain("script-src 'self'");
+    expect(
+      manifest.nodes.find((node) => node.id === "arcshape:ADR-0001").status,
+    ).toBe("proposed");
+    expect(
+      manifest.nodes.find((node) => node.id === "arcshape:ADR-0000").status,
+    ).toBe("superseded");
+    const allFiles = await generatedFileContents(output);
+    const snapshotHtml = await readFile(snapshot, "utf8");
+    expect(allFiles.join("\n") + snapshotHtml).not.toContain(
+      "consumer-body-secret",
+    );
+    expect(snapshotHtml).toContain('"schema":"arcshape/publication-v1"');
+    expect(snapshotHtml).not.toContain('script src="units/');
+
+    await exerciseGeneratedViews(
+      output,
+      snapshot,
+      manifest.nodes.find((node) => node.id === "arcshape:BLK-reservation").id,
+    );
+  }, 120_000);
+});
+
+async function makeFcoreRepository() {
+  const root = await mkdtemp(join(tmpdir(), "arcshape-139-fcore-"));
+  tempRoots.push(root);
+  const architecture = join(root, "docs/architecture");
+  await mkdir(architecture, { recursive: true });
+  await writeFile(
+    join(architecture, "README.md"),
+    "# F-CORE\n\nSynthetic architecture fixture.\n",
+  );
+  const sections = new Map();
+  for (let index = 1; index <= 12; index += 1) {
+    const number = String(index).padStart(2, "0");
+    const slug = `${number}-section-${number}`;
+    const directory = join(architecture, slug);
+    await mkdir(directory, { recursive: true });
+    await writeFile(
+      join(directory, "README.md"),
+      `---\ntitle: Section ${number}\narc42-section: "${number}"\ndescription: Synthetic section ${number}.\n---\n\n# Section ${number}\n`,
+    );
+    sections.set(number, directory);
+  }
+  const source = join(
+    repository,
+    "packages/cli/src/templates/architecture/examples/f-core/artifacts",
+  );
+  for (const name of await readdir(source)) {
+    if (!name.endsWith(".md")) continue;
+    const content = await readFile(join(source, name), "utf8");
+    const number = /^arc42-section:\s*["']?(\d{2})/m.exec(content)?.[1];
+    if (!number || !sections.has(number))
+      throw new Error(`Missing section for F-CORE artifact ${name}`);
+    const folder = join(sections.get(number), "f-core");
+    await mkdir(folder, { recursive: true });
+    await writeFile(join(folder, name), content);
+  }
+  await mkdir(join(root, "openspec"), { recursive: true });
+  await writeFile(
+    join(root, "openspec/private-consumer.md"),
+    "consumer-body-secret\n",
+  );
+  return root;
+}
+
+function buildSite(root, args) {
+  execFileSync(
+    process.execPath,
+    [
+      join(repository, "packages/cli/src/bin/arcshape.mjs"),
+      "site",
+      "build",
+      "--docs",
+      "docs/architecture",
+      ...args,
+      "--diagram-engine",
+      "mermaid",
+    ],
+    {
+      cwd: root,
+      env: {
+        ...process.env,
+        GITHUB_ACTIONS: "true",
+        PUPPETEER_SKIP_DOWNLOAD: "true",
+      },
+      stdio: "pipe",
+      timeout: 120_000,
+    },
+  );
+}
+
+async function exerciseGeneratedViews(folder, snapshot, artifactId) {
+  const server = createServer(async (request, response) => {
+    const url = new URL(request.url, "http://127.0.0.1");
+    const prefix = "/preview/docs/";
+    if (!url.pathname.startsWith(prefix)) {
+      response.writeHead(404);
+      response.end("Not found");
+      return;
+    }
+    const relative = url.pathname.slice(prefix.length) || "index.html";
+    const root = resolve(folder);
+    const snapshotRequest = relative === "snapshot.html";
+    const path = snapshotRequest ? resolve(snapshot) : resolve(root, relative);
+    const allowedRoot = snapshotRequest ? dirname(resolve(snapshot)) : root;
+    if (path !== allowedRoot && !path.startsWith(`${allowedRoot}${sep}`)) {
+      response.writeHead(404);
+      response.end("Not found");
+      return;
+    }
+    try {
+      const body = await readFile(path);
+      const type = path.endsWith(".js")
+        ? "text/javascript"
+        : path.endsWith(".json")
+          ? "application/json"
+          : "text/html";
+      response.writeHead(200, { "Content-Type": `${type}; charset=utf-8` });
+      response.end(body);
+    } catch {
+      response.writeHead(404);
+      response.end("Not found");
+    }
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const baseUrl = `http://127.0.0.1:${server.address().port}/preview/docs/`;
+  try {
+    for (const browserType of [chromium, firefox]) {
+      const browser = await browserType.launch({
+        headless: true,
+        args: browserType === chromium ? ["--no-sandbox"] : [],
+      });
+      try {
+        await verifyReaderPage(
+          browser,
+          `${baseUrl}index.html`,
+          artifactId,
+          true,
+          true,
+        );
+        await verifyReaderPage(
+          browser,
+          `${pathToFileURL(join(folder, "index.html")).href}`,
+          artifactId,
+          true,
+        );
+        await verifyReaderPage(
+          browser,
+          pathToFileURL(snapshot).href,
+          artifactId,
+          false,
+        );
+        await verifyReaderPage(
+          browser,
+          `${baseUrl}snapshot.html`,
+          artifactId,
+          false,
+        );
+      } finally {
+        await browser.close();
+      }
+    }
+  } finally {
+    server.close();
+    await once(server, "close");
+  }
+}
+
+function canonicalPublicationEdge(edge) {
+  if (edge.relation === "source") return [edge.from, "source.element", edge.to];
+  if (edge.relation === "destination")
+    return [edge.from, "destination.element", edge.to];
+  if (edge.relation === "relationship")
+    return [edge.from, `steps[${edge.index}].relationship`, edge.to];
+  return [edge.from, edge.relation, edge.to];
+}
+
+function sortRows(rows) {
+  return rows.map((row) => JSON.stringify(row)).sort();
+}
+
+async function verifyReaderPage(
+  browser,
+  entry,
+  artifactId,
+  folderMode,
+  expectUnitRequest = false,
+) {
+  const page = await browser.newPage();
+  const errors = [];
+  const externalRequests = [];
+  const unitRequests = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (request) => {
+    if (/\/units\/[a-f0-9]{24}\.js$/.test(request.url()))
+      unitRequests.push(request.url());
+    if (
+      /^https?:/.test(request.url()) &&
+      !request.url().startsWith("http://127.0.0.1:")
+    )
+      externalRequests.push(request.url());
+  });
+  await page.goto(`${entry}#/`, { waitUntil: "domcontentloaded" });
+  await page.locator(".section-card strong").first().waitFor();
+  const initialUnits = await page.evaluate(
+    () =>
+      performance
+        .getEntriesByType("resource")
+        .filter((entry) => /\/units\/[a-f0-9]{24}\.js$/.test(entry.name))
+        .length,
+  );
+  if (folderMode) expect(initialUnits).toBe(0);
+  const route = `#/artifact/${encodeURIComponent(artifactId)}`;
+  await page.evaluate((hash) => {
+    location.hash = hash;
+  }, route);
+  await page
+    .locator(".doc-body")
+    .getByText(/Creates reservations and returns the stable result for retries/)
+    .waitFor();
+  if (expectUnitRequest) expect(unitRequests.length).toBeGreaterThan(0);
+  const publicationApi = await page.evaluate(
+    (id) => ({
+      schema: window.arcshapePublication.manifest.schema,
+      parsed: window.arcshapePublication.parseArtifactRoute(
+        window.arcshapePublication.artifactRoute(id),
+      ),
+    }),
+    artifactId,
+  );
+  expect(publicationApi).toEqual({
+    schema: "arcshape/publication-v1",
+    parsed: artifactId,
+  });
+  expect(externalRequests).toEqual([]);
+  expect(
+    errors.filter((message) =>
+      /Content Security Policy|CSP|script/i.test(message),
+    ),
+  ).toEqual([]);
+  await page.close();
+}
+
+async function generatedFileContents(root) {
+  const values = [];
+  for (const name of await readdir(root, { withFileTypes: true })) {
+    if (name.isDirectory()) {
+      for (const child of await readdir(join(root, name.name)))
+        values.push(await readFile(join(root, name.name, child), "utf8"));
+    } else values.push(await readFile(join(root, name.name), "utf8"));
+  }
+  return values;
+}

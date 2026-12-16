@@ -1,0 +1,192 @@
+import { createHash } from "node:crypto";
+
+export const PUBLICATION_SCHEMA = "arcshape/publication-v1";
+export const CITATION_STATES = [
+  "current",
+  "stale",
+  "missing",
+  "malformed",
+  "unsupported",
+  "unavailable",
+];
+
+const NAVIGATION_STATES = ["current", "stale", "missing", "unavailable"];
+
+export function sourceUnitKey(source) {
+  return createHash("sha256").update(String(source)).digest("hex").slice(0, 24);
+}
+
+/** Build the disposable, deterministic view of the shared architecture graph. */
+export function createArchitecturePublication({
+  graph,
+  citationReport,
+  units = [],
+  statuses = ["current"],
+  capability = "snapshot",
+  sourceRevision,
+  rendererVersion = "arcshape-reader-v1",
+  coverage = null,
+}) {
+  if (!graph || graph.schema !== "arcshape/graph-v1")
+    throw new TypeError("Publication requires an arcshape/graph-v1 graph.");
+  const unitBySource = new Map(units.map((unit) => [unit.source, unit]));
+  const citationStates = summarizeCitations(citationReport);
+  const allowedUnits = units
+    .map(({ source, title, summary, html, digest, sourceLink }) => ({
+      key: sourceUnitKey(source),
+      source,
+      title,
+      summary: summary ?? "",
+      digest,
+      sourceLink,
+      html,
+    }))
+    .sort((a, b) => a.source.localeCompare(b.source, "en"));
+  const publishedUnits = new Map(allowedUnits.map((unit) => [unit.key, unit]));
+  const nodes = graph.nodes
+    .map((node) => ({
+      id: node.id,
+      localId: node.localId,
+      type: node.type,
+      title: node.title,
+      summary: node.summary,
+      status: node.status,
+      section: node.section,
+      source: node.source,
+      sourceDigest: node.sourceDigest,
+      applicability: node.applicability,
+      unitKey: unitBySource.has(node.source)
+        ? sourceUnitKey(node.source)
+        : null,
+      citations: citationStates.byTarget.get(node.id) ?? emptyCitationState(),
+    }))
+    .sort((a, b) => a.id.localeCompare(b.id, "en"));
+  const edges = graph.edges
+    .map((edge) => ({
+      from: edge.from,
+      to: edge.to,
+      relation: edge.relation,
+      source: edge.source,
+      field: edge.field,
+      authored: edge.authored,
+      ...(edge.line === undefined ? {} : { line: edge.line }),
+      ...(edge.endpoint === undefined ? {} : { endpoint: edge.endpoint }),
+      ...(edge.order === undefined ? {} : { order: edge.order }),
+      ...(edge.direction === undefined ? {} : { direction: edge.direction }),
+      ...(edge.index === undefined ? {} : { index: edge.index }),
+    }))
+    .sort((a, b) =>
+      `${a.from}\0${a.relation}\0${a.to}\0${a.source}\0${a.field}\0${a.authored}`.localeCompare(
+        `${b.from}\0${b.relation}\0${b.to}\0${b.source}\0${b.field}\0${b.authored}`,
+        "en",
+      ),
+    );
+  const resources = Object.fromEntries(
+    allowedUnits.map((unit) => [unit.key, `units/${unit.key}.js`]),
+  );
+  const manifest = {
+    schema: PUBLICATION_SCHEMA,
+    capability,
+    statuses: [...new Set(statuses)],
+    provenance: {
+      graphSchema: graph.schema,
+      compilerVersion: graph.compilerVersion,
+      contractVersion: graph.contractVersion,
+      graphScopeFingerprint: graph.scopeFingerprint,
+      graphInventoryFingerprint: graph.inventoryFingerprint,
+      sourceRevision: sourceRevision ?? null,
+      rendererVersion,
+    },
+    roots: graph.roots,
+    coverage: {
+      profile: coverage,
+      architectureSourceCount: graph.inventory.filter((item) =>
+        item.roles?.includes("architecture"),
+      ).length,
+      consumerSourceCount: graph.inventory.filter((item) =>
+        item.roles?.includes("consumer"),
+      ).length,
+      typedArtifactCount: nodes.length,
+      untypedArchitectureSourceCount: graph.inventory.filter(
+        (item) =>
+          item.roles?.includes("architecture") &&
+          item.classification === "untyped-source",
+      ).length,
+      missingSections: coverage?.missingSections ?? [],
+      unlistedSections: coverage?.unlistedSections ?? [],
+      citationStates: citationStates.counts,
+      navigationStates: citationStates.navigationCounts,
+      citationCount: citationStates.citationCount,
+      citationObservation: {
+        schema: citationReport?.schema ?? "arcshape/citations-v1",
+        source: citationReport?.source ?? null,
+        available: Boolean(citationReport && citationReport.source),
+      },
+    },
+    nodes,
+    edges,
+    units: allowedUnits.map(
+      ({ key, source, title, summary, digest, sourceLink }) => ({
+        key,
+        source,
+        title,
+        summary,
+        digest,
+        sourceLink: sourceLink ?? null,
+      }),
+    ),
+    resources,
+  };
+  return { manifest, units: publishedUnits };
+}
+
+function emptyCitationState() {
+  return {
+    states: Object.fromEntries(CITATION_STATES.map((state) => [state, 0])),
+    navigationStates: Object.fromEntries(
+      NAVIGATION_STATES.map((state) => [state, 0]),
+    ),
+  };
+}
+
+function summarizeCitations(report) {
+  const byTarget = new Map();
+  const counts = Object.fromEntries(CITATION_STATES.map((state) => [state, 0]));
+  const navigationCounts = Object.fromEntries(
+    NAVIGATION_STATES.map((state) => [state, 0]),
+  );
+  for (const citation of report?.citations ?? []) {
+    if (Object.hasOwn(counts, citation.status)) counts[citation.status] += 1;
+    if (Object.hasOwn(navigationCounts, citation.navigationStatus))
+      navigationCounts[citation.navigationStatus] += 1;
+    if (!citation.targetId) continue;
+    if (!byTarget.has(citation.targetId))
+      byTarget.set(citation.targetId, emptyCitationState());
+    const state = byTarget.get(citation.targetId);
+    if (Object.hasOwn(state.states, citation.status))
+      state.states[citation.status] += 1;
+    if (Object.hasOwn(state.navigationStates, citation.navigationStatus))
+      state.navigationStates[citation.navigationStatus] += 1;
+  }
+  return {
+    byTarget,
+    counts,
+    navigationCounts,
+    citationCount: report?.citations?.length ?? 0,
+  };
+}
+
+export function encodePublicationJson(value) {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}
+
+export function buildUnitResource(key, unit) {
+  if (!/^[a-f0-9]{24}$/.test(key))
+    throw new TypeError("Publication unit key is invalid.");
+  const body = encodePublicationJson({
+    key,
+    html: unit.html,
+    digest: unit.digest,
+  });
+  return `window.arcshapePublicationUnits.register(${JSON.stringify(key)},${body});\n`;
+}

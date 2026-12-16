@@ -10,6 +10,7 @@
 import { escapeHtml as esc } from "./render.mjs";
 import { createHash } from "node:crypto";
 import { nativeReaderStyle, nativeReaderScript } from "./native-viewer.mjs";
+import { sourceUnitKey } from "./publication.mjs";
 
 /* ------------------------------------------------------------------ */
 /* Design tokens: a calm engineering instrument in two appearances.   */
@@ -511,6 +512,70 @@ const script = String.raw`
   var DATA = JSON.parse(dataEl.textContent || '{}');
   var README = DATA.readme || {};
   var SECTIONS = DATA.sections || [];
+  var PUBLICATION = DATA.publication || null;
+  var UNIT_DATA = DATA.units || {};
+  var UNIT_RECORDS = {};
+  var UNIT_PENDING = {};
+  function isAllowedUnit(key) {
+    return !!(PUBLICATION && Object.prototype.hasOwnProperty.call(PUBLICATION.resources || {}, key));
+  }
+  function registerUnit(key, unit) {
+    if (!isAllowedUnit(key) || !unit || unit.key !== key || typeof unit.html !== 'string') return;
+    UNIT_RECORDS[key] = unit;
+    if (UNIT_PENDING[key]) {
+      UNIT_PENDING[key].resolve(unit);
+      delete UNIT_PENDING[key];
+    }
+  }
+  function loadUnit(key) {
+    if (!isAllowedUnit(key)) return Promise.reject(new Error('This source unit is not published.'));
+    if (UNIT_RECORDS[key]) return Promise.resolve(UNIT_RECORDS[key]);
+    if (UNIT_DATA[key] && typeof UNIT_DATA[key].html === 'string') {
+      UNIT_RECORDS[key] = UNIT_DATA[key];
+      return Promise.resolve(UNIT_RECORDS[key]);
+    }
+    if (UNIT_PENDING[key]) return UNIT_PENDING[key].promise;
+    var resource = (PUBLICATION.resources || {})[key];
+    if (typeof resource !== 'string' || resource !== 'units/' + key + '.js')
+      return Promise.reject(new Error('The publication resource mapping is invalid.'));
+    var scriptNode = doc.createElement('script');
+    var resolveUnit;
+    var rejectUnit;
+    var promise = new Promise(function (resolve, reject) {
+      resolveUnit = resolve;
+      rejectUnit = reject;
+    });
+    var settled = false;
+    UNIT_PENDING[key] = {
+      promise: promise,
+      resolve: function (unit) { settled = true; resolveUnit(unit); scriptNode.remove(); },
+    };
+    scriptNode.src = resource;
+    scriptNode.async = true;
+    scriptNode.onerror = function () {
+      if (settled) return;
+      delete UNIT_PENDING[key];
+      scriptNode.remove();
+      rejectUnit(new Error('The local source resource could not be loaded. Retry this route.'));
+    };
+    doc.head.appendChild(scriptNode);
+    return promise;
+  }
+  window.arcshapePublicationUnits = { register: registerUnit };
+  function artifactRoute(id) { return '#/artifact/' + encodeURIComponent(id); }
+  function parseArtifactRoute(route) {
+    var match = /^#\/artifact\/([^/?#]+)$/.exec(route || '');
+    if (!match) return null;
+    var id;
+    try { id = decodeURIComponent(match[1]); } catch (error) { return null; }
+    return PUBLICATION && PUBLICATION.nodes.some(function (node) { return node.id === id; }) ? id : null;
+  }
+  window.arcshapePublication = {
+    manifest: PUBLICATION,
+    loadUnit: loadUnit,
+    artifactRoute: artifactRoute,
+    parseArtifactRoute: parseArtifactRoute
+  };
   var byNumber = {};
   for (var i = 0; i < SECTIONS.length; i += 1) byNumber[SECTIONS[i].number] = SECTIONS[i];
 
@@ -526,19 +591,33 @@ const script = String.raw`
   var index = null;
   function buildIndex() {
     index = [];
-    var push = function (number, route, where, text) {
+    var push = function (number, route, where, text, unitKey) {
       var plain = text.replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ');
-      index.push({ number: number, route: route, where: where, text: plain });
+      index.push({ number: number, route: route, where: where, text: plain, unitKey: unitKey || null });
     };
-    push('', '#/', 'Overview', (README.title || '') + ' ' + (README.html || ''));
+    push('', '#/', 'Overview', (README.title || '') + ' ' + (README.description || '') + ' ' + (README.html || ''), README.unitKey);
     for (var i = 0; i < SECTIONS.length; i += 1) {
       var s = SECTIONS[i];
-      push(s.number, '#/section/' + s.number, s.title, s.title + ' ' + s.description + ' ' + (s.html || ''));
+      push(s.number, '#/section/' + s.number, s.title, s.title + ' ' + s.description + ' ' + (s.html || ''), s.unitKey);
       for (var d = 0; d < (s.supporting || []).length; d += 1) {
         var supporting = s.supporting[d];
-        push(s.number, supporting.route, supporting.title, supporting.title + ' ' + (supporting.description || '') + ' ' + (supporting.html || ''));
+        push(s.number, supporting.route, supporting.title, supporting.title + ' ' + (supporting.description || '') + ' ' + (supporting.html || ''), supporting.unitKey);
       }
     }
+    (PUBLICATION && PUBLICATION.nodes || []).forEach(function (node) {
+      push(node.section || '', artifactRoute(node.id), node.title, node.title + ' ' + (node.summary || '') + ' ' + node.type, node.unitKey);
+    });
+  }
+  function loadSearchBodies() {
+    var keys = (PUBLICATION && PUBLICATION.units || []).map(function (unit) { return unit.key; });
+    return Promise.all(keys.map(function (key) { return loadUnit(key).catch(function () { return null; }); })).then(function () {
+      index = null;
+      buildIndex();
+      index.forEach(function (entry) {
+        var record = entry.unitKey && UNIT_RECORDS[entry.unitKey];
+        if (record) entry.text += ' ' + record.html;
+      });
+    });
   }
   function search(query) {
     if (!index) buildIndex();
@@ -702,10 +781,73 @@ const script = String.raw`
       host.appendChild(box);
       return;
     }
-    if (supportingMatch) {
-      var document = supportingMatch.document;
-      renderDoc(host, document.title, document.description, document.html || '', section, document);
-    } else renderDoc(host, section.title, section.description, section.html || '');
+    var document = supportingMatch ? supportingMatch.document : section;
+    if (!PUBLICATION) {
+      if (supportingMatch)
+        renderDoc(host, document.title, document.description, document.html || '', section, document);
+      else renderDoc(host, section.title, section.description, section.html || '');
+      return;
+    }
+    var requestId = routeRequestId;
+    loadUnit(document.unitKey).then(function (unit) {
+      if (requestId !== routeRequestId) return;
+      if (supportingMatch)
+        renderDoc(host, document.title, document.description, unit.html, section, document);
+      else renderDoc(host, section.title, section.description, unit.html);
+    }).catch(function (error) { if (requestId === routeRequestId) showRouteError(host, error.message); });
+  }
+
+  function showRouteError(host, message) {
+    clear(host);
+    var box = el('div', 'doc');
+    box.appendChild(el('h2', 'doc-title', 'Source unavailable'));
+    box.appendChild(el('p', null, message));
+    var retry = doc.createElement('button');
+    retry.type = 'button';
+    retry.textContent = 'Retry';
+    retry.addEventListener('click', go);
+    box.appendChild(retry);
+    host.appendChild(box);
+  }
+
+  function showExplorer(host) {
+    clear(host);
+    host.appendChild(el('h2', 'doc-title', 'Architecture artifacts'));
+    var list = el('ol', 'artifact-list');
+    (PUBLICATION && PUBLICATION.nodes || []).forEach(function (node) {
+      var item = el('li');
+      var link = doc.createElement('a');
+      link.href = artifactRoute(node.id);
+      link.textContent = node.title + ' · ' + node.id;
+      item.appendChild(link);
+      item.appendChild(el('span', 'artifact-meta', ' ' + node.type + ' · ' + node.status));
+      list.appendChild(item);
+    });
+    host.appendChild(list);
+  }
+
+  function showArtifact(host, id, requestId) {
+    var node = PUBLICATION.nodes.find(function (candidate) { return candidate.id === id; });
+    if (!node) { showRouteError(host, 'This artifact is not included in this publication.'); return; }
+    loadUnit(node.unitKey).then(function (unit) {
+      if (requestId !== routeRequestId) return;
+      renderDoc(host, node.title, node.summary, unit.html);
+      var article = host.querySelector('article');
+      var source = PUBLICATION.units.find(function (candidate) { return candidate.key === node.unitKey; });
+      if (source && source.sourceLink) {
+        var sourceLink = doc.createElement('a');
+        sourceLink.href = source.sourceLink;
+        sourceLink.textContent = 'Source';
+        sourceLink.className = 'source-link';
+        article.insertBefore(sourceLink, article.querySelector('.doc-body'));
+      }
+      var returnLink = doc.createElement('a');
+      returnLink.href = '#/explorer';
+      returnLink.textContent = 'Back to artifacts';
+      article.insertBefore(returnLink, article.querySelector('.doc-body'));
+    }).catch(function (error) {
+      if (requestId === routeRequestId) showRouteError(host, error.message);
+    });
   }
 
   /* ---------- Sidebar state ---------- */
@@ -774,14 +916,20 @@ const script = String.raw`
   }
 
   /* ---------- Router ---------- */
+  var routeRequestId = 0;
   function go() {
+    routeRequestId += 1;
     var hash = location.hash || '#/';
     var host = doc.getElementById('content');
     var route = hash.split('?')[0];
+    var artifactId = parseArtifactRoute(route);
     var m = /^#\/section\/(\d{2})(?:\/(.*))?$/.exec(route);
     var supportingMatch = m ? findSupporting(byNumber[m[1]], route) : null;
-    if (m) showSection(host, m[1], supportingMatch);
-    else showOverview(host);
+    if (artifactId) showArtifact(host, artifactId, routeRequestId);
+    else if (route === '#/explorer') showExplorer(host);
+    else if (m) showSection(host, m[1], supportingMatch);
+    else if (route === '#/' || route === '') showOverview(host);
+    else showRouteError(host, 'This route is not included in the publication.');
     syncNav(m ? (supportingMatch ? supportingMatch.document.route : '#/section/' + m[1]) : '#/', supportingMatch ? supportingMatch.document : null);
     var anchor = supportingMatch ? supportingMatch.anchor : m ? m[2] || '' : /^#\/([^/]*)$/.exec(route);
     if (!m) anchor = anchor ? anchor[1] : '';
@@ -819,6 +967,9 @@ const script = String.raw`
     input.value = '';
     runSearch('');
     input.focus();
+    loadSearchBodies().then(function () {
+      if (!dlg.hidden) runSearch(input.value);
+    });
   }
   function closeFind() {
     doc.getElementById('find').hidden = true;
@@ -1004,6 +1155,8 @@ export function buildSnapshotHtml({
   revision,
   brandImage,
   interactive = false,
+  publication = null,
+  publicationUnits = new Map(),
 }) {
   const pageScript = script + (interactive ? `\n${nativeReaderScript}` : "");
   const brandMark = brandImage
@@ -1040,18 +1193,46 @@ export function buildSnapshotHtml({
     readme: {
       title: readme.title,
       description: readme.description,
-      html: readme.html,
+      ...(publication
+        ? {
+            source: readme.source,
+            unitKey: sourceUnitKey(readme.source ?? ""),
+          }
+        : { html: readme.html }),
     },
     sections: preparedSections.map((s) => ({
       number: s.number,
       title: s.title,
       description: s.description,
-      html: s.html,
-      supporting: s.supporting ?? [],
+      ...(publication
+        ? { source: s.source, unitKey: sourceUnitKey(s.source ?? "") }
+        : { html: s.html }),
+      supporting: (s.supporting ?? []).map((document) =>
+        publication
+          ? {
+              ...document,
+              unitKey: sourceUnitKey(document.source ?? ""),
+              html: undefined,
+            }
+          : document,
+      ),
       category: sectionCategory(s.number),
       icon: sectionIcon(s.number),
       code: SECTION_CODES[Number(s.number) - 1] || "SEC",
     })),
+    publication,
+    units: interactive
+      ? {}
+      : Object.fromEntries(
+          [...publicationUnits.entries()].map(([key, unit]) => [
+            key,
+            {
+              key,
+              html: unit.html,
+              digest: unit.digest,
+            },
+          ]),
+        ),
   };
 
   const lines = [
@@ -1060,7 +1241,8 @@ export function buildSnapshotHtml({
     "<head>",
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; ${interactive ? "frame-src 'self'; " : ""}script-src 'sha256-${createHash("sha256").update(`\n${pageScript}\n`).digest("base64")}'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">`,
+    '<link rel="icon" href="data:,">',
+    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; ${interactive ? "frame-src 'self'; " : ""}script-src ${interactive ? "'self' " : ""}'sha256-${createHash("sha256").update(`\n${pageScript}\n`).digest("base64")}'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">`,
     '<meta name="color-scheme" content="light dark">',
     `<title>ArcShape — ${esc(stackName)} arc42 Architecture Snapshot</title>`,
     `<style>\n${style}\n${nativeReaderStyle}\n</style>`,
@@ -1072,7 +1254,7 @@ export function buildSnapshotHtml({
     `<h1><a class="brand-home" href="https://arcshape.dev" target="_blank" rel="noopener noreferrer" aria-label="ArcShape public site">${brandMark}<span class="brand-title">ArcShape</span></a></h1>`,
     `<span class="project-context" title="${esc(stackName)} · arc42">${esc(stackName)} · arc42</span>`,
     revisionShort,
-    '<nav class="primary-nav" aria-label="Primary navigation"><a href="#/" data-route="#/">Overview</a></nav>',
+    `<nav class="primary-nav" aria-label="Primary navigation"><a href="#/" data-route="#/">Overview</a>${publication?.nodes?.length ? ' <a href="#/explorer" data-route="#/explorer">Artifacts</a>' : ""}</nav>`,
     '<span class="spacer"></span>',
     '<div class="appearance" role="group" aria-label="Appearance">',
     '  <button type="button" data-appearance-set="auto" aria-pressed="true">Auto</button>',
@@ -1101,6 +1283,14 @@ export function buildSnapshotHtml({
     '<main id="main">',
     '  <div id="content"></div>',
     `<noscript><style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe{display:none!important}</style><nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>${[readme, ...preparedSections].map((document, i) => `<article id="static-${i}"><h1>${esc(document.title)}</h1>${document.html}${(document.supporting ?? []).map((s) => `<section><h2>${esc(s.title)}</h2>${s.html}</section>`).join("")}</article>`).join("")}</noscript>`,
+    publication?.nodes?.length
+      ? `<noscript><nav aria-label="Static artifacts"><h2>Architecture artifacts</h2><ol>${publication.nodes.map((node) => `<li><a href="#static-artifact-${esc(node.localId)}">${esc(node.title)} · ${esc(node.id)}</a></li>`).join("")}</ol></nav>${publication.nodes
+          .map((node) => {
+            const unit = publicationUnits.get(node.unitKey);
+            return `<article id="static-artifact-${esc(node.localId)}"><h1>${esc(node.title)}</h1><p>${esc(node.summary || "")}</p>${unit?.html || "<p>Source body is unavailable in this publication.</p>"}<p><a href="#">Back to architecture documents</a></p></article>`;
+          })
+          .join("")}</noscript>`
+      : "",
     "</main>",
     "</div>",
     '<div class="dlg" id="find" role="dialog" aria-modal="true" aria-labelledby="find-title" hidden>',
