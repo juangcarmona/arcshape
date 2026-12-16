@@ -1,0 +1,43 @@
+{
+  "repository": { "fullName": "juangcarmona/arcshape", "id": 1421716074 },
+  "source": "008d64b91293d447f89b15d79e6bddc5fb6c2c3a",
+  "executedSource": "d2218e4647674ffcfa3d872edacc437f90299e5f",
+  "sourceBinding": "Only the unpublished final commit message was corrected after execution. Both revisions have the same tree; the query test blob is 3078b83e5f7076027252119bc0e9df18113d6d11.",
+  "cliTree": "8a6036a1e509023502337117ec94b9dcf50c03f3",
+  "runtimeBinding": "CLI source is unchanged from PR152 head f2c4973. This increment changes only ordinary functional tests and this receipt.",
+  "reviewedAuthors": {
+    "deploymentContext": "ecbf1396d8bc4681a523ab9e08ecb0a529eb4b8c",
+    "decisionCompleteness": "3d4f82255bd851ae300d65e9d144be57ef47da6f",
+    "shallowHistory": "214caff3b157c5ae84c54308f9a9ebca083354ed",
+    "interfaceContext": "d61b344e7208aee697dfc4b8a5cb8ce7d71b8a5f"
+  },
+  "review": "Sol READY for each frozen author source; root integrated and replayed the complete changed query test file.",
+  "rootChecks": {
+    "command": "npm test -- tests/architecture-queries.test.mjs",
+    "passed": 70,
+    "files": 1,
+    "seconds": 71.06,
+    "platform": "Linux x64",
+    "node": "22.22.1",
+    "privateLog": "/home/juan/.cache/arcshape-133-context-root/combined-query.log",
+    "sha256": "2663cc2460db7ea7584c668bfe9b653b5197d33c50fe0835912ba92350830dc2",
+    "quality": [
+      "changed-file Prettier",
+      "changed-file ESLint",
+      "TypeScript",
+      "diff whitespace",
+      "commit conventions"
+    ]
+  },
+  "acceptance": {
+    "A04-AC2": "Production deployment selection checks independent deployment/software/target/environment identities, located authored/inverse edges and type filters. Unrelated concept bodies stay absent.",
+    "A04-AC4": "The canonical F-CORE interface query reconstructs the exact ten current artifacts within the default16KiB page bound. Independent authored paths locate owner, implementation, connection, runtime, concept, constraint, current ADR, quality and risk; historical/unrelated artifacts stay absent.",
+    "A04-AC8": "An isolated graph first yields reviewComplete=true with current pinned evidence. A successful4KiB response omitting the whole required ADR makes completeness false; a physical code-evidence edit changes freshness without changing the architecture snapshot or authored pin. Unpinned evidence also stays unverified/incomplete.",
+    "A08-AC4": "A real depth-one local clone lacks the independently recorded older commit. Available HEAD comparison succeeds; absent history is explicit/incomplete. Both preserve dirty/staged/hidden/untracked/ignored files, cache bytes and Git HEAD/index/refs/status. The fixture owns its unique temporary parent and uses native path expectations."
+  },
+  "limits": [
+    "This is functional source verification, not installed or full OS/Node qualification for the new tests.",
+    "The shallow case does not qualify promisor objects, no-lazy-fetch capability or the complete historical adapter matrix.",
+    "No complete impact issue, performance target, real-reader acceptance, release eligibility or stable publication is claimed."
+  ]
+}
