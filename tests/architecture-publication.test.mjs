@@ -5,6 +5,7 @@ import {
   readFile,
   readdir,
   rm,
+  symlink,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -14,7 +15,11 @@ import { createServer } from "node:http";
 import { once } from "node:events";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { chromium, firefox } from "@playwright/test";
+import {
+  chromium,
+  expect as playwrightExpect,
+  firefox,
+} from "@playwright/test";
 import {
   buildUnitResource,
   createArchitecturePublication,
@@ -220,6 +225,39 @@ describe("generated publication contract", () => {
     const html = await readFile(join(output, "index.html"), "utf8");
     expect(manifest.nodes).toEqual([]);
     expect(html).toContain("Selected custom reader");
+
+    await symlink(
+      join(root, "examples/custom-reader"),
+      join(root, "custom-reader-alias"),
+      "dir",
+    );
+    const aliasOutput = join(output, "alias-site");
+    buildSite(
+      root,
+      ["--format", "interactive", "--out", aliasOutput],
+      "custom-reader-alias",
+    );
+    const aliasManifest = JSON.parse(
+      await readFile(join(aliasOutput, "publication.json"), "utf8"),
+    );
+    expect(aliasManifest.units).toHaveLength(13);
+    expect(aliasManifest.units.every((unit) => unit.key && unit.digest)).toBe(
+      true,
+    );
+    expect(aliasManifest.units[0].source).toMatch(/^examples\/custom-reader\//);
+
+    await mkdir(join(root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(root, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\narchitecture-roots: [docs/architecture]\nconsumer-roots: [openspec]\n",
+    );
+    expect(() =>
+      buildSite(
+        root,
+        ["--format", "interactive", "--out", join(output, "configured")],
+        "examples/custom-reader",
+      ),
+    ).toThrow(/ARTIFACT_SCHEMA_INVALID/);
   }, 120_000);
 
   it("matches the admitted F-CORE graph and excludes consumer bodies in both build modes", async () => {
@@ -537,9 +575,13 @@ async function verifyAnchorAndStaleRoute(browser, baseUrl) {
     await page.evaluate(() => {
       location.hash = "#/section/02";
     });
-    await expect(page.locator("#content .doc-title")).toHaveText("Section 02");
+    await playwrightExpect(page.locator("#content .doc-title")).toHaveText(
+      "Section 02",
+    );
     await page.waitForTimeout(450);
-    await expect(page.locator("#content .doc-title")).toHaveText("Section 02");
+    await playwrightExpect(page.locator("#content .doc-title")).toHaveText(
+      "Section 02",
+    );
     expect(await page.locator("#main").evaluate((main) => main.scrollTop)).toBe(0);
 
     await page.evaluate(() => {

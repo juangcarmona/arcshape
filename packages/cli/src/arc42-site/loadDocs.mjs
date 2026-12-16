@@ -50,8 +50,6 @@ export function isOutsideRoot(path, pathApi = { sep, isAbsolute }) {
 }
 
 async function resolveDocsRelative(scope, docsDir, requestedPath) {
-  if (!isOutsideRoot(requestedPath, posix)) return requestedPath;
-
   let realDocsDir;
   try {
     realDocsDir = await realpath(docsDir);
@@ -392,6 +390,7 @@ export async function loadDocs(docsDir, options = {}) {
     parent === "docs" ? grandparent : parent || basename(docsDir);
 
   return {
+    sourceRoot: docsRelative,
     readme: {
       file: readmeName,
       title: String(
@@ -411,35 +410,10 @@ export async function loadDocs(docsDir, options = {}) {
  * architecture root; project configuration and explicit roots stay intact.
  */
 export async function loadReaderScope(docsDir, projectRoot, scopeOptions = {}) {
-  docsDir = resolve(docsDir);
-  projectRoot = resolve(projectRoot);
-  const sourceScope = await loadProjectScope(projectRoot, scopeOptions);
-  let docsRelative = relative(projectRoot, docsDir).split(sep).join("/");
-  try {
-    docsRelative = relative(sourceScope.root, await realpath(docsDir))
-      .split(sep)
-      .join("/");
-  } catch {
-    // Keep the requested path so the ordinary reader diagnostics explain it.
-  }
-  const hasExplicitRoots =
-    scopeOptions.roots?.length || sourceScope.config?.["architecture-roots"];
-  const alreadySelectedReaderRoot =
-    sourceScope.roots?.length === 1 && sourceScope.roots[0] === docsRelative;
-  if (
-    !hasExplicitRoots &&
-    !alreadySelectedReaderRoot &&
-    !sourceScope.configDiagnostics?.length &&
-    docsRelative &&
-    !docsRelative.startsWith("../") &&
-    docsRelative !== ".."
-  ) {
-    return loadProjectScope(projectRoot, {
-      ...scopeOptions,
-      roots: [docsRelative],
-    });
-  }
-  return sourceScope;
+  return loadProjectScope(resolve(projectRoot), {
+    ...scopeOptions,
+    readerDocsDir: resolve(docsDir),
+  });
 }
 
 async function readSectionDirectory(

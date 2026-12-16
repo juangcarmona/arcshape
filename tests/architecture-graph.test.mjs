@@ -356,6 +356,35 @@ describe("architecture graph inventory and index", () => {
     }
   });
 
+  it("re-evaluates configured roots when verifying an implicit reader snapshot", async () => {
+    const root = await project();
+    try {
+      const readerRoot = join(root, "examples/custom-reader");
+      await mkdir(join(readerRoot, "01-purpose"), { recursive: true });
+      await writeFile(join(readerRoot, "01-purpose/current.md"), block("custom"));
+      const snapshot = await loadFreshArchitectureGraph(root, {
+        scopeOptions: { readerDocsDir: readerRoot },
+      });
+      expect(snapshot.scope.roots).toEqual(["examples/custom-reader"]);
+
+      await mkdir(join(root, ".arcshape"), { recursive: true });
+      await writeFile(
+        join(root, ".arcshape/config.yaml"),
+        "schema: arcshape/v1\narchitecture-roots: [docs/architecture]\n",
+      );
+      expect(
+        await verifyArchitectureGraphSnapshot(snapshot, root, {
+          readerDocsDir: readerRoot,
+        }),
+      ).toMatchObject({
+        fresh: false,
+        diagnostics: [expect.objectContaining({ code: "SOURCE_CHANGED" })],
+      });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("reads declared repository evidence outside source roots through the guarded graph reader", async () => {
     const root = await project();
     const bytes = Buffer.from([0, 0xff, 0x0a, 0x42]);

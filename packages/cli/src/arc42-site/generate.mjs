@@ -19,7 +19,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { createHash } from "node:crypto";
 import { resolve, join, dirname, relative, sep } from "node:path";
-import { loadDocs, loadReaderScope, Diagnostic } from "./loadDocs.mjs";
+import { loadDocs, Diagnostic } from "./loadDocs.mjs";
 import {
   renderMarkdown,
   extractMermaidSources,
@@ -169,10 +169,9 @@ async function main() {
     throw new Diagnostic("--diagram-engine must be auto or mermaid");
 
   const projectRoot = process.cwd();
-  const readerScope = await loadReaderScope(docsDir, projectRoot);
   const selected = await loadFreshArchitectureGraph(projectRoot, {
     statuses: flags.status,
-    scopeOptions: { roots: readerScope.roots },
+    scopeOptions: { readerDocsDir: docsDir },
   });
   if (!selected.graph || !selected.scope) {
     const details = (selected.diagnostics ?? [])
@@ -340,11 +339,8 @@ async function main() {
 
   const revision = await gitRevision(docsDir);
   const sourceContext = await gitSourceContext(docsDir, flags["source-ref"]);
-  const docsRelativePath = relative(selected.scope.root, docsDir)
-    .split(sep)
-    .join("/");
   const repositoryPath = (file) =>
-    [docsRelativePath, file].filter(Boolean).join("/");
+    [docs.sourceRoot, file].filter(Boolean).join("/");
   const toSourcePath = (file) =>
     sourceContext
       ? relative(sourceContext.root, join(docsDir, file)).split(sep).join("/")
@@ -443,7 +439,7 @@ async function main() {
   ];
   const citationReport = await verifyArchitectureCitations({
     root: projectRoot,
-    scopeOptions: { roots: selected.scope.roots },
+    scopeOptions: { readerDocsDir: docsDir },
   });
   const coverage = sectionCoverageFor(
     selected.scope.config,
@@ -469,7 +465,7 @@ async function main() {
   const finalSnapshot = await verifyArchitectureGraphSnapshot({
     graph: selected.graph,
     scope: selected.scope,
-  });
+  }, projectRoot, { readerDocsDir: docsDir });
   if (!finalSnapshot.fresh)
     throw new Diagnostic(
       `Architecture sources changed while publishing; retry after edits settle (${(finalSnapshot.diagnostics ?? []).map((item) => item.code).join(", ") || "SOURCE_CHANGED"}).`,

@@ -254,7 +254,9 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
   const roots = normalizeRoots(
     options.roots?.length
       ? options.roots
-      : (config["architecture-roots"] ?? ["docs/architecture"]),
+      : (config["architecture-roots"] ?? [
+          await implicitReaderRoot(root, options.readerDocsDir),
+        ]),
   );
   const consumerRoots = normalizeRoots(
     config["consumer-roots"] ?? ["docs", "openspec"],
@@ -487,6 +489,19 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
     roots,
     consumerRoots,
   };
+}
+
+async function implicitReaderRoot(root, readerDocsDir) {
+  if (!readerDocsDir) return "docs/architecture";
+  try {
+    const docsPath = await realpath(readerDocsDir);
+    const docsRelative = relative(root, docsPath).split(sep).join("/");
+    return docsRelative && docsRelative !== ".." && !docsRelative.startsWith("../")
+      ? docsRelative
+      : "docs/architecture";
+  } catch {
+    return "docs/architecture";
+  }
 }
 
 export async function readScopedSource(scope, item) {
@@ -1222,6 +1237,7 @@ export async function loadFreshArchitectureGraph(
 export async function verifyArchitectureGraphSnapshot(
   snapshot,
   root = snapshot?.scope?.root,
+  scopeOptions = {},
 ) {
   const graph = snapshot?.graph;
   const observedScope = snapshot?.scope;
@@ -1252,9 +1268,7 @@ export async function verifyArchitectureGraphSnapshot(
         },
       ],
     };
-  const current = await loadProjectScope(root, {
-    roots: observedScope.roots,
-  });
+  const current = await loadProjectScope(root, scopeOptions);
   const diagnostics = scopeDiagnostics(current);
   if (diagnostics.length) return { fresh: false, scope: current, diagnostics };
   if (
