@@ -23,7 +23,10 @@ import {
   RELATIONSHIPS,
 } from "./index.mjs";
 import { computeArchitectureDigestV1 } from "./citations/digest-v1.mjs";
-import { createSourceExclusionMatcher } from "./source-exclusions.mjs";
+import {
+  createSourceExclusionMatcher,
+  DEFAULT_SOURCE_EXCLUSIONS,
+} from "./source-exclusions.mjs";
 
 const CACHE_VERSION = 2;
 const CITATION_REFERENCES_VERSION = 1;
@@ -31,6 +34,9 @@ const CITATION_REFERENCE_PARSER_VERSION =
   "arcshape-native-citation-locations-v1";
 const GRAPH_COMPILER_VERSION = "a03-2";
 const SOURCE_CHECK_BATCH_SIZE = 32;
+const DEFAULT_EXCLUDED_SUBTREES = DEFAULT_SOURCE_EXCLUSIONS.filter((pattern) =>
+  /\/\*\*(?:\/\*)?$/.test(pattern),
+).map((pattern) => pattern.replace(/\/\*\*(?:\/\*)?$/, ""));
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 function architectureDigestFromRawBytes(bytes, rawHash) {
   return bytes.indexOf(0x0d) === -1
@@ -49,16 +55,23 @@ function inventoryIdentity(inventory) {
   }));
 }
 function scopeFingerprint(scope) {
-  return sha256(
-    Buffer.from(
-      JSON.stringify({
-        roots: { architecture: scope.roots, consumer: scope.consumerRoots },
-        config: scope.config,
-        compiler: GRAPH_COMPILER_VERSION,
-        contract: CONTRACT_VERSION,
-      }),
-    ),
-  );
+  const identity = {
+    roots: { architecture: scope.roots, consumer: scope.consumerRoots },
+    config: scope.config,
+    compiler: GRAPH_COMPILER_VERSION,
+    contract: CONTRACT_VERSION,
+  };
+  if (
+    scope.supplementaryRoots?.length ||
+    scope.supplementaryFiles?.length ||
+    scope.blockedSupplementaryPaths?.length
+  )
+    identity.supplementary = {
+      roots: scope.supplementaryRoots,
+      files: scope.supplementaryFiles,
+      blocked: scope.blockedSupplementaryPaths,
+    };
+  return sha256(Buffer.from(JSON.stringify(identity)));
 }
 function referenceIdentity(value) {
   if (typeof value === "string")
@@ -261,10 +274,38 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
           await implicitReaderRoot(root, options.readerDocsDir),
         ]),
   );
-  const consumerRoots = normalizeRoots(
+  const configuredConsumerRoots = normalizeRoots(
     config["consumer-roots"] ?? ["docs", "openspec"],
   );
+  const supplementaryRoots = normalizeRoots(options.supplementaryRoots ?? []);
+  const supplementaryFiles = normalizeSourceFiles(
+    options.supplementaryFiles ?? [],
+    traversalDiagnostics,
+  );
+  const consumerWalkRoots = normalizeRoots([
+    ...configuredConsumerRoots,
+    ...supplementaryRoots,
+  ]);
   const matcher = createSourceExclusionMatcher(config);
+  const excludedSubtrees = [
+    ...DEFAULT_EXCLUDED_SUBTREES,
+    ...(Array.isArray(config.exclusions) ? config.exclusions : [])
+      .filter(
+        (pattern) => typeof pattern === "string" && !pattern.startsWith("!"),
+      )
+      .filter((pattern) => /\/\*\*(?:\/\*)?$/.test(pattern))
+      .map((pattern) => pattern.replace(/\/\*\*(?:\/\*)?$/, "")),
+  ];
+  const isExcluded = (path) =>
+    matcher.ignores(path) ||
+    excludedSubtrees.some(
+      (excludedRoot) => path === excludedRoot || inside(excludedRoot, path),
+    );
+  const blockedSupplementaryPaths = new Set();
+  const isSupplementarySelection = (path) =>
+    supplementaryFiles.includes(path) ||
+    supplementaryRoots.some((selection) => inside(selection, path));
+  const consumerRoots = consumerWalkRoots;
   const files = new Map();
   const visited = new Set();
   const directoryAliases = new Map();
@@ -348,7 +389,10 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
     const candidates = entries.flatMap((entry) => {
       const path = resolve(current, entry.name);
       const rel = slash(relative(root, path));
-      return matcher.ignores(rel) ? [] : [{ entry, path }];
+      if (!isExcluded(rel)) return [{ entry, path }];
+      if (isSupplementarySelection(rel))
+        blockedSupplementaryPaths.add(entry.isDirectory() ? rel : rel);
+      return [];
     });
     for (
       let start = 0;
@@ -405,7 +449,7 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
   const selectedRoots = [];
   for (const [role, values] of [
     ["architecture", roots],
-    ["consumer", consumerRoots],
+    ["consumer", consumerWalkRoots],
   ])
     for (const value of values) {
       const path = resolve(root, value);
@@ -416,6 +460,14 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
           field: "path",
           message: "Source root escapes the repository.",
         });
+        continue;
+      }
+      if (
+        role === "consumer" &&
+        supplementaryRoots.includes(value) &&
+        isExcluded(value)
+      ) {
+        blockedSupplementaryPaths.add(value);
         continue;
       }
       let candidate;
@@ -446,6 +498,44 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
   for (const role of Object.keys(resolvedRoots))
     resolvedRoots[role] = [...new Set(resolvedRoots[role])];
   for (const { role, path } of selectedRoots) await visit(path, role);
+  for (const sourcePath of supplementaryFiles) {
+    const path = resolve(root, sourcePath);
+    if (matcher.ignores(sourcePath)) {
+      blockedSupplementaryPaths.add(sourcePath);
+      continue;
+    }
+    try {
+      const candidate = await resolveContainedPath(root, path, {
+        rejectSymlinks: true,
+      });
+      if (!candidate.info || !candidate.targetInfo?.isFile()) {
+        traversalFailure(
+          "SOURCE_PATH_NOT_FILE",
+          path,
+          "An explicit supplementary source is not a regular file.",
+        );
+        continue;
+      }
+      if (!candidate.realPath || !inside(root, candidate.realPath)) {
+        traversalFailure(
+          "SOURCE_SCOPE_ESCAPE",
+          path,
+          "An explicit supplementary source resolves outside the repository.",
+        );
+        continue;
+      }
+      files.set(path, new Set([...(files.get(path) ?? []), "consumer"]));
+    } catch (error) {
+      traversalFailure(
+        error.message === "PATH_ESCAPE"
+          ? "SOURCE_SYMLINK_ESCAPE"
+          : "SOURCE_PATH_UNSAFE",
+        path,
+        `An explicit supplementary source could not be resolved safely (${error.message}).`,
+      );
+    }
+  }
+  resolvedRoots.consumer = [...new Set(resolvedRoots.consumer)];
   const ordered = [...files.keys()].sort((a, b) =>
     slash(relative(root, a)).localeCompare(slash(relative(root, b)), "en"),
   );
@@ -491,7 +581,48 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
     inventory,
     roots,
     consumerRoots,
+    supplementaryRoots,
+    supplementaryFiles,
+    blockedSupplementaryPaths: [...blockedSupplementaryPaths].sort((a, b) =>
+      a.localeCompare(b, "en"),
+    ),
   };
+}
+
+function normalizeSourceFiles(values, diagnostics) {
+  if (!Array.isArray(values)) {
+    diagnostics.push({
+      code: "SOURCE_ROOT_INVALID",
+      file: ".arcshape/config.yaml",
+      field: "supplementaryFiles",
+      message:
+        "Explicit supplementary files must be a list of repository-relative paths.",
+    });
+    return [];
+  }
+  const selected = new Set();
+  for (const value of values) {
+    const path = typeof value === "string" ? slash(value) : "";
+    if (
+      typeof value !== "string" ||
+      !path.trim() ||
+      isAbsolute(value) ||
+      isAbsolute(path) ||
+      path.split("/").some((part) => !part || part === "." || part === "..") ||
+      !/\.md$/i.test(path)
+    ) {
+      diagnostics.push({
+        code: "SOURCE_ROOT_ESCAPE",
+        file: typeof value === "string" ? value : ".arcshape/config.yaml",
+        field: "supplementaryFiles",
+        message:
+          "Explicit supplementary files must be normalized repository-relative Markdown paths.",
+      });
+      continue;
+    }
+    selected.add(path);
+  }
+  return [...selected].sort((a, b) => a.localeCompare(b, "en"));
 }
 
 async function implicitReaderRoot(root, readerDocsDir) {
@@ -512,6 +643,14 @@ async function implicitReaderRoot(root, readerDocsDir) {
 export async function readScopedSource(scope, item) {
   if (!scope?.root || !item?.path || !Array.isArray(item.roles))
     throw new Error("SOURCE_SCOPE_INVALID");
+  const sourcePath = slash(item.path);
+  if (
+    createSourceExclusionMatcher(scope.config).ignores(sourcePath) ||
+    DEFAULT_EXCLUDED_SUBTREES.some((excludedRoot) =>
+      inside(excludedRoot, sourcePath),
+    )
+  )
+    throw new Error("SOURCE_SCOPE_EXCLUDED");
   const path = resolve(scope.root, item.path);
   const source = await resolveContainedPath(scope.root, path);
   if (!source.info || !source.targetInfo?.isFile() || !source.realPath)
@@ -520,7 +659,9 @@ export async function readScopedSource(scope, item) {
     ...(item.roles.includes("architecture") ? (scope.roots ?? []) : []),
     ...(item.roles.includes("consumer") ? (scope.consumerRoots ?? []) : []),
   ];
-  let allowed = false;
+  let allowed =
+    item.roles.includes("consumer") &&
+    (scope.supplementaryFiles ?? []).includes(item.path);
   for (const rootPath of roleRoots) {
     const rootTarget = await resolveContainedPath(
       scope.root,
@@ -859,7 +1000,14 @@ function scopesMatch(left, right) {
       JSON.stringify(inventoryIdentity(right.inventory)) &&
     JSON.stringify(left.config) === JSON.stringify(right.config) &&
     JSON.stringify(left.roots) === JSON.stringify(right.roots) &&
-    JSON.stringify(left.consumerRoots) === JSON.stringify(right.consumerRoots)
+    JSON.stringify(left.consumerRoots) ===
+      JSON.stringify(right.consumerRoots) &&
+    JSON.stringify(left.supplementaryRoots) ===
+      JSON.stringify(right.supplementaryRoots) &&
+    JSON.stringify(left.supplementaryFiles) ===
+      JSON.stringify(right.supplementaryFiles) &&
+    JSON.stringify(left.blockedSupplementaryPaths) ===
+      JSON.stringify(right.blockedSupplementaryPaths)
   );
 }
 

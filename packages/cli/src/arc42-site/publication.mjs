@@ -80,10 +80,17 @@ export function projectAllowedArchitectureUnits({
   inventory,
   graph,
   units = [],
+  includeSelections = [],
+  blockedSelections = [],
 }) {
-  if (!Array.isArray(inventory) || !Array.isArray(units))
+  if (
+    !Array.isArray(inventory) ||
+    !Array.isArray(units) ||
+    !Array.isArray(includeSelections) ||
+    !Array.isArray(blockedSelections)
+  )
     throw new TypeError(
-      "Allowed-unit projection requires inventory and units.",
+      "Allowed-unit projection requires inventory, units and include selections.",
     );
   if (!graph || !Array.isArray(graph.nodes))
     throw new TypeError("Allowed-unit projection requires the selected graph.");
@@ -94,6 +101,7 @@ export function projectAllowedArchitectureUnits({
   );
   const seen = new Set();
   const projected = [];
+  const includedPaths = new Set();
   for (const unit of units) {
     if (!unit || typeof unit.source !== "string")
       throw new TypeError("Every rendered unit must have a source path.");
@@ -101,8 +109,14 @@ export function projectAllowedArchitectureUnits({
       throw new TypeError(`Rendered source unit is duplicated: ${unit.source}`);
     seen.add(unit.source);
     const source = inventoryByPath.get(unit.source);
-    if (!source?.roles?.includes("architecture")) continue;
+    const architecture = source?.roles?.includes("architecture") === true;
+    const supplementary =
+      !architecture &&
+      source?.roles?.includes("consumer") === true &&
+      isExplicitlyIncluded(unit.source, includeSelections);
+    if (!architecture && !supplementary) continue;
     if (
+      architecture &&
       source.classification === "typed-artifact" &&
       !selectedNodeBySource.has(unit.source)
     )
@@ -113,8 +127,14 @@ export function projectAllowedArchitectureUnits({
       );
     projected.push({
       ...unit,
+      role: architecture ? "architecture" : "supplementary",
       digest: unit.digest ?? source.digest ?? null,
     });
+    if (
+      (architecture || supplementary) &&
+      isExplicitlyIncluded(unit.source, includeSelections)
+    )
+      includedPaths.add(unit.source);
   }
 
   const represented = new Set(projected.map((unit) => unit.source));
@@ -123,12 +143,52 @@ export function projectAllowedArchitectureUnits({
     .map((node) => ({ id: node.id, source: node.source }))
     .sort((left, right) => left.id.localeCompare(right.id, "en"));
 
+  const selections = includeSelections.map((selection) => {
+    const path = selection?.path;
+    if (typeof path !== "string")
+      throw new TypeError("Every include selection must have a path.");
+    const matched = [...includedPaths].filter((source) =>
+      selection.kind === "directory"
+        ? source === path || source.startsWith(`${path}/`)
+        : source === path,
+    );
+    return {
+      path,
+      kind: selection.kind,
+      selected: matched.length,
+      blocked: blockedSelections.filter((blocked) =>
+        selection.kind === "directory"
+          ? blocked === path || blocked.startsWith(`${path}/`)
+          : blocked === path,
+      ),
+      state: (() => {
+        const blocked = blockedSelections.some((item) =>
+          selection.kind === "directory"
+            ? item === path || item.startsWith(`${path}/`)
+            : item === path,
+        );
+        if (matched.length && blocked) return "partially-blocked";
+        if (matched.length) return "selected";
+        return blocked ? "blocked" : "empty";
+      })(),
+    };
+  });
   return {
     units: projected.sort((left, right) =>
       left.source.localeCompare(right.source, "en"),
     ),
     unsupported,
+    includeSelections: selections,
   };
+}
+
+function isExplicitlyIncluded(source, selections) {
+  return selections.some((selection) =>
+    selection?.kind === "file"
+      ? selection.path === source
+      : selection?.kind === "directory" &&
+        (selection.path === source || source.startsWith(`${selection.path}/`)),
+  );
 }
 
 /** Build the disposable, deterministic view of the shared architecture graph. */

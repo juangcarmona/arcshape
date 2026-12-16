@@ -78,6 +78,62 @@ async function withCitationReadHook(path, hook, run) {
 }
 
 describe("architecture graph inventory and index", () => {
+  it("keeps explicit supplementary files exact and reports excluded selections", async () => {
+    const root = await project();
+    try {
+      await mkdir(join(root, "docs/architecture/proposals"), {
+        recursive: true,
+      });
+      await mkdir(join(root, ".arcshape/cache"), { recursive: true });
+      await writeFile(join(root, "README.md"), "Selected README\n");
+      await writeFile(join(root, "sibling.md"), "Not selected\n");
+      await writeFile(
+        join(root, "docs/architecture/proposals/draft.md"),
+        "Private proposal\n",
+      );
+      await writeFile(join(root, ".arcshape/cache/private.md"), "Cache\n");
+
+      const scope = await loadProjectScope(root, {
+        supplementaryFiles: ["README.md"],
+        supplementaryRoots: ["docs/architecture", ".arcshape/cache"],
+      });
+      expect(scope.traversalDiagnostics).toEqual([]);
+      expect(scope.consumerRoots).not.toContain(".");
+      expect(scope.inventory.map(({ path }) => path)).not.toContain(
+        "sibling.md",
+      );
+      expect(scope.inventory.map(({ path }) => path)).not.toContain(
+        "docs/architecture/proposals/draft.md",
+      );
+      expect(scope.inventory.map(({ path }) => path)).not.toContain(
+        ".arcshape/cache/private.md",
+      );
+      expect(scope.blockedSupplementaryPaths).toEqual([
+        ".arcshape/cache",
+        "docs/architecture/proposals",
+      ]);
+
+      const selected = scope.inventory.find(({ path }) => path === "README.md");
+      expect((await readScopedSource(scope, selected)).toString()).toBe(
+        "Selected README\n",
+      );
+      await expect(
+        readScopedSource(scope, {
+          path: "sibling.md",
+          roles: ["consumer"],
+        }),
+      ).rejects.toThrow("SOURCE_SCOPE_ESCAPE");
+      await expect(
+        readScopedSource(scope, {
+          path: ".arcshape/cache/private.md",
+          roles: ["consumer"],
+        }),
+      ).rejects.toThrow("SOURCE_SCOPE_EXCLUDED");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("keeps filesystem and provided-byte compilation graph output identical", async () => {
     const root = await project();
     try {
