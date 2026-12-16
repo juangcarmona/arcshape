@@ -95,6 +95,13 @@ export async function runSync(args) {
   const sourcePathCollision = sourceFiles.some(
     (source) => source.path === provenancePath,
   );
+  const sourceMappings = sourceFiles
+    .filter((source) => !source.generated)
+    .map((source) => ({
+      source: source.source,
+      destination: source.path,
+      identity: source.provenance?.identity ?? source.source,
+    }));
   const provenanceContent = renderVaultProvenance(projection);
   sourceFiles.push({
     path: provenancePath,
@@ -148,6 +155,37 @@ export async function runSync(args) {
   const unchanged = [];
   const publicationWarnings = [];
   const conflicts = [...preflightConflicts];
+  const hasMappingHistory = Array.isArray(manifest.provenance?.mappings);
+  const previousMappings = new Map(
+    (manifest.provenance?.mappings ?? [])
+      .filter(
+        (mapping) =>
+          typeof mapping?.source === "string" &&
+          typeof mapping?.destination === "string",
+      )
+      .map((mapping) => [mapping.source, mapping.destination]),
+  );
+  for (const mapping of sourceMappings) {
+    const previousDestination = previousMappings.get(mapping.source);
+    if (
+      previousDestination !== undefined &&
+      previousDestination !== mapping.destination
+    )
+      conflicts.push({
+        path: mapping.source,
+        reason: `explicit include changes the existing destination mapping from ${previousDestination} to ${mapping.destination}`,
+      });
+    if (previousDestination === undefined && !hasMappingHistory) {
+      const legacyCandidates = legacyMappingCandidates(mapping.source).filter(
+        (path) => path !== mapping.destination && manifest.files[path],
+      );
+      if (legacyCandidates.length)
+        conflicts.push({
+          path: mapping.source,
+          reason: `explicit include makes legacy destination mapping ambiguous with ${legacyCandidates.join(", ")}`,
+        });
+    }
+  }
   const seenSourcePaths = new Set();
   const plan = [];
 
@@ -265,13 +303,7 @@ export async function runSync(args) {
       unchanged.push(source.path);
       nextManifest.files[source.path] = sourceDigest;
       if (source.generated) {
-        nextManifest.provenance = {
-          version: 1,
-          sourceFingerprint: projection.sourceFingerprint,
-          statuses: projection.statuses,
-          citationCoverage: projection.citationCoverage,
-          unsupported: projection.unsupported,
-        };
+        nextManifest.provenance = exportProvenance(projection, sourceMappings);
       }
       continue;
     }
@@ -280,13 +312,7 @@ export async function runSync(args) {
       else updated.push(source.path);
       nextManifest.files[source.path] = sourceDigest;
       if (source.generated) {
-        nextManifest.provenance = {
-          version: 1,
-          sourceFingerprint: projection.sourceFingerprint,
-          statuses: projection.statuses,
-          citationCoverage: projection.citationCoverage,
-          unsupported: projection.unsupported,
-        };
+        nextManifest.provenance = exportProvenance(projection, sourceMappings);
       }
       continue;
     }
@@ -326,11 +352,7 @@ export async function runSync(args) {
     nextManifest.files[source.path] = sourceDigest;
     if (source.generated) {
       nextManifest.provenance = {
-        version: 1,
-        sourceFingerprint: projection.sourceFingerprint,
-        statuses: projection.statuses,
-        citationCoverage: projection.citationCoverage,
-        unsupported: projection.unsupported,
+        ...exportProvenance(projection, sourceMappings),
         ...(partial ? { publicationState: "partial" } : {}),
       };
     }
@@ -694,6 +716,24 @@ function renderVaultProvenance(projection) {
     "",
   );
   return lines.join("\n");
+}
+
+function exportProvenance(projection, mappings) {
+  return {
+    version: 1,
+    sourceFingerprint: projection.sourceFingerprint,
+    statuses: projection.statuses,
+    citationCoverage: projection.citationCoverage,
+    unsupported: projection.unsupported,
+    mappings,
+  };
+}
+
+function legacyMappingCandidates(source) {
+  const parts = source.split("/");
+  return parts
+    .map((_, index) => parts.slice(index).join("/"))
+    .filter((candidate) => candidate !== source);
 }
 
 function formatObservation(observation = {}) {
