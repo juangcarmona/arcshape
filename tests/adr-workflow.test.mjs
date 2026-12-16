@@ -111,22 +111,6 @@ describe("ADR workflow examples", () => {
     const template = await read(
       "../../packages/cli/assets/capabilities/skills/arc-adr/references/template.md",
     );
-    const repositorySkill = await readFile(
-      join(packageRoot, ".agents/skills/arc-adr/SKILL.md"),
-      "utf8",
-    );
-    const claudeSkill = await readFile(
-      join(packageRoot, ".claude/skills/arc-adr/SKILL.md"),
-      "utf8",
-    );
-    const repositoryTemplate = await readFile(
-      join(packageRoot, ".agents/skills/arc-adr/references/template.md"),
-      "utf8",
-    );
-    const claudeTemplate = await readFile(
-      join(packageRoot, ".claude/skills/arc-adr/references/template.md"),
-      "utf8",
-    );
     const adrIndex = await readFile(
       join(
         packageRoot,
@@ -148,32 +132,31 @@ describe("ADR workflow examples", () => {
     expect(skill).toContain(
       "Copy [`references/template.md`](references/template.md)",
     );
-    expect(skill).toContain("`ADR-0001-kebab-case-title.md`");
+    expect(skill).toContain("ADR-NNNN-title.md");
+    expect(skill).toContain("grouped directories");
     expect(skill).toContain(
-      "A project may group records in stable subdirectories",
+      "Add the record to the section 09 index with status/date.",
     );
-    expect(skill).toContain("`id`, `title`, `status`, `date`, and `deciders`");
-    expect(skill).toContain("Update the section index");
-    expect(repositorySkill).toBe(skill);
-    expect(claudeSkill).toBe(skill);
-    expect(repositoryTemplate).toContain("## Alternatives considered");
-    expect(claudeTemplate).toBe(repositoryTemplate);
     expect(adrIndex).toContain("alphabetical");
     expect(sectionNine).toContain("canonical Architecture Decision Record");
     expect(sectionNine).toContain("ADR index");
-    expect(skill).toContain("Ask for the decision if it is unknown");
     expect(skill).toContain(
-      "Do not mark the old decision superseded until the replacement is accepted",
+      "Leave new records Proposed unless the authorized maintainer confirms otherwise.",
     );
-    expect(skill).toContain("sorted alphabetically by ADR title");
-    expect(skill).toContain("every ADR, regardless of status");
+    expect(skill).toContain(
+      "supersede a prior decision only after the replacement is accepted",
+    );
     expect(parseFrontmatter(template)).toEqual(
       expect.objectContaining({
         id: "ADR-NNNN",
+        title: "Short present-tense decision title",
         status: "Proposed",
+        date: "YYYY-MM-DD",
         deciders: [],
       }),
     );
+    expect(adrIndex).toContain("sorted alphabetically by ADR title");
+    expect(adrIndex).toContain("Include every record, regardless of status");
     for (const section of [
       "## Context",
       "## Decision",
