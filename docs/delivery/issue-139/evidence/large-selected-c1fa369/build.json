@@ -1,0 +1,84 @@
+{
+  "schema": "arcshape/a11-current-l-browser-build-v1",
+  "source": "c1fa369a101bf5e801c19d2078d8936e0e0755c4",
+  "packageTree": "7d36df34ce00643fb10274cbba2942fcf3380119",
+  "installedBinary": "/home/juan/.cache/arcshape-142-path-plan-diagnostic-20261216/tmp-clean/arcshape-a142-perf-GwJjnD/consumer/node_modules/.bin/arcshape",
+  "installation": "Reuses independently installed local tarball from the stopped clean diagnostic; not a new clean-install claim.",
+  "manifest": {
+    "generatorVersion": "1.2.0",
+    "profile": "L",
+    "inventorySha256": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46",
+    "artifactCount": 10000,
+    "fileCount": 12002
+  },
+  "augmentation": [
+    {
+      "path": "docs/architecture/README.md",
+      "bytes": 273,
+      "sha256": "3323e9fdc40de85861a5cd05fc34d4dbed0e4fba04e6b4ce3e6dc4f9c760179f"
+    },
+    {
+      "path": "docs/architecture/01-introduction-and-goals/README.md",
+      "bytes": 277,
+      "sha256": "e74b82c19ea4a824d8d56212c780031f7fb02eb8102bf304f22f09143e7f0287"
+    },
+    {
+      "path": "docs/architecture/02-constraints/README.md",
+      "bytes": 255,
+      "sha256": "24700e1a350307c7eed889c3b3654b7255ba816359a90ea1467087bbcc25c5e5"
+    },
+    {
+      "path": "docs/architecture/03-context-and-scope/README.md",
+      "bytes": 267,
+      "sha256": "3d2e091e512e76867f8445762d1f18677cfe98fb3634fb84a9df38b03641c1be"
+    },
+    {
+      "path": "docs/architecture/04-solution-strategy/README.md",
+      "bytes": 267,
+      "sha256": "904e0081babb03783af81db962a5561dcc55814080caaa09422a5e3c172bec40"
+    },
+    {
+      "path": "docs/architecture/05-building-block-view/README.md",
+      "bytes": 271,
+      "sha256": "0de7c76a4f2d527110ab5b41ca7c887e363d95f21c625983c8e0f04aa97a0ca1"
+    },
+    {
+      "path": "docs/architecture/06-runtime-view/README.md",
+      "bytes": 257,
+      "sha256": "9b6d562590783841490ee9da77e9fd882d8ece55a58fe404606bc0a753b6bac9"
+    },
+    {
+      "path": "docs/architecture/07-deployment-view/README.md",
+      "bytes": 263,
+      "sha256": "0d1cf69c5885559b5808b3b150a193024dee48a99b4bd512cf8a8d0e0fcd03f6"
+    },
+    {
+      "path": "docs/architecture/08-crosscutting-concepts/README.md",
+      "bytes": 275,
+      "sha256": "8b4495297a9ddff7b39f36941ce459accc32a50ba598562005d03a2da6ae530b"
+    },
+    {
+      "path": "docs/architecture/09-architecture-decisions/README.md",
+      "bytes": 277,
+      "sha256": "f731d84ed2df735031fbbcbae5666dd4e1a010f5a854f5865460796b7464e662"
+    },
+    {
+      "path": "docs/architecture/10-quality-requirements/README.md",
+      "bytes": 273,
+      "sha256": "a671bc17e035c8f5c88e300ff944ed91f82d9ee8a454b5ddd6f1a0adaba7372f"
+    },
+    {
+      "path": "docs/architecture/11-risks-and-technical-debt/README.md",
+      "bytes": 281,
+      "sha256": "45b6e9e875f0b0b409ea668475ba15b4ca498ae841b7b7c98fef964ff9f9580e"
+    },
+    {
+      "path": "docs/architecture/12-glossary/README.md",
+      "bytes": 249,
+      "sha256": "7cdc25bd4a64005e13138b77cef653843d104fb5a3fce7fcf35c18b5783fba61"
+    }
+  ],
+  "startedAt": "2026-12-16T17:15:38.441Z",
+  "finishedAt": "2026-12-16T17:17:35.299Z",
+  "exitCode": 0
+}

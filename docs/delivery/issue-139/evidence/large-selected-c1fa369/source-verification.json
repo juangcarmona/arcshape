@@ -1,0 +1,10 @@
+{
+  "schema": "arcshape/a11-l-post-build-inventory-v1",
+  "manifestInventorySha256": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46",
+  "seedFilesVerified": 12002,
+  "readerAugmentationVerified": 13,
+  "changed": [],
+  "unexpectedFiles": [],
+  "missingFiles": [],
+  "cacheCreated": false
+}
