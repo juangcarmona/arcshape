@@ -14,6 +14,7 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import {
   compileArchitectureGraphFromSources,
+  createProposalGraph,
   loadFreshArchitectureGraph,
   readScopedSource,
   runArchitectureIndex,
@@ -207,6 +208,82 @@ describe("architecture citation verification", () => {
       ).toMatchObject({
         exitCode: 1,
         diagnostics: [expect.objectContaining({ code: "SOURCE_CHANGED" })],
+      });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("evaluates citations against guarded virtual proposal inventories", async () => {
+    const root = await fixture();
+    try {
+      const target = block("IF-OVERLAY");
+      await writeTarget(root, "overlay", target);
+      const consumerPath = join(root, "docs/proposals/overlay.md");
+      await writeFile(consumerPath, marker("IF-OVERLAY", hash(target)));
+      const loaded = await loadFreshArchitectureGraph(root, {
+        statuses: ["current"],
+      });
+      expect(loaded.graph).toBeTruthy();
+      const currentBytes = new Map();
+      for (const item of loaded.scope.inventory)
+        currentBytes.set(item.path, await readScopedSource(loaded.scope, item));
+      const current = evaluateArchitectureCitationSources({
+        graph: loaded.graph,
+        scope: loaded.scope,
+        sourceBytes: currentBytes,
+      });
+      expect(current.citations[0]).toMatchObject({ status: "current" });
+
+      const baseDigest = loaded.graph.nodes[0].sourceDigest;
+      const replacement = `---\nid: IF-OVERLAY\ntype: context-definition\ntitle: Revised overlay\nsummary: Summary IF-OVERLAY\narc42-section: "01"\nstatus: proposed\ncategory: purpose\ndefinition: Definition IF-OVERLAY\nreplaces:\n  id: arcshape:IF-OVERLAY\n  hash: ${baseDigest}\n---\nReplacement body\n`;
+      await mkdir(join(root, "private/proposals"), { recursive: true });
+      const replacementPath = join(root, "private/proposals/replacement.md");
+      await writeFile(replacementPath, replacement);
+      const replaced = await createProposalGraph(
+        loaded.graph,
+        [replacementPath],
+        { root, expectBase: [`arcshape:IF-OVERLAY=${baseDigest}`] },
+      );
+      expect(replaced.diagnostics).toEqual([]);
+      expect(replaced.scope.inventory).toEqual(replaced.graph.inventory);
+      expect(replaced.scope.inventory).toContainEqual(
+        expect.objectContaining({
+          path: "private/proposals/replacement.md",
+          roles: ["architecture"],
+        }),
+      );
+      const replacementBytes = new Map(currentBytes);
+      for (const [path, bytes] of replaced.sourceBytes)
+        replacementBytes.set(path, bytes);
+      const stale = evaluateArchitectureCitationSources({
+        graph: replaced.graph,
+        scope: replaced.scope,
+        sourceBytes: replacementBytes,
+      });
+      expect(stale.citations[0]).toMatchObject({
+        status: "stale",
+        navigationStatus: "missing",
+      });
+      expect(replaced.sourceGuards).toContainEqual({
+        path: "private/proposals/replacement.md",
+        rawDigest: rawHash(Buffer.from(replacement)),
+      });
+
+      const removed = await createProposalGraph(loaded.graph, [], {
+        root,
+        removals: ["arcshape:IF-OVERLAY"],
+        expectBase: [`arcshape:IF-OVERLAY=${baseDigest}`],
+      });
+      expect(removed.diagnostics).toEqual([]);
+      const missing = evaluateArchitectureCitationSources({
+        graph: removed.graph,
+        scope: removed.scope,
+        sourceBytes: currentBytes,
+      });
+      expect(missing.citations[0]).toMatchObject({
+        status: "missing",
+        navigationStatus: "missing",
       });
     } finally {
       await rm(root, { recursive: true, force: true });

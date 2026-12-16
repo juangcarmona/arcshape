@@ -1306,6 +1306,7 @@ export async function createProposalGraph(
   const removals = new Set(removalValues);
   const proposalDigests = new Map();
   const proposalSourceDigests = new Map();
+  const proposalSourceBytes = new Map();
   if (removals.size !== removalValues.length)
     diagnostics.push({
       code: "PROPOSAL_GUARD_DUPLICATE",
@@ -1372,6 +1373,7 @@ export async function createProposalGraph(
     proposalDigests.set(candidatePath, sha256(bytes));
     const sourcePath = slash(relative(root, candidatePath));
     proposalSourceDigests.set(sourcePath, computeArchitectureDigestV1(bytes));
+    proposalSourceBytes.set(sourcePath, Buffer.from(bytes));
     const parsed = parseArtifactMarkdown(bytes.toString("utf8"), sourcePath);
     if (!parsed.typed || !Object.hasOwn(parsed.metadata ?? {}, "type")) {
       diagnostics.push(...parsed.diagnostics);
@@ -1582,14 +1584,45 @@ export async function createProposalGraph(
     }
   }
   if (diagnostics.length) return { graph: null, diagnostics };
+  const sourceGuards = [...proposalDigests].map(([path, digest]) => ({
+    path: slash(relative(root, path)),
+    rawDigest: `sha256:${digest}`,
+  }));
   if (overlay.size === 0 && removals.size === 0)
-    return { graph: baseGraph, diagnostics: [] };
+    return {
+      graph: baseGraph,
+      scope: { ...current, inventory: baseGraph.inventory },
+      sourceBytes: proposalSourceBytes,
+      sourceGuards,
+      diagnostics: [],
+    };
 
   const artifacts = baseGraph.nodes
     .filter((node) => !removals.has(node.id) && !overlay.has(node.id))
     .map((node) => node.metadata);
   artifacts.push(...overlay.values());
-  const inventory = baseGraph.inventory.map((item) => ({ ...item }));
+  const inventoryByPath = new Map(
+    baseGraph.inventory.map((item) => [item.path, { ...item }]),
+  );
+  for (const artifact of overlay.values()) {
+    const bytes = proposalSourceBytes.get(artifact.file);
+    const existing = inventoryByPath.get(artifact.file);
+    inventoryByPath.set(artifact.file, {
+      ...(existing ?? {}),
+      path: artifact.file,
+      bytes: bytes.length,
+      digest: proposalSourceDigests.get(artifact.file),
+      rawDigest: `sha256:${sha256(bytes)}`,
+      roles: [...new Set([...(existing?.roles ?? []), "architecture"])].sort(
+        (left, right) => left.localeCompare(right, "en"),
+      ),
+      classification: "typed-artifact",
+    });
+  }
+  const inventory = [...inventoryByPath.values()].sort((left, right) =>
+    left.path.localeCompare(right.path, "en"),
+  );
+  const proposalScope = { ...current, inventory };
   const bodyRanges = new Map(
     baseGraph.nodes.map((node) => [node.source, node.bodyByteRange]),
   );
@@ -1597,7 +1630,7 @@ export async function createProposalGraph(
     bodyRanges.set(artifact.file, artifact.bodyByteRange);
   const sourceDigests = new Map(proposalSourceDigests);
   const compiled = buildGraphSnapshot(
-    current,
+    proposalScope,
     artifacts,
     inventory,
     bodyRanges,
@@ -1617,6 +1650,9 @@ export async function createProposalGraph(
   );
   return {
     graph: { ...compiled.graph, overlayFingerprint },
+    scope: proposalScope,
+    sourceBytes: proposalSourceBytes,
+    sourceGuards,
     diagnostics: [],
   };
 }
