@@ -15,7 +15,11 @@ import { execFileSync } from "node:child_process";
 import { once } from "node:events";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { chromium, expect as playwrightExpect } from "@playwright/test";
+import {
+  chromium,
+  expect as playwrightExpect,
+  firefox,
+} from "@playwright/test";
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const tempRoots = [];
@@ -77,111 +81,113 @@ describe("architecture publication stable artifact routing", () => {
     const route = `#/artifact/${encodeURIComponent(artifactId)}`;
     expect(route).toBe("#/artifact/arcshape%3AIF-RESERVE");
 
-    const browser = await chromium.launch({
-      headless: true,
-      args: ["--no-sandbox"],
-    });
-    try {
-      const filePage = await browser.newPage();
-      await filePage.goto(
-        `${pathToFileURL(join(folder, "index.html")).href}${route}`,
-      );
-      await playwrightExpect(filePage.locator(".doc-body")).toContainText(
-        "Evidence: this is an authored synthetic contract example",
-      );
-      const routeRoundTrip = await filePage.evaluate(
-        (id) => ({
-          route: window.arcshapePublication.artifactRoute(id),
-          parsed: window.arcshapePublication.parseArtifactRoute(
-            window.arcshapePublication.artifactRoute(id),
-          ),
-        }),
-        artifactId,
-      );
-      expect(routeRoundTrip).toEqual({ route, parsed: artifactId });
-
-      await filePage.goto(
-        `${pathToFileURL(join(folder, "index.html")).href}#/explorer`,
-      );
-      await playwrightExpect(
-        filePage.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]'),
-      ).toBeVisible();
-      await filePage
-        .locator('.explorer-node[data-id="arcshape:IF-RESERVE"]')
-        .click();
-      await playwrightExpect(
-        filePage.locator(".explorer-detail .detail-id"),
-      ).toContainText(artifactId);
-      await playwrightExpect(
-        filePage.locator(".explorer-detail .detail-body .doc-body"),
-      ).toContainText(
-        "Evidence: this is an authored synthetic contract example",
-      );
-      await playwrightExpect(
-        filePage.locator(".explorer-detail"),
-      ).toContainText(movedSource);
-      await filePage.close();
-
-      const snapshotPage = await browser.newPage();
-      await snapshotPage.goto(`${pathToFileURL(snapshot).href}${route}`);
-      await playwrightExpect(snapshotPage.locator(".doc-body")).toContainText(
-        "Evidence: this is an authored synthetic contract example",
-      );
-      await snapshotPage.close();
-
-      const { server, baseUrl } = await serveFolder(folder);
+    for (const browserType of [chromium, firefox]) {
+      const browser = await browserType.launch({
+        headless: true,
+        args: browserType === chromium ? ["--no-sandbox"] : [],
+      });
       try {
-        const page = await browser.newPage();
-        let unitRequests = 0;
-        let failFirstUnit = true;
-        await page.route(`**/units/${unit.key}.js`, async (requestRoute) => {
-          unitRequests += 1;
-          if (failFirstUnit) {
-            failFirstUnit = false;
-            await requestRoute.fulfill({
-              status: 503,
-              body: "temporary fixture response",
-            });
-          } else await requestRoute.continue();
-        });
-        await page.goto(`${baseUrl}index.html#/explorer?a=light`);
-        const target = page.locator(
-          '.explorer-node[data-id="arcshape:IF-RESERVE"]',
+        const filePage = await browser.newPage();
+        await filePage.goto(
+          `${pathToFileURL(join(folder, "index.html")).href}${route}`,
         );
-        await playwrightExpect(target).toBeVisible();
-        await target.click();
+        await playwrightExpect(filePage.locator(".doc-body")).toContainText(
+          "Evidence: this is an authored synthetic contract example",
+        );
+        const routeRoundTrip = await filePage.evaluate(
+          (id) => ({
+            route: window.arcshapePublication.artifactRoute(id),
+            parsed: window.arcshapePublication.parseArtifactRoute(
+              window.arcshapePublication.artifactRoute(id),
+            ),
+          }),
+          artifactId,
+        );
+        expect(routeRoundTrip).toEqual({ route, parsed: artifactId });
+
+        await filePage.goto(
+          `${pathToFileURL(join(folder, "index.html")).href}#/explorer`,
+        );
         await playwrightExpect(
-          page.locator(".explorer-detail .detail-id"),
+          filePage.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]'),
+        ).toBeVisible();
+        await filePage
+          .locator('.explorer-node[data-id="arcshape:IF-RESERVE"]')
+          .click();
+        await playwrightExpect(
+          filePage.locator(".explorer-detail .detail-id"),
         ).toContainText(artifactId);
         await playwrightExpect(
-          page.locator(".explorer-detail .detail-body"),
-        ).toContainText("This source unit could not be loaded");
-        await page.getByRole("button", { name: "Retry source" }).click();
-        await playwrightExpect(
-          page.locator(".explorer-detail .detail-body .doc-body"),
+          filePage.locator(".explorer-detail .detail-body .doc-body"),
         ).toContainText(
           "Evidence: this is an authored synthetic contract example",
         );
-        expect(unitRequests).toBe(2);
+        await playwrightExpect(
+          filePage.locator(".explorer-detail"),
+        ).toContainText(movedSource);
+        await filePage.close();
 
-        await page.goto(`${baseUrl}index.html#/`);
-        await page.evaluate((id) => {
-          location.hash = window.arcshapePublication.artifactRoute(id);
-        }, artifactId);
-        await playwrightExpect(page.locator(".doc-body")).toContainText(
+        const snapshotPage = await browser.newPage();
+        await snapshotPage.goto(`${pathToFileURL(snapshot).href}${route}`);
+        await playwrightExpect(snapshotPage.locator(".doc-body")).toContainText(
           "Evidence: this is an authored synthetic contract example",
         );
-        await page.goBack();
-        await playwrightExpect(page).toHaveURL(/#\/$/);
-        await page.goForward();
-        await playwrightExpect(page.locator(".doc-body")).toBeVisible();
-        await page.close();
+        await snapshotPage.close();
+
+        const { server, baseUrl } = await serveFolder(folder);
+        try {
+          const page = await browser.newPage();
+          let unitRequests = 0;
+          let failFirstUnit = true;
+          await page.route(`**/units/${unit.key}.js`, async (requestRoute) => {
+            unitRequests += 1;
+            if (failFirstUnit) {
+              failFirstUnit = false;
+              await requestRoute.fulfill({
+                status: 503,
+                body: "temporary fixture response",
+              });
+            } else await requestRoute.continue();
+          });
+          await page.goto(`${baseUrl}index.html#/explorer?a=light`);
+          const target = page.locator(
+            '.explorer-node[data-id="arcshape:IF-RESERVE"]',
+          );
+          await playwrightExpect(target).toBeVisible();
+          await target.click();
+          await playwrightExpect(
+            page.locator(".explorer-detail .detail-id"),
+          ).toContainText(artifactId);
+          await playwrightExpect(
+            page.locator(".explorer-detail .detail-body"),
+          ).toContainText("This source unit could not be loaded");
+          await page.getByRole("button", { name: "Retry source" }).click();
+          await playwrightExpect(
+            page.locator(".explorer-detail .detail-body .doc-body"),
+          ).toContainText(
+            "Evidence: this is an authored synthetic contract example",
+          );
+          expect(unitRequests).toBe(2);
+
+          await page.goto(`${baseUrl}index.html#/`);
+          await page.evaluate((id) => {
+            location.hash = window.arcshapePublication.artifactRoute(id);
+          }, artifactId);
+          await playwrightExpect(page.locator(".doc-body")).toContainText(
+            "Evidence: this is an authored synthetic contract example",
+          );
+          await page.goBack();
+          await playwrightExpect(page).toHaveURL(/#\/$/);
+          await page.goForward();
+          await playwrightExpect(page.locator(".doc-body")).toBeVisible();
+          await page.close();
+        } finally {
+          server.close();
+          await once(server, "close");
+        }
       } finally {
-        server.close();
-        await once(server, "close");
+        await browser.close();
       }
-    } finally {
-      await browser.close();
     }
   }, 120_000);
 });
