@@ -1,0 +1,29 @@
+{
+  "source": "48b0a0169280a367b523e9543494a367973d8ac8",
+  "workers": [
+    "6431f89a1483cad73cc08bbf6ea1354cc6a9b27c",
+    "375be8ad0e11ace5702df90eeec874c4b216d50d"
+  ],
+  "review": "Sol accepted the exact combined patch after correcting the initial Windows setup budget. Root verified integrated test-file equality with the final frozen source.",
+  "results": {
+    "files": 2,
+    "passed": 3,
+    "skipped": 45,
+    "seconds": 4.31,
+    "host": "Linux Node22.22.1"
+  },
+  "changes": [
+    "The interruption fixture uses bigint stats for exact recorded device/inode comparison and preserves the hard-link assertions.",
+    "OpenSSL discovery additionally checks Git for Windows mingw64/bin.",
+    "Windows offline installation has a 300s phase bound and 600s setup envelope; seven 5s discovery probes, 30s certificate creation, 120s pack and 300s install total 485s, leaving 115s reserve. Other platforms keep their previous limits.",
+    "Timeout diagnostics retain bounded stdout/stderr tails; active-child settlement and teardown guards remain."
+  ],
+  "executionScope": "Root's three focused cases ran against 6431 before the final setup-only budget/comment correction. The final 375be8 follow-up was source/static reviewed; no duplicate execution was needed for that correction.",
+  "limits": "Windows OpenSSL discovery, offline-install duration and native interruption behavior remain unqualified until exact-candidate Windows CI completes.",
+  "raw": [
+    {
+      "file": "focused.log",
+      "sha256": "442d476551b463629b845c457a0f819980ef2cc17dfcb19f49123a2dcbf522dd"
+    }
+  ]
+}

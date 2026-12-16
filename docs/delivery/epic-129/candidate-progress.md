@@ -50,10 +50,14 @@ macOS Node 22 remains pending at that checkpoint. Security and portal pass.
 CodeQL flagged an unused executable evidence helper with fixed temporary output
 paths. Public `91ec2b9` removes that helper while retaining its hashes, commands
 and results, with no scanner exclusion or rule change. It also includes reviewed
-installed conflict and deterministic-publication checks. Fresh hosted results
-remain necessary. Safari/WebKit remains excluded by owner choice.
+installed conflict and deterministic-publication checks. CodeQL, Security and
+portal pass at that head. The next reviewed patch corrects the Windows fixture's
+numeric precision, expands OpenSSL discovery and gives offline installation a
+bounded platform-specific budget. Its three focused cases pass locally; hosted
+Windows results remain necessary. Safari/WebKit remains excluded by owner choice.
 
-- [Current native checks and citation-population parity](evidence/prepublish-817b9a2/review.json).
+- [Current native checks and citation-population parity](evidence/prepublish-48b0a01/review.json).
+- [Reviewed Windows fixture repair and focused results](evidence/windows-375be8a/review.json).
 - [Independent rendered states and both-engine results](../issue-140/evidence/rendered-state-bbc6b06/review.json).
 - [Hosted 3b2 checkpoint and remaining Windows failures](evidence/hosted-3b2-checkpoint.json).
 - [Installed destination-conflict evidence](../issue-141/evidence/packed-conflicts-badd91c/review.json).
