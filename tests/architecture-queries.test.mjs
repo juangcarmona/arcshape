@@ -221,6 +221,74 @@ describe("bounded architecture queries", () => {
     }
   }, 30_000);
 
+  it("keeps decision coverage incomplete on every page when earlier required evidence is unresolved", async () => {
+    const root = await fixture();
+    const decisionPath = join(
+      root,
+      "docs/architecture/f-core/artifacts/ADR-0002.md",
+    );
+    const original = await readFile(decisionPath, "utf8");
+    try {
+      const evidenceCases = [
+        ["changed", "evidence/changed.bin", "sha256:" + "0".repeat(64)],
+        ["missing", "evidence/missing.bin", "sha256:" + "0".repeat(64)],
+        ["unverified", "evidence/unverified.bin", undefined],
+      ];
+      for (const [expectedState, path, digest] of evidenceCases) {
+        if (expectedState === "changed") {
+          await mkdir(join(root, "evidence"), { recursive: true });
+          await writeFile(join(root, path), Buffer.from([0x00, 0xff]));
+        }
+        if (expectedState === "unverified") {
+          await mkdir(join(root, "evidence"), { recursive: true });
+          await writeFile(join(root, path), "unverified source evidence\n");
+        }
+        const evidence = `evidence:\n  - path: ${path}${digest ? `\n    digest: ${digest}` : ""}\n`;
+        await writeFile(
+          decisionPath,
+          original.replace("status: current\n", `status: current\n${evidence}`),
+        );
+        const base = [
+          "context",
+          "--id",
+          "IF-RESERVE",
+          "--purpose",
+          "decision",
+          "--format",
+          "json",
+          "--limit",
+          "1",
+          "--max-bytes",
+          "100000",
+        ];
+        let cursor;
+        let pageCount = 0;
+        do {
+          const result = await query(root, [
+            ...base,
+            ...(cursor ? ["--cursor", cursor] : []),
+          ]);
+          expect(result.exitCode, result.error).toBe(0);
+          const data = JSON.parse(result.output);
+          expect(data.coverage.reviewComplete).toBe(false);
+          if (pageCount === 0) {
+            const decision = data.items.find(
+              ({ id }) => id === "arcshape:ADR-0002",
+            );
+            expect(decision.evidence[0].state).toBe(expectedState);
+          }
+          cursor = data.cursor;
+          pageCount++;
+          expect(pageCount).toBeLessThanOrEqual(10);
+        } while (cursor);
+        expect(pageCount).toBeGreaterThan(1);
+      }
+    } finally {
+      await writeFile(decisionPath, original);
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 60_000);
+
   it("exports bulk metadata outside the interactive budget with expected authored edges", async () => {
     const root = await fixture();
     try {
@@ -399,6 +467,64 @@ describe("bounded architecture queries", () => {
       expect(next.exitCode).toBe(1);
       expect(next.error).toContain("CURSOR_STALE");
       expect(Buffer.byteLength(next.error)).toBeLessThanOrEqual(1024);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("binds list cursors to exact case-folded search substrings", async () => {
+    const root = await fixture();
+    try {
+      const directory = join(root, "docs/architecture/f-core/artifacts");
+      for (const [id, title, summary] of [
+        ["BLK-search-a", "Lunarneedle A", "Leading search match"],
+        ["BLK-search-b", "B", "The lunarneedle B match"],
+        ["BLK-search-c", "C", "The lunarneedle C match"],
+      ])
+        await writeFile(
+          join(directory, `${id}.md`),
+          `---\nid: ${id}\ntype: building-block\ntitle: ${title}\nsummary: ${summary}\narc42-section: "05"\nstatus: current\nresponsibility: Search cursor fixture.\n---\nFixture.\n`,
+        );
+      const base = [
+        "artifacts",
+        "list",
+        "--type",
+        "building-block",
+        "--limit",
+        "1",
+        "--max-bytes",
+        "1024",
+        "--format",
+        "json",
+      ];
+      const first = await query(root, [...base, "--search", "lunarneedle"]);
+      expect(first.exitCode, first.error).toBe(0);
+      const firstPage = JSON.parse(first.output);
+      expect(firstPage.items[0].id).toBe("arcshape:BLK-search-a");
+      expect(firstPage.hasMore).toBe(true);
+      const sameSearchDifferentCase = await query(root, [
+        ...base,
+        "--search",
+        "LUNARNEEDLE",
+        "--cursor",
+        firstPage.cursor,
+      ]);
+      expect(
+        sameSearchDifferentCase.exitCode,
+        sameSearchDifferentCase.error,
+      ).toBe(0);
+      expect(JSON.parse(sameSearchDifferentCase.output).items[0].id).toBe(
+        "arcshape:BLK-search-b",
+      );
+      const changedSearch = await query(root, [
+        ...base,
+        "--search",
+        " lunarneedle",
+        "--cursor",
+        firstPage.cursor,
+      ]);
+      expect(changedSearch.exitCode).toBe(1);
+      expect(changedSearch.error).toContain("CURSOR_INVALID");
     } finally {
       await rm(root, { recursive: true, force: true });
     }

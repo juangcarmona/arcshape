@@ -983,7 +983,7 @@ async function executeAttempt(root, command, query) {
       JSON.stringify({
         command,
         filters: normalizedFilterSignature(query.filters),
-        search: query.search ? normalize(query.search) : undefined,
+        search: query.search ? query.search.toLowerCase() : undefined,
         limit: query.limit,
         order: "id",
         format: query.format,
@@ -1091,7 +1091,7 @@ async function executeAttempt(root, command, query) {
         depth: query.depth,
         relations: normalizedValues(query.relations),
         filters: normalizedFilterSignature(query.filters),
-        search: query.search ? normalize(query.search) : undefined,
+        search: query.search ? query.search.toLowerCase() : undefined,
         limit: query.limit,
         format: query.format,
         order: "id",
@@ -1159,7 +1159,7 @@ async function executeAttempt(root, command, query) {
         depth: query.depth,
         relations: normalizedValues(query.relations),
         filters: normalizedFilterSignature(query.filters),
-        search: query.search ? normalize(query.search) : undefined,
+        search: query.search ? query.search.toLowerCase() : undefined,
         limit: query.limit,
         acknowledge: [...new Set(query.acknowledge)].sort(compare),
         format: query.format,
@@ -1269,7 +1269,7 @@ async function executeAttempt(root, command, query) {
         );
         if (
           result.coverage &&
-          (result.omissions.count > 0 || incompleteEvidence)
+          (start > 0 || result.omissions.count > 0 || incompleteEvidence)
         )
           result.coverage.reviewComplete = false;
       },
