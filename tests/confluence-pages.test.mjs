@@ -204,6 +204,79 @@ describe("multi-page Confluence sync", () => {
     ]);
   }, 30_000);
 
+  it("retains first-pass pages when a source changes during forward-link resolution", async () => {
+    await mkdir(join(root, "docs/extra"), { recursive: true });
+    const source = join(root, "docs/extra/forward-source.md");
+    const original = "# Forward link source\n\n[Target](forward-target.md)\n";
+    await writeFile(source, original);
+    await writeFile(
+      join(root, "docs/extra/forward-target.md"),
+      "# Forward link target\n",
+    );
+    const baseFetch = global.fetch;
+    let targetReads = 0;
+    let changed = false;
+    let completedPageCount = 0;
+    let writesAfterEdit = 0;
+    vi.stubGlobal("fetch", async (input, init = {}) => {
+      const url = new URL(input);
+      const method = init.method ?? "GET";
+      if (changed && (method === "POST" || method === "PUT"))
+        writesAfterEdit += 1;
+
+      const target = [...pages.values()].find((page) =>
+        page.title.includes("Forward link source"),
+      );
+      const isTargetRead =
+        method === "GET" &&
+        target &&
+        url.pathname.endsWith(`/api/v2/pages/${target.id}`);
+      const response = await baseFetch(input, init);
+      if (isTargetRead) {
+        targetReads += 1;
+        if (targetReads === 2) {
+          changed = true;
+          completedPageCount = pages.size;
+          await writeFile(source, `${original}\nConcurrent source edit.\n`);
+        }
+      }
+      return response;
+    });
+
+    const result = await syncConfluencePages({
+      baseUrl: "https://example.atlassian.net/wiki",
+      spaceId: "space",
+      parentId: "parent",
+      titlePrefix: "ArcShape",
+      include: ["docs/extra"],
+    });
+
+    const targetOutcome = result.outcomes.find(
+      (outcome) => outcome.source === "docs/extra/forward-source.md",
+    );
+    expect(targetReads).toBe(2);
+    expect(result.exitCode).toBe(1);
+    expect(completedPageCount).toBeGreaterThan(1);
+    expect(writesAfterEdit).toBe(0);
+    expect(pages.size).toBe(completedPageCount);
+    expect(
+      result.outcomes.filter((outcome) => outcome.action === "created"),
+    ).toHaveLength(completedPageCount);
+    expect(targetOutcome).toMatchObject({
+      action: "created",
+      pageId: [...pages.values()].find((page) =>
+        page.title.includes("Forward link source"),
+      ).id,
+      stop: true,
+      followUp: {
+        action: "error",
+        stop: true,
+        reason:
+          "canonical sources changed before this page could be synchronized",
+      },
+    });
+  }, 30_000);
+
   it("does not update a managed page when its source changes during the awaited GET", async () => {
     const source = "docs/architecture/01-introduction-and-goals/README.md";
     const sourcePath = join(root, source);

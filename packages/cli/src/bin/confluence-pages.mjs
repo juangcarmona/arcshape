@@ -221,10 +221,11 @@ export async function syncConfluencePages(options) {
       if (!record || record.sourceDigest === digest(html)) continue;
       const freshness = await projection.verifyFresh();
       if (!freshness.fresh) {
-        const outcome = staleSourceOutcome(page.source);
-        const index = outcomes.findIndex((item) => item.source === page.source);
-        if (index >= 0) outcomes[index] = outcome;
-        else outcomes.push(outcome);
+        recordFollowUpFailure(
+          outcomes,
+          page,
+          staleSourceOutcome(page.source, record),
+        );
         failed = true;
         break;
       }
@@ -239,14 +240,12 @@ export async function syncConfluencePages(options) {
         manifestPath,
         projection,
       });
-      const index = outcomes.findIndex((item) => item.source === page.source);
       if (
         outcome.stop ||
         outcome.action === "error" ||
         outcome.action === "conflict"
       ) {
-        if (index >= 0) outcomes[index] = outcome;
-        else outcomes.push(outcome);
+        recordFollowUpFailure(outcomes, page, outcome);
         failed = true;
         break;
       }
@@ -442,6 +441,19 @@ function staleSourceOutcome(source, existing) {
     action: "error",
     stop: true,
     reason: "canonical sources changed before this page could be synchronized",
+  };
+}
+
+function recordFollowUpFailure(outcomes, page, failure) {
+  const index = outcomes.findIndex((item) => item.source === page.source);
+  if (index < 0) {
+    outcomes.push(failure);
+    return;
+  }
+  outcomes[index] = {
+    ...outcomes[index],
+    stop: true,
+    followUp: failure,
   };
 }
 
