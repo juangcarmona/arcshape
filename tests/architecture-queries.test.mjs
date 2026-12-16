@@ -4052,96 +4052,101 @@ describe("bounded architecture queries", () => {
     }
   });
 
-  it("returns partial current impact for stale and missing proposal guards", async () => {
-    const root = await fixture();
-    try {
-      const source = "docs/architecture/f-core/artifacts/IF-RESERVE.md";
-      const sourcePath = join(root, source);
-      const original = await readFile(sourcePath, "utf8");
-      const initialGraph = await compileArchitectureGraph(root);
-      expect(initialGraph.diagnostics).toEqual([]);
+  impactIntegrationTest(
+    "returns partial current impact for stale and missing proposal guards",
+    async () => {
+      const root = await fixture();
+      try {
+        const source = "docs/architecture/f-core/artifacts/IF-RESERVE.md";
+        const sourcePath = join(root, source);
+        const original = await readFile(sourcePath, "utf8");
+        const initialGraph = await compileArchitectureGraph(root);
+        expect(initialGraph.diagnostics).toEqual([]);
 
-      const staleDigest = `sha256-v1:${"0".repeat(64)}`;
-      const proposalDirectory = join(root, "private/proposals");
-      await mkdir(proposalDirectory, { recursive: true });
-      const proposalPath = join(proposalDirectory, "IF-RESERVE.md");
-      await writeFile(
-        proposalPath,
-        original
-          .replace(
-            "title: Reserve a resource",
-            "title: Stale reviewed proposal",
-          )
-          .replace(
-            "status: current",
-            `status: proposed\nreplaces:\n  id: arcshape:IF-RESERVE\n  hash: ${staleDigest}`,
-          ),
-      );
-      const beforeQueries = await fileSnapshot(root);
+        const staleDigest = `sha256-v1:${"0".repeat(64)}`;
+        const proposalDirectory = join(root, "private/proposals");
+        await mkdir(proposalDirectory, { recursive: true });
+        const proposalPath = join(proposalDirectory, "IF-RESERVE.md");
+        await writeFile(
+          proposalPath,
+          original
+            .replace(
+              "title: Reserve a resource",
+              "title: Stale reviewed proposal",
+            )
+            .replace(
+              "status: current",
+              `status: proposed\nreplaces:\n  id: arcshape:IF-RESERVE\n  hash: ${staleDigest}`,
+            ),
+        );
+        const beforeQueries = await fileSnapshot(root);
 
-      const stale = await query(root, [
-        "impact",
-        "--id",
-        "IF-RESERVE",
-        "--proposal",
-        proposalPath,
-        "--expect-base",
-        `arcshape:IF-RESERVE=${staleDigest}`,
-        "--format",
-        "json",
-      ]);
-      expect(stale.exitCode).toBe(1);
-      const staleReport = JSON.parse(stale.output);
-      expect(staleReport.states).toMatchObject({
-        current: { state: "current" },
-        proposed: { state: "invalid" },
-      });
-      const staleDiagnostic = staleReport.diagnostics.find(
-        ({ code }) => code === "PROPOSAL_BASE_STALE",
-      );
-      expect(staleDiagnostic).toMatchObject({
-        file: "private/proposals/IF-RESERVE.md",
-        field: "replaces",
-      });
-      expect(staleDiagnostic.message.trim().length).toBeGreaterThan(0);
-      expectCurrentImpactPaths(staleReport);
-      expect(await fileSnapshot(root)).toEqual(beforeQueries);
+        const stale = await query(root, [
+          "impact",
+          "--id",
+          "IF-RESERVE",
+          "--proposal",
+          proposalPath,
+          "--expect-base",
+          `arcshape:IF-RESERVE=${staleDigest}`,
+          "--format",
+          "json",
+        ]);
+        expect(stale.exitCode).toBe(1);
+        const staleReport = JSON.parse(stale.output);
+        expect(staleReport.states).toMatchObject({
+          current: { state: "current" },
+          proposed: { state: "invalid" },
+        });
+        const staleDiagnostic = staleReport.diagnostics.find(
+          ({ code }) => code === "PROPOSAL_BASE_STALE",
+        );
+        expect(staleDiagnostic).toMatchObject({
+          file: "private/proposals/IF-RESERVE.md",
+          field: "replaces",
+        });
+        expect(staleDiagnostic.message.trim().length).toBeGreaterThan(0);
+        expectCurrentImpactPaths(staleReport);
+        expect(await fileSnapshot(root)).toEqual(beforeQueries);
 
-      const missing = await query(root, [
-        "impact",
-        "--id",
-        "IF-RESERVE",
-        "--remove",
-        "arcshape:IF-RESERVE",
-        "--format",
-        "json",
-      ]);
-      expect(missing.exitCode).toBe(1);
-      const missingReport = JSON.parse(missing.output);
-      expect(missingReport.states).toMatchObject({
-        current: { state: "current" },
-        proposed: { state: "invalid" },
-      });
-      const missingDiagnostic = missingReport.diagnostics.find(
-        ({ code }) => code === "PROPOSAL_REMOVAL_GUARD_REQUIRED",
-      );
-      expect(missingDiagnostic).toMatchObject({
-        file: source,
-        field: "remove",
-      });
-      expect(missingDiagnostic.message.trim().length).toBeGreaterThan(0);
-      expectCurrentImpactPaths(missingReport);
+        const missing = await query(root, [
+          "impact",
+          "--id",
+          "IF-RESERVE",
+          "--remove",
+          "arcshape:IF-RESERVE",
+          "--format",
+          "json",
+        ]);
+        expect(missing.exitCode).toBe(1);
+        const missingReport = JSON.parse(missing.output);
+        expect(missingReport.states).toMatchObject({
+          current: { state: "current" },
+          proposed: { state: "invalid" },
+        });
+        const missingDiagnostic = missingReport.diagnostics.find(
+          ({ code }) => code === "PROPOSAL_REMOVAL_GUARD_REQUIRED",
+        );
+        expect(missingDiagnostic).toMatchObject({
+          file: source,
+          field: "remove",
+        });
+        expect(missingDiagnostic.message.trim().length).toBeGreaterThan(0);
+        expectCurrentImpactPaths(missingReport);
 
-      const finalGraph = await compileArchitectureGraph(root);
-      expect(finalGraph.diagnostics).toEqual([]);
-      expect(finalGraph.graph).toEqual(initialGraph.graph);
-      expect(finalGraph.graph.inventory).toEqual(initialGraph.graph.inventory);
-      expect(await fileSnapshot(root)).toEqual(beforeQueries);
-      expect(await readFile(sourcePath, "utf8")).toBe(original);
-    } finally {
-      await rm(root, { recursive: true, force: true });
-    }
-  });
+        const finalGraph = await compileArchitectureGraph(root);
+        expect(finalGraph.diagnostics).toEqual([]);
+        expect(finalGraph.graph).toEqual(initialGraph.graph);
+        expect(finalGraph.graph.inventory).toEqual(
+          initialGraph.graph.inventory,
+        );
+        expect(await fileSnapshot(root)).toEqual(beforeQueries);
+        expect(await readFile(sourcePath, "utf8")).toBe(original);
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+  );
 
   const validateCanonicalFcoreReplacements = async () => {
     const root = await fixture();
