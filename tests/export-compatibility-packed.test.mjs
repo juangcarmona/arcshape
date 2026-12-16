@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createServer } from "node:https";
 import {
   access,
@@ -10,294 +10,392 @@ import {
   rm,
   writeFile,
 } from "node:fs/promises";
-import { promisify } from "node:util";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-const execFileAsync = promisify(execFile);
 const packageRoot = resolve(
   dirname(fileURLToPath(import.meta.url)),
   "../packages/cli",
 );
 const temporaryDirectories = [];
 const activeServers = [];
+const activeChildren = new Set();
+const activeWork = new Set();
+const packedFixture = {};
+let teardownStarted = false;
 
-afterEach(async () => {
+afterAll(async () => {
+  await settleFixtureWork();
   await Promise.all(activeServers.splice(0).map(closeServer));
   await Promise.all(
     temporaryDirectories
       .splice(0)
       .map((directory) => rm(directory, { recursive: true, force: true })),
   );
-});
+}, 30_000);
+
+function trackFixtureWork(action) {
+  if (teardownStarted)
+    throw new Error("Packed fixture work cannot start during teardown.");
+  const task = Promise.resolve().then(action);
+  const settled = task.then(
+    () => undefined,
+    () => undefined,
+  );
+  activeWork.add(settled);
+  void settled.then(() => activeWork.delete(settled));
+  return task;
+}
+
+async function settleFixtureWork() {
+  teardownStarted = true;
+  await Promise.all([...activeChildren].map(stopChild));
+  while (activeWork.size > 0) await Promise.all([...activeWork]);
+}
 
 describe("packed export compatibility", () => {
-  it("preserves legacy, mixed and F-CORE sources in local vaults and mocked Confluence", async () => {
-    const npmCli = process.env.npm_execpath;
-    expect(npmCli, "run this test with npm test").toBeTruthy();
+  beforeAll(
+    () =>
+      trackFixtureWork(async () => {
+        const npmCli = process.env.npm_execpath;
+        expect(npmCli, "run this test with npm test").toBeTruthy();
 
-    const sandbox = await mkdtemp(join(tmpdir(), "arcshape-141-packed-"));
-    temporaryDirectories.push(sandbox);
-    const tarballs = join(sandbox, "tarballs");
-    const adopter = join(sandbox, "adopter");
-    const tlsDirectory = join(sandbox, "mock-confluence-tls");
-    await mkdir(tarballs, { recursive: true });
-    await mkdir(adopter, { recursive: true });
-    await mkdir(tlsDirectory, { recursive: true });
-    const tls = await createMockTlsFixtures(tlsDirectory);
-    const packed = await execFileAsync(
-      process.execPath,
-      [
-        npmCli,
-        "pack",
-        "--json",
-        "--silent",
-        "--ignore-scripts",
-        "--pack-destination",
-        tarballs,
-      ],
-      { cwd: packageRoot, encoding: "utf8", timeout: 120_000 },
-    );
-    const packRecord = JSON.parse(packed.stdout)[0];
-    expect(packRecord.name).toBe("@arcshape/cli");
-    expect(packRecord.shasum).toMatch(/^[a-f\d]{40}$/);
-    const tarballName = packRecord.filename;
-    const tarballPath = join(tarballs, tarballName);
-    const adopterPackage = JSON.parse(
-      await readFile(join(packageRoot, "package.json"), "utf8"),
-    );
-    await prepareOfflineAdopter(
-      adopter,
-      tarballPath,
-      packRecord,
-      adopterPackage,
-    );
-    await execFileAsync(
-      process.execPath,
-      [
-        npmCli,
-        "ci",
-        "--ignore-scripts",
-        "--no-audit",
-        "--no-fund",
-        "--offline",
-      ],
-      { cwd: adopter, encoding: "utf8", timeout: 120_000 },
-    );
-    const packageDirectory = join(adopter, "node_modules/@arcshape/cli");
-    await expect(
-      lstat(join(adopter, "node_modules/@prodshape/cli")),
-    ).rejects.toMatchObject({ code: "ENOENT" });
-    const installedPackage = JSON.parse(
-      await readFile(join(packageDirectory, "package.json"), "utf8"),
-    );
-    expect(installedPackage.name).toBe("@arcshape/cli");
-    expect(installedPackage.version).toBe(
-      JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"))
-        .version,
-    );
-    expect((await lstat(join(adopter, "node_modules"))).isSymbolicLink()).toBe(
-      false,
-    );
-    const publicBinShim = join(
-      adopter,
-      "node_modules/.bin",
-      process.platform === "win32" ? "arcshape.cmd" : "arcshape",
-    );
-    await access(publicBinShim);
-    const publicBin = join(packageDirectory, installedPackage.bin.arcshape);
-    const endpoint = await startMockConfluence(tls);
-
-    for (const shape of ["F-LEGACY", "F-MIXED", "F-CORE"]) {
-      const fixture = join(sandbox, shape.toLowerCase());
-      await seedFixture(fixture, shape);
-      const pageId = `page-${shape.toLowerCase()}`;
-      const backupPath = join(
-        fixture,
-        ".arcshape/confluence-sync",
-        `${pageId}.json.backup`,
-      );
-      await mkdir(dirname(backupPath), { recursive: true });
-      await writeFile(
-        backupPath,
-        "Existing local backup remains owned by its user.\n",
-      );
-      const architecture = join(fixture, "docs/architecture");
-      const consumerPath = join(fixture, "docs/consumer-notes/decision.md");
-      await mkdir(dirname(consumerPath), { recursive: true });
-      await writeFile(
-        consumerPath,
-        "# Consumer decision note\n\nconsumer-body-secret\n",
-      );
-      const consumerBytes = await readFile(consumerPath);
-      const sourceFiles = await markdownFiles(architecture);
-      const sourceBytes = new Map(
-        await Promise.all(
-          sourceFiles.map(async (path) => [
-            path,
-            await readFile(join(architecture, path)),
-          ]),
-        ),
-      );
-      const assertArchitectureUnchanged = async (after) => {
-        const currentFiles = await markdownFiles(architecture);
+        packedFixture.sandbox = await mkdtemp(
+          join(tmpdir(), "arcshape-141-packed-"),
+        );
+        temporaryDirectories.push(packedFixture.sandbox);
+        const tarballs = join(packedFixture.sandbox, "tarballs");
+        const adopter = join(packedFixture.sandbox, "adopter");
+        const tlsDirectory = join(packedFixture.sandbox, "mock-confluence-tls");
+        await mkdir(tarballs, { recursive: true });
+        await mkdir(adopter, { recursive: true });
+        await mkdir(tlsDirectory, { recursive: true });
+        const tls = await createMockTlsFixtures(tlsDirectory);
+        const packed = await runPhase("npm pack", () =>
+          runCommand(
+            process.execPath,
+            [
+              npmCli,
+              "pack",
+              "--json",
+              "--silent",
+              "--ignore-scripts",
+              "--pack-destination",
+              tarballs,
+            ],
+            { cwd: packageRoot, timeoutMs: 120_000 },
+          ),
+        );
+        expect(packed.exitCode, `npm pack: ${packed.stderr}`).toBe(0);
+        const packRecord = JSON.parse(packed.stdout)[0];
+        expect(packRecord.name).toBe("@arcshape/cli");
+        expect(packRecord.shasum).toMatch(/^[a-f\d]{40}$/);
+        const tarballName = packRecord.filename;
+        const tarballPath = join(tarballs, tarballName);
+        const adopterPackage = JSON.parse(
+          await readFile(join(packageRoot, "package.json"), "utf8"),
+        );
+        await prepareOfflineAdopter(
+          adopter,
+          tarballPath,
+          packRecord,
+          adopterPackage,
+        );
+        const installed = await runPhase("offline adopter install", () =>
+          runCommand(
+            process.execPath,
+            [
+              npmCli,
+              "ci",
+              "--ignore-scripts",
+              "--no-audit",
+              "--no-fund",
+              "--offline",
+            ],
+            { cwd: adopter, timeoutMs: 120_000 },
+          ),
+        );
+        expect(installed.exitCode, `offline npm ci: ${installed.stderr}`).toBe(
+          0,
+        );
+        const packageDirectory = join(adopter, "node_modules/@arcshape/cli");
+        await expect(
+          lstat(join(adopter, "node_modules/@prodshape/cli")),
+        ).rejects.toMatchObject({ code: "ENOENT" });
+        const installedPackage = JSON.parse(
+          await readFile(join(packageDirectory, "package.json"), "utf8"),
+        );
+        expect(installedPackage.name).toBe("@arcshape/cli");
+        expect(installedPackage.version).toBe(
+          JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"))
+            .version,
+        );
         expect(
-          currentFiles,
-          `${shape} architecture inventory ${after}`,
-        ).toEqual(sourceFiles);
-        for (const source of sourceFiles) {
+          (await lstat(join(adopter, "node_modules"))).isSymbolicLink(),
+        ).toBe(false);
+        const publicBinShim = join(
+          adopter,
+          "node_modules/.bin",
+          process.platform === "win32" ? "arcshape.cmd" : "arcshape",
+        );
+        await access(publicBinShim);
+        packedFixture.publicBin = join(
+          packageDirectory,
+          installedPackage.bin.arcshape,
+        );
+        packedFixture.tls = tls;
+        packedFixture.endpoint = await startMockConfluence(tls);
+      }),
+    300_000,
+  );
+
+  it.each(["F-LEGACY", "F-MIXED", "F-CORE"])(
+    "preserves %s sources in local vault and mocked Confluence exports",
+    (shape) =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin, tls, endpoint } = packedFixture;
+        const fixture = join(sandbox, shape.toLowerCase());
+        await seedFixture(fixture, shape);
+        const pageId = `page-${shape.toLowerCase()}`;
+        const backupPath = join(
+          fixture,
+          ".arcshape/confluence-sync",
+          `${pageId}.json.backup`,
+        );
+        await mkdir(dirname(backupPath), { recursive: true });
+        await writeFile(
+          backupPath,
+          "Existing local backup remains owned by its user.\n",
+        );
+        const architecture = join(fixture, "docs/architecture");
+        const consumerPath = join(fixture, "docs/consumer-notes/decision.md");
+        await mkdir(dirname(consumerPath), { recursive: true });
+        await writeFile(
+          consumerPath,
+          "# Consumer decision note\n\nconsumer-body-secret\n",
+        );
+        const consumerBytes = await readFile(consumerPath);
+        const sourceFiles = await markdownFiles(architecture);
+        const sourceBytes = new Map(
+          await Promise.all(
+            sourceFiles.map(async (path) => [
+              path,
+              await readFile(join(architecture, path)),
+            ]),
+          ),
+        );
+        const assertArchitectureUnchanged = async (after) => {
+          const currentFiles = await markdownFiles(architecture);
           expect(
-            await readFile(join(architecture, source)),
-            `${shape} source bytes ${after}: ${source}`,
-          ).toEqual(sourceBytes.get(source));
-        }
-        expect(await readFile(consumerPath)).toEqual(consumerBytes);
-      };
+            currentFiles,
+            `${shape} architecture inventory ${after}`,
+          ).toEqual(sourceFiles);
+          for (const source of sourceFiles) {
+            expect(
+              await readFile(join(architecture, source)),
+              `${shape} source bytes ${after}: ${source}`,
+            ).toEqual(sourceBytes.get(source));
+          }
+          expect(await readFile(consumerPath)).toEqual(consumerBytes);
+        };
 
-      const vault = join(fixture, "vault");
-      await mkdir(vault);
-      const initialInventory = await byteInventory(fixture);
-      expect(
-        initialInventory.has(`.arcshape/confluence-sync/${pageId}.json.backup`),
-      ).toBe(true);
-      const dryRun = await runInstalledCli(publicBin, fixture, [
-        "sync",
-        "obsidian",
-        "--vault",
-        vault,
-        "--dry-run",
-      ]);
-      expect(dryRun.exitCode, `${shape} Obsidian dry run`).toBe(0);
-      const plannedVault = JSON.parse(dryRun.stdout);
-      expect(plannedVault.action).toBe("dry-run");
-      expect(plannedVault.created.length).toBeGreaterThan(0);
-      await expectByteInventory(fixture, initialInventory);
-
-      const obsidian = await runInstalledCli(publicBin, fixture, [
-        "sync",
-        "obsidian",
-        "--vault",
-        vault,
-      ]);
-      expect(obsidian.exitCode, `${shape} Obsidian sync`).toBe(0);
-      const obsidianResult = JSON.parse(obsidian.stdout);
-      expect(obsidianResult.created.length).toBeGreaterThan(0);
-      const vaultTarget = join(vault, "Architecture", shape.toLowerCase());
-      const copiedReadme = await readFile(join(vaultTarget, "README.md"));
-      expect(copiedReadme).toEqual(sourceBytes.get("README.md"));
-      const copiedManifest = JSON.parse(
-        await readFile(join(vaultTarget, ".arcshape-sync.json"), "utf8"),
-      );
-      expect(copiedManifest.version).toBe(1);
-      expect(copiedManifest.provenance.version).toBe(1);
-      for (const source of Object.keys(copiedManifest.files)) {
-        const bytes = sourceBytes.get(source);
-        if (!bytes) continue;
+        const vault = join(fixture, "vault");
+        await mkdir(vault);
+        const initialInventory = await byteInventory(fixture);
         expect(
-          await readFile(join(vaultTarget, source)),
-          `${shape} exact vault copy: ${source}`,
-        ).toEqual(bytes);
-      }
-      await assertArchitectureUnchanged("after Obsidian sync");
-      const vaultRepresentation = (await textFiles(vaultTarget)).join("\n");
-      expect(vaultRepresentation).toContain("ArcShape export provenance");
-      expect(vaultRepresentation).toContain("it does not report approval");
-      expect(vaultRepresentation).toContain("unchecked");
-      expect(vaultRepresentation).not.toContain("consumer-body-secret");
-      expect(vaultRepresentation).not.toContain("docs/consumer-notes");
-      await expectByteInventory(fixture, initialInventory, ["vault/"]);
+          initialInventory.has(
+            `.arcshape/confluence-sync/${pageId}.json.backup`,
+          ),
+        ).toBe(true);
+        const dryRun = await runInstalledCli(
+          `${shape} Obsidian dry run`,
+          publicBin,
+          fixture,
+          ["sync", "obsidian", "--vault", vault, "--dry-run"],
+        );
+        expect(dryRun.exitCode, `${shape} Obsidian dry run`).toBe(0);
+        const plannedVault = JSON.parse(dryRun.stdout);
+        expect(plannedVault.action).toBe("dry-run");
+        expect(plannedVault.created.length).toBeGreaterThan(0);
+        await expectByteInventory(fixture, initialInventory);
 
-      const confluenceDryRun = await runInstalledCli(
-        publicBin,
-        fixture,
-        [
-          "sync",
-          "confluence",
-          "--base-url",
-          endpoint.baseUrl,
-          "--page-id",
-          pageId,
-          "--dry-run",
-        ],
-        confluenceEnvironment(tls.certificatePath),
-      );
-      expect(confluenceDryRun.exitCode, `${shape} Confluence dry run`).toBe(0);
-      expect(JSON.parse(confluenceDryRun.stdout).action).toBe("dry-run-update");
-      await expectByteInventory(fixture, initialInventory, ["vault/"]);
+        const obsidian = await runInstalledCli(
+          `${shape} Obsidian sync`,
+          publicBin,
+          fixture,
+          ["sync", "obsidian", "--vault", vault],
+        );
+        expect(obsidian.exitCode, `${shape} Obsidian sync`).toBe(0);
+        const obsidianResult = JSON.parse(obsidian.stdout);
+        expect(obsidianResult.created.length).toBeGreaterThan(0);
+        const vaultTarget = join(vault, "Architecture", shape.toLowerCase());
+        const copiedReadme = await readFile(join(vaultTarget, "README.md"));
+        expect(copiedReadme).toEqual(sourceBytes.get("README.md"));
+        const copiedManifest = JSON.parse(
+          await readFile(join(vaultTarget, ".arcshape-sync.json"), "utf8"),
+        );
+        expect(copiedManifest.version).toBe(1);
+        expect(copiedManifest.provenance.version).toBe(1);
+        for (const source of Object.keys(copiedManifest.files)) {
+          const bytes = sourceBytes.get(source);
+          if (!bytes) continue;
+          expect(
+            await readFile(join(vaultTarget, source)),
+            `${shape} exact vault copy: ${source}`,
+          ).toEqual(bytes);
+        }
+        await assertArchitectureUnchanged("after Obsidian sync");
+        const vaultRepresentation = (await textFiles(vaultTarget)).join("\n");
+        expect(vaultRepresentation).toContain("ArcShape export provenance");
+        expect(vaultRepresentation).toContain("it does not report approval");
+        expect(vaultRepresentation).toContain("unchecked");
+        expect(vaultRepresentation).not.toContain("consumer-body-secret");
+        expect(vaultRepresentation).not.toContain("docs/consumer-notes");
+        await expectByteInventory(fixture, initialInventory, ["vault/"]);
 
-      const confluence = await runInstalledCli(
-        publicBin,
-        fixture,
-        [
-          "sync",
-          "confluence",
-          "--base-url",
-          endpoint.baseUrl,
-          "--page-id",
-          pageId,
-        ],
-        confluenceEnvironment(tls.certificatePath),
-      );
-      expect(confluence.exitCode, `${shape} mocked Confluence sync`).toBe(0);
-      const confluenceResult = JSON.parse(confluence.stdout);
-      expect(confluenceResult.action).toBe("updated");
-      expect(confluenceResult.contentBytes).toBeGreaterThan(0);
-      const html = endpoint.pages.get(pageId).body.storage.value;
-      expect(html).toContain("ArcShape source provenance");
-      expect(html).toContain("docs/architecture/README.md");
-      expect(html).toContain("unchecked");
-      expect(html).toContain("it does not report approval");
-      expect(html).not.toContain("<script");
-      expect(html).not.toContain("consumer-body-secret");
-      expect(html).not.toContain("docs/consumer-notes");
-      if (shape === "F-LEGACY") {
-        expect(html).toContain("Legacy architecture narrative");
-        expect(html).toContain("ADR-0042-preserved.md");
-      } else {
-        expect(html).toContain("Reserve a resource");
-        expect(html).toContain("ADR-0002");
-        expect(html).toContain("Fixture Mermaid");
-      }
-      await assertArchitectureUnchanged("after mocked Confluence sync");
-      await expectByteInventory(fixture, initialInventory, [
-        "vault/",
-        `.arcshape/confluence-sync/${pageId}.json`,
-      ]);
-      expect(
-        endpoint.requests.filter((request) => request.pageId === pageId),
-      ).toEqual([
-        expect.objectContaining({
-          method: "GET",
-          path: `/wiki/api/v2/pages/${pageId}`,
-        }),
-        expect.objectContaining({
-          method: "GET",
-          path: `/wiki/api/v2/pages/${pageId}`,
-        }),
-        expect.objectContaining({
-          method: "PUT",
-          path: `/wiki/api/v2/pages/${pageId}`,
-        }),
-        expect.objectContaining({
-          method: "GET",
-          path: `/wiki/api/v2/pages/${pageId}`,
-        }),
-      ]);
-    }
-  }, 120_000);
+        const confluenceDryRun = await runInstalledCli(
+          `${shape} Confluence dry run`,
+          publicBin,
+          fixture,
+          [
+            "sync",
+            "confluence",
+            "--base-url",
+            endpoint.baseUrl,
+            "--page-id",
+            pageId,
+            "--dry-run",
+          ],
+          confluenceEnvironment(tls.certificatePath),
+        );
+        expect(confluenceDryRun.exitCode, `${shape} Confluence dry run`).toBe(
+          0,
+        );
+        expect(JSON.parse(confluenceDryRun.stdout).action).toBe(
+          "dry-run-update",
+        );
+        await expectByteInventory(fixture, initialInventory, ["vault/"]);
+
+        const confluence = await runInstalledCli(
+          `${shape} mocked Confluence sync`,
+          publicBin,
+          fixture,
+          [
+            "sync",
+            "confluence",
+            "--base-url",
+            endpoint.baseUrl,
+            "--page-id",
+            pageId,
+          ],
+          confluenceEnvironment(tls.certificatePath),
+        );
+        expect(confluence.exitCode, `${shape} mocked Confluence sync`).toBe(0);
+        const confluenceResult = JSON.parse(confluence.stdout);
+        expect(confluenceResult.action).toBe("updated");
+        expect(confluenceResult.contentBytes).toBeGreaterThan(0);
+        const html = endpoint.pages.get(pageId).body.storage.value;
+        expect(html).toContain("ArcShape source provenance");
+        expect(html).toContain("docs/architecture/README.md");
+        expect(html).toContain("unchecked");
+        expect(html).toContain("it does not report approval");
+        expect(html).not.toContain("<script");
+        expect(html).not.toContain("consumer-body-secret");
+        expect(html).not.toContain("docs/consumer-notes");
+        if (shape === "F-LEGACY") {
+          expect(html).toContain("Legacy architecture narrative");
+          expect(html).toContain("ADR-0042-preserved.md");
+        } else {
+          expect(html).toContain("Reserve a resource");
+          expect(html).toContain("ADR-0002");
+          expect(html).toContain("Fixture Mermaid");
+        }
+        await assertArchitectureUnchanged("after mocked Confluence sync");
+        await expectByteInventory(fixture, initialInventory, [
+          "vault/",
+          `.arcshape/confluence-sync/${pageId}.json`,
+        ]);
+        expect(
+          endpoint.requests.filter((request) => request.pageId === pageId),
+        ).toEqual([
+          expect.objectContaining({
+            method: "GET",
+            path: `/wiki/api/v2/pages/${pageId}`,
+          }),
+          expect.objectContaining({
+            method: "GET",
+            path: `/wiki/api/v2/pages/${pageId}`,
+          }),
+          expect.objectContaining({
+            method: "PUT",
+            path: `/wiki/api/v2/pages/${pageId}`,
+          }),
+          expect.objectContaining({
+            method: "GET",
+            path: `/wiki/api/v2/pages/${pageId}`,
+          }),
+        ]);
+      }),
+    210_000,
+  );
 });
 
-async function runInstalledCli(publicBin, cwd, args, extraEnvironment = {}) {
-  try {
-    const result = await execFileAsync(process.execPath, [publicBin, ...args], {
-      cwd,
-      encoding: "utf8",
-      env: { ...process.env, ...extraEnvironment },
-      timeout: 45_000,
+describe("packed fixture process lifecycle", () => {
+  it("waits for timed-out child processes to close", async () => {
+    const command = runCommand(
+      process.execPath,
+      ["-e", "setTimeout(() => {}, 30000)"],
+      { timeoutMs: 20 },
+    );
+    await expect(command).rejects.toMatchObject({ code: "ETIMEDOUT" });
+    expect(activeChildren.size).toBe(0);
+  });
+
+  it("settles in-flight fixture work and blocks new commands at teardown", async () => {
+    let continueWork;
+    let signalWorkStarted;
+    const workStarted = new Promise((resolveStarted) => {
+      signalWorkStarted = resolveStarted;
     });
-    return { ...result, exitCode: 0 };
+    const work = trackFixtureWork(async () => {
+      signalWorkStarted();
+      await new Promise((resolveContinue) => {
+        continueWork = resolveContinue;
+      });
+      return runCommand(process.execPath, ["-e", "process.exit(0)"], {
+        timeoutMs: 1_000,
+      });
+    });
+    const rejectedWork = expect(work).rejects.toThrow(
+      "cannot start during teardown",
+    );
+    await workStarted;
+    const teardown = settleFixtureWork();
+    continueWork();
+    await teardown;
+    await rejectedWork;
+    expect(activeWork.size).toBe(0);
+    expect(activeChildren.size).toBe(0);
+  });
+});
+
+async function runInstalledCli(
+  label,
+  publicBin,
+  cwd,
+  args,
+  extraEnvironment = {},
+) {
+  try {
+    return await runPhase(label, () =>
+      runCommand(process.execPath, [publicBin, ...args], {
+        cwd,
+        env: { ...process.env, ...extraEnvironment },
+        timeoutMs: 45_000,
+      }),
+    );
   } catch (error) {
     return {
       exitCode: error.code ?? error.signal,
@@ -305,6 +403,101 @@ async function runInstalledCli(publicBin, cwd, args, extraEnvironment = {}) {
       stderr: error.stderr ?? "",
     };
   }
+}
+
+async function runPhase(label, action) {
+  const startedAt = performance.now();
+  try {
+    const result = await action();
+    const elapsed = Math.round(performance.now() - startedAt);
+    if (result?.exitCode !== undefined && result.exitCode !== 0) {
+      console.error(
+        `[packed-export] ${label} exited ${result.exitCode} after ${elapsed}ms\n${result.stderr}\n${result.stdout}`,
+      );
+    } else console.info(`[packed-export] ${label}: ${elapsed}ms`);
+    return result;
+  } catch (error) {
+    console.error(
+      `[packed-export] ${label} failed after ${Math.round(performance.now() - startedAt)}ms`,
+      error,
+    );
+    throw error;
+  }
+}
+
+function runCommand(executable, args, options) {
+  if (teardownStarted)
+    throw new Error("A packed fixture command cannot start during teardown.");
+  const { cwd, env = process.env, timeoutMs } = options;
+  const child = spawn(executable, args, {
+    cwd,
+    env,
+    windowsHide: true,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const record = {
+    child,
+    closed: false,
+    closePromise: null,
+    terminationPromise: null,
+  };
+  let stdout = "";
+  let stderr = "";
+  let spawnError;
+  let timedOut = false;
+  child.stdout.setEncoding("utf8").on("data", (chunk) => (stdout += chunk));
+  child.stderr.setEncoding("utf8").on("data", (chunk) => (stderr += chunk));
+  child.on("error", (error) => {
+    spawnError = error;
+  });
+  record.closePromise = new Promise((resolveClose) => {
+    child.once("close", (code, signal) => {
+      record.closed = true;
+      activeChildren.delete(record);
+      resolveClose({ code, signal });
+    });
+  });
+  activeChildren.add(record);
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    void terminateChild(record);
+  }, timeoutMs);
+  return record.closePromise.then(({ code, signal }) => {
+    clearTimeout(timeout);
+    if (spawnError) throw spawnError;
+    if (timedOut) {
+      const error = new Error(
+        `Command exceeded ${timeoutMs}ms and exited after termination`,
+      );
+      error.code = "ETIMEDOUT";
+      error.stdout = stdout;
+      error.stderr = stderr;
+      throw error;
+    }
+    return {
+      stdout,
+      stderr,
+      signal,
+      exitCode: code === 0 ? 0 : (code ?? signal),
+    };
+  });
+}
+
+function terminateChild(record) {
+  if (record.closed) return record.closePromise;
+  if (record.terminationPromise) return record.terminationPromise;
+  record.child.kill();
+  const forceKill = setTimeout(() => {
+    if (!record.closed) record.child.kill("SIGKILL");
+  }, 1_000);
+  record.terminationPromise = record.closePromise.finally(() =>
+    clearTimeout(forceKill),
+  );
+  return record.terminationPromise;
+}
+
+async function stopChild(record) {
+  await terminateChild(record);
 }
 
 async function prepareOfflineAdopter(adopter, tarballPath, packRecord, pkg) {
@@ -410,27 +603,33 @@ async function createMockTlsFixtures(directory) {
       "",
     ].join("\n"),
   );
-  await execFileAsync(
-    openssl,
-    [
-      "req",
-      "-batch",
-      "-x509",
-      "-newkey",
-      "rsa:2048",
-      "-nodes",
-      "-sha256",
-      "-days",
-      "1",
-      "-config",
-      configPath,
-      "-keyout",
-      keyPath,
-      "-out",
-      certificatePath,
-    ],
-    { encoding: "utf8", timeout: 30_000 },
+  const certificate = await runPhase("create mock HTTPS certificate", () =>
+    runCommand(
+      openssl,
+      [
+        "req",
+        "-batch",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-sha256",
+        "-days",
+        "1",
+        "-config",
+        configPath,
+        "-keyout",
+        keyPath,
+        "-out",
+        certificatePath,
+      ],
+      { timeoutMs: 30_000 },
+    ),
   );
+  expect(
+    certificate.exitCode,
+    `OpenSSL certificate: ${certificate.stderr}`,
+  ).toBe(0);
   return { certificatePath, keyPath };
 }
 
@@ -447,11 +646,10 @@ async function findOpenSsl() {
   }
   for (const candidate of candidates) {
     try {
-      await execFileAsync(candidate, ["version"], {
-        encoding: "utf8",
-        timeout: 5_000,
+      const version = await runCommand(candidate, ["version"], {
+        timeoutMs: 5_000,
       });
-      return candidate;
+      if (version.exitCode === 0) return candidate;
     } catch {
       // Try the next standard executable location without exposing command output.
     }
