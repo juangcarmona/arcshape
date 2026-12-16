@@ -173,6 +173,7 @@ describe("architecture section directories", () => {
     expect(docs.readme.title).toBe("Architecture Documentation");
   });
 
+  // Multiple full-root loads need cross-platform CI headroom; this is not an SLO sample.
   it("loads an explicit example reader root outside the default architecture scope", async () => {
     const docsDir = join(packageRoot, "examples", "starwars-deathstar", "en");
     loadProjectScopeCalls.mockClear();
@@ -185,7 +186,7 @@ describe("architecture section directories", () => {
     });
     expect(docs.sections).toHaveLength(12);
     expect(docs.readme.title).toBe("Death Star architecture overview");
-  });
+  }, 20_000);
 
   it("indexes a typed supporting artifact under its canonical section", async () => {
     const fixture = await makeFixture();

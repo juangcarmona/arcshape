@@ -852,6 +852,7 @@ describe("bounded architecture queries", () => {
     }
   });
 
+  // This multi-query workflow needs cross-platform CI headroom; it is not an SLO sample.
   it("binds graph cursors to their canonical root identity", async () => {
     const root = await fixture();
     try {
@@ -918,7 +919,7 @@ describe("bounded architecture queries", () => {
     } finally {
       await rm(root, { recursive: true, force: true });
     }
-  });
+  }, 20_000);
 
   it("accepts a declared partial section profile without treating unlisted discovered sources as cleared", async () => {
     const root = await fixture();
