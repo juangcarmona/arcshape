@@ -61,5 +61,8 @@ Windows was not rerun in this worktree.
 
 The installed package matrix above does not exercise real interruption through
 the packed executable or all A09 acceptance criteria. Task 3.3 remains open.
-Full repository qualification and independent source review are also pending;
-task 3.4 remains open.
+Sol independently reviewed source `ce0a55e45020dea8b5a45cf405b307bd23ad5882`
+and passed both real-child cases from its exact archived tree (2 passed,
+38 skipped; 33.84 seconds overall). That bounded source review resolved the
+earlier current-pin evidence finding. Full repository and platform qualification
+remain pending; task 3.4 remains open.
