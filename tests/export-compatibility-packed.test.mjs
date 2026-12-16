@@ -91,6 +91,13 @@ describe("packed export compatibility", () => {
       const fixture = join(sandbox, shape.toLowerCase());
       await seedFixture(fixture, shape);
       const architecture = join(fixture, "docs/architecture");
+      const consumerPath = join(fixture, "docs/consumer-notes/decision.md");
+      await mkdir(dirname(consumerPath), { recursive: true });
+      await writeFile(
+        consumerPath,
+        "# Consumer decision note\n\nconsumer-body-secret\n",
+      );
+      const consumerBytes = await readFile(consumerPath);
       const sourceFiles = await markdownFiles(architecture);
       const sourceBytes = new Map(
         await Promise.all(
@@ -100,6 +107,20 @@ describe("packed export compatibility", () => {
           ]),
         ),
       );
+      const assertArchitectureUnchanged = async (after) => {
+        const currentFiles = await markdownFiles(architecture);
+        expect(
+          currentFiles,
+          `${shape} architecture inventory ${after}`,
+        ).toEqual(sourceFiles);
+        for (const source of sourceFiles) {
+          expect(
+            await readFile(join(architecture, source)),
+            `${shape} source bytes ${after}: ${source}`,
+          ).toEqual(sourceBytes.get(source));
+        }
+        expect(await readFile(consumerPath)).toEqual(consumerBytes);
+      };
 
       const vault = join(fixture, "vault");
       await mkdir(vault);
@@ -128,6 +149,10 @@ describe("packed export compatibility", () => {
             `${shape} exact vault copy: ${source}`,
           ).toEqual(bytes);
         }
+        await assertArchitectureUnchanged("after Obsidian sync");
+        const vaultRepresentation = (await textFiles(vaultTarget)).join("\n");
+        expect(vaultRepresentation).not.toContain("consumer-body-secret");
+        expect(vaultRepresentation).not.toContain("docs/consumer-notes");
 
         let page = {
           id: `page-${shape}`,
@@ -162,6 +187,7 @@ describe("packed export compatibility", () => {
         expect(html).toContain("docs/architecture/README.md");
         expect(html).not.toContain("<script");
         expect(html).not.toContain("consumer-body-secret");
+        expect(html).not.toContain("docs/consumer-notes");
         if (shape === "F-LEGACY") {
           expect(html).toContain("Legacy architecture narrative");
           expect(html).toContain("ADR-0042-preserved.md");
@@ -170,6 +196,7 @@ describe("packed export compatibility", () => {
           expect(html).toContain("ADR-0002");
           expect(html).toContain("Fixture Mermaid");
         }
+        await assertArchitectureUnchanged("after mocked Confluence sync");
         vi.unstubAllGlobals();
       } finally {
         process.chdir(originalCwd);
@@ -281,4 +308,18 @@ async function markdownFiles(directory, prefix = "") {
     }),
   );
   return files.flat().sort();
+}
+
+async function textFiles(directory, prefix = "") {
+  const entries = await readdir(join(directory, prefix), {
+    withFileTypes: true,
+  });
+  const files = await Promise.all(
+    entries.map(async (entry) => {
+      const path = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) return textFiles(directory, path);
+      return readFile(join(directory, path), "utf8");
+    }),
+  );
+  return files.flat();
 }
