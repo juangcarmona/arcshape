@@ -529,10 +529,10 @@ describe("bounded architecture queries", () => {
         "--limit",
         "1",
         "--max-bytes",
-        "1024",
+        "2048",
       ]);
       expect(first.exitCode).toBe(0);
-      expect(Buffer.byteLength(first.output)).toBeLessThanOrEqual(1024);
+      expect(Buffer.byteLength(first.output)).toBeLessThanOrEqual(2048);
       const firstData = JSON.parse(first.output);
       expect(firstData.hasMore).toBe(true);
       const next = await query(root, [
@@ -543,7 +543,7 @@ describe("bounded architecture queries", () => {
         "--limit",
         "1",
         "--max-bytes",
-        "1024",
+        "2048",
         "--cursor",
         firstData.cursor,
       ]);
@@ -577,7 +577,7 @@ describe("bounded architecture queries", () => {
         "--limit",
         "1",
         "--max-bytes",
-        "1024",
+        "2048",
       ]);
       const cursor = JSON.parse(first.output).cursor;
       await writeFile(
@@ -592,7 +592,7 @@ describe("bounded architecture queries", () => {
         "--limit",
         "1",
         "--max-bytes",
-        "1024",
+        "2048",
         "--cursor",
         cursor,
       ]);

@@ -722,7 +722,7 @@ function withinBudget(
     const nextBytes = Buffer.byteLength(nextOutput, "utf8");
     if (nextBytes > maxBytes) {
       if (accepted.length > 0) break;
-      minimumUnitBytes ??= nextBytes;
+      minimumUnitBytes = Math.min(minimumUnitBytes ?? Infinity, nextBytes);
       skipped++;
       index++;
       continue;
