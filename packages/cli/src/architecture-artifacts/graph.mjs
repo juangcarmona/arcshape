@@ -25,7 +25,10 @@ import {
 import { computeArchitectureDigestV1 } from "./citations/digest-v1.mjs";
 import { createSourceExclusionMatcher } from "./source-exclusions.mjs";
 
-const CACHE_VERSION = 1;
+const CACHE_VERSION = 2;
+const CITATION_REFERENCES_VERSION = 1;
+const CITATION_REFERENCE_PARSER_VERSION =
+  "arcshape-native-citation-locations-v1";
 const GRAPH_COMPILER_VERSION = "a03-2";
 const SOURCE_CHECK_BATCH_SIZE = 32;
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
@@ -861,9 +864,232 @@ function scopesMatch(left, right) {
 }
 
 function cachePath(scope) {
-  return resolve(scope.root, ".arcshape/cache/index-v1.json");
+  return resolve(scope.root, ".arcshape/cache/index-v2.json");
 }
-async function writeCache(scope, graph) {
+
+function hasExactKeys(value, keys) {
+  return (
+    value &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    Object.keys(value).sort().join("\0") === [...keys].sort().join("\0")
+  );
+}
+
+function isCitationReferences(value, graph) {
+  const expectedSources = graph.inventory.filter(
+    (item) =>
+      item.roles.includes("architecture") || item.roles.includes("consumer"),
+  );
+  if (
+    !hasExactKeys(value, [
+      "version",
+      "parserVersion",
+      "inventoryFingerprint",
+      "sourceCount",
+      "referenceCount",
+      "unavailableSourceCount",
+      "sources",
+    ]) ||
+    value.version !== CITATION_REFERENCES_VERSION ||
+    value.parserVersion !== CITATION_REFERENCE_PARSER_VERSION ||
+    value.inventoryFingerprint !== graph.inventoryFingerprint ||
+    !Number.isSafeInteger(value.sourceCount) ||
+    value.sourceCount !== expectedSources.length ||
+    !Number.isSafeInteger(value.unavailableSourceCount) ||
+    value.unavailableSourceCount < 0 ||
+    !Number.isSafeInteger(value.referenceCount) ||
+    value.referenceCount < 0 ||
+    !Array.isArray(value.sources) ||
+    value.sources.length !== expectedSources.length
+  )
+    return false;
+  let referenceCount = 0;
+  let unavailableSourceCount = 0;
+  for (const [index, source] of value.sources.entries()) {
+    const item = expectedSources[index];
+    if (
+      !item ||
+      !source ||
+      !hasExactKeys(
+        source,
+        source.state === "checked"
+          ? ["source", "sourceDigest", "state", "references"]
+          : ["source", "sourceDigest", "state", "diagnostics"],
+      ) ||
+      source.source !== item.path ||
+      source.sourceDigest !== item.rawDigest ||
+      !["checked", "unavailable"].includes(source.state)
+    )
+      return false;
+    if (source.state === "unavailable") {
+      unavailableSourceCount += 1;
+      if (
+        !Array.isArray(source.diagnostics) ||
+        source.diagnostics.length === 0 ||
+        source.diagnostics.some(
+          (diagnostic) =>
+            !hasExactKeys(diagnostic, ["code", "line", "column"]) ||
+            !/^[A-Z0-9_]{1,80}$/.test(diagnostic.code) ||
+            diagnostic.line !== 1 ||
+            diagnostic.column !== 1,
+        )
+      )
+        return false;
+      continue;
+    }
+    if (!Array.isArray(source.references)) return false;
+    let previousOffset = -1;
+    for (const reference of source.references) {
+      if (!reference || typeof reference !== "object") return false;
+      referenceCount += 1;
+      const requiredKeys = [
+        "source",
+        "sourceDigest",
+        "startOffset",
+        "endOffset",
+        "line",
+        "column",
+        "syntaxState",
+        "diagnostics",
+        "diagnosticsOmitted",
+      ];
+      const allowedKeys = [
+        ...requiredKeys,
+        ...(Object.hasOwn(reference, "targetId") ? ["targetId"] : []),
+        ...(Object.hasOwn(reference, "hash") ? ["hash"] : []),
+      ];
+      if (
+        !hasExactKeys(reference, allowedKeys) ||
+        requiredKeys.some((key) => !Object.hasOwn(reference, key)) ||
+        reference.source !== item.path ||
+        reference.sourceDigest !== item.rawDigest ||
+        !Number.isSafeInteger(reference.startOffset) ||
+        !Number.isSafeInteger(reference.endOffset) ||
+        reference.startOffset < 0 ||
+        reference.endOffset <= reference.startOffset ||
+        reference.endOffset > item.bytes ||
+        reference.startOffset <= previousOffset ||
+        !Number.isSafeInteger(reference.line) ||
+        reference.line < 1 ||
+        !Number.isSafeInteger(reference.column) ||
+        reference.column < 1 ||
+        !["valid", "malformed", "unsupported"].includes(
+          reference.syntaxState,
+        ) ||
+        (reference.targetId !== undefined &&
+          !/^arcshape:[A-Za-z0-9][A-Za-z0-9._-]*$/.test(reference.targetId)) ||
+        (reference.hash !== undefined &&
+          !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*-v[0-9]+:[0-9a-f]{64}$/.test(
+            reference.hash,
+          )) ||
+        !Array.isArray(reference.diagnostics) ||
+        reference.diagnostics.length > 20 ||
+        !Number.isSafeInteger(reference.diagnosticsOmitted) ||
+        reference.diagnosticsOmitted < 0 ||
+        reference.diagnostics.some(
+          (diagnostic) =>
+            !hasExactKeys(diagnostic, ["code", "line", "column"]) ||
+            !/^[A-Z0-9_]{1,80}$/.test(diagnostic.code) ||
+            diagnostic.line !== reference.line ||
+            diagnostic.column !== reference.column,
+        ) ||
+        (reference.syntaxState === "valid" &&
+          (!reference.targetId ||
+            !/^sha256-v1:[0-9a-f]{64}$/.test(reference.hash ?? "") ||
+            reference.diagnostics.length !== 0 ||
+            reference.diagnosticsOmitted !== 0)) ||
+        (reference.syntaxState === "unsupported" &&
+          (!reference.targetId ||
+            !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*-v[0-9]+:[0-9a-f]{64}$/.test(
+              reference.hash ?? "",
+            ) ||
+            reference.hash.startsWith("sha256-v1:") ||
+            !reference.diagnostics.some(
+              ({ code }) => code === "UNSUPPORTED_HASH_VERSION",
+            ))) ||
+        (reference.syntaxState === "malformed" &&
+          reference.diagnostics.length === 0 &&
+          reference.diagnosticsOmitted === 0)
+      )
+        return false;
+      previousOffset = reference.startOffset;
+    }
+  }
+  return (
+    referenceCount === value.referenceCount &&
+    unavailableSourceCount === value.unavailableSourceCount
+  );
+}
+
+async function buildCitationReferences(scope, graph) {
+  const { parseArchitectureCitations } = await import("./citations/parser.mjs");
+  const sources = [];
+  for (const item of graph.inventory.filter(
+    (entry) =>
+      entry.roles.includes("architecture") || entry.roles.includes("consumer"),
+  )) {
+    const bytes = await readScopedSource(scope, item);
+    let markdown;
+    try {
+      markdown = new TextDecoder("utf-8", {
+        fatal: true,
+        ignoreBOM: true,
+      }).decode(bytes);
+    } catch {
+      sources.push({
+        source: item.path,
+        sourceDigest: item.rawDigest,
+        state: "unavailable",
+        diagnostics: [{ code: "INVALID_UTF8", line: 1, column: 1 }],
+      });
+      continue;
+    }
+    const references = parseArchitectureCitations(markdown, {
+      path: item.path,
+    }).map((reference) => ({
+      source: item.path,
+      sourceDigest: item.rawDigest,
+      startOffset: reference.startOffset,
+      endOffset: reference.endOffset,
+      line: reference.line,
+      column: reference.column,
+      syntaxState: reference.status,
+      ...(reference.targetId ? { targetId: reference.targetId } : {}),
+      ...(reference.hash ? { hash: reference.hash } : {}),
+      diagnostics: reference.diagnostics.slice(0, 20).map(({ code }) => ({
+        code: String(code).slice(0, 80),
+        line: reference.line,
+        column: reference.column,
+      })),
+      diagnosticsOmitted: Math.max(0, reference.diagnostics.length - 20),
+    }));
+    sources.push({
+      source: item.path,
+      sourceDigest: item.rawDigest,
+      state: "checked",
+      references,
+    });
+  }
+  const referenceCount = sources.reduce(
+    (count, source) => count + (source.references?.length ?? 0),
+    0,
+  );
+  const unavailableSourceCount = sources.filter(
+    (source) => source.state === "unavailable",
+  ).length;
+  return {
+    version: CITATION_REFERENCES_VERSION,
+    parserVersion: CITATION_REFERENCE_PARSER_VERSION,
+    inventoryFingerprint: graph.inventoryFingerprint,
+    sourceCount: sources.length,
+    referenceCount,
+    unavailableSourceCount,
+    sources,
+  };
+}
+
+async function writeCache(scope, graph, isCurrentScope) {
   const path = cachePath(scope);
   let current = scope.root;
   for (const part of [".arcshape", "cache"]) {
@@ -892,26 +1118,74 @@ async function writeCache(scope, graph) {
   } catch (error) {
     if (error.code !== "EEXIST") throw error;
   }
+  let citationReferences;
+  try {
+    citationReferences = await buildCitationReferences(scope, graph);
+  } catch (error) {
+    if (error.message === "SOURCE_CHANGED") return { sourceChanged: true };
+    throw error;
+  }
+  if (!isCitationReferences(citationReferences, graph))
+    throw new Error("CITATION_REFERENCE_INDEX_INVALID");
   const graphDigest = `sha256:${sha256(Buffer.from(JSON.stringify(graph)))}`;
+  const citationReferencesDigest = `sha256:${sha256(
+    Buffer.from(JSON.stringify(citationReferences)),
+  )}`;
   const document =
     JSON.stringify(
-      { cacheVersion: CACHE_VERSION, graphDigest, graph },
+      {
+        cacheVersion: CACHE_VERSION,
+        graphDigest,
+        citationReferencesDigest,
+        graph,
+        citationReferences,
+      },
       null,
       2,
     ) + "\n";
   const temporary = `${path}.${process.pid}.${Date.now()}.tmp`;
+  let temporaryCreated = false;
   try {
     await writeFile(temporary, document, { flag: "wx" });
+    temporaryCreated = true;
     await resolveContainedPath(scope.root, temporary, { rejectSymlinks: true });
     await resolveContainedPath(scope.root, dirname(path), {
       rejectSymlinks: true,
     });
+    const currentScope = await isCurrentScope();
+    if (!currentScope.current) {
+      await rm(temporary, { force: true });
+      return {
+        sourceChanged: true,
+        diagnostics: currentScope.diagnostics,
+      };
+    }
     await rename(temporary, path);
   } catch (error) {
-    await rm(temporary, { force: true });
+    if (temporaryCreated) await rm(temporary, { force: true });
     throw error;
   }
-  return path;
+  return { path };
+}
+
+function sameScopeInputs(left, right) {
+  return (
+    JSON.stringify(inventoryIdentity(left.inventory)) ===
+      JSON.stringify(inventoryIdentity(right.inventory)) &&
+    JSON.stringify(left.config) === JSON.stringify(right.config) &&
+    JSON.stringify(left.roots) === JSON.stringify(right.roots) &&
+    JSON.stringify(left.consumerRoots) === JSON.stringify(right.consumerRoots)
+  );
+}
+
+function sourceChangedDiagnostic(root) {
+  return {
+    code: "SOURCE_CHANGED",
+    file: String(root),
+    field: "source",
+    message:
+      "Architecture sources changed while writing the index; retry after edits settle.",
+  };
 }
 async function readCache(scope) {
   try {
@@ -926,7 +1200,10 @@ async function readCache(scope) {
       !isGraph(cache.graph) ||
       cache.cacheVersion !== CACHE_VERSION ||
       cache.graphDigest !==
-        `sha256:${sha256(Buffer.from(JSON.stringify(cache.graph)))}`
+        `sha256:${sha256(Buffer.from(JSON.stringify(cache.graph)))}` ||
+      cache.citationReferencesDigest !==
+        `sha256:${sha256(Buffer.from(JSON.stringify(cache.citationReferences)))}` ||
+      !isCitationReferences(cache.citationReferences, cache.graph)
     )
       return null;
     const scopeFingerprint = sha256(
@@ -1023,7 +1300,7 @@ export async function runArchitectureIndex(
       if (error.message !== "PATH_MISSING_OR_NOT_FILE")
         cachePathDiagnostic = {
           code: "CACHE_PATH_UNSAFE",
-          file: ".arcshape/cache/index-v1.json",
+          file: ".arcshape/cache/index-v2.json",
           field: "path",
           message: `Architecture cache could not be read safely (${error.message}).`,
         };
@@ -1053,8 +1330,11 @@ export async function runArchitectureIndex(
       !cachePathDiagnostic &&
       parsed?.cacheVersion === CACHE_VERSION &&
       isGraph(parsed.graph) &&
+      isCitationReferences(parsed.citationReferences, parsed.graph) &&
       parsed.graphDigest ===
         `sha256:${sha256(Buffer.from(JSON.stringify(parsed.graph)))}` &&
+      parsed.citationReferencesDigest ===
+        `sha256:${sha256(Buffer.from(JSON.stringify(parsed.citationReferences)))}` &&
       parsed.graph.scopeFingerprint === scopeFingerprint &&
       parsed.graph.inventoryFingerprint ===
         sha256(Buffer.from(JSON.stringify(inventoryIdentity(scope.inventory))));
@@ -1083,32 +1363,40 @@ export async function runArchitectureIndex(
   }
   for (let attempt = 0; attempt < 2; attempt++) {
     const result = await compileArchitectureGraph(root, scopeOptions);
-    if (!result.graph) return { exitCode: 1, diagnostics: result.diagnostics };
-    const path = await writeCache(result.scope, result.graph);
-    const after = await loadScope(root, scopeOptions);
-    const afterDiagnostics = [
-      ...(after.configDiagnostics ?? []),
-      ...(after.traversalDiagnostics ?? []),
-    ];
-    if (afterDiagnostics.length)
-      return { exitCode: 1, diagnostics: afterDiagnostics };
-    if (
-      JSON.stringify(result.scope.inventory) ===
-        JSON.stringify(after.inventory) &&
-      JSON.stringify(result.scope.config) === JSON.stringify(after.config)
-    )
-      return { exitCode: 0, path, graph: result.graph };
+    if (!result.graph) {
+      const sourceChanged = result.diagnostics.some(
+        ({ code }) => code === "SOURCE_CHANGED",
+      );
+      if (sourceChanged && attempt === 0) continue;
+      return { exitCode: 1, diagnostics: result.diagnostics };
+    }
+    const written = await writeCache(result.scope, result.graph, async () => {
+      const after = await loadScope(root, scopeOptions);
+      const diagnostics = [
+        ...(after.configDiagnostics ?? []),
+        ...(after.traversalDiagnostics ?? []),
+      ];
+      return {
+        current:
+          diagnostics.length === 0 && sameScopeInputs(result.scope, after),
+        diagnostics,
+      };
+    });
+    if (written.sourceChanged) {
+      if (attempt === 0) continue;
+      return {
+        exitCode: 1,
+        diagnostics: [
+          ...(written.diagnostics ?? []),
+          sourceChangedDiagnostic(root),
+        ],
+      };
+    }
+    return { exitCode: 0, path: written.path, graph: result.graph };
   }
   return {
     exitCode: 1,
-    diagnostics: [
-      {
-        code: "SOURCE_CHANGED",
-        file: String(root),
-        field: "source",
-        message: "Architecture sources changed while writing the index.",
-      },
-    ],
+    diagnostics: [sourceChangedDiagnostic(root)],
   };
 }
 

@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 import { runArchitectureQuery } from "../packages/cli/src/architecture-artifacts/queries.mjs";
+import { runValidate } from "../packages/cli/src/bin/validate.mjs";
 
 const example = resolve(
   "packages/cli/src/templates/architecture/examples/f-core",
@@ -2246,6 +2247,119 @@ describe("bounded architecture queries", () => {
         expect.objectContaining({ code: "PROPOSAL_ID_COLLISION" }),
       );
       expect(digest).toMatch(/^sha256-v1:[0-9a-f]{64}$/);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("validates canonical F-CORE replacements through impact with scoped citations", async () => {
+    const root = await fixture();
+    try {
+      const targetPath = join(
+        root,
+        "docs/architecture/f-core/artifacts/IF-RESERVE.md",
+      );
+      const targetSource = await readFile(targetPath, "utf8");
+      const targetDigest = `sha256-v1:${createHash("sha256")
+        .update(targetSource.replace(/\r\n/g, "\n"))
+        .digest("hex")}`;
+      const consumerPath = join(root, "openspec/consumers/F-CORE.md");
+      await mkdir(join(root, "openspec/consumers"), { recursive: true });
+      const validationConsumer = join(
+        root,
+        "docs/architecture/f-core/F-CORE-validation-consumer.md",
+      );
+      await writeFile(
+        consumerPath,
+        `F-CORE consumer evidence.\n<!-- arcshape:cite id="arcshape:IF-RESERVE" hash="${targetDigest}" -->\n`,
+      );
+      await writeFile(
+        validationConsumer,
+        `Validation consumer evidence.\n<!-- arcshape:cite id="arcshape:IF-RESERVE" hash="${targetDigest}" -->\n`,
+      );
+      const proposalDirectory = join(root, ".arcshape/proposals");
+      await mkdir(proposalDirectory, { recursive: true });
+      const proposalPath = join(proposalDirectory, "IF-RESERVE.md");
+      await writeFile(
+        proposalPath,
+        targetSource
+          .replace("title: Reserve a resource", "title: Reviewed reservation")
+          .replace("status: current", "status: proposed")
+          .replace(
+            "\n---\n",
+            `\nreplaces:\n  id: arcshape:IF-RESERVE\n  hash: ${targetDigest}\n---\n`,
+          ),
+      );
+
+      const result = await query(root, [
+        "impact",
+        "--id",
+        "IF-RESERVE",
+        "--proposal",
+        proposalPath,
+        "--expect-base",
+        `arcshape:IF-RESERVE=${targetDigest}`,
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode, result.error).toBe(0);
+      const report = JSON.parse(result.output);
+      expect(report.states.proposed).toMatchObject({
+        state: "available",
+        provenance: {
+          overlay: expect.any(String),
+        },
+      });
+      expect(report.diagnostics).toEqual([]);
+      expect(report.citations.current).toMatchObject({
+        state: "available",
+        source: "memory",
+        coverage: { citationCount: 2 },
+      });
+      expect(report.citations.current.observations).toContainEqual(
+        expect.objectContaining({
+          consumer: "openspec/consumers/F-CORE.md",
+          targetId: "arcshape:IF-RESERVE",
+          status: "current",
+          targetLifecycle: "current",
+        }),
+      );
+      expect(report.citations.proposed).toMatchObject({
+        state: "available",
+        source: "proposal-overlay",
+        coverage: { citationCount: 2 },
+      });
+      expect(report.citations.proposed.observations).toContainEqual(
+        expect.objectContaining({
+          consumer: "openspec/consumers/F-CORE.md",
+          targetId: "arcshape:IF-RESERVE",
+          status: "stale",
+          targetLifecycle: "proposed",
+        }),
+      );
+
+      const validation = await runValidate(
+        [
+          "--docs",
+          "docs/architecture/f-core",
+          "--citations",
+          "--proposal",
+          ".arcshape/proposals",
+          "--expect-base",
+          `arcshape:IF-RESERVE=${targetDigest}`,
+          "--format",
+          "json",
+        ],
+        { cwd: root, emit: false },
+      );
+      expect(validation.result.checks.proposal).toMatchObject({
+        status: "verified",
+        required: true,
+      });
+      expect(validation.result.checks.proposalCitations.required).toBe(true);
+      expect(
+        validation.result.checks.proposalCitations.coverage.consumers,
+      ).toContain("docs/architecture/f-core/F-CORE-validation-consumer.md");
     } finally {
       await rm(root, { recursive: true, force: true });
     }
