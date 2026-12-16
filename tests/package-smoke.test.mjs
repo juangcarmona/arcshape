@@ -1193,6 +1193,11 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
           .subarray(0, 8)
           .toString("hex"),
       ).toBe("89504e470d0a1a0a");
+      const expectPublishedMermaid = (body) => {
+        expect(body).toContain('<figure class="diagram">');
+        expect(body).toContain("Packed consumer flow");
+        expect(body).not.toContain("flowchart LR");
+      };
       for (const format of ["snapshot", "interactive"]) {
         const out = join(
           repository,
@@ -1227,6 +1232,15 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
               publishedHtml,
             )?.[1] ?? "{}",
           );
+          expect(publicationData.nodes.map(({ id }) => id)).toEqual([
+            "arcshape:IF-PACKED",
+          ]);
+          expect(publicationData.edges).toEqual([]);
+          const mermaidUnit = Object.values(publicationData.units).find(
+            (unit) => unit.html.includes("native-diagram"),
+          );
+          expect(mermaidUnit).toBeDefined();
+          expectPublishedMermaid(mermaidUnit.html);
           expect(publicationData.publication.productProvider).toMatchObject({
             requested: false,
             state: "not-requested",
@@ -1236,6 +1250,10 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
           const publication = JSON.parse(
             await readFile(join(out, "publication.json"), "utf8"),
           );
+          expect(publication.nodes.map(({ id }) => id)).toEqual([
+            "arcshape:IF-PACKED",
+          ]);
+          expect(publication.edges).toEqual([]);
           const runtimeUnit = publication.units.find((unit) =>
             unit.source.endsWith("/06-runtime-view/README.md"),
           );
@@ -1254,6 +1272,7 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
           for (const body of [resource, fallback]) {
             expect(body).toContain("Confirmar una reserva");
             expect(body).toContain("native-diagram");
+            expectPublishedMermaid(body);
           }
         }
       }
