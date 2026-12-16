@@ -1,0 +1,40 @@
+<!-- pdac-scope: cited -->
+
+# Tasks
+
+## 1. Admit inputs and implement read-only planning
+
+- [ ] 1.1 Record exact admitted #130/#131/#132 producers and actual #136 core validator API; verify source revisions and callable behavior rather than plan-only contracts before runtime implementation.
+- [ ] 1.2 Implement content-based flat/directory/mixed-v1/v1 discovery and root/ADR/citation/diagram/capability/provider inventory; verify the complete documented layout matrix including explicit localized roots and out-of-09 ADR safe-mapping/conflict cases.
+- [ ] 1.3 Add upgrade --dry-run, versioned schema/plan identity and bounded text/full JSON reports; verify determinism, exact declared footprint and exits 0/1/2, plus whole-line 16 KiB text accounting.
+- [ ] 1.4 Implement the two closed migration rules with explicit profile input; verify absent config, idempotent equal profile, original-prefix append and parsed deep equality, and conflicts for different profile/unsupported YAML/unknown contracts; document supported cases and manual extraction.
+- [ ] 1.5 Verify read-only planning with actual hidden/ignored/untracked/Git index/cache inventories before/after, including stale/missing caches and no Git; document package/capability update separation and prove no default provider subprocess/network access.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-UPGRADE" digest="sha256:8ff5c4d3e4b5392da22870524251eee992b9cd220e046c7c936577d916f8501e" -->
+<!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:f39f88a4dd4df9997e4c8f189dc65eb88bd37f85cf2eafc2f612346d4fbdb33e" -->
+
+## 2. Implement guarded application with owned recovery
+
+- [ ] 2.1 Validate imported plans as untrusted closed operations and reconstruct permitted target bytes; verify altered payload/root, unknown versions/operations, arbitrary target requests, traversal/symlink/FIFO substitutions and collisions fail before target writes.
+- [ ] 2.2 Implement complete selected preflight, recognized exclusive operation ownership, durable bounded preimages and atomic per-file application; verify concurrent apply/apply-rollback serialization and unknown/dead-owner behavior using actual child processes.
+- [ ] 2.3 Implement recognized checkpoint resume and completed-operation idempotence before stale-plan rejection; verify real bounded child interruption after preparation and after target publication, exact reapply no-op and unrelated stale-precondition refusal.
+- [ ] 2.4 Implement explicit --rollback with owned postcondition and preimage checks; verify exact byte/absence restoration, repeated rollback, corrupt/redirected journals and later edits preserved in dirty/untracked and non-Git fixtures; document recovery/conflict commands.
+- [ ] 2.5 Verify all authored documents, current/stale native/product pins, ADR numbering/history/filenames, diagrams, external mappings and provider customizations remain byte-identical across apply/resume/rollback except declared configuration operations; document localized/out-of-09 manual conflict handling.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-UPGRADE" digest="sha256:8ff5c4d3e4b5392da22870524251eee992b9cd220e046c7c936577d916f8501e" -->
+<!-- pdac:cite id="BR-PRODUCT-DEFINITION-AUTHORITY" digest="sha256:8d9b3498c0c04f5546618e31fe405629dc9d08183c03d72d4d1af5f50cf182ba" -->
+
+## 3. Integrate validation and qualify the packaged upgrade
+
+- [ ] 3.1 Integrate actual #136 pre/post validation with exact repairable-precondition policy, independent coverage and actionable failures; verify post-validation failure retains recoverable checkpoint state without unrequested rollback; document exit/report outcomes.
+- [ ] 3.2 Integrate explicit optional #135 product checks without making them a standalone prerequisite; exercise absent and actual supported product-bound provider paths and preserve one product authority and unchanged pins.
+- [ ] 3.3 Exercise installed packed CLI dry-run/apply/reapply/interrupt/resume/rollback through the complete adopter matrix and A09-AC1..9; record exact revision/environment, unchanged authored/navigation bytes and every remaining integrated acceptance gap.
+- [ ] 3.4 Run appropriate full repository verification and native validation, verify complete current ProductShape provider enumeration and refresh only genuinely changed consumption citations; run conventional commit checks and obtain independent Sol source review before candidate admission.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-VALIDATION" digest="sha256:c4561f30e946224fda3fc7bed556ef8149a34d4e31be1f2517f55be77538ab8c" -->
+<!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
+
+## Workflow follow-up
+
+- Sync/archive only actual completed delivery tasks after review and preserve exact canonical spec history through the native OpenSpec workflow.
+- Keep isolated candidate integration distinct from issue closure, #142/#143 qualification, real-reader stable eligibility, release-line merge and package publication.
