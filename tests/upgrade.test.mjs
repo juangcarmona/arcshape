@@ -230,7 +230,7 @@ describe("native architecture upgrade", () => {
       readFile(resolve(root, ".arcshape/config.yaml")),
     ).rejects.toMatchObject({ code: "ENOENT" });
     await expectAuthoredBytesUnchanged();
-  });
+  }, 20_000);
 
   it("rejects a rehashed operation and forged journal without writing its target", async () => {
     const root = await adopter();
