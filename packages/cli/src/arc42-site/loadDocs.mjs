@@ -307,17 +307,6 @@ export async function loadDocs(docsDir, options = {}) {
     sectionCoverage = sectionCoverageFor({}, []);
   }
 
-  let sectionCoverage;
-  try {
-    sectionCoverage = sectionCoverageFor(
-      sourceScope.config,
-      candidates.map(({ number }) => number),
-    );
-  } catch (error) {
-    problems.push(`.arcshape/config.yaml: ${error.message}`);
-    sectionCoverage = sectionCoverageFor({}, []);
-  }
-
   const sections = [];
   const typedSourcesHandled = new Set();
   const seenNumbers = new Map();
