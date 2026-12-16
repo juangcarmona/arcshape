@@ -59,6 +59,20 @@ pdac-scope: cited
 <!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-VALIDATION" digest="sha256:c4561f30e946224fda3fc7bed556ef8149a34d4e31be1f2517f55be77538ab8c" -->
 
+### Remaining context integration within 3.4
+
+- [ ] 3.5 Retain located required CTX product bindings in ordinary and decision-purpose
+      context, including filtered/omitted coverage; verify unchecked bindings prevent
+      reviewComplete while standalone local definitions and optional navigation remain distinct.
+- [ ] 3.6 Add explicit context --include-product through the existing adapter and permission,
+      selected expansion once per identity, public per-consumer citation verification and honest
+      missing/stale/disabled/unavailable outcomes; verify current metadata and unrelated pins
+      cannot satisfy a required binding, with no default subprocess or private PDaC grammar.
+- [ ] 3.7 Enforce complete native-plus-product success/error text and JSON byte budgets,
+      whole-unit omissions, cursor identity and final source guards after awaited provider work;
+      exercise real qualified public operations, source mutation retry, UTF-8/error overflow,
+      absent-provider and actual packed CLI cases, preserving all newer impact behavior.
+
 ## 4. Qualify delivered integration and preserve release boundaries
 
 - [x] 4.1 Run complete recursive file/directory/symlink plus byte inventories before and after each supported provider operation and failure in F-PRODUCT, including ignored/hidden/untracked outputs; verify zero writes and record exact package/platform evidence, never running product graph.

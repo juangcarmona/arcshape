@@ -14,6 +14,7 @@ The existing product-citation adapter assumes `docs/product/model` and labels ev
 - Preserve standalone native operations with no provider invocation, installation, network access or mandatory runtime dependency. Distinguish provider availability from reference freshness and retain original diagnostics.
 - Replace hardcoded-root detection and exit-zero freshness assumptions in the existing adapter. Publish its compatibility migration and operation/version/status table.
 - Supply the executable F-PRODUCT variant of canonical F-CORE using a non-default product root and a valid draft Product Change whose overlay never becomes baseline truth. Document reviewed local-to-product correspondence and provider removal without copied fallback definitions.
+- Keep required product-definition bindings visible in decision context, with explicit bounded expansion and public pin verification; unchecked sources prevent review-complete claims.
 - Integrate the admitted graph reference stubs and native citation-state contract; expose one adapter for context, validation, impact and publication consumers, rather than private parallel resolvers.
 
 ## Capabilities

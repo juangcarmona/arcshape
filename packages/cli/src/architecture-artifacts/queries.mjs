@@ -208,16 +208,20 @@ function parseOptions(args, command) {
   }
   if (
     command !== "impact" &&
-    [
-      "--against",
-      "--proposal",
-      "--remove",
-      "--expect-base",
-      "--include-product",
-    ].some((key) => options.has(key))
+    ["--against", "--proposal", "--remove", "--expect-base"].some((key) =>
+      options.has(key),
+    )
   )
     throw Object.assign(
       new Error("Comparison, proposal and product options require impact."),
+      { exitCode: 2 },
+    );
+  if (
+    options.has("--include-product") &&
+    !["context", "impact"].includes(command)
+  )
+    throw Object.assign(
+      new Error("--include-product is supported only by context and impact."),
       { exitCode: 2 },
     );
   if (command === "graph" && options.has("--bulk")) {
@@ -591,6 +595,321 @@ async function resolveImpactProductReferences(
   };
 }
 
+async function resolveContextProductBindings(root, bindings) {
+  const grouped = new Map();
+  for (const binding of bindings) {
+    const item = grouped.get(binding.qualifiedId) ?? {
+      provider: binding.provider,
+      id: binding.id,
+      qualifiedId: binding.qualifiedId,
+      bindings: [],
+    };
+    item.bindings.push(binding);
+    grouped.set(binding.qualifiedId, item);
+  }
+  const selected = [...grouped.values()].sort((left, right) =>
+    compare(left.qualifiedId, right.qualifiedId),
+  );
+  const bounded = selected.slice(0, IMPACT_PRODUCT_REFERENCE_LIMIT);
+  const supported = bounded.filter(
+    (reference) => normalize(reference.provider) === "productshape",
+  );
+  const citationConsumerLimit = IMPACT_PRODUCT_REFERENCE_LIMIT;
+  const api = supported.length
+    ? await import("../product-provider-v1.mjs")
+    : undefined;
+  const expanded = await Promise.all(
+    supported.map(async (reference) => ({
+      reference,
+      outcome: await api.expandProductContext({
+        root,
+        id: reference.id,
+        maxRelated: 0,
+      }),
+    })),
+  );
+  const consumerPaths = [
+    ...new Set(
+      selected
+        .filter((reference) => normalize(reference.provider) === "productshape")
+        .flatMap((reference) =>
+          reference.bindings.map((binding) => binding.source),
+        ),
+    ),
+  ].sort(compare);
+  const requestedConsumers = consumerPaths.slice(0, citationConsumerLimit);
+  const citations = requestedConsumers.length
+    ? await Promise.all(
+        requestedConsumers.map(async (consumer) => ({
+          consumer,
+          outcome: await api.verifyProductProviderCitations({
+            root,
+            consumer,
+          }),
+        })),
+      )
+    : [];
+  const citationByConsumer = new Map(
+    citations.map(({ consumer, outcome }) => [consumer, outcome]),
+  );
+  const expandedById = new Map(
+    expanded.map(({ reference, outcome }) => [reference.qualifiedId, outcome]),
+  );
+  const firstContentBinding = new Set();
+  const resolvedBindings = [];
+  const observations = [];
+  const contextOperations = expanded.map(({ reference, outcome }) => ({
+    operation: "context",
+    qualifiedId: reference.qualifiedId,
+    packageVersion: outcome.packageVersion ?? null,
+    availability: outcome.availability,
+    status: contextOperationSucceeded(outcome) ? "succeeded" : "failed",
+    ...(!contextOperationSucceeded(outcome) && outcome.cause
+      ? { cause: outcome.cause }
+      : {}),
+    ...(!contextOperationSucceeded(outcome) && outcome.message
+      ? { message: outcome.message }
+      : {}),
+    ...(outcome.process
+      ? { process: summarizeProviderProcess(outcome.process) }
+      : {}),
+  }));
+  const citationOperations = citations.map(({ consumer, outcome }) => ({
+    operation: "citations",
+    consumer,
+    packageVersion: outcome.packageVersion ?? null,
+    availability: outcome.availability,
+    status: citationOperationSucceeded(outcome) ? "succeeded" : "failed",
+    ...(outcome.referenceState
+      ? { referenceState: outcome.referenceState }
+      : {}),
+    ...(outcome.cause ? { cause: outcome.cause } : {}),
+    ...(outcome.message ? { message: outcome.message } : {}),
+    ...(outcome.report?.diagnostics?.length
+      ? { diagnostics: outcome.report.diagnostics }
+      : {}),
+    ...(outcome.process
+      ? { process: summarizeProviderProcess(outcome.process) }
+      : {}),
+  }));
+  for (const reference of bounded) {
+    if (normalize(reference.provider) !== "productshape") {
+      for (const binding of reference.bindings) {
+        const observation = {
+          ...binding,
+          availability: "unsupported",
+          cause: "provider-unsupported",
+          pinState: "unchecked",
+        };
+        observations.push(observation);
+        resolvedBindings.push(observation);
+      }
+      continue;
+    }
+    const outcome = expandedById.get(reference.qualifiedId);
+    const contextSucceeded = contextOperationSucceeded(outcome);
+    const citationBySource = new Map(
+      reference.bindings.map((binding) => {
+        const citationOutcome = citationByConsumer.get(binding.source);
+        const citation = citationOutcome?.report?.citations?.find(
+          (entry) =>
+            entry.id === reference.id && entry.source === binding.source,
+        );
+        return [binding.source, { outcome: citationOutcome, citation }];
+      }),
+    );
+    for (const binding of reference.bindings) {
+      const { outcome: citationOutcome, citation } =
+        citationBySource.get(binding.source) ?? {};
+      const citationSucceeded = citationOperationSucceeded(citationOutcome);
+      const pinState = !contextSucceeded
+        ? outcome?.referenceState === "missing" ||
+          outcome?.cause === "unknown-id"
+          ? "missing"
+          : "unavailable"
+        : !citationOutcome &&
+            consumerPaths.indexOf(binding.source) >= citationConsumerLimit
+          ? "omitted"
+          : !citationSucceeded
+            ? "unavailable"
+            : !citation
+              ? "missing"
+              : citation.digest !== outcome.content.digest
+                ? "stale"
+                : citation.status === "current"
+                  ? "current-by-pin"
+                  : citation.status;
+      const record = {
+        ...binding,
+        availability: outcome?.availability ?? "unavailable",
+        referenceState: outcome?.referenceState ?? "unavailable",
+        pinState,
+        ...(citationOutcome?.referenceState
+          ? { citationState: citationOutcome.referenceState }
+          : {}),
+        ...(citationOutcome?.cause
+          ? { citationCause: citationOutcome.cause }
+          : {}),
+        ...(citationOutcome?.message
+          ? { citationMessage: citationOutcome.message }
+          : {}),
+        ...(citationOutcome?.report?.diagnostics?.length
+          ? { citationDiagnostics: citationOutcome.report.diagnostics }
+          : {}),
+        ...(citation
+          ? {
+              citation: {
+                id: citation.id,
+                status: citation.status,
+                digest: citation.digest,
+                ...(citation.line ? { line: citation.line } : {}),
+              },
+            }
+          : {}),
+        ...(outcome?.cause ? { cause: outcome.cause } : {}),
+        ...(outcome?.message ? { message: outcome.message } : {}),
+        ...(outcome?.coverage?.minimumEnvelopeBytes
+          ? {
+              requiredMinimum: outcome.coverage.minimumEnvelopeBytes,
+            }
+          : {}),
+      };
+      if (outcome?.content && !firstContentBinding.has(reference.qualifiedId)) {
+        firstContentBinding.add(reference.qualifiedId);
+        record.productContent = outcome.content;
+      }
+      observations.push({
+        qualifiedId: binding.qualifiedId,
+        sourceId: binding.sourceId,
+        source: binding.source,
+        field: binding.field,
+        line: binding.line,
+        availability: record.availability,
+        referenceState: record.referenceState,
+        pinState: record.pinState,
+        ...(record.citationState
+          ? { citationState: record.citationState }
+          : {}),
+        ...(record.cause ? { cause: record.cause } : {}),
+        ...(record.citationCause
+          ? { citationCause: record.citationCause }
+          : {}),
+        ...(record.citationMessage
+          ? { citationMessage: record.citationMessage }
+          : {}),
+        ...(record.citationDiagnostics
+          ? { citationDiagnostics: record.citationDiagnostics }
+          : {}),
+      });
+      resolvedBindings.push(record);
+    }
+  }
+  for (const reference of selected.slice(IMPACT_PRODUCT_REFERENCE_LIMIT)) {
+    for (const binding of reference.bindings)
+      resolvedBindings.push({ ...binding, pinState: "omitted" });
+  }
+  const providerOperations = [...contextOperations, ...citationOperations];
+  const contextRequested = selected.filter(
+    (reference) => normalize(reference.provider) === "productshape",
+  ).length;
+  const citationRequested = consumerPaths.length;
+  const contextOmitted = contextRequested - contextOperations.length;
+  const citationOmitted = citationRequested - citationOperations.length;
+  const failedOperationCount = providerOperations.filter(
+    (operation) => operation.status !== "succeeded",
+  ).length;
+  const allOperationsSucceeded =
+    selected.length <= IMPACT_PRODUCT_REFERENCE_LIMIT &&
+    contextOmitted === 0 &&
+    citationOmitted === 0 &&
+    failedOperationCount === 0 &&
+    bounded.every(
+      (reference) => normalize(reference.provider) === "productshape",
+    );
+  const packageVersions = [
+    ...new Set(
+      providerOperations
+        .map((operation) => operation.packageVersion)
+        .filter(Boolean),
+    ),
+  ];
+  return {
+    bindings: resolvedBindings,
+    provider: {
+      state:
+        selected.length === 0
+          ? "empty"
+          : allOperationsSucceeded
+            ? "available"
+            : "unavailable",
+      source: "current-product-provider",
+      asOf: "current-working-tree",
+      ...(packageVersions.length === 1
+        ? { packageVersion: packageVersions[0] }
+        : {}),
+      ...(packageVersions.length > 1
+        ? { packageVersions: packageVersions.sort(compare) }
+        : {}),
+      referenceLimit: IMPACT_PRODUCT_REFERENCE_LIMIT,
+      referenceCount: selected.length,
+      checked: observations.length,
+      operations: providerOperations,
+      operationCounts: {
+        context: {
+          requested: contextRequested,
+          reported: contextOperations.length,
+          omitted: contextOmitted,
+        },
+        citations: {
+          requested: citationRequested,
+          reported: citationOperations.length,
+          omitted: citationOmitted,
+        },
+      },
+      operationsTotal: contextRequested + citationRequested,
+      operationsReported: providerOperations.length,
+      operationsOmitted: contextOmitted + citationOmitted,
+      observations: observations.slice(0, 20),
+      observationsOmitted: Math.max(0, observations.length - 20),
+      omitted: Math.max(0, selected.length - IMPACT_PRODUCT_REFERENCE_LIMIT),
+    },
+  };
+}
+
+function contextOperationSucceeded(outcome) {
+  return (
+    outcome?.availability === "available" &&
+    outcome.referenceState === "current" &&
+    typeof outcome.content?.body === "string" &&
+    !outcome.cause &&
+    outcome.process?.exitCode === 0
+  );
+}
+
+function citationOperationSucceeded(outcome) {
+  return (
+    outcome?.availability === "available" &&
+    !outcome.cause &&
+    outcome.process?.exitCode === 0 &&
+    !outcome.report?.diagnostics?.some(
+      (diagnostic) => normalize(diagnostic.severity) === "error",
+    )
+  );
+}
+
+function summarizeProviderProcess(process) {
+  return {
+    exitCode: process.exitCode ?? null,
+    signal: process.signal ?? null,
+    stdoutBytes: process.stdoutBytes ?? 0,
+    stderrBytes: process.stderrBytes ?? 0,
+    capturedBytes: process.capturedBytes ?? 0,
+    timeoutMs: process.timeoutMs ?? null,
+    maxOutputBytes: process.maxOutputBytes ?? null,
+    ...(process.cause ? { cause: process.cause } : {}),
+  };
+}
+
 async function evaluateCurrentCitations(graph, scope, source) {
   const inventory = new Map(scope.inventory.map((item) => [item.path, item]));
   const paths = new Set([
@@ -771,6 +1090,7 @@ function traverse(graph, roots, query) {
     .sort((a, b) => compare(a.id, b.id));
   return {
     items: selected.map((node) => nodeMetadata(node, relationCounts)),
+    visitedIds: [...visited.keys()],
     edges: [...edges.values()].sort((a, b) =>
       compare(
         `${a.from}\0${a.relation}\0${a.to}`,
@@ -1335,6 +1655,7 @@ function decisionContext(graph, root, query) {
     items.every((node) => node.status === "current");
   return {
     items: items.map((node) => nodeMetadata(node, relationCounts)),
+    requiredBindingSourceIds: allSelected.map((node) => node.id),
     edges: [...edges.values()]
       .filter((edge) =>
         items.some((node) => node.id === edge.from || node.id === edge.to),
@@ -1523,6 +1844,17 @@ function serialize(result, format) {
       `  ${item.source}`,
     );
     if (item.body !== undefined) lines.push(item.body);
+    for (const binding of item.productBindings ?? []) {
+      lines.push(
+        `Product binding ${binding.qualifiedId} at ${binding.source}:${binding.line ?? "?"}: ${binding.pinState}`,
+      );
+      if (binding.productContent) {
+        lines.push(
+          `Product content ${binding.productContent.id} (${binding.productContent.lifecycle})`,
+          binding.productContent.body,
+        );
+      }
+    }
   }
   for (const edge of result.edges ?? [])
     lines.push(`${edge.from} --${edge.relation}--> ${edge.to}`);
@@ -1534,6 +1866,10 @@ function serialize(result, format) {
     );
   if (result.coverage)
     lines.push(`reviewComplete: ${result.coverage.reviewComplete}`);
+  if (result.productProvider)
+    lines.push(
+      `Product provider: ${result.productProvider.state}${result.productProvider.observations?.length ? `; ${result.productProvider.observations.length} observation(s)` : ""}`,
+    );
   if (result.hasMore) lines.push(`More results: --cursor ${result.cursor}`);
   if (result.diagnostics?.length)
     for (const diagnostic of result.diagnostics)
@@ -2568,6 +2904,30 @@ async function executeAttempt(root, command, query) {
       query.purpose === "decision"
         ? decisionContext(graph, rootNode, query)
         : traverse(graph, [rootNode], query);
+    const bindingSourceIds = new Set(
+      selected.requiredBindingSourceIds ?? selected.visitedIds ?? [identity],
+    );
+    const requiredProductBindings = graph.edges
+      .filter(
+        (edge) =>
+          edge.relation === "product-ref" && bindingSourceIds.has(edge.from),
+      )
+      .map((edge) => ({
+        provider: edge.to.split(":", 1)[0],
+        id: edge.to.slice(edge.to.indexOf(":") + 1),
+        qualifiedId: edge.to,
+        sourceId: edge.from,
+        source: edge.source,
+        field: edge.field,
+        line: edge.line,
+        required: true,
+      }))
+      .sort((left, right) =>
+        compare(
+          `${left.qualifiedId}\0${left.source}\0${left.line ?? 0}`,
+          `${right.qualifiedId}\0${right.source}\0${right.line ?? 0}`,
+        ),
+      );
     const queryHash = sha256(
       JSON.stringify({
         command,
@@ -2580,6 +2940,7 @@ async function executeAttempt(root, command, query) {
         search: query.search ? query.search.toLowerCase() : undefined,
         limit: query.limit,
         acknowledge: [...new Set(query.acknowledge)].sort(compare),
+        includeProduct: query.includeProduct,
         format: query.format,
         order: "id",
       }),
@@ -2626,6 +2987,41 @@ async function executeAttempt(root, command, query) {
               : "SOURCE_UNAVAILABLE",
         },
       );
+    let productProvider = {
+      state: query.includeProduct
+        ? requiredProductBindings.length
+          ? "not-run"
+          : "empty"
+        : "not-requested",
+      source: "current-product-provider",
+      observations: [],
+    };
+    const productContentBySource = new Map();
+    const productBindingByKey = new Map();
+    if (query.includeProduct && requiredProductBindings.length) {
+      const selectedSources = new Set(candidates.map((item) => item.source));
+      const selectedBindings = requiredProductBindings.filter((binding) =>
+        selectedSources.has(binding.source),
+      );
+      const resolved = await resolveContextProductBindings(
+        root,
+        selectedBindings,
+      );
+      productProvider = resolved.provider;
+      for (const binding of resolved.bindings) {
+        productBindingByKey.set(
+          `${binding.sourceId}\0${binding.source}\0${binding.qualifiedId}`,
+          binding,
+        );
+        const bindings = productContentBySource.get(binding.source) ?? [];
+        bindings.push(binding);
+        productContentBySource.set(binding.source, bindings);
+      }
+      for (const item of withBodies) {
+        const bindings = productContentBySource.get(item.source) ?? [];
+        if (bindings.length) item.productBindings = bindings;
+      }
+    }
     const boundedEdges = selected.edges.slice(0, DISCOVERY_LIMIT);
     const edgeOmissions = {
       count: Math.max(0, selected.edges.length - DISCOVERY_LIMIT),
@@ -2634,16 +3030,88 @@ async function executeAttempt(root, command, query) {
       ...base,
       edges: boundedEdges,
       edgeOmissions,
-      ...(selected.coverage
+      coverage: {
+        ...(selected.coverage ?? {}),
+        ...(requiredProductBindings.length
+          ? {
+              requiredProductBindings: requiredProductBindings
+                .slice(0, 20)
+                .map((binding) => {
+                  const resolved = productBindingByKey.get(
+                    `${binding.sourceId}\0${binding.source}\0${binding.qualifiedId}`,
+                  );
+                  return {
+                    ...binding,
+                    state: query.includeProduct
+                      ? (resolved?.pinState ?? "unchecked")
+                      : "not-requested",
+                    ...(resolved?.citationState
+                      ? { citationState: resolved.citationState }
+                      : {}),
+                    ...(resolved?.citationCause
+                      ? { citationCause: resolved.citationCause }
+                      : {}),
+                    ...(resolved?.citationMessage
+                      ? { citationMessage: resolved.citationMessage }
+                      : {}),
+                    ...(resolved?.citationDiagnostics
+                      ? { citationDiagnostics: resolved.citationDiagnostics }
+                      : {}),
+                  };
+                }),
+            }
+          : {}),
+        omittedEdges: edgeOmissions.count,
+        ...(requiredProductBindings.length
+          ? {
+              requiredProductBindingsCount: requiredProductBindings.length,
+              requiredProductBindingsOmitted: Math.max(
+                0,
+                requiredProductBindings.length - 20,
+              ),
+            }
+          : {}),
+        reviewComplete:
+          (selected.coverage?.reviewComplete ?? true) &&
+          edgeOmissions.count === 0 &&
+          requiredProductBindings.length === 0,
+      },
+      ...(requiredProductBindings.length
         ? {
-            coverage: {
-              ...selected.coverage,
-              omittedEdges: edgeOmissions.count,
-              reviewComplete:
-                selected.coverage.reviewComplete && edgeOmissions.count === 0,
-            },
+            requiredProductBindings: requiredProductBindings
+              .slice(0, 20)
+              .map((binding) => {
+                const resolved = productBindingByKey.get(
+                  `${binding.sourceId}\0${binding.source}\0${binding.qualifiedId}`,
+                );
+                return {
+                  ...binding,
+                  state: query.includeProduct
+                    ? (resolved?.pinState ?? "unchecked")
+                    : "not-requested",
+                  ...(resolved?.citationState
+                    ? { citationState: resolved.citationState }
+                    : {}),
+                  ...(resolved?.citationCause
+                    ? { citationCause: resolved.citationCause }
+                    : {}),
+                  ...(resolved?.citationMessage
+                    ? { citationMessage: resolved.citationMessage }
+                    : {}),
+                  ...(resolved?.citationDiagnostics
+                    ? { citationDiagnostics: resolved.citationDiagnostics }
+                    : {}),
+                };
+              }),
+            requiredProductBindingsCount: requiredProductBindings.length,
+            requiredProductBindingsOmitted: Math.max(
+              0,
+              requiredProductBindings.length - 20,
+            ),
           }
         : {}),
+      provider: productProvider,
+      productProvider,
       provider: providerStubs(selected.edges, graph.nodes),
     };
     const wrapped = withinBudget(
@@ -2685,17 +3153,73 @@ async function executeAttempt(root, command, query) {
               (evidence) => evidence.state !== "current-by-pin",
             ),
         );
-        if (
-          result.coverage &&
-          (start > 0 || result.omissions.count > 0 || incompleteEvidence)
-        )
-          result.coverage.reviewComplete = false;
+        const checkedBindings = result.items.flatMap(
+          (item) => item.productBindings ?? [],
+        );
+        const checkedByKey = new Map(
+          checkedBindings.map((binding) => [
+            `${binding.qualifiedId}\0${binding.source}\0${binding.line ?? 0}`,
+            binding,
+          ]),
+        );
+        if (requiredProductBindings.length) {
+          result.coverage.requiredProductBindings = requiredProductBindings
+            .slice(0, 20)
+            .map((binding) => {
+              const checked = checkedByKey.get(
+                `${binding.qualifiedId}\0${binding.source}\0${binding.line ?? 0}`,
+              );
+              return {
+                ...binding,
+                state:
+                  checked?.pinState ??
+                  (query.includeProduct ? "omitted" : "not-requested"),
+                ...(checked?.citationState
+                  ? { citationState: checked.citationState }
+                  : {}),
+                ...(checked?.citationCause
+                  ? { citationCause: checked.citationCause }
+                  : {}),
+                ...(checked?.citationMessage
+                  ? { citationMessage: checked.citationMessage }
+                  : {}),
+                ...(checked?.citationDiagnostics
+                  ? { citationDiagnostics: checked.citationDiagnostics }
+                  : {}),
+              };
+            });
+          const requiredCurrent =
+            start === 0 &&
+            result.omissions.count === 0 &&
+            requiredProductBindings.length === checkedByKey.size &&
+            result.coverage.requiredProductBindings.every(
+              (binding) => binding.state === "current-by-pin",
+            );
+          result.coverage.reviewComplete =
+            (selected.coverage?.reviewComplete ?? true) &&
+            edgeOmissions.count === 0 &&
+            !incompleteEvidence &&
+            requiredCurrent;
+        } else {
+          result.coverage.reviewComplete =
+            (selected.coverage?.reviewComplete ?? true) &&
+            edgeOmissions.count === 0 &&
+            start === 0 &&
+            result.omissions.count === 0 &&
+            !incompleteEvidence;
+        }
       },
     );
     await confirmSnapshot(loaded, scope, graph, wrapped.result.items);
     return {
       result: wrapped.result,
-      exitCode: wrapped.tooSmall ? 1 : 0,
+      exitCode:
+        wrapped.tooSmall ||
+        (query.includeProduct &&
+          productProvider.state !== "available" &&
+          productProvider.state !== "empty")
+          ? 1
+          : 0,
       output: serialize(wrapped.result, query.format),
       retryable: false,
     };
@@ -2781,5 +3305,5 @@ export async function runArchitectureQuery(
 }
 
 export function architectureQueryHelp() {
-  return `Architecture queries\n\n  artifacts list [filters]     Discover artifact metadata\n  artifacts show <id>          Read one selected artifact\n  graph [--bulk --format json] Show scoped graph metadata\n  context --id <id> [options]  Read a bounded architecture context\n  impact --id <id> [options]   Explain bounded architecture change reach\n\nOptions: --format text|json --search <text> --type <type> --section <01..12>\n        --tag <tag> --status <status> --relation <name> --direction incoming|outgoing|both\n        --depth <n> --max-bytes <n> --limit <n> --cursor <token>\n        context: --purpose decision --acknowledge <warning-code>\n        impact: --against <revision> --proposal <path> --remove <id> --expect-base <id=digest> --include-product\n`;
+  return `Architecture queries\n\n  artifacts list [filters]     Discover artifact metadata\n  artifacts show <id>          Read one selected artifact\n  graph [--bulk --format json] Show scoped graph metadata\n  context --id <id> [options]  Read a bounded architecture context\n  impact --id <id> [options]   Explain bounded architecture change reach\n\nOptions: --format text|json --search <text> --type <type> --section <01..12>\n        --tag <tag> --status <status> --relation <name> --direction incoming|outgoing|both\n        --depth <n> --max-bytes <n> --limit <n> --cursor <token>\n        context: --purpose decision --acknowledge <warning-code> --include-product\n        impact: --against <revision> --proposal <path> --remove <id> --expect-base <id=digest> --include-product\n`;
 }

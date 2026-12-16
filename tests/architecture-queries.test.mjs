@@ -65,6 +65,78 @@ async function query(root, args) {
   return { ...result, output, error };
 }
 
+async function installProductProviderFixture(root, options = {}) {
+  const providerRoot = join(root, "node_modules/@prodshape/cli");
+  const bin = join(providerRoot, "dist/bin.js");
+  const calls = join(root, ".provider-calls.ndjson");
+  await mkdir(join(providerRoot, "dist"), { recursive: true });
+  await mkdir(join(root, ".arcshape"), { recursive: true });
+  await writeFile(
+    join(root, ".arcshape/config.yaml"),
+    "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+  );
+  await writeFile(
+    join(providerRoot, "package.json"),
+    JSON.stringify({
+      name: "@prodshape/cli",
+      version: "0.26.0",
+      type: "module",
+      engines: { node: ">=22.0.0" },
+      bin: { prodshape: "dist/bin.js" },
+    }),
+  );
+  await writeFile(
+    join(root, ".provider-fixture.json"),
+    JSON.stringify({
+      body: options.body ?? "Selected ProductShape body.",
+      mutateSource: options.mutateSource,
+      contextFailure: options.contextFailure,
+      unknownContext: options.unknownContext,
+      citationExitCode: options.citationExitCode,
+      citationDiagnostics: options.citationDiagnostics ?? [],
+      citationSource: options.citationSource,
+    }),
+  );
+  await writeFile(
+    bin,
+    `import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
+const root = process.cwd();
+const args = process.argv.slice(2);
+const [operation] = args;
+appendFileSync(join(root, ".provider-calls.ndjson"), JSON.stringify(args) + "\\n");
+const fixture = JSON.parse(readFileSync(join(root, ".provider-fixture.json"), "utf8"));
+if (operation === "inspect") {
+  process.stdout.write(JSON.stringify({ id: args[1], type: "constraint", title: "Provider metadata", status: "active", digest: "sha256:${"a".repeat(64)}", path: "custom/product/model/CON-PRODUCT.md", outgoing: [], incoming: [] }));
+} else if (operation === "context") {
+  if (fixture.mutateSource) {
+    const path = join(root, fixture.mutateSource);
+    writeFileSync(path, readFileSync(path, "utf8") + "\\nConcurrent provider-time edit.\\n");
+  }
+  if (fixture.unknownContext) {
+    process.stderr.write("Unknown artifact ID " + args[1]);
+    process.exitCode = 1;
+  } else if (fixture.contextFailure) {
+    process.stderr.write("Provider context failed");
+    process.exitCode = 1;
+  } else {
+    process.stdout.write(JSON.stringify({ schema: "product-definition-as-code/context/v1alpha1", requested: [{ id: args[1], type: "constraint", title: "Provider metadata", status: "active", digest: "sha256:${"a".repeat(64)}", file: "custom/product/model/CON-PRODUCT.md", body: fixture.body }], related: [] }));
+  }
+} else if (operation === "citations") {
+  const consumer = args[2];
+  const source = readFileSync(consumer, "utf8");
+  const citations = [...source.matchAll(/pdac:cite id="([^"]+)" digest="([^"]+)"/g)].map((match) => ({ id: match[1], digest: match[2], status: match[2] === "sha256:${"a".repeat(64)}" ? "current" : "stale", source: fixture.citationSource ?? relative(root, consumer), line: 1 }));
+  process.stdout.write(JSON.stringify({ schema: "product-definition-as-code/citations/v1alpha1", citations, diagnostics: fixture.citationDiagnostics }));
+  if (fixture.citationExitCode) process.exitCode = fixture.citationExitCode;
+} else {
+  process.stderr.write("unsupported fixture operation");
+  process.exitCode = 2;
+}
+`,
+  );
+  return { calls, bin };
+}
+
 describe("bounded architecture queries", () => {
   it("keeps metadata discovery body-free and applies repeatable filters as OR within AND across", async () => {
     const root = await fixture();
@@ -2161,4 +2233,486 @@ describe("bounded architecture queries", () => {
       await rm(root, { recursive: true, force: true });
     }
   });
+});
+
+describe("optional ProductShape context", () => {
+  const productId = "CON-PRODUCT-CONTEXT";
+  const requiredContext = (id, relation = "product-ref") =>
+    `---\nid: ${id}\ntype: context-definition\ntitle: Product-bound context\nsummary: Required product meaning for a selected context.\narc42-section: "01"\nstatus: current\ncategory: capability\n${relation}:\n  provider: productshape\n  id: ${productId}\n---\nArchitecture-owned context remains distinct.\n`;
+  const decisionArtifact = (ids) =>
+    `---\nid: ADR-product-context\ntype: architecture-decision\ntitle: Product context decision\nsummary: Selects product-bound context inputs.\narc42-section: "09"\nstatus: current\ndecision: Retain the selected product context.\ndecides-for:\n${ids.map((id) => `  - ${id}`).join("\n")}\n---\nThe architecture decision remains locally owned.\n`;
+
+  it("retains located required bindings in ordinary and decision context without loading the provider", async () => {
+    const root = await fixture();
+    const requiredPath = join(
+      root,
+      "docs/architecture/f-core/artifacts/CTX-required-product.md",
+    );
+    const navigationPath = join(
+      root,
+      "docs/architecture/f-core/artifacts/CTX-product-navigation.md",
+    );
+    try {
+      await writeFile(requiredPath, requiredContext("CTX-required-product"));
+      await writeFile(
+        navigationPath,
+        `---\nid: TERM-product-navigation\ntype: technical-term\ntitle: Product navigation\nsummary: Optional external terminology link.\narc42-section: "01"\nstatus: current\ndefinition: A local navigation term.\nexternal-ref:\n  provider: productshape\n  id: ${productId}\n---\nLocal term.\n`,
+      );
+      const { calls } = await installProductProviderFixture(root);
+
+      const ordinary = await query(root, [
+        "context",
+        "--id",
+        "CTX-required-product",
+        "--format",
+        "json",
+      ]);
+      expect(ordinary.exitCode, ordinary.error).toBe(0);
+      const ordinaryReport = JSON.parse(ordinary.output);
+      expect(ordinaryReport.coverage).toMatchObject({
+        reviewComplete: false,
+        requiredProductBindingsCount: 1,
+        requiredProductBindings: [
+          {
+            qualifiedId: `productshape:${productId}`,
+            source:
+              "docs/architecture/f-core/artifacts/CTX-required-product.md",
+            field: "product-ref",
+            line: expect.any(Number),
+            state: "not-requested",
+          },
+        ],
+      });
+      expect(ordinaryReport.productProvider.state).toBe("not-requested");
+
+      await writeFile(
+        join(root, "docs/architecture/f-core/artifacts/ADR-product-context.md"),
+        decisionArtifact(["IF-RESERVE", "CTX-required-product"]),
+      );
+      const decision = await query(root, [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--purpose",
+        "decision",
+        "--format",
+        "json",
+      ]);
+      expect(decision.exitCode, decision.error).toBe(0);
+      const decisionReport = JSON.parse(decision.output);
+      expect(
+        decisionReport.coverage.requiredProductBindings.map(
+          ({ source, state }) => ({ source, state }),
+        ),
+      ).toContainEqual({
+        source: "docs/architecture/f-core/artifacts/CTX-required-product.md",
+        state: "not-requested",
+      });
+      expect(decisionReport.coverage.reviewComplete).toBe(false);
+
+      const filtered = await query(root, [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--purpose",
+        "decision",
+        "--type",
+        "interface",
+        "--format",
+        "json",
+      ]);
+      expect(JSON.parse(filtered.output).coverage.reviewComplete).toBe(false);
+      const navigation = await query(root, [
+        "context",
+        "--id",
+        "TERM-product-navigation",
+        "--format",
+        "json",
+      ]);
+      expect(JSON.parse(navigation.output).coverage).not.toHaveProperty(
+        "requiredProductBindingsCount",
+      );
+      await expect(readFile(calls, "utf8")).rejects.toMatchObject({
+        code: "ENOENT",
+      });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("expands a shared product body once and requires each consumer's matching current citation", async () => {
+    const root = await fixture();
+    const firstPath = join(
+      root,
+      "docs/architecture/f-core/artifacts/CTX-required-first.md",
+    );
+    const secondPath = join(
+      root,
+      "docs/architecture/f-core/artifacts/CTX-required-second.md",
+    );
+    const digest = `sha256:${"a".repeat(64)}`;
+    try {
+      await writeFile(firstPath, requiredContext("CTX-required-first"));
+      await writeFile(secondPath, requiredContext("CTX-required-second"));
+      await writeFile(
+        join(root, "docs/architecture/f-core/artifacts/ADR-product-context.md"),
+        decisionArtifact([
+          "IF-RESERVE",
+          "CTX-required-first",
+          "CTX-required-second",
+        ]),
+      );
+      const { calls } = await installProductProviderFixture(root);
+      await writeFile(
+        firstPath,
+        `${await readFile(firstPath, "utf8")}\n<!-- pdac:cite id="${productId}" digest="${digest}" -->\n`,
+      );
+
+      const incomplete = await query(root, [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--purpose",
+        "decision",
+        "--include-product",
+        "--format",
+        "json",
+        "--max-bytes",
+        "16000",
+      ]);
+      expect(incomplete.exitCode, incomplete.error).toBe(0);
+      let report = JSON.parse(incomplete.output);
+      expect(report.productProvider).toMatchObject({ state: "available" });
+      expect(report.coverage.reviewComplete).toBe(false);
+      expect(report.coverage.requiredProductBindings).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            source: "docs/architecture/f-core/artifacts/CTX-required-first.md",
+            state: "current-by-pin",
+          }),
+          expect.objectContaining({
+            source: "docs/architecture/f-core/artifacts/CTX-required-second.md",
+            state: "missing",
+          }),
+        ]),
+      );
+      expect(
+        incomplete.output.split("Selected ProductShape body.").length - 1,
+      ).toBe(1);
+      let operations = (await readFile(calls, "utf8"))
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line));
+      expect(
+        operations.filter(([operation]) => operation === "context"),
+      ).toHaveLength(1);
+      expect(
+        operations.filter(([operation]) => operation === "citations"),
+      ).toHaveLength(2);
+
+      await writeFile(
+        secondPath,
+        `${await readFile(secondPath, "utf8")}\n<!-- pdac:cite id="${productId}" digest="${digest}" -->\n`,
+      );
+      const complete = await query(root, [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--purpose",
+        "decision",
+        "--include-product",
+        "--format",
+        "json",
+        "--max-bytes",
+        "16000",
+      ]);
+      report = JSON.parse(complete.output);
+      expect(report.coverage.reviewComplete).toBe(true);
+      expect(
+        report.coverage.requiredProductBindings.every(
+          ({ state }) => state === "current-by-pin",
+        ),
+      ).toBe(true);
+
+      await writeFile(
+        secondPath,
+        `${(await readFile(secondPath, "utf8")).replace(
+          new RegExp(`digest="${digest}"`),
+          `digest="sha256:${"b".repeat(64)}"`,
+        )}\n`,
+      );
+      const stale = await query(root, [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--purpose",
+        "decision",
+        "--include-product",
+        "--format",
+        "json",
+        "--max-bytes",
+        "16000",
+      ]);
+      report = JSON.parse(stale.output);
+      expect(report.coverage.reviewComplete).toBe(false);
+      expect(
+        report.coverage.requiredProductBindings.find((binding) =>
+          binding.source.endsWith("CTX-required-second.md"),
+        ).state,
+      ).toBe("stale");
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  it("keeps failed or mis-scoped public provider results from completing required bindings", async () => {
+    const cases = [
+      {
+        name: "unknown product identity",
+        provider: { unknownContext: true },
+        bindingState: "missing",
+        providerState: "unavailable",
+        exitCode: 1,
+      },
+      {
+        name: "failed context process",
+        provider: { contextFailure: true },
+        bindingState: "unavailable",
+        providerState: "unavailable",
+        exitCode: 1,
+      },
+      {
+        name: "pin for a different consumer",
+        provider: { citationSource: "docs/unrelated.md" },
+        bindingState: "missing",
+        providerState: "available",
+        exitCode: 0,
+      },
+      {
+        name: "citation process failure with a current entry",
+        provider: {
+          citationExitCode: 1,
+          citationDiagnostics: [
+            {
+              code: "PRODUCT-FAIL",
+              severity: "error",
+              message: "Required citation verification failed.",
+            },
+          ],
+        },
+        bindingState: "unavailable",
+        providerState: "unavailable",
+        exitCode: 1,
+      },
+    ];
+    for (const [index, scenario] of cases.entries()) {
+      const root = await fixture();
+      const id = `CTX-provider-truth-${index}`;
+      const source = `docs/architecture/f-core/artifacts/${id}.md`;
+      try {
+        await writeFile(
+          join(root, source),
+          `${requiredContext(id)}\n<!-- pdac:cite id="${productId}" digest="sha256:${"a".repeat(64)}" -->\n`,
+        );
+        await installProductProviderFixture(root, scenario.provider);
+        const result = await query(root, [
+          "context",
+          "--id",
+          id,
+          "--include-product",
+          "--format",
+          "json",
+        ]);
+        expect(
+          result.exitCode,
+          `${scenario.name}: ${result.error} ${result.output}`,
+        ).toBe(scenario.exitCode);
+        const report = JSON.parse(result.output);
+        const binding = report.coverage.requiredProductBindings[0];
+        expect(report.coverage.reviewComplete, scenario.name).toBe(false);
+        expect(binding.state, scenario.name).toBe(scenario.bindingState);
+        expect(report.productProvider.state, scenario.name).toBe(
+          scenario.providerState,
+        );
+        if (
+          scenario.provider.unknownContext ||
+          scenario.provider.contextFailure
+        )
+          expect(report.items[0].productBindings[0]).not.toHaveProperty(
+            "productContent",
+          );
+        if (scenario.provider.citationExitCode) {
+          expect(binding.citationDiagnostics).toEqual(
+            scenario.provider.citationDiagnostics,
+          );
+          expect(binding.citationCause).toBe("process-failure");
+          expect(binding.citationMessage).toContain("exited 1");
+          expect(report.productProvider.operations).toContainEqual(
+            expect.objectContaining({
+              operation: "citations",
+              cause: "process-failure",
+              diagnostics: scenario.provider.citationDiagnostics,
+            }),
+          );
+        }
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    }
+  }, 30_000);
+
+  it("accounts separately for capped references and public context/citation operations", async () => {
+    const root = await fixture();
+    const referenceIds = Array.from(
+      { length: 9 },
+      (_, index) => `CTX-cap-${index + 1}`,
+    );
+    const digest = `sha256:${"a".repeat(64)}`;
+    try {
+      for (const [index, id] of referenceIds.entries()) {
+        const product = `FR-cap-${index + 1}`;
+        await writeFile(
+          join(root, `docs/architecture/f-core/artifacts/${id}.md`),
+          `---\nid: ${id}\ntype: context-definition\ntitle: Capped product context\nsummary: Product binding ${product}.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: ${product}\n---\nArchitecture-owned ${id}.\n\n<!-- pdac:cite id="${product}" digest="${digest}" -->\n`,
+        );
+      }
+      await writeFile(
+        join(root, "docs/architecture/f-core/artifacts/ADR-product-context.md"),
+        decisionArtifact(referenceIds),
+      );
+      const { calls } = await installProductProviderFixture(root);
+      const result = await query(root, [
+        "context",
+        "--id",
+        "ADR-product-context",
+        "--purpose",
+        "decision",
+        "--include-product",
+        "--format",
+        "json",
+        "--max-bytes",
+        "262144",
+      ]);
+      expect(result.exitCode, `${result.error} ${result.output}`).toBe(1);
+      const report = JSON.parse(result.output);
+      const provider = report.productProvider;
+      const callsMade = (await readFile(calls, "utf8"))
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line));
+      expect(
+        callsMade.filter(([operation]) => operation === "context"),
+      ).toHaveLength(8);
+      expect(
+        callsMade.filter(([operation]) => operation === "citations"),
+      ).toHaveLength(8);
+      expect(provider).toMatchObject({
+        referenceCount: 9,
+        omitted: 1,
+        operationCounts: {
+          context: { requested: 9, reported: 8, omitted: 1 },
+          citations: { requested: 9, reported: 8, omitted: 1 },
+        },
+        operationsTotal: 18,
+        operationsReported: 16,
+        operationsOmitted: 2,
+      });
+      expect(
+        provider.operations.filter(({ operation }) => operation === "context"),
+      ).toHaveLength(8);
+      expect(
+        provider.operations.filter(
+          ({ operation }) => operation === "citations",
+        ),
+      ).toHaveLength(8);
+      expect(report.coverage.requiredProductBindingsCount).toBe(9);
+      expect(report.coverage.requiredProductBindingsOmitted).toBe(0);
+      expect(
+        report.coverage.requiredProductBindings.map(({ state }) => state),
+      ).toContain("omitted");
+      expect(report.coverage.reviewComplete).toBe(false);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  it("bounds the complete product context and retries the whole query after provider-time source changes", async () => {
+    const root = await fixture();
+    const sourcePath =
+      "docs/architecture/f-core/artifacts/CTX-required-budget.md";
+    const absolutePath = join(root, sourcePath);
+    try {
+      await writeFile(absolutePath, requiredContext("CTX-required-budget"));
+      await installProductProviderFixture(root, {
+        body: "é🙂".repeat(1_000),
+      });
+      for (const format of ["json", "text"]) {
+        const bounded = await query(root, [
+          "context",
+          "--id",
+          "CTX-required-budget",
+          "--include-product",
+          "--format",
+          format,
+          "--max-bytes",
+          "1024",
+        ]);
+        expect(bounded.exitCode).toBe(1);
+        expect(Buffer.byteLength(bounded.output, "utf8")).toBeLessThanOrEqual(
+          1024,
+        );
+        if (format === "json") {
+          expect(JSON.parse(bounded.output)).toMatchObject({
+            diagnostics: [
+              expect.objectContaining({ code: "BUDGET_TOO_SMALL" }),
+            ],
+            requiredMinimum: expect.any(Number),
+          });
+          expect(JSON.parse(bounded.output).requiredMinimum).toBeGreaterThan(
+            1024,
+          );
+        } else {
+          expect(bounded.output).toContain("BUDGET_TOO_SMALL");
+          expect(bounded.output).toContain("Required minimum is");
+        }
+      }
+
+      const raceRoot = await fixture();
+      try {
+        const racePath =
+          "docs/architecture/f-core/artifacts/CTX-provider-race.md";
+        await writeFile(
+          join(raceRoot, racePath),
+          requiredContext("CTX-provider-race"),
+        );
+        const { calls } = await installProductProviderFixture(raceRoot, {
+          mutateSource: racePath,
+        });
+        const race = await query(raceRoot, [
+          "context",
+          "--id",
+          "CTX-provider-race",
+          "--include-product",
+          "--format",
+          "json",
+        ]);
+        expect(race.exitCode).toBe(1);
+        expect(JSON.parse(race.error).diagnostics[0].code).toBe(
+          "SOURCE_CHANGED",
+        );
+        const operations = (await readFile(calls, "utf8"))
+          .trim()
+          .split("\n")
+          .map((line) => JSON.parse(line));
+        expect(
+          operations.filter(([operation]) => operation === "context"),
+        ).toHaveLength(2);
+      } finally {
+        await rm(raceRoot, { recursive: true, force: true });
+      }
+    } finally {
+      await rm(root, { recursive: true, force: true });
+      expect(absolutePath).toContain(root);
+    }
+  }, 30_000);
 });

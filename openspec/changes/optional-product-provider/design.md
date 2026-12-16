@@ -12,7 +12,7 @@ Runtime work waits for reviewed #132 graph reference stubs and #134 status-model
 
 ### Admitted producer inputs
 
-Implementation admission records #132 graph/provider stubs at `855fc7313745b2342f496fb2cb5dd782fb27708c` and #134 integrated citation status model at `3420311052ebeef2314e7b36df0e22d9bd406bbd` (including its integrated verifier ancestry `8fab013`, `42cd5d0`, `684c23e`, `6dd89e7`). The graph's external reference identity is provider-qualified; the native citation verifier returns `arcshape/citations-v1` with native statuses and provider diagnostics independent. The ProductShape adapter therefore uses `prodshape:<ID>` reference identities and a separate `arcshape/product-provider-v1` operation availability/result without rewriting native statuses. Unknown product IDs are `missing`; a missing, unsupported or failed CLI remains provider availability/cause, not a native citation state.
+Implementation admission records #132 graph/provider stubs at `855fc7313745b2342f496fb2cb5dd782fb27708c` and #134 integrated citation status model at `3420311052ebeef2314e7b36df0e22d9bd406bbd` (including its integrated verifier ancestry `8fab013`, `42cd5d0`, `684c23e`, `6dd89e7`). The graph's external reference identity is provider-qualified; the native citation verifier returns `arcshape/citations-v1` with native statuses and provider diagnostics independent. Canonical graph reference identities remain `productshape:<ID>`; `prodshape:<ID>` is only an explicit legacy adapter/transport alias, never a second provider authority. The ProductShape adapter exposes a separate versioned operation result (`arcshape/product-provider-v1`) with independent availability without rewriting native statuses. Unknown product IDs are `missing`; a missing, unsupported or failed CLI remains provider availability/cause, not a native citation state.
 
 ## Goals / Non-Goals
 
@@ -69,6 +69,44 @@ The existing `verifyProductCitations` wrapper delegates to the optional adapter;
 <!-- pdac:cite id="FR-PRODUCT-DEFINITION-LINKS" digest="sha256:74009436847602c7b25d8c5760d174ba41daf45dd7b0895ae0b9929c123d45fe" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-VALIDATION" digest="sha256:c4561f30e946224fda3fc7bed556ef8149a34d4e31be1f2517f55be77538ab8c" -->
+
+### Decision context with required product meaning
+
+A CTX `product-ref` replaces the local product definition. The canonical graph producer
+owns its qualified external edge and source location; consumers use that graph and the
+selected node metadata without compiling a parallel product graph. Decision-purpose
+selection retains the required binding for every selected native decision input, even
+though the external target is not an architecture-owned node. Optional term/navigation
+references remain distinguishable from a required definition binding.
+
+Default context never invokes ProductShape. It returns located qualified stubs marked
+`not-requested`; a required unchecked, missing, stale, unavailable, omitted or filtered
+source keeps `coverage.reviewComplete` false. Acknowledgements, provider installation,
+metadata presence, lifecycle and matching names cannot clear that requirement. A local
+standalone CTX definition with no required binding retains its native behavior.
+
+For `context`, `--include-product` explicitly requests selected product expansion through
+the one adapter and separate configuration permission. Expand at most eight distinct
+qualified references for the native page being returned; report all remaining counts
+without preloading unrelated bodies. Return each selected product body once, together
+with public metadata, availability and bounded process observations. Product expansion
+and public PDaC verification remain separate: only a corresponding current public
+citation in that native consumer can satisfy a binding's pin-check requirement. A
+current metadata digest or a different artifact's current citation is insufficient.
+Original public report statuses and causes remain intact; no private PDaC grammar is added.
+
+The complete native-plus-product success or failure response, process metadata,
+diagnostics, cursor and omissions fit the existing 16-KiB default UTF-8 envelope in text
+and JSON. Whole units may be omitted with exact counts and minimum-size guidance; never
+truncate a product body or hide required omission. Metadata-only/error responses obey the
+same final bound. Provider work is reported separately from native query timing. The
+cursor binds the explicit request and relevant selection. Every awaited provider step
+precedes the final native source/selected-byte guard; an observed source change retries
+the whole operation once, then reports `SOURCE_CHANGED`.
+
+This completes only the context portion of task 3.4. Validator, impact and publication
+integrations retain their owning checks and admission evidence; no context-only result
+marks all downstream consumers or packed/platform qualification complete.
 
 ### Executable F-PRODUCT and reviewed correspondence
 

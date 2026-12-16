@@ -23,6 +23,12 @@ const packageRoot = resolve(
   dirname(fileURLToPath(import.meta.url)),
   "../packages/cli",
 );
+const repositoryRoot = resolve(packageRoot, "../..");
+const productShapeRequire = createRequire(join(packageRoot, "package.json"));
+const productShapeBin = productShapeRequire.resolve(
+  "@prodshape/cli/dist/bin.js",
+);
+const productShapePackageRoot = dirname(dirname(productShapeBin));
 const temporaryDirectories = [];
 const packageUnpackedByteBudget = 5 * 1024 * 1024;
 
@@ -667,6 +673,131 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
       await expect(readFile(productShapeCalled, "utf8")).rejects.toMatchObject({
         code: "ENOENT",
       });
+
+      const packedProviderRoot = join(sandbox, "packed-provider-repository");
+      await mkdir(packedProviderRoot, { recursive: true });
+      await writeFile(
+        join(packedProviderRoot, "package.json"),
+        JSON.stringify({ name: "packed-provider-repository", private: true }),
+      );
+      await symlink(
+        join(repository, "node_modules"),
+        join(packedProviderRoot, "node_modules"),
+        "dir",
+      );
+      await mkdir(join(packedProviderRoot, "node_modules", "@prodshape"), {
+        recursive: true,
+      });
+      await symlink(
+        productShapePackageRoot,
+        join(packedProviderRoot, "node_modules", "@prodshape", "cli"),
+        "dir",
+      );
+      await cp(
+        join(repositoryRoot, "docs/product/model"),
+        join(packedProviderRoot, "custom/product/model"),
+        { recursive: true },
+      );
+      await cp(
+        join(repositoryRoot, ".product"),
+        join(packedProviderRoot, ".product"),
+        { recursive: true },
+      );
+      const productConfig = await readFile(
+        join(packedProviderRoot, ".product/config.yaml"),
+        "utf8",
+      );
+      await writeFile(
+        join(packedProviderRoot, ".product/config.yaml"),
+        productConfig.replace(
+          "product-root: docs/product",
+          "product-root: custom/product",
+        ),
+      );
+      await mkdir(join(packedProviderRoot, ".arcshape"), { recursive: true });
+      await writeFile(
+        join(packedProviderRoot, ".arcshape/config.yaml"),
+        "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+      );
+      const packedConsumer = join(
+        packedProviderRoot,
+        "docs/architecture/01-introduction/CTX-packed-product.md",
+      );
+      await mkdir(dirname(packedConsumer), { recursive: true });
+      const inspect = await execFileAsync(
+        process.execPath,
+        [
+          productShapeBin,
+          "inspect",
+          "FR-ARC42-DOCUMENTATION",
+          "--format",
+          "json",
+        ],
+        { cwd: packedProviderRoot, encoding: "utf8", timeout: 30_000 },
+      );
+      const productDigest = JSON.parse(inspect.stdout).digest;
+      const cite = await execFileAsync(
+        process.execPath,
+        [
+          productShapeBin,
+          "cite",
+          "--id",
+          "FR-ARC42-DOCUMENTATION",
+          "--digest",
+          productDigest,
+        ],
+        { cwd: packedProviderRoot, encoding: "utf8", timeout: 30_000 },
+      );
+      await writeFile(
+        packedConsumer,
+        `---\nid: CTX-PACKED-PRODUCT\ntype: context-definition\ntitle: Packed product context\nsummary: Context emitted by the packed ArcShape CLI.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: FR-ARC42-DOCUMENTATION\n---\nThe packed consumer owns its architecture decision.\n\n${cite.stdout.trim()}\n`,
+      );
+      const packedProviderContext = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "context",
+          "--id",
+          "CTX-PACKED-PRODUCT",
+          "--include-product",
+          "--format",
+          "json",
+          "--max-bytes",
+          "16384",
+        ],
+        { cwd: packedProviderRoot, timeout: 30_000 },
+      );
+      expect(packedProviderContext.exitCode, packedProviderContext.stderr).toBe(
+        0,
+      );
+      expect(
+        Buffer.byteLength(packedProviderContext.stdout, "utf8"),
+      ).toBeLessThanOrEqual(16384);
+      const packedContext = JSON.parse(packedProviderContext.stdout);
+      expect(packedContext.productProvider).toMatchObject({
+        state: "available",
+        packageVersion: "0.26.0",
+        operations: expect.arrayContaining([
+          expect.objectContaining({
+            operation: "context",
+            availability: "available",
+            process: expect.objectContaining({ exitCode: 0 }),
+          }),
+          expect.objectContaining({
+            operation: "citations",
+            availability: "available",
+            process: expect.objectContaining({ exitCode: 0 }),
+          }),
+        ]),
+      });
+      expect(packedContext.requiredProductBindings[0].state).toBe(
+        "current-by-pin",
+      );
+      expect(
+        packedContext.items[0].productBindings[0].productContent.body,
+      ).toContain("ArcShape must help maintainers");
 
       const bulk = await runNpm(
         [

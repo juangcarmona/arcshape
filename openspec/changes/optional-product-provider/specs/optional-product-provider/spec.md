@@ -152,3 +152,23 @@ Consumers SHALL use one optional adapter. Compatible result fields SHALL remain,
 - **WHEN** a consumer combines native architecture checks with explicitly requested product checks
 - **THEN** native results remain independent and usable while provider status, original causes, bounded coverage and exact external digest remain distinguishable
 
+
+#### Scenario: Required definition during decision context
+
+- **WHEN** a selected architecture context uses a product-ref instead of a local definition
+- **THEN** the required qualified source remains visible in decision context, and unchecked,
+  stale, unavailable or omitted binding checks prevent reviewComplete without invoking the
+  optional provider by default
+
+#### Scenario: Explicit integrated context
+
+- **WHEN** context --include-product requests selected product content with configuration permission
+- **THEN** the one public adapter expands each selected identity once, preserves original
+  citation states, and only a matching current citation in its consumer satisfies a required
+  pin check; native and product results plus errors fit the complete byte envelope
+
+#### Scenario: Provider-time source mutation
+
+- **WHEN** a native selected source changes during explicit awaited product work
+- **THEN** the final native snapshot guard retries the whole operation once and fails with
+  SOURCE_CHANGED if the change repeats, without claiming review completeness or writing files

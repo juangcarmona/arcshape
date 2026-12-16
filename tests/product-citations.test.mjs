@@ -35,6 +35,7 @@ vi.mock("node:child_process", async (importOriginal) => {
 import { verifyProductCitations } from "../packages/cli/src/bin/product-citations.mjs";
 import { runValidate } from "../packages/cli/src/bin/validate.mjs";
 import { compileArchitectureGraph } from "../packages/cli/src/architecture-artifacts/graph.mjs";
+import { runArchitectureQuery } from "../packages/cli/src/architecture-artifacts/queries.mjs";
 import {
   expandProductContext,
   readProductProviderPermission,
@@ -329,6 +330,87 @@ describe("ProductShape citation validation", () => {
       coverage: { minimumEnvelopeBytes: expandedBytes },
     });
   }, 15_000);
+
+  it("publishes selected product context through the public 0.26.0 CLI at the native query boundary", async () => {
+    const root = await makeRepository(true);
+    const id = "FR-ARC42-DOCUMENTATION";
+    const source = "docs/architecture/01-introduction/CTX-product-boundary.md";
+    const architecturePath = join(root, source);
+    const providerLink = join(root, "node_modules/@prodshape/cli");
+    const productPackageRoot = dirname(dirname(productShapeCliPath));
+    let output = "";
+    let error = "";
+    try {
+      await mkdir(dirname(architecturePath), { recursive: true });
+      await mkdir(dirname(providerLink), { recursive: true });
+      await symlink(productPackageRoot, providerLink, "junction");
+      const marker = await emitPublicCitation(root, id);
+      await writeFile(
+        architecturePath,
+        `---\nid: CTX-PRODUCT-BOUNDARY\ntype: context-definition\ntitle: Product boundary\nsummary: Architecture context bound to the public product baseline.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: ${id}\n---\nArchitecture retains its own implementation allocation.\n\n${marker}\n`,
+      );
+
+      const result = await runArchitectureQuery(
+        [
+          "context",
+          "--id",
+          "CTX-PRODUCT-BOUNDARY",
+          "--include-product",
+          "--format",
+          "json",
+        ],
+        {
+          root,
+          stdout: { write: (value) => (output += value) },
+          stderr: { write: (value) => (error += value) },
+        },
+      );
+      expect(result.exitCode, error).toBe(0);
+      const report = JSON.parse(output);
+      expect(report.productProvider).toMatchObject({
+        state: "available",
+        packageVersion: "0.26.0",
+        operations: expect.arrayContaining([
+          expect.objectContaining({
+            operation: "context",
+            packageVersion: "0.26.0",
+            process: expect.objectContaining({ exitCode: 0 }),
+          }),
+          expect.objectContaining({
+            operation: "citations",
+            packageVersion: "0.26.0",
+            process: expect.objectContaining({ exitCode: 0 }),
+          }),
+        ]),
+      });
+      expect(report.coverage).toMatchObject({
+        reviewComplete: true,
+        requiredProductBindings: [
+          expect.objectContaining({
+            qualifiedId: `productshape:${id}`,
+            state: "current-by-pin",
+          }),
+        ],
+      });
+      const productBodies = report.items.flatMap((item) =>
+        (item.productBindings ?? [])
+          .map((binding) => binding.productContent?.body)
+          .filter(Boolean),
+      );
+      expect(productBodies).toHaveLength(1);
+      expect(productBodies[0]).toContain("ArcShape must help maintainers");
+      expect(
+        JSON.stringify(report).match(/ArcShape must help maintainers/g),
+      ).toHaveLength(1);
+      expect(report.requiredProductBindings[0].state).toBe("current-by-pin");
+      expect(report.coverage.requiredProductBindings[0].state).toBe(
+        "current-by-pin",
+      );
+      expect(Buffer.byteLength(output, "utf8")).toBeLessThanOrEqual(16 * 1024);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 30_000);
 
   it("classifies unknown IDs as missing and stale-only exit-zero reports as stale", async () => {
     const root = await makeRepository(true);
