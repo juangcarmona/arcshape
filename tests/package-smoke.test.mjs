@@ -427,7 +427,9 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
         { cwd: repository, timeout: 60_000 },
       );
       expect(folderBuild.exitCode, folderBuild.stderr).toBe(0);
-      expect(folderBuild.stdout).toMatch(/folder-resource byte/);
+      expect(folderBuild.stdout).toMatch(
+        /publication-bodies: \d+ unit\(s\), \d+ UTF-8 source-body byte\(s\), \d+ folder unit resource\(s\)\/\d+ byte\(s\), \d+ folder fallback page\(s\)\/\d+ byte\(s\), \d+ snapshot-unit-map byte\(s\), \d+ no-script index byte\(s\), \d+ total generated representation byte\(s\)/,
+      );
       const folderManifest = JSON.parse(
         await readFile(join(packedFolder, "publication.json"), "utf8"),
       );
@@ -1217,9 +1219,9 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
           format === "snapshot" ? out : join(out, "index.html"),
           "utf8",
         );
-        expect(publishedHtml).toContain("Confirmar una reserva");
-        expect(publishedHtml).toContain("native-diagram");
         if (format === "snapshot") {
+          expect(publishedHtml).toContain("Confirmar una reserva");
+          expect(publishedHtml).toContain("native-diagram");
           const publicationData = JSON.parse(
             /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/.exec(
               publishedHtml,
@@ -1229,6 +1231,30 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
             requested: false,
             state: "not-requested",
           });
+        } else {
+          expect(publishedHtml).not.toContain("Confirmar una reserva");
+          const publication = JSON.parse(
+            await readFile(join(out, "publication.json"), "utf8"),
+          );
+          const runtimeUnit = publication.units.find((unit) =>
+            unit.source.endsWith("/06-runtime-view/README.md"),
+          );
+          expect(runtimeUnit).toBeDefined();
+          expect(publishedHtml).toContain(
+            `fallback/units/${runtimeUnit.key}.html`,
+          );
+          const resource = await readFile(
+            join(out, publication.resources[runtimeUnit.key]),
+            "utf8",
+          );
+          const fallback = await readFile(
+            join(out, "fallback", "units", `${runtimeUnit.key}.html`),
+            "utf8",
+          );
+          for (const body of [resource, fallback]) {
+            expect(body).toContain("Confirmar una reserva");
+            expect(body).toContain("native-diagram");
+          }
         }
       }
       expect(
