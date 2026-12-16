@@ -1,0 +1,25 @@
+{
+  "config": { "schema": "arcshape/v1", "architecture-roots": ["docs/architecture"], "consumer-roots": ["docs", "openspec"], "product-provider": { "enabled": false } },
+  "artifacts": [
+    { "id": "BLK-reservation", "type": "building-block", "title": "Reservation", "summary": "Reservation service", "arc42-section": "05", "status": "current", "responsibility": "Owns reservations" },
+    { "id": "IF-reserve", "type": "interface", "title": "Reserve", "summary": "Reservation API", "arc42-section": "05", "status": "current", "owner": "BLK-reservation", "interface-contract": "POST /reservations" },
+    { "id": "LINK-reservation", "type": "connection", "title": "Reservation call", "summary": "Client calls API", "arc42-section": "05", "status": "current", "source": { "element": "BLK-reservation", "interface": "IF-reserve" }, "destination": { "element": "BLK-reservation", "interface": "IF-reserve" }, "interaction": "HTTP" },
+    { "id": "RUN-create", "type": "runtime-scenario", "title": "Create reservation", "summary": "Creates one reservation", "arc42-section": "06", "status": "current", "steps": [{ "order": 1, "relationship": "LINK-reservation" }, { "order": 2, "relationship": "LINK-reservation", "direction": "destination-to-source" }] },
+    { "id": "ENV-prod", "type": "deployment-environment", "title": "Production", "summary": "Live environment", "arc42-section": "07", "status": "current", "purpose": "Serves household requests" },
+    { "id": "INF-node", "type": "infrastructure-node", "title": "Application node", "summary": "Runs the service", "arc42-section": "07", "status": "current", "responsibility": "Hosts application processes" },
+    { "id": "DEP-reservation", "type": "deployment", "title": "Reservation deployment", "summary": "Places reservation service", "arc42-section": "07", "status": "current", "software": "BLK-reservation", "target": "INF-node", "environment": "ENV-prod" },
+    { "id": "CTX-capability", "type": "context-definition", "title": "Reservation capability", "summary": "Local product context", "arc42-section": "01", "status": "current", "category": "capability", "definition": "Household members can reserve shared resources." },
+    { "id": "ADR-0001", "type": "architecture-decision", "title": "Reservation authority", "summary": "Single reservation owner", "arc42-section": "09", "status": "Accepted", "decision": "The reservation service owns writes.", "decides-for": ["*"] }
+  ],
+  "expectedIdentities": ["arcshape:BLK-reservation", "arcshape:IF-reserve", "arcshape:LINK-reservation", "arcshape:RUN-create", "arcshape:ENV-prod", "arcshape:INF-node", "arcshape:DEP-reservation", "arcshape:CTX-capability", "arcshape:ADR-0001"],
+  "authoredEdges": [
+    ["IF-reserve", "owner", "BLK-reservation"],
+    ["RUN-create", "steps[0].relationship", "LINK-reservation"],
+    ["RUN-create", "steps[1].relationship", "LINK-reservation"],
+    ["DEP-reservation", "software", "BLK-reservation"],
+    ["DEP-reservation", "target", "INF-node"],
+    ["DEP-reservation", "environment", "ENV-prod"],
+    ["ADR-0001", "decides-for", "*"]
+  ],
+  "derivedEdges": [["BLK-reservation", "interfaces", "IF-reserve"], ["BLK-reservation", "deployment-assignments", "DEP-reservation"]]
+}

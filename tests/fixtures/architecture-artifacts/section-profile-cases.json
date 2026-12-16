@@ -1,0 +1,71 @@
+{
+  "schema": "arcshape/v1",
+  "valid": [
+    {
+      "name": "legacy complete expectation",
+      "config": { "schema": "arcshape/v1" },
+      "observedSections": ["05"],
+      "expected": {
+        "profileSource": "legacy-default",
+        "expectedSections": [
+          "01",
+          "02",
+          "03",
+          "04",
+          "05",
+          "06",
+          "07",
+          "08",
+          "09",
+          "10",
+          "11",
+          "12"
+        ],
+        "observedSections": ["05"],
+        "missingSections": [
+          "01",
+          "02",
+          "03",
+          "04",
+          "06",
+          "07",
+          "08",
+          "09",
+          "10",
+          "11",
+          "12"
+        ],
+        "unlistedSections": []
+      }
+    },
+    {
+      "name": "declared partial profile with unlisted observed content",
+      "config": {
+        "schema": "arcshape/v1",
+        "section-profile": ["09", "01", "05"]
+      },
+      "observedSections": ["12", "05", "09", "05"],
+      "expected": {
+        "profileSource": "declared",
+        "expectedSections": ["01", "05", "09"],
+        "observedSections": ["05", "09", "12"],
+        "missingSections": ["01"],
+        "unlistedSections": ["12"]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "empty profile",
+      "config": { "schema": "arcshape/v1", "section-profile": [] }
+    },
+    {
+      "name": "duplicate section",
+      "config": { "schema": "arcshape/v1", "section-profile": ["01", "01"] }
+    },
+    {
+      "name": "unsupported section",
+      "config": { "schema": "arcshape/v1", "section-profile": ["13"] }
+    }
+  ]
+}

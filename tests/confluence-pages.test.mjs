@@ -102,9 +102,16 @@ describe("multi-page Confluence sync", () => {
         recursive: true,
       })
     ).filter((file) => /(?:^|[/\\])ADR-\d{4}[^/\\]*\.md$/.test(file)).length;
-    // Index, twelve sections, the real ADR collection and one gallery page.
-    const expectedPages = 1 + 12 + adrCount + 1;
+    // Index, twelve sections, the real ADR collection, gallery and artifact-contract page.
+    const expectedPages = 1 + 12 + adrCount + 2;
     expect(preview.outcomes).toHaveLength(expectedPages);
+    expect(
+      preview.outcomes.some(
+        (outcome) =>
+          outcome.source ===
+          "docs/architecture/08-crosscutting-concepts/artifact-contract.md",
+      ),
+    ).toBe(true);
     expect(
       preview.outcomes.every((outcome) => outcome.action === "create"),
     ).toBe(true);
