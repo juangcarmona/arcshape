@@ -699,6 +699,11 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
         { recursive: true },
       );
       await cp(
+        join(repositoryRoot, "docs/architecture"),
+        join(packedProviderRoot, "docs/architecture"),
+        { recursive: true },
+      );
+      await cp(
         join(repositoryRoot, ".product"),
         join(packedProviderRoot, ".product"),
         { recursive: true },
@@ -721,7 +726,7 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
       );
       const packedConsumer = join(
         packedProviderRoot,
-        "docs/architecture/01-introduction/CTX-packed-product.md",
+        "docs/architecture/01-introduction-and-goals/CTX-packed-product.md",
       );
       await mkdir(dirname(packedConsumer), { recursive: true });
       const inspect = await execFileAsync(
@@ -798,6 +803,59 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
       expect(
         packedContext.items[0].productBindings[0].productContent.body,
       ).toContain("ArcShape must help maintainers");
+
+      const packedPublicationOutput = join(
+        packedProviderRoot,
+        "packed-product-publication.html",
+      );
+      const packedPublication = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "site",
+          "build",
+          "--format",
+          "snapshot",
+          "--out",
+          packedPublicationOutput,
+          "--include-product",
+        ],
+        { cwd: packedProviderRoot, timeout: 60_000 },
+      );
+      expect(packedPublication.exitCode, packedPublication.stderr).toBe(0);
+      const packedPublicationHtml = await readFile(
+        packedPublicationOutput,
+        "utf8",
+      );
+      const packedPublicationData = JSON.parse(
+        /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/.exec(
+          packedPublicationHtml,
+        )?.[1] ?? "{}",
+      );
+      expect(packedPublicationData.publication.productProvider).toMatchObject({
+        requested: true,
+        state: "available",
+        packageVersion: "0.26.0",
+        references: [
+          expect.objectContaining({
+            id: "productshape:FR-ARC42-DOCUMENTATION",
+            availability: "available",
+            referenceState: "current",
+            consumers: [
+              expect.objectContaining({
+                source:
+                  "docs/architecture/01-introduction-and-goals/CTX-packed-product.md",
+                pinState: "current",
+              }),
+            ],
+          }),
+        ],
+      });
+      expect(packedPublicationHtml).not.toContain(
+        "ArcShape must help maintainers",
+      );
 
       const bulk = await runNpm(
         [
@@ -1100,18 +1158,23 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
         );
         expect(built.exitCode, built.stderr).toBe(0);
         expect(await readFile(runtimePath, "utf8")).toBe(runtimeMarkdown);
-        expect(
-          await readFile(
-            format === "snapshot" ? out : join(out, "index.html"),
-            "utf8",
-          ),
-        ).toContain("Confirmar una reserva");
-        expect(
-          await readFile(
-            format === "snapshot" ? out : join(out, "index.html"),
-            "utf8",
-          ),
-        ).toContain("native-diagram");
+        const publishedHtml = await readFile(
+          format === "snapshot" ? out : join(out, "index.html"),
+          "utf8",
+        );
+        expect(publishedHtml).toContain("Confirmar una reserva");
+        expect(publishedHtml).toContain("native-diagram");
+        if (format === "snapshot") {
+          const publicationData = JSON.parse(
+            /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/.exec(
+              publishedHtml,
+            )?.[1] ?? "{}",
+          );
+          expect(publicationData.publication.productProvider).toMatchObject({
+            requested: false,
+            state: "not-requested",
+          });
+        }
       }
       expect(
         await readFile(

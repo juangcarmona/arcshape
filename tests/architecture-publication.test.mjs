@@ -366,6 +366,269 @@ describe("generated publication contract", () => {
     expect(changedHtml).not.toBe(html);
   }, 120_000);
 
+  it("records explicit body-free ProductShape observations and exact consumer pins", async () => {
+    const root = await createCanonicalTempDirectory("arcshape-139-product-");
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Provider fixture");
+    const id = "FR-PUBLICATION-OBSERVATION";
+    const digest = `sha256:${"a".repeat(64)}`;
+    const source = "docs/architecture/01-section-01/CTX-product.md";
+    await writeFile(
+      join(root, source),
+      `---\nid: CTX-product\ntype: context-definition\ntitle: Product-linked context\nsummary: Architecture retains a product reference.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: ${id}\n---\nArchitecture-owned text.\n\n<!-- pdac:cite id="${id}" digest="${digest}" -->\n`,
+    );
+    const calls = await installProductObservationFixture(root, {
+      id,
+      digest,
+      lifecycle: "proposed",
+    });
+    const output = join(root, "published.html");
+
+    buildSite(root, ["--format", "snapshot", "--out", output]);
+    expect(await exists(calls)).toBe(false);
+    const defaultPublication = readSnapshotPublication(
+      await readFile(output, "utf8"),
+    );
+    expect(defaultPublication.productProvider).toMatchObject({
+      requested: false,
+      state: "not-requested",
+      referencesReported: 0,
+    });
+
+    await mkdir(join(root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(root, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+    const log = buildSite(root, [
+      "--format",
+      "snapshot",
+      "--out",
+      output,
+      "--include-product",
+    ]);
+    const html = await readFile(output, "utf8");
+    const publication = readSnapshotPublication(html);
+    expect(log).toContain("publication-bodies:");
+    expect(publication.productProvider).toMatchObject({
+      requested: true,
+      state: "available",
+      asOf: "publication-build",
+      referenceCount: 1,
+      referencesReported: 1,
+      consumersReported: 1,
+    });
+    expect(publication.productProvider.references[0]).toMatchObject({
+      id: `productshape:${id}`,
+      availability: "available",
+      referenceState: "current",
+      reference: { lifecycle: "proposed", digest },
+      consumers: [{ source, pinState: "current" }],
+    });
+    expect(JSON.stringify(publication.productProvider)).not.toContain(
+      "PRODUCT_BODY_SECRET",
+    );
+    expect(html).not.toContain("PRODUCT_BODY_SECRET");
+    expect(html).toContain("Product references at this build");
+    expect((await readFile(calls, "utf8")).trim().split("\n")).toHaveLength(2);
+  }, 60_000);
+
+  it("keeps explicit ProductShape requests disabled without permission and exposes stale pins", async () => {
+    const denied = await createCanonicalTempDirectory(
+      "arcshape-139-product-denied-",
+    );
+    tempRoots.push(denied);
+    await writeReaderFixture(denied, "docs/architecture", "Denied fixture");
+    const id = "FR-DENIED-OBSERVATION";
+    const digest = `sha256:${"b".repeat(64)}`;
+    const source = "docs/architecture/01-section-01/CTX-product.md";
+    await writeProductReference(denied, source, id, digest);
+    const deniedCalls = await installProductObservationFixture(denied, {
+      id,
+      digest,
+    });
+    const deniedOutput = join(denied, "published.html");
+    buildSite(denied, [
+      "--format",
+      "snapshot",
+      "--out",
+      deniedOutput,
+      "--include-product",
+    ]);
+    expect(await exists(deniedCalls)).toBe(false);
+    expect(
+      readSnapshotPublication(await readFile(deniedOutput, "utf8"))
+        .productProvider.references[0],
+    ).toMatchObject({ availability: "disabled", cause: "provider-disabled" });
+
+    const stale = await createCanonicalTempDirectory(
+      "arcshape-139-product-stale-",
+    );
+    tempRoots.push(stale);
+    await writeReaderFixture(stale, "docs/architecture", "Stale fixture");
+    await writeProductReference(stale, source, id, digest);
+    await mkdir(join(stale, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(stale, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+    await installProductObservationFixture(stale, {
+      id,
+      digest,
+      citationStatus: "stale",
+    });
+    const staleOutput = join(stale, "published.html");
+    buildSite(stale, [
+      "--format",
+      "snapshot",
+      "--out",
+      staleOutput,
+      "--include-product",
+    ]);
+    expect(
+      readSnapshotPublication(await readFile(staleOutput, "utf8"))
+        .productProvider.references[0].consumers[0],
+    ).toMatchObject({ source, pinState: "stale" });
+
+    const unresolved = await createCanonicalTempDirectory(
+      "arcshape-139-product-unresolved-",
+    );
+    tempRoots.push(unresolved);
+    await writeReaderFixture(unresolved, "docs/architecture", "Unresolved");
+    await writeProductReference(unresolved, source, id, digest);
+    await mkdir(join(unresolved, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(unresolved, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+    await installProductObservationFixture(unresolved, {
+      id,
+      digest,
+      citationStatus: "unresolved",
+    });
+    const unresolvedOutput = join(unresolved, "published.html");
+    buildSite(unresolved, [
+      "--format",
+      "snapshot",
+      "--out",
+      unresolvedOutput,
+      "--include-product",
+    ]);
+    expect(
+      readSnapshotPublication(await readFile(unresolvedOutput, "utf8"))
+        .productProvider.references[0].consumers[0],
+    ).toMatchObject({ source, pinState: "unresolved" });
+
+    const missing = await createCanonicalTempDirectory(
+      "arcshape-139-product-missing-",
+    );
+    tempRoots.push(missing);
+    await writeReaderFixture(missing, "docs/architecture", "Missing");
+    await writeProductReference(missing, source, id, digest);
+    await mkdir(join(missing, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(missing, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+    await installProductObservationFixture(missing, {
+      id,
+      digest,
+      missing: true,
+    });
+    const missingOutput = join(missing, "published.html");
+    buildSite(missing, [
+      "--format",
+      "snapshot",
+      "--out",
+      missingOutput,
+      "--include-product",
+    ]);
+    expect(
+      readSnapshotPublication(await readFile(missingOutput, "utf8"))
+        .productProvider.references[0],
+    ).toMatchObject({
+      availability: "available",
+      referenceState: "missing",
+      cause: "unknown-id",
+      consumers: [{ source, pinState: "missing" }],
+    });
+
+    const absent = await createCanonicalTempDirectory(
+      "arcshape-139-product-absent-",
+    );
+    tempRoots.push(absent);
+    await writeReaderFixture(absent, "docs/architecture", "Absent provider");
+    await writeProductReference(absent, source, id, digest);
+    await mkdir(join(absent, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(absent, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+    const absentOutput = join(absent, "published.html");
+    buildSite(absent, [
+      "--format",
+      "snapshot",
+      "--out",
+      absentOutput,
+      "--include-product",
+    ]);
+    expect(
+      readSnapshotPublication(await readFile(absentOutput, "utf8"))
+        .productProvider.references[0],
+    ).toMatchObject({
+      availability: "absent",
+      cause: "provider-absent",
+      consumers: [{ source, pinState: "unavailable" }],
+    });
+  }, 90_000);
+
+  it("retries provider-time source races after observations and preserves prior publication on recurrence", async () => {
+    const root = await createCanonicalTempDirectory(
+      "arcshape-139-provider-race-",
+    );
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Provider race");
+    const id = "FR-RACING-OBSERVATION";
+    const digest = `sha256:${"c".repeat(64)}`;
+    const source = "docs/architecture/01-section-01/CTX-product.md";
+    await writeProductReference(root, source, id, digest);
+    const output = join(root, "published.html");
+    buildSite(root, ["--format", "snapshot", "--out", output]);
+    const previous = await readFile(output);
+    await mkdir(join(root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(root, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+    const racedSource = join(root, "docs/architecture/01-section-01/README.md");
+    const calls = await installProductObservationFixture(root, {
+      id,
+      digest,
+      mutatePath: racedSource,
+    });
+
+    expect(() =>
+      buildSite(root, [
+        "--format",
+        "snapshot",
+        "--out",
+        output,
+        "--include-product",
+      ]),
+    ).toThrow(/Architecture sources changed while publishing/);
+    const operations = (await readFile(calls, "utf8"))
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line));
+    expect(
+      operations.filter(({ operation }) => operation === "inspect"),
+    ).toHaveLength(2);
+    expect(
+      operations.filter(({ operation }) => operation === "citations"),
+    ).toHaveLength(2);
+    expect(await readFile(output)).toEqual(previous);
+  }, 90_000);
+
   it("builds graph and bodies from the selected implicit custom reader root", async () => {
     const root = await createCanonicalTempDirectory(
       "arcshape-139-custom-root-",
@@ -656,6 +919,26 @@ describe("generated publication contract", () => {
       expect(log).toMatch(
         /publication-bodies: 38 unit\(s\), \d+ UTF-8 source-body byte\(s\), \d+ folder-resource byte\(s\), \d+ snapshot-unit-map byte\(s\), \d+ no-script fallback byte\(s\), \d+ total generated representation byte\(s\)/,
       );
+    const readBodyAccounting = (log) => {
+      const match =
+        /publication-bodies: 38 unit\(s\), (\d+) UTF-8 source-body byte\(s\), (\d+) folder-resource byte\(s\), (\d+) snapshot-unit-map byte\(s\), (\d+) no-script fallback byte\(s\), (\d+) total generated representation byte\(s\)/.exec(
+          log,
+        );
+      expect(match).not.toBeNull();
+      const [, unique, folderResources, snapshotUnitMap, noScript, total] =
+        match.map(Number);
+      expect(total).toBe(folderResources + snapshotUnitMap + noScript);
+      return { unique, folderResources, snapshotUnitMap, noScript, total };
+    };
+    const folderBodyAccounting = readBodyAccounting(folderBuildLog);
+    const snapshotBodyAccounting = readBodyAccounting(snapshotBuildLog);
+    expect(folderBodyAccounting.unique).toBe(snapshotBodyAccounting.unique);
+    expect(folderBodyAccounting.folderResources).toBeGreaterThan(0);
+    expect(folderBodyAccounting.snapshotUnitMap).toBe(2);
+    expect(folderBodyAccounting.noScript).toBeGreaterThan(0);
+    expect(snapshotBodyAccounting.folderResources).toBe(0);
+    expect(snapshotBodyAccounting.snapshotUnitMap).toBeGreaterThan(0);
+    expect(snapshotBodyAccounting.noScript).toBeGreaterThan(0);
     expect(manifest.nodes.map((node) => node.id).sort()).toEqual(
       expected.expectedIdentities.slice().sort(),
     );
@@ -851,6 +1134,83 @@ function buildSite(root, args, docsDir = "docs/architecture") {
       timeout: 120_000,
     },
   );
+}
+
+async function exists(path) {
+  try {
+    await readFile(path);
+    return true;
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  }
+}
+
+function readSnapshotPublication(html) {
+  const match =
+    /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/.exec(
+      html,
+    );
+  if (!match)
+    throw new Error("Generated snapshot publication data is missing.");
+  return JSON.parse(match[1]).publication;
+}
+
+async function writeProductReference(root, source, id, digest) {
+  await writeFile(
+    join(root, source),
+    `---\nid: CTX-product\ntype: context-definition\ntitle: Product-linked context\nsummary: Architecture retains a product reference.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: ${id}\n---\nArchitecture-owned text.\n\n<!-- pdac:cite id="${id}" digest="${digest}" -->\n`,
+  );
+}
+
+async function installProductObservationFixture(
+  root,
+  {
+    id,
+    digest,
+    lifecycle = "current",
+    citationStatus = "current",
+    mutatePath,
+    missing = false,
+  },
+) {
+  const packageRoot = join(root, "node_modules/@prodshape/cli");
+  const bin = join(packageRoot, "dist/bin.js");
+  const calls = join(packageRoot, "calls.jsonl");
+  await mkdir(join(packageRoot, "dist"), { recursive: true });
+  await writeFile(
+    join(packageRoot, "package.json"),
+    JSON.stringify({
+      name: "@prodshape/cli",
+      version: "0.26.0",
+      engines: { node: ">=22.0.0" },
+      bin: { prodshape: "dist/bin.js" },
+    }),
+  );
+  const fixture = JSON.stringify({
+    id,
+    digest,
+    lifecycle,
+    citationStatus,
+    mutatePath,
+    missing,
+  });
+  await writeFile(
+    bin,
+    `import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+const fixture = ${fixture};
+const [operation, ...args] = process.argv.slice(2);
+appendFileSync(${JSON.stringify(calls)}, JSON.stringify({ operation, args }) + "\\n");
+if (operation === "inspect") {
+  if (fixture.mutatePath) writeFileSync(fixture.mutatePath, readFileSync(fixture.mutatePath, "utf8") + "\\nProvider mutation.\\n");
+  if (fixture.missing) { process.stderr.write("Unknown artifact ID: " + fixture.id); process.exitCode = 1; }
+  else process.stdout.write(JSON.stringify({ id: fixture.id, type: "functional-requirement", title: "Synthetic provider metadata", status: fixture.lifecycle, digest: fixture.digest, path: "docs/product/model/requirements/fixture.md", outgoing: [], incoming: [] }));
+} else if (operation === "citations") {
+  process.stdout.write(JSON.stringify({ schema: "product-definition-as-code/citations/v1alpha1", citations: [{ id: fixture.id, digest: fixture.digest, status: fixture.citationStatus }], diagnostics: [] }));
+} else process.exitCode = 2;
+`,
+  );
+  return calls;
 }
 
 async function exerciseGeneratedViews(folder, snapshot, manifest, artifactId) {

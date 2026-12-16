@@ -1227,7 +1227,21 @@ const script = String.raw`
         }
         var citationCounts = selected.citations && selected.citations.states || {};
         var pinCount = Object.keys(citationCounts).reduce(function (sum, key) { return sum + (citationCounts[key] || 0); }, 0);
-        detail.appendChild(el('p', 'detail-note', pinCount ? 'Citation checks at this build: ' + Object.keys(citationCounts).filter(function (key) { return citationCounts[key] > 0; }).map(function (key) { return key + ' ' + citationCounts[key]; }).join(' · ') + '. Current means the content pin matched this check; it is not approval.' : 'No citation pins were checked for this artifact. Provider observations are not recorded; evidence bytes were not checked.'));
+        detail.appendChild(el('p', 'detail-note', pinCount ? 'Native citation checks at this build: ' + Object.keys(citationCounts).filter(function (key) { return citationCounts[key] > 0; }).map(function (key) { return key + ' ' + citationCounts[key]; }).join(' · ') + '. Current means the content pin matched this check; it is not approval.' : 'No native citation pins were checked for this artifact; evidence bytes were not checked.'));
+        var productReferences = ((publication.externalReferences || {}).items || []).filter(function (reference) { return (reference.causes || []).some(function (cause) { return cause.source === selected.source; }); });
+        if (productReferences.length) {
+          var productSection = el('section', 'explorer-product-references'); productSection.appendChild(el('h3', null, 'Product references at this build'));
+          var productList = el('ul');
+          productReferences.forEach(function (reference) {
+            var observation = reference.observation;
+            var matchingPin = (observation && observation.consumers || []).find(function (consumer) { return consumer.source === selected.source; });
+            var metadataState = observation ? observation.availability + (observation.referenceState ? ' · ' + observation.referenceState : '') : 'not requested';
+            var pinState = matchingPin ? ' · consumer pin ' + matchingPin.pinState : '';
+            var lifecycle = observation && observation.reference ? ' · ProductShape lifecycle ' + observation.reference.lifecycle : '';
+            productList.appendChild(el('li', null, reference.id + ': ' + metadataState + lifecycle + pinState + '. These are build observations, not approval.'));
+          });
+          productSection.appendChild(productList); detail.appendChild(productSection);
+        }
         var relations = el('section', 'explorer-relations'); relations.appendChild(el('h3', null, 'Authored and derived relationships'));
         var relationList = el('ul', 'explorer-relation-list'); var relationCount = 0;
         (publication.edges || []).filter(function (edge) { return edge.from === selectedId || edge.to === selectedId; }).forEach(function (edge) {
