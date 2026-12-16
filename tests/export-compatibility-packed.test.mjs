@@ -416,9 +416,14 @@ describe("packed export compatibility", () => {
         });
 
         const pins = await seedPackedUpgradeCitationStates(root, publicBin);
+        // Citation pins live under the separate canonical F-CORE root in this
+        // fixture; they are preservation checks, not selected-root migrations.
         await assertPackedUpgradeCitationStates(root, publicBin, pins);
         const planPath = join(sandbox, "localized-non-git-plan.json");
         const absentCacheBefore = await byteInventory(root, ["node_modules/"]);
+        await expect(lstat(staleCachePath)).rejects.toMatchObject({
+          code: "ENOENT",
+        });
         const absentCacheDryRun = await runInstalledCli(
           "localized non-Git dry run with absent cache",
           publicBin,
@@ -471,9 +476,14 @@ describe("packed export compatibility", () => {
             target: ".arcshape/config.yaml",
           }),
         ]);
-        expect(plan.manualActions).toContainEqual(
-          expect.objectContaining({ code: "ADR_LOCATION_REVIEW" }),
+        const adrLocationReview = plan.manualActions.find(
+          ({ code }) => code === "ADR_LOCATION_REVIEW",
         );
+        expect(adrLocationReview).toMatchObject({
+          files: expect.arrayContaining(["docs/adr/ADR-2026-12-existing.md"]),
+          message:
+            "ADR-like files outside section 09 need an explicit reviewed mapping; no relocation is planned.",
+        });
         await expectByteInventory(root, staleCacheBefore, ["node_modules/"]);
         expect(await readFile(staleCachePath)).toEqual(staleCache);
         await writeFile(planPath, `${JSON.stringify(plan)}\n`);
@@ -540,6 +550,7 @@ describe("packed export compatibility", () => {
         );
         expect(resumed.exitCode, resumed.stderr).toBe(0);
         expect(resumed.stdout).toContain(`Upgrade applied (${plan.planId})`);
+        expect(await readFile(configPath)).toEqual(expectedConfig);
         const reapplied = await runInstalledCli(
           "localized non-Git recognizes completed reapplication",
           publicBin,
@@ -550,6 +561,7 @@ describe("packed export compatibility", () => {
         expect(reapplied.stdout).toContain(
           `Upgrade already-applied (${plan.planId})`,
         );
+        expect(await readFile(configPath)).toEqual(expectedConfig);
 
         const laterEdit = Buffer.concat([
           expectedConfig,
