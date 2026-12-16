@@ -89,6 +89,7 @@ describe("packed ArcShape package", () => {
           "./architecture-artifacts/evidence/digest",
           "./architecture-artifacts/graph",
           "./architecture-artifacts/queries",
+          "./product-provider-v1",
         ].sort(),
       );
       const packageFileList = packageMetadata.files.map(({ path }) => path);
@@ -166,7 +167,7 @@ describe("packed ArcShape package", () => {
         [
           "--input-type=module",
           "-e",
-          "for (const path of ['@arcshape/cli/architecture-artifacts', '@arcshape/cli/architecture-artifacts/registry', '@arcshape/cli/architecture-artifacts/citations', '@arcshape/cli/architecture-artifacts/queries', '@arcshape/cli/architecture-artifacts/schemas/v1/artifact.schema.json', '@arcshape/cli/architecture-artifacts/schemas/v1/project.schema.json', '@arcshape/cli/architecture-artifacts/citations/digest-v1', '@arcshape/cli/architecture-artifacts/evidence/digest', '@arcshape/cli/src/bin/validate.mjs', '@arcshape/cli/package.json']) console.log(import.meta.resolve(path))",
+          "for (const path of ['@arcshape/cli/architecture-artifacts', '@arcshape/cli/architecture-artifacts/registry', '@arcshape/cli/architecture-artifacts/citations', '@arcshape/cli/architecture-artifacts/queries', '@arcshape/cli/architecture-artifacts/schemas/v1/artifact.schema.json', '@arcshape/cli/architecture-artifacts/schemas/v1/project.schema.json', '@arcshape/cli/architecture-artifacts/citations/digest-v1', '@arcshape/cli/architecture-artifacts/evidence/digest', '@arcshape/cli/product-provider-v1', '@arcshape/cli/src/bin/validate.mjs', '@arcshape/cli/package.json']) console.log(import.meta.resolve(path))",
         ],
         { cwd: repository, encoding: "utf8", timeout: 30_000 },
       );
@@ -182,6 +183,7 @@ describe("packed ArcShape package", () => {
       expect(packageResolutions.stdout).toContain(
         "architecture-artifacts/evidence/digest.mjs",
       );
+      expect(packageResolutions.stdout).toContain("product-provider-v1.mjs");
       expect(packageResolutions.stdout).toContain(
         "architecture-artifacts/registry.mjs",
       );
@@ -219,8 +221,10 @@ const evidenceDigest = await import("@arcshape/cli/architecture-artifacts/eviden
 const graphApi = await import("@arcshape/cli/architecture-artifacts/graph");
 const citationsApi = await import("@arcshape/cli/architecture-artifacts/citations");
 const queryApi = await import("@arcshape/cli/architecture-artifacts/queries");
+const productProviderApi = await import("@arcshape/cli/product-provider-v1");
 const graphResult = await graphApi.loadFreshArchitectureGraph(process.cwd());
 const citationsResult = await citationsApi.verifyArchitectureCitations({ root: process.cwd() });
+const productProviderResult = await productProviderApi.resolveProductMetadata({ root: process.cwd(), id: "FR-ARC42-DOCUMENTATION" });
 const artifact = { id: "BLK-packed", type: "building-block", title: "Packed block", summary: "Packed API", "arc42-section": "05", status: "current", responsibility: "Stores records.", evidence: [{ path: "src/storage.ts", digest: evidenceDigest.digestEvidenceBytes(new Uint8Array([0, 255])) }] };
 if (metadata.name !== "@arcshape/cli" || typeof validate.runValidate !== "function") process.exit(1);
 if (!registry.ARTIFACT_TYPES[artifact.type] || !artifactSchema.default.properties.evidence || !projectSchema.default.properties.schema || !projectSchema.default.properties['section-profile']) process.exit(2);
@@ -231,7 +235,8 @@ const coverage = api.sectionCoverageFor({ schema: "arcshape/v1", "section-profil
 if (coverage.profileSource !== "declared" || coverage.expectedSections.join(",") !== "01,05" || coverage.unlistedSections.join(",") !== "12") process.exit(6);
 if (!graphResult.graph || graphResult.graph.nodes.length !== 0 || graphResult.diagnostics.length !== 0 || graphResult.source !== "memory" || !graphResult.scope?.root) process.exit(7);
 if (typeof queryApi.runArchitectureQuery !== "function") process.exit(8);
-if (citationsResult.schema !== "arcshape/citations-v1" || citationsResult.exitCode !== 0 || !citationsResult.coverage.empty || citationsApi.parseArchitectureCitations("plain text").length !== 0) process.exit(9);`,
+if (citationsResult.schema !== "arcshape/citations-v1" || citationsResult.exitCode !== 0 || !citationsResult.coverage.empty || citationsApi.parseArchitectureCitations("plain text").length !== 0) process.exit(9);
+if (productProviderResult.schema !== "arcshape/product-provider-v1" || !["disabled", "absent"].includes(productProviderResult.availability) || productProviderResult.process) process.exit(10);`,
         ],
         { cwd: repository, timeout: 30_000 },
       );

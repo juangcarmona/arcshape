@@ -598,6 +598,11 @@ async function makeFixture({
         support,
         (await readFile(support, "utf8")).replace("DIGEST", digest),
       );
+      await mkdir(join(root, ".arcshape"), { recursive: true });
+      await writeFile(
+        join(root, ".arcshape", "config.yaml"),
+        "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+      );
     }
 
     const adrDirectory = join(docsDir, "09-architecture-decisions", "platform");

@@ -50,13 +50,31 @@ npx arcshape graph --bulk --format json
 
 Discovery returns at most twenty items by default. Larger results use a snapshot-bound `--cursor`; raise `--max-bytes` (minimum 1024) when whole results do not fit. Decision context reports unknown legacy coverage and unresolved evidence without treating caller acknowledgement as completeness.
 
-Validate arc42 structure and local links. Add `--citations` to verify ProductShape citations when the repository has a model at `docs/product/model`:
+Validate arc42 structure and local links. ProductShape checks are explicit and require an opt-in in `.arcshape/config.yaml`:
 
 ```sh
 npx arcshape validate --links --citations
 ```
 
-Citation validation uses the repository's installed `@prodshape/cli`; install it when a ProductShape model is present. Without a model, citation validation is reported as skipped. Stale citations appear as warnings, while unresolved citations or a missing local CLI fail validation.
+```yaml
+schema: arcshape/v1
+product-provider:
+  enabled: true
+```
+
+ArcShape never installs ProductShape. It supports the public `@prodshape/cli` 0.26.0 operations below on the package-declared Node `>=22.0.0` runtime, invoked through Node with literal arguments from the repository root. ProductShape discovers its configured model root through `.product/config.yaml`; ArcShape does not assume `docs/product/model`.
+
+| Request        | Public operation                                          | ProductShape output contract                      | Returned data                                                               |
+| -------------- | --------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------- |
+| Metadata       | `inspect <ID> --format json`                              | Public metadata object; required fields validated | Selected identity, lifecycle, source, digest and relation metadata; no body |
+| Content        | `context <ID> --depth 1 --format json --root <repo>`      | `product-definition-as-code/context/v1alpha1`     | Selected body plus bounded related metadata                                 |
+| Citation check | `citations verify <consumer> --root <repo> --format json` | `product-definition-as-code/citations/v1alpha1`   | Original citation statuses, diagnostics and summary                         |
+
+Each explicit request defaults to a 5-second timeout and 1 MiB combined stdout/stderr limit. Callers may set larger finite positive limits for deliberate work. Provider outcomes use the `arcshape/product-provider-v1` schema and keep availability (`disabled`, `absent`, `available`, `unsupported`, `unavailable`) separate from reference state (`current`, `stale`, `tampered`, `unresolved`, `missing`). Exit zero does not erase stale citations; an empty report means zero checked references. Timeout, output overflow, spawn/process failure, invalid JSON and unsupported schema are distinct causes. ProductShape's public verifier decides raw consumer-scope semantics; ArcShape preserves its report and does not reinterpret which source text it recognizes as a citation. The independent native ArcShape citation parser retains its own syntax. ProductShape graph is not invoked because it writes files.
+
+The provider API is exported from `@arcshape/cli/product-provider-v1`. Calling `resolveProductMetadata`, `expandProductContext` or `verifyProductProviderCitations` is an explicit request; `.arcshape/config.yaml` must separately permit access with `product-provider.enabled: true`. That setting grants permission and never triggers discovery by itself. Native graph, context and citation APIs do not call the provider by default. Synthetic examples and lifecycle/digests do not attest human approval or implementation conformance.
+
+Context consumers use `expandProductContext` only after a selected product identity is requested. Validation and publication consumers can pass their selected consumer path to `verifyProductProviderCitations`; impact consumers can resolve already-qualified reference IDs with `resolveProductMetadata`. Those consumers must preserve availability and reference status in their own result and remain useful when provider access is disabled or unavailable. The adapter exposes no product graph, impact traversal or publication operation.
 
 Native architecture citations use a separate whole-file `arcshape:cite` marker and do not imply ProductShape approval or semantic validity. Create a stdout-only marker for a reviewed artifact, or verify configured Markdown consumers without changing files:
 

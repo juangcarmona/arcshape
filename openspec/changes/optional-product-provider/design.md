@@ -6,9 +6,13 @@ pdac-scope: cited
 
 ## Context
 
-See proposal.md and the new capability for scope. Existing `verifyProductCitations` checks a fixed directory, invokes a private path by name, captures up to 16 MiB without a time bound and reports every exit-zero process as verified. Terra's actual 0.26.0 public probes confirm configured-root resolution and a stale-only exit-zero report. Read operations were filesystem-invariant in those probes; valid draft-overlay and complete integration qualification are still outstanding.
+See proposal.md and the new capability for scope. Existing `verifyProductCitations` checked a fixed directory, invoked a private path by name, captured up to 16 MiB without a time bound and reported every exit-zero process as verified. The shared adapter now resolves the public package metadata/bin, requires the qualified 0.26.0 and declared Node `>=22.0.0` contract, and runs explicit bounded public reads. Linux qualification uses the actual installed package and a valid draft overlay; all supported operations and exercised failures are inventoried for filesystem invariance. Actual Windows execution remains unqualified; the literal-argument subprocess regression remains in the suite.
 
 Runtime work waits for reviewed #132 graph reference stubs and #134 status-model revisions. Their contracts stay authoritative; adapter integration cannot redefine native statuses or manufacture producer admission.
+
+### Admitted producer inputs
+
+Implementation admission records #132 graph/provider stubs at `855fc7313745b2342f496fb2cb5dd782fb27708c` and #134 integrated citation status model at `3420311052ebeef2314e7b36df0e22d9bd406bbd` (including its integrated verifier ancestry `8fab013`, `42cd5d0`, `684c23e`, `6dd89e7`). The graph's external reference identity is provider-qualified; the native citation verifier returns `arcshape/citations-v1` with native statuses and provider diagnostics independent. The ProductShape adapter therefore uses `prodshape:<ID>` reference identities and a separate `arcshape/product-provider-v1` operation availability/result without rewriting native statuses. Unknown product IDs are `missing`; a missing, unsupported or failed CLI remains provider availability/cause, not a native citation state.
 
 ## Goals / Non-Goals
 
@@ -24,11 +28,11 @@ Qualify exactly the repository-declared `@prodshape/cli` 0.26.0. Resolve its pub
 
 The initial operation table is:
 
-| Operation | Public invocation | Output boundary |
-| --- | --- | --- |
-| Selected metadata | `inspect <ID> --format json`, cwd repository | Validate id/type/title/status/path/digest and relation arrays; no body |
-| Selected explicit expansion | `context <ID> --depth 1 --format json --root <repo>` | Require `product-definition-as-code/context/v1alpha1`; project only selected requested bodies and related metadata |
-| Existing PDaC checks | `citations verify <consumer> --root <repo> --format json` | Require `product-definition-as-code/citations/v1alpha1`; retain all original per-citation statuses and diagnostics |
+| Operation                   | Public invocation                                         | Output boundary                                                                                                    |
+| --------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Selected metadata           | `inspect <ID> --format json`, cwd repository              | Validate id/type/title/status/path/digest and relation arrays; no body                                             |
+| Selected explicit expansion | `context <ID> --depth 1 --format json --root <repo>`      | Require `product-definition-as-code/context/v1alpha1`; project only selected requested bodies and related metadata |
+| Existing PDaC checks        | `citations verify <consumer> --root <repo> --format json` | Require `product-definition-as-code/citations/v1alpha1`; retain all original per-citation statuses and diagnostics |
 
 `inspect` has no `--root`; cwd is part of its public contract. The provider handles its configured product root; no hardcoded model-path availability test and no draft-directory scanning. Public `graph` is excluded because it writes. Do not claim the public commands avoid internal compilation: ArcShape avoids preloading unrelated bodies into its own result/context.
 <!-- pdac:cite id="FR-PRODUCT-DEFINITION-LINKS" digest="sha256:74009436847602c7b25d8c5760d174ba41daf45dd7b0895ae0b9929c123d45fe" -->
