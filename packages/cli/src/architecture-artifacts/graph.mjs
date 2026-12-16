@@ -104,6 +104,17 @@ export function isPathWithin(
   );
 }
 const inside = (root, path) => isPathWithin(root, path);
+const usePortableSyncRealpath =
+  process.platform === "linux" &&
+  !process.report?.getReport?.()?.header?.glibcVersionRuntime;
+
+function realpathSyncForResolver(path) {
+  // Node's native realpath requires /proc on musl Linux; keep the portable
+  // implementation there instead of retrying and potentially hiding an I/O error.
+  return usePortableSyncRealpath
+    ? realpathSync(path)
+    : realpathSync.native(path);
+}
 
 async function resolveContainedPath(
   root,
@@ -200,7 +211,7 @@ function resolveContainedPathSync(root, path, { rejectSymlinks = false } = {}) {
     }
     if (info.isSymbolicLink() && rejectSymlinks)
       throw new Error("PATH_SYMLINK");
-    realPath = realpathSync(current);
+    realPath = realpathSyncForResolver(current);
     if (!inside(root, realPath)) throw new Error("PATH_ESCAPE");
     targetInfo = lstatSync(realPath);
     if (index < parts.length - 1 && !targetInfo.isDirectory())

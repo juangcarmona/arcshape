@@ -890,6 +890,19 @@ describe("architecture graph inventory and index", () => {
       expect(result.graph.nodes.map(({ localId }) => localId)).toEqual([
         "selected",
       ]);
+      const asyncSnapshot = await loadFreshArchitectureGraph(root);
+      const syncSnapshot = await loadFreshArchitectureGraph(
+        root,
+        {},
+        { inventoryReadMode: "sync" },
+      );
+      expect(syncSnapshot.scope.inventory).toEqual(
+        asyncSnapshot.scope.inventory,
+      );
+      expect(syncSnapshot.scope.traversalDiagnostics).toEqual(
+        asyncSnapshot.scope.traversalDiagnostics,
+      );
+      expect(syncSnapshot.graph).toEqual(asyncSnapshot.graph);
       const { win32 } = await import("node:path");
       expect(isPathWithin("C:\\repo", "D:\\private\\file.md", win32)).toBe(
         false,
