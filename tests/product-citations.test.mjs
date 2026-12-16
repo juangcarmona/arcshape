@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import {
   cp,
   lstat,
@@ -985,11 +985,9 @@ setInterval(() => {}, 1000);
   }, 30_000);
 
   it("passes paths with spaces and shell metacharacters as literal Node arguments", async () => {
-    const parent = join(
-      tmpdir(),
-      `arcshape product provider $(literal) ${randomUUID()}`,
+    const parent = await mkdtemp(
+      join(tmpdir(), "arcshape product provider $(literal) "),
     );
-    await mkdir(parent, { recursive: true });
     temporaryDirectories.push(parent);
     const root = await makeRepository(true, { parent });
     const result = await resolveProductMetadata({
