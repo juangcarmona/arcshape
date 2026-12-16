@@ -1,0 +1,291 @@
+import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
+import {
+  cp,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
+import { runConfluenceSync } from "../packages/cli/src/bin/confluence.mjs";
+import { verifyProductProviderCitations } from "../packages/cli/src/product-provider-v1.mjs";
+
+const packageRoot = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "../packages/cli",
+);
+const require = createRequire(import.meta.url);
+const productShapeBin = require.resolve("@prodshape/cli/dist/bin.js");
+const roots = [];
+const originalCwd = process.cwd();
+const originalEmail = process.env.CONFLUENCE_EMAIL;
+const originalToken = process.env.CONFLUENCE_API_TOKEN;
+
+afterEach(async () => {
+  process.chdir(originalCwd);
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  if (originalEmail === undefined) delete process.env.CONFLUENCE_EMAIL;
+  else process.env.CONFLUENCE_EMAIL = originalEmail;
+  if (originalToken === undefined) delete process.env.CONFLUENCE_API_TOKEN;
+  else process.env.CONFLUENCE_API_TOKEN = originalToken;
+  await Promise.all(
+    roots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
+  );
+});
+
+describe("export provenance observations", () => {
+  it("keeps native and optional product states visible in sanitized Confluence output", async () => {
+    const root = await mkdtemp(join(tmpdir(), "arcshape-141-states-"));
+    roots.push(root);
+    await cp(
+      join(packageRoot, "assets/architecture"),
+      join(root, "docs/architecture"),
+      { recursive: true },
+    );
+    await cp(
+      join(packageRoot, "../../docs/product/model"),
+      join(root, "docs/product/model"),
+      { recursive: true },
+    );
+    await cp(join(packageRoot, "../../.product"), join(root, ".product"), {
+      recursive: true,
+    });
+    await mkdir(join(root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(root, ".arcshape/config.yaml"),
+      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+    );
+    const providerPackage = join(root, "node_modules/@prodshape/cli");
+    await mkdir(dirname(providerPackage), { recursive: true });
+    await symlink(
+      dirname(dirname(productShapeBin)),
+      providerPackage,
+      "junction",
+    );
+    await mkdir(join(root, "docs/proposals"), { recursive: true });
+
+    const targetDirectory = join(
+      root,
+      "docs/architecture/05-building-block-view",
+    );
+    await mkdir(targetDirectory, { recursive: true });
+    await cp(
+      join(
+        packageRoot,
+        "src/templates/architecture/examples/f-core/artifacts/BLK-platform.md",
+      ),
+      join(targetDirectory, "BLK-platform.md"),
+    );
+    const currentTarget = await writeNativeTarget(
+      targetDirectory,
+      "IF-EXPORT-CURRENT",
+      "current.md",
+      "Current target",
+    );
+    await writeNativeTarget(
+      targetDirectory,
+      "IF-EXPORT-STALE",
+      "stale.md",
+      "Stale target",
+    );
+    const unavailableBytes = Buffer.concat([
+      Buffer.from(nativeTarget("IF-EXPORT-UNAVAILABLE", "Unavailable target")),
+      Buffer.from([0xff, 0x0a]),
+    ]);
+    await writeFile(join(targetDirectory, "unavailable.md"), unavailableBytes);
+
+    const currentProductId = "FR-ARC42-DOCUMENTATION";
+    const staleProductId = "FR-CLI-COMMANDS";
+    const inspected = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [productShapeBin, "inspect", currentProductId, "--format", "json"],
+        {
+          cwd: root,
+          encoding: "utf8",
+        },
+      ),
+    );
+    const currentProductPayload = execFileSync(
+      process.execPath,
+      [
+        productShapeBin,
+        "cite",
+        "--id",
+        currentProductId,
+        "--digest",
+        inspected.digest,
+      ],
+      { cwd: root, encoding: "utf8" },
+    ).trim();
+    const staleInspected = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [productShapeBin, "inspect", staleProductId, "--format", "json"],
+        {
+          cwd: root,
+          encoding: "utf8",
+        },
+      ),
+    );
+    const staleProductPayload = execFileSync(
+      process.execPath,
+      [
+        productShapeBin,
+        "cite",
+        "--id",
+        staleProductId,
+        "--digest",
+        staleInspected.digest,
+      ],
+      { cwd: root, encoding: "utf8" },
+    ).trim();
+    expect(currentProductPayload).toMatch(
+      /^pdac:cite id="FR-ARC42-DOCUMENTATION" digest="sha256:[a-f0-9]{64}"$/,
+    );
+    expect(staleProductPayload).toMatch(
+      /^pdac:cite id="FR-CLI-COMMANDS" digest="sha256:[a-f0-9]{64}"$/,
+    );
+    const currentProductPin = `<!-- ${currentProductPayload} -->`;
+    const staleProductPin = `<!-- ${staleProductPayload.replace(
+      /digest="sha256:[a-f0-9]{64}"$/,
+      `digest="sha256:${"0".repeat(64)}"`,
+    )} -->`;
+    const unresolvedProductPin = `<!-- pdac:cite id="FR-EXPORT-UNRESOLVED" digest="sha256:${"0".repeat(64)}" -->`;
+
+    const consumerPath = "docs/proposals/export-states.md";
+    const consumer = [
+      "# Export state fixture",
+      "",
+      `[Current](<../architecture/05-building-block-view/current.md>)`,
+      nativePin(
+        "IF-EXPORT-CURRENT",
+        computeArchitectureDigestV1(currentTarget),
+      ),
+      "",
+      `[Moved](<../architecture/05-building-block-view/old-location.md>)`,
+      nativePin(
+        "IF-EXPORT-CURRENT",
+        computeArchitectureDigestV1(currentTarget),
+      ),
+      "",
+      `[Stale](<../architecture/05-building-block-view/stale.md>)`,
+      nativePin("IF-EXPORT-STALE", `sha256-v1:${"0".repeat(64)}`),
+      "",
+      `[Unavailable](<../architecture/05-building-block-view/unavailable.md>)`,
+      nativePin(
+        "IF-EXPORT-UNAVAILABLE",
+        computeArchitectureDigestV1(unavailableBytes),
+      ),
+      "",
+      currentProductPin,
+      staleProductPin,
+      unresolvedProductPin,
+      "",
+    ].join("\n");
+    await writeFile(join(root, consumerPath), consumer);
+    const sourceBytes = await readFile(join(root, consumerPath));
+    const productPrecondition = await verifyProductProviderCitations({
+      root,
+      consumer: consumerPath,
+      cliPath: productShapeBin,
+    });
+    expect(productPrecondition.availability).toBe("available");
+    expect(
+      Object.fromEntries(
+        productPrecondition.report.citations.map(({ id, status }) => [
+          id,
+          status,
+        ]),
+      ),
+    ).toEqual({
+      [currentProductId]: "current",
+      [staleProductId]: "stale",
+      "FR-EXPORT-UNRESOLVED": "unresolved",
+    });
+
+    process.chdir(root);
+    process.env.CONFLUENCE_EMAIL = "qualification@example.invalid";
+    process.env.CONFLUENCE_API_TOKEN = "fixture-token";
+    vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+    const pages = new Map([
+      ["states", blankPage("states")],
+      ["default", blankPage("default")],
+    ]);
+    vi.stubGlobal("fetch", async (input, init = {}) => {
+      const pageId = new URL(input).pathname.split("/").at(-1);
+      const page = pages.get(pageId);
+      if (init.method === "PUT") {
+        page.version.number = JSON.parse(init.body).version.number;
+        page.body.storage.value = JSON.parse(init.body).body.value;
+      }
+      return new Response(JSON.stringify(page), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    });
+
+    const sync = async (pageId, includeProduct = false) =>
+      runConfluenceSync({
+        baseUrl: "https://example.atlassian.net/wiki",
+        pageId,
+        include: [consumerPath],
+        includeProduct,
+      });
+
+    const observed = await sync("states", true);
+    expect(observed.exitCode).toBe(0);
+    const html = pages.get("states").body.storage.value;
+    expect(html).toContain("current / navigation current");
+    expect(html).toContain("current / navigation stale");
+    expect(html).toContain("stale / navigation current");
+    expect(html).toContain("unavailable / navigation current");
+    expect(html).toContain("as of memory");
+    expect(html).toContain("as of current-working-tree");
+    expect(html).toContain("current → FR-ARC42-DOCUMENTATION");
+    expect(html).toContain("stale → FR-CLI-COMMANDS");
+    expect(html).toContain("unresolved → FR-EXPORT-UNRESOLVED");
+    expect(html).not.toContain("<!-- pdac:cite");
+    expect(html).not.toContain("ArcShape must help maintainers");
+    expect(await readFile(join(root, consumerPath))).toEqual(sourceBytes);
+
+    const standalone = await sync("default");
+    expect(standalone.exitCode).toBe(0);
+    const defaultHtml = pages.get("default").body.storage.value;
+    expect(defaultHtml).toContain("not-requested");
+    expect(defaultHtml).not.toContain("availability absent");
+    expect(await readFile(join(root, consumerPath))).toEqual(sourceBytes);
+  }, 60_000);
+});
+
+function nativeTarget(id, title) {
+  return `---\nid: ${id}\ntype: interface\ntitle: ${title}\nsummary: Export state target.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nowner: BLK-platform\ninterface-contract: Read-only export fixture.\n---\n\n${title}.\n`;
+}
+
+async function writeNativeTarget(directory, id, filename, title) {
+  const bytes = Buffer.from(nativeTarget(id, title));
+  await writeFile(join(directory, filename), bytes);
+  return bytes;
+}
+
+function nativePin(id, digest) {
+  return `<!-- arcshape:cite id="${id}" hash="${digest}" -->`;
+}
+
+function blankPage(id) {
+  return {
+    id,
+    title: `Fixture ${id}`,
+    status: "current",
+    version: { number: 1 },
+    body: { storage: { value: "<p></p>" } },
+  };
+}
