@@ -696,12 +696,17 @@ export function compileArchitectureGraphFromSources(scope, sourceEntries) {
   )) {
     const path = item.path;
     const bytes = sourceEntries.get(path);
-    if (!Buffer.isBuffer(bytes)) {
+    if (
+      !Buffer.isBuffer(bytes) ||
+      bytes.length !== item.bytes ||
+      `sha256:${sha256(bytes)}` !== item.rawDigest
+    ) {
       diagnostics.push({
         code: "SOURCE_CHANGED",
         file: path,
         field: "source",
-        message: "Architecture source bytes are unavailable to the compiler.",
+        message:
+          "Architecture source bytes do not match the selected inventory snapshot.",
       });
       continue;
     }
@@ -754,17 +759,20 @@ export function compileArchitectureGraphFromSources(scope, sourceEntries) {
 async function compileOnce(root, options) {
   const scope = await loadProjectScope(root, options);
   const sourceEntries = new Map();
-  for (const path of scope.files) {
+  for (const item of scope.inventory.filter((entry) =>
+    entry.roles.includes("architecture"),
+  )) {
+    const path = item.path;
     let bytes;
     try {
-      bytes = await readContainedBytes(scope.root, path);
+      bytes = await readScopedSource(scope, item);
     } catch (error) {
       return {
         graph: null,
         diagnostics: [
           {
             code: "SOURCE_CHANGED",
-            file: slash(relative(scope.root, path)),
+            file: path,
             field: "source",
             message: `Architecture source could not be read safely (${error.message}).`,
           },
@@ -772,7 +780,7 @@ async function compileOnce(root, options) {
         scope,
       };
     }
-    sourceEntries.set(slash(relative(scope.root, path)), bytes);
+    sourceEntries.set(path, bytes);
   }
   return compileArchitectureGraphFromSources(scope, sourceEntries);
 }

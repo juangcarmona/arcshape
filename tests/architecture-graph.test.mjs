@@ -17,6 +17,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import * as yaml from "js-yaml";
 import {
   compileArchitectureGraph,
@@ -58,6 +59,49 @@ describe("architecture graph inventory and index", () => {
         entry.roles.includes("architecture"),
       ))
         sources.set(item.path, await readScopedSource(scope, item));
+      const provided = compileArchitectureGraphFromSources(scope, sources);
+      expect(provided.diagnostics).toEqual(filesystem.diagnostics);
+      expect(provided.graph).toEqual(filesystem.graph);
+
+      const changed = new Map(sources);
+      changed.set(
+        "docs/architecture/01-introduction/current.md",
+        Buffer.from(block("different")),
+      );
+      const mismatched = compileArchitectureGraphFromSources(scope, changed);
+      expect(mismatched.graph).toBeNull();
+      expect(mismatched.diagnostics).toContainEqual(
+        expect.objectContaining({
+          code: "SOURCE_CHANGED",
+          file: "docs/architecture/01-introduction/current.md",
+        }),
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps provided-byte compilation identical for the complete F-CORE example", async () => {
+    const root = await project();
+    const template = fileURLToPath(
+      new URL(
+        "../packages/cli/src/templates/architecture/examples/f-core/artifacts/",
+        import.meta.url,
+      ),
+    );
+    try {
+      await cp(template, join(root, "docs/architecture/f-core"), {
+        recursive: true,
+      });
+      const filesystem = await compileArchitectureGraph(root);
+      expect(filesystem.graph).toBeTruthy();
+      const scope = await loadProjectScope(root);
+      const sources = new Map();
+      for (const item of scope.inventory.filter((entry) =>
+        entry.roles.includes("architecture"),
+      ))
+        sources.set(item.path, await readScopedSource(scope, item));
+      expect(sources.size).toBe(25);
       const provided = compileArchitectureGraphFromSources(scope, sources);
       expect(provided.diagnostics).toEqual(filesystem.diagnostics);
       expect(provided.graph).toEqual(filesystem.graph);
