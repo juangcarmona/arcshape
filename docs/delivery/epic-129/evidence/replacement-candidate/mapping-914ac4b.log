@@ -1,0 +1,13 @@
+
+> test
+> vitest run --run tests/export-mapping-preflight.test.mjs tests/sync-obsidian.test.mjs
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+
+ Test Files  2 passed (2)
+      Tests  13 passed (13)
+   Start at  11:09:21
+   Duration  2.99s (transform 1.21s, setup 0ms, import 2.58s, tests 2.14s, environment 0ms)
+

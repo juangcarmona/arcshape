@@ -47,12 +47,15 @@ provider and browser-matrix gaps remain in their native task lists.
 At public `a36207d`, Ubuntu and macOS Node 22/24 pass. Both Windows jobs pass
 the repaired init fixture, then fail only the packed-export offline install:
 required registry metadata is missing from the cache. CodeQL, assurance and
-portal pass. Security flags the committed test TLS key. The reviewed repair
+portal pass. Security flags the committed test TLS key. The reviewed correction
 generates that key in the owned temporary directory while keeping HTTPS
-verification enabled; the candidate commit history also needs replacement.
-Fresh hosted results are required after these repairs. Safari/WebKit is
+verification enabled. Offline adopter installation now reuses the root lock and
+its declared override policy, prunes dev tools and explicitly verifies that
+ProductShape is absent. CI prepares one pinned peer before the offline install.
+Fresh hosted results are required on the replacement candidate. Safari/WebKit is
 excluded by owner choice.
 
+- [Integrated local checks and exact source-bound raw results](evidence/replacement-candidate/review.json).
 - [Installed package, workload identities, raw S/L results and limits](evidence/installed-bounded-diagnostics-85d4.json).
 - [Parser comparison and raw output parity](evidence/citation-parser-source-comparison/README.md).
 - [Earlier impact read comparison](evidence/impact-sync-source-comparison/README.md).

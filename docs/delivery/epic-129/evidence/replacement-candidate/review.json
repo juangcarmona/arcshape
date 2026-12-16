@@ -1,0 +1,79 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "integratedSource": "2ad026b4fe9e5761d542ac549415255b768fbc86",
+  "results": {
+    "packedExport": {
+      "passed": 1,
+      "durationSeconds": 42.61,
+      "scope": "Actual packed CLI, offline install, temporary verified HTTPS, F-LEGACY/F-MIXED/F-CORE, installed ProductShape absence."
+    },
+    "static": "Schemas, formatting, ESLint, TypeScript and build pass.",
+    "native": {
+      "passed": 24,
+      "failed": 0
+    },
+    "productCitations": {
+      "documents": 72,
+      "currentCitations": 698,
+      "stale": 0,
+      "unresolved": 0,
+      "errors": 0
+    },
+    "earlierBrowser": {
+      "passed": 2,
+      "skipped": 11,
+      "durationSeconds": 33.89,
+      "scope": "Integrated F-CORE publication and enlarged mobile journeys in Chromium and Firefox."
+    },
+    "earlierMapping": {
+      "passed": 13,
+      "durationSeconds": 2.99
+    },
+    "earlierUpgradeExports": {
+      "passed": 11,
+      "durationSeconds": 6.97
+    }
+  },
+  "scope": "Each raw file is bound to its own source revision. Current package/source integration is not a full hosted platform, performance, human or stable-release qualification.",
+  "coldCache": "A separate retained cold-cache replay is pending on frozen integrated source; the current local packed run alone does not prove a fresh cache.",
+  "raw": [
+    {
+      "file": "packed-2ad026b.log",
+      "source": "2ad026b4fe9e5761d542ac549415255b768fbc86",
+      "sha256": "883983379ccc6191ecbd1a5518c87b416398efb9db3da67770e54e0be362dad9"
+    },
+    {
+      "file": "static-2ad026b.log",
+      "source": "2ad026b4fe9e5761d542ac549415255b768fbc86",
+      "sha256": "14b34c2ee9445ab487ba95953090a00e7fd466824408929ef34133cfd8744951"
+    },
+    {
+      "file": "native-2ad026b.json",
+      "source": "2ad026b4fe9e5761d542ac549415255b768fbc86",
+      "sha256": "cb4090c8829651e2aa46dd38d4ba181d8edabbfa8d7c1f6f13e8095fe38fe81f"
+    },
+    {
+      "file": "citations-2ad026b.json",
+      "source": "2ad026b4fe9e5761d542ac549415255b768fbc86",
+      "sha256": "46bdbc0b12ce0bb4d55a6e399fe5050dc98bb183427ef90e0f99f92e125f5431"
+    },
+    {
+      "file": "browser-e01c0ca.log",
+      "source": "e01c0cae888a5198fb412ffed6c4e9a03ed9afdc",
+      "sha256": "abbd993f16280ce32edb17a98007fdd3295bea9af02e5fe37d66e631d6b0911d"
+    },
+    {
+      "file": "mapping-914ac4b.log",
+      "source": "914ac4bb99243cf62b821b45a1d86870072cec30",
+      "sha256": "9d5886c2581337ebb1676f465bdc2bb918e5c8f4dc91f071fe3b54e861cbc7a1"
+    },
+    {
+      "file": "upgrade-a2aa6bf.log",
+      "source": "a2aa6bfb857eadf2c907e60516e37d29fc54db1f",
+      "sha256": "fca31f2d03e11a76c218b62e759b030ced53e5dea7ac917fb4bc898708f4cad1"
+    }
+  ]
+}
