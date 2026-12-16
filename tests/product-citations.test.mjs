@@ -357,7 +357,7 @@ describe("ProductShape citation validation", () => {
         );
       }
     },
-    30_000,
+    process.platform === "win32" ? 120_000 : 30_000,
   );
 
   it("requires the absent optional verifier for live PDaC citations", async () => {
