@@ -64,6 +64,15 @@
     "provider": "72 current documents, 698 current citations, zero diagnostics at 5027055",
     "commitlint": "Passed e641d6a..83f5136; an initial incorrectly forwarded npx invocation executed no lint and is excluded."
   },
+  "followupHostedCheckpoint": {
+    "head": "3ebd1bfb4a84d9bbade6f7d1b51bd45a42340983",
+    "ciRun": 49766812465,
+    "success": "Both Ubuntu and macOS Node 22/24 cells, product model and repository conventions; CodeQL, Security and portal also pass.",
+    "failed": "Windows Node 24 job 153315227366: 590 passed, 1 failed, 13 skipped. CLI/library output equality passes; the path-spelling spy still records zero reads instead of three.",
+    "pending": "Windows Node 22 at this checkpoint",
+    "correction": "bce06e34097a6249563b454f77ad77aded3d5f31 counts actual opened dev/ino identity instead of another path-spelling normalization. The original async-zero, CLI-three and complete-output-equality assertions remain.",
+    "rootCheck": "Focused case passed 1, skipped 44, 2.99 seconds; lint/format/diff passed. Raw log: /tmp/root-epic-inventory-identity-fixture.log. This is Linux evidence; fresh Windows execution remains required."
+  },
   "remaining": [
     "Bounded runner integration and exact installed-package diagnostics.",
     "Binding full S/L protocol, all other applicable qualification rows and performance targets.",
