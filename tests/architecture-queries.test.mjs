@@ -22,6 +22,8 @@ const example = resolve(
 // The full deterministic graph setup can take longer on Windows CI; this is not a query SLO.
 const globalRuleGraphFixtureTimeout =
   process.platform === "win32" ? 60_000 : 30_000;
+const productMetadataFixtureTimeout =
+  process.platform === "win32" ? 20_000 : 5_000;
 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "arcshape-query-"));
@@ -1796,153 +1798,157 @@ describe("bounded architecture queries", () => {
     globalRuleGraphFixtureTimeout,
   );
 
-  it("loads ProductShape metadata only on explicit current-state requests", async () => {
-    const root = await fixture();
-    const git = (args) =>
-      execFileSync("git", args, {
-        cwd: root,
-        stdio: ["ignore", "pipe", "pipe"],
-      });
-    const productId = "CON-IMPACT-PRODUCT";
-    const artifactPath = join(
-      root,
-      "docs/architecture/f-core/artifacts/CTX-product-impact.md",
-    );
-    const providerRoot = join(root, "node_modules/@prodshape/cli");
-    const providerBin = join(providerRoot, "dist/bin.js");
-    const callsPath = join(providerRoot, "calls.log");
-    try {
-      const artifact = `---\nid: CTX-product-impact\ntype: context-definition\ntitle: Product-bound impact\nsummary: Product provider integration fixture.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: ${productId}\n---\nFixture.\n`;
-      await writeFile(artifactPath, artifact);
+  it(
+    "loads ProductShape metadata only on explicit current-state requests",
+    async () => {
+      const root = await fixture();
+      const git = (args) =>
+        execFileSync("git", args, {
+          cwd: root,
+          stdio: ["ignore", "pipe", "pipe"],
+        });
+      const productId = "CON-IMPACT-PRODUCT";
+      const artifactPath = join(
+        root,
+        "docs/architecture/f-core/artifacts/CTX-product-impact.md",
+      );
+      const providerRoot = join(root, "node_modules/@prodshape/cli");
+      const providerBin = join(providerRoot, "dist/bin.js");
+      const callsPath = join(providerRoot, "calls.log");
+      try {
+        const artifact = `---\nid: CTX-product-impact\ntype: context-definition\ntitle: Product-bound impact\nsummary: Product provider integration fixture.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: ${productId}\n---\nFixture.\n`;
+        await writeFile(artifactPath, artifact);
 
-      const defaultResult = await query(root, [
-        "impact",
-        "--id",
-        "CTX-product-impact",
-        "--format",
-        "json",
-      ]);
-      expect(defaultResult.exitCode).toBe(0);
-      expect(JSON.parse(defaultResult.output).coverage.provider).toEqual({
-        state: "not-requested",
-      });
-      await expect(readFile(callsPath, "utf8")).rejects.toMatchObject({
-        code: "ENOENT",
-      });
+        const defaultResult = await query(root, [
+          "impact",
+          "--id",
+          "CTX-product-impact",
+          "--format",
+          "json",
+        ]);
+        expect(defaultResult.exitCode).toBe(0);
+        expect(JSON.parse(defaultResult.output).coverage.provider).toEqual({
+          state: "not-requested",
+        });
+        await expect(readFile(callsPath, "utf8")).rejects.toMatchObject({
+          code: "ENOENT",
+        });
 
-      const disabledResult = await query(root, [
-        "impact",
-        "--id",
-        "CTX-product-impact",
-        "--include-product",
-        "--format",
-        "json",
-      ]);
-      expect(disabledResult.exitCode).toBe(1);
-      expect(JSON.parse(disabledResult.output).coverage.provider).toMatchObject(
-        {
+        const disabledResult = await query(root, [
+          "impact",
+          "--id",
+          "CTX-product-impact",
+          "--include-product",
+          "--format",
+          "json",
+        ]);
+        expect(disabledResult.exitCode).toBe(1);
+        expect(
+          JSON.parse(disabledResult.output).coverage.provider,
+        ).toMatchObject({
           state: "unavailable",
           observations: [
             { availability: "disabled", cause: "provider-disabled" },
           ],
-        },
-      );
-      await expect(readFile(callsPath, "utf8")).rejects.toMatchObject({
-        code: "ENOENT",
-      });
+        });
+        await expect(readFile(callsPath, "utf8")).rejects.toMatchObject({
+          code: "ENOENT",
+        });
 
-      await mkdir(join(root, ".arcshape"), { recursive: true });
-      await writeFile(
-        join(root, ".arcshape/config.yaml"),
-        "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
-      );
-      await mkdir(join(providerRoot, "dist"), { recursive: true });
-      await writeFile(
-        join(providerRoot, "package.json"),
-        JSON.stringify({
-          name: "@prodshape/cli",
-          version: "0.26.0",
-          type: "module",
-          engines: { node: ">=22.0.0" },
-          bin: { prodshape: "dist/bin.js" },
-        }),
-      );
-      await writeFile(
-        providerBin,
-        `import { appendFileSync } from "node:fs";\nimport { dirname, join } from "node:path";\nimport { fileURLToPath } from "node:url";\nconst args = process.argv.slice(2);\nappendFileSync(join(dirname(fileURLToPath(import.meta.url)), "../calls.log"), args.join(" ") + "\\n");\nprocess.stdout.write(JSON.stringify({ id: args[1], type: "constraint", title: "Provider metadata", status: "current", digest: "sha256:${"a".repeat(64)}", path: "docs/product/model/CON-IMPACT-PRODUCT.md", outgoing: [], incoming: [] }));\n`,
-      );
+        await mkdir(join(root, ".arcshape"), { recursive: true });
+        await writeFile(
+          join(root, ".arcshape/config.yaml"),
+          "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+        );
+        await mkdir(join(providerRoot, "dist"), { recursive: true });
+        await writeFile(
+          join(providerRoot, "package.json"),
+          JSON.stringify({
+            name: "@prodshape/cli",
+            version: "0.26.0",
+            type: "module",
+            engines: { node: ">=22.0.0" },
+            bin: { prodshape: "dist/bin.js" },
+          }),
+        );
+        await writeFile(
+          providerBin,
+          `import { appendFileSync } from "node:fs";\nimport { dirname, join } from "node:path";\nimport { fileURLToPath } from "node:url";\nconst args = process.argv.slice(2);\nappendFileSync(join(dirname(fileURLToPath(import.meta.url)), "../calls.log"), args.join(" ") + "\\n");\nprocess.stdout.write(JSON.stringify({ id: args[1], type: "constraint", title: "Provider metadata", status: "current", digest: "sha256:${"a".repeat(64)}", path: "docs/product/model/CON-IMPACT-PRODUCT.md", outgoing: [], incoming: [] }));\n`,
+        );
 
-      const currentResult = await query(root, [
-        "impact",
-        "--id",
-        "CTX-product-impact",
-        "--include-product",
-        "--format",
-        "json",
-      ]);
-      expect(currentResult.exitCode).toBe(0);
-      const currentReport = JSON.parse(currentResult.output);
-      expect(currentReport.coverage.provider).toMatchObject({
-        state: "available",
-        source: "current-product-provider",
-        asOf: "current-working-tree",
-        observations: [
-          {
-            provider: "productshape",
-            id: productId,
-            availability: "available",
-            referenceState: "current",
-            reference: { id: productId, type: "constraint" },
-          },
-        ],
-        historical: { state: "not-requested" },
-      });
-      expect(
-        currentReport.coverage.provider.observations[0],
-      ).not.toHaveProperty("process");
-      expect(
-        currentReport.coverage.provider.observations[0],
-      ).not.toHaveProperty("reference.body");
-      expect(await readFile(callsPath, "utf8")).toBe(
-        `inspect ${productId} --format json\n`,
-      );
+        const currentResult = await query(root, [
+          "impact",
+          "--id",
+          "CTX-product-impact",
+          "--include-product",
+          "--format",
+          "json",
+        ]);
+        expect(currentResult.exitCode).toBe(0);
+        const currentReport = JSON.parse(currentResult.output);
+        expect(currentReport.coverage.provider).toMatchObject({
+          state: "available",
+          source: "current-product-provider",
+          asOf: "current-working-tree",
+          observations: [
+            {
+              provider: "productshape",
+              id: productId,
+              availability: "available",
+              referenceState: "current",
+              reference: { id: productId, type: "constraint" },
+            },
+          ],
+          historical: { state: "not-requested" },
+        });
+        expect(
+          currentReport.coverage.provider.observations[0],
+        ).not.toHaveProperty("process");
+        expect(
+          currentReport.coverage.provider.observations[0],
+        ).not.toHaveProperty("reference.body");
+        expect(await readFile(callsPath, "utf8")).toBe(
+          `inspect ${productId} --format json\n`,
+        );
 
-      git(["init", "--quiet"]);
-      git(["config", "user.name", "ArcShape Test"]);
-      git(["config", "user.email", "test@example.invalid"]);
-      git([
-        "add",
-        "--",
-        "docs/architecture/f-core/artifacts/CTX-product-impact.md",
-      ]);
-      git(["commit", "--quiet", "-m", "seed product impact state"]);
-      await writeFile(
-        artifactPath,
-        artifact.replace("Fixture.", "Current fixture."),
-      );
-      const historicalResult = await query(root, [
-        "impact",
-        "--id",
-        "CTX-product-impact",
-        "--against",
-        "HEAD",
-        "--include-product",
-        "--format",
-        "json",
-      ]);
-      expect(historicalResult.exitCode).toBe(1);
-      const historicalReport = JSON.parse(historicalResult.output);
-      expect(historicalReport.coverage.provider).toMatchObject({
-        state: "available",
-        historical: { state: "unavailable" },
-      });
-      expect(await readFile(callsPath, "utf8")).toBe(
-        `inspect ${productId} --format json\ninspect ${productId} --format json\n`,
-      );
-    } finally {
-      await rm(root, { recursive: true, force: true });
-    }
-  });
+        git(["init", "--quiet"]);
+        git(["config", "user.name", "ArcShape Test"]);
+        git(["config", "user.email", "test@example.invalid"]);
+        git([
+          "add",
+          "--",
+          "docs/architecture/f-core/artifacts/CTX-product-impact.md",
+        ]);
+        git(["commit", "--quiet", "-m", "seed product impact state"]);
+        await writeFile(
+          artifactPath,
+          artifact.replace("Fixture.", "Current fixture."),
+        );
+        const historicalResult = await query(root, [
+          "impact",
+          "--id",
+          "CTX-product-impact",
+          "--against",
+          "HEAD",
+          "--include-product",
+          "--format",
+          "json",
+        ]);
+        expect(historicalResult.exitCode).toBe(1);
+        const historicalReport = JSON.parse(historicalResult.output);
+        expect(historicalReport.coverage.provider).toMatchObject({
+          state: "available",
+          historical: { state: "unavailable" },
+        });
+        expect(await readFile(callsPath, "utf8")).toBe(
+          `inspect ${productId} --format json\ninspect ${productId} --format json\n`,
+        );
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+    productMetadataFixtureTimeout,
+  );
 
   it("filters graph queries by compiler-emitted endpoint and inverse relation names", async () => {
     const root = await fixture();
@@ -2160,47 +2166,51 @@ describe("bounded architecture queries", () => {
     }
   }, 20_000);
 
-  it("keeps the optional product provider unloaded by default and unavailable when requested", async () => {
-    const root = await fixture();
-    try {
-      const path = join(
-        root,
-        "docs/architecture/f-core/artifacts/CTX-product-request.md",
-      );
-      await writeFile(
-        path,
-        '---\nid: CTX-product-request\ntype: context-definition\ntitle: Product request\nsummary: Product provider request fixture.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: FR-PROVIDER-REQUEST\n---\nFixture.\n',
-      );
-      const defaultProduct = await query(root, [
-        "impact",
-        "--id",
-        "CTX-product-request",
-        "--format",
-        "json",
-      ]);
-      expect(defaultProduct.exitCode).toBe(0);
-      expect(JSON.parse(defaultProduct.output).coverage.provider.state).toBe(
-        "not-requested",
-      );
-      const product = await query(root, [
-        "impact",
-        "--id",
-        "CTX-product-request",
-        "--include-product",
-        "--format",
-        "json",
-      ]);
-      expect(product.exitCode).toBe(1);
-      expect(JSON.parse(product.output).coverage.provider).toMatchObject({
-        state: "unavailable",
-        observations: [
-          { availability: "disabled", cause: "provider-disabled" },
-        ],
-      });
-    } finally {
-      await rm(root, { recursive: true, force: true });
-    }
-  });
+  it(
+    "keeps the optional product provider unloaded by default and unavailable when requested",
+    async () => {
+      const root = await fixture();
+      try {
+        const path = join(
+          root,
+          "docs/architecture/f-core/artifacts/CTX-product-request.md",
+        );
+        await writeFile(
+          path,
+          '---\nid: CTX-product-request\ntype: context-definition\ntitle: Product request\nsummary: Product provider request fixture.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: FR-PROVIDER-REQUEST\n---\nFixture.\n',
+        );
+        const defaultProduct = await query(root, [
+          "impact",
+          "--id",
+          "CTX-product-request",
+          "--format",
+          "json",
+        ]);
+        expect(defaultProduct.exitCode).toBe(0);
+        expect(JSON.parse(defaultProduct.output).coverage.provider.state).toBe(
+          "not-requested",
+        );
+        const product = await query(root, [
+          "impact",
+          "--id",
+          "CTX-product-request",
+          "--include-product",
+          "--format",
+          "json",
+        ]);
+        expect(product.exitCode).toBe(1);
+        expect(JSON.parse(product.output).coverage.provider).toMatchObject({
+          state: "unavailable",
+          observations: [
+            { availability: "disabled", cause: "provider-disabled" },
+          ],
+        });
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+    productMetadataFixtureTimeout,
+  );
 
   it("applies guarded proposal removals and classifies field and edge changes", async () => {
     const root = await fixture();
