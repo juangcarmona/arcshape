@@ -489,6 +489,104 @@ kbd {
 .section-legend [data-category="concepts"] { --category:var(--cat-concepts); }
 .section-legend [data-category="other"] { --category:var(--cat-other); }
 @media(max-width:650px) { .section-cards { grid-template-columns:1fr; } }
+/* ---- Architecture Explorer ---- */
+body.explorer-active aside.nav { display:none; }
+body.explorer-active main#main { min-height:0; overflow:hidden; padding:0; scroll-behavior:auto; }
+body.explorer-active #content { height:100%; min-height:0; }
+.explorer-workspace { display:grid; grid-template-columns:240px minmax(0,1fr) 360px; height:100%; min-height:0; background:var(--bg); }
+.explorer-rail,.explorer-center,.explorer-detail { min-width:0; min-height:0; overflow:auto; }
+.explorer-rail { padding:.85rem .75rem; border-right:1px solid var(--line); background:var(--panel); }
+.explorer-center { display:flex; flex-direction:column; gap:.65rem; padding:.8rem 1rem; }
+.explorer-detail { padding:1rem; border-left:1px solid var(--line); background:var(--panel); }
+.explorer-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:.5rem; }
+.explorer-heading h2,.explorer-detail h2 { margin:0; font-size:1.05rem; }
+.explorer-eyebrow { color:var(--muted); font:600 .68rem/1.35 var(--mono); letter-spacing:.08em; text-transform:uppercase; }
+.explorer-field { display:grid; gap:.25rem; margin:.65rem 0; color:var(--muted); font-size:.78rem; }
+.explorer-field input[type='search'] { width:100%; min-height:2.55rem; padding:.45rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; }
+.explorer-filter-group { margin:.6rem 0; border-top:1px solid var(--line); padding-top:.55rem; }
+.explorer-filter-group h3 { margin:0 0 .35rem; color:var(--muted); font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; }
+.explorer-checks { display:grid; gap:.15rem; }
+.explorer-check { display:flex; align-items:center; gap:.45rem; min-height:1.8rem; color:var(--text); font-size:.79rem; }
+.explorer-check input { width:1rem; height:1rem; margin:0; accent-color:var(--accent); }
+.explorer-included { margin:.7rem 0 0; padding:.6rem; border:1px solid var(--line); border-radius:4px; color:var(--muted); font-size:.76rem; }
+.explorer-tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.35rem; }
+.explorer-tile { min-width:0; min-height:3.3rem; padding:.35rem .4rem; border:1px solid var(--line); border-radius:4px; background:var(--raise); color:var(--text); text-align:left; cursor:pointer; }
+.explorer-tile:hover,.explorer-tile[aria-pressed='true'] { border-color:var(--accent); background:var(--accent-soft); }
+.explorer-tile strong { display:block; font:600 .72rem/1.2 var(--mono); }
+.explorer-tile span { display:block; overflow:hidden; color:var(--muted); font-size:.68rem; text-overflow:ellipsis; white-space:nowrap; }
+.explorer-tile small { display:block; color:var(--muted); font-size:.62rem; line-height:1.3; overflow-wrap:anywhere; }
+.explorer-map-head { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.explorer-map-head h2 { margin:0; font-size:.95rem; }
+.explorer-count { color:var(--muted); font-size:.72rem; }
+.explorer-expand { min-height:2rem; padding:.2rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); cursor:pointer; }
+.explorer-canvas { position:relative; flex:1 1 16rem; min-height:15rem; overflow:auto; border:1px solid var(--line); border-radius:5px; background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 5%,var(--raise)),var(--raise) 72%); }
+.explorer-svg { display:block; width:max(100%, 840px); height:auto; min-height:100%; }
+.explorer-edge { fill:none; stroke:var(--line-strong); stroke-width:1.5; marker-end:url(#explorer-arrow); }
+.explorer-edge[data-kind='composition'] { stroke-dasharray:none; stroke-width:3; }
+.explorer-edge[data-kind='runtime'] { stroke-dasharray:6 4; }
+.explorer-edge[data-kind='deployment'] { stroke-dasharray:2 4; stroke-width:2; }
+.explorer-edge[data-kind='reference'] { stroke-width:1.25; }
+.explorer-edge.is-highlight { stroke:var(--accent); stroke-width:3; }
+.explorer-edge-label { fill:var(--muted); font:9px var(--mono); paint-order:stroke; stroke:var(--raise); stroke-width:3px; stroke-linejoin:round; }
+.explorer-node { cursor:pointer; outline:none; }
+.explorer-node rect { fill:var(--panel); stroke:var(--line-strong); stroke-width:1.5; rx:6; }
+.explorer-node[data-kind='building-block'] rect,.explorer-node[data-kind='architecture-decision'] rect { stroke:var(--cat-concepts); }
+.explorer-node[data-kind='risk'] rect,.explorer-node[data-kind='quality-scenario'] rect { stroke:var(--cat-quality); }
+.explorer-node[data-kind='interface'] rect { stroke:var(--cat-views); }
+.explorer-node text { fill:var(--ink); font:600 17.5px var(--sans); pointer-events:none; }
+.explorer-node .explorer-node-type,.explorer-node .explorer-node-status { fill:var(--muted); font:600 16px var(--sans); }
+.explorer-node.is-selected rect,.explorer-node.is-preview rect,.explorer-node:focus rect { stroke:var(--accent); stroke-width:3; filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 65%,transparent)); }
+.explorer-node.is-dimmed { filter:saturate(.6); }
+.explorer-legend { display:flex; flex-wrap:wrap; gap:.35rem .85rem; color:var(--muted); font-size:.7rem; }
+.explorer-legend span { display:inline-flex; align-items:center; gap:.3rem; }
+.explorer-legend i { width:1.1rem; border-top:2px solid var(--line-strong); }
+.explorer-legend i[data-kind='composition'] { border-top-width:3px; }
+.explorer-legend i[data-kind='runtime'] { border-top-style:dashed; }
+.explorer-legend i[data-kind='deployment'] { border-top-style:dotted; }
+.explorer-legend i[data-kind='reference'] { border-top-width:1px; }
+.explorer-relations { min-height:4rem; max-height:9rem; overflow:auto; border-top:1px solid var(--line); padding-top:.45rem; }
+.explorer-relations h3 { margin:0 0 .3rem; font-size:.75rem; }
+.explorer-relation-list { display:grid; gap:.3rem; margin:0; padding:0; list-style:none; }
+.explorer-relation-list a { display:block; max-width:100%; padding:.28rem .4rem; border:1px solid var(--line); border-radius:3px; background:var(--raise); font-size:.7rem; line-height:1.35; overflow-wrap:anywhere; }
+.explorer-relation-list .direction { margin-right:.25rem; color:var(--muted); white-space:nowrap; }
+.explorer-empty { margin:auto; max-width:26rem; padding:1rem; color:var(--muted); text-align:center; }
+.explorer-detail .detail-title { overflow-wrap:anywhere; }
+.explorer-detail .detail-id { margin:.2rem 0 .65rem; color:var(--muted); font: .72rem/1.4 var(--mono); overflow-wrap:anywhere; }
+.explorer-detail dl { display:grid; grid-template-columns:7rem minmax(0,1fr); gap:.3rem .55rem; margin:.8rem 0; font-size:.78rem; }
+.explorer-detail dt { color:var(--muted); }
+.explorer-detail dd { min-width:0; margin:0; overflow-wrap:anywhere; }
+.explorer-detail .detail-summary { color:var(--text); font-size:.85rem; }
+.explorer-detail .detail-body { margin-top:.8rem; padding-top:.65rem; border-top:1px solid var(--line); font-size:.83rem; }
+.explorer-detail .detail-body .doc-body { max-height:23rem; overflow:auto; }
+.explorer-detail .detail-note { padding:.5rem; border-left:2px solid var(--accent); background:var(--raise); color:var(--muted); font-size:.75rem; }
+.explorer-actions { display:flex; flex-wrap:wrap; gap:.4rem; margin:.6rem 0; }
+.explorer-actions a,.explorer-actions button { min-height:2.2rem; display:inline-flex; align-items:center; padding:.35rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.78rem; cursor:pointer; }
+body.explorer-active .skip:focus { z-index:40; }
+@media (forced-colors: active) {
+  .explorer-node rect,.explorer-tile,.explorer-actions a,.explorer-actions button { forced-color-adjust:auto; }
+  .explorer-node.is-selected rect,.explorer-node.is-preview rect,.explorer-node:focus rect { filter:none; stroke:Highlight; stroke-width:3; }
+  .explorer-edge { stroke:CanvasText; }
+  .explorer-edge[data-kind='runtime'] { stroke-dasharray:6 4; }
+  .explorer-edge[data-kind='deployment'] { stroke-dasharray:2 4; }
+}
+@media (max-width: 1000px) {
+  body.explorer-active main#main { overflow:auto; }
+  .explorer-workspace { height:auto; min-height:100%; grid-template-columns:220px minmax(0,1fr); grid-template-rows:minmax(39rem,auto) auto; }
+  .explorer-detail { grid-column:1 / -1; border-top:1px solid var(--line); border-left:0; }
+  .explorer-center { min-height:39rem; }
+}
+@media (max-width: 600px) {
+  .explorer-workspace { display:flex; flex-direction:column; min-height:100%; }
+  .explorer-rail,.explorer-center,.explorer-detail { overflow:visible; }
+  .explorer-rail { border-right:0; border-bottom:1px solid var(--line); }
+  .explorer-center { min-height:36rem; padding:.7rem; }
+  .explorer-detail { border-left:0; border-top:1px solid var(--line); }
+  .explorer-detail .detail-title { scroll-margin-top:1rem; }
+  .explorer-tiles { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .explorer-tile { min-height:2.9rem; }
+  .explorer-canvas { min-height:17rem; }
+  .explorer-detail dl { grid-template-columns:6.5rem minmax(0,1fr); }
+}
 @media print {
   body { overflow: visible; }
   aside.nav, header.site .appearance, header.site .iconbtn { display: none; }
@@ -821,45 +919,360 @@ const script = String.raw`
     host.appendChild(box);
   }
 
-  function showExplorer(host) {
-    clear(host);
-    host.appendChild(el('h2', 'doc-title', 'Architecture artifacts'));
-    var list = el('ol', 'artifact-list');
-    (PUBLICATION && PUBLICATION.nodes || []).forEach(function (node) {
-      var item = el('li');
-      var link = doc.createElement('a');
-      link.href = artifactRoute(node.id);
-      link.textContent = node.title + ' · ' + node.id;
-      item.appendChild(link);
-      item.appendChild(el('span', 'artifact-meta', ' ' + node.type + ' · ' + node.status));
-      list.appendChild(item);
-    });
-    host.appendChild(list);
+  function explorerHash(selectedId, state) {
+    var params = new URLSearchParams();
+    if (state.q) params.set('q', state.q);
+    if (state.statuses.length !== explorerStatuses.length)
+      params.set('status', state.statuses.join(','));
+    if (state.types.length !== explorerTypes.length)
+      params.set('type', state.types.join(','));
+    if (state.section) params.set('section', state.section);
+    if (state.expanded) params.set('expanded', '1');
+    var appearance = /[?&]a=(light|dark)/.exec(location.hash);
+    if (appearance) params.set('a', appearance[1]);
+    var base = selectedId ? artifactRoute(selectedId) : '#/explorer';
+    var query = params.toString();
+    return base + (query ? '?' + query : '');
   }
 
-  function showArtifact(host, id, requestId) {
-    var node = PUBLICATION.nodes.find(function (candidate) { return candidate.id === id; });
-    if (!node) { showRouteError(host, 'This artifact is not included in this publication.'); return; }
-    loadUnit(node.unitKey).then(function (unit) {
-      if (requestId !== routeRequestId) return;
-      renderDoc(host, node.title, node.summary, unit.html);
-      var article = host.querySelector('article');
-      var source = PUBLICATION.units.find(function (candidate) { return candidate.key === node.unitKey; });
-      if (source && source.sourceLink) {
-        var sourceLink = doc.createElement('a');
-        sourceLink.href = source.sourceLink;
-        sourceLink.textContent = 'Source';
-        sourceLink.className = 'source-link';
-        article.insertBefore(sourceLink, article.querySelector('.doc-body'));
+  var explorerStatuses = PUBLICATION ? (PUBLICATION.statuses || []) : [];
+  var explorerSectionLabels = {
+    '01': 'Introduction and Goals', '02': 'Architecture Constraints',
+    '03': 'Context and Scope', '04': 'Solution Strategy',
+    '05': 'Building Block View', '06': 'Runtime View',
+    '07': 'Deployment View', '08': 'Crosscutting Concepts',
+    '09': 'Architecture Decisions', '10': 'Quality Requirements',
+    '11': 'Risks and Technical Debt', '12': 'Glossary'
+  };
+  var explorerTypes = [];
+  if (PUBLICATION) {
+    var seenExplorerTypes = {};
+    PUBLICATION.nodes.forEach(function (node) {
+      if (!seenExplorerTypes[node.type]) {
+        seenExplorerTypes[node.type] = true;
+        explorerTypes.push(node.type);
       }
-      var returnLink = doc.createElement('a');
-      returnLink.href = '#/explorer';
-      returnLink.textContent = 'Back to artifacts';
-      article.insertBefore(returnLink, article.querySelector('.doc-body'));
-    }).catch(function (error) {
-      if (requestId === routeRequestId) showRouteError(host, error.message);
     });
   }
+
+  function showExplorer(host, selectedId) {
+    var publication = PUBLICATION || { nodes: [], edges: [], units: [], statuses: [] };
+    var allNodes = publication.nodes || [];
+    var params = new URLSearchParams((location.hash.split('?')[1] || '').replace(/&?a=(light|dark)/g, ''));
+    var state = {
+      q: params.get('q') || '',
+      statuses: params.has('status') ? params.get('status').split(',').filter(Boolean) : explorerStatuses.slice(),
+      types: params.has('type') ? params.get('type').split(',').filter(Boolean) : explorerTypes.slice(),
+      section: params.get('section') || '',
+      expanded: params.get('expanded') === '1',
+    };
+    if (!allNodes.some(function (node) { return node.id === selectedId; })) selectedId = null;
+    doc.body.classList.add('explorer-active');
+    var routeId = routeRequestId;
+    var svgNS = 'http://www.w3.org/2000/svg';
+    var makeSvg = function (tag, attrs, text) {
+      var item = doc.createElementNS(svgNS, tag);
+      Object.keys(attrs || {}).forEach(function (key) { item.setAttribute(key, attrs[key]); });
+      if (text !== undefined) item.textContent = text;
+      return item;
+    };
+    var typeLabel = function (value) {
+      return String(value || 'unclassified').replace(/-/g, ' ');
+    };
+    var edgeKind = function (edge) {
+      var relation = String(edge.relation || '');
+      if (['part-of', 'contains', 'owner', 'interfaces', 'implements-interfaces', 'implemented-by'].indexOf(relation) >= 0) return 'composition';
+      if (['software', 'target', 'environment', 'deployment-assignments', 'deployed-software', 'assignments'].indexOf(relation) >= 0) return 'deployment';
+      if (['source', 'destination', 'uses-interfaces', 'used-by-scenario', 'relationship', 'uses-scenario', 'used-by-quality-scenario'].indexOf(relation) >= 0) return 'runtime';
+      return 'reference';
+    };
+    var writeState = function (id, useHistory) {
+      var hash = explorerHash(id, state);
+      if (useHistory) location.hash = hash;
+      else history.replaceState(null, '', location.pathname + location.search + hash);
+    };
+    var filteredNodes = function () {
+      var query = state.q.trim().toLowerCase();
+      return allNodes.filter(function (node) {
+        if (state.statuses.indexOf(node.status) < 0 || state.types.indexOf(node.type) < 0) return false;
+        if (state.section && node.section !== state.section) return false;
+        if (!query) return true;
+        var source = publication.units.find(function (unit) { return unit.key === node.unitKey; });
+        var metadata = [node.title, node.id, node.type, node.status, node.summary, node.section, source && source.source].concat(node.tags || []).join(' ').toLowerCase();
+        return metadata.indexOf(query) >= 0;
+      });
+    };
+    var render = function (focusSelector, cursor) {
+      clear(host);
+      var workspace = el('div', 'explorer-workspace');
+      workspace.setAttribute('aria-label', 'Architecture artifact explorer');
+      var rail = el('aside', 'explorer-rail');
+      rail.setAttribute('aria-label', 'Explorer filters');
+      var railHead = el('div', 'explorer-heading');
+      railHead.appendChild(el('span', 'explorer-eyebrow', 'Architecture map'));
+      railHead.appendChild(el('span', 'explorer-count', allNodes.length + ' artifacts'));
+      rail.appendChild(railHead);
+      var searchLabel = el('label', 'explorer-field');
+      searchLabel.appendChild(el('span', null, 'Search metadata'));
+      var search = doc.createElement('input');
+      search.type = 'search'; search.value = state.q; search.placeholder = 'Title, ID, kind, summary, tags';
+      search.setAttribute('aria-label', 'Search artifact metadata');
+      searchLabel.appendChild(search); rail.appendChild(searchLabel);
+      var statusGroup = el('section', 'explorer-filter-group');
+      statusGroup.appendChild(el('h3', null, 'Included lifecycle states'));
+      var statusChecks = el('div', 'explorer-checks');
+      explorerStatuses.forEach(function (status) {
+        var label = el('label', 'explorer-check');
+        var input = doc.createElement('input'); input.type = 'checkbox'; input.value = status;
+        input.checked = state.statuses.indexOf(status) >= 0;
+        label.appendChild(input); label.appendChild(el('span', null, status)); statusChecks.appendChild(label);
+      });
+      statusGroup.appendChild(statusChecks); rail.appendChild(statusGroup);
+      var typeGroup = el('section', 'explorer-filter-group');
+      typeGroup.appendChild(el('h3', null, 'Artifact kinds'));
+      var typeChecks = el('div', 'explorer-checks');
+      explorerTypes.forEach(function (type) {
+        var label = el('label', 'explorer-check');
+        var input = doc.createElement('input'); input.type = 'checkbox'; input.value = type;
+        input.checked = state.types.indexOf(type) >= 0;
+        var typeCount = allNodes.filter(function (node) { return node.type === type; }).length;
+        label.appendChild(input); label.appendChild(el('span', null, typeLabel(type) + ' · ' + typeCount)); typeChecks.appendChild(label);
+      });
+      typeGroup.appendChild(typeChecks); rail.appendChild(typeGroup);
+      var filtered = filteredNodes();
+      var stateCounts = {};
+      explorerStatuses.forEach(function (status) {
+        stateCounts[status] = allNodes.filter(function (node) { return node.status === status; }).length;
+      });
+      var included = el('p', 'explorer-included', 'Included in this publication: ' + allNodes.length + ' typed artifacts · ' + Object.keys(stateCounts).map(function (key) { return key + ' ' + stateCounts[key]; }).join(' · '));
+      rail.appendChild(included);
+      var center = el('section', 'explorer-center'); center.setAttribute('aria-label', 'Architecture graph and section overview');
+      var tiles = el('div', 'explorer-tiles');
+      SECTIONS.forEach(function (section) {
+        var sectionNodes = allNodes.filter(function (node) { return node.section === section.number; });
+        if (!sectionNodes.length) return;
+        var kinds = {};
+        sectionNodes.forEach(function (node) { kinds[node.type] = (kinds[node.type] || 0) + 1; });
+        var tile = doc.createElement('button'); tile.type = 'button'; tile.className = 'explorer-tile';
+        tile.setAttribute('aria-pressed', String(state.section === section.number));
+        tile.setAttribute('data-explorer-section', section.number);
+        tile.appendChild(el('strong', null, section.number + ' · ' + sectionNodes.length));
+        var sectionLabel = /^section\s+\d+$/i.test(section.title) ? explorerSectionLabels[section.number] : section.title;
+        tile.appendChild(el('span', null, sectionLabel || section.title));
+        var kindSummary = Object.keys(kinds).map(function (type) { return kinds[type] + ' ' + typeLabel(type); }).join(' · ');
+        tile.appendChild(el('small', null, kindSummary));
+        tile.title = sectionLabel + ': ' + sectionNodes.length + ' artifacts · ' + kindSummary;
+        tile.addEventListener('click', function () {
+          state.section = state.section === section.number ? '' : section.number;
+          writeState(selectedId, false); render('[data-explorer-section="' + section.number + '"]');
+        });
+        tiles.appendChild(tile);
+      });
+      center.appendChild(tiles);
+      var mapHead = el('div', 'explorer-map-head');
+      mapHead.appendChild(el('h2', null, state.section ? 'Section ' + state.section + ' neighborhood' : 'Typed architecture relationships'));
+      var expansion = doc.createElement('button'); expansion.type = 'button'; expansion.className = 'explorer-expand'; expansion.disabled = !selectedId; expansion.textContent = selectedId ? (state.expanded ? 'Show one hop' : 'Expand neighborhood') : 'Select a node to expand';
+      expansion.addEventListener('click', function () { state.expanded = !state.expanded; writeState(selectedId, false); render('.explorer-expand'); });
+      mapHead.appendChild(expansion); center.appendChild(mapHead);
+      var canvas = el('div', 'explorer-canvas');
+      var svg = makeSvg('svg', { viewBox: '0 0 392 226', class: 'explorer-svg', role: 'group', 'aria-label': 'Architecture relationship graph. Use arrow keys to move between related artifacts, Enter to open details, and Escape to close details.' });
+      var defs = makeSvg('defs'); var marker = makeSvg('marker', { id: 'explorer-arrow', viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '5', markerHeight: '5', orient: 'auto-start-reverse' });
+      marker.appendChild(makeSvg('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: 'context-stroke' })); defs.appendChild(marker); svg.appendChild(defs);
+      var currentSet = new Map(filtered.map(function (node) { return [node.id, node]; }));
+      var seed = allNodes.find(function (node) { return node.id === selectedId; }) || filtered[0];
+      var visible = [];
+      var visibleIds = new Set();
+      var addVisible = function (node) { if (node && !visibleIds.has(node.id) && visible.length < 120) { visibleIds.add(node.id); visible.push(node); } };
+      if (selectedId && seed && currentSet.has(seed.id)) {
+        addVisible(seed);
+        var frontier = [seed.id]; var steps = state.expanded ? 2 : 1;
+        for (var depth = 0; depth < steps; depth += 1) {
+          var nextFrontier = [];
+          (publication.edges || []).forEach(function (edge) {
+            if (frontier.indexOf(edge.from) >= 0 && currentSet.has(edge.to) && !visibleIds.has(edge.to)) { addVisible(currentSet.get(edge.to)); nextFrontier.push(edge.to); }
+            if (frontier.indexOf(edge.to) >= 0 && currentSet.has(edge.from) && !visibleIds.has(edge.from)) { addVisible(currentSet.get(edge.from)); nextFrontier.push(edge.from); }
+          });
+          frontier = nextFrontier;
+        }
+      } else {
+        filtered.slice(0, 120).forEach(addVisible);
+      }
+      if (selectedId && !visibleIds.has(selectedId)) addVisible(allNodes.find(function (node) { return node.id === selectedId; }));
+      var visibleEdges = (publication.edges || []).filter(function (edge) { return visibleIds.has(edge.from) && visibleIds.has(edge.to); }).slice(0, 300);
+      var cols = Math.max(1, Math.min(5, Math.ceil(Math.sqrt(visible.length))));
+      var rows = Math.ceil(visible.length / cols);
+      var graphWidth = 1120;
+      var rowGap = 118;
+      var xGap = cols > 1 ? Math.min(214, (graphWidth - 210) / (cols - 1)) : 156;
+      var xStart = (graphWidth - (cols - 1) * xGap) / 2;
+      var graphHeight = Math.max(680, rows * rowGap + 70);
+      var yStart = (graphHeight - (rows - 1) * rowGap) / 2;
+      canvas.style.minHeight = Math.max(240, Math.min(graphHeight * 0.75, 700)) + 'px';
+      var positions = {};
+      visible.forEach(function (node, index) {
+        positions[node.id] = { x: xStart + (index % cols) * xGap, y: yStart + Math.floor(index / cols) * rowGap };
+      });
+      var nodeById = new Map(allNodes.map(function (node) { return [node.id, node]; }));
+      visibleEdges.forEach(function (edge) {
+        var from = positions[edge.from]; var to = positions[edge.to];
+        if (!from || !to) return;
+        var line = makeSvg('line', { x1: from.x, y1: from.y, x2: to.x, y2: to.y, class: 'explorer-edge', 'data-kind': edgeKind(edge), 'data-from': edge.from, 'data-to': edge.to });
+        var title = makeSvg('title', {}, edge.from + ' ' + edge.relation + ' ' + edge.to + (edge.authored ? ' · authored' : ' · derived'));
+        line.appendChild(title); svg.appendChild(line);
+        if (visibleEdges.length <= 8) {
+          var label = makeSvg('text', { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 + 17, class: 'explorer-edge-label' }, edge.relation);
+          svg.appendChild(label);
+        }
+      });
+      svg.setAttribute('viewBox', '0 0 ' + graphWidth + ' ' + graphHeight);
+      var nodeElements = [];
+      visible.forEach(function (node, index) {
+        var pos = positions[node.id]; var group = makeSvg('g', { class: 'explorer-node', 'data-id': node.id, 'data-kind': node.type, tabindex: index === 0 ? '0' : '-1', role: 'button', 'aria-label': node.title + ', ' + typeLabel(node.type) + ', ' + node.status + ', ' + node.id });
+        group.appendChild(makeSvg('title', {}, node.title + ' · ' + node.id));
+        group.appendChild(makeSvg('rect', { x: pos.x - 92, y: pos.y - 43, width: 184, height: 86 }));
+        group.appendChild(makeSvg('text', { x: pos.x - 80, y: pos.y - 19 }, node.title.length > 14 ? node.title.slice(0, 13) + '…' : node.title));
+        var kindWords = typeLabel(node.type).split(/\s+/);
+        var kindLines = [];
+        var kindLine = '';
+        kindWords.forEach(function (word) {
+          if (kindLine && (kindLine + ' ' + word).length > 14) { kindLines.push(kindLine); kindLine = word; }
+          else kindLine = kindLine ? kindLine + ' ' + word : word;
+        });
+        if (kindLine) kindLines.push(kindLine);
+        kindLines.slice(0, 2).forEach(function (line, lineIndex) {
+          group.appendChild(makeSvg('text', { x: pos.x - 80, y: pos.y + 3 + lineIndex * 17, class: 'explorer-node-type' }, line));
+        });
+        group.appendChild(makeSvg('text', { x: pos.x - 80, y: pos.y + (kindLines.length > 1 ? 36 : 22), class: 'explorer-node-status' }, node.status || 'unrecorded'));
+        if (node.id === selectedId) group.classList.add('is-selected');
+        group.addEventListener('click', function () { location.hash = explorerHash(node.id, state); });
+        group.addEventListener('pointerenter', function () { preview(node.id); });
+        group.addEventListener('pointerleave', function () { preview(null); });
+        group.addEventListener('focus', function () { preview(node.id); });
+        group.addEventListener('blur', function () { preview(null); });
+        group.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); location.hash = explorerHash(node.id, state); }
+          else if (event.key === 'Escape' && selectedId) { event.preventDefault(); event.stopPropagation(); location.hash = explorerHash(null, state); setTimeout(function () { var target = doc.querySelector('.explorer-node[data-id="' + selectedId.replace(/"/g, '') + '"]'); if (target) target.focus(); }, 0); }
+          else if (/^Arrow(Up|Down|Left|Right)$/.test(event.key)) {
+            event.preventDefault(); event.stopPropagation();
+            var related = (publication.edges || []).filter(function (edge) { return edge.from === node.id || edge.to === node.id; }).map(function (edge) { return edge.from === node.id ? edge.to : edge.from; }).filter(function (id) { return visibleIds.has(id); });
+            var nextId = related[0] || visible[(index + (event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? visible.length - 1 : 1)) % visible.length].id;
+            var nextNode = svg.querySelector('[data-id="' + nextId.replace(/"/g, '') + '"]'); if (nextNode) { nodeElements.forEach(function (item) { item.setAttribute('tabindex', '-1'); }); nextNode.setAttribute('tabindex', '0'); nextNode.focus(); }
+          }
+        });
+        nodeElements.push(group); svg.appendChild(group);
+      });
+      function preview(id) {
+        var related = new Set([selectedId, id].filter(Boolean));
+        (publication.edges || []).forEach(function (edge) {
+          if (edge.from === id || edge.to === id || edge.from === selectedId || edge.to === selectedId) { related.add(edge.from); related.add(edge.to); }
+        });
+        nodeElements.forEach(function (item) {
+          var nodeId = item.getAttribute('data-id');
+          item.classList.toggle('is-preview', nodeId === id || (id && related.has(nodeId) && nodeId !== selectedId));
+          item.classList.toggle('is-dimmed', !!id && !related.has(nodeId));
+        });
+        var lines = svg.querySelectorAll('.explorer-edge');
+        for (var lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
+          var line = lines[lineIndex];
+          var touchesPreview = id && (line.getAttribute('data-from') === id || line.getAttribute('data-to') === id);
+          var touchesSelection = selectedId && (line.getAttribute('data-from') === selectedId || line.getAttribute('data-to') === selectedId);
+          line.classList.toggle('is-highlight', !!touchesPreview || !!touchesSelection);
+        }
+      }
+      preview(null);
+      canvas.appendChild(svg); center.appendChild(canvas);
+      var mapCount = el('p', 'explorer-count', 'Showing ' + visible.length + ' of ' + filtered.length + ' matching artifacts · ' + visibleEdges.length + ' of ' + (publication.edges || []).length + ' relationships in this bounded view');
+      mapCount.setAttribute('aria-live', 'polite'); center.appendChild(mapCount);
+      if (!filtered.length) center.insertBefore(el('p', 'explorer-empty', allNodes.length ? 'No artifacts match these filters. Clear a filter or search term to continue.' : 'This publication contains no typed artifacts.'), canvas);
+      var legend = el('div', 'explorer-legend'); legend.setAttribute('aria-label', 'Relationship types');
+      [['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference']].forEach(function (entry) { var item = el('span'); var sample = el('i'); sample.setAttribute('data-kind', entry[0]); item.appendChild(sample); item.appendChild(doc.createTextNode(entry[1])); legend.appendChild(item); }); center.appendChild(legend);
+      var detail = el('aside', 'explorer-detail'); detail.setAttribute('aria-label', 'Artifact details');
+      if (!selectedId) {
+        detail.appendChild(el('span', 'explorer-eyebrow', 'Artifact details'));
+        detail.appendChild(el('h2', null, 'Choose a node'));
+        detail.appendChild(el('p', 'detail-summary', 'Select a graph node to inspect its metadata, source and authored relationships. Pointer or keyboard focus previews neighbors without loading source text.'));
+        detail.appendChild(el('p', 'detail-note', 'Lifecycle, citation checks and evidence observations are separate records. A current pin reports a content match, not approval.'));
+      } else {
+        var selected = nodeById.get(selectedId);
+        var unit = (publication.units || []).find(function (record) { return record.key === selected.unitKey; });
+        detail.appendChild(el('span', 'explorer-eyebrow', 'Artifact details'));
+        var breadcrumb = el('nav', 'breadcrumbs'); breadcrumb.setAttribute('aria-label', 'Breadcrumb');
+        var crumbList = el('ol');
+        var overviewCrumb = el('li'); var overviewLink = doc.createElement('a'); overviewLink.href = '#/'; overviewLink.textContent = 'Overview'; overviewCrumb.appendChild(overviewLink); crumbList.appendChild(overviewCrumb);
+        var explorerCrumb = el('li'); var explorerLink = doc.createElement('a'); explorerLink.href = explorerHash(null, state); explorerLink.textContent = 'Artifacts'; explorerCrumb.appendChild(explorerLink); crumbList.appendChild(explorerCrumb);
+        var currentCrumb = el('li'); currentCrumb.setAttribute('aria-current', 'page'); currentCrumb.appendChild(el('span', null, selected.title)); crumbList.appendChild(currentCrumb); breadcrumb.appendChild(crumbList); detail.appendChild(breadcrumb);
+        detail.appendChild(el('h2', 'detail-title', selected.title));
+        detail.appendChild(el('p', 'detail-id', selected.id));
+        detail.appendChild(el('p', 'detail-summary', selected.summary || 'No summary is recorded.'));
+        var actions = el('div', 'explorer-actions');
+        var close = doc.createElement('button'); close.type = 'button'; close.textContent = 'Close details'; close.addEventListener('click', function () { location.hash = explorerHash(null, state); setTimeout(function () { var origin = doc.querySelector('.explorer-node[data-id="' + selectedId.replace(/"/g, '') + '"]'); if (origin) origin.focus(); }, 0); }); actions.appendChild(close);
+        if (unit && unit.sourceLink) { var sourceLink = doc.createElement('a'); sourceLink.href = unit.sourceLink; sourceLink.textContent = 'Open source'; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer'; actions.appendChild(sourceLink); }
+        detail.appendChild(actions);
+        var meta = el('dl');
+        [[ 'Kind', typeLabel(selected.type) ], [ 'Authored lifecycle', selected.status || 'unrecorded' ], [ 'Section', selected.section || 'unclassified' ], [ 'Source', unit ? unit.source : selected.source ], [ 'Source digest', unit && unit.digest ? unit.digest.slice(0, 20) + '…' : 'not published' ], [ 'As-of revision', publication.provenance && publication.provenance.sourceRevision || 'not recorded' ]].forEach(function (row) { meta.appendChild(el('dt', null, row[0])); meta.appendChild(el('dd', null, row[1])); });
+        detail.appendChild(meta);
+        if (!currentSet.has(selectedId)) {
+          detail.appendChild(el('p', 'detail-note', 'This linked artifact is outside the active filters. Clear filters to reveal its neighborhood.'));
+          var reveal = doc.createElement('button'); reveal.type = 'button'; reveal.textContent = 'Clear filters and reveal';
+          reveal.addEventListener('click', function () { state.q = ''; state.section = ''; state.statuses = explorerStatuses.slice(); state.types = explorerTypes.slice(); writeState(selectedId, false); render(); });
+          detail.appendChild(reveal);
+        }
+        var citationCounts = selected.citations && selected.citations.states || {};
+        var pinCount = Object.keys(citationCounts).reduce(function (sum, key) { return sum + (citationCounts[key] || 0); }, 0);
+        detail.appendChild(el('p', 'detail-note', pinCount ? 'Citation checks at this build: ' + Object.keys(citationCounts).filter(function (key) { return citationCounts[key] > 0; }).map(function (key) { return key + ' ' + citationCounts[key]; }).join(' · ') + '. Current means the content pin matched this check; it is not approval.' : 'No citation pins were checked for this artifact. Provider observations are not recorded; evidence bytes were not checked.'));
+        var relations = el('section', 'explorer-relations'); relations.appendChild(el('h3', null, 'Authored and derived relationships'));
+        var relationList = el('ul', 'explorer-relation-list'); var relationCount = 0;
+        (publication.edges || []).filter(function (edge) { return edge.from === selectedId || edge.to === selectedId; }).forEach(function (edge) {
+          var targetId = edge.from === selectedId ? edge.to : edge.from; var target = nodeById.get(targetId);
+          if (!target) return;
+          relationCount += 1; var item = el('li'); var link = doc.createElement('a'); link.href = explorerHash(targetId, state); link.setAttribute('data-explorer-link', targetId);
+          link.appendChild(el('span', 'direction', edge.from === selectedId ? 'Outgoing' : 'Incoming'));
+          link.appendChild(doc.createTextNode(edge.relation + ' → ' + target.title + (edge.authored ? ' · authored' : ' · derived')));
+          if (!currentSet.has(targetId)) link.title = 'This related artifact is outside the active filters.';
+          item.appendChild(link); relationList.appendChild(item);
+        });
+        if (!relationCount) relations.appendChild(el('p', null, 'No typed relationships are recorded for this artifact.'));
+        else relations.appendChild(relationList);
+        detail.appendChild(relations);
+        var bodyHost = el('section', 'detail-body'); bodyHost.appendChild(el('h3', null, 'Source narrative'));
+        var bodyStatus = el('p', null, 'Loading the published source unit…'); bodyHost.appendChild(bodyStatus); detail.appendChild(bodyHost);
+        loadUnit(selected.unitKey).then(function (loadedUnit) {
+          if (routeId !== routeRequestId || !host.contains(bodyHost)) return;
+          clear(bodyHost); bodyHost.appendChild(el('h3', null, 'Source narrative'));
+          var content = el('div', 'doc-body'); content.innerHTML = loadedUnit.html; bodyHost.appendChild(content);
+        }).catch(function () {
+          if (routeId !== routeRequestId || !host.contains(bodyHost)) return;
+          clear(bodyHost); bodyHost.appendChild(el('h3', null, 'Source narrative'));
+          bodyHost.appendChild(el('p', null, 'This source unit could not be loaded. Selected metadata remains available.'));
+          var retry = doc.createElement('button'); retry.type = 'button'; retry.textContent = 'Retry source'; retry.addEventListener('click', function () { showExplorer(host, selectedId); }); bodyHost.appendChild(retry);
+        });
+      }
+      workspace.appendChild(rail); workspace.appendChild(center); workspace.appendChild(detail); host.appendChild(workspace);
+      var mobileDetailHeading = selectedId && window.matchMedia('(max-width: 600px)').matches
+        ? detail.querySelector('.detail-title')
+        : null;
+      if (mobileDetailHeading) mobileDetailHeading.scrollIntoView({ block: 'start', behavior: 'auto' });
+      search.addEventListener('input', function () {
+        state.q = search.value; writeState(selectedId, false); var position = search.selectionStart;
+        render('.explorer-field input', position);
+      });
+      statusChecks.addEventListener('change', function (event) {
+        state.statuses = Array.prototype.slice.call(statusChecks.querySelectorAll('input:checked')).map(function (input) { return input.value; });
+        writeState(selectedId, false); render('[aria-label="Included lifecycle states"] input');
+      });
+      typeChecks.addEventListener('change', function () {
+        state.types = Array.prototype.slice.call(typeChecks.querySelectorAll('input:checked')).map(function (input) { return input.value; });
+        writeState(selectedId, false); render('[aria-label="Artifact kinds"] input');
+      });
+      if (focusSelector) {
+        var focusTarget = host.querySelector(focusSelector);
+        if (focusTarget) { focusTarget.focus(); if (cursor !== undefined && focusTarget.setSelectionRange) focusTarget.setSelectionRange(cursor, cursor); }
+      }
+    };
+    render();
+  }
+
+  function showArtifact(host, id) { showExplorer(host, id); }
 
   /* ---------- Sidebar state ---------- */
   function setFolderOpen(folder, expanded) {
@@ -934,14 +1347,16 @@ const script = String.raw`
     var host = doc.getElementById('content');
     var route = hash.split('?')[0];
     var artifactId = parseArtifactRoute(route);
+    var explorerRoute = route === '#/explorer' || !!artifactId;
+    doc.body.classList.toggle('explorer-active', explorerRoute);
     var m = /^#\/section\/(\d{2})(?:\/(.*))?$/.exec(route);
     var supportingMatch = m ? findSupporting(byNumber[m[1]], route) : null;
-    if (artifactId) showArtifact(host, artifactId, routeRequestId);
+    if (artifactId) showArtifact(host, artifactId);
     else if (route === '#/explorer') showExplorer(host);
     else if (m) showSection(host, m[1], supportingMatch, m[2] || '');
     else if (route === '#/' || route === '') showOverview(host);
     else showRouteError(host, 'This route is not included in the publication.');
-    syncNav(m ? (supportingMatch ? supportingMatch.document.route : '#/section/' + m[1]) : '#/', supportingMatch ? supportingMatch.document : null);
+    syncNav(artifactId || route === '#/explorer' ? '#/explorer' : m ? (supportingMatch ? supportingMatch.document.route : '#/section/' + m[1]) : '#/', supportingMatch ? supportingMatch.document : null);
     if (!m) {
       var anchor = /^#\/([^/]*)$/.exec(route);
       if (anchor) scrollToAnchor(host, anchor[1]);
@@ -960,8 +1375,13 @@ const script = String.raw`
     }
   }
   function setAppearance(choice) {
-    var hash = (location.hash || '#/').split('?')[0];
-    var next = choice === 'auto' ? hash : hash + (hash.indexOf('?') === -1 ? '?' : '&') + 'a=' + choice;
+    var parts = (location.hash || '#/').split('?');
+    var hash = parts[0];
+    var params = new URLSearchParams(parts[1] || '');
+    params.delete('a');
+    if (choice !== 'auto') params.set('a', choice);
+    var query = params.toString();
+    var next = hash + (query ? '?' + query : '');
     location.hash = next;
   }
 

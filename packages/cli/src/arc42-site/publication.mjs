@@ -54,6 +54,7 @@ export function createArchitecturePublication({
       section: node.section,
       source: node.source,
       sourceDigest: node.sourceDigest,
+      tags: Array.isArray(node.metadata?.tags) ? node.metadata.tags : [],
       applicability: node.applicability,
       unitKey: unitBySource.has(node.source)
         ? sourceUnitKey(node.source)

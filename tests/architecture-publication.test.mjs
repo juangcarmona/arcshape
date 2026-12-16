@@ -10,7 +10,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -298,6 +298,67 @@ describe("generated publication contract", () => {
 
   it("matches the admitted F-CORE graph and excludes consumer bodies in both build modes", async () => {
     const root = await makeFcoreRepository();
+    const consumerPath = "openspec/a12-review-consumer.md";
+    const generatedPin = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [
+          join(repository, "packages/cli/src/bin/arcshape.mjs"),
+          "citations",
+          "create",
+          "--root",
+          root,
+          "--id",
+          "IF-RESERVE",
+          "--consumer",
+          consumerPath,
+          "--format",
+          "json",
+        ],
+        { cwd: root, encoding: "utf8" },
+      ),
+    );
+    expect(generatedPin.ok).toBe(true);
+    await writeFile(
+      join(root, consumerPath),
+      `# Synthetic stale citation review\n\n${generatedPin.text}\n`,
+    );
+    const interfacePath = join(
+      root,
+      "docs/architecture/05-section-05/f-core/IF-RESERVE.md",
+    );
+    const originalInterface = await readFile(interfacePath, "utf8");
+    await writeFile(
+      interfacePath,
+      originalInterface.replace(
+        "summary: Accepts a reservation request",
+        "summary: Accepts a changed reservation request",
+      ),
+    );
+    const staleRun = spawnSync(
+      process.execPath,
+      [
+        join(repository, "packages/cli/src/bin/arcshape.mjs"),
+        "citations",
+        "verify",
+        "--root",
+        root,
+        "--consumer",
+        consumerPath,
+        "--format",
+        "json",
+      ],
+      { cwd: root, encoding: "utf8" },
+    );
+    expect(staleRun.error).toBeUndefined();
+    expect(staleRun.status).toBe(1);
+    const staleReport = JSON.parse(staleRun.stdout);
+    expect(staleReport.citations).toContainEqual(
+      expect.objectContaining({
+        status: "stale",
+        targetId: "arcshape:IF-RESERVE",
+      }),
+    );
     const output = join(root, "published-folder");
     const snapshot = join(root, "published.html");
     buildSite(root, [
@@ -372,6 +433,9 @@ describe("generated publication contract", () => {
       selected.nodes.map((node) => node.id),
     );
     expect(
+      manifest.nodes.find((node) => node.id === "arcshape:IF-RESERVE").tags,
+    ).toContain("review-interface-tag");
+    expect(
       manifest.edges.map((edge) => [
         edge.from,
         edge.relation,
@@ -405,6 +469,10 @@ describe("generated publication contract", () => {
     expect(
       manifest.nodes.find((node) => node.id === "arcshape:ADR-0000").status,
     ).toBe("superseded");
+    expect(
+      manifest.nodes.find((node) => node.id === "arcshape:IF-RESERVE").citations
+        .states.stale,
+    ).toBe(1);
     const allFiles = await generatedFileContents(output);
     const snapshotHtml = await readFile(snapshot, "utf8");
     expect(allFiles.join("\n") + snapshotHtml).not.toContain(
@@ -453,7 +521,12 @@ async function makeFcoreRepository() {
   );
   for (const name of await readdir(source)) {
     if (!name.endsWith(".md")) continue;
-    const content = await readFile(join(source, name), "utf8");
+    let content = await readFile(join(source, name), "utf8");
+    if (name === "IF-RESERVE.md")
+      content = content.replace(
+        "status: current",
+        "status: current\ntags: [review-interface-tag]",
+      );
     const number = /^arc42-section:\s*["']?(\d{2})/m.exec(content)?.[1];
     if (!number || !sections.has(number))
       throw new Error(`Missing section for F-CORE artifact ${name}`);
@@ -568,6 +641,11 @@ async function exerciseGeneratedViews(folder, snapshot, manifest, artifactId) {
           true,
           true,
         );
+        await verifyExplorerInteractions(
+          browser,
+          baseUrl,
+          browserType === chromium,
+        );
         await verifyReaderPage(
           browser,
           `${pathToFileURL(join(folder, "index.html")).href}`,
@@ -597,6 +675,354 @@ async function exerciseGeneratedViews(folder, snapshot, manifest, artifactId) {
   }
 }
 
+async function verifyExplorerInteractions(
+  browser,
+  baseUrl,
+  captureScreenshots,
+) {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+  });
+  let unitRequests = 0;
+  let unitFailures = 1;
+  await page.route("**/units/*.js", async (route) => {
+    if (unitFailures > 0) {
+      unitFailures -= 1;
+      await route.fulfill({
+        status: 503,
+        body: "synthetic source-unit failure",
+      });
+    } else await route.continue();
+  });
+  page.on("request", (request) => {
+    if (/\/units\/[a-f0-9]{24}\.js$/.test(request.url())) unitRequests += 1;
+  });
+  try {
+    await page.goto(`${baseUrl}index.html#/explorer?a=light`, {
+      waitUntil: "domcontentloaded",
+    });
+    const workspace = page.locator(".explorer-workspace");
+    await workspace.waitFor();
+    const desktopColumns = await workspace.evaluate((element) => {
+      const style = getComputedStyle(element);
+      const rail = element
+        .querySelector(".explorer-rail")
+        .getBoundingClientRect();
+      const center = element
+        .querySelector(".explorer-center")
+        .getBoundingClientRect();
+      const detail = element
+        .querySelector(".explorer-detail")
+        .getBoundingClientRect();
+      return {
+        display: style.display,
+        rail: rail.width,
+        center: center.width,
+        detail: detail.width,
+      };
+    });
+    expect(desktopColumns).toMatchObject({
+      display: "grid",
+      rail: 240,
+      detail: 360,
+    });
+    expect(desktopColumns.center).toBeGreaterThan(300);
+    await playwrightExpect(
+      page.locator(".explorer-node").first(),
+    ).toBeVisible();
+    await expect.poll(() => page.locator(".explorer-node").count()).toBe(25);
+    expect(unitRequests).toBe(0);
+    if (captureScreenshots)
+      await page.screenshot({
+        path: "/tmp/arcshape-140-explorer-chromium-1440-light.png",
+      });
+    await page.locator(".explorer-node").first().focus();
+    const contrast = await page.evaluate(() => {
+      const rgb = (value) =>
+        value
+          .match(/[\d.]+/g)
+          .slice(0, 3)
+          .map(Number);
+      const luminance = (color) => {
+        const [r, g, b] = rgb(color)
+          .map((value) => value / 255)
+          .map((value) =>
+            value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
+          );
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const ratio = (foreground, background) => {
+        const a = luminance(foreground),
+          b = luminance(background);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      };
+      const node = document.querySelector(".explorer-node");
+      const rect = node.querySelector("rect");
+      const nodeFill = getComputedStyle(rect).fill;
+      const screenScale = Math.abs(node.getScreenCTM().a);
+      const tile = document.querySelector(".explorer-tile");
+      const tileCount = tile.querySelector("small");
+      const focus = getComputedStyle(rect).stroke;
+      return {
+        nodeTitle: ratio(
+          getComputedStyle(node.querySelector("text")).fill,
+          nodeFill,
+        ),
+        nodeKind: ratio(
+          getComputedStyle(node.querySelector(".explorer-node-type")).fill,
+          nodeFill,
+        ),
+        nodeTitlePixels:
+          parseFloat(getComputedStyle(node.querySelector("text")).fontSize) *
+          screenScale,
+        nodeKindPixels:
+          parseFloat(
+            getComputedStyle(node.querySelector(".explorer-node-type"))
+              .fontSize,
+          ) * screenScale,
+        nodeStatusPixels:
+          parseFloat(
+            getComputedStyle(node.querySelector(".explorer-node-status"))
+              .fontSize,
+          ) * screenScale,
+        sectionKinds: ratio(
+          getComputedStyle(tileCount).color,
+          getComputedStyle(tile).backgroundColor,
+        ),
+        focus: ratio(focus, nodeFill),
+      };
+    });
+    expect(contrast.nodeTitle).toBeGreaterThanOrEqual(4.5);
+    expect(contrast.nodeKind).toBeGreaterThanOrEqual(4.5);
+    expect(contrast.sectionKinds).toBeGreaterThanOrEqual(4.5);
+    expect(contrast.focus).toBeGreaterThanOrEqual(3);
+    expect(contrast.nodeTitlePixels).toBeGreaterThanOrEqual(12);
+    expect(contrast.nodeKindPixels).toBeGreaterThanOrEqual(12);
+    expect(contrast.nodeStatusPixels).toBeGreaterThanOrEqual(12);
+
+    const firstNode = page.locator(".explorer-node").first();
+    await firstNode.hover();
+    await playwrightExpect(firstNode).toHaveClass(/is-preview/);
+    expect(unitRequests).toBe(0);
+    await page
+      .locator(".explorer-field input")
+      .fill("no-such-architecture-record");
+    await playwrightExpect(page.locator(".explorer-empty")).toContainText(
+      "No artifacts match",
+    );
+    await page.locator(".explorer-field input").fill("reserve resource");
+    await playwrightExpect(page.locator(".explorer-empty")).toContainText(
+      "No artifacts match",
+    );
+    await page.locator(".explorer-field input").fill("review-interface-tag");
+    await playwrightExpect(page.locator(".explorer-node")).toHaveCount(1);
+    await page.locator(".explorer-field input").fill("");
+    await page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]').click();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toContainText("arcshape:IF-RESERVE");
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-note"),
+    ).toContainText("stale 1");
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-body"),
+    ).toContainText("This source unit could not be loaded");
+    expect(unitRequests).toBe(1);
+    const staleRelationCount = await page.evaluate(
+      () =>
+        window.arcshapePublication.manifest.edges.filter(
+          (edge) =>
+            edge.from === "arcshape:IF-RESERVE" ||
+            edge.to === "arcshape:IF-RESERVE",
+        ).length,
+    );
+    await expect
+      .poll(() => page.locator(".explorer-relation-list a").count())
+      .toBe(staleRelationCount);
+    await page.mouse.move(0, 0);
+    await expect
+      .poll(() => page.locator(".explorer-edge.is-highlight").count())
+      .toBeGreaterThan(0);
+    await page.getByRole("button", { name: "Retry source" }).click();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-body .doc-body"),
+    ).toBeVisible();
+    expect(unitRequests).toBe(2);
+
+    const keyboardNode = page.locator(".explorer-node").first();
+    const selectedId = await keyboardNode.getAttribute("data-id");
+    await keyboardNode.focus();
+    await page.keyboard.press("ArrowRight");
+    const arrowFocusedId = await page.evaluate(() =>
+      document.activeElement?.getAttribute("data-id"),
+    );
+    expect(arrowFocusedId).not.toBe(selectedId);
+    await page.keyboard.press("Enter");
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-title"),
+    ).toBeVisible();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toContainText(arrowFocusedId);
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-body .doc-body"),
+    ).toBeVisible();
+    expect(unitRequests).toBeGreaterThanOrEqual(2);
+    const relationCount = await page.evaluate(
+      (id) =>
+        window.arcshapePublication.manifest.edges.filter(
+          (edge) => edge.from === id || edge.to === id,
+        ).length,
+      arrowFocusedId,
+    );
+    await expect
+      .poll(() => page.locator(".explorer-relation-list a").count())
+      .toBe(relationCount);
+    await page.mouse.move(0, 0);
+    await expect
+      .poll(() => page.locator(".explorer-edge.is-highlight").count())
+      .toBeGreaterThan(0);
+    await page.goBack();
+    await playwrightExpect(page.locator(".explorer-workspace")).toBeVisible();
+    await page.goForward();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toContainText(arrowFocusedId);
+
+    await page
+      .locator(".explorer-field input")
+      .fill("outside-active-filter-check");
+    await playwrightExpect(
+      page.getByRole("button", { name: "Clear filters and reveal" }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Clear filters and reveal" })
+      .click();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-body .doc-body"),
+    ).toBeVisible();
+
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.getByRole("button", { name: "Dark", exact: true }).click();
+    await playwrightExpect(page.locator("html")).toHaveAttribute(
+      "data-appearance",
+      "dark",
+    );
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-title"),
+    ).toBeVisible();
+    if (captureScreenshots)
+      await page.screenshot({
+        path: "/tmp/arcshape-140-explorer-chromium-1920-dark-selected.png",
+      });
+
+    await page.setViewportSize({ width: 768, height: 1024 });
+    const mediumWidth = await page.evaluate(() => ({
+      page: document.documentElement.scrollWidth,
+      viewport: window.innerWidth,
+      detail: document.querySelector(".explorer-detail").getBoundingClientRect()
+        .width,
+    }));
+    expect(mediumWidth.page).toBeLessThanOrEqual(mediumWidth.viewport);
+    expect(mediumWidth.detail).toBeGreaterThan(500);
+    if (captureScreenshots)
+      await page.screenshot({
+        path: "/tmp/arcshape-140-explorer-chromium-768-dark-selected.png",
+      });
+    if (captureScreenshots)
+      await page.locator(".explorer-detail").screenshot({
+        path: "/tmp/arcshape-140-explorer-chromium-768-dark-detail.png",
+      });
+    await page.setViewportSize({ width: 360, height: 800 });
+    const mobileWidth = await page.evaluate(() => ({
+      page: document.documentElement.scrollWidth,
+      viewport: window.innerWidth,
+      workspace: getComputedStyle(document.querySelector(".explorer-workspace"))
+        .display,
+    }));
+    expect(mobileWidth.page).toBeLessThanOrEqual(mobileWidth.viewport);
+    expect(mobileWidth.workspace).toBe("flex");
+    await page.emulateMedia({
+      forcedColors: "active",
+      reducedMotion: "reduce",
+    });
+    await playwrightExpect(page.locator(".explorer-detail")).toBeVisible();
+    if (captureScreenshots) {
+      const touchPage = await browser.newPage({
+        viewport: { width: 360, height: 800 },
+        hasTouch: true,
+      });
+      try {
+        await touchPage.goto(`${baseUrl}index.html#/explorer?a=dark`, {
+          waitUntil: "domcontentloaded",
+        });
+        const touchNode = touchPage.locator(".explorer-node").nth(1);
+        await touchNode.waitFor();
+        const touchId = await touchNode.getAttribute("data-id");
+        await touchPage.locator(".explorer-field input").fill(touchId);
+        const filteredTouchNode = touchPage.locator(
+          `.explorer-node[data-id="${touchId}"]`,
+        );
+        await filteredTouchNode.tap();
+        await playwrightExpect(
+          touchPage.locator(".explorer-detail .detail-id"),
+        ).toContainText(touchId);
+        await playwrightExpect(
+          touchPage.locator(`.explorer-node[data-id="${touchId}"]`),
+        ).toHaveClass(/is-selected/);
+        const detailViewport = await touchPage
+          .locator(".explorer-detail .detail-title")
+          .evaluate((element) => {
+            const rect = element.getBoundingClientRect();
+            const headerBottom = document
+              .querySelector("header.site")
+              .getBoundingClientRect().bottom;
+            return {
+              top: rect.top,
+              bottom: rect.bottom,
+              height: window.innerHeight,
+              headerBottom,
+            };
+          });
+        expect(detailViewport.top).toBeGreaterThanOrEqual(
+          detailViewport.headerBottom,
+        );
+        expect(detailViewport.top).toBeLessThan(detailViewport.height);
+        expect(detailViewport.bottom).toBeGreaterThan(0);
+        if (captureScreenshots)
+          await touchPage.screenshot({
+            path: "/tmp/arcshape-140-explorer-chromium-360-dark-selected.png",
+          });
+        await touchPage.getByRole("button", { name: "Close details" }).tap();
+        await playwrightExpect(
+          touchPage.locator(".explorer-detail h2"),
+        ).toHaveText("Choose a node");
+        await expect
+          .poll(() =>
+            touchPage.evaluate(() =>
+              document.activeElement?.getAttribute("data-id"),
+            ),
+          )
+          .toBe(touchId);
+        await playwrightExpect(
+          touchPage.locator(".explorer-field input"),
+        ).toHaveValue(touchId);
+        await playwrightExpect(touchPage.locator(".explorer-node")).toHaveCount(
+          1,
+        );
+        if (captureScreenshots)
+          await touchPage.screenshot({
+            path: "/tmp/arcshape-140-explorer-chromium-360-dark-center.png",
+          });
+      } finally {
+        await touchPage.close();
+      }
+    }
+  } finally {
+    await page.close();
+  }
+}
+
 async function verifyAnchorAndStaleRoute(browser, baseUrl) {
   const page = await browser.newPage();
   try {
@@ -604,12 +1030,13 @@ async function verifyAnchorAndStaleRoute(browser, baseUrl) {
       waitUntil: "domcontentloaded",
     });
     await page.locator(".section-card strong").first().waitFor();
+    const sectionOneRequest = page.waitForRequest((request) =>
+      /\/units\/[a-f0-9]{24}\.js$/.test(request.url()),
+    );
     await page.evaluate(() => {
       location.hash = "#/section/01/deep-anchor";
     });
-    await page.waitForRequest((request) =>
-      /\/units\/[a-f0-9]{24}\.js$/.test(request.url()),
-    );
+    await sectionOneRequest;
     await page.evaluate(() => {
       location.hash = "#/section/02";
     });
@@ -712,6 +1139,23 @@ async function verifyReaderPage(
     schema: "arcshape/publication-v1",
     parsed: artifactId,
   });
+  const unitsBeforeExplorer = await page.evaluate(
+    () =>
+      performance
+        .getEntriesByType("resource")
+        .filter((resource) => /\/units\/[a-f0-9]{24}\.js$/.test(resource.name))
+        .length,
+  );
+  await page.goto(`${entry}#/explorer`, { waitUntil: "domcontentloaded" });
+  await page.locator(".explorer-node").first().waitFor();
+  const explorerUnitsAfterRoute = await page.evaluate(
+    () =>
+      performance
+        .getEntriesByType("resource")
+        .filter((resource) => /\/units\/[a-f0-9]{24}\.js$/.test(resource.name))
+        .length,
+  );
+  expect(explorerUnitsAfterRoute).toBe(unitsBeforeExplorer);
   expect(externalRequests).toEqual([]);
   expect(
     errors.filter((message) =>
