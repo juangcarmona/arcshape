@@ -1106,6 +1106,454 @@ describe("generated publication contract", () => {
       manifest.nodes.find((node) => node.id === "arcshape:BLK-reservation").id,
     );
   }, 120_000);
+
+  it("keeps a synthetic long-title selection and its lifecycle reachable on mobile at enlarged text", async () => {
+    const root = await makeFcoreRepository();
+    const canonicalPath = join(
+      root,
+      "docs/architecture/05-section-05/f-core/IF-RESERVE.md",
+    );
+    const canonical = await readFile(canonicalPath, "utf8");
+    const longTitle =
+      "Synthetic mobile interface for reserving a shared resource across multiple independently managed schedules";
+    const variant = canonical
+      .replace("id: IF-RESERVE", "id: IF-MOBILE-LONG-TITLE")
+      .replace("title: Reserve a resource", `title: ${longTitle}`)
+      .replace("# Reserve a resource", `# ${longTitle}`);
+    expect(variant).not.toBe(canonical);
+    expect(canonical).toContain("id: IF-RESERVE");
+    const variantPath = join(
+      root,
+      "docs/architecture/05-section-05/f-core/IF-MOBILE-LONG-TITLE.md",
+    );
+    await writeFile(variantPath, variant);
+
+    const output = join(root, "published-folder");
+    buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      output,
+      "--site-base",
+      "/preview/docs/",
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+    ]);
+    const manifest = JSON.parse(
+      await readFile(join(output, "publication.json"), "utf8"),
+    );
+    const syntheticNode = manifest.nodes.find(
+      (node) => node.id === "arcshape:IF-MOBILE-LONG-TITLE",
+    );
+    expect(syntheticNode).toMatchObject({
+      title: longTitle,
+      status: "current",
+    });
+    expect(manifest.nodes).toHaveLength(26);
+    expect(await readFile(canonicalPath, "utf8")).toBe(canonical);
+
+    const server = createServer(async (request, response) => {
+      const url = new URL(request.url, "http://127.0.0.1");
+      const prefix = "/preview/docs/";
+      if (!url.pathname.startsWith(prefix)) {
+        response.writeHead(404);
+        response.end("Not found");
+        return;
+      }
+      const relative = url.pathname.slice(prefix.length) || "index.html";
+      const path = resolve(output, relative);
+      if (
+        path !== resolve(output) &&
+        !path.startsWith(`${resolve(output)}${sep}`)
+      ) {
+        response.writeHead(404);
+        response.end("Not found");
+        return;
+      }
+      try {
+        const body = await readFile(path);
+        const type = path.endsWith(".js")
+          ? "text/javascript"
+          : path.endsWith(".json")
+            ? "application/json"
+            : "text/html";
+        response.writeHead(200, { "Content-Type": `${type}; charset=utf-8` });
+        response.end(body);
+      } catch {
+        response.writeHead(404);
+        response.end("Not found");
+      }
+    });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const baseUrl = `http://127.0.0.1:${server.address().port}/preview/docs/`;
+    const screenshotDirectory = join(
+      tmpdir(),
+      "arcshape-140-mobile-longtitle-proof",
+    );
+    await mkdir(screenshotDirectory, { recursive: true });
+    try {
+      for (const browserType of [chromium, firefox]) {
+        const browser = await browserType.launch({
+          headless: true,
+          args: browserType === chromium ? ["--no-sandbox"] : [],
+        });
+        try {
+          const page = await browser.newPage({
+            viewport: { width: 768, height: 1024 },
+          });
+          await page.goto(`${baseUrl}index.html#/explorer?a=light`);
+          const search = page.getByRole("searchbox", {
+            name: "Search artifact metadata",
+          });
+          await search.fill("IF-MOBILE-LONG-TITLE");
+          const node = page.locator(
+            '.explorer-node[data-id="arcshape:IF-MOBILE-LONG-TITLE"]',
+          );
+          await playwrightExpect(node).toBeVisible();
+          await node.click();
+          await search.fill("");
+
+          const detailId = page.locator(".explorer-detail .detail-id");
+          const detailTitle = page.locator(".explorer-detail .detail-title");
+          await playwrightExpect(detailId).toHaveText(
+            "arcshape:IF-MOBILE-LONG-TITLE",
+          );
+          await playwrightExpect(detailTitle).toHaveText(longTitle);
+          await playwrightExpect(
+            page.locator(".explorer-detail dl"),
+          ).toContainText("Authored lifecycle");
+          await playwrightExpect(
+            page.locator(".explorer-detail dl"),
+          ).toContainText("current");
+          await playwrightExpect(
+            page.locator(".explorer-detail .detail-body .doc-body"),
+          ).toBeVisible();
+
+          const relationInventory = await page.evaluate((id) => {
+            const nodes = window.arcshapePublication.manifest.nodes;
+            const edges = window.arcshapePublication.manifest.edges
+              .filter((edge) => edge.from === id || edge.to === id)
+              .map((edge) => {
+                const targetId = edge.from === id ? edge.to : edge.from;
+                return {
+                  relation: edge.relation,
+                  title: nodes.find((node) => node.id === targetId).title,
+                };
+              });
+            return {
+              edges,
+              links: [
+                ...document.querySelectorAll(".explorer-relation-list a"),
+              ].map((link) => link.textContent.trim()),
+            };
+          }, "arcshape:IF-MOBILE-LONG-TITLE");
+          expect(relationInventory.links).toHaveLength(
+            relationInventory.edges.length,
+          );
+          for (const edge of relationInventory.edges)
+            expect(relationInventory.links).toEqual(
+              expect.arrayContaining([
+                expect.stringContaining(`${edge.relation} → ${edge.title}`),
+              ]),
+            );
+
+          const readTypography = () =>
+            page.evaluate(() => {
+              const lifecycleTerm = [
+                ...document.querySelectorAll(".explorer-detail dl dt"),
+              ].find((term) => term.textContent === "Authored lifecycle");
+              const elements = {
+                title: document.querySelector(".detail-title"),
+                qualifiedIdentity: document.querySelector(".detail-id"),
+                lifecycle: lifecycleTerm.nextElementSibling,
+                summary: document.querySelector(".detail-summary"),
+                searchLabel: document.querySelector(".explorer-field"),
+                searchInput: document.querySelector(".explorer-field input"),
+                filterLabel: [
+                  ...document.querySelectorAll("#explorer-kind-filter label"),
+                ].find((label) => label.textContent.includes("interface ·")),
+                closeAction: document.querySelector(".explorer-actions button"),
+                textRelation: document.querySelector(
+                  ".explorer-relation-list a",
+                ),
+              };
+              const html = Object.fromEntries(
+                Object.entries(elements).map(([name, element]) => {
+                  const style = getComputedStyle(element);
+                  return [
+                    name,
+                    {
+                      fontSize: Number.parseFloat(style.fontSize),
+                      scrollWidth: element.scrollWidth,
+                      clientWidth: element.clientWidth,
+                      scrollHeight: element.scrollHeight,
+                      clientHeight: element.clientHeight,
+                    },
+                  ];
+                }),
+              );
+              const graphText = (selector) => {
+                const element = document.querySelector(selector);
+                return element ? getComputedStyle(element).fontSize : null;
+              };
+              return {
+                html,
+                graph: {
+                  nodeTitle: graphText(
+                    ".explorer-node text:not(.explorer-node-type):not(.explorer-node-status)",
+                  ),
+                  nodeType: graphText(".explorer-node-type"),
+                  nodeStatus: graphText(".explorer-node-status"),
+                  relationLabel: graphText(".explorer-edge-label"),
+                },
+                documentWidth: document.documentElement.scrollWidth,
+                viewportWidth: window.innerWidth,
+              };
+            });
+          const baselineTypography = await readTypography();
+          expect(baselineTypography.graph).toEqual({
+            nodeTitle: "17.5px",
+            nodeType: "16px",
+            nodeStatus: "16px",
+            relationLabel: "12px",
+          });
+          await page.evaluate(() => {
+            document.documentElement.style.fontSize = "200%";
+          });
+          await page.setViewportSize({ width: 360, height: 800 });
+          const enlargedTypography = await readTypography();
+          for (const key of Object.keys(baselineTypography.html)) {
+            expect(
+              enlargedTypography.html[key].fontSize,
+            ).toBeGreaterThanOrEqual(
+              baselineTypography.html[key].fontSize * 1.95,
+            );
+            expect(
+              enlargedTypography.html[key].fontSize,
+            ).toBeGreaterThanOrEqual(20);
+            expect(
+              enlargedTypography.html[key].scrollWidth,
+              `${key} text should wrap rather than clip horizontally`,
+            ).toBeLessThanOrEqual(enlargedTypography.html[key].clientWidth);
+            expect(
+              enlargedTypography.html[key].scrollHeight,
+              `${key} text should remain vertically readable`,
+            ).toBeLessThanOrEqual(enlargedTypography.html[key].clientHeight);
+          }
+          const expectedEnlargedFontSizes = {
+            title: 33.6,
+            qualifiedIdentity: 23.04,
+            lifecycle: 24.96,
+            summary: 27.2,
+            searchLabel: 24.96,
+            searchInput: 24.96,
+            filterLabel: 25.28,
+            closeAction: 24.96,
+            textRelation: 22.4,
+          };
+          for (const [key, expectedSize] of Object.entries(
+            expectedEnlargedFontSizes,
+          ))
+            expect(enlargedTypography.html[key].fontSize).toBeCloseTo(
+              expectedSize,
+              1,
+            );
+          expect(enlargedTypography.graph).toEqual(baselineTypography.graph);
+          expect(enlargedTypography.documentWidth).toBeLessThanOrEqual(
+            enlargedTypography.viewportWidth,
+          );
+          const relationLinks = page.locator(".explorer-relation-list a");
+          await expect
+            .poll(() => relationLinks.count())
+            .toBe(relationInventory.edges.length);
+          for (
+            let index = 0;
+            index < relationInventory.edges.length;
+            index += 1
+          ) {
+            const relationLink = relationLinks.nth(index);
+            await relationLink.scrollIntoViewIfNeeded();
+            const relationViewport = await relationLink.evaluate((link) => {
+              const rect = link.getBoundingClientRect();
+              return {
+                top: rect.top,
+                bottom: rect.bottom,
+                left: rect.left,
+                right: rect.right,
+                width: window.innerWidth,
+                height: window.innerHeight,
+              };
+            });
+            expect(relationViewport.top).toBeGreaterThanOrEqual(0);
+            expect(relationViewport.bottom).toBeLessThanOrEqual(
+              relationViewport.height,
+            );
+            expect(relationViewport.left).toBeGreaterThanOrEqual(0);
+            expect(relationViewport.right).toBeLessThanOrEqual(
+              relationViewport.width,
+            );
+          }
+
+          const interfaceFilter = page
+            .locator("#explorer-kind-filter label")
+            .filter({ hasText: /interface ·/ })
+            .locator("input");
+          await interfaceFilter.scrollIntoViewIfNeeded();
+          await playwrightExpect(interfaceFilter).toBeVisible();
+          const filterViewport = await interfaceFilter.evaluate((input) => {
+            const rect = input.getBoundingClientRect();
+            return {
+              top: rect.top,
+              bottom: rect.bottom,
+              left: rect.left,
+              right: rect.right,
+              width: window.innerWidth,
+              height: window.innerHeight,
+            };
+          });
+          expect(filterViewport.top).toBeGreaterThanOrEqual(0);
+          expect(filterViewport.bottom).toBeLessThanOrEqual(
+            filterViewport.height,
+          );
+          expect(filterViewport.left).toBeGreaterThanOrEqual(0);
+          expect(filterViewport.right).toBeLessThanOrEqual(
+            filterViewport.width,
+          );
+          await interfaceFilter.uncheck();
+          await playwrightExpect(detailId).toHaveText(
+            "arcshape:IF-MOBILE-LONG-TITLE",
+          );
+          const lifecycleValue = page.locator(".explorer-detail dl dd").nth(1);
+          await lifecycleValue.scrollIntoViewIfNeeded();
+          const lifecycleViewport = await lifecycleValue.evaluate((value) => {
+            const rect = value.getBoundingClientRect();
+            return {
+              top: rect.top,
+              bottom: rect.bottom,
+              left: rect.left,
+              right: rect.right,
+              width: window.innerWidth,
+              height: window.innerHeight,
+            };
+          });
+          expect(lifecycleViewport.top).toBeGreaterThanOrEqual(0);
+          expect(lifecycleViewport.bottom).toBeLessThanOrEqual(
+            lifecycleViewport.height,
+          );
+          expect(lifecycleViewport.left).toBeGreaterThanOrEqual(0);
+          expect(lifecycleViewport.right).toBeLessThanOrEqual(
+            lifecycleViewport.width,
+          );
+          await playwrightExpect(
+            page.getByRole("button", { name: "Clear filters and reveal" }),
+          ).toBeVisible();
+          const revealFilters = page.getByRole("button", {
+            name: "Clear filters and reveal",
+          });
+          await revealFilters.scrollIntoViewIfNeeded();
+          const revealMetrics = await revealFilters.evaluate((button) => {
+            const style = getComputedStyle(button);
+            const rect = button.getBoundingClientRect();
+            return {
+              fontSize: Number.parseFloat(style.fontSize),
+              minHeight: Number.parseFloat(style.minHeight),
+              scrollWidth: button.scrollWidth,
+              clientWidth: button.clientWidth,
+              scrollHeight: button.scrollHeight,
+              clientHeight: button.clientHeight,
+              viewport: {
+                top: rect.top,
+                bottom: rect.bottom,
+                left: rect.left,
+                right: rect.right,
+                width: window.innerWidth,
+                height: window.innerHeight,
+              },
+            };
+          });
+          expect(revealMetrics.fontSize).toBeCloseTo(24.96, 1);
+          expect(revealMetrics.minHeight).toBeGreaterThanOrEqual(44);
+          expect(revealMetrics.scrollWidth).toBeLessThanOrEqual(
+            revealMetrics.clientWidth,
+          );
+          expect(revealMetrics.scrollHeight).toBeLessThanOrEqual(
+            revealMetrics.clientHeight,
+          );
+          expect(revealMetrics.viewport.top).toBeGreaterThanOrEqual(0);
+          expect(revealMetrics.viewport.bottom).toBeLessThanOrEqual(
+            revealMetrics.viewport.height,
+          );
+          expect(revealMetrics.viewport.left).toBeGreaterThanOrEqual(0);
+          expect(revealMetrics.viewport.right).toBeLessThanOrEqual(
+            revealMetrics.viewport.width,
+          );
+          await page.screenshot({
+            path: join(
+              screenshotDirectory,
+              `${browserType === chromium ? "chromium" : "firefox"}-360-enlarged-filtered.png`,
+            ),
+            fullPage: true,
+          });
+
+          const closeDetails = page.getByRole("button", {
+            name: "Close details",
+          });
+          await revealFilters.scrollIntoViewIfNeeded();
+          await playwrightExpect(revealFilters).toBeVisible();
+          await revealFilters.click();
+          await playwrightExpect(detailId).toHaveText(
+            "arcshape:IF-MOBILE-LONG-TITLE",
+          );
+          await playwrightExpect(
+            page.locator(".explorer-detail dl"),
+          ).toContainText("current");
+          await closeDetails.scrollIntoViewIfNeeded();
+          await playwrightExpect(closeDetails).toBeVisible();
+          const closeViewport = await closeDetails.evaluate((button) => {
+            const rect = button.getBoundingClientRect();
+            return {
+              top: rect.top,
+              bottom: rect.bottom,
+              left: rect.left,
+              right: rect.right,
+              width: window.innerWidth,
+              height: window.innerHeight,
+            };
+          });
+          expect(closeViewport.top).toBeGreaterThanOrEqual(0);
+          expect(closeViewport.bottom).toBeLessThanOrEqual(
+            closeViewport.height,
+          );
+          expect(closeViewport.left).toBeGreaterThanOrEqual(0);
+          expect(closeViewport.right).toBeLessThanOrEqual(closeViewport.width);
+          await closeDetails.click();
+          await playwrightExpect(
+            page.locator(".explorer-detail h2"),
+          ).toHaveText("Choose a node");
+          await expect
+            .poll(() =>
+              page.evaluate(() =>
+                document.activeElement?.getAttribute("data-id"),
+              ),
+            )
+            .toBe("arcshape:IF-MOBILE-LONG-TITLE");
+          expect(await page.evaluate(() => location.hash)).not.toContain(
+            "IF-MOBILE-LONG-TITLE",
+          );
+        } finally {
+          await browser.close();
+        }
+      }
+    } finally {
+      server.close();
+      await once(server, "close");
+    }
+  }, 120_000);
 });
 
 async function makeFcoreRepository() {

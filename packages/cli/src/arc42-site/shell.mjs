@@ -562,7 +562,7 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-detail .detail-body .doc-body { max-height:23rem; overflow:auto; }
 .explorer-detail .detail-note { padding:.5rem; border-left:2px solid var(--accent); background:var(--raise); color:var(--muted); font-size:.75rem; }
 .explorer-actions { display:flex; flex-wrap:wrap; gap:.4rem; margin:.6rem 0; }
-.explorer-actions a,.explorer-actions button { min-height:2.2rem; display:inline-flex; align-items:center; padding:.35rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.78rem; cursor:pointer; }
+.explorer-actions a,.explorer-actions button,.explorer-detail button { min-height:2.2rem; display:inline-flex; align-items:center; padding:.35rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.78rem; cursor:pointer; }
 body.explorer-active .skip:focus { z-index:40; }
 @media (forced-colors: active) {
   .explorer-node rect,.explorer-tile,.explorer-actions a,.explorer-actions button { forced-color-adjust:auto; }

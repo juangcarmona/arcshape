@@ -45,7 +45,7 @@
 <!-- pdac:cite id="QR-READER-COMPREHENSION" digest="sha256:86bf1fb9e05ee4d39b753960248048d0e719eeca4d7081151c3bac8fad9f3b67" -->
 
 - [x] 5.1 Implement roving graph focus, activation, escape/close and explicit event ownership; document keys and verify predictable Tab exit, equivalent text relations and no narrative-key collisions or search cursor hijacking.
-- [ ] 5.2 Implement 768x1024 and 360x800 layouts with reachable filters and persistent detail/list routes; verify resize continuity, touch activation, long titles, enlarged text, return navigation and no page-wide overflow.
+- [x] 5.2 Implement 768x1024 and 360x800 layouts with reachable filters and persistent detail/list routes; verify resize continuity, touch activation, long titles, enlarged text, return navigation and no page-wide overflow.
 - [ ] 5.3 Verify rendered light/dark, forced-color, reduced-motion and dimmed-neighbor states; record screenshots and interaction/contrast evidence for 4.5:1 text and 3:1 interactive/focus cues without glow-only meaning.
 
 ## 6. Prepare protocol and integrate evidence

@@ -1,0 +1,40 @@
+{
+  "source": "43d1db0236608d1f20cf3cd00b4b5b7ccde8c55c",
+  "base": "e46773684b1ad7da8db0a36ada11ad8047682b49",
+  "prior5698": "not admitted; measured root font only and did not verify actual enlarged text",
+  "sourceReview": "Sol ready for whole task5.2 with existing tablet/resize/touch checks.",
+  "renderedRegression": "Clear filters and reveal stayed14px at200%; existing detail-action button styles now apply.",
+  "actualBrowsers": "Author focused actual Chromium and Firefox test passed.",
+  "claims": {
+    "task5_2": true,
+    "full6_2BrowserMatrix": false,
+    "performanceQualification": false,
+    "humanComprehension": false
+  },
+  "screenshots": [
+    {
+      "browserEngine": "chromium",
+      "file": "chromium-360-enlarged-filtered.png",
+      "sha256": "bd883a66560ccaf1f7a143a0e25a8bf56ab24183807e144f8ea395a4334a5078",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "rootTextSize": "200%",
+      "state": "synthetic long-title selected outside filters; enlarged reveal action visible",
+      "rootVisualReview": "Inspected both filtered-action images. Full title/identity/lifecycle/relation reachability is separately asserted by the actual browser test, not depicted in these two frames."
+    },
+    {
+      "browserEngine": "firefox",
+      "file": "firefox-360-enlarged-filtered.png",
+      "sha256": "e2514aaf9a8ebc810aa62634e73b26dc5ac520b185454465509dc6c81b845f12",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "rootTextSize": "200%",
+      "state": "synthetic long-title selected outside filters; enlarged reveal action visible",
+      "rootVisualReview": "Inspected both filtered-action images. Full title/identity/lifecycle/relation reachability is separately asserted by the actual browser test, not depicted in these two frames."
+    }
+  ]
+}
