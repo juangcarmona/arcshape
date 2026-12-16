@@ -11,10 +11,11 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { runConfluenceSync } from "../packages/cli/src/bin/confluence.mjs";
+import { runSync } from "../packages/cli/src/bin/sync.mjs";
 import { verifyProductProviderCitations } from "../packages/cli/src/product-provider-v1.mjs";
 
 const packageRoot = resolve(
@@ -344,6 +345,49 @@ describe("export provenance observations", () => {
     expect(html).toContain("unresolved → FR-EXPORT-UNRESOLVED");
     expect(html).not.toContain("<!-- pdac:cite");
     expect(html).not.toContain("ArcShape must help maintainers");
+    expect(await readFile(join(root, consumerPath))).toEqual(sourceBytes);
+
+    const vault = join(root, "vault");
+    await mkdir(vault);
+    const vaultExport = await runSync([
+      "obsidian",
+      "--vault",
+      vault,
+      "--include",
+      consumerPath,
+      "--include-product",
+    ]);
+    expect(vaultExport.exitCode).toBe(0);
+    const vaultTarget = join(vault, "Architecture", basename(root));
+    const copiedConsumer = join(vaultTarget, "proposals/export-states.md");
+    const vaultProvenance = await readFile(
+      join(vaultTarget, "_arcshape-provenance.md"),
+      "utf8",
+    );
+    expect(await readFile(copiedConsumer)).toEqual(sourceBytes);
+    expect(vaultProvenance).toContain(
+      "| proposals/export-states.md | docs/proposals/export-states.md |",
+    );
+    expect(vaultProvenance).toContain(
+      "current / navigation current → arcshape:IF-EXPORT-CURRENT",
+    );
+    expect(vaultProvenance).toContain(
+      "stale / navigation current → arcshape:IF-EXPORT-STALE",
+    );
+    expect(vaultProvenance).toContain(
+      "missing / navigation unavailable → arcshape:IF-EXPORT-MISSING",
+    );
+    expect(vaultProvenance).toContain(
+      "unavailable / navigation current → arcshape:IF-EXPORT-UNAVAILABLE",
+    );
+    expect(vaultProvenance).toContain("current → FR-ARC42-DOCUMENTATION");
+    expect(vaultProvenance).toContain("stale → FR-CLI-COMMANDS");
+    expect(vaultProvenance).toContain("unresolved → FR-EXPORT-UNRESOLVED");
+    expect(vaultProvenance).toContain("Target limitations");
+    expect(vaultProvenance).toContain(
+      "does not implement qualified ArcShape Explorer routes",
+    );
+    expect(vaultProvenance).not.toContain("ArcShape must help maintainers");
     expect(await readFile(join(root, consumerPath))).toEqual(sourceBytes);
 
     const defaultWithProvider = await sync("default");

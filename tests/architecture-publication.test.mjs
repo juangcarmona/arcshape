@@ -1686,9 +1686,29 @@ describe("generated publication contract", () => {
       ),
     );
     expect(generatedPin.ok).toBe(true);
+    const currentPin = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [
+          join(repository, "packages/cli/src/bin/arcshape.mjs"),
+          "citations",
+          "create",
+          "--root",
+          root,
+          "--id",
+          "BLK-reservation",
+          "--consumer",
+          consumerPath,
+          "--format",
+          "json",
+        ],
+        { cwd: root, encoding: "utf8" },
+      ),
+    );
+    expect(currentPin.ok).toBe(true);
     await writeFile(
       join(root, consumerPath),
-      `# Synthetic stale citation review\n\n${generatedPin.text}\n`,
+      `# Synthetic citation state review\n\n${generatedPin.text}\n${currentPin.text}\n`,
     );
     const interfacePath = join(
       root,
@@ -1724,6 +1744,12 @@ describe("generated publication contract", () => {
       expect.objectContaining({
         status: "stale",
         targetId: "arcshape:IF-RESERVE",
+      }),
+    );
+    expect(staleReport.citations).toContainEqual(
+      expect.objectContaining({
+        status: "current",
+        targetId: "arcshape:BLK-reservation",
       }),
     );
     const output = join(root, "published-folder");
@@ -1881,6 +1907,22 @@ describe("generated publication contract", () => {
     ).toBe(true);
     expect(JSON.parse(dataText).units).toEqual({});
     expect(manifest.coverage).toHaveProperty("citationStates");
+    const snapshotPublication = JSON.parse(dataText).publication;
+    for (const publication of [manifest, snapshotPublication]) {
+      expect(publication.coverage.citationStates.current).toBeGreaterThan(0);
+      expect(publication.coverage.citationStates.stale).toBeGreaterThan(0);
+      expect(
+        publication.nodes.find((node) => node.id === "arcshape:BLK-reservation")
+          .citations.states.current,
+      ).toBeGreaterThan(0);
+      expect(
+        publication.nodes.find((node) => node.id === "arcshape:IF-RESERVE")
+          .citations.states.stale,
+      ).toBe(1);
+    }
+    expect(snapshotPublication.coverage.citationStates).toEqual(
+      manifest.coverage.citationStates,
+    );
     expect(generatedHtml).toContain("script-src 'self'");
     expect(
       manifest.nodes.find((node) => node.id === "arcshape:ADR-0001").status,
