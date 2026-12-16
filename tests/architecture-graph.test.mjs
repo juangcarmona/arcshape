@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
+import { futimes } from "node:fs";
 import {
   cp,
   mkdtemp,
   mkdir,
+  open,
   readFile,
   readdir,
   rename,
   rm,
-  stat,
-  utimes,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -832,10 +832,20 @@ describe("architecture graph inventory and index", () => {
       const path = join(root, "docs/architecture/01-introduction/a.md");
       await writeFile(path, block("a"));
       const first = await compileArchitectureGraph(root);
-      const originalTime = (await stat(path)).mtime;
-      const before = (await readFile(path, "utf8")).replace("Body a", "Body b");
-      await writeFile(path, before);
-      await utimes(path, originalTime, originalTime);
+      const handle = await open(path, "r+");
+      try {
+        const originalTime = (await handle.stat()).mtime;
+        const original = await handle.readFile("utf8");
+        const updated = original.replace("Body a", "Body b");
+        await handle.write(updated, 0, "utf8");
+        await new Promise((resolve, reject) => {
+          futimes(handle.fd, originalTime, originalTime, (error) =>
+            error ? reject(error) : resolve(),
+          );
+        });
+      } finally {
+        await handle.close();
+      }
       const second = await compileArchitectureGraph(root);
       expect(first.graph.inventory[0].bytes).toBe(
         second.graph.inventory[0].bytes,

@@ -1,14 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  cp,
-  mkdtemp,
-  mkdir,
-  readFile,
-  rm,
-  stat,
-  utimes,
-  writeFile,
-} from "node:fs/promises";
+import { futimes } from "node:fs";
+import { cp, mkdtemp, mkdir, open, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -72,17 +64,26 @@ async function run(root) {
 }
 
 async function sameSizeEdit(path, replacement) {
-  const before = await stat(path);
-  const content = await readFile(path, "utf8");
-  const updated = content.replace(
-    /authored (?:synthetic|fictional|imaginary) contract example/,
-    replacement,
-  );
-  if (updated === content) throw new Error("Race marker was not found.");
-  if (Buffer.byteLength(updated) !== Buffer.byteLength(content))
-    throw new Error("Race edit must preserve source size.");
-  await writeFile(path, updated);
-  await utimes(path, before.atime, before.mtime);
+  const handle = await open(path, "r+");
+  try {
+    const before = await handle.stat();
+    const content = await handle.readFile("utf8");
+    const updated = content.replace(
+      /authored (?:synthetic|fictional|imaginary) contract example/,
+      replacement,
+    );
+    if (updated === content) throw new Error("Race marker was not found.");
+    if (Buffer.byteLength(updated) !== Buffer.byteLength(content))
+      throw new Error("Race edit must preserve source size.");
+    await handle.write(updated, 0, "utf8");
+    await new Promise((resolve, reject) => {
+      futimes(handle.fd, before.atime, before.mtime, (error) =>
+        error ? reject(error) : resolve(),
+      );
+    });
+  } finally {
+    await handle.close();
+  }
 }
 
 describe("architecture query source-change protocol", () => {
