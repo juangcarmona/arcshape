@@ -77,10 +77,10 @@ describe("C4 workflow examples", () => {
       "utf8",
     );
     for (const rule of [
-      "Ask the maintainer about external actors or intended boundaries that evidence cannot establish.",
+      "Ask the maintainer about external actors, boundaries or intent evidence cannot establish.",
       "Ground nodes and relationships in evidence.",
       "leave unrelated authored content unchanged",
-      "Run `arcshape site build` and inspect the rendered diagram.",
+      "`arcshape site diagrams --check`, build the reader (`arcshape site build`), and inspect generated output.",
     ])
       expect(skill).toContain(rule);
   });

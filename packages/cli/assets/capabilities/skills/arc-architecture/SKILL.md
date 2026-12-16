@@ -16,7 +16,7 @@ Use this standalone procedure; load a task reference only after choosing the tas
 5. Keep sessions bounded: use `arcshape session start`, `status`, `next`, and `mark` to track reviewed, excluded, pending and changed sources. Re-read changed evidence; do not claim repository-wide coverage while material work is pending.
 6. Validate applicable links and citations, then build and inspect the reader with `arcshape site build`. For diagrams run `arcshape site diagrams --check`; site builds do not rewrite canonical Markdown or diagram sources.
 
-Update architecture docs when a change affects system boundaries, component responsibilities or interfaces, important runtime paths, persistence or data ownership, security or identity, deployment, cross-cutting mechanisms, quality realization, or significant risk. Otherwise state that no architecture impact was found and why.
+Update architecture docs when a change affects system boundaries, component responsibilities or interfaces, important runtime paths, persistence or data ownership, security or identity, deployment, cross-cutting mechanisms, quality realization, or significant risk. Preserve accurate content and correct stale details; otherwise state that no architecture impact was found and why.
 
 ## Task routes
 
