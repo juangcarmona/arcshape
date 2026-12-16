@@ -351,6 +351,225 @@ describe("bounded architecture queries", () => {
     }
   });
 
+  it("reports complete, bounded, and changed evidence in decision context", async () => {
+    const root = await fixture();
+    const artifacts = join(root, "docs/architecture/f-core/artifacts");
+    const selectedFiles = [
+      "IF-RESERVE.md",
+      "BLK-reservation.md",
+      "ADR-0002.md",
+    ];
+    const evidencePath = "src/example.mjs";
+    const evidenceFile = join(root, evidencePath);
+    const initialEvidence = Buffer.from(
+      'export const example = "qualification fixture only";\n',
+    );
+    const changedEvidence = Buffer.from(
+      'export const example = "ordinary updated source";\n',
+    );
+    const pinnedDigest = `sha256:${createHash("sha256")
+      .update(initialEvidence)
+      .digest("hex")}`;
+    const evidenceDeclaration = `evidence:\n  - path: ${evidencePath}\n    digest: ${pinnedDigest}\n`;
+    const interfaceFile = join(artifacts, "IF-RESERVE.md");
+    const blockFile = join(artifacts, "BLK-reservation.md");
+    const decisionFile = join(artifacts, "ADR-0002.md");
+    try {
+      for (const entry of await readdir(artifacts))
+        if (!selectedFiles.includes(entry))
+          await rm(join(artifacts, entry), { recursive: true, force: true });
+      await mkdir(join(root, "src"), { recursive: true });
+      await writeFile(evidenceFile, initialEvidence);
+
+      const interfaceSource = (await readFile(interfaceFile, "utf8"))
+        .replace("owner: BLK-platform\n", "owner: BLK-reservation\n")
+        .replace(
+          "status: current\n",
+          `status: current\n${evidenceDeclaration}`,
+        );
+      expect(interfaceSource).not.toBe(await readFile(interfaceFile, "utf8"));
+      await writeFile(interfaceFile, interfaceSource);
+
+      const blockSource = (await readFile(blockFile, "utf8")).replace(
+        "part-of: BLK-platform\n",
+        "",
+      );
+      await writeFile(blockFile, blockSource);
+
+      const originalDecision = await readFile(decisionFile, "utf8");
+      const longDecisionSource = originalDecision
+        .replace("  - BLK-reservation\n  - IF-RESERVE\n", "  - IF-RESERVE\n")
+        .replace("supersedes:\n  - ADR-0000\n", "")
+        .replace("status: current\n", `status: current\n${evidenceDeclaration}`)
+        .replace(
+          /This decision \[supersedes ADR-0000\].*record-loss exposure\./,
+          "This is a synthetic qualification fixture, not evidence of human approval or runtime behavior.",
+        )
+        .concat(`\n\nQualification detail: ${"a".repeat(5000)}\n`);
+      expect(longDecisionSource).not.toBe(originalDecision);
+      await writeFile(decisionFile, longDecisionSource);
+
+      const authoredBytes = new Map(
+        await Promise.all(
+          selectedFiles.map(async (file) => [
+            file,
+            await readFile(join(artifacts, file)),
+          ]),
+        ),
+      );
+      const assertAuthoredBytesUnchanged = async (expected = authoredBytes) => {
+        for (const [file, bytes] of expected)
+          expect(await readFile(join(artifacts, file))).toEqual(bytes);
+      };
+      const runContext = async (maxBytes) => {
+        const args = [
+          "context",
+          "--id",
+          "IF-RESERVE",
+          "--purpose",
+          "decision",
+          "--format",
+          "json",
+          ...(maxBytes ? ["--max-bytes", String(maxBytes)] : []),
+        ];
+        return query(root, args);
+      };
+
+      const complete = await runContext();
+      expect(complete.exitCode, complete.error).toBe(0);
+      const completeData = JSON.parse(complete.output);
+      expect(Buffer.byteLength(complete.output, "utf8")).toBeLessThanOrEqual(
+        16_384,
+      );
+      expect(completeData.items.map(({ id }) => id)).toEqual([
+        "arcshape:ADR-0002",
+        "arcshape:BLK-reservation",
+        "arcshape:IF-RESERVE",
+      ]);
+      expect(completeData.items.every(({ body }) => body.length > 0)).toBe(
+        true,
+      );
+      expect(completeData.items[0].body).toContain("Qualification detail:");
+      expect(completeData.omissions.count).toBe(0);
+      expect(completeData.coverage).toMatchObject({
+        reviewComplete: true,
+        unknownApplicabilityCount: 0,
+        unclassifiedSourcesCount: 0,
+        filteredRequiredCount: 0,
+      });
+      expect(completeData.requiredProductBindings).toBeUndefined();
+      expect(completeData.coverage.requiredProductBindings).toBeUndefined();
+      expect(completeData.productProvider.state).toBe("not-requested");
+      expect(
+        completeData.items.flatMap(({ evidence = [] }) => evidence),
+      ).toContainEqual({
+        path: evidencePath,
+        state: "current-by-pin",
+        expected: pinnedDigest,
+        actual: pinnedDigest,
+      });
+      expect(
+        completeData.items.find(({ id }) => id === "arcshape:ADR-0002")
+          .evidence,
+      ).toContainEqual({
+        path: evidencePath,
+        state: "current-by-pin",
+        expected: pinnedDigest,
+        actual: pinnedDigest,
+      });
+      expect(
+        completeData.items.find(({ id }) => id === "arcshape:IF-RESERVE")
+          .evidence,
+      ).toContainEqual({
+        path: evidencePath,
+        state: "current-by-pin",
+        expected: pinnedDigest,
+        actual: pinnedDigest,
+      });
+      await assertAuthoredBytesUnchanged();
+
+      const bounded = await runContext(4096);
+      expect(bounded.exitCode, bounded.error).toBe(0);
+      expect(Buffer.byteLength(bounded.output, "utf8")).toBeLessThanOrEqual(
+        4096,
+      );
+      const boundedData = JSON.parse(bounded.output);
+      expect(boundedData.diagnostics ?? []).not.toContainEqual(
+        expect.objectContaining({ code: "BUDGET_TOO_SMALL" }),
+      );
+      expect(boundedData.items.map(({ id }) => id)).toEqual([
+        "arcshape:BLK-reservation",
+        "arcshape:IF-RESERVE",
+      ]);
+      expect(boundedData.omissions.count).toBe(1);
+      expect(boundedData.omissions.reason).toBe(
+        "whole-unit-too-large-or-budget",
+      );
+      expect(boundedData.coverage.reviewComplete).toBe(false);
+      await assertAuthoredBytesUnchanged();
+
+      const originalSnapshot = completeData.snapshot;
+      await writeFile(evidenceFile, changedEvidence);
+      const changed = await runContext();
+      expect(changed.exitCode, changed.error).toBe(0);
+      const changedData = JSON.parse(changed.output);
+      const changedDigest = `sha256:${createHash("sha256")
+        .update(changedEvidence)
+        .digest("hex")}`;
+      expect(changedData.snapshot).toBe(originalSnapshot);
+      expect(changedData.sourceSnapshotFreshness).toBe(
+        "verified-before-emission",
+      );
+      expect(changedData.coverage.reviewComplete).toBe(false);
+      for (const id of ["arcshape:ADR-0002", "arcshape:IF-RESERVE"])
+        expect(
+          changedData.items.find((item) => item.id === id).evidence,
+        ).toContainEqual({
+          path: evidencePath,
+          state: "changed",
+          expected: pinnedDigest,
+          actual: changedDigest,
+        });
+      expect(await readFile(evidenceFile)).toEqual(changedEvidence);
+      await assertAuthoredBytesUnchanged();
+
+      await writeFile(evidenceFile, initialEvidence);
+      const unpinnedSource = longDecisionSource.replace(
+        `    digest: ${pinnedDigest}\n`,
+        "",
+      );
+      expect(unpinnedSource).not.toBe(longDecisionSource);
+      await writeFile(decisionFile, unpinnedSource);
+      const unpinnedBytes = new Map(authoredBytes);
+      unpinnedBytes.set("ADR-0002.md", Buffer.from(unpinnedSource));
+      const unpinned = await runContext();
+      expect(unpinned.exitCode, unpinned.error).toBe(0);
+      const unpinnedData = JSON.parse(unpinned.output);
+      expect(unpinnedData.coverage.reviewComplete).toBe(false);
+      expect(
+        unpinnedData.items.find(({ id }) => id === "arcshape:ADR-0002")
+          .evidence,
+      ).toContainEqual({
+        path: evidencePath,
+        state: "unverified",
+        actual: pinnedDigest,
+      });
+      expect(
+        unpinnedData.items.find(({ id }) => id === "arcshape:IF-RESERVE")
+          .evidence,
+      ).toContainEqual({
+        path: evidencePath,
+        state: "current-by-pin",
+        expected: pinnedDigest,
+        actual: pinnedDigest,
+      });
+      await assertAuthoredBytesUnchanged(unpinnedBytes);
+      expect(await readFile(evidenceFile)).toEqual(initialEvidence);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("keeps proposal impact on the existing verified query path", async () => {
     const root = await fixture();
     const sourcePath = join(
