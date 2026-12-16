@@ -32,6 +32,7 @@ vi.mock("node:child_process", async (importOriginal) => {
 });
 import { verifyProductCitations } from "../packages/cli/src/bin/product-citations.mjs";
 import { runValidate } from "../packages/cli/src/bin/validate.mjs";
+import { compileArchitectureGraph } from "../packages/cli/src/architecture-artifacts/graph.mjs";
 import {
   expandProductContext,
   resolveProductMetadata,
@@ -469,6 +470,53 @@ setInterval(() => {}, 1000);
     });
   }, 15_000);
 
+  it("supports the explicit repository-root consumer through the API and compatibility wrapper", async () => {
+    const root = await makeRepository(true);
+    await writeCitation(root, "FR-ARC42-DOCUMENTATION");
+
+    const direct = await assertReadOnly(root, () =>
+      verifyProductProviderCitations({
+        root,
+        consumer: ".",
+        cliPath: productShapeCliPath,
+      }),
+    );
+    const wrapped = await assertReadOnly(root, () =>
+      verifyProductCitations({
+        repositoryRoot: root,
+        docsDir: root,
+        productShapeCliPath,
+      }),
+    );
+
+    expect(direct).toMatchObject({
+      availability: "available",
+      referenceState: "current",
+      report: { targets: ["."] },
+    });
+    expect(wrapped).toMatchObject({
+      status: "verified",
+      citations: [expect.objectContaining({ id: "FR-ARC42-DOCUMENTATION" })],
+    });
+    for (const consumer of [
+      "",
+      "./docs",
+      "docs/./architecture",
+      "docs/../architecture",
+      "docs//architecture",
+      "docs\\architecture",
+      resolve(root, "docs/architecture"),
+    ]) {
+      expect(
+        await verifyProductProviderCitations({
+          root,
+          consumer,
+          cliPath: productShapeCliPath,
+        }),
+      ).toMatchObject({ cause: "invalid-request" });
+    }
+  }, 20_000);
+
   it("qualifies a valid draft overlay while public reads preserve baseline provenance and all filesystem paths", async () => {
     const root = await makeRepository(true);
     await createDraftOverlay(root);
@@ -605,6 +653,30 @@ setInterval(() => {}, 1000);
     expect(result.report.citations.map(({ id }) => id).sort()).toEqual(
       references.map(({ id }) => id).sort(),
     );
+    const graph = await compileArchitectureGraph(root);
+    expect(graph.diagnostics).toEqual([]);
+    const typed = graph.graph.nodes.filter(({ localId }) =>
+      references.some(({ localId: id }) => id === localId),
+    );
+    expect(
+      typed
+        .map(({ localId, type }) => [localId, type])
+        .sort(([left], [right]) => left.localeCompare(right)),
+    ).toEqual([
+      ["CON-PROVIDER-PERMISSION", "constraint"],
+      ["CTX-PRODUCT-BOUNDARY", "context-definition"],
+      ["PART-PRODUCT-PROVIDER", "participant"],
+      ["QA-BOUNDED-PROVIDER-READ", "quality-scenario"],
+      ["SH-PROVIDER-ADAPTER", "stakeholder"],
+    ]);
+    expect(
+      typed.find(({ localId }) => localId === "CTX-PRODUCT-BOUNDARY").metadata[
+        "product-ref"
+      ],
+    ).toEqual({
+      provider: "productshape",
+      id: "TERM-ARCHITECTURE-DOCUMENTATION",
+    });
     expect(await readFile(navigationPath, "utf8")).toBe(navigationBefore);
     const allocation = await readFile(
       join(
@@ -620,24 +692,27 @@ setInterval(() => {}, 1000);
     expect(allocation).toContain("owns bounded invocation");
 
     const standalone = await makeRepository(false, { permission: true });
+    const typedPaths = [
+      ...references.map(({ file }) => file),
+      "docs/architecture/05-building-block-view/provider-adapter.md",
+      "docs/architecture/05-building-block-view/product-correspondence.md",
+    ];
+    for (const relativePath of typedPaths) {
+      const target = join(standalone, relativePath);
+      await mkdir(dirname(target), { recursive: true });
+      await writeFile(target, await readFile(join(root, relativePath), "utf8"));
+    }
+    const nativeBefore = await compileArchitectureGraph(standalone);
+    expect(nativeBefore.diagnostics).toEqual([]);
+    const nativeIdsBefore = nativeBefore.graph.nodes
+      .map(({ localId }) => localId)
+      .sort();
     const retainedPath = join(
       standalone,
       "docs",
       "architecture",
       "05-building-block-view",
       "product-correspondence.md",
-    );
-    await writeFile(
-      retainedPath,
-      await readFile(
-        join(
-          root,
-          "docs",
-          "architecture",
-          "05-building-block-view",
-          "product-correspondence.md",
-        ),
-      ),
     );
     const retained = await readFile(retainedPath, "utf8");
     const unavailable = await verifyProductProviderCitations({
@@ -649,8 +724,27 @@ setInterval(() => {}, 1000);
       cause: "provider-absent",
     });
     expect(await readFile(retainedPath, "utf8")).toBe(retained);
-    expect(retained).toContain("pdac:cite id=");
-    expect(retained).not.toContain("## Product definition copy");
+    expect(retained).toContain("predefined fixture links");
+    expect(retained).not.toContain("product definition copy");
+    const nativeAfter = await compileArchitectureGraph(standalone);
+    expect(nativeAfter.diagnostics).toEqual([]);
+    expect(
+      nativeAfter.graph.nodes.map(({ localId }) => localId).sort(),
+    ).toEqual(nativeIdsBefore);
+    expect(
+      nativeAfter.graph.nodes.filter(({ localId }) =>
+        references.some(({ localId: id }) => id === localId),
+      ),
+    ).toHaveLength(5);
+    for (const node of nativeAfter.graph.nodes.filter(({ localId }) =>
+      references.some(({ localId: id }) => id === localId),
+    )) {
+      expect(node.bodyByteRange).toBeTruthy();
+      expect(node.metadata).not.toHaveProperty("body");
+      const body = await readFile(join(standalone, node.source), "utf8");
+      expect(body).toContain("pdac:cite id=");
+      expect(body).toBe(await readFile(join(root, node.source), "utf8"));
+    }
   }, 30_000);
 });
 
@@ -854,53 +948,129 @@ Approval, applying the change, or accepting a new product baseline.
 }
 
 async function emitReviewedCorrespondence(root) {
-  const directory = join(
-    root,
-    "docs",
-    "architecture",
-    "05-building-block-view",
-  );
   const mappings = [
     [
       "CTX-PRODUCT-BOUNDARY",
       "TERM-ARCHITECTURE-DOCUMENTATION",
-      "The product term supplies meaning; the local context keeps its architecture identity.",
+      "context-definition",
+      "03-context-and-scope",
+      "Documentation product boundary",
+      "A local context with an explicit reference to product-owned terminology.",
+      [
+        "category: capability",
+        "product-ref:",
+        "  provider: productshape",
+        "  id: TERM-ARCHITECTURE-DOCUMENTATION",
+      ],
+      "This context preserves the architecture boundary while linking to product-owned terminology.",
     ],
     [
       "CON-PROVIDER-PERMISSION",
       "CON-STANDALONE-ARCHITECTURE",
-      "The product constraint informs standalone behavior; this local constraint retains the provider permission boundary.",
+      "constraint",
+      "02-constraints",
+      "Explicit provider access constraint",
+      "The adapter is read-only and requires an explicit selected consumer request.",
+      [
+        'statement: "Provider calls require an explicit request and cannot change native architecture results."',
+      ],
+      "This architecture constraint retains local permission and failure behavior.",
     ],
     [
       "SH-PROVIDER-ADAPTER",
       "FR-PRODUCT-DEFINITION-LINKS",
-      "The product requirement informs integration; this local solution approach allocates process ownership.",
+      "stakeholder",
+      "05-building-block-view",
+      "Provider integration stakeholder",
+      "The stakeholder needs independently traceable architecture and product references.",
+      ["concerns: [BLK-PROVIDER-ADAPTER]"],
+      "This stakeholder concern belongs to the architecture integration context.",
     ],
     [
       "PART-PRODUCT-PROVIDER",
       "ACT-REPOSITORY-MAINTAINER",
-      "The product actor is cited as an external participant source; the architecture participant remains distinct.",
+      "participant",
+      "03-context-and-scope",
+      "Product definition provider",
+      "The product provider remains an external system at the architecture boundary.",
+      [
+        "category: external-system",
+        'boundary: "Public CLI invocation within the explicitly selected repository."',
+      ],
+      "This participant describes only the architecture-side provider boundary.",
     ],
     [
       "QA-BOUNDED-PROVIDER-READ",
       "QR-ARCHITECTURE-QUERY-LATENCY",
-      "The product quality requirement is cited while this local quality scenario states its adapter boundary.",
+      "quality-scenario",
+      "10-quality-requirements",
+      "Bounded optional provider read",
+      "A selected provider read remains independently bounded by time and output.",
+      [
+        'stimulus: "A consumer explicitly requests one provider operation."',
+        'response: "ArcShape returns within finite process and output limits."',
+        "concerns:",
+        "  - CTX-PRODUCT-BOUNDARY",
+        "  - CON-PROVIDER-PERMISSION",
+      ],
+      "This local scenario covers the adapter's own bounded operation contract.",
     ],
   ];
-  const sections = [];
-  for (const [localId, id, note] of mappings) {
-    const marker = await emitPublicCitation(root, id);
-    sections.push(`### ${localId} → ${id}\n\n${note}\n\n${marker}`);
+  const artifacts = [];
+  for (const [
+    localId,
+    productId,
+    type,
+    section,
+    title,
+    summary,
+    familyFields,
+    body,
+  ] of mappings) {
+    const marker = await emitPublicCitation(root, productId);
+    const file = `docs/architecture/${section}/${localId.toLowerCase()}.md`;
+    const target = join(root, file);
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(
+      target,
+      [
+        "---",
+        `id: ${localId}`,
+        `type: ${type}`,
+        `title: ${JSON.stringify(title)}`,
+        `summary: ${JSON.stringify(summary)}`,
+        `arc42-section: "${section.slice(0, 2)}"`,
+        "status: current",
+        ...familyFields,
+        "---",
+        "",
+        `# ${title}`,
+        "",
+        body,
+        "",
+        marker,
+        "",
+      ].join("\n"),
+    );
+    artifacts.push({ localId, id: productId, file });
   }
+  const table = artifacts
+    .map(
+      ({ localId, id, file }) => `| \`${localId}\` | \`${id}\` | \`${file}\` |`,
+    )
+    .join("\n");
   await writeFile(
-    join(directory, "product-correspondence.md"),
-    `# Reviewed synthetic correspondence\n\nThis test mapping is maintainer-reviewed fixture data. It does not declare approval, automatic semantic identity, or a duplicate product definition.\n\n${sections.join("\n\n")}\n`,
+    join(
+      root,
+      "docs/architecture/05-building-block-view/product-correspondence.md",
+    ),
+    `# Synthetic product correspondence\n\nThese predefined fixture links exercise distinct architecture artifacts and product citations. They are not evidence that a real adopter has reviewed or approved the correspondence, and they contain no copied product bodies.\n\n| Architecture artifact | Product identity | Typed source |\n| --- | --- | --- |\n${table}\n`,
   );
   await writeFile(
-    join(directory, "provider-adapter.md"),
+    join(root, "docs/architecture/05-building-block-view/provider-adapter.md"),
     `---\nid: BLK-PROVIDER-ADAPTER\ntype: building-block\ntitle: Optional ProductShape adapter\nsummary: Owns bounded invocation and projection of public provider results.\narc42-section: "05"\nstatus: current\nresponsibility: The architecture component owns bounded invocation and result projection.\n---\n\nThe local allocation stays meaningful if the external provider disappears.\n`,
   );
-  return mappings.map(([localId, id]) => ({ localId, id }));
+  return artifacts;
 }
 
 async function emitPublicCitation(root, id) {

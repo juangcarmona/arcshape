@@ -53,7 +53,7 @@ pdac-scope: cited
 <!-- pdac:cite id="BR-PRODUCT-DEFINITION-AUTHORITY" digest="sha256:8d9b3498c0c04f5546618e31fe405629dc9d08183c03d72d4d1af5f50cf182ba" -->
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
 
-- [x] 3.4 Connect admitted graph/citation consumers and publish extension examples for context/validation/impact/publication through the single adapter; verify native results stay usable when optional product checks fail, references preserve namespace/source/status and no independent resolver or mandatory ProductShape runtime dependency is introduced.
+- [ ] 3.4 Connect the downstream graph/citation consumers for context, validation, impact and publication through the single adapter; verify their native results and provider references after those owning integrations are implemented.
 
 <!-- pdac:cite id="FR-PRODUCT-DEFINITION-LINKS" digest="sha256:74009436847602c7b25d8c5760d174ba41daf45dd7b0895ae0b9929c123d45fe" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
@@ -66,7 +66,7 @@ pdac-scope: cited
 <!-- pdac:cite id="FR-PRODUCT-DEFINITION-LINKS" digest="sha256:74009436847602c7b25d8c5760d174ba41daf45dd7b0895ae0b9929c123d45fe" -->
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
 
-- [x] 4.2 Exercise the actual packed core with ProductShape absent and exact qualified 0.26.0 integration present; verify supported public exports/commands, absence of hidden installation/network/default-provider work and source/report byte bounds. Record actual Windows results separately from Linux regression coverage.
+- [ ] 4.2 Exercise the actual packed core both with ProductShape absent and exact qualified 0.26.0 integration present; verify supported public exports/commands, absence of hidden installation/network/default-provider work and source/report byte bounds. Record actual Windows results separately from Linux regression coverage.
 
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
 <!-- pdac:cite id="FR-PRODUCT-DEFINITION-LINKS" digest="sha256:74009436847602c7b25d8c5760d174ba41daf45dd7b0895ae0b9929c123d45fe" -->
@@ -79,11 +79,11 @@ pdac-scope: cited
 
 ## Qualification evidence
 
-- Provider tests: 23/23 pass, including actual qualified public CLI integration, absent/disabled behavior, read-only inventories, failure mapping and inherited-pipe timeout settlement.
+- Provider tests: 24/24 pass after the root-scope and typed-correspondence regressions, including actual qualified public CLI calls, absent/disabled behavior, read-only inventories, failure mapping and inherited-pipe timeout settlement.
 - Format, ESLint, TypeScript, build and generated architecture-schema checks pass.
 - The prescribed full `npm run verify` reached tests but exited nonzero: 375/379 passed; four existing 5-second test timeouts occurred in the standalone architecture citation CLI, two Confluence sync cases and explicit example-root reader case. The exact run is recorded at `/tmp/arcshape-135-verify-final.log`; these timeout failures are not reported as passing checks.
 - `prodshape citations verify --provider openspec`: 47 documents, 47 current (44 bound, 3 exempt, 0 unclassified); 402 citations current, 0 stale/tampered/unresolved.
-- Actual Windows execution, Sol source admission, final candidate qualification and release qualification remain pending.
+- The package smoke test proves packed-core import and operation with the provider absent; it does not combine the packed core with the exact installed provider. Thus 4.2 remains unchecked. Actual Windows execution, downstream 3.4 consumer integration, Sol source admission, final candidate qualification and release qualification remain pending.
 
 ## Workflow follow-up
 

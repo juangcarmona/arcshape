@@ -588,9 +588,12 @@ function validConsumer(consumer) {
   return (
     typeof consumer === "string" &&
     consumer.length > 0 &&
-    !isAbsolute(consumer) &&
-    !consumer.includes("\\") &&
-    !consumer.split("/").some((part) => !part || part === "." || part === "..")
+    (consumer === "." ||
+      (!isAbsolute(consumer) &&
+        !consumer.includes("\\") &&
+        !consumer
+          .split("/")
+          .some((part) => !part || part === "." || part === "..")))
   );
 }
 function positiveFinite(value) {
