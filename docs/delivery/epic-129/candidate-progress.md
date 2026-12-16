@@ -61,10 +61,10 @@ snapshot output. These results establish source and output consistency at that
 revision; the large generated representations and current performance limits
 remain visible in the evidence.
 
-Native task reconciliation records graph 23/28, Explorer 12/16, publication 6/14, exports 11/13 and final
+Native task reconciliation records graph 26/28, Explorer 12/16, publication 7/14, exports 11/13 and final
 qualification preparation 3/3. Final qualification remains 0/3 and real reader
 sessions remain 0/6. The eight Explorer browser/transport journeys and the actual packed native/Mermaid
-compatibility case pass. Remaining publication and export criteria stay explicit.
+compatibility case pass. The legacy diagram-bearing reader journey and nine proposal-guard cases also pass after Sol review. Graph acceptance now includes full F-CORE determinism, unchanged interface move/deletion and cache-built/untracked-source discovery. Remaining publication and export criteria stay explicit.
 
 At public `c99abe2`, Linux and macOS pass with Node 22 and 24. Linux runs all
 655 tests. The Close/search fixture correction is verified on both macOS jobs.
@@ -76,6 +76,9 @@ causes the delay; no deadline or required test changes. Hosted results remain
 necessary. CodeQL, Security, Assurance, product model, repository conventions and
 portal checks pass at `c99abe2`. Safari/WebKit remains excluded by owner choice.
 
+- [Graph acceptance and read-only stale-cache discovery](../issue-132/evidence/a03-functional-b12f1fb/review.json).
+- [Proposal guard failures and unchanged current publication](../issue-132/evidence/proposal-guards-b5dee85/review.json).
+- [Legacy diagram-bearing reader and search journeys](../issue-139/evidence/legacy-reader-8fef0b6/review.json).
 - [Complete Explorer browser/transport journeys and rendered states](../issue-140/evidence/transport-matrix-fd0aeb7/review.json).
 - [Actual packed legacy native/Mermaid compatibility](../issue-139/evidence/legacy-diagrams-22c6cdb/review.json).
 - [Ordinary export/publication compatibility and outside-layout limits](../issue-141/evidence/export-compatibility-2d7b880/review.json).
@@ -85,7 +88,7 @@ portal checks pass at `c99abe2`. Safari/WebKit remains excluded by owner choice.
 - [Guarded marker-free parsing, paired comparison and actual packed smoke](evidence/citation-marker-3cab2f0/review.json).
 - [Full installed S/L publication and body accounting](evidence/full-publication-817b9a2.json).
 - [Complete snapshot/folder unit reconciliation](evidence/snapshot-folder-reconciliation-f8d23e4.json).
-- [Current static, native and product citation checks](evidence/prepublish-b1a0e88/review.json).
+- [Current static, native and product citation checks](evidence/prepublish-8634349/review.json).
 - [Reviewed Windows fixture repair and focused results](evidence/windows-375be8a/review.json).
 - [Independent rendered states and both-engine results](../issue-140/evidence/rendered-state-bbc6b06/review.json).
 - [Hosted 3b2 checkpoint and remaining Windows failures](evidence/hosted-3b2-checkpoint.json).

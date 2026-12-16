@@ -29,7 +29,7 @@
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 
 - [ ] 3.1 Implement metadata-first folder body resources with a fixed generated registry, safe script/JSON encoding and source allowlist; document the transport and verify no full body corpus loads before selection and no unknown path can be requested.
-- [ ] 3.2 Adapt narrative and artifact detail routes to the same unit resources and add readable self-contained artifact/list/detail fallback; verify existing reader/search/source/diagram routes and readable compatibility/no-script behavior, and report every complete generated body representation and its bytes.
+- [x] 3.2 Adapt narrative and artifact detail routes to the same unit resources and add readable self-contained artifact/list/detail fallback; verify existing reader/search/source/diagram routes and readable compatibility/no-script behavior, and report every complete generated body representation and its bytes.
 - [ ] 3.3 Add qualified-ID routing and allowlisted unit resolution under file and non-root static hosting; verify unchanged identity after source moves, encoded IDs, missing routes, traversal-like fragments, resource failure/retry and Back/Forward compatibility.
 
 ## 4. Qualify observation and publication safety
@@ -62,3 +62,5 @@
 - Integrate reviewed source only in the isolated candidate while #142/#143 eligibility is pending; no feature release-line merge or publication is implied.
 
 Task 2.1 was admitted after Sol reviewed `22c6cdb` and root passed the actual packed CLI smoke in 87.36 seconds. [The current A11 map](../../../docs/delivery/issue-139/current-a11-evidence-map.md) combines the prior F-CORE identity/edge/citation oracle with a real legacy section containing native Archify and explicitly selected Mermaid rendering, without synthetic graph topology. Task 3.2 retains its separate diagram-bearing reader interaction criteria.
+
+Task 3.2 is admitted after Sol reviewed `8fef0b68` and the integrated diagram-bearing legacy reader journey passed in Chromium and Firefox. [Results and boundaries](../../../docs/delivery/issue-139/evidence/legacy-reader-8fef0b6/review.json) bind search, artifact detail, nested native viewer, Mermaid and readable no-script output; earlier source-link tests and historical S/L accounting supply the remaining distinct evidence.

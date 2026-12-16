@@ -41,15 +41,15 @@
 ## 5. Add guarded virtual proposals
 
 - [x] 5.1 Bind proposal guards to the admitted #134 pure helper at `535ae41` (normalized whole-byte `Uint8Array`, SHA-256 v1, 64 lowercase hexadecimal characters); verify its vectors and do not wait for or implement the full verifier.
-- [ ] 5.2 Implement complete-file proposal parsing and explicit replacement, addition, and removal guards using the admitted #134 digest contract; verify missing, stale, duplicate, conflicting, unused, malformed, and overlapping guards return located failures.
+- [x] 5.2 Implement complete-file proposal parsing and explicit replacement, addition, and removal guards using the admitted #134 digest contract; verify missing, stale, duplicate, conflicting, unused, malformed, and overlapping guards return located failures.
 - [x] 5.3 Build a separate virtual graph, strip proposal-only guards from artifact validation while retaining source locations, and recheck bases before returning; verify current graph bytes and source files remain unchanged.
-- [ ] 5.4 Verify additions require absence, same-layer IDs collide, replacements preserve qualified identity only when explicitly guarded, and default graph/publication selection remains current.
+- [x] 5.4 Verify additions require absence, same-layer IDs collide, replacements preserve qualified identity only when explicitly guarded, and default graph/publication selection remains current.
 - [x] 5.5 Repair the actual canonical F-CORE proposal/lifecycle defect using the full coherent validation universe before explicit current/proposed selection. Verify empty and valid guarded IF-RESERVE overlays preserve current ADR-0002 superseding superseded ADR-0000 and distinct proposed ADR-0001, while actual referenced-target removal and stale/duplicate guards still fail. Exercise filtered and unfiltered inputs, real validate/impact consumers, effective citation scope and full Git/cache/saved-state immutability without changing authored history or promoting lifecycle. Evidence: canonical F-CORE graph regression covers filtered/unfiltered empty and guarded overlays, retained lifecycle/history, referenced removal and stale guard; public `impact --proposal` and `runValidate --citations --proposal` report available provenance and the selected current/proposed citation scope. Independent acceptance probe passes 13 inventory/cache/overlay invariance cases, including unchanged saved Git/cache state.
 
 ## 6. Expose graph entrypoints and qualify integration
 
 - [x] 6.1 Add the graph/index API and command dispatch with per-command dynamic imports; verify a fresh cached metadata route avoids publication/browser dependencies while explicit compilation still loads its parser dependencies.
-- [ ] 6.2 Run graph, inventory, freshness, and overlay conformance suites over the admitted #130 fixtures; verify A03 acceptance assertions AC1–AC6 and AC8 have recorded evidence.
+- [x] 6.2 Run graph, inventory, freshness, and overlay conformance suites over the admitted #130 fixtures; verify A03 acceptance assertions AC1–AC6 and AC8 have recorded evidence.
 - [x] 6.3 Run repository-level compatibility checks for the existing validation, reader, and site build paths; verify no existing section or authored Markdown behavior regresses.
 - [ ] 6.4 After admission of the exact #142 A14-PERF-SEED revision, seed, manifests, and named measurement environment, run S/L index and query measurements; verify A03-AC7 reports source bytes, cache bytes, freshness status, and measured construction results without weakening correctness.
 
@@ -58,4 +58,8 @@
 - Review the implementation and evidence with the designated Sol reviewer; do not sync or archive before review.
 - Refresh ProductShape citations after any cited product artifact changes, and verify all current OpenSpec documents have valid scope declarations and current citations.
 
-Sol admitted implementation tasks 2.1–2.3, 3.1–3.3, 4.1–4.4, 5.1, 5.3, 6.1 and 6.3 after reviewing the source-bound [current graph evidence map](../../../docs/delivery/issue-132/current-task-evidence-map.md). The reference source `72009c7` and public `c99abe2` share tree `88deb6b5`; both Linux Node 22/24 suites pass all 655 tests. Tasks 1.1, 5.2, 5.4, 6.2 and 6.4 remain open for chronology, the remaining proposal cases, complete A03 acceptance and full performance qualification. No whole-issue or release eligibility claim follows.
+Sol admitted implementation tasks 2.1–2.3, 3.1–3.3, 4.1–4.4, 5.1, 5.3, 6.1 and 6.3 after reviewing the source-bound [current graph evidence map](../../../docs/delivery/issue-132/current-task-evidence-map.md). The reference source `72009c7` and public `c99abe2` share tree `88deb6b5`; both Linux Node 22/24 suites pass all 655 tests. At that checkpoint, tasks 1.1, 5.2, 5.4, 6.2 and 6.4 remained open for chronology, proposal cases, A03 acceptance and full performance qualification. No whole-issue or release eligibility claim follows.
+
+Tasks 5.2 and 5.4 are admitted after Sol reviewed `b5dee853` and the integrated nine-case guard suite passed. [Results and boundaries](../../../docs/delivery/issue-132/evidence/proposal-guards-b5dee85/review.json) preserve exact diagnostics, current-source immutability and unchanged default publication metadata.
+
+Task 6.2 is admitted after Sol reviewed `b12f1fb` and all three integrated A03 cases passed. [Exact results](../../../docs/delivery/issue-132/evidence/a03-functional-b12f1fb/review.json) complete AC1, AC2 and AC5 alongside the earlier AC3/AC4 and guarded-proposal AC6/AC8 evidence. Current progress is 26/28; tasks 1.1 and 6.4 remain open.

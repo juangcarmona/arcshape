@@ -1,0 +1,14 @@
+
+> test
+> vitest run tests/architecture-proposal-guard-contract.test.mjs --maxWorkers=2 --reporter=default --disableConsoleIntercept
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+ ✓ tests/architecture-proposal-guard-contract.test.mjs (9 tests) 817ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  13:46:04
+   Duration  1.43s (transform 205ms, setup 0ms, import 334ms, tests 817ms, environment 0ms)
+

@@ -1,0 +1,17 @@
+{
+  "repository": "juangcarmona/arcshape",
+  "repositoryId": 1421716074,
+  "workerRevision": "b5dee8536a259b84f10baba87da89b694920a427",
+  "integrationRevision": "ba14468100d98fed35be3a9da5d81b2c541e74fa",
+  "runtimeReference": "c4a6e91b5602d80c2326a32167e1b892eba9b3ba",
+  "runtimeChanges": false,
+  "result": "9 passed",
+  "rawLog": {
+    "path": "integrated.log",
+    "sha256": "f953b5f72b64b12b65ee99a488481770289f969564fa74cb054925def410d813"
+  },
+  "review": "Source/API review by Sol; whole graph tasks 5.2 and 5.4 admitted with earlier replacement/malformed/consumer coverage. Default-publication comparison covers metadata; authored bytes are checked separately.",
+  "limits": [
+    "Functional acceptance evidence; no broad security audit, S/L latency, human-reader or release qualification."
+  ]
+}

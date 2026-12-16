@@ -2,8 +2,7 @@
 
 This map supplements the historical [acceptance ledger](acceptance-ledger.md),
 which remains unchanged. It binds criteria to the executed evidence below and
-distinguishes partial proof from open qualification. OpenSpec task checkboxes
-remain unchanged pending review.
+distinguishes partial proof from open qualification. OpenSpec task admissions are recorded below with their distinct evidence.
 
 ## Evidence revisions
 
@@ -58,9 +57,7 @@ These records do not represent the later shell source or prove latency.
 ## Open criteria
 
 Task 2.1 is admitted after Sol source/oracle review and the actual packed pass;
-broader graph parity remains separately grounded in F-CORE. Task 3.2 remains
-open because the browser reader/search/source workflow has not been exercised
-with this actual diagram-bearing legacy content. The S/L records establish
+broader graph parity remains separately grounded in F-CORE. Task 3.2 is admitted after the [integrated legacy reader journey](evidence/legacy-reader-8fef0b6/review.json) passed in Chromium and Firefox and Sol reviewed its source. It covers both publication formats under file and non-root static hosting, section search, actual artifact search/detail, the nested native viewer and readable/no-script output. Folder native diagrams remain interactive and snapshot native diagrams static; hydrated figure HTML is intentionally format-specific. Existing source-link tests provide the generated Git URL assertions without an external-host navigation claim. The S/L records establish
 full-size folder/snapshot accounting and body parity for their bound revision,
 not selected-unit browsing on L or current-source byte totals. These limits are
 separate from #142 performance and human qualification.
