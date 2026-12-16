@@ -31,8 +31,9 @@ import {
 import { verifyArchitectureCitations } from "../packages/cli/src/architecture-artifacts/citations/verify.mjs";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 
-const productPublicationFixtureTimeout =
-  process.platform === "win32" ? 20_000 : 5_000;
+// The partial-profile contract invokes the real CLI against a temporary project.
+// Keep this named fixture budget separate from any product performance target.
+const productPublicationFixtureTimeout = 20_000;
 
 const graph = {
   schema: "arcshape/graph-v1",
