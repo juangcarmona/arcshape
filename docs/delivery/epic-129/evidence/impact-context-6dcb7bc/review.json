@@ -44,7 +44,7 @@
   },
   "behavior": {
     "impactFilters": "Previously accepted metadata filters did not restrict impact candidates. Each state's output now uses the shared matcher after traversal, retains intermediate path nodes and reports filteredCandidateCount. Canonically equivalent relation lists advance a real cursor; changed type/search return CURSOR_INVALID.",
-    "A08-AC1": "Both changed-interface and subsequent deletion comparisons assert the same independently authored before-only scenario/concept/current-ADR/quality/risk paths and native citation observations. Explicit depth3,100-item,65536-byte bounds avoid confusing intentional default-page omissions with missing dependencies.",
+    "A08-AC1": "Both changed-interface and subsequent deletion comparisons assert the same independently authored before-only scenario/concept/current-ADR/quality/risk paths. The deletion comparison also asserts native citation observations. Explicit depth3,100-item,65536-byte bounds avoid confusing intentional default-page omissions with missing dependencies.",
     "A08-AC3": "The call cycle terminates with stable located paths, depth and relation/type filtering, four retained alternatives and two explicit omissions. Filtering leaves the six intermediate connection candidates out while retaining their path steps.",
     "A08-AC4": "The earlier context-acceptance receipt binds the real shallow-clone/dirty-workspace preservation oracle; this complete query replay includes it.",
     "A04-AC2-4-8": "The earlier context-acceptance receipt binds deployment, complete interface-chain and isolated decision-body/evidence freshness oracles; this complete query replay includes them.",
