@@ -2,6 +2,8 @@
 
 ArcShape is an npm-installable deterministic CLI and a separately managed package of agent skills for creating and maintaining Markdown architecture documentation with [arc42](https://arc42.org/). Its generated reader site is designed for technical and non-technical readers.
 
+For an existing repository, start with the [short adoption guide](ADOPTION.md). It keeps package updates, agent capability updates and architecture migration as separate steps.
+
 Browse the [ArcShape architecture site](https://juangcarmona.github.io/arcshape/).
 
 ## Get started
@@ -56,6 +58,8 @@ Discovery returns at most twenty items by default. Larger results use a snapshot
 
 `--include-product` is an additional explicit request. It resolves only already-qualified ProductShape references on the current state through the public metadata adapter and the repository's separate `.arcshape/config.yaml` permission. Product history and proposal references are labeled unavailable or not evaluated; they are not inferred from today's model. Without that flag, impact does not load the provider.
 
+## Architecture validation
+
 Validate arc42 structure and local links. ProductShape checks are explicit and require an opt-in in `.arcshape/config.yaml`:
 
 ```sh
@@ -66,6 +70,8 @@ npx arcshape validate --proposal docs/proposals --remove arcshape:CTX-OLD \
 ```
 
 Compatibility mode preserves the legacy default layout and selects link and citation checks only when requested. Strict mode always checks local links and native `arcshape:cite` pins; ProductShape starts only with `--citations` and selected PDaC pins or typed `productshape` bindings. Without `--citations`, a selected product reference is reported as not requested (and fails strict mode); a typed binding without a PDaC pin remains visible as unverified. A stale ProductShape citation is a warning in compatibility mode and an error in strict mode. JSON output adds `schemaVersion: "arcshape/validation-v1"`, named checks, coverage and provenance while retaining the legacy fields.
+
+## Architecture upgrade and recovery
 
 Plan a bounded architecture adoption, then apply or roll it back explicitly:
 
@@ -82,9 +88,13 @@ Package versions, capability manifests and provider configuration remain managed
 
 An apply whose post-validation fails exits `1` with `status: "post-validation-failed"` and keeps its journal at `phase: "applied"`. It does not roll back automatically; inspect the report and use the explicit `--rollback` operation when the recorded target still matches the owned postcondition.
 
+If an apply stops between operations, keep the plan and journal together. Rerunning the same `--apply` plan resumes only when the journal, saved preimages, selected sources and target postconditions match the closed plan. If those checks fail, stop and inspect the reported conflict; do not edit or remove journal files to force recovery. Rollback is explicit and preserves targets whose bytes no longer match ArcShape's recorded postcondition.
+
 Section coverage uses the optional `section-profile` in `.arcshape/config.yaml`. Without it, validation expects all twelve legacy sections; with it, only declared sections are required, while observed unlisted sections and typed artifacts remain visible and validated. Typed artifact membership does not expand the declared section profile, and untyped narrative remains supported.
 
 `--proposal` validates a read-only architecture overlay. Repeat `--remove ID` for each removal; removals can be validated without a proposal directory, and `--expect-base ID=sha256-v1:<digest>` supplies the shared compiler's guarded-base digest. The validator does not apply proposal files or modify the source tree. With `--format json`, diagnostics include the graph, citation and provider status details.
+
+## Optional ProductShape checks and native citations
 
 ```yaml
 schema: arcshape/v1
@@ -106,7 +116,7 @@ The provider API is exported from `@arcshape/cli/product-provider-v1`. Calling `
 
 Context consumers use `expandProductContext` only after a selected product identity is requested. Validation and publication consumers can pass their selected consumer path to `verifyProductProviderCitations`; impact consumers can resolve already-qualified reference IDs with `resolveProductMetadata`. Those consumers must preserve availability and reference status in their own result and remain useful when provider access is disabled or unavailable. The adapter exposes no product graph, impact traversal or publication operation.
 
-Native architecture citations use a separate whole-file `arcshape:cite` marker and do not imply ProductShape approval or semantic validity. Create a stdout-only marker for a reviewed artifact, or verify configured Markdown consumers without changing files:
+Native architecture citations use a separate whole-file `arcshape:cite` marker and do not imply ProductShape approval or semantic validity. The `sha256-v1` digest converts CRLF and lone CR bytes to LF before hashing; it preserves all other bytes. Create a stdout-only marker for a reviewed artifact, or verify configured Markdown consumers without changing files:
 
 ```sh
 npx arcshape citations create --id IF-RESERVE --consumer docs/proposals/example.md
@@ -115,6 +125,19 @@ npx arcshape citations verify --consumer docs/proposals/example.md --format json
 ```
 
 Verification reports content-pin state separately from navigation-link state. It reads the configured architecture and consumer scope, includes all authored lifecycle statuses, and fails closed when sources change during a run. The reusable parser and verifier are exported from `@arcshape/cli/architecture-artifacts/citations`.
+
+## Reader, Explorer and exports
+
+Build the interactive reader with `npx arcshape site build --format interactive`. Its Explorer route is `#/explorer`. Reader/Explorer qualification remains tracked separately. The Explorer is a local interactive view over the published architecture graph. It does not publish or export an interactive graph to Obsidian or Confluence; those exports contain Markdown and provenance, with target-specific link and sanitization limits described below.
+
+The reader has two publication formats:
+
+| Format               | Output                                                                                     | Use                                                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `snapshot` (default) | One self-contained HTML file. It opens from `file://` and can be copied to static hosting. | Use `--site-base /project/architecture/` when hosted below the domain root. The base must begin and end with `/`.                |
+| `interactive`        | A complete directory of HTML, data and local assets.                                       | Copy the whole generated directory to static hosting. Use `--site-base` for its hosted path; the Explorer route is `#/explorer`. |
+
+For example, `npx arcshape site build --format interactive --out _site/architecture --site-base /project/architecture/` builds a directory for a non-root static route. Site generation reads the selected architecture tree; it does not change authored files. `.arcshape/config.yaml` owns configured architecture/consumer roots, exclusions, section coverage and optional provider permission. `.arcshape/cache/index-v2.json` is a derived graph cache, not architecture authority. The `validate --proposal` and `impact --proposal` options evaluate guarded overlays without writing or promoting proposal files.
 
 Start a local analysis session and ask for its next bounded evidence round:
 

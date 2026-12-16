@@ -4,7 +4,7 @@
 
 ## Context
 
-The candidate is intentionally isolated from main under docs/delivery/epic-129/release-isolation.md. Existing publish.yml has protected stable publication and a manual stable recovery path. pre.json prevents the automatic stable publish condition but does not implement a prerelease publisher; the manual recovery operation explicitly selects stable. This change documents and replays adoption/release evidence; it does not modify release protections or create a new publishing channel.
+The candidate is intentionally isolated from main under docs/delivery/epic-129/release-isolation.md. Existing `publish.yml` has protected stable publication and a manual stable recovery path. When `.changeset/pre.json` exists, push-triggered release selection chooses prerelease mode, but this workflow has no prerelease publish job; the manual recovery operation explicitly selects stable. No `.changeset/pre.json` exists in the current repository snapshot. This change documents and replays adoption/release evidence; it does not modify release protections or create a new publishing channel.
 
 ## Decisions
 
@@ -48,15 +48,15 @@ Evaluate actual delivered compatibility changes, including public exports, defau
 
 ## Acceptance mapping
 
-| A15 criterion | Evidence |
-| --- | --- |
-| AC1 | Exact packed standalone/legacy guide replay with actual flags, markers, exits and conflicts. |
-| AC2 | Boundary audit of provider/dependency/signature/authority and mode support against actual source. |
-| AC3 | Evidence-linked version rationale and explicit passed/failed/not-run candidate rows. |
-| AC4 | Documented interruption/stale/conflicted-plan recovery replay preserves user content. |
-| AC5 | Short canonical optional-product route and standalone route reach actual tools and Explorer without full preload. |
-| AC6 | Timing/environment/browser/human claims match actual #142 artifacts; no automatic approval claim. |
-| AC7 | Missing required row yields ineligible; pre.json freeze/manual stable behavior and isolation remain explicit. |
+| A15 criterion | Evidence                                                                                                          |
+| ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| AC1           | Exact packed standalone/legacy guide replay with actual flags, markers, exits and conflicts.                      |
+| AC2           | Boundary audit of provider/dependency/signature/authority and mode support against actual source.                 |
+| AC3           | Evidence-linked version rationale and explicit passed/failed/not-run candidate rows.                              |
+| AC4           | Documented interruption/stale/conflicted-plan recovery replay preserves user content.                             |
+| AC5           | Short canonical optional-product route and standalone route reach actual tools and Explorer without full preload. |
+| AC6           | Timing/environment/browser/human claims match actual #142 artifacts; no automatic approval claim.                 |
+| AC7           | Missing required row yields ineligible; pre.json freeze/manual stable behavior and isolation remain explicit.     |
 
 ## Delivery sequence and risks
 

@@ -4,22 +4,22 @@
 
 ## 1. Early adopter route
 
-- [ ] 1.1 Draft one canonical package-shipped short guide and detail links grounded in admitted #130; label pending commands/versions and keep package, capability and documentation migration separate.
-- [ ] 1.2 Inventory existing release/version policy, protected publication approvals and actual pre.json/manual-stable behavior; preserve the candidate isolation record and avoid claiming a prerelease publisher exists.
+- [x] 1.1 Draft one canonical package-shipped short guide and detail links grounded in admitted #130; label pending commands/versions and keep package, capability and documentation migration separate.
+- [x] 1.2 Inventory existing release/version policy, protected publication approvals and actual pre.json/manual-stable behavior; preserve the candidate isolation record and avoid claiming a prerelease publisher exists.
 
 ## 2. Bind actual completed surfaces
 
 - [ ] 2.1 Admit final #76/#140/#141/#142 evidence and exact candidate commit/tree/packed bytes before final support/version/readiness claims.
-- [ ] 2.2 Reconcile README, packaged reference/help, examples and public product documentation with exact command flags, JSON/exit migrations, native digest contract, provider versions and legacy/mixed/partial profiles.
-- [ ] 2.3 Document full-folder/snapshot, file/static non-root paths, export/Explorer/diagram limitations, cache/config ownership and guarded proposal incorporation.
-- [ ] 2.4 Document actual dry-run/apply/idempotence/rollback/crash recovery/stale-plan/local-edit conflicts and explicit intended validation policy; no automatic semantic extraction, bindings or citation repinning.
+- [x] 2.2 Reconcile README, packaged reference/help, examples and public product documentation with exact command flags, JSON/exit migrations, native digest contract, provider versions and legacy/mixed/partial profiles.
+- [x] 2.3 Document full-folder/snapshot, file/static non-root paths, export/Explorer/diagram limitations, cache/config ownership and guarded proposal incorporation.
+- [x] 2.4 Document actual dry-run/apply/idempotence/rollback/crash recovery/stale-plan/local-edit conflicts and explicit intended validation policy; no automatic semantic extraction, bindings or citation repinning.
 
 ## 3. Guide replay and rollout record
 
 - [ ] 3.1 Replay the canonical guide on an exact packed standalone and dirty legacy fixture; record package SHA, source revision, environment, commands, actual exits and relevant outputs.
 - [ ] 3.2 Replay the explicit optional-product variant through the qualified public provider, preserving absent/unsupported states and one canonical product-intent source.
 - [ ] 3.3 Reuse #142 exact qualification artifacts to fill passed/failed/not-run rows; verify every missing required browser/platform/performance/human row keeps stable eligibility false.
-- [ ] 3.4 Prepare Changesets/version rationale from actual compatibility changes and existing policy, preserving pending changesets/version-PR ownership; no speculative final version, merge or publication.
+- [x] 3.4 Prepare Changesets/version rationale from actual compatibility changes and existing policy, preserving pending changesets/version-PR ownership; no speculative final version, merge or publication.
 - [ ] 3.5 Audit release notes against exact timing/workload/cache/browser/reader evidence and accepted authority limits; link known failures/not-run stages and supported recovery.
 - [ ] 3.6 Run guide/link/package/help checks, strict native validation and complete current OpenSpec citation verification. Keep this change open if required real-reader or other qualification evidence is missing; no source-only completion claim.
 

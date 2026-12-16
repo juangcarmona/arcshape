@@ -14,7 +14,7 @@ Adopters need one short, replayable path from their current documentation to the
 - Prepare one canonical short adopter route with linked detail: package update, capability update, upgrade dry-run/review/apply/recovery, intended validation policy, explicit citation review and Explorer inspection.
 - Bring README/help/reference/examples/public product documentation into agreement with exact delivered flags, JSON/exit migrations, authority rules, provider matrix and publication/export limits.
 - Prepare release notes, an evidence-linked compatibility/version rationale and an explicit eligible/ineligible candidate record. Replay the guide against the exact packed candidate, including recovery/conflict paths.
-- Keep incomplete public features isolated from main until #142/#143 eligibility. Preserve current protected publishing approvals. pre.json is a freeze; it is not an operational prerelease channel, and manual stable recovery bypasses that freeze.
+- Keep incomplete public features isolated from main until #142/#143 eligibility. Preserve current protected publishing approvals. If `.changeset/pre.json` exists, push-triggered release selection enters prerelease mode; this repository currently has no prerelease publish job and no `.changeset/pre.json` file. The manual `publish-current-stable` recovery dispatch explicitly selects stable mode. Neither condition changes the current candidate's ineligibility.
 
 <!-- pdac:cite id="FR-ARCHITECTURE-UPGRADE" digest="sha256:8ff5c4d3e4b5392da22870524251eee992b9cd220e046c7c936577d916f8501e" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-VALIDATION" digest="sha256:c4561f30e946224fda3fc7bed556ef8149a34d4e31be1f2517f55be77538ab8c" -->

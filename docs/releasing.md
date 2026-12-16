@@ -38,6 +38,13 @@ remains `arcshape`.
    version-matched SBOM. GitHub Release creation is an evidence step in this
    workflow; it does not trigger another publisher.
 
+The workflow selects release mode before publication. On a push, an existing
+`.changeset/pre.json` selects prerelease mode; this workflow does not define a
+prerelease publish job. Without that file, release-mode selection is stable.
+The manual `publish-current-stable` recovery dispatch explicitly selects stable
+mode. A prerelease-mode selection is therefore not evidence of an operational
+prerelease channel.
+
 GitHub Release notes prepend the matching package changelog entry to GitHub's
 generated change summary. Put adopter upgrade steps and copyable migration
 prompts in the pending changeset so they reach both the package changelog and
