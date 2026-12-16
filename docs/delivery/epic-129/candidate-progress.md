@@ -6,13 +6,13 @@ status: partial
 
 # Architecture artifacts candidate
 
-Draft [PR #151](https://github.com/juangcarmona/arcshape/pull/151) implements granular architecture artifacts, typed relationships, citations, bounded queries, validation, upgrade and the Architecture Explorer. ProductShape remains optional. The candidate stays outside the release line pending final qualification and six actual readers.
+Draft [PR #151](https://github.com/juangcarmona/arcshape/pull/151) implements granular architecture artifacts, typed relationships, citations, bounded queries, validation, upgrade and the Architecture Explorer. ProductShape remains optional. Complete components may merge after independent review and required CI; stable publication still requires final qualification and six actual readers.
 
-At public `5be9b95`, Linux Node 22/24 passes all 673 tests. Windows Node 22/24 passes 655 regular tests plus five isolated packed-export tests; 13 platform-specific cases are skipped. Both upgrade fixture repairs now pass on Windows. The offline packed installs take 206.6 and 219.0 seconds within the existing 300-second limit.
+At public `7e3b985`, Linux and macOS Node 22/24 pass all 679 tests across 62 files. Windows Node 22/24 passes 659 regular tests plus seven isolated packed-export tests; 13 platform-specific cases remain skipped. Offline packed installs take 216.5 and 235.2 seconds within the existing 300-second limit.
 
-Both macOS jobs pass 672 tests and fail one publication fixture because its temporary `/var` alias is rejected as an output path. A reviewed fixture-only correction canonicalizes that path and passes both focused cases on Linux; new hosted macOS confirmation remains pending. CodeQL, Security, Assurance, product-model, conventions and portal checks pass at `5be9b95`.
+The fixture-only macOS temporary-path correction is now confirmed in both hosted jobs. CodeQL, Security, Assurance, product-model, conventions and portal checks also pass at `7e3b985`.
 
-The next reviewed local batch adds historical-only incoming dependencies and consumers, six independent citation states, cursor provenance, recursive read-only inventories and actual packed provider/impact paths. The merged 54-case query suite passes; subsequent historical-only and three-case inventory/retry/cursor runs also pass. The two new packed cases pass individually on Linux using the actual offline-installed CLI and public ProductShape 0.26.0. Their new hosted platform results remain pending.
+This reviewed batch adds historical-only incoming dependencies and consumers, six independent citation states, cursor provenance, recursive read-only inventories and actual packed provider/impact paths. These additions now pass the hosted matrix, including the actual offline-installed CLI and public ProductShape 0.26.0 cases. The new graph-readability toolbar is a separate follow-up and is not covered by this hosted checkpoint.
 
 | Native change | Complete / total |
 | --- | ---: |
@@ -27,13 +27,15 @@ The next reviewed local batch adds historical-only incoming dependencies and con
 | Qualification preparation | 3 / 3 |
 | Final qualification | 0 / 3 |
 
+The graph-readability follow-up at worker `808065a` adds a quiet initial map, single-node adjacency previews, URL-backed relationship/label/family/source/layout controls, neighborhood tiers and clearer edge routing. Sol reviewed the source; all three affected browser cases pass, covering the eight F-CORE routes, graph caps and enlarged-text mobile access. Closing detail restores a visible tab entry. Dense neighborhoods can still have crossings; filters and label controls provide deliberate ways to reduce them. [Current screenshots and exact source bindings](../issue-140/evidence/graph-readability-808065a/review.json) distinguish this local result from the earlier hosted checkpoint.
+
 Explorer pointer, keyboard, touch, text, history and appearance journeys pass in Chromium and Firefox across folder/snapshot and file/non-root-static output. Safari/WebKit is excluded by owner choice. These functional results do not establish S/L browser latency or reader comprehension.
 
 The full installed S/L CLI protocol is running against frozen source `ee856e5`: five warmups, 100 fresh processes per query and ten absent-cache builds per profile. No threshold result is available yet. The earlier three-pair source impact diagnostic reaches a 1.63-second median, above the 500-millisecond S target. Full historical S/L publication and snapshot/folder reconciliation establish source/output consistency at their recorded revisions, independently of latency.
 
-Real reader sessions remain **0/6**. Missing platform, safety, performance and human rows remain explicit; no stable eligibility, release, deployment or adopter acceptance is claimed. The known global strict requirement/citation-length conflict remains separate from the passing strict validation of current changes.
+Real reader sessions remain **0/6**. Remaining platform-specific qualification, safety, performance and human rows remain explicit; no stable eligibility, release, deployment or adopter acceptance is claimed. The known global strict requirement/citation-length conflict remains separate from the passing strict validation of current changes.
 
-- [Latest completed hosted results](evidence/hosted-5be-checkpoint.json).
+- [Latest completed hosted results](evidence/hosted-7e3-checkpoint.json).
 - [Reviewed functional batch and merged query suite](evidence/functional-14fa360/review.json).
 - [Actual packed impact and optional provider paths](../issue-137/evidence/packed-impact-b12f81b/review.json).
 - [Historical-only incoming paths and consumers](../issue-137/evidence/before-only-a4b6a57/review.json).

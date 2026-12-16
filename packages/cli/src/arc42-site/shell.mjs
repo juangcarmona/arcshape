@@ -519,6 +519,10 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-map-head h2 { margin:0; font-size:.95rem; }
 .explorer-count { color:var(--muted); font-size:.72rem; }
 .explorer-expand { min-height:2rem; padding:.2rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); cursor:pointer; }
+.explorer-toolbar { display:flex; flex-wrap:wrap; gap:.35rem .65rem; align-items:end; padding:.45rem .55rem; border:1px solid var(--line); border-radius:5px; background:var(--panel); }
+.explorer-toolbar label { display:grid; gap:.15rem; color:var(--muted); font-size:.68rem; }
+.explorer-toolbar select { min-height:2rem; max-width:11rem; padding:.2rem .35rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; }
+.explorer-edge.is-hidden,.explorer-edge-label-leader.is-hidden,.explorer-edge-label.is-hidden { display:none; }
 .explorer-canvas { position:relative; flex:1 1 16rem; min-height:15rem; overflow:auto; border:1px solid var(--line); border-radius:5px; background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 5%,var(--raise)),var(--raise) 72%); }
 .explorer-svg { display:block; width:max(100%, 840px); height:auto; min-height:100%; }
 .explorer-edge { fill:none; stroke:var(--edge); stroke-width:1.5; marker-end:url(#explorer-arrow); }
@@ -538,6 +542,9 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-node text { fill:var(--ink); font:600 17.5px var(--sans); pointer-events:none; }
 .explorer-node .explorer-node-type,.explorer-node .explorer-node-status { fill:var(--muted); font:600 16px var(--sans); }
 .explorer-node.is-selected rect,.explorer-node.is-preview rect,.explorer-node:focus rect { stroke:var(--accent); stroke-width:3; filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 65%,transparent)); }
+.explorer-node.is-related rect { stroke:color-mix(in srgb,var(--accent) 62%,var(--line-strong)); stroke-width:2; }
+.explorer-node.is-selected.is-related rect,.explorer-node:focus.is-related rect { stroke:var(--accent); stroke-width:3; filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 65%,transparent)); }
+.explorer-svg.has-preview .explorer-node.is-selected:not(.is-preview):not(:focus) rect { stroke:var(--line-strong); stroke-width:1.5; filter:none; }
 .explorer-node.is-dimmed { filter:saturate(.6); }
 .explorer-legend { display:flex; flex-wrap:wrap; gap:.35rem .85rem; color:var(--muted); font-size:.7rem; }
 .explorer-legend span { display:inline-flex; align-items:center; gap:.3rem; }
@@ -934,6 +941,11 @@ const script = String.raw`
       params.set('type', state.types.join(','));
     if (state.section) params.set('section', state.section);
     if (state.expanded) params.set('expanded', '1');
+    if (state.relationships !== 'focused') params.set('relationships', state.relationships);
+    if (state.labels !== 'focus') params.set('labels', state.labels);
+    if (state.family !== 'all') params.set('family', state.family);
+    if (state.source !== 'all') params.set('source', state.source);
+    if (state.layout !== 'neighborhood') params.set('layout', state.layout);
     var appearance = /[?&]a=(light|dark)/.exec(location.hash);
     if (appearance) params.set('a', appearance[1]);
     var base = selectedId ? artifactRoute(selectedId) : '#/explorer';
@@ -971,6 +983,11 @@ const script = String.raw`
       types: params.has('type') ? params.get('type').split(',').filter(Boolean) : explorerTypes.slice(),
       section: params.get('section') || '',
       expanded: params.get('expanded') === '1',
+      relationships: ['focused', 'all', 'none'].indexOf(params.get('relationships')) >= 0 ? params.get('relationships') : 'focused',
+      labels: ['focus', 'all', 'hidden'].indexOf(params.get('labels')) >= 0 ? params.get('labels') : 'focus',
+      family: ['all', 'composition', 'runtime', 'deployment', 'reference'].indexOf(params.get('family')) >= 0 ? params.get('family') : 'all',
+      source: ['all', 'authored'].indexOf(params.get('source')) >= 0 ? params.get('source') : 'all',
+      layout: ['neighborhood', 'grid'].indexOf(params.get('layout')) >= 0 ? params.get('layout') : 'neighborhood',
     };
     if (!allNodes.some(function (node) { return node.id === selectedId; })) selectedId = null;
     doc.body.classList.add('explorer-active');
@@ -996,6 +1013,34 @@ const script = String.raw`
       var hash = explorerHash(id, state);
       if (useHistory) location.hash = hash;
       else history.replaceState(null, '', location.pathname + location.search + hash);
+    };
+    var restoreGraphFocusAfterRoute = function (originId) {
+      window.addEventListener('hashchange', function () {
+        requestAnimationFrame(function () {
+          var target = Array.prototype.find.call(doc.querySelectorAll('.explorer-node'), function (node) { return node.getAttribute('data-id') === originId; }) || doc.querySelector('.explorer-node[tabindex="0"]') || doc.querySelector('.explorer-node');
+          if (target) {
+            Array.prototype.forEach.call(doc.querySelectorAll('.explorer-node'), function (node) { node.setAttribute('tabindex', node === target ? '0' : '-1'); });
+            target.focus();
+            target.scrollIntoView({ block: 'center', inline: 'center' });
+            var ancestor = target.parentElement;
+            while (ancestor && ancestor !== doc.body) {
+              var style = window.getComputedStyle(ancestor);
+              var rect = target.getBoundingClientRect();
+              var bounds = ancestor.getBoundingClientRect();
+              if (/(auto|scroll)/.test(style.overflowX) && ancestor.scrollWidth > ancestor.clientWidth && (rect.left < bounds.left || rect.right > bounds.right))
+                ancestor.scrollLeft += (rect.left + rect.right - bounds.left - bounds.right) / 2;
+              if (/(auto|scroll)/.test(style.overflowY) && ancestor.scrollHeight > ancestor.clientHeight && (rect.top < bounds.top || rect.bottom > bounds.bottom))
+                ancestor.scrollTop += (rect.top + rect.bottom - bounds.top - bounds.bottom) / 2;
+              ancestor = ancestor.parentElement;
+            }
+            var viewportRect = target.getBoundingClientRect();
+            if (viewportRect.left < 0 || viewportRect.right > window.innerWidth)
+              window.scrollBy((viewportRect.left + viewportRect.right - window.innerWidth) / 2, 0);
+            if (viewportRect.top < 0 || viewportRect.bottom > window.innerHeight)
+              window.scrollBy(0, (viewportRect.top + viewportRect.bottom - window.innerHeight) / 2);
+          }
+        });
+      }, { once: true });
     };
     var filteredNodes = function () {
       var query = state.q.trim().toLowerCase();
@@ -1088,6 +1133,24 @@ const script = String.raw`
       var expansion = doc.createElement('button'); expansion.type = 'button'; expansion.className = 'explorer-expand'; expansion.disabled = !selectedId; expansion.textContent = selectedId ? (state.expanded ? 'Show one hop' : 'Expand neighborhood') : 'Select a node to expand';
       expansion.addEventListener('click', function () { state.expanded = !state.expanded; writeState(selectedId, false); render('.explorer-expand'); });
       mapHead.appendChild(expansion); center.appendChild(mapHead);
+      var resetView = doc.createElement('button'); resetView.type = 'button'; resetView.className = 'explorer-expand explorer-reset'; resetView.textContent = 'Reset view';
+      resetView.addEventListener('click', function () { state.relationships = 'focused'; state.labels = 'focus'; state.family = 'all'; state.source = 'all'; state.layout = 'neighborhood'; state.expanded = false; selectedId = null; writeState(null, false); render('.explorer-reset'); });
+      mapHead.appendChild(resetView);
+      var toolbar = el('div', 'explorer-toolbar');
+      var addSelect = function (labelText, key, options) {
+        var label = doc.createElement('label'); label.appendChild(doc.createTextNode(labelText));
+        var select = doc.createElement('select'); select.setAttribute('aria-label', labelText);
+        options.forEach(function (option) { var item = doc.createElement('option'); item.value = option[0]; item.textContent = option[1]; select.appendChild(item); });
+        select.value = state[key];
+        select.addEventListener('change', function () { state[key] = select.value; writeState(selectedId, false); render('[aria-label="' + labelText + '"]'); });
+        label.appendChild(select); toolbar.appendChild(label);
+      };
+      addSelect('Relationships', 'relationships', [['focused','Focused'],['all','All'],['none','None']]);
+      addSelect('Labels', 'labels', [['focus','On focus'],['all','All'],['hidden','Hidden']]);
+      addSelect('Relation family', 'family', [['all','All families'],['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference']]);
+      addSelect('Relationship source', 'source', [['all','All sources'],['authored','Authored only']]);
+      addSelect('Layout', 'layout', [['neighborhood','Neighborhood'],['grid','Grid']]);
+      center.appendChild(toolbar);
       var canvas = el('div', 'explorer-canvas');
       var svg = makeSvg('svg', { viewBox: '0 0 392 226', class: 'explorer-svg', role: 'group', 'aria-label': 'Architecture relationship graph. Use arrow keys to move between visible artifacts, Enter to open details, and Escape to close details.' });
       var defs = makeSvg('defs'); var marker = makeSvg('marker', { id: 'explorer-arrow', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '9', markerHeight: '9', markerUnits: 'userSpaceOnUse', orient: 'auto' });
@@ -1135,7 +1198,11 @@ const script = String.raw`
         filtered.slice(0, 120).forEach(addVisible);
       }
       if (selectedId && !visibleIds.has(selectedId)) addVisible(allNodes.find(function (node) { return node.id === selectedId; }));
-      var candidateEdges = scopedEdges.filter(function (edge) { return visibleIds.has(edge.from) && visibleIds.has(edge.to); });
+      var controlScopedEdges = scopedEdges.filter(function (edge) {
+        return (state.family === 'all' || edgeKind(edge) === state.family) &&
+          (state.source !== 'authored' || edge.authored);
+      });
+      var candidateEdges = controlScopedEdges.filter(function (edge) { return visibleIds.has(edge.from) && visibleIds.has(edge.to); });
       var visibleEdges = candidateEdges.slice(0, 300);
       var cols = Math.max(1, Math.min(5, Math.ceil(Math.sqrt(visible.length))));
       var rows = Math.ceil(visible.length / cols);
@@ -1143,13 +1210,50 @@ const script = String.raw`
       var xGap = cols > 1 ? Math.min(250, (graphWidth - 210) / (cols - 1)) : 156;
       var rowGap = 118;
       var xStart = (graphWidth - (cols - 1) * xGap) / 2;
-      var graphHeight = Math.max(680, rows * rowGap + 70);
+      var graphHeight = Math.max(340, rows * rowGap + 110);
       var yStart = (graphHeight - (rows - 1) * rowGap) / 2;
-      canvas.style.minHeight = Math.max(240, Math.min(graphHeight * 0.75, 700)) + 'px';
+      canvas.style.minHeight = Math.max(280, Math.min(graphHeight, 560)) + 'px';
       var positions = {};
-      visible.forEach(function (node, index) {
-        positions[node.id] = { x: xStart + (index % cols) * xGap, y: yStart + Math.floor(index / cols) * rowGap };
-      });
+      if (state.layout === 'grid') {
+        visible.forEach(function (node, index) { positions[node.id] = { x: xStart + (index % cols) * xGap, y: yStart + Math.floor(index / cols) * rowGap }; });
+      } else {
+        var centerId = seed && visibleIds.has(seed.id) ? seed.id : visible[0] && visible[0].id;
+        var distances = new Map([[centerId, 0]]); var queue = centerId ? [centerId] : [];
+        var authoredDirections = new Map();
+        scopedEdges.forEach(function (edge) {
+          if (!edge.authored || (edge.from !== centerId && edge.to !== centerId)) return;
+          var neighbor = edge.from === centerId ? edge.to : edge.from;
+          var direction = edge.from === centerId ? 1 : -1;
+          authoredDirections.set(neighbor, authoredDirections.has(neighbor) && authoredDirections.get(neighbor) !== direction ? 0 : direction);
+        });
+        while (queue.length) {
+          var current = queue.shift();
+          Array.from(scopedNeighbors.get(current) || []).sort().forEach(function (neighbor) {
+            if (visibleIds.has(neighbor) && !distances.has(neighbor)) { distances.set(neighbor, distances.get(current) + 1); queue.push(neighbor); }
+          });
+        }
+        var buckets = new Map();
+        visible.forEach(function (node) {
+          if (node.id === centerId) return;
+          var distance = distances.get(node.id) || 1;
+          var authoredDirection = authoredDirections.get(node.id);
+          var side = authoredDirection === -1 ? -1 : authoredDirection === 1 ? 1 : (node.id < centerId ? -1 : 1);
+          var key = side * Math.min(distance, 3);
+          if (!buckets.has(key)) buckets.set(key, []);
+          buckets.get(key).push(node);
+        });
+        var maxRows = 1;
+        buckets.forEach(function (bucket) { maxRows = Math.max(maxRows, bucket.length); });
+        var maxTier = Array.from(buckets.keys()).reduce(function (maximum, key) { return Math.max(maximum, Math.abs(key)); }, 1);
+        graphWidth = Math.max(1120, maxTier * 440 + 240);
+        graphHeight = Math.max(340, maxRows * rowGap + 110);
+        canvas.style.minHeight = Math.max(280, Math.min(graphHeight, 560)) + 'px';
+        Array.from(buckets.keys()).sort(function (a,b) { return a-b; }).forEach(function (key) {
+          var bucket = buckets.get(key).sort(function (a,b) { return a.id.localeCompare(b.id, 'en'); });
+          bucket.forEach(function (node, index) { positions[node.id] = { x: graphWidth / 2 + key * 220, y: graphHeight / 2 + (index - (bucket.length - 1) / 2) * rowGap }; });
+        });
+        if (centerId) positions[centerId] = { x: graphWidth / 2, y: graphHeight / 2 };
+      }
       var nodeById = new Map(allNodes.map(function (node) { return [node.id, node]; }));
       var edgeGroups = new Map();
       visibleEdges.forEach(function (edge, index) {
@@ -1198,9 +1302,9 @@ const script = String.raw`
         return false;
       };
       nodeBoxes.forEach(function (box) { addCollisionBox(nodeCollisionCells, box); });
-      var placeLabel = function (edge, start, control, end) {
+      var placeLabel = function (edge, start, control, end, curveMidpoint) {
         var half = function (point, toward) { return { x: (point.x + toward.x) / 2, y: (point.y + toward.y) / 2 }; };
-        var midpoint = half(half(start, control), half(control, end));
+        var midpoint = curveMidpoint || half(half(start, control), half(control, end));
         var width = Math.max(40, String(edge.relation).length * 7.4 + 10); var height = 24;
         var chosen = null;
         var labelOffsets = [];
@@ -1236,11 +1340,25 @@ const script = String.raw`
         var pairLength = Math.max(1, Math.sqrt(pairDx * pairDx + pairDy * pairDy));
         var lane = edgeLanes.get(index) || 0;
         var control = { x: (from.x + to.x) / 2 - pairDy / pairLength * lane, y: (from.y + to.y) / 2 + pairDx / pairLength * lane };
-        var start = rayPoint(from, control, 1); var end = rayPoint(to, control, 9);
-        var path = makeSvg('path', { d: 'M ' + start.x + ' ' + start.y + ' Q ' + control.x + ' ' + control.y + ' ' + end.x + ' ' + end.y, class: 'explorer-edge', 'data-kind': edgeKind(edge), 'data-from': edge.from, 'data-to': edge.to, 'data-relation': edge.relation, 'marker-end': 'url(#explorer-arrow)' });
+        var start; var end; var pathData; var labelMidpoint;
+        if (state.layout === 'neighborhood' && Math.abs(from.x - to.x) > 1) {
+          var direction = to.x > from.x ? 1 : -1;
+          var portOffset = Math.max(-22, Math.min(22, lane));
+          start = { x: from.x + direction * 93, y: from.y + portOffset };
+          end = { x: to.x - direction * 101, y: to.y + portOffset };
+          var channelX = (start.x + end.x) / 2;
+          var firstControl = { x: channelX, y: start.y };
+          var secondControl = { x: channelX, y: end.y };
+          pathData = 'M ' + start.x + ' ' + start.y + ' C ' + firstControl.x + ' ' + firstControl.y + ' ' + secondControl.x + ' ' + secondControl.y + ' ' + end.x + ' ' + end.y;
+          labelMidpoint = { x: (start.x + 3 * firstControl.x + 3 * secondControl.x + end.x) / 8, y: (start.y + 3 * firstControl.y + 3 * secondControl.y + end.y) / 8 };
+        } else {
+          start = rayPoint(from, control, 1); end = rayPoint(to, control, 9);
+          pathData = 'M ' + start.x + ' ' + start.y + ' Q ' + control.x + ' ' + control.y + ' ' + end.x + ' ' + end.y;
+        }
+        var path = makeSvg('path', { d: pathData, class: 'explorer-edge', 'data-kind': edgeKind(edge), 'data-from': edge.from, 'data-to': edge.to, 'data-relation': edge.relation, 'marker-end': 'url(#explorer-arrow)' });
         var title = makeSvg('title', {}, edge.from + ' ' + edge.relation + ' ' + edge.to + (edge.authored ? ' · authored' : ' · derived'));
         path.appendChild(title); svg.appendChild(path);
-        var relationLabel = placeLabel(edge, start, control, end);
+        var relationLabel = placeLabel(edge, start, control, end, labelMidpoint);
         edgeLabelLeaders.push(relationLabel.leader); edgeLabels.push(relationLabel.label);
       });
       edgeLabelLeaders.forEach(function (leader) { svg.appendChild(leader); });
@@ -1267,12 +1385,12 @@ const script = String.raw`
         if (node.id === selectedId) group.classList.add('is-selected');
         group.addEventListener('click', function () { location.hash = explorerHash(node.id, state); });
         group.addEventListener('pointerenter', function () { preview(node.id); });
-        group.addEventListener('pointerleave', function () { preview(null); });
+        group.addEventListener('pointerleave', function () { if (!group.matches(':focus')) preview(null); });
         group.addEventListener('focus', function () { preview(node.id); });
         group.addEventListener('blur', function () { preview(null); });
         group.addEventListener('keydown', function (event) {
           if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); location.hash = explorerHash(node.id, state); }
-          else if (event.key === 'Escape' && selectedId) { event.preventDefault(); event.stopPropagation(); location.hash = explorerHash(null, state); setTimeout(function () { var target = doc.querySelector('.explorer-node[data-id="' + selectedId.replace(/"/g, '') + '"]') || doc.querySelector('.explorer-node'); if (target) target.focus(); }, 0); }
+          else if (event.key === 'Escape' && selectedId) { event.preventDefault(); event.stopPropagation(); restoreGraphFocusAfterRoute(selectedId); location.hash = explorerHash(null, state); }
           else if (/^Arrow(Up|Down|Left|Right)$/.test(event.key)) {
             event.preventDefault(); event.stopPropagation();
             var direction = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
@@ -1282,37 +1400,55 @@ const script = String.raw`
         });
         nodeElements.push(group); svg.appendChild(group);
       });
+      var mapCount;
+      var updateDisplayedCounts = function (activeId) {
+        if (!mapCount) return;
+        var shown = visibleEdges.filter(function (edge) {
+          return state.relationships === 'all' || (state.relationships === 'focused' && (edge.from === activeId || edge.to === activeId));
+        }).length;
+        mapCount.dataset.visibleRelationships = String(shown);
+        mapCount.dataset.hiddenByDisplay = String(visibleEdges.length - shown);
+        mapCount.textContent = 'Showing ' + matchingVisibleCount + ' of ' + filtered.length + ' matching artifacts · ' + shown + ' relationships shown now (' + visibleEdges.length + ' in this view) · ' + (filtered.length - matchingVisibleCount) + ' matching artifacts and ' + (controlScopedEdges.length - visibleEdges.length) + ' relationships outside this view · ' + (allNodes.length - filtered.length) + ' artifacts and ' + (sourceEdges.length - controlScopedEdges.length) + ' relationships filtered out';
+      };
       function preview(id) {
-        var related = new Set([selectedId, id].filter(Boolean));
-        (publication.edges || []).forEach(function (edge) {
-          if (edge.from === id || edge.to === id || edge.from === selectedId || edge.to === selectedId) { related.add(edge.from); related.add(edge.to); }
-        });
+        var focusedNode = doc.activeElement && doc.activeElement.closest ? doc.activeElement.closest('.explorer-node') : null;
+        var interactionId = id || (focusedNode && focusedNode.getAttribute('data-id')) || selectedId;
+        var activeId = interactionId;
+        svg.classList.toggle('has-preview', !!interactionId && (!selectedId || interactionId !== selectedId));
+        var related = new Set([activeId].filter(Boolean));
+        visibleEdges.forEach(function (edge) { if (edge.from === activeId || edge.to === activeId) { related.add(edge.from); related.add(edge.to); } });
         nodeElements.forEach(function (item) {
           var nodeId = item.getAttribute('data-id');
-          item.classList.toggle('is-preview', nodeId === id || (id && related.has(nodeId) && nodeId !== selectedId));
-          item.classList.toggle('is-dimmed', !!id && !related.has(nodeId));
+          item.classList.toggle('is-preview', nodeId === activeId && (!selectedId || selectedId !== activeId || !id));
+          item.classList.toggle('is-related', !!activeId && related.has(nodeId) && nodeId !== activeId);
+          item.classList.toggle('is-dimmed', !!activeId && !related.has(nodeId));
         });
-        var lines = svg.querySelectorAll('.explorer-edge, .explorer-edge-label-leader');
-        for (var lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
-          var line = lines[lineIndex];
-          var touchesPreview = id && (line.getAttribute('data-from') === id || line.getAttribute('data-to') === id);
-          var touchesSelection = selectedId && (line.getAttribute('data-from') === selectedId || line.getAttribute('data-to') === selectedId);
-          line.classList.toggle('is-highlight', !!touchesPreview || !!touchesSelection);
+        var activeEdges = svg.querySelectorAll('.explorer-edge, .explorer-edge-label-leader, .explorer-edge-label');
+        for (var lineIndex = 0; lineIndex < activeEdges.length; lineIndex += 1) {
+          var line = activeEdges[lineIndex];
+          var touches = line.getAttribute('data-from') === activeId || line.getAttribute('data-to') === activeId;
+          var isLabel = line.classList.contains('explorer-edge-label') || line.classList.contains('explorer-edge-label-leader');
+          var edgeVisible = state.relationships === 'all' || (state.relationships === 'focused' && !!interactionId && touches);
+          var labelVisible = state.labels === 'all' || (state.labels === 'focus' && !!interactionId && touches);
+          line.classList.toggle('is-hidden', isLabel ? !edgeVisible || !labelVisible : !edgeVisible);
+          line.classList.toggle('is-highlight', !!activeId && touches);
         }
+        updateDisplayedCounts(activeId);
       }
       preview(null);
       canvas.appendChild(svg); center.appendChild(canvas);
       var matchingVisibleCount = visible.filter(function (node) { return currentSet.has(node.id); }).length;
-      var mapCount = el('p', 'explorer-count', 'Showing ' + matchingVisibleCount + ' of ' + filtered.length + ' matching artifacts · ' + visibleEdges.length + ' of ' + scopedEdges.length + ' matching relationships shown · ' + (filtered.length - matchingVisibleCount) + ' matching artifacts and ' + (scopedEdges.length - visibleEdges.length) + ' matching relationships outside this view · ' + (allNodes.length - filtered.length) + ' artifacts and ' + (sourceEdges.length - scopedEdges.length) + ' relationships filtered out');
+      mapCount = el('p', 'explorer-count');
       mapCount.dataset.matchingArtifacts = String(filtered.length);
       mapCount.dataset.visibleArtifacts = String(matchingVisibleCount);
       mapCount.dataset.offViewArtifacts = String(filtered.length - matchingVisibleCount);
       mapCount.dataset.matchingRelationships = String(scopedEdges.length);
-      mapCount.dataset.visibleRelationships = String(visibleEdges.length);
-      mapCount.dataset.offViewRelationships = String(scopedEdges.length - visibleEdges.length);
+      mapCount.dataset.visibleRelationships = '0';
+      mapCount.dataset.relationshipsInView = String(visibleEdges.length);
+      mapCount.dataset.offViewRelationships = String(controlScopedEdges.length - visibleEdges.length);
       mapCount.dataset.filteredArtifacts = String(allNodes.length - filtered.length);
-      mapCount.dataset.filteredRelationships = String(sourceEdges.length - scopedEdges.length);
-      mapCount.setAttribute('aria-live', 'polite'); center.appendChild(mapCount);
+      mapCount.dataset.filteredRelationships = String(sourceEdges.length - controlScopedEdges.length);
+      mapCount.setAttribute('aria-live', 'polite'); center.appendChild(mapCount); preview(null);
       if (!filtered.length) {
         var unclassifiedSources = publication.coverage && publication.coverage.untypedArchitectureSourceCount || 0;
         var emptyMessage = allNodes.length
@@ -1343,7 +1479,7 @@ const script = String.raw`
         detail.appendChild(el('p', 'detail-id', selected.id));
         detail.appendChild(el('p', 'detail-summary', selected.summary || 'No summary is recorded.'));
         var actions = el('div', 'explorer-actions');
-        var close = doc.createElement('button'); close.type = 'button'; close.textContent = 'Close details'; close.addEventListener('click', function () { location.hash = explorerHash(null, state); setTimeout(function () { var origin = doc.querySelector('.explorer-node[data-id="' + selectedId.replace(/"/g, '') + '"]') || doc.querySelector('.explorer-node'); if (origin) origin.focus(); }, 0); }); actions.appendChild(close);
+        var close = doc.createElement('button'); close.type = 'button'; close.textContent = 'Close details'; close.addEventListener('click', function () { restoreGraphFocusAfterRoute(selectedId); location.hash = explorerHash(null, state); }); actions.appendChild(close);
         if (unit && unit.sourceLink) { var sourceLink = doc.createElement('a'); sourceLink.href = unit.sourceLink; sourceLink.textContent = 'Open source'; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer'; actions.appendChild(sourceLink); }
         detail.appendChild(actions);
         var meta = el('dl');

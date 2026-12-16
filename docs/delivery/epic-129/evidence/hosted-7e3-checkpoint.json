@@ -1,0 +1,173 @@
+{
+  "observedAt": "2026-12-16 15:06:47 UTC",
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "source": "7e3b985d35285ec3f9ab4aed9bc7a21accef11d2",
+  "ciRun": {
+    "id": 49822699585,
+    "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699585",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "checks": [
+    {
+      "id": 153510642564,
+      "name": "CodeQL",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/runs/153510642564"
+    },
+    {
+      "id": 153510534136,
+      "name": "Deploy engineering portal",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699515/job/153510534136"
+    },
+    {
+      "id": 153509170367,
+      "name": "Mutation baseline / Stryker",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699699/job/153509170367"
+    },
+    {
+      "id": 153509169334,
+      "name": "Build engineering portal",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699515/job/153509169334"
+    },
+    {
+      "id": 153509169129,
+      "name": "Dependency audit",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699935/job/153509169129"
+    },
+    {
+      "id": 153509168989,
+      "name": "Secrets scan",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699935/job/153509168989"
+    },
+    {
+      "id": 153509168482,
+      "name": "SBOM and license policy",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699935/job/153509168482"
+    },
+    {
+      "id": 153509167302,
+      "name": "Quality / windows-latest / Node 22",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699585/job/153509167302"
+    },
+    {
+      "id": 153509166975,
+      "name": "Quality / ubuntu-latest / Node 24",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699585/job/153509166975"
+    },
+    {
+      "id": 153509166946,
+      "name": "Quality / windows-latest / Node 24",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699585/job/153509166946"
+    },
+    {
+      "id": 153509166920,
+      "name": "Quality / macos-latest / Node 22",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699585/job/153509166920"
+    },
+    {
+      "id": 153509166784,
+      "name": "End-to-end journeys",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699699/job/153509166784"
+    },
+    {
+      "id": 153509166760,
+      "name": "Quality / macos-latest / Node 24",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699585/job/153509166760"
+    },
+    {
+      "id": 153509166706,
+      "name": "Repository conventions",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699585/job/153509166706"
+    },
+    {
+      "id": 153509166595,
+      "name": "Quality / ubuntu-latest / Node 22",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699585/job/153509166595"
+    },
+    {
+      "id": 153509166526,
+      "name": "Analyze (javascript-typescript)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699907/job/153509166526"
+    },
+    {
+      "id": 153509166179,
+      "name": "Product model",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699585/job/153509166179"
+    },
+    {
+      "id": 153509165753,
+      "name": "Passive DAST / ZAP Baseline",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49822699699/job/153509165753"
+    }
+  ],
+  "testSummary": {
+    "linuxAndMacOS": {
+      "nodeVersions": [
+        22,
+        24
+      ],
+      "passedPerJob": 679,
+      "filesPerJob": 62
+    },
+    "windows": {
+      "nodeVersions": [
+        22,
+        24
+      ],
+      "regularPassedPerJob": 659,
+      "regularSkippedPerJob": 13,
+      "regularFilesPassedPerJob": 59,
+      "regularFilesSkippedPerJob": 2,
+      "isolatedPackedPassedPerJob": 7,
+      "offlineInstallMilliseconds": {
+        "node22": 216489,
+        "node24": 235248
+      },
+      "existingOfflineInstallLimitMilliseconds": 300000
+    }
+  },
+  "limits": [
+    "Functional CI at this exact candidate revision; later Explorer changes require their own checks.",
+    "Platform-specific skipped tests remain skipped, rather than claimed as executed.",
+    "No full S/L performance, real-reader outcome, stable eligibility, publication or deployment is established by CI."
+  ]
+}

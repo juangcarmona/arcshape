@@ -2003,6 +2003,9 @@ describe("generated publication contract", () => {
             filteredRelationships: "0",
           });
           await page
+            .getByRole("combobox", { name: "Relationships" })
+            .selectOption("all");
+          await page
             .locator('.explorer-node[data-id="arcshape:BLK-platform"]')
             .click();
           await expect
@@ -2502,8 +2505,19 @@ describe("generated publication contract", () => {
               const rect = active.getBoundingClientRect();
               return {
                 id: active.getAttribute("data-id"),
+                tagName: active.tagName,
                 isGraphEntry: active.matches(".explorer-node"),
                 isRovingEntry: active.matches('.explorer-node[tabindex="0"]'),
+                rect: {
+                  top: rect.top,
+                  bottom: rect.bottom,
+                  left: rect.left,
+                  right: rect.right,
+                },
+                viewport: { width: innerWidth, height: innerHeight },
+                hash: location.hash,
+                visibleGraphEntries:
+                  document.querySelectorAll(".explorer-node").length,
                 visibleInViewport:
                   rect.bottom > 0 &&
                   rect.top < window.innerHeight &&
@@ -3194,8 +3208,26 @@ async function verifyExplorerInteractions(
             leader.classList.contains("is-highlight")
         );
       });
+      const selectedNode = document.querySelector(".explorer-node.is-selected");
+      const selectedRect = selectedNode?.querySelector("rect");
       return {
         allMatch: matches.every(Boolean),
+        selectedFocus: selectedNode
+          ? {
+              focused: document.activeElement === selectedNode,
+              stroke: getComputedStyle(selectedRect).stroke,
+              strokeWidth: getComputedStyle(selectedRect).strokeWidth,
+              accent: getComputedStyle(document.documentElement)
+                .getPropertyValue("--accent")
+                .trim(),
+            }
+          : null,
+        previewIds: [
+          ...document.querySelectorAll(".explorer-node.is-preview"),
+        ].map((node) => node.dataset.id),
+        highlightedPairs: paths
+          .filter((path) => path.classList.contains("is-highlight"))
+          .map((path) => [path.dataset.from, path.dataset.to]),
         highlighted: leaders.filter((item) =>
           item.classList.contains("is-highlight"),
         ).length,
@@ -3438,9 +3470,12 @@ async function verifyExplorerInteractions(
       const visibleIds = [...document.querySelectorAll(".explorer-node")].map(
         (node) => node.dataset.id,
       );
-      const labels = [...document.querySelectorAll(".explorer-edge-label")].map(
-        (label) => label.getBoundingClientRect(),
+      const nodeBoxes = [...document.querySelectorAll(".explorer-node")].map(
+        (node) => node.getBoundingClientRect(),
       );
+      const labels = [
+        ...document.querySelectorAll(".explorer-edge-label:not(.is-hidden)"),
+      ].map((label) => label.getBoundingClientRect());
       const visibleEdges = [...document.querySelectorAll(".explorer-edge")].map(
         (edge) => ({
           from: edge.dataset.from,
@@ -3468,7 +3503,36 @@ async function verifyExplorerInteractions(
         visibleIds: visibleIds.sort(),
         visibleEdges,
         labelsOverlap,
+        nodeBoxesOverlap: nodeBoxes.some((box, index) =>
+          nodeBoxes
+            .slice(index + 1)
+            .some(
+              (other) =>
+                box.right > other.left + 1 &&
+                box.left < other.right - 1 &&
+                box.bottom > other.top + 1 &&
+                box.top < other.bottom - 1,
+            ),
+        ),
+        nodesWithinView: [...document.querySelectorAll(".explorer-node")].every(
+          (node) => {
+            const box = node.getBoundingClientRect();
+            const graph = document
+              .querySelector(".explorer-svg")
+              .getBoundingClientRect();
+            return (
+              box.left >= graph.left &&
+              box.right <= graph.right &&
+              box.top >= graph.top &&
+              box.bottom <= graph.bottom
+            );
+          },
+        ),
         counts: { ...counts.dataset },
+        displayedRelationships: document.querySelectorAll(
+          ".explorer-edge:not(.is-hidden)",
+        ).length,
+        visibleLabels: labels.length,
       };
     });
     const initialIds = [
@@ -3483,6 +3547,22 @@ async function verifyExplorerInteractions(
     ];
     expect(initialGraph.visibleIds).toEqual(initialIds);
     expect(initialGraph.labelsOverlap).toBe(false);
+    expect(initialGraph.nodeBoxesOverlap).toBe(false);
+    expect(initialGraph.nodesWithinView).toBe(true);
+    expect(
+      await page.getByRole("combobox", { name: "Relationships" }).inputValue(),
+    ).toBe("focused");
+    expect(
+      await page.getByRole("combobox", { name: "Labels" }).inputValue(),
+    ).toBe("focus");
+    expect(
+      await page.getByRole("combobox", { name: "Layout" }).inputValue(),
+    ).toBe("neighborhood");
+    expect(Number(initialGraph.counts.visibleRelationships)).toBe(0);
+    expect(Number(initialGraph.counts.visibleRelationships)).toBe(
+      initialGraph.displayedRelationships,
+    );
+    expect(initialGraph.visibleLabels).toBe(0);
     const expectedInitialEdges = manifest.edges
       .filter(
         (edge) =>
@@ -3544,11 +3624,113 @@ async function verifyExplorerInteractions(
       visibleArtifacts: "8",
       offViewArtifacts: "17",
       matchingRelationships: "88",
-      visibleRelationships: "28",
       offViewRelationships: "60",
+      relationshipsInView: "28",
       filteredArtifacts: "0",
       filteredRelationships: "0",
     });
+    const relationshipsControl = page.getByRole("combobox", {
+      name: "Relationships",
+    });
+    const labelsControl = page.getByRole("combobox", { name: "Labels" });
+    await relationshipsControl.selectOption("all");
+    await labelsControl.selectOption("all");
+    await expect
+      .poll(() => page.locator(".explorer-edge.is-hidden").count())
+      .toBe(0);
+    await expect
+      .poll(() => page.locator(".explorer-edge-label.is-hidden").count())
+      .toBe(0);
+    await expect
+      .poll(() =>
+        page
+          .locator(".explorer-center > .explorer-count")
+          .getAttribute("data-visible-relationships"),
+      )
+      .toBe("28");
+    await page
+      .getByRole("combobox", { name: "Relation family" })
+      .selectOption("composition");
+    const compositionCount = await page.locator(".explorer-edge").count();
+    expect(compositionCount).toBeGreaterThan(0);
+    expect(compositionCount).toBeLessThan(28);
+    const compositionEdges = await page
+      .locator(".explorer-edge")
+      .evaluateAll((edges) =>
+        edges
+          .map((edge) => [
+            edge.dataset.from,
+            edge.dataset.relation,
+            edge.dataset.to,
+          ])
+          .sort(),
+      );
+    const expectedCompositionEdges = manifest.edges
+      .filter(
+        (edge) =>
+          initialIds.includes(edge.from) &&
+          initialIds.includes(edge.to) &&
+          [
+            "part-of",
+            "contains",
+            "owner",
+            "interfaces",
+            "implements-interfaces",
+            "implemented-by",
+          ].includes(edge.relation),
+      )
+      .map((edge) => [edge.from, edge.relation, edge.to])
+      .sort();
+    expect(compositionEdges).toEqual(expectedCompositionEdges);
+    await page
+      .getByRole("combobox", { name: "Relationship source" })
+      .selectOption("authored");
+    const authoredCompositionEdges = await page
+      .locator(".explorer-edge")
+      .evaluateAll((edges) =>
+        edges.map((edge) => ({
+          identity: [edge.dataset.from, edge.dataset.relation, edge.dataset.to],
+          title: edge.querySelector("title")?.textContent || "",
+        })),
+      );
+    expect(
+      authoredCompositionEdges.every((edge) =>
+        edge.title.endsWith("· authored"),
+      ),
+    ).toBe(true);
+    expect(
+      authoredCompositionEdges.map((edge) => edge.identity).sort(),
+    ).toEqual(
+      expectedCompositionEdges
+        .filter(
+          ([from, relation, to]) =>
+            manifest.edges.find(
+              (edge) =>
+                edge.from === from &&
+                edge.to === to &&
+                edge.relation === relation,
+            )?.authored,
+        )
+        .sort(),
+    );
+    await page.getByRole("combobox", { name: "Layout" }).selectOption("grid");
+    await expect
+      .poll(() => page.evaluate(() => location.hash))
+      .toContain("layout=grid");
+    await relationshipsControl.selectOption("none");
+    await labelsControl.selectOption("hidden");
+    await expect
+      .poll(() => page.locator(".explorer-edge:not(.is-hidden)").count())
+      .toBe(0);
+    await page.getByRole("button", { name: "Reset view" }).click();
+    await expect
+      .poll(() => page.evaluate(() => location.hash))
+      .toBe("#/explorer?a=light");
+    await expect
+      .poll(() =>
+        page.getByRole("combobox", { name: "Relationships" }).inputValue(),
+      )
+      .toBe("focused");
     await expect.poll(() => page.locator(".explorer-node").count()).toBe(8);
     const includedStates = page.locator(".explorer-included");
     await playwrightExpect(includedStates).toContainText("25 typed artifacts");
@@ -3556,6 +3738,31 @@ async function verifyExplorerInteractions(
     await playwrightExpect(includedStates).toContainText("proposed 1");
     await playwrightExpect(includedStates).toContainText("superseded 1");
     expect(unitRequests).toBe(0);
+    if (!snapshotMode) {
+      const unknownUnitKey = "f".repeat(24);
+      expect(manifest.resources).not.toHaveProperty(unknownUnitKey);
+      const scriptsBeforeLookup = await page
+        .locator("script[src*='units/']")
+        .count();
+      const lookup = await page.evaluate(async (key) => {
+        try {
+          await window.arcshapePublication.loadUnit(key);
+          return { message: null };
+        } catch (error) {
+          return { message: error.message };
+        }
+      }, unknownUnitKey);
+      expect(lookup.message).toBe("This source unit is not published.");
+      expect(unitRequests).toBe(0);
+      expect(await page.locator("script[src*='units/']").count()).toBe(
+        scriptsBeforeLookup,
+      );
+      expect(
+        requests.filter((request) =>
+          request.includes(`/units/${unknownUnitKey}.js`),
+        ),
+      ).toHaveLength(0);
+    }
     if (captureScreenshots)
       await page.screenshot({
         path: screenshot("1440-initial-overview"),
@@ -4068,6 +4275,7 @@ async function verifyExplorerInteractions(
           target < 1.25 &&
           marker === "url(#explorer-arrow)",
       ),
+      JSON.stringify(graphEvidence.boundaries),
     ).toBe(true);
     expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
     const oneHopCount = await page.locator(".explorer-node").count();
@@ -4136,10 +4344,21 @@ async function verifyExplorerInteractions(
     await playwrightExpect(
       page.locator('.explorer-node[data-id="arcshape:ADR-0000"]'),
     ).toHaveClass(/is-selected/);
+    await page.locator('.explorer-node[data-id="arcshape:ADR-0000"]').focus();
     await page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]').hover();
     const hoverHighlight = await highlightState();
     expect(hoverHighlight.allMatch).toBe(true);
     expect(hoverHighlight.highlighted).toBeGreaterThan(0);
+    expect(hoverHighlight.previewIds).toEqual(["arcshape:IF-RESERVE"]);
+    expect(hoverHighlight.selectedFocus).toMatchObject({
+      focused: true,
+      strokeWidth: "3px",
+    });
+    expect(
+      hoverHighlight.highlightedPairs.every((pair) =>
+        pair.includes("arcshape:IF-RESERVE"),
+      ),
+    ).toBe(true);
     await page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]').focus();
     await page.keyboard.press("ArrowRight");
     const keyboardFocusedId = await page.evaluate(() =>
@@ -4192,6 +4411,13 @@ async function verifyExplorerInteractions(
         path: screenshot("1920-dark-selected"),
       });
 
+    await page
+      .getByRole("combobox", { name: "Relationships" })
+      .selectOption("all");
+    await page.getByRole("combobox", { name: "Labels" }).selectOption("all");
+    await expect
+      .poll(() => page.locator(".explorer-edge-label.is-hidden").count())
+      .toBe(0);
     const selectedNode = page.locator(".explorer-node.is-selected");
     const selectedIdBeforeModes = await selectedNode.getAttribute("data-id");
     const edgeKindsBeforeModes = await page
@@ -4525,6 +4751,31 @@ async function verifyExplorerInteractions(
       )
       .toEqual(previousRelationState);
 
+    const hashBeforeOriginClose = await page.evaluate(() => location.hash);
+    await page.evaluate(() => {
+      location.hash =
+        window.arcshapePublication.artifactRoute("arcshape:IF-RESERVE") +
+        "?a=dark";
+    });
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toHaveText("arcshape:IF-RESERVE");
+    await page.getByRole("button", { name: "Close details" }).click();
+    await playwrightExpect
+      .poll(() =>
+        page.evaluate(() => document.activeElement?.getAttribute("data-id")),
+      )
+      .toBe("arcshape:IF-RESERVE");
+    await playwrightExpect(
+      page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]'),
+    ).toHaveAttribute("tabindex", "0");
+    await page.evaluate((hash) => {
+      location.hash = hash;
+    }, hashBeforeOriginClose);
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toHaveText(previousRelationState.id);
+
     await page.setViewportSize({ width: 768, height: 1024 });
     const mediumWidth = await page.evaluate(() => ({
       page: document.documentElement.scrollWidth,
@@ -4605,7 +4856,34 @@ async function verifyExplorerInteractions(
         const touchTarget = await touchNodeLocator.getAttribute("data-id");
         const touchNode = manifest.nodes.find(({ id }) => id === touchTarget);
         expect(touchNode).toBeDefined();
-        await touchNodeLocator.scrollIntoViewIfNeeded();
+        await touchNodeLocator.evaluate((node) => {
+          node.scrollIntoView({ block: "center", inline: "center" });
+          for (
+            let ancestor = node.parentElement;
+            ancestor;
+            ancestor = ancestor.parentElement
+          ) {
+            const style = getComputedStyle(ancestor);
+            const canScrollY =
+              /(auto|scroll)/.test(style.overflowY) &&
+              ancestor.scrollHeight > ancestor.clientHeight;
+            const canScrollX =
+              /(auto|scroll)/.test(style.overflowX) &&
+              ancestor.scrollWidth > ancestor.clientWidth;
+            if (!canScrollY && !canScrollX) continue;
+            const nodeRect = node.getBoundingClientRect();
+            const ancestorRect = ancestor.getBoundingClientRect();
+            if (canScrollY && nodeRect.top < ancestorRect.top) {
+              ancestor.scrollTop -= ancestorRect.top - nodeRect.top + 2;
+            } else if (canScrollY && nodeRect.bottom > ancestorRect.bottom) {
+              ancestor.scrollTop += nodeRect.bottom - ancestorRect.bottom + 2;
+            }
+            if (canScrollX && nodeRect.left < ancestorRect.left)
+              ancestor.scrollLeft -= ancestorRect.left - nodeRect.left + 2;
+            else if (canScrollX && nodeRect.right > ancestorRect.right)
+              ancestor.scrollLeft += nodeRect.right - ancestorRect.right + 2;
+          }
+        });
         const touchNodeViewport = await touchNodeLocator.evaluate((node) => {
           const rect = node.getBoundingClientRect();
           return {
@@ -4625,6 +4903,18 @@ async function verifyExplorerInteractions(
         expect(touchNodeViewport.right).toBeLessThanOrEqual(
           touchNodeViewport.width,
         );
+        const touchCenter = {
+          x: (touchNodeViewport.left + touchNodeViewport.right) / 2,
+          y: (touchNodeViewport.top + touchNodeViewport.bottom) / 2,
+        };
+        expect(
+          await touchNodeLocator.evaluate((node, point) => {
+            const target = document
+              .elementFromPoint(point.x, point.y)
+              ?.closest(".explorer-node");
+            return target?.getAttribute("data-id") === node.dataset.id;
+          }, touchCenter),
+        ).toBe(true);
         const touchUnit = manifest.units.find(
           ({ source }) => source === touchNode.source,
         );
@@ -4643,7 +4933,7 @@ async function verifyExplorerInteractions(
         await touchPage.evaluate(() => {
           window.lastExplorerPointerType = null;
         });
-        await touchNodeLocator.tap();
+        await touchPage.touchscreen.tap(touchCenter.x, touchCenter.y);
         await expect
           .poll(() => touchPage.evaluate(() => window.lastExplorerPointerType))
           .toBe("touch");
