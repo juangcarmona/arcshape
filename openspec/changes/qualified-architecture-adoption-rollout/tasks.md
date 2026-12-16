@@ -16,12 +16,12 @@
 
 ## 3. Guide replay and rollout record
 
-- [ ] 3.1 Replay the canonical guide on an exact packed standalone and dirty legacy fixture; record package SHA, source revision, environment, commands, actual exits and relevant outputs.
-- [ ] 3.2 Replay the explicit optional-product variant through the qualified public provider, preserving absent/unsupported states and one canonical product-intent source.
+- [x] 3.1 Replay the canonical guide on an exact packed standalone and dirty legacy fixture; record package SHA, source revision, environment, commands, actual exits and relevant outputs.
+- [x] 3.2 Replay the explicit optional-product variant through the qualified public provider, preserving absent/unsupported states and one canonical product-intent source.
 - [ ] 3.3 Reuse #142 exact qualification artifacts to fill passed/failed/not-run rows; verify every missing required browser/platform/performance/human row keeps stable eligibility false.
 - [x] 3.4 Prepare Changesets/version rationale from actual compatibility changes and existing policy, preserving pending changesets/version-PR ownership; no speculative final version, merge or publication.
-- [ ] 3.5 Audit release notes against exact timing/workload/cache/browser/reader evidence and accepted authority limits; link known failures/not-run stages and supported recovery.
-- [ ] 3.6 Run guide/link/package/help checks, strict native validation and complete current OpenSpec citation verification. Keep this change open if required real-reader or other qualification evidence is missing; no source-only completion claim.
+- [x] 3.5 Audit release notes against exact timing/workload/cache/browser/reader evidence and accepted authority limits; link known failures/not-run stages and supported recovery.
+- [x] 3.6 Run guide/link/package/help checks, strict native validation and complete current OpenSpec citation verification. Keep this change open if required real-reader or other qualification evidence is missing; no source-only completion claim.
 
 <!-- pdac:cite id="FR-ONBOARD-REPOSITORY" digest="sha256:ad28a7a6a80b8c334af9daa92a36c929b812c654611bebe10aac9b487072ef98" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-UPGRADE" digest="sha256:8ff5c4d3e4b5392da22870524251eee992b9cd220e046c7c936577d916f8501e" -->
