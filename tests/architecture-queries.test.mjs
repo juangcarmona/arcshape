@@ -2028,6 +2028,383 @@ describe("bounded architecture queries", () => {
     }
   }, 30_000);
 
+  it("compares committed F-HISTORY changes and a dirty working proposal against an independent manifest", async () => {
+    const root = await fixture();
+    const artifacts = join(root, "docs/architecture/f-core/artifacts");
+    const git = (args) =>
+      execFileSync("git", args, {
+        cwd: root,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        env: {
+          ...process.env,
+          ...(args[0] === "commit"
+            ? {
+                GIT_AUTHOR_DATE: args.includes("F-HISTORY baseline")
+                  ? "2026-01-01T00:00:00Z"
+                  : "2026-01-02T00:00:00Z",
+                GIT_COMMITTER_DATE: args.includes("F-HISTORY baseline")
+                  ? "2026-01-01T00:00:00Z"
+                  : "2026-01-02T00:00:00Z",
+              }
+            : {}),
+        },
+      }).trim();
+    const file = (name) => join(artifacts, name);
+    try {
+      git(["init", "--quiet"]);
+      git(["config", "user.name", "ArcShape Test"]);
+      git(["config", "user.email", "test@example.invalid"]);
+      git(["config", "core.autocrlf", "false"]);
+      git(["config", "commit.gpgsign", "false"]);
+      await mkdir(join(root, ".hooks"));
+      git(["config", "core.hooksPath", join(root, ".hooks")]);
+      git(["add", "--", "docs/architecture/f-core/artifacts"]);
+      git(["commit", "--quiet", "-m", "F-HISTORY baseline"]);
+      const base = git(["rev-parse", "HEAD"]);
+
+      const interfacePath = file("IF-RESERVE.md");
+      const interfaceBytes = await readFile(interfacePath);
+      await mkdir(join(artifacts, "moved"), { recursive: true });
+      await writeFile(file("moved/IF-RESERVE.md"), interfaceBytes);
+      expect(await readFile(file("moved/IF-RESERVE.md"))).toEqual(
+        interfaceBytes,
+      );
+      await rm(interfacePath);
+
+      const blockPath = file("BLK-reservation.md");
+      await writeFile(
+        blockPath,
+        (await readFile(blockPath, "utf8"))
+          .replace(
+            "summary: Creates reservations and returns the stable result for retries.",
+            "summary: Creates reservations with the reviewed retry result.",
+          )
+          .replace(
+            "The service implements [IF-RESERVE]",
+            "The reviewed service implements [IF-RESERVE]",
+          ),
+      );
+
+      const deploymentPath = file("DEP-reservation.md");
+      await writeFile(
+        deploymentPath,
+        (await readFile(deploymentPath, "utf8")).replace(
+          "target: NODE-app",
+          "target: NODE-worker",
+        ),
+      );
+      const node = (await readFile(file("NODE-app.md"), "utf8"))
+        .replaceAll("NODE-app", "NODE-worker")
+        .replaceAll("Application node", "Worker node");
+      await writeFile(file("NODE-worker.md"), node);
+
+      const runtimePath = file("RUN-retry.md");
+      await writeFile(
+        runtimePath,
+        (await readFile(runtimePath, "utf8")).replaceAll(
+          "relationship: CONN-reservation",
+          "relationship: CONN-retry",
+        ),
+      );
+      const connection = (await readFile(file("CONN-reservation.md"), "utf8"))
+        .replaceAll("CONN-reservation", "CONN-retry")
+        .replaceAll("Client reservation request", "Client retry request");
+      await writeFile(file("CONN-retry.md"), connection);
+
+      const platformPath = file("BLK-platform.md");
+      await writeFile(
+        platformPath,
+        (await readFile(platformPath, "utf8")).replace(
+          "status: current",
+          "status: current\npart-of: BLK-runtime",
+        ),
+      );
+      await writeFile(
+        file("BLK-runtime.md"),
+        '---\nid: BLK-runtime\ntype: building-block\ntitle: Runtime container\nsummary: Owns runtime infrastructure.\narc42-section: "05"\nstatus: current\nresponsibility: Owns runtime infrastructure.\n---\n\n# Runtime container\n\nOwns runtime infrastructure.\n',
+      );
+      await rm(file("CONCEPT-analytics.md"));
+      git(["add", "--all", "--", "docs/architecture/f-core/artifacts"]);
+      git(["commit", "--quiet", "-m", "F-HISTORY structural proposal"]);
+      const current = git(["rev-parse", "HEAD"]);
+
+      const adrPath = file("ADR-0002.md");
+      await writeFile(
+        adrPath,
+        (await readFile(adrPath, "utf8")).replace(
+          "title: Persist retry identity with reservation outcomes",
+          "title: Persist retry identity with reviewed reservation outcomes",
+        ),
+      );
+      const dirtyAdr = await readFile(adrPath, "utf8");
+      const adrDigest = `sha256-v1:${createHash("sha256")
+        .update(dirtyAdr.replace(/\r\n?/g, "\n"))
+        .digest("hex")}`;
+      const proposalPath = join(root, "private/proposals/ADR-0002.md");
+      await mkdir(join(root, "private/proposals"), { recursive: true });
+      await writeFile(
+        proposalPath,
+        dirtyAdr
+          .replace(
+            "status: current\n",
+            `status: current\nreplaces:\n  id: arcshape:ADR-0002\n  hash: ${adrDigest}\n`,
+          )
+          .replace(
+            "reviewed reservation outcomes",
+            "proposed reservation outcomes",
+          ),
+      );
+
+      const result = await query(root, [
+        "impact",
+        "--id",
+        "IF-RESERVE",
+        "--against",
+        base,
+        "--depth",
+        "0",
+        "--proposal",
+        proposalPath,
+        "--expect-base",
+        `arcshape:ADR-0002=${adrDigest}`,
+        "--format",
+        "json",
+      ]);
+      expect(result.exitCode, result.error).toBe(0);
+      const report = JSON.parse(result.output);
+      const history = report.changes.history;
+      const expectedArtifacts = {
+        "arcshape:IF-RESERVE": {
+          path: {
+            kind: "move",
+            before: "docs/architecture/f-core/artifacts/IF-RESERVE.md",
+            after: "docs/architecture/f-core/artifacts/moved/IF-RESERVE.md",
+          },
+        },
+        "arcshape:BLK-platform": {
+          content: { kind: "field-change", fields: ["part-of"] },
+        },
+        "arcshape:BLK-reservation": { content: { fields: ["summary"] } },
+        "arcshape:DEP-reservation": {
+          content: { kind: "field-change", fields: ["target"] },
+        },
+        "arcshape:RUN-retry": {
+          content: { kind: "field-change", fields: ["steps"] },
+        },
+        "arcshape:CONCEPT-analytics": { kind: "deletion" },
+        "arcshape:NODE-worker": { kind: "addition" },
+        "arcshape:CONN-retry": { kind: "addition" },
+        "arcshape:BLK-runtime": { kind: "addition" },
+        "arcshape:ADR-0002": {
+          content: {
+            kind: "field-change",
+            fields: ["title"],
+          },
+        },
+      };
+      for (const [id, expected] of Object.entries(expectedArtifacts))
+        expect(history.artifacts[id], id).toMatchObject(expected);
+      expect(Object.keys(history.artifacts).sort()).toEqual([
+        "arcshape:ADR-0002",
+        "arcshape:BLK-platform",
+        "arcshape:BLK-reservation",
+        "arcshape:BLK-runtime",
+        "arcshape:CONCEPT-analytics",
+        "arcshape:CONN-retry",
+        "arcshape:DEP-reservation",
+        "arcshape:IF-RESERVE",
+        "arcshape:NODE-worker",
+        "arcshape:RUN-retry",
+      ]);
+      expect(history.artifacts["arcshape:IF-RESERVE"]).toEqual({
+        path: {
+          kind: "move",
+          before: "docs/architecture/f-core/artifacts/IF-RESERVE.md",
+          after: "docs/architecture/f-core/artifacts/moved/IF-RESERVE.md",
+        },
+      });
+      expect(history.artifacts["arcshape:BLK-reservation"].content.kind).toBe(
+        "field-and-body-change",
+      );
+      expect(
+        history.artifacts["arcshape:BLK-reservation"].content.fields,
+      ).toEqual(["summary"]);
+
+      const edgeIds = (edges) =>
+        edges
+          .map(({ from, relation, to }) => `${from}|${relation}|${to}`)
+          .sort();
+      expect(edgeIds(history.edges.added)).toEqual(
+        edgeIds([
+          {
+            from: "arcshape:DEP-reservation",
+            relation: "target",
+            to: "arcshape:NODE-worker",
+          },
+          {
+            from: "arcshape:BLK-platform",
+            relation: "part-of",
+            to: "arcshape:BLK-runtime",
+          },
+          {
+            from: "arcshape:BLK-reservation",
+            relation: "connections",
+            to: "arcshape:CONN-retry",
+          },
+          {
+            from: "arcshape:BLK-runtime",
+            relation: "contains",
+            to: "arcshape:BLK-platform",
+          },
+          {
+            from: "arcshape:CONN-retry",
+            relation: "destination.interface",
+            to: "arcshape:IF-RESERVE",
+          },
+          {
+            from: "arcshape:CONN-retry",
+            relation: "destination",
+            to: "arcshape:BLK-reservation",
+          },
+          {
+            from: "arcshape:CONN-retry",
+            relation: "source",
+            to: "arcshape:PTN-client",
+          },
+          {
+            from: "arcshape:CONN-retry",
+            relation: "used-by-scenario",
+            to: "arcshape:RUN-retry",
+          },
+          {
+            from: "arcshape:IF-RESERVE",
+            relation: "connections",
+            to: "arcshape:CONN-retry",
+          },
+          {
+            from: "arcshape:NODE-worker",
+            relation: "deployed-software",
+            to: "arcshape:DEP-reservation",
+          },
+          {
+            from: "arcshape:PTN-client",
+            relation: "connections",
+            to: "arcshape:CONN-retry",
+          },
+          {
+            from: "arcshape:RUN-retry",
+            relation: "relationship",
+            to: "arcshape:CONN-retry",
+          },
+        ]),
+      );
+      expect(edgeIds(history.edges.removed)).toEqual(
+        edgeIds([
+          {
+            from: "arcshape:DEP-reservation",
+            relation: "target",
+            to: "arcshape:NODE-app",
+          },
+          {
+            from: "arcshape:CONN-reservation",
+            relation: "used-by-scenario",
+            to: "arcshape:RUN-retry",
+          },
+          {
+            from: "arcshape:NODE-app",
+            relation: "deployed-software",
+            to: "arcshape:DEP-reservation",
+          },
+          {
+            from: "arcshape:RUN-retry",
+            relation: "relationship",
+            to: "arcshape:CONN-reservation",
+          },
+        ]),
+      );
+      expect(report.states.before.provenance.revision).toBe(base);
+      expect(report.states.current.provenance.snapshot).toBeTruthy();
+      expect(current).toMatch(/^[0-9a-f]{40,64}$/);
+      expect(
+        git([
+          "show",
+          `${current}:docs/architecture/f-core/artifacts/ADR-0002.md`,
+        ]),
+      ).not.toContain("reviewed reservation outcomes");
+      expect(
+        git([
+          "status",
+          "--short",
+          "--",
+          "docs/architecture/f-core/artifacts/ADR-0002.md",
+        ]),
+      ).toContain("ADR-0002.md");
+      expect(history.artifacts["arcshape:ADR-0002"]).toMatchObject({
+        content: { kind: "field-change", fields: ["title"] },
+      });
+      expect(
+        report.changes.proposal.artifacts["arcshape:ADR-0002"],
+      ).toMatchObject({
+        content: { kind: "field-change", fields: ["title"] },
+      });
+      expect(git(["status", "--short"]).length).toBeGreaterThan(0);
+
+      const pathResult = await query(root, [
+        "impact",
+        "--id",
+        "DEP-reservation",
+        "--against",
+        base,
+        "--direction",
+        "outgoing",
+        "--depth",
+        "1",
+        "--relation",
+        "target",
+        "--proposal",
+        proposalPath,
+        "--expect-base",
+        `arcshape:ADR-0002=${adrDigest}`,
+        "--format",
+        "json",
+      ]);
+      expect(pathResult.exitCode, pathResult.error).toBe(0);
+      const pathReport = JSON.parse(pathResult.output);
+      const pathsByState = Object.fromEntries(
+        ["before", "current", "proposed"].map((state) => [
+          state,
+          pathReport.candidates.flatMap((candidate) =>
+            (candidate.paths ?? [])
+              .filter(
+                (path) =>
+                  path.state === state &&
+                  ["arcshape:NODE-app", "arcshape:NODE-worker"].includes(
+                    path.steps[0]?.to,
+                  ),
+              )
+              .map((path) => [
+                path.steps[0]?.from,
+                path.steps[0]?.relation,
+                path.steps[0]?.to,
+              ]),
+          ),
+        ]),
+      );
+      expect(pathsByState).toEqual({
+        before: [["arcshape:DEP-reservation", "target", "arcshape:NODE-app"]],
+        current: [
+          ["arcshape:DEP-reservation", "target", "arcshape:NODE-worker"],
+        ],
+        proposed: [
+          ["arcshape:DEP-reservation", "target", "arcshape:NODE-worker"],
+        ],
+      });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 30_000);
+
   it("reports exact body-byte changes across normalized line endings and BOM offsets", async () => {
     const root = await mkdtemp(join(tmpdir(), "arcshape-impact-body-bytes-"));
     const artifactPath = join(root, "docs/architecture/BLK-RESERVE.md");
