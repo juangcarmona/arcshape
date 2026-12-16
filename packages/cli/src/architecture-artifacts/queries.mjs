@@ -1548,7 +1548,7 @@ function impactReach(
     }
   }
 
-  const items = [...nodePaths.keys()]
+  const allItems = [...nodePaths.keys()]
     .filter((id) => id !== root.id)
     .sort(compare)
     .map((id) => ({
@@ -1561,6 +1561,7 @@ function impactReach(
       })),
       alternativesOmitted: pathOmissions.get(id) ?? 0,
     }));
+  const items = allItems.filter((item) => matches(nodes.get(item.id), query));
   const unresolved = [...unresolvedPaths]
     .sort(([left], [right]) => compare(left, right))
     .map(([id, paths]) => ({
@@ -1609,6 +1610,7 @@ function impactReach(
         pathsPerCandidate: IMPACT_PATH_LIMIT,
         alternativePathsOmitted: alternativesOmitted,
         filteredEdgesConsidered: filteredEdges,
+        filteredCandidateCount: allItems.length - items.length,
       },
     },
   };
@@ -2472,6 +2474,8 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
         id: identity,
         direction: query.direction,
         relations: normalizedValues(query.relations),
+        filters: normalizedFilterSignature(query.filters),
+        ...(query.search ? { search: query.search } : {}),
         depth: query.depth,
       },
       states: {
@@ -2639,6 +2643,8 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
         direction: query.direction,
         depth: query.depth,
         relations: normalizedValues(query.relations),
+        filters: normalizedFilterSignature(query.filters),
+        search: query.search?.toLowerCase() ?? null,
         against: query.against ?? null,
         proposals: query.proposalFiles,
         removals: query.removals,

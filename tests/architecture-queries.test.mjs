@@ -4275,6 +4275,8 @@ describe("bounded architecture queries", () => {
           "both",
           "--depth",
           "3",
+          "--type",
+          "participant",
           ...filters,
           "--format",
           "json",
@@ -4282,6 +4284,11 @@ describe("bounded architecture queries", () => {
         const first = await query(root, args);
         expect(first.exitCode, first.error).toBe(0);
         const report = JSON.parse(first.output);
+        expect(report.request.filters.type).toEqual(["participant"]);
+        expect(report.candidates.map(({ id }) => id)).toEqual([
+          "arcshape:CYCLE-B",
+        ]);
+        expect(report.coverage.traversal.filteredCandidateCount).toBe(6);
         const reservation = report.candidates.find(
           ({ id }) => id === "arcshape:CYCLE-B",
         );
