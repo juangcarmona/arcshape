@@ -15,6 +15,7 @@ import {
 import { createRequire, syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 import {
   appendVerifiedSourceBytes,
@@ -4457,6 +4458,173 @@ describe("bounded architecture queries", () => {
       await rm(root, { recursive: true, force: true });
     }
   });
+
+  sourceInventoryIntegrationTest(
+    "keeps missing shallow history unavailable without changing dirty repository state",
+    async () => {
+      const sourceRoot = await fixture();
+      const cloneRoot = join(
+        tmpdir(),
+        `arcshape-impact-shallow-${process.pid}-${Date.now()}`,
+      );
+      const gitEnv = {
+        ...process.env,
+        GIT_OPTIONAL_LOCKS: "0",
+        GIT_TERMINAL_PROMPT: "0",
+      };
+      const sourceGit = (args) =>
+        execFileSync("git", args, {
+          cwd: sourceRoot,
+          env: gitEnv,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "pipe"],
+        }).trim();
+      const git = (args) =>
+        execFileSync("git", args, {
+          cwd: cloneRoot,
+          env: gitEnv,
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "pipe"],
+        }).trim();
+
+      try {
+        await writeFile(join(sourceRoot, ".gitignore"), ".arcshape/cache/**\n");
+        sourceGit(["init", "--quiet"]);
+        sourceGit(["config", "user.name", "ArcShape Test"]);
+        sourceGit(["config", "user.email", "test@example.invalid"]);
+        sourceGit(["add", "--all"]);
+        sourceGit(["commit", "--quiet", "-m", "seed shallow F-CORE source"]);
+        const olderRevision = sourceGit(["rev-parse", "HEAD"]);
+
+        const reservationSource = join(
+          sourceRoot,
+          "docs/architecture/f-core/artifacts/BLK-reservation.md",
+        );
+        const reservationBody = await readFile(reservationSource, "utf8");
+        await writeFile(
+          reservationSource,
+          `${reservationBody}\nSecond committed F-CORE revision.\n`,
+        );
+        sourceGit([
+          "add",
+          "--",
+          "docs/architecture/f-core/artifacts/BLK-reservation.md",
+        ]);
+        sourceGit(["commit", "--quiet", "-m", "update shallow F-CORE source"]);
+
+        await rm(cloneRoot, { recursive: true, force: true });
+        execFileSync(
+          "git",
+          [
+            "clone",
+            "--quiet",
+            "--depth=1",
+            pathToFileURL(sourceRoot).href,
+            cloneRoot,
+          ],
+          { env: gitEnv, stdio: ["ignore", "pipe", "pipe"] },
+        );
+
+        expect(git(["rev-parse", "--is-shallow-repository"])).toBe("true");
+        const shallowFile = await readFile(
+          join(cloneRoot, ".git/shallow"),
+          "utf8",
+        );
+        expect(shallowFile.trim()).toBe(git(["rev-parse", "HEAD"]));
+        expect(
+          spawnSync("git", ["cat-file", "-e", `${olderRevision}^{commit}`], {
+            cwd: cloneRoot,
+            env: gitEnv,
+            stdio: "ignore",
+          }).status,
+        ).not.toBe(0);
+
+        const trackedEdit = join(
+          cloneRoot,
+          "docs/architecture/f-core/artifacts/BLK-reservation.md",
+        );
+        await writeFile(
+          trackedEdit,
+          `${await readFile(trackedEdit, "utf8")}Local tracked edit.\n`,
+        );
+        await writeFile(
+          join(cloneRoot, "staged-note.md"),
+          "Staged local bytes.\n",
+        );
+        git(["add", "--", "staged-note.md"]);
+        await mkdir(join(cloneRoot, ".hidden-impact/untracked"), {
+          recursive: true,
+        });
+        await writeFile(
+          join(cloneRoot, ".hidden-impact/untracked/note.md"),
+          "Untracked local bytes.\n",
+        );
+        await mkdir(join(cloneRoot, ".arcshape/cache"), { recursive: true });
+        await writeFile(
+          join(cloneRoot, ".arcshape/cache/index-v2.json"),
+          '{"localCache":"preserve"}\n',
+        );
+
+        const snapshot = async () => ({
+          files: await fileSnapshot(cloneRoot),
+          head: git(["rev-parse", "HEAD"]),
+          index: (await readFile(join(cloneRoot, ".git/index"))).toString(
+            "base64",
+          ),
+          refs: git(["for-each-ref", "--format=%(refname) %(objectname)"]),
+          status: git(["status", "--porcelain=v1", "--untracked-files=all"]),
+          cache: await fileSnapshot(cloneRoot, ".arcshape/cache"),
+        });
+        const before = await snapshot();
+        expect(before.status).toContain("M ");
+        expect(before.status).toContain("A ");
+        expect(before.status).toContain(".hidden-impact/untracked/note.md");
+        expect(before.cache).toContainEqual([
+          ".arcshape/cache/index-v2.json",
+          Buffer.from('{"localCache":"preserve"}\n').toString("base64"),
+        ]);
+
+        const currentHead = await query(cloneRoot, [
+          "impact",
+          "--id",
+          "IF-RESERVE",
+          "--against",
+          "HEAD",
+          "--format",
+          "json",
+        ]);
+        expect(currentHead.exitCode, currentHead.error).toBe(0);
+        expect(JSON.parse(currentHead.output).states.before.state).toBe(
+          "available",
+        );
+        expect(await snapshot()).toEqual(before);
+
+        const missingShallowHistory = await query(cloneRoot, [
+          "impact",
+          "--id",
+          "IF-RESERVE",
+          "--against",
+          olderRevision,
+          "--format",
+          "json",
+        ]);
+        expect(missingShallowHistory.exitCode).toBe(1);
+        const report = JSON.parse(missingShallowHistory.output);
+        expect(report.states.before).toMatchObject({ state: "unavailable" });
+        expect(report.states.before.diagnostics[0]).toMatchObject({
+          code: "HISTORY_OBJECT_UNAVAILABLE",
+        });
+        expect(report.states.before.diagnostics[0].message).toMatch(
+          /Historical architecture state is unavailable/i,
+        );
+        expect(report.coverage.report.reviewComplete).toBe(false);
+        expect(await snapshot()).toEqual(before);
+      } finally {
+        await rm(sourceRoot, { recursive: true, force: true });
+        await rm(cloneRoot, { recursive: true, force: true });
+      }
+    },
+  );
 
   it("uses historical roots, consumers and exclusions from the committed config", async () => {
     const root = await mkdtemp(
