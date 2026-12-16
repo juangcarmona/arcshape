@@ -233,7 +233,6 @@ describe("packed export compatibility", () => {
           phase,
         );
         const apply = spawnInstrumentedInstalledCli(
-          publicBin,
           root,
           planPath,
           phase,
@@ -410,7 +409,6 @@ describe("packed export compatibility", () => {
           "published-citation-lifecycle",
         );
         const apply = spawnInstrumentedInstalledCli(
-          publicBin,
           root,
           planPath,
           "published",
@@ -2051,16 +2049,20 @@ async function writeUpgradeCheckpointInstrumentation(
   publicBin,
   phase,
 ) {
-  // Node canonicalizes the entrypoint URL before resolving its static import.
   const canonicalPublicBin = await realpath(publicBin);
   const directory = join(sandbox, `upgrade-checkpoint-${phase}-hook`);
   await mkdir(directory, { recursive: true });
-  const loaderPath = join(directory, "loader.mjs");
-  const preloadPath = join(directory, "preload.mjs");
-  const wrapperPath = join(directory, "upgrade-wrapper.mjs");
+  const canonicalDirectory = await realpath(directory);
+  const loaderPath = join(canonicalDirectory, "loader.mjs");
+  const preloadPath = join(canonicalDirectory, "preload.mjs");
+  const wrapperPath = join(canonicalDirectory, "upgrade-wrapper.mjs");
+  const matchDiagnosticsPath = join(
+    canonicalDirectory,
+    "loader-identity-mismatches.jsonl",
+  );
   await writeFile(
     loaderPath,
-    `let target;\nexport function initialize(data) { target = data; }\nexport async function resolve(specifier, context, nextResolve) {\n  if (specifier === "./upgrade.mjs" && context.parentURL === target.cliUrl)\n    return { url: target.wrapperUrl, shortCircuit: true };\n  return nextResolve(specifier, context);\n}\n`,
+    `import { appendFileSync, realpathSync } from "node:fs";\nimport { fileURLToPath } from "node:url";\nlet target;\nfunction canonicalModulePath(url) {\n  try { return realpathSync.native(fileURLToPath(url)); } catch { return undefined; }\n}\nexport function initialize(data) { target = data; }\nexport async function resolve(specifier, context, nextResolve) {\n  if (specifier === "./upgrade.mjs") {\n    const parentPath = canonicalModulePath(context.parentURL);\n    const expectedPath = canonicalModulePath(target.cliUrl);\n    if (parentPath && expectedPath && parentPath === expectedPath)\n      return { url: target.wrapperUrl, shortCircuit: true };\n    appendFileSync(process.env.ARCSHAPE_TEST_UPGRADE_MATCH_LOG, JSON.stringify({ parentUrl: context.parentURL, targetCliUrl: target.cliUrl, parentPath, expectedPath }) + "\\n");\n  }\n  return nextResolve(specifier, context);\n}\n`,
   );
   await writeFile(
     preloadPath,
@@ -2070,26 +2072,23 @@ async function writeUpgradeCheckpointInstrumentation(
     wrapperPath,
     `const { runUpgrade: runInstalledUpgrade } = await import(process.env.ARCSHAPE_TEST_UPGRADE_MODULE_URL);\nexport function runUpgrade(args) {\n  return runInstalledUpgrade(args, {\n    onCheckpoint: async (phase) => {\n      if (phase !== process.env.ARCSHAPE_TEST_UPGRADE_CHECKPOINT) return;\n      if (!process.send) throw new Error("Upgrade checkpoint IPC is unavailable.");\n      const released = new Promise((resolve) => {\n        const onMessage = (message) => {\n          if (message?.type !== "release-upgrade-checkpoint" || message.phase !== phase) return;\n          process.off("message", onMessage);\n          resolve();\n        };\n        process.on("message", onMessage);\n      });\n      process.send({ type: "upgrade-checkpoint", phase });\n      await released;\n    },\n  });\n}\n`,
   );
+  await writeFile(matchDiagnosticsPath, "");
   return {
-    loaderUrl: pathToFileURL(loaderPath).href,
-    preloadPath: pathToFileURL(preloadPath).href,
-    wrapperUrl: pathToFileURL(wrapperPath).href,
+    canonicalPublicBin,
+    loaderUrl: pathToFileURL(await realpath(loaderPath)).href,
+    preloadPath: await realpath(preloadPath),
+    wrapperUrl: pathToFileURL(await realpath(wrapperPath)).href,
     upgradeModuleUrl: new URL(
       "./upgrade.mjs",
       pathToFileURL(canonicalPublicBin),
     ).href,
     cliUrl: pathToFileURL(canonicalPublicBin).href,
+    matchDiagnosticsPath,
     phase,
   };
 }
 
-function spawnInstrumentedInstalledCli(
-  publicBin,
-  cwd,
-  planPath,
-  phase,
-  instrumentation,
-) {
+function spawnInstrumentedInstalledCli(cwd, planPath, phase, instrumentation) {
   if (teardownStarted)
     throw new Error("A packed fixture command cannot start during teardown.");
   const child = spawn(
@@ -2097,7 +2096,7 @@ function spawnInstrumentedInstalledCli(
     [
       "--import",
       instrumentation.preloadPath,
-      publicBin,
+      instrumentation.canonicalPublicBin,
       "upgrade",
       "--apply",
       planPath,
@@ -2111,6 +2110,7 @@ function spawnInstrumentedInstalledCli(
         ARCSHAPE_TEST_UPGRADE_WRAPPER_URL: instrumentation.wrapperUrl,
         ARCSHAPE_TEST_UPGRADE_MODULE_URL: instrumentation.upgradeModuleUrl,
         ARCSHAPE_TEST_UPGRADE_CHECKPOINT: phase,
+        ARCSHAPE_TEST_UPGRADE_MATCH_LOG: instrumentation.matchDiagnosticsPath,
       },
       windowsHide: true,
       stdio: ["ignore", "pipe", "pipe", "ipc"],
@@ -2130,6 +2130,7 @@ function spawnInstrumentedInstalledCli(
     closePromise: null,
     terminationPromise: null,
     checkpointPromise,
+    matchDiagnosticsPath: instrumentation.matchDiagnosticsPath,
   };
   child.stdout.setEncoding("utf8").on("data", (chunk) => {
     stdout = appendCapturedOutput(stdout, chunk, 32_768);
@@ -2158,9 +2159,12 @@ async function waitForUpgradeCheckpoint(record, phase) {
   try {
     return await Promise.race([
       record.checkpointPromise,
-      record.closePromise.then((result) => {
+      record.closePromise.then(async (result) => {
+        const mismatchLog = await readFile(record.matchDiagnosticsPath, "utf8")
+          .then((content) => content.trim())
+          .catch(() => "unavailable");
         throw new Error(
-          `Installed CLI exited before the ${phase} checkpoint: ${JSON.stringify(result)}`,
+          `Installed CLI exited before the ${phase} checkpoint: ${JSON.stringify(result)}; loader identity mismatches: ${mismatchLog || "none recorded"}`,
         );
       }),
       new Promise((_, reject) => {
