@@ -1,4 +1,4 @@
-<!-- pdac-scope: none reason="Delivery evidence index; product requirements remain in the native issue and OpenSpec change." -->
+<!-- pdac-scope: none reason="Delivery evidence index; product intent remains in docs/product/model." -->
 
 # Issue 138 acceptance evidence map
 
