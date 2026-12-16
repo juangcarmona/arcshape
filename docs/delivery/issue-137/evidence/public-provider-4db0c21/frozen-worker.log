@@ -1,0 +1,15 @@
+
+> test
+> vitest run tests/architecture-queries.test.mjs -t uses the qualified public ProductShape CLI for current impact metadata only --reporter=default --disableConsoleIntercept
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-137-impact-public-provider
+
+ ✓ tests/architecture-queries.test.mjs (51 tests | 50 skipped) 4105ms
+     ✓ uses the qualified public ProductShape CLI for current impact metadata only  4101ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 50 skipped (51)
+   Start at  14:06:54
+   Duration  5.11s (transform 495ms, setup 0ms, import 763ms, tests 4.10s, environment 0ms)
+

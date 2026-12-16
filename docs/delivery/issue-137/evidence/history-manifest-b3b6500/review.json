@@ -1,0 +1,21 @@
+{
+  "workerRevision": "b3b65008e2155d5ab2e4cfa319c27eb715e0739e",
+  "integrationRevision": "0fba4806a7ac230a03f965bbfbbc75d1243f4882",
+  "result": "3 passed, 49 unselected: merged F-HISTORY, actual public ProductShape and stale/missing impact guards.",
+  "integrationBinding": "Only the exact new F-HISTORY test block was copied. The unrelated existing CTX-impact-limit incoming-to-both direction edit was excluded; existing direction remains incoming.",
+  "review": "Sol READY for whole native impact task 2.3 conditional on excluding that unrelated hunk; exclusion and merged pass are verified.",
+  "assertions": [
+    "Fixed Git author/committer dates and local hooks/signing/autocrlf settings.",
+    "Complete changed-ID manifest, additions/removal/field/body changes, dirty current ADR and guarded proposed ADR.",
+    "Unchanged-byte interface move is exactly path-only.",
+    "Literal deployment/runtime/composition edge additions/removals and before/current/proposed deployment path tuples."
+  ],
+  "rawLog": {
+    "path": "integrated.log",
+    "sha256": "b85eb15841ea293a88e3179eb1197329724dee4159178cc9389ce2f61ca889c5"
+  },
+  "limits": [
+    "Ordinary functional F-HISTORY coverage; tasks 2.2, 2.4 and remaining impact qualification remain open.",
+    "No broad security audit, packed history matrix, performance, human or release qualification."
+  ]
+}

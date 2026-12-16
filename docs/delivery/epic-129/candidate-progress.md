@@ -63,7 +63,7 @@ snapshot output. These results establish source and output consistency at that
 revision; the large generated representations and current performance limits
 remain visible in the evidence.
 
-Native task reconciliation records graph 26/28, Explorer 12/16, publication 9/14, exports 11/13 and final
+Native task reconciliation records graph 26/28, Explorer 12/16, publication 9/14, impact 7/14, optional provider 14/15, exports 11/13 and final
 qualification preparation 3/3. Final qualification remains 0/3 and real reader
 sessions remain 0/6. The eight Explorer browser/transport journeys and the actual packed native/Mermaid
 compatibility case pass. The legacy diagram-bearing reader journey and nine proposal-guard cases also pass after Sol review. Graph acceptance now includes full F-CORE determinism, unchanged interface move/deletion and cache-built/untracked-source discovery. Remaining publication and export criteria stay explicit.
@@ -73,10 +73,13 @@ pass 638 tests but fail one upgrade fixture at its default five-second budget:
 real-child concurrency on Node 22 and Git-backed rollback preservation on Node 24. Both required packed-export phases are skipped after those failures, so the
 isolated-install experiment remains unevaluated. The two queued macOS jobs are
 cancelled without execution; the prior `c99abe2` macOS passes remain historical.
-The next test-only repairs require new hosted confirmation. CodeQL, Security,
+The reviewed test-only repairs pass both focused cases locally and require new hosted confirmation. CodeQL, Security,
 Assurance, product model, repository conventions and portal checks pass at
 `faebfff`. Safari/WebKit remains excluded by owner choice.
 
+- [Windows upgrade fixture coordination and local results](evidence/upgrade-fixtures-38921dd/review.json).
+- [Deterministic history, dirty proposals and independent impact paths](../issue-137/evidence/history-manifest-b3b6500/review.json).
+- [Actual public ProductShape impact metadata and historical boundary](../issue-137/evidence/public-provider-4db0c21/review.json).
 - [Impact guard failures and partial current paths](../issue-137/evidence/impact-guards-33b2c4e/review.json).
 - [Graph acceptance and read-only stale-cache discovery](../issue-132/evidence/a03-functional-b12f1fb/review.json).
 - [Proposal guard failures and unchanged current publication](../issue-132/evidence/proposal-guards-b5dee85/review.json).
@@ -90,7 +93,7 @@ Assurance, product model, repository conventions and portal checks pass at
 - [Guarded marker-free parsing, paired comparison and actual packed smoke](evidence/citation-marker-3cab2f0/review.json).
 - [Full installed S/L publication and body accounting](evidence/full-publication-817b9a2.json).
 - [Complete snapshot/folder unit reconciliation](evidence/snapshot-folder-reconciliation-f8d23e4.json).
-- [Current static, native and product citation checks](evidence/prepublish-8634349/review.json).
+- [Current static, native and product citation checks](evidence/prepublish-0fba480/review.json).
 - [Reviewed Windows fixture repair and focused results](evidence/windows-375be8a/review.json).
 - [Independent rendered states and both-engine results](../issue-140/evidence/rendered-state-bbc6b06/review.json).
 - [Hosted 3b2 checkpoint and remaining Windows failures](evidence/hosted-3b2-checkpoint.json).

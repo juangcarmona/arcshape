@@ -1,0 +1,17 @@
+
+> test
+> vitest run tests/architecture-queries.test.mjs -t compares committed F-HISTORY|uses the qualified public ProductShape CLI|returns partial current impact for stale and missing proposal guards --maxWorkers=2 --reporter=default --disableConsoleIntercept
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+ ✓ tests/architecture-queries.test.mjs (52 tests | 49 skipped) 6930ms
+     ✓ compares committed F-HISTORY changes and a dirty working proposal against an independent manifest  1640ms
+     ✓ uses the qualified public ProductShape CLI for current impact metadata only  3952ms
+     ✓ returns partial current impact for stale and missing proposal guards  1329ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 49 skipped (52)
+   Start at  14:11:32
+   Duration  8.02s (transform 573ms, setup 0ms, import 857ms, tests 6.93s, environment 0ms)
+
