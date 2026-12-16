@@ -29,6 +29,11 @@ import { verifyProductProviderCitations } from "../packages/cli/src/product-prov
 const roots = [];
 const require = createRequire(import.meta.url);
 const productShapeCliPath = require.resolve("@prodshape/cli/dist/bin.js");
+// Three real child processes contend for one journal on slower CI hosts.
+const concurrentStaleOwnerRecoveryTimeout =
+  process.platform === "win32" || process.platform === "darwin"
+    ? 20_000
+    : 5_000;
 const sortObject = (value) =>
   Array.isArray(value)
     ? value.map(sortObject)
@@ -2153,7 +2158,7 @@ describe("native architecture upgrade", () => {
         true,
       );
     },
-    process.platform === "win32" ? 20_000 : 5_000,
+    concurrentStaleOwnerRecoveryTimeout,
   );
 
   it("fails closed on an owner record whose liveness cannot be proven", async () => {
