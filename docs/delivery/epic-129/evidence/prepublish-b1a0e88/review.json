@@ -1,0 +1,60 @@
+{
+  "source": "b1a0e8852ecbf936590a8f1317d71e41369b1034",
+  "static": {
+    "source": "a0f0ce3a63409c5b724ff56be5a76bfa9dc10efc",
+    "result": "format, lint, typecheck and build all exit0; only subsequent source change is the independently reviewed workflow YAML, whose own Prettier check passes."
+  },
+  "nativeAll": {
+    "passed": 24,
+    "failed": 0
+  },
+  "strictCurrentChanges": {
+    "passed": 17,
+    "failed": 0
+  },
+  "citations": {
+    "totalDocuments": 72,
+    "currentDocuments": 72,
+    "bound": 69,
+    "exempt": 3,
+    "unclassified": 0,
+    "totalCitations": 698,
+    "current": 698,
+    "stale": 0,
+    "tampered": 0,
+    "unresolved": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+  "citationPopulationParity": {
+    "baseline": "../prepublish-9eb2a2c/citations-current.json",
+    "comparison": "All document records plus every citation field except line number, preserving multiplicity, exactly equal.",
+    "currentRaw": "/home/juan/.cache/arcshape-129-current-verification/citations-b1a0e88.json",
+    "currentRawSha256": "b2afc4dc660009857fd7c5e8411a436513249bdcbc1eae7116f105308d93344d"
+  },
+  "raw": [
+    {
+      "file": "native-all.json",
+      "sha256": "af78d9774537303534d5647b0db96442c6e870bfb97f0e316bc8a07144dc74ad"
+    },
+    {
+      "file": "native-changes-strict.json",
+      "sha256": "96ca90036bb441cd9564738d7da00d2215f354c992731b50829d1a89cdf07f3c"
+    }
+  ],
+  "windowsWorkflow": {
+    "worker": "0039b288d50b3a9cfb08283a090985cf1142d6c8",
+    "review": "Sol READY. Root checked exact workflow equality and format. Windows regular and packed-export phases remain required; no deadline, platform, offline cache or child cleanup policy change.",
+    "authorDiscovery": "At clean pre-test base72009, author verified a complete disjoint source-file partition60=59regular+1packed. The integrated candidate adds one source test file; the root currentDiscovery below records the actual built-tree partition.",
+    "limits": "Contention remains a hypothesis, actual Windows run pending.",
+    "currentDiscovery": {
+      "all": 62,
+      "regular": 61,
+      "packed": 1,
+      "disjoint": true,
+      "complete": true,
+      "note": "Local discovery includes one ignored compiled dist/tests/check-product-model-status.test.js after the build check. Fresh CI has61 source files partitioned60regular+1packed; both local and source-only partitions are complete and disjoint."
+    }
+  },
+  "limits": "Global --all --strict retains the separately recorded historical canonical requirement/citation length conflict; no rule/citation/policy waiver. Final performance and six real readers remain pending."
+}

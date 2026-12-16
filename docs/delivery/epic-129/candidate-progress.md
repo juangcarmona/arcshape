@@ -61,31 +61,31 @@ snapshot output. These results establish source and output consistency at that
 revision; the large generated representations and current performance limits
 remain visible in the evidence.
 
-Native task reconciliation records Explorer 12/16, publication 6/14, exports 11/13 and final
+Native task reconciliation records graph 23/28, Explorer 12/16, publication 6/14, exports 11/13 and final
 qualification preparation 3/3. Final qualification remains 0/3 and real reader
 sessions remain 0/6. The eight Explorer browser/transport journeys and the actual packed native/Mermaid
 compatibility case pass. Remaining publication and export criteria stay explicit.
 
-At public `f4c3774`, Linux Node 22/24 and Windows Node 24 pass. Windows Node 24
-runs the actual packed installation and all three export/conflict shapes; 638
-tests pass and 13 are explicitly skipped. Both macOS jobs expose a search/Close
-synchronization race in one browser fixture. Its reviewed correction passes in
-both engines locally. Windows Node 22 exceeds the five-minute offline-install
-budget; bounded npm phase diagnostics are now included without increasing that
-budget. Corrected-source hosted results remain necessary. CodeQL, Security,
-Assurance, product model, repository conventions and portal checks pass at
-`f4c3774`. Safari/WebKit remains excluded by owner choice.
+At public `c99abe2`, Linux and macOS pass with Node 22 and 24. Linux runs all
+655 tests. The Close/search fixture correction is verified on both macOS jobs.
+Both Windows jobs fail the actual offline packed-install setup at five minutes;
+639 tests pass and 16 are explicitly skipped in each. Diagnostics show npm still
+unpacking dependencies near the deadline. The reviewed next CI change runs that
+fixture after the regular Windows suite to test whether concurrent extraction
+causes the delay; no deadline or required test changes. Hosted results remain
+necessary. CodeQL, Security, Assurance, product model, repository conventions and
+portal checks pass at `c99abe2`. Safari/WebKit remains excluded by owner choice.
 
 - [Complete Explorer browser/transport journeys and rendered states](../issue-140/evidence/transport-matrix-fd0aeb7/review.json).
 - [Actual packed legacy native/Mermaid compatibility](../issue-139/evidence/legacy-diagrams-22c6cdb/review.json).
 - [Ordinary export/publication compatibility and outside-layout limits](../issue-141/evidence/export-compatibility-2d7b880/review.json).
-- [Latest exact-head hosted results and remaining platform failures](evidence/hosted-f4c-checkpoint.json).
+- [Latest exact-head hosted results and remaining platform failures](evidence/hosted-c99-checkpoint.json).
 - [Reviewed Close/search synchronization and both-engine check](evidence/provider-close-3dfa999/review.json).
 - [Bounded offline npm diagnostics](evidence/npm-diagnostics-90e9d64/review.json).
 - [Guarded marker-free parsing, paired comparison and actual packed smoke](evidence/citation-marker-3cab2f0/review.json).
 - [Full installed S/L publication and body accounting](evidence/full-publication-817b9a2.json).
 - [Complete snapshot/folder unit reconciliation](evidence/snapshot-folder-reconciliation-f8d23e4.json).
-- [Current static, native and product citation checks](evidence/prepublish-9eb2a2c/review.json).
+- [Current static, native and product citation checks](evidence/prepublish-b1a0e88/review.json).
 - [Reviewed Windows fixture repair and focused results](evidence/windows-375be8a/review.json).
 - [Independent rendered states and both-engine results](../issue-140/evidence/rendered-state-bbc6b06/review.json).
 - [Hosted 3b2 checkpoint and remaining Windows failures](evidence/hosted-3b2-checkpoint.json).
