@@ -1590,6 +1590,282 @@ describe("bounded architecture queries", () => {
     usesIndependentFcoreExpectedPaths,
   );
 
+  it(
+    "selects the bounded F-CORE reservation context through located typed paths",
+    async () => {
+      const root = await fixture();
+      try {
+        const manifest = JSON.parse(
+          await readFile(join(example, "expected-relations.json"), "utf8"),
+        );
+        const expectedAuthoredEdges = [
+          ["IF-RESERVE", "owner", "BLK-platform"],
+          ["BLK-reservation", "implements-interfaces", "IF-RESERVE"],
+          ["CONN-reservation", "destination.interface", "IF-RESERVE"],
+          ["RUN-retry", "steps[0].relationship", "CONN-reservation"],
+          ["QSC-reservation", "uses-scenario", "RUN-retry"],
+          ["CONCEPT-idempotency", "applies-to", "IF-RESERVE"],
+          ["ADR-0002", "decides-for", "IF-RESERVE"],
+          ["CONSTRAINT-idempotency", "applies-to", "IF-RESERVE"],
+          ["RISK-reservation", "affects", "BLK-reservation"],
+        ];
+        for (const edge of expectedAuthoredEdges)
+          expect(manifest.authoredEdges).toContainEqual(edge);
+
+        const relationFilters = [
+          "owner",
+          "implements-interfaces",
+          "destination.interface",
+          "relationship",
+          "uses-scenario",
+          "applies-to",
+          "decides-for",
+          "affects",
+        ];
+        const typeFilters = [
+          "interface",
+          "building-block",
+          "connection",
+          "runtime-scenario",
+          "quality-scenario",
+          "crosscutting-concept",
+          "architecture-decision",
+          "constraint",
+          "risk",
+        ];
+        const args = [
+          "context",
+          "--id",
+          "IF-RESERVE",
+          "--format",
+          "json",
+          "--direction",
+          "both",
+          "--depth",
+          "3",
+          "--status",
+          "current",
+          ...typeFilters.flatMap((type) => ["--type", type]),
+          ...relationFilters.flatMap((relation) => ["--relation", relation]),
+        ];
+        const reports = [];
+        let cursor;
+        do {
+          const result = await query(
+            root,
+            cursor ? [...args, "--cursor", cursor] : args,
+          );
+          expect(result.exitCode, result.error).toBe(0);
+          expect(Buffer.byteLength(result.output, "utf8")).toBeLessThanOrEqual(
+            16_384,
+          );
+          const page = JSON.parse(result.output);
+          reports.push(page);
+          cursor = page.cursor;
+          if (reports.length > 10)
+            throw new Error("F-CORE context cursor did not progress.");
+        } while (cursor);
+
+        const report = reports[0];
+        expect(reports.at(-1).hasMore).toBe(false);
+        expect(reports.at(-1).omissions.count).toBe(0);
+        const expectedItems = [
+          ["arcshape:ADR-0002", "architecture-decision", "09", "ADR-0002.md"],
+          ["arcshape:BLK-platform", "building-block", "05", "BLK-platform.md"],
+          [
+            "arcshape:BLK-reservation",
+            "building-block",
+            "05",
+            "BLK-reservation.md",
+          ],
+          [
+            "arcshape:CONCEPT-idempotency",
+            "crosscutting-concept",
+            "08",
+            "CONCEPT-idempotency.md",
+          ],
+          [
+            "arcshape:CONN-reservation",
+            "connection",
+            "05",
+            "CONN-reservation.md",
+          ],
+          [
+            "arcshape:CONSTRAINT-idempotency",
+            "constraint",
+            "02",
+            "CONSTRAINT-idempotency.md",
+          ],
+          ["arcshape:IF-RESERVE", "interface", "05", "IF-RESERVE.md"],
+          [
+            "arcshape:QSC-reservation",
+            "quality-scenario",
+            "10",
+            "QSC-reservation.md",
+          ],
+          ["arcshape:RISK-reservation", "risk", "11", "RISK-reservation.md"],
+          ["arcshape:RUN-retry", "runtime-scenario", "06", "RUN-retry.md"],
+        ];
+        const expectedIds = expectedItems.map(([id]) => id);
+        const items = reports.flatMap((page) => page.items);
+        expect(items.map(({ id }) => id)).toEqual(expectedIds);
+        expect(
+          items.map(({ id, type, section, source }) => [
+            id,
+            type,
+            section,
+            source,
+          ]),
+        ).toEqual(
+          expectedItems.map(([id, type, section, filename]) => [
+            id,
+            type,
+            section,
+            `docs/architecture/f-core/artifacts/${filename}`,
+          ]),
+        );
+        expect(items.every(({ status }) => status === "current")).toBe(true);
+        expect(items.every(({ body }) => typeof body === "string")).toBe(true);
+
+        const locatedEdges = [
+          {
+            from: "arcshape:IF-RESERVE",
+            relation: "owner",
+            to: "arcshape:BLK-platform",
+            source: "docs/architecture/f-core/artifacts/IF-RESERVE.md",
+            field: "owner",
+            line: 9,
+          },
+          {
+            from: "arcshape:BLK-reservation",
+            relation: "implements-interfaces",
+            to: "arcshape:IF-RESERVE",
+            source: "docs/architecture/f-core/artifacts/BLK-reservation.md",
+            field: "implements-interfaces",
+            line: 13,
+          },
+          {
+            from: "arcshape:CONN-reservation",
+            relation: "destination.interface",
+            to: "arcshape:IF-RESERVE",
+            source: "docs/architecture/f-core/artifacts/CONN-reservation.md",
+            field: "destination.interface",
+            line: 11,
+          },
+          {
+            from: "arcshape:RUN-retry",
+            relation: "relationship",
+            to: "arcshape:CONN-reservation",
+            source: "docs/architecture/f-core/artifacts/RUN-retry.md",
+            field: "steps[].relationship",
+            line: 9,
+          },
+          {
+            from: "arcshape:QSC-reservation",
+            relation: "uses-scenario",
+            to: "arcshape:RUN-retry",
+            source: "docs/architecture/f-core/artifacts/QSC-reservation.md",
+            field: "uses-scenario",
+            line: 13,
+          },
+          {
+            from: "arcshape:CONCEPT-idempotency",
+            relation: "applies-to",
+            to: "arcshape:IF-RESERVE",
+            source: "docs/architecture/f-core/artifacts/CONCEPT-idempotency.md",
+            field: "applies-to",
+            line: 12,
+          },
+          {
+            from: "arcshape:ADR-0002",
+            relation: "decides-for",
+            to: "arcshape:IF-RESERVE",
+            source: "docs/architecture/f-core/artifacts/ADR-0002.md",
+            field: "decides-for",
+            line: 12,
+          },
+          {
+            from: "arcshape:CONSTRAINT-idempotency",
+            relation: "applies-to",
+            to: "arcshape:IF-RESERVE",
+            source:
+              "docs/architecture/f-core/artifacts/CONSTRAINT-idempotency.md",
+            field: "applies-to",
+            line: 10,
+          },
+          {
+            from: "arcshape:RISK-reservation",
+            relation: "affects",
+            to: "arcshape:BLK-reservation",
+            source: "docs/architecture/f-core/artifacts/RISK-reservation.md",
+            field: "affects",
+            line: 10,
+          },
+        ];
+        expect(report.edges).toEqual(
+          expect.arrayContaining(
+            locatedEdges.map((edge) =>
+              expect.objectContaining({ ...edge, authored: true }),
+            ),
+          ),
+        );
+
+        const expectedPaths = [
+          [["IF-RESERVE", "owner", "BLK-platform"]],
+          [["BLK-reservation", "implements-interfaces", "IF-RESERVE"]],
+          [["CONN-reservation", "destination.interface", "IF-RESERVE"]],
+          [["CONCEPT-idempotency", "applies-to", "IF-RESERVE"]],
+          [["CONSTRAINT-idempotency", "applies-to", "IF-RESERVE"]],
+          [["ADR-0002", "decides-for", "IF-RESERVE"]],
+          [
+            ["CONN-reservation", "destination.interface", "IF-RESERVE"],
+            ["RUN-retry", "relationship", "CONN-reservation"],
+          ],
+          [
+            ["CONN-reservation", "destination.interface", "IF-RESERVE"],
+            ["RUN-retry", "relationship", "CONN-reservation"],
+            ["QSC-reservation", "uses-scenario", "RUN-retry"],
+          ],
+          [
+            ["BLK-reservation", "implements-interfaces", "IF-RESERVE"],
+            ["RISK-reservation", "affects", "BLK-reservation"],
+          ],
+        ];
+        const edgeKeys = new Set(
+          report.edges.map(({ from, relation, to }) =>
+            [
+              from.replace(/^arcshape:/, ""),
+              relation,
+              to.replace(/^arcshape:/, ""),
+            ].join("\0"),
+          ),
+        );
+        for (const path of expectedPaths) {
+          let current = "IF-RESERVE";
+          for (const [from, relation, to] of path) {
+            expect(from === current || to === current).toBe(true);
+            expect(edgeKeys.has([from, relation, to].join("\0"))).toBe(true);
+            current = from === current ? to : from;
+          }
+        }
+
+        expect(items.map(({ id }) => id)).not.toContain("arcshape:ADR-0001");
+        expect(items.map(({ id }) => id)).not.toContain("arcshape:ADR-0000");
+        expect(items.map(({ id }) => id)).not.toContain(
+          "arcshape:VIEW-runtime",
+        );
+        expect(report.coverage.traversal).toMatchObject({
+          distinctVisitedIdentities: expect.any(Number),
+          maximumDiscoveredDepth: 3,
+        });
+        expect(report.coverage.omittedEdges).toBe(0);
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+    canonicalDecisionBindingsIntegrationTimeoutMs,
+  );
+
   it("counts every selected decision omitted by the page limit and reconstructs the full context", async () => {
     const root = await fixture();
     try {
