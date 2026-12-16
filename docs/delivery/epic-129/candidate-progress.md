@@ -45,24 +45,44 @@ and index bytes. Sol reviewed the bounded capture and fallback; three focused
 tests and integrated format, lint, type and build checks pass. This remains a
 source diagnostic above the latency target, with no installed or p95 claim.
 
-Native task reconciliation now records Explorer 11/16, exports 11/13 and final
-qualification preparation 3/3. Final qualification tasks remain 0/3; real reader
-sessions remain 0/6. Detailed keyboard, responsive, state, graph-cap, export,
-provider and browser-matrix gaps remain in their native task lists.
+A further three-pair comparison moves the literal-marker check ahead of the
+Markdown lexer, only for the canonical synchronous default parser. Impact median
+falls from 2.14 to 1.63 seconds with identical responses and unchanged source/index
+bytes. Configured parsers keep their existing behavior. The 61 parser/verifier
+cases pass, and the actual packed CLI smoke passes after restoring the required
+CI browser environment. The two comparisons use different baselines and do not
+establish a cumulative speedup, installed latency or a threshold pass.
 
-At public `3b2e1de`, Linux Node 22/24 and macOS Node 24 pass. Windows reports
-OpenSSL discovery, offline-install timeout and upgrade file-identity failures;
-macOS Node 22 remains pending at that checkpoint. Security and portal pass.
-CodeQL flagged an unused executable evidence helper with fixed temporary output
-paths. Public `91ec2b9` removes that helper while retaining its hashes, commands
-and results, with no scanner exclusion or rule change. It also includes reviewed
-installed conflict and deterministic-publication checks. CodeQL, Security and
-portal pass at that head. The next reviewed patch corrects the Windows fixture's
-numeric precision, expands OpenSSL discovery and gives offline installation a
-bounded platform-specific budget. Its three focused cases pass locally; hosted
-Windows results remain necessary. Safari/WebKit remains excluded by owner choice.
+Full S/L folder and snapshot builds also complete with the actual packed CLI at
+historical source `817b9a2`. The source oracle reconciles 1,000/10,000 architecture
+artifacts and 5,000/50,000 authored relationships. A separate comparison matches
+all 11,026 rendered unit objects and publication metadata between folder and
+snapshot output. These results establish source and output consistency at that
+revision; the large generated representations and current performance limits
+remain visible in the evidence.
 
-- [Current native checks and citation-population parity](evidence/prepublish-48b0a01/review.json).
+Native task reconciliation records Explorer 11/16, exports 11/13 and final
+qualification preparation 3/3. Final qualification remains 0/3 and real reader
+sessions remain 0/6. The expanded Explorer transport journeys and remaining
+publication/export criteria are being checked before any further task closure.
+
+At public `f4c3774`, Linux Node 22/24 and Windows Node 24 pass. Windows Node 24
+runs the actual packed installation and all three export/conflict shapes; 638
+tests pass and 13 are explicitly skipped. Both macOS jobs expose a search/Close
+synchronization race in one browser fixture. Its reviewed correction passes in
+both engines locally. Windows Node 22 exceeds the five-minute offline-install
+budget; bounded npm phase diagnostics are now included without increasing that
+budget. Corrected-source hosted results remain necessary. CodeQL, Security,
+Assurance, product model, repository conventions and portal checks pass at
+`f4c3774`. Safari/WebKit remains excluded by owner choice.
+
+- [Latest exact-head hosted results and remaining platform failures](evidence/hosted-f4c-checkpoint.json).
+- [Reviewed Close/search synchronization and both-engine check](evidence/provider-close-3dfa999/review.json).
+- [Bounded offline npm diagnostics](evidence/npm-diagnostics-90e9d64/review.json).
+- [Guarded marker-free parsing, paired comparison and actual packed smoke](evidence/citation-marker-3cab2f0/review.json).
+- [Full installed S/L publication and body accounting](evidence/full-publication-817b9a2.json).
+- [Complete snapshot/folder unit reconciliation](evidence/snapshot-folder-reconciliation-f8d23e4.json).
+- [Current static, native and product citation checks](evidence/prepublish-9eb2a2c/review.json).
 - [Reviewed Windows fixture repair and focused results](evidence/windows-375be8a/review.json).
 - [Independent rendered states and both-engine results](../issue-140/evidence/rendered-state-bbc6b06/review.json).
 - [Hosted 3b2 checkpoint and remaining Windows failures](evidence/hosted-3b2-checkpoint.json).

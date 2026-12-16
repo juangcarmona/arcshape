@@ -1,0 +1,7 @@
+command: /tmp/arcshape-139-140-full-publication-evidence/adopter/node_modules/.bin/arcshape site build --docs docs/architecture --format interactive --out /tmp/arcshape-139-140-full-publication-evidence/published/L-folder --site-base /preview/docs/ --status current --status proposed --status superseded
+cwd: /tmp/arcshape-139-140-full-publication-evidence/L
+exit: 1
+arc42-snapshot: 12 sections, 0 mermaid diagram(s)
+publication-bodies: 10013 unit(s), 62383154 UTF-8 source-body byte(s), 10013 folder unit resource(s)/68683816 byte(s), 10013 folder fallback page(s)/70651870 byte(s), 2 snapshot-unit-map byte(s), 2558748 no-script index byte(s), 141894436 total generated representation byte(s)
+arc42-snapshot: Error: ENOSPC while publishing /tmp/arcshape-139-140-full-publication-evidence/published/L-folder
+Observed cause: /tmp tmpfs inode pool had 9,955 free inodes and was at 100%; retry passed after relocating only this work's evidence directory to ext4.

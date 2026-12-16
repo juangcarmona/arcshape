@@ -1,0 +1,180 @@
+{
+  "schema": "arcshape-full-publication-source-output-reconciliation-v1",
+  "sourceRevision": "817b9a2de54161decd38de06a4cf3d94f40747bc",
+  "profiles": {
+    "S": {
+      "seed": {
+        "manifestPath": "/tmp/arcshape-140-full-producer-fixture/S/manifest.json",
+        "manifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+        "inventorySha256": "4b95d27da3b9ef87d30213ea6634d2f3374e6048fff05e7ba48c0e2ebdacc2dd",
+        "listedFileCount": 1202,
+        "authoredUtf8Bytes": 7564087,
+        "artifactCount": 1000,
+        "authoredRelationshipCount": 5000,
+        "consumerDocumentCount": 200,
+        "verifiedFileHashes": true,
+        "copiedSeedMismatchCount": 0
+      },
+      "augmentation": {
+        "path": "/home/juan/.cache/arcshape-139-140-full-publication-evidence/S-reader-augmentation.json",
+        "sha256": "3b65f34a0fbf417c9ff2f951d49d3328f2ffdf91599543b5f9e21d2511ab5786",
+        "fileCount": 14,
+        "bytes": 2980,
+        "inventorySha256": "6f0dfcfbeebc965cf83ba273f1a1ee7dffc5b735906c31ac5d8ca3b714a1b0c3",
+        "verifiedFileHashes": true
+      },
+      "reconciled": {
+        "nodeCount": 1000,
+        "authoredEdgeCount": 5000,
+        "unitCount": 1013,
+        "statuses": [
+          "proposed",
+          "current",
+          "superseded"
+        ],
+        "statusCounts": {
+          "current": 1000,
+          "proposed": 0,
+          "superseded": 0
+        }
+      },
+      "outputs": {
+        "folder": {
+          "path": "/home/juan/.cache/arcshape-139-140-full-publication-evidence/published/S-folder",
+          "publicationJsonBytes": 4682522,
+          "publicationJsonSha256": "41e027502bb309f5fa269f23a04449b62f864edb1536300196f92714415e1459",
+          "indexBytes": 4730916,
+          "nodeCount": 1000,
+          "edgeCount": 10000,
+          "authoredEdgeCount": 5000,
+          "derivedEdgeCount": 5000,
+          "unitCount": 1013,
+          "statuses": [
+            "proposed",
+            "current",
+            "superseded"
+          ],
+          "statusCounts": {
+            "current": 1000,
+            "proposed": 0,
+            "superseded": 0
+          },
+          "coverage": {
+            "architectureSourceCount": 1013,
+            "consumerSourceCount": 200,
+            "typedArtifactCount": 1000,
+            "untypedArchitectureSourceCount": 13
+          },
+          "provenance": {
+            "graphSchema": "arcshape/graph-v1",
+            "compilerVersion": "a03-2",
+            "contractVersion": "arcshape/v1",
+            "graphScopeFingerprint": "f5f78ed153e9c632ff4fa196ebe6993d4c66590aa910288ab3736ea64ec6c9a6",
+            "graphInventoryFingerprint": "4fb72cb5b594bd9e37cca7f8f980817cc5f789d5b8bbdccba0a9cadfece6b17e",
+            "sourceRevision": null,
+            "rendererVersion": "sha256:c7b6d2064f9067fef10720c5fdd87621e7a7562af2ce0c1ad595726457f6477d"
+          },
+          "nodeIdentityMismatches": 0,
+          "embeddedUnitBodyCount": 0,
+          "outputInventory": {
+            "fileCount": 2029,
+            "totalBytes": 26021993,
+            "inventorySha256": "8aeb6073952793a3afce26f9ab86b1938846404ab5c4fdfc5aba427cf7601e03"
+          }
+        },
+        "snapshot": {
+          "path": "/home/juan/.cache/arcshape-139-140-full-publication-evidence/published/S-snapshot.html",
+          "bytes": 20489634,
+          "sha256": "724cb5b5f612b307ffdc32e15576410a6f0f3bbb1ef88dde26708798183f866a"
+        }
+      }
+    },
+    "L": {
+      "seed": {
+        "manifestPath": "/tmp/arcshape-140-full-producer-fixture/L/manifest.json",
+        "manifestSha256": "e38899b3e9cd97d49a2c7d754c0082d82224d2343ff94acd5ec33748c1764447",
+        "inventorySha256": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46",
+        "listedFileCount": 12002,
+        "authoredUtf8Bytes": 64536604,
+        "artifactCount": 10000,
+        "authoredRelationshipCount": 50000,
+        "consumerDocumentCount": 2000,
+        "verifiedFileHashes": true,
+        "copiedSeedMismatchCount": 0
+      },
+      "augmentation": {
+        "path": "/home/juan/.cache/arcshape-139-140-full-publication-evidence/L-reader-augmentation.json",
+        "sha256": "03841657cd2f24aa9fa6be32d53ae7697f61d3a8c79624b678c8a94fdd5c7b0f",
+        "fileCount": 14,
+        "bytes": 2980,
+        "inventorySha256": "6f0dfcfbeebc965cf83ba273f1a1ee7dffc5b735906c31ac5d8ca3b714a1b0c3",
+        "verifiedFileHashes": true
+      },
+      "reconciled": {
+        "nodeCount": 10000,
+        "authoredEdgeCount": 50000,
+        "unitCount": 10013,
+        "statuses": [
+          "proposed",
+          "current",
+          "superseded"
+        ],
+        "statusCounts": {
+          "current": 10000,
+          "proposed": 0,
+          "superseded": 0
+        }
+      },
+      "outputs": {
+        "folder": {
+          "path": "/home/juan/.cache/arcshape-139-140-full-publication-evidence/published/L-folder",
+          "publicationJsonBytes": 46754506,
+          "publicationJsonSha256": "bc7d9b1ff18b5f3f4760758482392bc68361d2f0b4e136afb505d5ff9c5640b0",
+          "indexBytes": 43590391,
+          "nodeCount": 10000,
+          "edgeCount": 100000,
+          "authoredEdgeCount": 50000,
+          "derivedEdgeCount": 50000,
+          "unitCount": 10013,
+          "statuses": [
+            "proposed",
+            "current",
+            "superseded"
+          ],
+          "statusCounts": {
+            "current": 10000,
+            "proposed": 0,
+            "superseded": 0
+          },
+          "coverage": {
+            "architectureSourceCount": 10013,
+            "consumerSourceCount": 2000,
+            "typedArtifactCount": 10000,
+            "untypedArchitectureSourceCount": 13
+          },
+          "provenance": {
+            "graphSchema": "arcshape/graph-v1",
+            "compilerVersion": "a03-2",
+            "contractVersion": "arcshape/v1",
+            "graphScopeFingerprint": "f5f78ed153e9c632ff4fa196ebe6993d4c66590aa910288ab3736ea64ec6c9a6",
+            "graphInventoryFingerprint": "2a6b0acaae1cde3e35d2b1f1ba012ef04d3a1ffa3303b5b14c71dafdfc1da61d",
+            "sourceRevision": null,
+            "rendererVersion": "sha256:c7b6d2064f9067fef10720c5fdd87621e7a7562af2ce0c1ad595726457f6477d"
+          },
+          "nodeIdentityMismatches": 0,
+          "embeddedUnitBodyCount": 0,
+          "outputInventory": {
+            "fileCount": 20029,
+            "totalBytes": 231973801,
+            "inventorySha256": "417640da71bc3b46e26d80d5b81fc263a5f09e23df26a8d3a5d0b5da69a07676"
+          }
+        },
+        "snapshot": {
+          "path": "/home/juan/.cache/arcshape-139-140-full-publication-evidence/published/L-snapshot.html",
+          "bytes": 176906082,
+          "sha256": "0cbab149d18b6c4b34c412466d6bf422a6e37b42b90f8cc6e485fe1dd5595c3d"
+        }
+      }
+    }
+  }
+}
