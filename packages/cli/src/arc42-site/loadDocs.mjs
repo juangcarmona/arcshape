@@ -4,8 +4,16 @@
  * a broken model fails generation rather than producing a page that silently
  * omits part of the documentation.
  */
-import { readdir } from "node:fs/promises";
-import { join, basename, dirname, sep, relative, resolve } from "node:path";
+import { readdir, realpath } from "node:fs/promises";
+import {
+  join,
+  basename,
+  dirname,
+  sep,
+  relative,
+  resolve,
+  isAbsolute,
+} from "node:path";
 import * as yaml from "js-yaml";
 import { isGeneratedCompanion } from "./bundle-format.mjs";
 import {
@@ -30,6 +38,42 @@ export class Diagnostic extends Error {
     super(message);
     this.name = "Diagnostic";
   }
+}
+
+function isOutsideRoot(path) {
+  return path === ".." || path.startsWith(`..${sep}`) || isAbsolute(path);
+}
+
+async function resolveDocsRelative(scope, docsDir, requestedPath) {
+  if (!isOutsideRoot(requestedPath)) return requestedPath;
+
+  let realDocsDir;
+  try {
+    realDocsDir = await realpath(docsDir);
+  } catch {
+    return requestedPath;
+  }
+  const physicalPath = relative(scope.root, realDocsDir);
+  if (isOutsideRoot(physicalPath)) return requestedPath;
+
+  const architecturePaths = new Set();
+  for (const item of scope.inventory) {
+    if (!item.roles?.includes("architecture")) continue;
+    let parent = dirname(item.path).split(sep).join("/");
+    while (parent && parent !== ".") {
+      architecturePaths.add(parent);
+      parent = dirname(parent).split(sep).join("/");
+    }
+  }
+  for (const path of [...architecturePaths].sort()) {
+    try {
+      if ((await realpath(resolve(scope.root, path))) === realDocsDir)
+        return path;
+    } catch {
+      // Stale or unsafe inventory paths remain excluded by the source scope.
+    }
+  }
+  return physicalPath.split(sep).join("/");
 }
 
 /**
@@ -74,7 +118,7 @@ export async function loadDocs(docsDir, options = {}) {
   docsDir = resolve(docsDir);
   let projectRoot = options.root ? resolve(options.root) : undefined;
   let scopeOptions = options.scopeOptions ?? {};
-  if (!projectRoot && options.scope?.root) projectRoot = options.scope.root;
+  if (!projectRoot && options.scope?.root) projectRoot = resolve(process.cwd());
   if (!projectRoot) {
     const canonicalLayout =
       basename(docsDir) === "architecture" &&
@@ -82,12 +126,27 @@ export async function loadDocs(docsDir, options = {}) {
     projectRoot = canonicalLayout ? resolve(docsDir, "../..") : docsDir;
     if (!canonicalLayout) scopeOptions = { ...scopeOptions, roots: ["."] };
   }
+  const requestedDocsRelative = relative(projectRoot, docsDir)
+    .split(sep)
+    .join("/");
   let sourceScope = options.scope;
   if (!sourceScope) {
     sourceScope = await loadProjectScope(projectRoot, scopeOptions);
-    const docsRelative = relative(sourceScope.root, docsDir)
-      .split(sep)
-      .join("/");
+  }
+  let docsRelative = requestedDocsRelative;
+  if (options.scope) {
+    let requestedRootMatchesScope = false;
+    try {
+      requestedRootMatchesScope =
+        (await realpath(projectRoot)) === sourceScope.root;
+    } catch {
+      // Retain the verified scope root when the requested root cannot resolve.
+    }
+    if (!requestedRootMatchesScope)
+      docsRelative = relative(sourceScope.root, docsDir).split(sep).join("/");
+  }
+  docsRelative = await resolveDocsRelative(sourceScope, docsDir, docsRelative);
+  if (!options.scope) {
     const hasExplicitRoots =
       scopeOptions.roots?.length || sourceScope.config?.["architecture-roots"];
     const alreadySelectedReaderRoot =
@@ -119,7 +178,6 @@ export async function loadDocs(docsDir, options = {}) {
         .map(({ file, code, message }) => `${file}: ${code}: ${message}`)
         .join("\n  - ")}`,
     );
-  const docsRelative = relative(sourceScope.root, docsDir).split(sep).join("/");
   // Consumer discovery can include documents under conventional architecture
   // paths, but that role alone never grants publication eligibility.
   const architectureInventory = sourceScope.inventory.filter((item) =>

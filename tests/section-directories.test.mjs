@@ -6,14 +6,16 @@ import {
   readFile,
   readdir,
   rm,
+  symlink,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, resolve, sep } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadDocs } from "../packages/cli/src/arc42-site/loadDocs.mjs";
+import { loadProjectScope } from "../packages/cli/src/architecture-artifacts/graph.mjs";
 import {
   buildNavigationTree,
   humanizeSegment,
@@ -85,6 +87,72 @@ describe("architecture section directories", () => {
 
     expect(loadProjectScopeCalls).toHaveBeenCalledTimes(1);
     expect(loadProjectScopeCalls).toHaveBeenCalledWith(fixture.root, {});
+  });
+
+  it("keeps canonical reader paths relative to a symlinked project root", async () => {
+    const fixture = await makeFixture();
+    const aliasContainer = await mkdtemp(
+      join(tmpdir(), "arcshape-reader-alias-"),
+    );
+    temporaryDirectories.push(aliasContainer);
+    const aliasParent = join(aliasContainer, "parent");
+    await symlink(
+      dirname(fixture.root),
+      aliasParent,
+      process.platform === "win32" ? "junction" : "dir",
+    );
+    const aliasRoot = join(aliasParent, fixture.root.split(sep).at(-1));
+    const aliasDocs = join(aliasRoot, "docs", "architecture");
+    loadProjectScopeCalls.mockClear();
+
+    const docs = await loadDocs(aliasDocs, { root: fixture.root });
+
+    expect(docs.sections).toHaveLength(12);
+    expect(loadProjectScopeCalls).toHaveBeenCalledTimes(1);
+
+    const aliasRootDocs = await loadDocs(aliasDocs, { root: aliasRoot });
+    expect(aliasRootDocs.sections).toHaveLength(12);
+
+    const customDocs = join(aliasRoot, "custom-architecture");
+    await cp(fixture.docsDir, customDocs, { recursive: true });
+    const selectedCustomDocs = await loadDocs(customDocs, {
+      root: fixture.root,
+    });
+    expect(selectedCustomDocs.sections).toHaveLength(12);
+
+    const scope = await loadProjectScope(fixture.root);
+    loadProjectScopeCalls.mockClear();
+    const scopedDocs = await loadDocs(aliasDocs, {
+      root: fixture.root,
+      scope,
+    });
+    expect(scopedDocs.sections).toHaveLength(12);
+    expect(loadProjectScopeCalls).not.toHaveBeenCalled();
+    await expect(
+      loadDocs(customDocs, { root: fixture.root, scope }),
+    ).rejects.toThrow("no README.md found");
+  });
+
+  it("retains the configured logical role for a symlinked architecture root", async () => {
+    const fixture = await makeFixture();
+    const architectureTarget = join(fixture.root, "architecture-target");
+    await cp(fixture.docsDir, architectureTarget, { recursive: true });
+    await rm(fixture.docsDir, { recursive: true });
+    await symlink(
+      architectureTarget,
+      fixture.docsDir,
+      process.platform === "win32" ? "junction" : "dir",
+    );
+    await mkdir(join(fixture.root, ".arcshape"), { recursive: true });
+    await writeFile(
+      join(fixture.root, ".arcshape", "config.yaml"),
+      "schema: arcshape/v1\narchitecture-roots: [docs/architecture]\nconsumer-roots: [openspec]\n",
+    );
+
+    const docs = await loadDocs(fixture.docsDir, { root: fixture.root });
+
+    expect(docs.sections).toHaveLength(12);
+    expect(docs.readme.title).toBe("Architecture Documentation");
   });
 
   it("loads an explicit example reader root outside the default architecture scope", async () => {
