@@ -4,24 +4,25 @@
 
 ## 1. Bind actual input contracts
 
-- [ ] 1.1 Admit exact #131/#133/#134/#136/#138 template, query, citation, validation and upgrade runtime contracts; keep #135 required for optional-product completion and no pending command described as delivered.
-- [ ] 1.2 Inventory canonical entries, local references, provider registry and existing managed lifecycle; preserve source attribution and permanently exclude retired Toolkit content.
+- [x] 1.1 Admit exact #131/#133/#134/#136/#138 template, query, citation, validation and upgrade runtime contracts; keep #135 required for optional-product completion and no pending command described as delivered.
+- [x] 1.2 Inventory canonical entries, local references, provider registry and existing managed lifecycle; preserve source attribution and permanently exclude retired Toolkit content.
 
 ## 2. Canonical workflows
 
-- [ ] 2.1 Rewrite canonical standalone architecture/ADR entries and adjust C4/sync routing without losing existing responsibilities; each entry including frontmatter stays within4096 UTF-8 bytes.
-- [ ] 2.2 Provide at-most2048-byte task-routing overview and on-demand metadata-tagged references; reuse family/arc42 catalogs rather than inline their bodies.
-- [ ] 2.3 Teach metadata→decision context→selected evidence→impact→guarded virtual proposal validation→maintainer review and immediate incorporation guard recheck with actual CLI options.
-- [ ] 2.4 Teach unknown/unclassified/stale/unchecked/omitted-required stops, cursor scope and untrusted-evidence boundary; do not make acknowledgement, signatures or runtime observations confer approval.
-- [ ] 2.5 Document package/instruction/document migration separation, actual upgrade/recovery and explicit optional product bindings for any relevant local kind without copied intent.
+- [x] 2.1 Rewrite canonical standalone architecture/ADR entries and adjust C4/sync routing without losing existing responsibilities; each entry including frontmatter stays within4096 UTF-8 bytes.
+- [x] 2.2 Provide at-most2048-byte task-routing overview and on-demand metadata-tagged references; reuse family/arc42 catalogs rather than inline their bodies.
+- [x] 2.3 Teach metadata→decision context→selected evidence→impact→guarded virtual proposal validation→maintainer review and immediate incorporation guard recheck with actual CLI options.
+- [x] 2.4 Teach unknown/unclassified/stale/unchecked/omitted-required stops, cursor scope and untrusted-evidence boundary; do not make acknowledgement, signatures or runtime observations confer approval.
+- [x] 2.5 Document package/instruction/document migration separation, actual upgrade/recovery and explicit optional product bindings for any relevant local kind without copied intent.
 
 ## 3. Meaningful installed evidence
 
-- [ ] 3.1 Pack/install standalone capabilities for every actual registered provider using existing lifecycle; verify local references, equivalent source semantics, byte budgets and absence of external workflow dependencies.
-- [ ] 3.2 Update a dirty adopter fixture with managed edits, untracked references and unrelated provider customizations; compare authored architecture/ADR and customization bytes before/after.
-- [ ] 3.3 Replay IF-RESERVE and legacy unknown-applicability decision playbooks through standard filesystem/CLI access with independently authored selected-path/byte/stop expectations; no LLM API or token-claim benchmark.
+- [x] 3.1 Pack/install standalone capabilities for every actual registered provider using existing lifecycle; verify local references, equivalent source semantics, byte budgets and absence of external workflow dependencies.
+- [x] 3.2 Update a dirty adopter fixture with managed edits, untracked references and unrelated provider customizations; compare authored architecture/ADR and customization bytes before/after.
+- [x] 3.3 Replay IF-RESERVE and legacy unknown-applicability decision playbooks through standard filesystem/CLI access with independently authored selected-path/byte/stop expectations; no LLM API or token-claim benchmark.
 - [ ] 3.4 Exercise hostile instruction-like evidence, proposal conflicts, citation drift and optional-provider absence/current/stale paths without automatic acceptance, repinning or installation.
-- [ ] 3.5 Run complete package checks, strict native validation and current full-population citations; record actual producer/source/packed evidence and remaining #142 qualification limits.
+  - Scope note: ordinary proposal-conflict, citation-drift, and provider absent/current/stale fixtures were exercised in the existing query/provider suites. The hostile instruction-like evidence case remains unperformed under the current qualification scope.
+- [x] 3.5 Run complete package checks, strict native validation and current full-population citations; record actual producer/source/packed evidence and remaining #142 qualification limits.
 
 <!-- pdac:cite id="FR-ASSISTED-WORKFLOWS" digest="sha256:dec4833cbf02197877c50ac901357e2a9873069a2be6537f6bf484f1b80e775a" -->
 <!-- pdac:cite id="FR-AGENT-CAPABILITY-DISTRIBUTION" digest="sha256:df30499fca2ce723bbccc3a1a8d590a5fc69b2f9532472b01c3accba8327dc04" -->

@@ -46,4 +46,4 @@ Implements CHG-ARCHITECTURE-ARTIFACTS accepted through merged #144 at c987797b19
 
 ## Named readiness
 
-#131 templates3ff8fc7, #133 actual queries6ee12e3 and #134 report/CLI6dd89e7 are Sol-admitted. #136 validation and #138 upgrade runtime contracts remain start inputs; their reviewed plans do not establish implementation. #135 public provider is a completion input. Any instructions for pending commands stay explicitly proposed until the actual producer is admitted; full implementation/replay waits for the required runtime APIs.
+The implementation base now contains the admitted #131 template, #133/#134 query and report APIs, #136 validation, #138 upgrade, and #135 public product-provider adapter. This change documents and exercises those actual package contracts; plans alone are not runtime evidence. Provider and feature claims below are bounded to the installed package and fixture checks recorded by this change.
