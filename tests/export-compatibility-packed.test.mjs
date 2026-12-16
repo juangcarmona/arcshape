@@ -37,6 +37,10 @@ const packedImpactIntegrationTimeoutMs =
   process.platform === "win32" ? 90_000 : 45_000;
 const packedUpgradeInterruptionTimeoutMs =
   process.platform === "win32" ? 90_000 : 45_000;
+// This packed lifecycle adds public native and ProductShape state checks at
+// both ends of a real installed interruption/resume/reapply/rollback flow.
+const packedCitationLifecycleTimeoutMs =
+  process.platform === "win32" ? 240_000 : 120_000;
 // Windows phase ceilings total 485s (seven OpenSSL probes, TLS, pack, and npm
 // ci); leave additional time for child termination and setup cleanup.
 const packedSetupTimeoutMs = process.platform === "win32" ? 600_000 : 300_000;
@@ -348,6 +352,125 @@ describe("packed export compatibility", () => {
         await expectByteInventory(packageDirectory, packageBefore);
       }),
     packedUpgradeInterruptionTimeoutMs,
+  );
+
+  it(
+    "preserves current and stale public pins through packed upgrade recovery",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin, packageDirectory } = packedFixture;
+        const root = join(sandbox, "packed-upgrade-citation-lifecycle");
+        await seedFixture(root, "F-CORE");
+        const pins = await seedPackedUpgradeCitationStates(root, publicBin);
+        const configPath = join(root, ".arcshape/config.yaml");
+        const originalConfig = await readFile(configPath);
+        const planPath = join(sandbox, "packed-upgrade-citation-plan.json");
+        const packageBefore = await byteInventory(packageDirectory);
+        const authoredBefore = await byteInventory(root, ["node_modules/"]);
+        const preservedBefore = await byteInventory(root, [
+          "node_modules/",
+          ".arcshape/config.yaml",
+          ".arcshape/upgrades/",
+        ]);
+        await assertPackedUpgradeCitationStates(root, publicBin, pins);
+        const dryRun = await runInstalledCli(
+          "packed citation-bearing upgrade dry run",
+          publicBin,
+          root,
+          [
+            "upgrade",
+            "--dry-run",
+            "--section-profile",
+            "01,05,09",
+            "--citations",
+            "--format",
+            "json",
+          ],
+        );
+        expect(dryRun.exitCode, dryRun.stderr).toBe(0);
+        const report = JSON.parse(dryRun.stdout);
+        expect(report.plan.provider).toBe("explicit-requested");
+        expect(report.providerValidation.exitCode).toBe(0);
+        expectPackedProductValidation(report.providerValidation.result);
+        await expectByteInventory(root, authoredBefore, ["node_modules/"]);
+        await writeFile(planPath, `${JSON.stringify(report.plan)}\n`);
+
+        const operation = report.plan.operations[0];
+        expect(operation).toMatchObject({
+          id: "append-section-profile/v1",
+          target: ".arcshape/config.yaml",
+        });
+        const expectedConfig = Buffer.concat([
+          originalConfig,
+          Buffer.from(operation.parameters.suffix),
+        ]);
+        const instrumentation = await writeUpgradeCheckpointInstrumentation(
+          sandbox,
+          publicBin,
+          "published-citation-lifecycle",
+        );
+        const apply = spawnInstrumentedInstalledCli(
+          publicBin,
+          root,
+          planPath,
+          "published",
+          instrumentation,
+        );
+        expect(await waitForUpgradeCheckpoint(apply, "published")).toEqual({
+          type: "upgrade-checkpoint",
+          phase: "published",
+        });
+        expect(await readFile(configPath)).toEqual(expectedConfig);
+
+        const interrupted = await interruptPackedCliChild(apply);
+        expect(interrupted.code === 0 && interrupted.signal === null).toBe(
+          false,
+        );
+        expect(await readFile(configPath)).toEqual(expectedConfig);
+
+        const resumed = await runInstalledCli(
+          "plain packed CLI resumes citation-bearing upgrade",
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(resumed.exitCode, resumed.stderr).toBe(0);
+        expect(resumed.stdout).toContain(
+          `Upgrade applied (${report.plan.planId})`,
+        );
+        expect(await readFile(configPath)).toEqual(expectedConfig);
+
+        const reapplied = await runInstalledCli(
+          "plain packed CLI recognizes citation-bearing reapplication",
+          publicBin,
+          root,
+          ["upgrade", "--apply", planPath],
+        );
+        expect(reapplied.exitCode, reapplied.stderr).toBe(0);
+        expect(reapplied.stdout).toContain(
+          `Upgrade already-applied (${report.plan.planId})`,
+        );
+
+        const rolledBack = await runInstalledCli(
+          "plain packed CLI rolls back citation-bearing upgrade",
+          publicBin,
+          root,
+          ["upgrade", "--rollback", planPath],
+        );
+        expect(rolledBack.exitCode, rolledBack.stderr).toBe(0);
+        expect(await readFile(configPath)).toEqual(originalConfig);
+        await assertPackedUpgradeCitationStates(root, publicBin, pins);
+        await expectByteInventory(root, preservedBefore, [
+          "node_modules/",
+          ".arcshape/config.yaml",
+          ".arcshape/upgrades/",
+        ]);
+        await expectByteInventory(packageDirectory, packageBefore);
+        expect(await realpath(pins.providerLink)).toBe(
+          pins.providerPackageRoot,
+        );
+      }),
+    packedCitationLifecycleTimeoutMs,
   );
 
   it.each(["flat", "directory"])(
@@ -2118,6 +2241,222 @@ async function expectByteInventory(root, expected, excludedPaths = []) {
     expect(actual.get(path), `unchanged adopter bytes: ${path}`).toEqual(
       content,
     );
+}
+
+async function seedPackedUpgradeCitationStates(root, publicBin) {
+  const repositoryRoot = resolve(packageRoot, "../..");
+  await cp(
+    join(repositoryRoot, "docs/product/model"),
+    join(root, "docs/product/model"),
+    { recursive: true },
+  );
+  await cp(join(repositoryRoot, ".product"), join(root, ".product"), {
+    recursive: true,
+  });
+  const configPath = join(root, ".arcshape/config.yaml");
+  await writeFile(
+    configPath,
+    "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
+  );
+
+  const providerPackageRoot = await realpath(
+    resolve(packageRoot, "../../node_modules/@prodshape/cli"),
+  );
+  const providerPackage = JSON.parse(
+    await readFile(join(providerPackageRoot, "package.json"), "utf8"),
+  );
+  expect(providerPackage).toMatchObject({
+    name: "@prodshape/cli",
+    version: "0.26.0",
+  });
+  const providerBin = join(providerPackageRoot, providerPackage.bin.prodshape);
+  const providerLink = join(root, "node_modules/@prodshape/cli");
+  await mkdir(dirname(providerLink), { recursive: true });
+  await symlink(
+    providerPackageRoot,
+    providerLink,
+    process.platform === "win32" ? "junction" : "dir",
+  );
+
+  const productPinConsumer = "docs/architecture/01-section-01/README.md";
+  const productPins = [];
+  for (const id of ["FR-ARC42-DOCUMENTATION", "FR-ARCHITECTURE-UPGRADE"]) {
+    const inspected = await runPhase(`public ProductShape inspect ${id}`, () =>
+      runCommand(
+        process.execPath,
+        [providerBin, "inspect", id, "--format", "json"],
+        { cwd: root, timeoutMs: 30_000 },
+      ),
+    );
+    expect(inspected.exitCode, inspected.stderr).toBe(0);
+    const metadata = JSON.parse(inspected.stdout);
+    expect(metadata).toMatchObject({ id, status: "active" });
+    const cited = await runPhase(`public ProductShape cite ${id}`, () =>
+      runCommand(
+        process.execPath,
+        [providerBin, "cite", "--id", id, "--digest", metadata.digest],
+        { cwd: root, timeoutMs: 30_000 },
+      ),
+    );
+    expect(cited.exitCode, cited.stderr).toBe(0);
+    productPins.push({ id, metadata, payload: cited.stdout.trim() });
+  }
+  expect(productPins[0].metadata.digest).not.toBe(
+    productPins[1].metadata.digest,
+  );
+  const productConsumerPath = join(root, productPinConsumer);
+  const staleProductPin = productPins[1];
+  await writeFile(
+    productConsumerPath,
+    `${await readFile(productConsumerPath, "utf8")}\n${productPins
+      .map(({ payload }) => `<!-- ${payload} -->`)
+      .join("\n")}\n`,
+  );
+
+  const staleProductPath = join(root, staleProductPin.metadata.path);
+  await writeFile(
+    staleProductPath,
+    Buffer.concat([
+      await readFile(staleProductPath),
+      Buffer.from(
+        "\nLocal wording changed after the public citation was created.\n",
+      ),
+    ]),
+  );
+  const changedProduct = await runPhase(
+    "public ProductShape confirms the deliberately stale target changed",
+    () =>
+      runCommand(
+        process.execPath,
+        [providerBin, "inspect", staleProductPin.id, "--format", "json"],
+        { cwd: root, timeoutMs: 30_000 },
+      ),
+  );
+  expect(changedProduct.exitCode, changedProduct.stderr).toBe(0);
+  expect(JSON.parse(changedProduct.stdout).digest).not.toBe(
+    staleProductPin.metadata.digest,
+  );
+  const nativeCurrentConsumer = "docs/architecture/01-section-01/README.md";
+  const nativeStaleConsumer = "docs/architecture/05-section-05/README.md";
+  const createNativePin = async (id, consumer) => {
+    const result = await runInstalledCli(
+      `installed public native citation create ${id}`,
+      publicBin,
+      root,
+      [
+        "citations",
+        "create",
+        "--id",
+        id,
+        "--consumer",
+        consumer,
+        "--format",
+        "json",
+      ],
+    );
+    expect(result.exitCode, result.stderr).toBe(0);
+    const created = JSON.parse(result.stdout);
+    expect(created).toMatchObject({ ok: true, targetId: `arcshape:${id}` });
+    return created.text;
+  };
+  const currentNativeText = await createNativePin(
+    "CTX-reservation",
+    nativeCurrentConsumer,
+  );
+  const staleNativeText = await createNativePin(
+    "IF-RESERVE",
+    nativeStaleConsumer,
+  );
+  for (const [consumer, text] of [
+    [nativeCurrentConsumer, currentNativeText],
+    [nativeStaleConsumer, staleNativeText],
+  ]) {
+    const consumerPath = join(root, consumer);
+    await writeFile(
+      consumerPath,
+      `${await readFile(consumerPath, "utf8")}\n${text}\n`,
+    );
+  }
+  const staleNativeTarget = join(
+    root,
+    "docs/architecture/05-section-05/artifacts/IF-RESERVE.md",
+  );
+  await writeFile(
+    staleNativeTarget,
+    Buffer.concat([
+      await readFile(staleNativeTarget),
+      Buffer.from(
+        "\nLocal architecture wording changed after citation creation.\n",
+      ),
+    ]),
+  );
+
+  return {
+    nativeCurrentConsumer,
+    nativeStaleConsumer,
+    providerLink,
+    providerPackageRoot,
+  };
+}
+
+async function assertPackedUpgradeCitationStates(root, publicBin, pins) {
+  const nativeResult = await runInstalledCli(
+    "installed public native citation verification",
+    publicBin,
+    root,
+    ["citations", "verify", "--format", "json"],
+  );
+  expect(nativeResult.exitCode).toBe(1);
+  const native = JSON.parse(nativeResult.stdout);
+  const nativeFor = (id, consumer) =>
+    native.citations.find(
+      (citation) =>
+        citation.targetId === `arcshape:${id}` &&
+        citation.consumer === consumer,
+    );
+  expect(
+    nativeFor("CTX-reservation", pins.nativeCurrentConsumer),
+  ).toMatchObject({ status: "current", navigationStatus: "current" });
+  expect(nativeFor("IF-RESERVE", pins.nativeStaleConsumer)).toMatchObject({
+    status: "stale",
+    navigationStatus: "current",
+  });
+
+  const validation = await runInstalledCli(
+    "installed CLI validates actual ProductShape citations",
+    publicBin,
+    root,
+    ["validate", "--citations", "--format", "json"],
+  );
+  expect(validation.exitCode, validation.stderr).toBe(0);
+  const report = JSON.parse(validation.stdout);
+  expectPackedProductValidation(report);
+}
+
+function expectPackedProductValidation(report) {
+  expect(report).toMatchObject({ valid: true });
+  expect(report.checks.productCitations).toMatchObject({
+    status: "stale",
+    required: true,
+    coverage: { checked: 2 },
+  });
+  expect(report.productCitations).toMatchObject({
+    status: "stale",
+    summary: { total: 2, current: 1, stale: 1 },
+    provider: {
+      availability: "available",
+      operation: "citations",
+      packageVersion: "0.26.0",
+    },
+  });
+  expect(
+    report.productCitations.citations.map(({ id, status }) => [id, status]),
+  ).toEqual(
+    expect.arrayContaining([
+      ["FR-ARC42-DOCUMENTATION", "current"],
+      ["FR-ARCHITECTURE-UPGRADE", "stale"],
+    ]),
+  );
 }
 
 async function seedFixture(root, shape) {
