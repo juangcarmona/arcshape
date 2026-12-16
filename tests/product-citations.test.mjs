@@ -135,7 +135,7 @@ describe("ProductShape citation validation", () => {
     },
   );
 
-  it("reports an explicitly requested absent ProductShape provider", async () => {
+  it("treats an explicit provider check with no live references as not applicable", async () => {
     const root = await makeRepository(false);
 
     const { result, exitCode } = await runValidate(
@@ -143,12 +143,18 @@ describe("ProductShape citation validation", () => {
       { cwd: root },
     );
 
-    expect(exitCode).toBe(1);
-    expect(result.productCitations).toMatchObject({
-      status: "unavailable",
-      provider: { availability: "absent", cause: "provider-absent" },
-      summary: { total: 0 },
+    expect(exitCode).toBe(0);
+    expect(result).toMatchObject({
+      valid: true,
+      checks: {
+        productCitations: {
+          status: "not-applicable",
+          required: false,
+          coverage: { liveConsumers: 0, typedBindings: 0 },
+        },
+      },
     });
+    expect(result).not.toHaveProperty("productCitations");
   });
 
   it("verifies a current citation against the approved model artifact", async () => {
@@ -209,7 +215,7 @@ describe("ProductShape citation validation", () => {
     15_000,
   );
 
-  it("reports when a model exists but the optional verifier is not installed", async () => {
+  it("requires the absent optional verifier for live PDaC citations", async () => {
     const root = await makeRepository(true);
     await writeCitation(root, "FR-ARC42-DOCUMENTATION");
 
@@ -219,8 +225,13 @@ describe("ProductShape citation validation", () => {
     );
 
     expect(exitCode).toBe(1);
+    expect(result.checks.productCitations).toMatchObject({
+      status: "unavailable",
+      required: true,
+    });
     expect(result.productCitations).toMatchObject({
       status: "unavailable",
+      provider: { availability: "absent", cause: "provider-absent" },
     });
     expect(result.productCitations.reason).toContain("@prodshape/cli");
   }, 15_000);
