@@ -14,10 +14,14 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import {
   loadFreshArchitectureGraph,
+  readScopedSource,
   runArchitectureIndex,
 } from "../packages/cli/src/architecture-artifacts/graph.mjs";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
-import { verifyArchitectureCitations } from "../packages/cli/src/architecture-artifacts/citations/verify.mjs";
+import {
+  evaluateArchitectureCitationSources,
+  verifyArchitectureCitations,
+} from "../packages/cli/src/architecture-artifacts/citations/verify.mjs";
 
 const block = (
   id,
@@ -50,6 +54,35 @@ async function writeTarget(root, id, text) {
 }
 
 describe("architecture citation verification", () => {
+  it("evaluates the same citation state from provided source bytes", async () => {
+    const root = await fixture();
+    try {
+      const target = block("IF-STATE");
+      await writeTarget(root, "state", target);
+      await writeFile(
+        join(root, "docs/proposals/state.md"),
+        marker("IF-STATE", hash(target)),
+      );
+      const loaded = await loadFreshArchitectureGraph(root, {
+        statuses: ["current"],
+      });
+      expect(loaded.graph).toBeTruthy();
+      const sourceBytes = new Map();
+      for (const item of loaded.scope.inventory)
+        sourceBytes.set(item.path, await readScopedSource(loaded.scope, item));
+      const fromBytes = evaluateArchitectureCitationSources({
+        graph: loaded.graph,
+        scope: loaded.scope,
+        sourceBytes,
+        source: loaded.source,
+      });
+      const fromFilesystem = await verifyArchitectureCitations({ root });
+      expect(fromBytes).toEqual(fromFilesystem);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("preserves a leading UTF-8 BOM in source coordinates and raw spans", async () => {
     const root = await fixture();
     try {

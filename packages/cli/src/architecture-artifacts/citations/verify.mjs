@@ -83,15 +83,12 @@ async function verifyAttempt(root, requestedConsumers) {
   }
   const scope = initiallyFresh.scope;
   const inventory = new Map(scope.inventory.map((item) => [item.path, item]));
-  const nodesById = new Map(loaded.graph.nodes.map((node) => [node.id, node]));
 
   const consumerPaths = selectConsumers(scope.inventory, requestedConsumers);
   if (!consumerPaths.ok)
     return { value: unavailableResult(consumerPaths.diagnostics) };
 
   const sourceBytes = new Map();
-  const sourceText = new Map();
-  const documentDiagnostics = [];
   const pathsToRead = new Set([
     ...consumerPaths.paths,
     ...loaded.graph.nodes.map((node) => node.source),
@@ -113,22 +110,6 @@ async function verifyAttempt(root, requestedConsumers) {
     try {
       const bytes = await readScopedSource(scope, item);
       sourceBytes.set(path, bytes);
-      try {
-        sourceText.set(
-          path,
-          new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
-            bytes,
-          ),
-        );
-      } catch {
-        documentDiagnostics.push(
-          diagnostic(
-            "SOURCE_ENCODING_INVALID",
-            path,
-            "Source is not valid UTF-8 and could not be parsed as Markdown.",
-          ),
-        );
-      }
     } catch (error) {
       return {
         retry: true,
@@ -143,75 +124,13 @@ async function verifyAttempt(root, requestedConsumers) {
     }
   }
 
-  const targetDigests = new Map();
-  const targetReadErrors = new Map();
-  for (const node of loaded.graph.nodes) {
-    const bytes = sourceBytes.get(node.source);
-    if (!bytes) continue;
-    try {
-      new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
-      targetDigests.set(node.id, computeArchitectureDigestV1(bytes));
-    } catch {
-      targetReadErrors.set(node.id, "TARGET_ENCODING_INVALID");
-    }
-  }
-
-  const pinEdges = [];
-  for (const node of loaded.graph.nodes) {
-    const text = sourceText.get(node.source);
-    if (text === undefined) continue;
-    const parsed = parseArchitectureCitations(text, { path: node.source });
-    for (const citation of parsed) {
-      if (citation.status !== "valid" || !nodesById.has(citation.targetId))
-        continue;
-      pinEdges.push({
-        from: node.id,
-        to: citation.targetId,
-        citation,
-      });
-    }
-  }
-  const cyclicPins = findCyclicPins(loaded.graph.nodes, pinEdges);
-
-  const citations = [];
-  for (const consumerPath of consumerPaths.paths) {
-    const text = sourceText.get(consumerPath);
-    if (text === undefined) {
-      documentDiagnostics.push(
-        diagnostic(
-          "CONSUMER_ENCODING_INVALID",
-          consumerPath,
-          "Consumer is not valid UTF-8.",
-        ),
-      );
-      continue;
-    }
-    const parsedCitations = parseArchitectureCitations(text, {
-      path: consumerPath,
-    });
-    const navigationByCitation = renderedNavigationCandidates(
-      text,
-      parsedCitations,
-    );
-    for (const citation of parsedCitations) {
-      citations.push(
-        resolveCitation({
-          citation,
-          consumerPath,
-          nodesById,
-          targetDigests,
-          targetReadErrors,
-          cyclicPins,
-          navigationCandidate: navigationByCitation.get(citation.startOffset),
-        }),
-      );
-    }
-  }
-  citations.sort(
-    (left, right) =>
-      compareText(left.consumer, right.consumer) ||
-      left.startOffset - right.startOffset,
-  );
+  const evaluated = evaluateArchitectureCitationSources({
+    graph: loaded.graph,
+    scope,
+    sourceBytes,
+    consumers: requestedConsumers,
+    source: loaded.source,
+  });
 
   const finalCheck = await verifyArchitectureGraphSnapshot(snapshot);
   if (!finalCheck.fresh) {
@@ -223,6 +142,120 @@ async function verifyAttempt(root, requestedConsumers) {
       value: unavailableResult(finalCheck.diagnostics ?? []),
     };
   }
+  return { value: evaluated };
+}
+
+/**
+ * Evaluate citations from one already compiled state and its exact source bytes.
+ * This pure state seam is shared by filesystem, proposal, and immutable history
+ * providers; callers own source acquisition and snapshot freshness.
+ */
+export function evaluateArchitectureCitationSources({
+  graph,
+  scope,
+  sourceBytes,
+  consumers = [],
+  source = "provided",
+} = {}) {
+  if (
+    !graph ||
+    !Array.isArray(graph.nodes) ||
+    !Array.isArray(scope?.inventory) ||
+    !(sourceBytes instanceof Map)
+  )
+    return unavailableResult([
+      diagnostic(
+        "VERIFICATION_UNAVAILABLE",
+        "<state>",
+        "Citation evaluation requires one compiled graph, inventory and source-byte map.",
+      ),
+    ]);
+  const consumerPaths = selectConsumers(scope.inventory, consumers);
+  if (!consumerPaths.ok) return unavailableResult(consumerPaths.diagnostics);
+  const inventory = new Map(scope.inventory.map((item) => [item.path, item]));
+  const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));
+  const sourceText = new Map();
+  const documentDiagnostics = [];
+  for (const path of new Set([
+    ...consumerPaths.paths,
+    ...graph.nodes.map((node) => node.source),
+  ])) {
+    const item = inventory.get(path);
+    const bytes = sourceBytes.get(path);
+    if (!item || !Buffer.isBuffer(bytes))
+      return unavailableResult([
+        diagnostic(
+          "SOURCE_UNAVAILABLE",
+          path,
+          "Selected source bytes are missing from the evaluated state.",
+        ),
+      ]);
+    try {
+      sourceText.set(
+        path,
+        new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
+          bytes,
+        ),
+      );
+    } catch {
+      documentDiagnostics.push(
+        diagnostic(
+          item.roles.includes("consumer")
+            ? "CONSUMER_ENCODING_INVALID"
+            : "SOURCE_ENCODING_INVALID",
+          path,
+          "Source is not valid UTF-8 and could not be parsed as Markdown.",
+        ),
+      );
+    }
+  }
+  const targetDigests = new Map();
+  const targetReadErrors = new Map();
+  for (const node of graph.nodes) {
+    const bytes = sourceBytes.get(node.source);
+    if (!bytes) continue;
+    try {
+      new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+      targetDigests.set(node.id, computeArchitectureDigestV1(bytes));
+    } catch {
+      targetReadErrors.set(node.id, "TARGET_ENCODING_INVALID");
+    }
+  }
+  const pinEdges = [];
+  for (const node of graph.nodes) {
+    const text = sourceText.get(node.source);
+    if (text === undefined) continue;
+    for (const citation of parseArchitectureCitations(text, {
+      path: node.source,
+    }))
+      if (citation.status === "valid" && nodesById.has(citation.targetId))
+        pinEdges.push({ from: node.id, to: citation.targetId, citation });
+  }
+  const cyclicPins = findCyclicPins(graph.nodes, pinEdges);
+  const citations = [];
+  for (const consumerPath of consumerPaths.paths) {
+    const text = sourceText.get(consumerPath);
+    if (text === undefined) continue;
+    const parsed = parseArchitectureCitations(text, { path: consumerPath });
+    const navigationByCitation = renderedNavigationCandidates(text, parsed);
+    for (const citation of parsed)
+      citations.push(
+        resolveCitation({
+          citation,
+          consumerPath,
+          nodesById,
+          targetDigests,
+          targetReadErrors,
+          cyclicPins,
+          navigationCandidate: navigationByCitation.get(citation.startOffset),
+        }),
+      );
+  }
+  citations.sort(
+    (left, right) =>
+      compareText(left.consumer, right.consumer) ||
+      left.startOffset - right.startOffset,
+  );
   const counts = Object.fromEntries(STATUS_NAMES.map((status) => [status, 0]));
   for (const citation of citations) counts[citation.status] += 1;
   const diagnostics = [
@@ -230,24 +263,22 @@ async function verifyAttempt(root, requestedConsumers) {
     ...citations.flatMap((citation) => citation.diagnostics),
   ].sort(compareDiagnostics);
   return {
-    value: {
-      schema: "arcshape/citations-v1",
-      source: loaded.source,
-      coverage: {
-        consumers: consumerPaths.paths,
-        consumerCount: consumerPaths.paths.length,
-        citationCount: citations.length,
-        empty: consumerPaths.paths.length === 0 || citations.length === 0,
-      },
-      counts,
-      citations,
-      diagnostics,
-      exitCode:
-        documentDiagnostics.length === 0 &&
-        citations.every((citation) => citation.status === "current")
-          ? 0
-          : 1,
+    schema: "arcshape/citations-v1",
+    source,
+    coverage: {
+      consumers: consumerPaths.paths,
+      consumerCount: consumerPaths.paths.length,
+      citationCount: citations.length,
+      empty: consumerPaths.paths.length === 0 || citations.length === 0,
     },
+    counts,
+    citations,
+    diagnostics,
+    exitCode:
+      documentDiagnostics.length === 0 &&
+      citations.every((citation) => citation.status === "current")
+        ? 0
+        : 1,
   };
 }
 
