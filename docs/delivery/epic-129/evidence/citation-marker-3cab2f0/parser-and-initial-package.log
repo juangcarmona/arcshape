@@ -1,0 +1,73 @@
+
+> test
+> vitest run tests/architecture-citation-parser.test.mjs tests/architecture-citation-verify.test.mjs tests/package-smoke.test.mjs
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+ ❯ tests/package-smoke.test.mjs (1 test | 1 failed) 21854ms
+     × installs a packed npm tarball and initializes without overwriting authored files 21850ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/package-smoke.test.mjs > packed ArcShape package > installs a packed npm tarball and initializes without overwriting authored files
+AssertionError: arc42-snapshot: Error: Failed to launch the browser process:  Code: null
+
+stderr:
+[698250:698250:1216/124949.186866:FATAL:content/browser/zygote_host/zygote_host_impl_linux.cc:130] No usable sandbox! If you are running on Ubuntu 23.10+ or another Linux distro that has disabled unprivileged user namespaces with AppArmor, see https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md. Otherwise see https://chromium.googlesource.com/chromium/src/+/main/docs/linux/suid_sandbox_development.md for more information on developing with the (older) SUID sandbox. If you want to live dangerously and need an immediate workaround, you can try using --no-sandbox.
+Received signal 6
+#0 0x5fcdb570ddb3 (/home/juan/.cache/puppeteer/chrome/linux-156.0.8078.47/chrome-linux64/chrome+0x6ec4db2)
+#1 0x5fcdba6bcd44 (/home/juan/.cache/puppeteer/chrome/linux-156.0.8078.47/chrome-linux64/chrome+0xbe73d43)
+#2 0x741c04a45cb0 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x45caf)
+#3 0x741c04a45b7e (/usr/lib/x86_64-linux-gnu/libc.so.6+0x45b7d)
+#4 0x741c04a288ec (/usr/lib/x86_64-linux-gnu/libc.so.6+0x288eb)
+#5 0x5fcdba6b3325 (/home/juan/.cache/puppeteer/chrome/linux-156.0.8078.47/chrome-linux64/chrome+0xbe6a324)
+#6 0x5fcdba672b8d (/home/juan/.cache/puppeteer/chrome/linux-156.0.8078.47/chrome-linux64/chrome+0xbe29b8c)
+#7 0x5fcdba672add (/home/juan/.cache/puppeteer/chrome/linux-156.0.8078.47/chrome-linux64/chrome+0xbe29adc)
+#8 0x5fcdb41edb72 (/home/juan/.cache/puppeteer/chrome/linux-156.0.8078.47/chrome-linux64/chrome+0x59a4b71)
+#9 0x5fcdb5154089 (/home/juan/.cache/puppeteer/chrome/linux-156.0.8078.47/chrome-linux64/chrome+0x690b088)
+#10 0x5fcdb44a5708 (/home/juan/.cache/puppeteer/chrome/linux-156.0.8078.47/chrome-linux64/chrome+0x5c5c707)
+#11 0x5fcdb9b3e335 (/home/juan/.cache/puppeteer/chrome/linux-156.0.8078.47/chrome-linux64/chrome+0xb2f5334)
+#12 0x5fcdb4660a5c (/home/juan/.cache/puppeteer/chrome/linux-156.0.8078.47/chrome-linux64/chrome+0x5e17a5b)
+#13 0x5fcdb46615af (/home/juan/.cache/puppeteer/chrome/linux-156.0.8078.47/chrome-linux64/chrome+0x5e185ae)
+#14 0x741c04a2a601 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a600)
+#15 0x741c04a2a718 (/usr/lib/x86_64-linux-gnu/libc.so.6+0x2a717)
+#16 0x5fcdb596040a (/home/juan/.cache/puppeteer/chrome/linux-156.0.8078.47/chrome-linux64/chrome+0x7117409)
+  r8: 0000000000000016  r9: 0000000000000001 r10: 00003f50000bc267 r11: 0000000000000246
+ r12: 0000000000000006 r13: 0000000000000268 r14: 0000000000000267 r15: 00007ffd71e024d8
+  di: 00000000000aa78a  si: 00000000000aa78a  bp: 00007ffd71e01e40  bx: 00000000000aa78a
+  dx: 0000000000000006  ax: 0000000000000000  cx: 0000741c04aa628c  sp: 00007ffd71e01e00
+  ip: 0000741c04aa628c efl: 0000000000000246 cgf: 002b000000000033 erf: 0000000000000000
+ trp: 0000000000000000 msk: 0000000000000000 cr2: 0000000000000000
+[end of stack trace]
+
+TROUBLESHOOTING: https://pptr.dev/troubleshooting
+
+    at ChildProcess.onClose (file:///home/juan/.cache/lighthouse/tmp/arcshape-package-smoke-8cfeRu/consumer-repository/node_modules/@puppeteer/browsers/lib/launch.js:346:24)
+    at ChildProcess.emit (node:events:531:35)
+    at ChildProcess._handle.onexit (node:internal/child_process:293:12)
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ ChildProcess.onClose ../../../../.cache/lighthouse/tmp/arcshape-package-smoke-8cfeRu/consumer-repository/node_modules/@puppeteer/browsers/lib/launch.js:346:24
+ ❯ tests/package-smoke.test.mjs:398:60
+    396|         { cwd: repository, timeout: 60_000 },
+    397|       );
+    398|       expect(snapshotBuild.exitCode, snapshotBuild.stderr).toBe(0);
+       |                                                            ^
+    399|       expect(snapshotBuild.stdout).toMatch(/snapshot-unit-map byte/);
+    400|       const snapshotHtml = await readFile(packedSnapshot, "utf8");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 61 passed (62)
+   Start at  12:49:27
+   Duration  22.25s (transform 466ms, setup 0ms, import 868ms, tests 24.29s, environment 1ms)
+

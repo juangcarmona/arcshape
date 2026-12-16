@@ -7,6 +7,7 @@ import {
   selectArchitectureLifecycle,
   verifyArchitectureGraphSnapshot,
 } from "./graph.mjs";
+import { clearVerifiedSourceCapture } from "./verified-source-capture.mjs";
 import { loadHistoricalArchitectureGraph } from "./history.mjs";
 import { computeArchitectureDigestV1 } from "./citations/digest-v1.mjs";
 import {
@@ -910,6 +911,49 @@ function summarizeProviderProcess(process) {
   };
 }
 
+function reusableCitationSourceBytes(graph, scope, capture) {
+  if (!capture) return undefined;
+  const expectedSources = scope.inventory.filter((item) =>
+    item.roles.some((role) => ["architecture", "consumer"].includes(role)),
+  );
+  if (
+    capture.scopeFingerprint !== graph.scopeFingerprint ||
+    capture.inventoryFingerprint !== graph.inventoryFingerprint ||
+    capture.entries.size !== expectedSources.length
+  ) {
+    clearVerifiedSourceCapture(capture);
+    return undefined;
+  }
+  for (const item of expectedSources) {
+    if (!capture.entries.has(item.path)) {
+      clearVerifiedSourceCapture(capture);
+      return undefined;
+    }
+  }
+
+  const inventory = new Map(scope.inventory.map((item) => [item.path, item]));
+  for (const [path, entry] of capture.entries) {
+    const item = inventory.get(path);
+    if (
+      !item ||
+      !item.roles.some((role) => ["architecture", "consumer"].includes(role)) ||
+      item.rawDigest !== entry.rawDigest ||
+      item.bytes !== entry.byteLength ||
+      item.roles.length !== entry.roles.length ||
+      item.roles.some((role, index) => role !== entry.roles[index]) ||
+      !Buffer.isBuffer(entry.bytes) ||
+      entry.bytes.length !== entry.byteLength
+    ) {
+      clearVerifiedSourceCapture(capture);
+      return undefined;
+    }
+  }
+  const sourceBytes = new Map(
+    [...capture.entries].map(([path, entry]) => [path, entry.bytes]),
+  );
+  return sourceBytes;
+}
+
 async function evaluateCurrentCitations(graph, scope, source, internalOptions) {
   const inventory = new Map(scope.inventory.map((item) => [item.path, item]));
   const paths = new Set([
@@ -918,8 +962,17 @@ async function evaluateCurrentCitations(graph, scope, source, internalOptions) {
       .filter((item) => item.roles.includes("consumer"))
       .map((item) => item.path),
   ]);
-  const sourceBytes = new Map();
+  const sourceBytes =
+    // Reused compiler bytes were observed before the former citation-read
+    // interval. Final whole-snapshot verification remains in place, but this
+    // does not preserve identical timing for transient edits or imply atomicity.
+    reusableCitationSourceBytes(
+      graph,
+      scope,
+      internalOptions.impactSourceCapture,
+    ) ?? new Map();
   for (const path of paths) {
+    if (sourceBytes.has(path)) continue;
     const item = inventory.get(path);
     if (!item)
       throw Object.assign(
@@ -2281,11 +2334,17 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
           : command === "context" && query.purpose === "decision"
             ? ["draft", "proposed", "current", "superseded", "retired"]
             : statuses;
+  const loadOptions =
+    command === "impact" && internalOptions.reuseImpactSourceBytes
+      ? { ...internalOptions, captureArchitectureSourceBytes: true }
+      : internalOptions;
   const loaded = await loadFreshArchitectureGraph(
     root,
     { statuses: graphStatuses },
-    internalOptions,
+    loadOptions,
   );
+  if (loadOptions !== internalOptions)
+    internalOptions.impactSourceCapture = loaded.sourceByteCapture;
   if (!loaded.graph)
     return {
       error: loaded.diagnostics ?? [
@@ -3328,12 +3387,13 @@ async function runArchitectureQueryInternal(
       });
     query = parseOptions(tail, command);
     for (let attempt = 0; attempt < 2; attempt++) {
+      const attemptOptions = { ...internalOptions };
       try {
         const result = await executeAttempt(
           root,
           command,
           query,
-          internalOptions,
+          attemptOptions,
         );
         if (result.output) stdout.write(result.output);
         else if (result.error)
@@ -3378,6 +3438,8 @@ async function runArchitectureQueryInternal(
           query.maxBytes,
         );
         return { exitCode: 1 };
+      } finally {
+        clearVerifiedSourceCapture(attemptOptions.impactSourceCapture);
       }
     }
   } catch (error) {
@@ -3400,6 +3462,7 @@ export async function runArchitectureQuery(args, options = {}) {
 export async function runArchitectureQueryForCLI(args, options = {}) {
   return runArchitectureQueryInternal(args, options, {
     inventoryReadMode: "sync",
+    reuseImpactSourceBytes: true,
   });
 }
 

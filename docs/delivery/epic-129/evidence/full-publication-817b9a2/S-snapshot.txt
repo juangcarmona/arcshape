@@ -1,0 +1,6 @@
+command: /home/juan/.cache/arcshape-139-140-full-publication-evidence/adopter/node_modules/.bin/arcshape site build --docs docs/architecture --format snapshot --out /home/juan/.cache/arcshape-139-140-full-publication-evidence/published/S-snapshot.html --site-base /preview/docs/ --status current --status proposed --status superseded
+cwd: /home/juan/.cache/arcshape-139-140-full-publication-evidence/S
+exit: 0
+arc42-snapshot: 12 sections, 0 mermaid diagram(s)
+publication-bodies: 1013 unit(s), 7412190 UTF-8 source-body byte(s), 0 folder unit resource(s)/0 byte(s), 0 folder fallback page(s)/0 byte(s), 8083497 snapshot-unit-map byte(s), 7937833 no-script index byte(s), 16021330 total generated representation byte(s)
+arc42-snapshot: snapshot written to /home/juan/.cache/arcshape-139-140-full-publication-evidence/published/S-snapshot.html

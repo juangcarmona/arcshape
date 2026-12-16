@@ -16,7 +16,13 @@ import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
+import {
+  appendVerifiedSourceBytes,
+  createVerifiedSourceByteCollector,
+  createVerifiedSourceCapture,
+} from "../packages/cli/src/architecture-artifacts/verified-source-capture.mjs";
 import { loadHistoricalArchitectureGraph } from "../packages/cli/src/architecture-artifacts/history.mjs";
+import { runArchitectureIndex } from "../packages/cli/src/architecture-artifacts/graph.mjs";
 import {
   runArchitectureQuery,
   runArchitectureQueryForCLI,
@@ -105,6 +111,8 @@ async function installProductProviderFixture(root, options = {}) {
     JSON.stringify({
       body: options.body ?? "Selected ProductShape body.",
       mutateSource: options.mutateSource,
+      mutateOnce: options.mutateOnce,
+      mutateOn: options.mutateOn ?? "context",
       contextFailure: options.contextFailure,
       unknownContext: options.unknownContext,
       citationExitCode: options.citationExitCode,
@@ -114,20 +122,21 @@ async function installProductProviderFixture(root, options = {}) {
   );
   await writeFile(
     bin,
-    `import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+    `import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 const root = process.cwd();
 const args = process.argv.slice(2);
 const [operation] = args;
 appendFileSync(join(root, ".provider-calls.ndjson"), JSON.stringify(args) + "\\n");
 const fixture = JSON.parse(readFileSync(join(root, ".provider-fixture.json"), "utf8"));
+if (operation === fixture.mutateOn && fixture.mutateSource && (!fixture.mutateOnce || !existsSync(join(root, ".provider-mutated-once")))) {
+  const path = join(root, fixture.mutateSource);
+  writeFileSync(path, readFileSync(path, "utf8") + "\\nConcurrent provider-time edit.\\n");
+  if (fixture.mutateOnce) writeFileSync(join(root, ".provider-mutated-once"), "done\\n");
+}
 if (operation === "inspect") {
   process.stdout.write(JSON.stringify({ id: args[1], type: "constraint", title: "Provider metadata", status: "active", digest: "sha256:${"a".repeat(64)}", path: "custom/product/model/CON-PRODUCT.md", outgoing: [], incoming: [] }));
 } else if (operation === "context") {
-  if (fixture.mutateSource) {
-    const path = join(root, fixture.mutateSource);
-    writeFileSync(path, readFileSync(path, "utf8") + "\\nConcurrent provider-time edit.\\n");
-  }
   if (fixture.unknownContext) {
     process.stderr.write("Unknown artifact ID " + args[1]);
     process.exitCode = 1;
@@ -194,7 +203,7 @@ describe("bounded architecture queries", () => {
     }
   });
 
-  it("keeps CLI impact citation reads synchronous and equal to the async API", async () => {
+  it("reuses verified graph source bytes for impact with exact async API output", async () => {
     const root = await fixture();
     const citationSourceIdentity = fs.statSync(
       join(root, "docs/architecture/f-core/artifacts/CONCEPT-analytics.md"),
@@ -213,6 +222,7 @@ describe("bounded architecture queries", () => {
     };
     syncBuiltinESMExports();
     try {
+      expect((await runArchitectureIndex([], { root })).exitCode).toBe(0);
       const impactArgs = [
         "impact",
         "--id",
@@ -240,7 +250,10 @@ describe("bounded architecture queries", () => {
       const impact = await runCli(impactArgs);
 
       expect(impact.citationSourceSyncReads).toBe(
-        inventory.citationSourceSyncReads + 1,
+        inventory.citationSourceSyncReads,
+      );
+      expect(JSON.parse(impact.output).states.current.provenance.source).toBe(
+        "cache",
       );
       expect({
         exitCode: impact.exitCode,
@@ -252,6 +265,65 @@ describe("bounded architecture queries", () => {
       syncBuiltinESMExports();
       await rm(root, { recursive: true, force: true });
     }
+  });
+
+  it("discards the entire verified-source capture when either cap is exceeded", () => {
+    const bytesA = Buffer.from("artifact a");
+    const bytesB = Buffer.from("artifact b");
+    const scope = {
+      inventory: [
+        {
+          path: "docs/architecture/a.md",
+          roles: ["architecture"],
+          rawDigest: "sha256:a",
+          bytes: bytesA.length,
+        },
+        {
+          path: "docs/architecture/b.md",
+          roles: ["consumer"],
+          rawDigest: "sha256:b",
+          bytes: bytesB.length,
+        },
+      ],
+    };
+    const graph = {
+      scopeFingerprint: "scope",
+      inventoryFingerprint: "inventory",
+    };
+    const sources = new Map([
+      [scope.inventory[0].path, bytesA],
+      [scope.inventory[1].path, bytesB],
+    ]);
+
+    expect(
+      createVerifiedSourceCapture(graph, scope, sources, {
+        maxBytes: bytesA.length + bytesB.length - 1,
+      }),
+    ).toBeUndefined();
+    expect(
+      createVerifiedSourceCapture(graph, scope, sources, { maxEntries: 1 }),
+    ).toBeUndefined();
+
+    const byteLimited = createVerifiedSourceByteCollector({
+      maxBytes: bytesA.length + bytesB.length - 1,
+    });
+    appendVerifiedSourceBytes(byteLimited, scope.inventory[0], bytesA);
+    appendVerifiedSourceBytes(byteLimited, scope.inventory[1], bytesB);
+    expect(byteLimited.failed).toBe(true);
+    expect(byteLimited.entries.size).toBe(0);
+
+    const entryLimited = createVerifiedSourceByteCollector({ maxEntries: 1 });
+    appendVerifiedSourceBytes(entryLimited, scope.inventory[0], bytesA);
+    appendVerifiedSourceBytes(entryLimited, scope.inventory[1], bytesB);
+    expect(entryLimited.failed).toBe(true);
+    expect(entryLimited.entries.size).toBe(0);
+
+    const complete = createVerifiedSourceCapture(graph, scope, sources);
+    expect(complete.entries.get(scope.inventory[0].path).bytes).toBe(bytesA);
+    expect(complete.entries.get(scope.inventory[1].path).bytes).toBe(bytesB);
+    expect(complete.entries.get(scope.inventory[1].path).roles).toEqual([
+      "consumer",
+    ]);
   });
 
   it("keeps metadata discovery body-free and applies repeatable filters as OR within AND across", async () => {
@@ -1545,6 +1617,59 @@ describe("bounded architecture queries", () => {
       const data = JSON.parse(result.output);
       expect(data.items.map(({ id }) => id)).toEqual(["arcshape:IF-RESERVE"]);
       expect(data.edges).toEqual([]);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  it("retries impact from a fresh graph after a provider-time source edit", async () => {
+    const root = await fixture();
+    const sourcePath =
+      "docs/architecture/f-core/artifacts/CTX-product-impact.md";
+    const sourceFile = join(root, sourcePath);
+    const productId = "CON-IMPACT-RETRY";
+    try {
+      await writeFile(
+        sourceFile,
+        `---\nid: CTX-product-impact\ntype: context-definition\ntitle: Product-bound impact\nsummary: Product provider retry fixture.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: ${productId}\n---\nOriginal body.\n`,
+      );
+      const { calls } = await installProductProviderFixture(root, {
+        mutateSource: sourcePath,
+        mutateOnce: true,
+        mutateOn: "inspect",
+      });
+      let output = "";
+      let error = "";
+      const result = await runArchitectureQueryForCLI(
+        [
+          "impact",
+          "--id",
+          "CTX-product-impact",
+          "--include-product",
+          "--format",
+          "json",
+        ],
+        {
+          root,
+          stdout: { write: (value) => (output += value) },
+          stderr: { write: (value) => (error += value) },
+        },
+      );
+      expect(result.exitCode).toBe(0);
+      expect(error).toBe("");
+      expect(output).toContain(
+        '"sourceSnapshotFreshness":"verified-before-emission"',
+      );
+      expect(await readFile(sourceFile, "utf8")).toContain(
+        "Concurrent provider-time edit.",
+      );
+      const operations = (await readFile(calls, "utf8"))
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line));
+      expect(
+        operations.filter(([operation]) => operation === "inspect"),
+      ).toHaveLength(2);
     } finally {
       await rm(root, { recursive: true, force: true });
     }

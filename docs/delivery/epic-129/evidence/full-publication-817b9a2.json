@@ -1,0 +1,190 @@
+{
+  "schema": "arcshape-full-publication-evidence-v1",
+  "sourceRevision": "817b9a2de54161decd38de06a4cf3d94f40747bc",
+  "scope": "Actual packed CLI full S/L folder and snapshot publication",
+  "qualification": {
+    "result": "build-and-source-reconciliation-passed",
+    "doesNotEstablish": [
+      "performance thresholds or SLOs",
+      "full browser interaction matrix or browser platform qualification",
+      "human review or whole OpenSpec task completion"
+    ]
+  },
+  "sources": {
+    "cliEntry": {
+      "path": "packages/cli/src/bin/arcshape.mjs",
+      "sha256": "e7c158a40607162fcd1a820197af82e5cffa22ab187c1053b17c2a49a9dce120"
+    },
+    "publicationGenerator": {
+      "path": "packages/cli/src/arc42-site/generate.mjs",
+      "sha256": "077e3edd73d68b7cc30883ad113e716611241723b7df7e74b0bf85201da116bd"
+    },
+    "seedGenerator": {
+      "path": "scripts/architecture-performance-seed.mjs",
+      "sha256": "86ad13598723dd1f8379c167163fbab1e3379f81a19410f2e0ff163e1353c49e",
+      "generatorVersion": "1.2.0"
+    },
+    "packedCli": {
+      "version": "@arcshape/cli@0.4.0",
+      "path": "/home/juan/.cache/arcshape-139-140-full-publication-evidence/package/arcshape-cli-0.4.0.tgz",
+      "sha256": "89fcd96e9fd6dca3e3e33fe0e4b5c9913095eeba236b7cddc005d7a6176c2009",
+      "npmIntegrity": "sha512-VlnlgL5wRmYUWNUnISrdyL536odbT6DMaM0PnLTZXt8v1E1D85NwnRMLtZ9+uBo7J61UH2w/CRkWEE2dqfFgtg==",
+      "entries": 411,
+      "packedBytes": 1082056,
+      "unpackedBytes": 4860311
+    },
+    "adopter": {
+      "path": "/home/juan/.cache/arcshape-139-140-full-publication-evidence/adopter",
+      "install": "npm install --ignore-scripts --no-audit --no-fund <packed-tarball>",
+      "productShapeCliInstalled": false
+    }
+  },
+  "fixtureMethod": {
+    "seedSource": "/tmp/arcshape-140-full-producer-fixture",
+    "augmentation": "Per profile, 14 authored README/config files (root reader README, 12 section scaffolds, and .arcshape/config.yaml), 2,980 bytes; augmentation inventory SHA-256 6f0dfcfbeebc965cf83ba273f1a1ee7dffc5b735906c31ac5d8ca3b714a1b0c3.",
+    "providers": "No ProductShape provider was installed or requested.",
+    "requestedStatuses": ["current", "proposed", "superseded"],
+    "sourceRevision": "null for generated fixture publications; source manifests and generated file hashes were reconciled directly."
+  },
+  "profiles": {
+    "S": {
+      "seed": {
+        "manifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+        "inventorySha256": "4b95d27da3b9ef87d30213ea6634d2f3374e6048fff05e7ba48c0e2ebdacc2dd",
+        "listedFiles": 1202,
+        "authoredBytes": 7564087,
+        "artifacts": 1000,
+        "authoredRelationships": 5000,
+        "consumerDocuments": 200,
+        "sourceHashMismatches": 0
+      },
+      "folder": {
+        "exit": 0,
+        "units": 1013,
+        "sourceBodyBytes": 7412190,
+        "unitResourceCount": 1013,
+        "unitResourceBytes": 8127055,
+        "fallbackPageCount": 1013,
+        "fallbackPageBytes": 8249282,
+        "noScriptIndexBytes": 259500,
+        "generatedBodyRepresentationsBytes": 16635839,
+        "publicationJsonBytes": 4682522,
+        "publicationJsonSha256": "41e027502bb309f5fa269f23a04449b62f864edb1536300196f92714415e1459",
+        "indexBytes": 4730916,
+        "outputInventory": {
+          "files": 2029,
+          "bytes": 26021993,
+          "sha256": "8aeb6073952793a3afce26f9ab86b1938846404ab5c4fdfc5aba427cf7601e03"
+        },
+        "snapshotUnitMapBytes": 2
+      },
+      "snapshot": {
+        "exit": 0,
+        "units": 1013,
+        "sourceBodyBytes": 7412190,
+        "unitMapBytes": 8083497,
+        "noScriptIndexBytes": 7937833,
+        "generatedBodyRepresentationsBytes": 16021330,
+        "bytes": 20489634,
+        "sha256": "724cb5b5f612b307ffdc32e15576410a6f0f3bbb1ef88dde26708798183f866a"
+      }
+    },
+    "L": {
+      "seed": {
+        "manifestSha256": "e38899b3e9cd97d49a2c7d754c0082d82224d2343ff94acd5ec33748c1764447",
+        "inventorySha256": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46",
+        "listedFiles": 12002,
+        "authoredBytes": 64536604,
+        "artifacts": 10000,
+        "authoredRelationships": 50000,
+        "consumerDocuments": 2000,
+        "sourceHashMismatches": 0
+      },
+      "folder": {
+        "exit": 0,
+        "units": 10013,
+        "sourceBodyBytes": 62383154,
+        "unitResourceCount": 10013,
+        "unitResourceBytes": 68683816,
+        "fallbackPageCount": 10013,
+        "fallbackPageBytes": 70651870,
+        "noScriptIndexBytes": 2558748,
+        "generatedBodyRepresentationsBytes": 141894436,
+        "publicationJsonBytes": 46754506,
+        "publicationJsonSha256": "bc7d9b1ff18b5f3f4760758482392bc68361d2f0b4e136afb505d5ff9c5640b0",
+        "indexBytes": 43590391,
+        "outputInventory": {
+          "files": 20029,
+          "bytes": 231973801,
+          "sha256": "417640da71bc3b46e26d80d5b81fc263a5f09e23df26a8d3a5d0b5da69a07676"
+        },
+        "snapshotUnitMapBytes": 2
+      },
+      "snapshot": {
+        "exit": 0,
+        "units": 10013,
+        "sourceBodyBytes": 62383154,
+        "unitMapBytes": 68253258,
+        "noScriptIndexBytes": 67624293,
+        "generatedBodyRepresentationsBytes": 135877551,
+        "bytes": 176906082,
+        "sha256": "0cbab149d18b6c4b34c412466d6bf422a6e37b42b90f8cc6e485fe1dd5595c3d"
+      }
+    }
+  },
+  "reconciliation": {
+    "script": "/home/juan/.cache/arcshape-139-140-full-publication-evidence/verify-full-publication.mjs",
+    "scriptSha256": "03b0b7b900aa4cec56fd1be17a2cd72688845629a267ef2509c702ab5baee63f",
+    "report": "/home/juan/.cache/arcshape-139-140-full-publication-evidence/source-output-reconciliation.json",
+    "reportSha256": "69a87d06c71b51eb9327622face9ff7c24bafc85407eaf314d8043e4878c53cd",
+    "result": "Passed: folder source inventories, node identity/type/status/path/digest, authored relationship totals, publication edges and unit/source-body mapping reconciled with zero mismatches; no unit bodies embedded in folder metadata. Snapshot outputs received byte/hash and declared body-representation accounting only; snapshot per-source/body parity is not established by this verifier.",
+    "outputPaths": "/home/juan/.cache/arcshape-139-140-full-publication-evidence/published"
+  },
+  "rawBuildLogs": "/home/juan/.cache/arcshape-139-140-full-publication-evidence/logs",
+  "commands": {
+    "build": "<adopter>/node_modules/.bin/arcshape site build --docs docs/architecture --format <interactive|snapshot> --out <output> --site-base /preview/docs/ --status current --status proposed --status superseded",
+    "workingDirectory": "Each profile fixture root (S or L)",
+    "reconciliation": "node <private-cache>/verify-full-publication.mjs"
+  },
+  "limits": [
+    "The first L folder publish attempt failed because the shared /tmp tmpfs ran out of inodes; the same build passed after moving this evidence output to ext4. See L-folder-inode-failure.txt and L-folder.txt.",
+    "These builds establish full generated representation accounting and source/output mapping. They do not measure or qualify latency.",
+    "No complete browser interaction matrix, selected-resource acceptance, performance threshold, human review, or whole native task closure is claimed."
+  ],
+  "reviewAdmission": {
+    "worker": "f8d23e475e843ffeff84426bf868100a0f243029",
+    "reviewer": "Sol",
+    "corrections": "Explicit 2-byte empty embedded unit maps close folder arithmetic; per-source oracle scope is restricted to folder output.",
+    "verified": "Source hashes, tarball hash, all 411 installed CLI files and 4,860,311 unpacked bytes matched independently.",
+    "limits": "Source817b9a2 predates the later Explorer4.2 shell note additions and CLI impact capture. These outputs are historical exact-source evidence, not current-candidate qualification."
+  },
+  "retainedEvidence": {
+    "directory": "full-publication-817b9a2",
+    "files": [
+      {
+        "file": "L-folder-inode-failure.txt",
+        "sha256": "3c48c72b0755e9694ae76e5c1d2e3424cbc8c4cd67fcf007a580767bbb8009e7"
+      },
+      {
+        "file": "L-folder.txt",
+        "sha256": "ef76ec3001089e8082f6e9607f518f0d151c0fe190a6171b18986b118181856d"
+      },
+      {
+        "file": "L-snapshot.txt",
+        "sha256": "964b748f13ab8cf647e91fbca28684a92a2dc973eb89fc6c896cfcbbd0bebfb4"
+      },
+      {
+        "file": "S-folder.txt",
+        "sha256": "11d3e4e274d192dd6fd6c396f58fa4d95d692f84b3980e7330ed0efd70c80598"
+      },
+      {
+        "file": "S-snapshot.txt",
+        "sha256": "ab1a4ebffaff5fe1b0bebb7a4f362d375950bdc9a230fea76d5e7b9f81b524c8"
+      },
+      {
+        "file": "source-output-reconciliation.json",
+        "sha256": "69a87d06c71b51eb9327622face9ff7c24bafc85407eaf314d8043e4878c53cd"
+      }
+    ]
+  }
+}

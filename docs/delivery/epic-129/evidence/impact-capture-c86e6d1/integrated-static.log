@@ -1,0 +1,18 @@
+
+> format:check
+> prettier --check "packages/cli/src/**/*.{js,mjs}" "scripts/**/*.{ts,js,mjs}" "tests/**/*.{ts,js,mjs}" "e2e/**/*.mjs" "security/**/*.json" "*.{js,mjs,json}" ".github/workflows/*.yml" ".github/codeql/*.yml"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> lint
+> eslint packages/cli/src scripts tests e2e playwright.config.mjs eslint.config.js
+
+
+> typecheck
+> tsc --noEmit
+
+
+> build
+> tsc
+

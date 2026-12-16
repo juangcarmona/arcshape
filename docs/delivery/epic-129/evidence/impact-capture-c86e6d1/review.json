@@ -1,0 +1,202 @@
+{
+  "kind": "Three paired source-CLI diagnostic samples; not installed-package or SLO qualification",
+  "heads": {
+    "baseline": "d6e232d864701f1cbc7713f811ee0e064672f768",
+    "candidate": "c86e6d124a3ea9247a10286fdbcaff1cf1ebc399"
+  },
+  "fixture": "/home/juan/.cache/lighthouse/tmp/root-arcshape-bounded-XmM25H",
+  "args": [
+    "impact",
+    "--id",
+    "A14-INTERFACE-000065",
+    "--depth",
+    "2",
+    "--limit",
+    "500",
+    "--format",
+    "json"
+  ],
+  "results": [
+    {
+      "label": "baseline",
+      "sample": "warmup",
+      "exitCode": 0,
+      "seconds": 2.4865797106176615,
+      "bytes": 10654,
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78"
+    },
+    {
+      "label": "candidate",
+      "sample": "warmup",
+      "exitCode": 0,
+      "seconds": 2.234865387901664,
+      "bytes": 10654,
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78"
+    },
+    {
+      "label": "baseline",
+      "sample": "1",
+      "exitCode": 0,
+      "seconds": 2.460558295249939,
+      "bytes": 10654,
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78"
+    },
+    {
+      "label": "candidate",
+      "sample": "1",
+      "exitCode": 0,
+      "seconds": 2.3477869061753154,
+      "bytes": 10654,
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78"
+    },
+    {
+      "label": "baseline",
+      "sample": "2",
+      "exitCode": 0,
+      "seconds": 2.6347754197195172,
+      "bytes": 10654,
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78"
+    },
+    {
+      "label": "candidate",
+      "sample": "2",
+      "exitCode": 0,
+      "seconds": 1.9519618190824986,
+      "bytes": 10654,
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78"
+    },
+    {
+      "label": "baseline",
+      "sample": "3",
+      "exitCode": 0,
+      "seconds": 2.4223226066678762,
+      "bytes": 10654,
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78"
+    },
+    {
+      "label": "candidate",
+      "sample": "3",
+      "exitCode": 0,
+      "seconds": 1.9664146956056356,
+      "bytes": 10654,
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78"
+    }
+  ],
+  "medians": {
+    "baseline": 2.460558295249939,
+    "candidate": 1.9664146956056356
+  },
+  "medianReductionFraction": 0.2008258046957222,
+  "allEightOutputsIdentical": true,
+  "sourceAndIndexUnchanged": true,
+  "cache": {
+    "sha256": "5d146f0de9d9f116ea9d8274dc956ff5968f871465f9fee9f4e7659d4366bf57",
+    "size": 6378286,
+    "mtimeNs": 1797414651174888314
+  },
+  "dependencyMode": "Identical-lock development node_modules reused; not an installed adopter",
+  "limits": "Unisolated Linux host; one warmup and three fresh-process pairs, baseline then candidate. Other full L publication work had ended. No p95, full S/L, atomicity or stable-release claim.",
+  "integratedSource": "07f633648eeabbe82e48d8789d3d3d5cf570ac7c",
+  "review": "Sol accepted exact c86e6d source after checking confirming-pass capture, complete hash/length/role binding, all-or-nothing caps/fallback, reference cleanup, unchanged final guard and retry.",
+  "focusedTests": {
+    "passed": 3,
+    "skipped": 45,
+    "seconds": 3.13,
+    "raw": "focused.log",
+    "executionSource": "c86e6d124a3ea9247a10286fdbcaff1cf1ebc399"
+  },
+  "observationTiming": "Reused bytes were observed during the confirming inventory, earlier than the former citation read. Final verification remains, but transient edits restored before final verification can have different observation timing; no atomicity or identical interval claim.",
+  "environment": {
+    "node": "v22.22.1",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.43",
+    "logicalCpus": 20,
+    "host": "Unisolated shared host; no reference-environment claim."
+  },
+  "staticChecks": {
+    "source": "07f633648eeabbe82e48d8789d3d3d5cf570ac7c",
+    "format": true,
+    "lint": true,
+    "typecheck": true,
+    "build": true,
+    "raw": "integrated-static.log"
+  },
+  "sourceAfterSha256": "6901da440fe16905742ec5987a3eb4e67076dbf60985212061426e6d5cd780c1",
+  "raw": [
+    {
+      "file": "baseline-1.json",
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78"
+    },
+    {
+      "file": "baseline-1.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "baseline-2.json",
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78"
+    },
+    {
+      "file": "baseline-2.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "baseline-3.json",
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78"
+    },
+    {
+      "file": "baseline-3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "baseline-warmup.json",
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78"
+    },
+    {
+      "file": "baseline-warmup.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "candidate-1.json",
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78"
+    },
+    {
+      "file": "candidate-1.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "candidate-2.json",
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78"
+    },
+    {
+      "file": "candidate-2.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "candidate-3.json",
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78"
+    },
+    {
+      "file": "candidate-3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "candidate-warmup.json",
+      "sha256": "6359493e849bf63932ffef52cf617d6803ad94b9ff6b8660b908a57e5dd6bd78"
+    },
+    {
+      "file": "candidate-warmup.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "focused.log",
+      "sha256": "41fa0175ba4eed35f882773efbfdf021adffb32f97f9af2034abae499b8fe449"
+    },
+    {
+      "file": "integrated-static.log",
+      "sha256": "6fcfb786b7f355c935a9d3ac4b62237fbdfdbb79db9d70831c1f9ada3b144e7c"
+    },
+    {
+      "file": "source-before.json",
+      "sha256": "6901da440fe16905742ec5987a3eb4e67076dbf60985212061426e6d5cd780c1"
+    }
+  ]
+}

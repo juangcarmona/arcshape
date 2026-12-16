@@ -1,10 +1,23 @@
-import { marked } from "marked";
+import { lexer as canonicalMarkedLexer, marked } from "marked";
 import { parse as parseHtml } from "parse5";
 
 const LOCAL_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const VERSIONED_HASH_PATTERN =
   /^([a-z][a-z0-9]*(?:-[a-z0-9]+)*-v[0-9]+):([0-9a-f]{64})$/;
 const SUPPORTED_HASH = "sha256-v1";
+const DEFAULT_MARKED_LEXER = canonicalMarkedLexer;
+const DEFAULT_MARKED_OPTIONS = Object.freeze({
+  async: false,
+  breaks: false,
+  extensions: null,
+  gfm: true,
+  hooks: null,
+  pedantic: false,
+  renderer: null,
+  silent: false,
+  tokenizer: null,
+  walkTokens: null,
+});
 
 /**
  * Parse live native architecture citation comments in Markdown.
@@ -21,6 +34,9 @@ export function parseArchitectureCitations(markdown, options = {}) {
   }
 
   const sourcePath = options.path ?? "<markdown>";
+  if (!markdown.includes("arcshape:cite") && canSkipLexerForAbsentMarker())
+    return [];
+
   const lines = indexSourceLines(markdown);
   const htmlCommentCandidates = new Map();
   collectHtmlCommentCandidates(
@@ -87,6 +103,17 @@ export function parseArchitectureCitations(markdown, options = {}) {
     );
   }
   return citations.sort((left, right) => left.startOffset - right.startOffset);
+}
+
+function canSkipLexerForAbsentMarker() {
+  const defaults = marked.defaults;
+  const keys = Object.keys(defaults ?? {});
+  const expectedKeys = Object.keys(DEFAULT_MARKED_OPTIONS);
+  return (
+    marked.lexer === DEFAULT_MARKED_LEXER &&
+    keys.length === expectedKeys.length &&
+    expectedKeys.every((key) => defaults[key] === DEFAULT_MARKED_OPTIONS[key])
+  );
 }
 
 /**

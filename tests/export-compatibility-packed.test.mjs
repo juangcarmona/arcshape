@@ -25,6 +25,7 @@ const activeChildren = new Set();
 const activeWork = new Set();
 const packedFixture = {};
 let teardownStarted = false;
+const npmInstallOutputLimitChars = 4_000;
 // Windows phase ceilings total 485s (seven OpenSSL probes, TLS, pack, and npm
 // ci); leave additional time for child termination and setup cleanup.
 const packedSetupTimeoutMs = process.platform === "win32" ? 600_000 : 300_000;
@@ -120,8 +121,15 @@ describe("packed export compatibility", () => {
               "--no-audit",
               "--no-fund",
               "--offline",
+              "--loglevel",
+              "verbose",
+              "--timing",
             ],
-            { cwd: adopter, timeoutMs: offlineInstallTimeoutMs },
+            {
+              cwd: adopter,
+              timeoutMs: offlineInstallTimeoutMs,
+              maxCapturedOutputChars: npmInstallOutputLimitChars,
+            },
           ),
         );
         expect(installed.exitCode, `offline npm ci: ${installed.stderr}`).toBe(
@@ -457,6 +465,29 @@ describe("packed fixture process lifecycle", () => {
       stderr: "fixture stderr",
     });
     expect(activeChildren.size).toBe(0);
+
+    let boundedError;
+    try {
+      await runCommand(
+        process.execPath,
+        [
+          "-e",
+          "process.stdout.write('x'.repeat(4096)); process.stderr.write('y'.repeat(4096)); setTimeout(() => {}, 30000)",
+        ],
+        { timeoutMs: 1_000, maxCapturedOutputChars: 512 },
+      );
+    } catch (error) {
+      boundedError = error;
+    }
+    expect(boundedError).toMatchObject({ code: "ETIMEDOUT" });
+    expect(Object.keys(boundedError)).toEqual(
+      expect.arrayContaining(["stdout", "stderr"]),
+    );
+    expect(boundedError.stdout).toHaveLength(512);
+    expect(boundedError.stderr).toHaveLength(512);
+    expect(boundedError.stdout.endsWith("x")).toBe(true);
+    expect(boundedError.stderr.endsWith("y")).toBe(true);
+    expect(activeChildren.size).toBe(0);
   });
 
   it("settles in-flight fixture work and blocks new commands at teardown", async () => {
@@ -534,7 +565,12 @@ async function runPhase(label, action) {
 function runCommand(executable, args, options) {
   if (teardownStarted)
     throw new Error("A packed fixture command cannot start during teardown.");
-  const { cwd, env = process.env, timeoutMs } = options;
+  const {
+    cwd,
+    env = process.env,
+    timeoutMs,
+    maxCapturedOutputChars = Number.POSITIVE_INFINITY,
+  } = options;
   const child = spawn(executable, args, {
     cwd,
     env,
@@ -551,8 +587,20 @@ function runCommand(executable, args, options) {
   let stderr = "";
   let spawnError;
   let timedOut = false;
-  child.stdout.setEncoding("utf8").on("data", (chunk) => (stdout += chunk));
-  child.stderr.setEncoding("utf8").on("data", (chunk) => (stderr += chunk));
+  child.stdout
+    .setEncoding("utf8")
+    .on(
+      "data",
+      (chunk) =>
+        (stdout = appendCapturedOutput(stdout, chunk, maxCapturedOutputChars)),
+    );
+  child.stderr
+    .setEncoding("utf8")
+    .on(
+      "data",
+      (chunk) =>
+        (stderr = appendCapturedOutput(stderr, chunk, maxCapturedOutputChars)),
+    );
   child.on("error", (error) => {
     spawnError = error;
   });
@@ -608,6 +656,13 @@ function terminateChild(record) {
     clearTimeout(forceKill),
   );
   return record.terminationPromise;
+}
+
+function appendCapturedOutput(current, chunk, maximumCharacters) {
+  const output = current + chunk;
+  return output.length > maximumCharacters
+    ? output.slice(-maximumCharacters)
+    : output;
 }
 
 async function stopChild(record) {

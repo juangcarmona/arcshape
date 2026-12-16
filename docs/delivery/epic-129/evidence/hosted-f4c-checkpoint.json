@@ -1,0 +1,106 @@
+{
+  "head": "f4c3774b1c7fa68cc3f3e1b89759b27820bc5017",
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "observedAt": "2026-12-16T12:56:00Z",
+  "ciRun": 49796702952,
+  "jobs": [
+    {
+      "id": 153417938981,
+      "name": "Repository conventions",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153417939408,
+      "name": "Product model",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153417939414,
+      "name": "Quality / ubuntu-latest / Node 22",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153417939422,
+      "name": "Quality / macos-latest / Node 22",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 153417939450,
+      "name": "Quality / ubuntu-latest / Node 24",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 153417939552,
+      "name": "Quality / macos-latest / Node 24",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 153417939582,
+      "name": "Quality / windows-latest / Node 22",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 153417939651,
+      "name": "Quality / windows-latest / Node 24",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "workflows": [
+    {
+      "id": 49796702967,
+      "name": "Security",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 49796703054,
+      "name": "Publish ArcShape engineering portal",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 49796702945,
+      "name": "Assurance",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 49796702994,
+      "name": "CodeQL",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 49796702952,
+      "name": "CI",
+      "status": "completed",
+      "conclusion": "failure"
+    }
+  ],
+  "findings": [
+    {
+      "jobs": [153417939422, 153417939552],
+      "issue": "Both macOS jobs fail only the provider-state fixture's CTX-LOCAL search after Close. Hash change preceded full render/focus completion. Reviewed correction3dfa is integrated at e43073f; local Chromium/Firefox regression passes. Hosted corrected-source verification remains pending."
+    },
+    {
+      "job": 153417939582,
+      "issue": "Windows22 offline adopter installation exceeds300036ms with empty streams. Other635tests pass;16skip. Diagnostic-only90e9 retains existing deadlines and adds verbose/timing with bounded4000-char streams for the next exact-head run."
+    },
+    {
+      "job": 153417939651,
+      "result": "Windows24 passes638tests with13skips; actual packed install285647ms and all three export/conflict shapes ran successfully."
+    }
+  ],
+  "limits": "Exact-head source/platform CI only. No final performance, browser-matrix, human acceptance or stable eligibility claim."
+}

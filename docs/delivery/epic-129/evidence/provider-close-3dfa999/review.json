@@ -1,0 +1,17 @@
+{
+  "source": "e43073fd321ba2b291b9c4cbcb70619aeea2175d",
+  "worker": "3dfa9993de5b43c2d7e2d646c7f81fe3e9058ae6",
+  "review": "Sol accepted complete Close-transition polling without sleeps, timeout relaxation or production changes. Root verified exact integrated test-source equality.",
+  "regression": "Public f4c macOS24 job153417939552 failed to find CTX-LOCAL after Close because hash change alone did not establish completed route rendering.",
+  "results": {
+    "passed": 1,
+    "skipped": 15,
+    "seconds": 7.22,
+    "browsers": ["Chromium", "Firefox"]
+  },
+  "raw": {
+    "file": "focused.log",
+    "sha256": "013ebc026a388cf8b20998449ace76e293b9afa8310cc80bcab27a4e9dc51507"
+  },
+  "limits": "Linux local browser execution; actual macOS/Windows qualification remains hosted exact-head evidence."
+}

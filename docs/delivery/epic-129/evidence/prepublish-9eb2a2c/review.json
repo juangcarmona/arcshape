@@ -1,0 +1,54 @@
+{
+  "source": "9eb2a2c94e004a96131e75276a7bb558fdbc567b",
+  "static": {
+    "commands": [
+      "npm run format:check",
+      "npm run lint",
+      "npm run typecheck",
+      "npm run build"
+    ],
+    "result": "All four exited zero on the integrated source."
+  },
+  "nativeAll": {
+    "passed": 24,
+    "failed": 0
+  },
+  "strictCurrentChanges": {
+    "passed": 17,
+    "failed": 0
+  },
+  "citations": {
+    "totalDocuments": 72,
+    "currentDocuments": 72,
+    "bound": 69,
+    "exempt": 3,
+    "unclassified": 0,
+    "totalCitations": 698,
+    "current": 698,
+    "stale": 0,
+    "tampered": 0,
+    "unresolved": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+  "commands": [
+    "npx --no -- openspec validate --all --json",
+    "npx --no -- openspec validate --changes --strict --json",
+    "npx --no -- prodshape citations verify --provider openspec --format json"
+  ],
+  "limits": "Global --all --strict retains the separately recorded legacy citation-length conflict. Default citation scanning also reports 169 historical archived warnings; provider-aware current documents pass without warnings. No policy waiver, whole qualification or release eligibility claim.",
+  "raw": [
+    {
+      "file": "native-all.json",
+      "sha256": "35f5772688dbaafa846abd7dd2dde9ca6a3d081aad934b3774c4784a7e5088de"
+    },
+    {
+      "file": "native-changes-strict.json",
+      "sha256": "7d6112f6933ab81893916d1e8630ca272fb18477b36991868c49faa3445ebe56"
+    },
+    {
+      "file": "citations-current.json",
+      "sha256": "5afdd20ef67d655ed1738aee13f1298a9db7392840e1a932e63d39a5aea9125e"
+    }
+  ]
+}

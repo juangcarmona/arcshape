@@ -833,9 +833,32 @@ describe("generated publication contract", () => {
           );
 
           await detail.getByRole("button", { name: "Close details" }).click();
-          await page.waitForFunction(
-            () => location.hash.split("?")[0] === "#/explorer",
-          );
+          await expect
+            .poll(() =>
+              page.evaluate((id) => {
+                const focused = document.activeElement;
+                const rect = focused?.getBoundingClientRect();
+                return {
+                  route: location.hash.split("?")[0],
+                  emptyDetail:
+                    document.querySelector(".explorer-detail h2")
+                      ?.textContent === "Choose a node",
+                  focusedArtifact: focused?.dataset.id === id,
+                  focusVisible:
+                    Boolean(rect) &&
+                    rect.width > 0 &&
+                    rect.height > 0 &&
+                    rect.bottom > 0 &&
+                    rect.top < window.innerHeight,
+                };
+              }, `arcshape:${artifactId}`),
+            )
+            .toEqual({
+              route: "#/explorer",
+              emptyDetail: true,
+              focusedArtifact: true,
+              focusVisible: true,
+            });
           await search.fill("CTX-LOCAL");
           await playwrightExpect(
             page.locator('.explorer-node[data-id="arcshape:CTX-LOCAL"]'),
