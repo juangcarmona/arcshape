@@ -11,7 +11,7 @@
 
 ## 2. Destination adapters
 
-- [ ] 2.1 Preserve existing source-to-destination mappings; diagnose collisions, escaping paths and ambiguous include-induced remapping before writes.
+- [x] 2.1 Preserve existing source-to-destination mappings; diagnose collisions, escaping paths and ambiguous include-induced remapping before writes.
 - [x] 2.2 Extend compatible Obsidian v1 manifest with optional provenance and managed readable sidecar; preserve byte copies, local edit conflicts, non-destructive orphan reporting and write-free dry run.
 - [x] 2.3 Adapt single/multipage Confluence to escaped readable provenance before actual sanitization, preserving page mappings, version conflicts and canonical source labels.
 - [ ] 2.4 Preserve native/PDaC vocabulary and as-of/unchecked states through the shared #134/#135 adapters; default no product subprocess and no copied product bodies.
@@ -24,6 +24,8 @@
 - [ ] 3.3 Compare ordinary Markdown and admitted #139 folder/snapshot provenance; test excluded caches/private consumers/unselected proposals, typed units outside old layout and hostile metadata.
 - [ ] 3.4 Apply actual #138 fixture upgrade and verify ADR/diagram/navigation preservation or explicit unsupported mapping conflicts; do not simulate authored moves the producer does not support.
 - [ ] 3.5 Run full verification, strict native validation and complete current OpenSpec citation population; document supported adapter behavior and precise target limitations. No real vault/service publication, #142 qualification or stable-release eligibility claim.
+
+Task 2.1 was admitted by Sol at `ac1e1c6d84c0de051d22896098034c292bd20261` over `28fae7ea11985643fa0e7576c28e61e89f90dd61`. Actual Obsidian mapping/manifest fixtures pass 13/13 independently at integrated `914ac4b`; existing Confluence preflight preserves fixed-page and canonical-source mappings before destination writes. This does not complete the upgrade or installed conflict matrix.
 
 Tasks 1.3 and 2.3 were reconciled against actual shared-projection and single/multipage adapter evidence at `85d4d68db0954a3b3fdc436a54cd5d714528c127`, then confirmed by Sol. See `docs/delivery/issue-141/evidence/task-reconciliation-85d4.md`. Installed single-page and adapter-level conflict results remain distinct; no complete live or installed conflict/provider matrix is claimed.
 
