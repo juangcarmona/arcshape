@@ -902,6 +902,111 @@ async function verifyExplorerInteractions(
       page.locator(".explorer-detail .detail-body .doc-body"),
     ).toBeVisible();
 
+    for (const filterId of ["explorer-status-0", "explorer-kind-0"]) {
+      const filter = page.locator(`#${filterId}`);
+      const wasChecked = await filter.isChecked();
+      await filter.focus();
+      await page.keyboard.press("Space");
+      await playwrightExpect(page.locator(`#${filterId}`)).toBeFocused();
+      await expect
+        .poll(() => page.locator(`#${filterId}`).isChecked())
+        .toBe(!wasChecked);
+      await page.keyboard.press("Space");
+      await playwrightExpect(page.locator(`#${filterId}`)).toBeFocused();
+      await expect
+        .poll(() => page.locator(`#${filterId}`).isChecked())
+        .toBe(wasChecked);
+    }
+
+    await page.locator(".explorer-field input").fill("arcshape");
+    await page.evaluate(() => {
+      location.hash = "#/explorer?q=arcshape&a=light";
+    });
+    await expect.poll(() => page.locator(".explorer-node").count()).toBe(25);
+    const branchId = await page.evaluate(() => {
+      const { nodes, edges } = window.arcshapePublication.manifest;
+      return nodes.find((node) => {
+        const neighbors = new Set(
+          edges
+            .filter((edge) => edge.from === node.id || edge.to === node.id)
+            .map((edge) => (edge.from === node.id ? edge.to : edge.from)),
+        );
+        return neighbors.size >= 2;
+      })?.id;
+    });
+    expect(branchId).toBeTruthy();
+    await page.evaluate((id) => {
+      location.hash =
+        window.arcshapePublication.artifactRoute(id) + "?q=arcshape&a=light";
+    }, branchId);
+    await expect
+      .poll(() => page.locator(".explorer-node").count())
+      .toBeGreaterThanOrEqual(3);
+    const branchOrder = await page
+      .locator(".explorer-node")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute("data-id")),
+      );
+    expect(branchOrder[0]).toBe(branchId);
+    expect(new Set(branchOrder).size).toBe(branchOrder.length);
+    const branchNeighbors = await page.evaluate((id) => {
+      const { edges } = window.arcshapePublication.manifest;
+      return new Set(
+        edges
+          .filter((edge) => edge.from === id || edge.to === id)
+          .map((edge) => (edge.from === id ? edge.to : edge.from)),
+      ).size;
+    }, branchId);
+    expect(branchNeighbors).toBeGreaterThanOrEqual(2);
+    await page.locator(`.explorer-node[data-id="${branchId}"]`).focus();
+    for (const expectedId of branchOrder.slice(1).concat(branchId)) {
+      await page.keyboard.press("ArrowRight");
+      await expect
+        .poll(() =>
+          page.evaluate(() => document.activeElement?.getAttribute("data-id")),
+        )
+        .toBe(expectedId);
+    }
+    await page.keyboard.press("ArrowLeft");
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.activeElement?.getAttribute("data-id")),
+      )
+      .toBe(branchOrder.at(-1));
+    await page.keyboard.press("ArrowDown");
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.activeElement?.getAttribute("data-id")),
+      )
+      .toBe(branchId);
+    await page.keyboard.press("ArrowUp");
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.activeElement?.getAttribute("data-id")),
+      )
+      .toBe(branchOrder.at(-1));
+    await page.locator(`.explorer-node[data-id="${branchId}"]`).focus();
+    await page.keyboard.press("Enter");
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toContainText(branchId);
+    await expect
+      .poll(() => page.evaluate(() => location.hash))
+      .toContain("q=arcshape");
+    await page.goBack();
+    await playwrightExpect(page.locator(".explorer-workspace")).toBeVisible();
+    await playwrightExpect(page.locator(".explorer-field input")).toHaveValue(
+      "arcshape",
+    );
+    await page.goForward();
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toContainText(branchId);
+    await playwrightExpect(page.locator(".explorer-field input")).toHaveValue(
+      "arcshape",
+    );
+    await page.locator(".explorer-field input").fill("");
+
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.getByRole("button", { name: "Dark", exact: true }).click();
     await playwrightExpect(page.locator("html")).toHaveAttribute(

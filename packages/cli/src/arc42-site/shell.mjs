@@ -1019,23 +1019,31 @@ const script = String.raw`
       search.setAttribute('aria-label', 'Search artifact metadata');
       searchLabel.appendChild(search); rail.appendChild(searchLabel);
       var statusGroup = el('section', 'explorer-filter-group');
+      statusGroup.id = 'explorer-status-filter';
+      statusGroup.setAttribute('aria-label', 'Included lifecycle states');
       statusGroup.appendChild(el('h3', null, 'Included lifecycle states'));
       var statusChecks = el('div', 'explorer-checks');
       explorerStatuses.forEach(function (status) {
         var label = el('label', 'explorer-check');
         var input = doc.createElement('input'); input.type = 'checkbox'; input.value = status;
+        input.id = 'explorer-status-' + explorerStatuses.indexOf(status);
         input.checked = state.statuses.indexOf(status) >= 0;
+        label.htmlFor = input.id;
         label.appendChild(input); label.appendChild(el('span', null, status)); statusChecks.appendChild(label);
       });
       statusGroup.appendChild(statusChecks); rail.appendChild(statusGroup);
       var typeGroup = el('section', 'explorer-filter-group');
+      typeGroup.id = 'explorer-kind-filter';
+      typeGroup.setAttribute('aria-label', 'Artifact kinds');
       typeGroup.appendChild(el('h3', null, 'Artifact kinds'));
       var typeChecks = el('div', 'explorer-checks');
       explorerTypes.forEach(function (type) {
         var label = el('label', 'explorer-check');
         var input = doc.createElement('input'); input.type = 'checkbox'; input.value = type;
+        input.id = 'explorer-kind-' + explorerTypes.indexOf(type);
         input.checked = state.types.indexOf(type) >= 0;
         var typeCount = allNodes.filter(function (node) { return node.type === type; }).length;
+        label.htmlFor = input.id;
         label.appendChild(input); label.appendChild(el('span', null, typeLabel(type) + ' · ' + typeCount)); typeChecks.appendChild(label);
       });
       typeGroup.appendChild(typeChecks); rail.appendChild(typeGroup);
@@ -1075,7 +1083,7 @@ const script = String.raw`
       expansion.addEventListener('click', function () { state.expanded = !state.expanded; writeState(selectedId, false); render('.explorer-expand'); });
       mapHead.appendChild(expansion); center.appendChild(mapHead);
       var canvas = el('div', 'explorer-canvas');
-      var svg = makeSvg('svg', { viewBox: '0 0 392 226', class: 'explorer-svg', role: 'group', 'aria-label': 'Architecture relationship graph. Use arrow keys to move between related artifacts, Enter to open details, and Escape to close details.' });
+      var svg = makeSvg('svg', { viewBox: '0 0 392 226', class: 'explorer-svg', role: 'group', 'aria-label': 'Architecture relationship graph. Use arrow keys to move between visible artifacts, Enter to open details, and Escape to close details.' });
       var defs = makeSvg('defs'); var marker = makeSvg('marker', { id: 'explorer-arrow', viewBox: '0 0 10 10', refX: '8', refY: '5', markerWidth: '5', markerHeight: '5', orient: 'auto-start-reverse' });
       marker.appendChild(makeSvg('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: 'context-stroke' })); defs.appendChild(marker); svg.appendChild(defs);
       var currentSet = new Map(filtered.map(function (node) { return [node.id, node]; }));
@@ -1154,8 +1162,8 @@ const script = String.raw`
           else if (event.key === 'Escape' && selectedId) { event.preventDefault(); event.stopPropagation(); location.hash = explorerHash(null, state); setTimeout(function () { var target = doc.querySelector('.explorer-node[data-id="' + selectedId.replace(/"/g, '') + '"]'); if (target) target.focus(); }, 0); }
           else if (/^Arrow(Up|Down|Left|Right)$/.test(event.key)) {
             event.preventDefault(); event.stopPropagation();
-            var related = (publication.edges || []).filter(function (edge) { return edge.from === node.id || edge.to === node.id; }).map(function (edge) { return edge.from === node.id ? edge.to : edge.from; }).filter(function (id) { return visibleIds.has(id); });
-            var nextId = related[0] || visible[(index + (event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? visible.length - 1 : 1)) % visible.length].id;
+            var direction = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
+            var nextId = visible[(index + direction + visible.length) % visible.length].id;
             var nextNode = svg.querySelector('[data-id="' + nextId.replace(/"/g, '') + '"]'); if (nextNode) { nodeElements.forEach(function (item) { item.setAttribute('tabindex', '-1'); }); nextNode.setAttribute('tabindex', '0'); nextNode.focus(); }
           }
         });
@@ -1258,11 +1266,11 @@ const script = String.raw`
       });
       statusChecks.addEventListener('change', function (event) {
         state.statuses = Array.prototype.slice.call(statusChecks.querySelectorAll('input:checked')).map(function (input) { return input.value; });
-        writeState(selectedId, false); render('[aria-label="Included lifecycle states"] input');
+        writeState(selectedId, false); render('#' + event.target.id);
       });
-      typeChecks.addEventListener('change', function () {
+      typeChecks.addEventListener('change', function (event) {
         state.types = Array.prototype.slice.call(typeChecks.querySelectorAll('input:checked')).map(function (input) { return input.value; });
-        writeState(selectedId, false); render('[aria-label="Artifact kinds"] input');
+        writeState(selectedId, false); render('#' + event.target.id);
       });
       if (focusSelector) {
         var focusTarget = host.querySelector(focusSelector);

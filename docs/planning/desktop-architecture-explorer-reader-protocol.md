@@ -9,9 +9,9 @@ superseded are authored examples, not human approvals or production facts.
 <!-- pdac:cite id="FR-READER-VIEW" digest="sha256:ff3d03ebe93668cb0392a672fe63b9925404fab9dc2fb7891931f1f5d2ea799d" -->
 
 The protocol exercises the standalone publication variant. ProductShape-backed
-provider observations remain optional and are not exercised here; the #135
-provider adapter is still pending review. No provider status or product approval
-is inferred from missing observations.
+provider observations remain optional and are not exercised here. Provider
+integration and qualification remain pending. No provider status or product
+approval is inferred from missing observations.
 
 ## Facilitator protocol
 

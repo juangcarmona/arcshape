@@ -57,10 +57,10 @@ jobs:
       - run: npm run typecheck
       - name: Install Chromium and Firefox for browser-backed tests
         if: runner.os == 'Linux'
-        run: npx --no playwright install --with-deps chromium firefox
+        run: npx --no -- playwright install --with-deps chromium firefox
       - name: Install Chromium and Firefox for browser-backed tests
         if: runner.os != 'Linux'
-        run: npx --no playwright install chromium firefox
+        run: npx --no -- playwright install chromium firefox
       - run: npm test
       - run: npm run build
 
