@@ -59,6 +59,15 @@ if (command === "--version" || command === "-v") {
     process.stderr.write(`arcshape validate: ${error.message}\n`);
     process.exitCode = 2;
   }
+} else if (command === "upgrade") {
+  try {
+    const { runUpgrade } = await import("./upgrade.mjs");
+    const result = await runUpgrade(args);
+    process.exitCode = result.exitCode;
+  } catch (error) {
+    process.stderr.write(`arcshape upgrade: ${error.message}\n`);
+    process.exitCode = error.exitCode ?? 2;
+  }
 } else if (command === "sync") {
   try {
     const { runSync } = await import("./sync.mjs");
@@ -127,6 +136,9 @@ function printHelp(stream = process.stdout) {
   );
   stream.write(
     `  validate [--docs <directory>] [--links] [--citations]  Validate docs, links, and citations\n`,
+  );
+  stream.write(
+    `  upgrade [--dry-run] [--format text|json] [--root <directory>] [--docs <directory>] [--section-profile <01,...>] | --apply <plan.json> | --rollback <plan.json>\n`,
   );
   stream.write(
     `  sync obsidian|confluence [options]         Sync Markdown to Obsidian or Confluence\n`,

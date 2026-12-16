@@ -67,6 +67,21 @@ npx arcshape validate --proposal docs/proposals --remove arcshape:CTX-OLD \
 
 Compatibility mode preserves the legacy default layout and selects link and citation checks only when requested. Strict mode always checks local links and native `arcshape:cite` pins; ProductShape starts only with `--citations` and selected PDaC pins or typed `productshape` bindings. Without `--citations`, a selected product reference is reported as not requested (and fails strict mode); a typed binding without a PDaC pin remains visible as unverified. A stale ProductShape citation is a warning in compatibility mode and an error in strict mode. JSON output adds `schemaVersion: "arcshape/validation-v1"`, named checks, coverage and provenance while retaining the legacy fields.
 
+Plan a bounded architecture adoption, then apply or roll it back explicitly:
+
+```sh
+npx arcshape upgrade --dry-run
+npx arcshape upgrade --dry-run --section-profile 01,05,09 --format json > upgrade-plan.json
+npx arcshape upgrade --apply upgrade-plan.json
+npx arcshape upgrade --rollback upgrade-plan.json
+```
+
+Planning is read-only and content-based; it does not treat the installed package version as proof that documents were migrated. The initial operation set can create a recognized project's absent `.arcshape/config.yaml` or append an explicitly requested `section-profile` while preserving the existing byte prefix. It does not extract narrative, move or rename documents, approve ADRs, or change native or ProductShape citations. Review flat or mixed layouts and ADR-like files outside section 09 manually. Apply accepts only a plan bound to the same physical repository and reconstructs its closed operation before writing. Its owned journal records exact preimages under `.arcshape/upgrades/`; `--rollback` restores only targets whose applied bytes still match. A conflicting later edit is retained and reported for manual recovery. Text reports stay within 16 KiB; `--format json` emits the full machine-readable plan.
+
+Package versions, capability manifests and provider configuration remain managed by their owning package and capability workflows. Upgrade planning records their selected state as evidence but does not update or regenerate them.
+
+An apply whose post-validation fails exits `1` with `status: "post-validation-failed"` and keeps its journal at `phase: "applied"`. It does not roll back automatically; inspect the report and use the explicit `--rollback` operation when the recorded target still matches the owned postcondition.
+
 Section coverage uses the optional `section-profile` in `.arcshape/config.yaml`. Without it, validation expects all twelve legacy sections; with it, only declared sections are required, while observed unlisted sections and typed artifacts remain visible and validated. Typed artifact membership does not expand the declared section profile, and untyped narrative remains supported.
 
 `--proposal` validates a read-only architecture overlay. Repeat `--remove ID` for each removal; removals can be validated without a proposal directory, and `--expect-base ID=sha256-v1:<digest>` supplies the shared compiler's guarded-base digest. The validator does not apply proposal files or modify the source tree. With `--format json`, diagnostics include the graph, citation and provider status details.
