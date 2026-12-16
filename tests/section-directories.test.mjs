@@ -187,6 +187,40 @@ describe("architecture section directories", () => {
     });
   });
 
+  it("validates links from the canonical reader root reached through an alias", async () => {
+    const fixture = await makeFixture();
+    const aliasRoot = await mkdtemp(join(tmpdir(), "arcshape-link-alias-"));
+    temporaryDirectories.push(aliasRoot);
+    const aliasDocs = join(aliasRoot, "docs", "architecture");
+    await mkdir(dirname(aliasDocs), { recursive: true });
+    await symlink(fixture.docsDir, aliasDocs, "dir");
+
+    const args = ["--strict", "--links", "--docs", aliasDocs];
+    const valid = await runValidate(args, { cwd: fixture.root, emit: false });
+    expect(valid.exitCode, JSON.stringify(valid.result.checks.links)).toBe(0);
+    expect(valid.result.checks.links.status).toBe("verified");
+
+    const readmePath = join(fixture.docsDir, "README.md");
+    await writeFile(
+      readmePath,
+      `${await readFile(readmePath, "utf8")}\n[Outside](../../../../outside.md)\n`,
+    );
+    const escaped = await runValidate(args, {
+      cwd: fixture.root,
+      emit: false,
+    });
+    expect(escaped.exitCode).toBe(1);
+    expect(escaped.result.checks.links.status).toBe("invalid");
+    expect(escaped.result.checks.links.diagnostics).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          code: "LINK_INVALID",
+          message: expect.stringContaining("link escapes the repository"),
+        }),
+      ]),
+    );
+  });
+
   it("preserves the declared section profile while reporting unlisted reader sections", async () => {
     const fixture = await makeFixture();
     await mkdir(join(fixture.root, ".arcshape"), { recursive: true });

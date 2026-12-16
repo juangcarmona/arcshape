@@ -152,7 +152,9 @@ async function runValidateAttempt(args, runtime, attempt) {
       const linkDiagnostics = await validateMarkdownLinks(
         documents,
         canonicalRepositoryRoot,
-        docsDir,
+        docs?.sourceRoot
+          ? resolve(canonicalRepositoryRoot, docs.sourceRoot)
+          : docsDir,
       );
       checks.links = check(
         linkDiagnostics.length ? "invalid" : "verified",
