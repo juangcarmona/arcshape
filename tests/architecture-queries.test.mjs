@@ -196,15 +196,20 @@ describe("bounded architecture queries", () => {
 
   it("keeps CLI impact citation reads synchronous and equal to the async API", async () => {
     const root = await fixture();
-    const citationSource = fs.realpathSync(
+    const citationSourceIdentity = fs.statSync(
       join(root, "docs/architecture/f-core/artifacts/CONCEPT-analytics.md"),
     );
     const originalOpenSync = fs.openSync;
     let citationSourceSyncReads = 0;
     fs.openSync = (path, ...args) => {
-      if (typeof path === "string" && resolve(path) === citationSource)
+      const descriptor = originalOpenSync(path, ...args);
+      const opened = fs.fstatSync(descriptor);
+      if (
+        opened.dev === citationSourceIdentity.dev &&
+        opened.ino === citationSourceIdentity.ino
+      )
         citationSourceSyncReads++;
-      return originalOpenSync(path, ...args);
+      return descriptor;
     };
     syncBuiltinESMExports();
     try {
