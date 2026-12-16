@@ -6,31 +6,39 @@ status: partial
 
 # Epic #129 isolated candidate
 
-Upgrade now records and recovers its exact staging files, and claims existing
-journals before cleanup. The integrated suite passes 43/43; Sol independently
-passes five ownership and interruption checks. The exact packed CLI also
-resumed, repeated and rolled back an interrupted publication. Full upgrade
-qualification remains open.
+The query CLI now uses the checked synchronous reader and resolver in all three
+complete source observations. Public library defaults remain asynchronous.
+The last local three-sample comparison improved one metadata command from 1,881
+to 1,508 ms with identical output. These are diagnostic samples; performance
+remains a delivery gap.
 
-The CLI inventory-read change preserves all source observations and guards.
-One S command's three-sample smoke comparison improved from 2,454 to 2,151 ms
-with identical output. This is diagnostic evidence, not SLO qualification;
-performance remains a delivery gap.
+The installed package diagnostic records the actual candidate, tarball, inputs
+and raw timings. Missing traversal evidence and result oracles remain explicitly
+unqualified. The revised preparation plan preserves the deep connected workload
+and adds an independently specified, nontrivial bounded decision case. Full S/L
+measurement and the accepted targets remain pending.
 
-The Explorer's directed, named relations and matching pointer/keyboard highlights
-are reviewed. Moved artifacts retain their routes in Chromium and Firefox.
-[The prior browser and pin-preservation evidence](evidence/recovery-explorer-followup.json)
-remains valid within its recorded scope.
+Upgrade recovery preserves the exact staging identity and respects the active
+writer. Its interruption regression is now deterministic, with held-file byte
+and identity observations and a canonical macOS target. Four affected checks pass.
+The independent unmodified installed-CLI replay remains recorded separately.
 
-At `5d5adc9`, Security, Assurance and portal checks passed. Three platform/runtime
-cells passed; the other three exposed test-fixture path and timeout issues.
-Those corrections and the two CodeQL temporary-file findings are fixed in source
-and reviewed, with fresh hosted results pending.
+Sanitized exports now have actual per-ID current/stale/unresolved product checks,
+native-state checks and consumer-byte preservation evidence. Sol independently
+passed the corrected case. This does not close the complete export matrix.
 
-[Exact source, tests, package, diagnostic samples and remaining work](evidence/runtime-performance-followup.json)
-are recorded together. ProductShape remains optional. Complete platform, upgrade
-and performance qualification and six real readers remain open. This draft stays
-outside the release line until #142/#143 eligibility; no stable release is claimed.
+[The Explorer and route evidence](evidence/recovery-explorer-followup.json)
+remains valid within its recorded scope. At `9b28a48`, three platform cells passed;
+the other three exposed the interruption timing lottery and a Windows fixture
+deadline. Reviewed fixes retain every assertion and product SLO. CodeQL cleared
+the earlier temporary-directory findings, then reported three test observation
+reads; those corrections require fresh hosted analysis.
+
+[Exact source, tests, raw measurements and remaining work](evidence/query-qualification-followup.json)
+are recorded together. Current OpenSpec validation passes 24/24 and the provider
+reports 694 current citations with no diagnostics. ProductShape remains optional.
+Complete qualification and six real readers remain open. This draft stays outside
+the release line until #142/#143 eligibility; no stable release is claimed.
 
 ## Previous checkpoints
 

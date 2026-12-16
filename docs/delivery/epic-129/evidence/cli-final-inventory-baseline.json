@@ -1,0 +1,69 @@
+{
+  "label": "sync-third-baseline",
+  "sourceRevision": "a1c6f94525e666f77cac0a51a1387f1a72a319be",
+  "node": "v22.22.1",
+  "platform": "linux",
+  "arch": "x64",
+  "command": [
+    "/usr/bin/node",
+    "/tmp/arcshape-133-a1-baseline/packages/cli/src/bin/arcshape.mjs",
+    "artifacts",
+    "list",
+    "--format",
+    "json"
+  ],
+  "cwd": "/tmp/arcshape-142-debug.s69VGl",
+  "seedInventoryEntries": 1200,
+  "seedObservedBytes": 7554547,
+  "rows": [
+    {
+      "kind": "warmup",
+      "index": 0,
+      "durationMs": 2154.89,
+      "status": 0,
+      "stdoutBytes": 10041,
+      "stderrBytes": 0,
+      "stdoutSha256": "67c5675ac444570b7d14191049d4e4d56884eeeffc835f333255ddc1a4871ce3",
+      "stderr": ""
+    },
+    {
+      "kind": "sample",
+      "index": 1,
+      "durationMs": 2070.08,
+      "status": 0,
+      "stdoutBytes": 10041,
+      "stderrBytes": 0,
+      "stdoutSha256": "67c5675ac444570b7d14191049d4e4d56884eeeffc835f333255ddc1a4871ce3",
+      "stderr": ""
+    },
+    {
+      "kind": "sample",
+      "index": 2,
+      "durationMs": 2168.55,
+      "status": 0,
+      "stdoutBytes": 10041,
+      "stderrBytes": 0,
+      "stdoutSha256": "67c5675ac444570b7d14191049d4e4d56884eeeffc835f333255ddc1a4871ce3",
+      "stderr": ""
+    },
+    {
+      "kind": "sample",
+      "index": 3,
+      "durationMs": 2171.55,
+      "status": 0,
+      "stdoutBytes": 10041,
+      "stderrBytes": 0,
+      "stdoutSha256": "67c5675ac444570b7d14191049d4e4d56884eeeffc835f333255ddc1a4871ce3",
+      "stderr": ""
+    }
+  ],
+  "seedInventoryFingerprint": "sha256:ad7282ee801c2b5819f6140a7ae49330fe16ca195e5aeb58ef0286a70db27307",
+  "seedCacheIndex": {
+    "bytes": 6400294,
+    "sha256": "6b2487aa003a3f348b425cb16f15e89669222acfa508e6e97fa4f1291b3e412d"
+  },
+  "seedManifest": {
+    "bytes": 456649,
+    "sha256": "79bb134c384f4af82ac019ddf6636b567ee68adba6af06b93e1d15e81d02c2de"
+  }
+}
