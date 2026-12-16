@@ -1,0 +1,13 @@
+
+> test
+> vitest run --run tests/architecture-publication-determinism.test.mjs
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-129-completion/arcshape
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:11:41
+   Duration  11.95s (transform 86ms, setup 0ms, import 114ms, tests 11.56s, environment 0ms)
+
