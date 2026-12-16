@@ -1357,10 +1357,36 @@ const script = String.raw`
         }
         var citationCounts = selected.citations && selected.citations.states || {};
         var pinCount = Object.keys(citationCounts).reduce(function (sum, key) { return sum + (citationCounts[key] || 0); }, 0);
-        detail.appendChild(el('p', 'detail-note', pinCount ? 'Native citation checks at this build: ' + Object.keys(citationCounts).filter(function (key) { return citationCounts[key] > 0; }).map(function (key) { return key + ' ' + citationCounts[key]; }).join(' · ') + '. Current means the content pin matched this check; it is not approval.' : 'No native citation pins were checked for this artifact; evidence bytes were not checked.'));
+        var navigationCounts = selected.citations && selected.citations.navigationStates || {};
+        var navigationCount = Object.keys(navigationCounts).reduce(function (sum, key) { return sum + (navigationCounts[key] || 0); }, 0);
+        var citationAvailable = publication.coverage && publication.coverage.citationObservation && publication.coverage.citationObservation.available;
+        var citationNote;
+        if (!citationAvailable) {
+          citationNote = 'Native citation observations were unavailable at this build; no pin freshness conclusion is recorded.';
+        } else if (!pinCount) {
+          citationNote = 'No native citation pins refer to this artifact in this build. No citation content was checked for this artifact.';
+        } else {
+          var pinSummary = Object.keys(citationCounts).filter(function (key) { return citationCounts[key] > 0; }).map(function (key) { return key + ' ' + citationCounts[key]; }).join(' · ');
+          var navigationSummary = navigationCount
+            ? Object.keys(navigationCounts).filter(function (key) { return navigationCounts[key] > 0; }).map(function (key) { return key + ' ' + navigationCounts[key]; }).join(' · ')
+            : 'none recorded';
+          citationNote = 'Native citation pins at this build: ' + pinSummary + '. Navigation targets: ' + navigationSummary + '. ';
+          citationNote += citationCounts.stale
+            ? 'Stale pins need review because the cited content no longer matches its recorded pin. This check is not approval and does not determine whether the architecture is correct.'
+            : 'Current means the cited bytes matched the recorded pin. This check is not approval and does not assess evidence outside those pins.';
+        }
+        detail.appendChild(el('p', 'detail-note explorer-citation-observation', citationNote));
+        detail.appendChild(el('p', 'detail-note explorer-evidence-observation', 'Evidence verification for this artifact: not checked as of this publication build. Native citation pins report source-byte agreement separately; they do not verify evidence references.'));
         var productReferences = ((publication.externalReferences || {}).items || []).filter(function (reference) { return (reference.causes || []).some(function (cause) { return cause.source === selected.source; }); });
         if (productReferences.length) {
           var productSection = el('section', 'explorer-product-references'); productSection.appendChild(el('h3', null, 'Product references at this build'));
+          var providerObservation = publication.productProvider || {};
+          var providerAsOf = providerObservation.requested
+            ? providerObservation.asOf || 'not recorded'
+            : 'not requested';
+          var hasProductShapeReference = productReferences.some(function (reference) { return reference.provider === 'productshape'; });
+          if (hasProductShapeReference)
+            productSection.appendChild(el('p', 'detail-note explorer-provider-observation', 'ProductShape provider: ' + (providerObservation.state || 'not reported') + ' · as of ' + providerAsOf + '. Provider metadata and pin states are build observations, not approval; product definition bodies are not included.'));
           var productList = el('ul');
           productReferences.forEach(function (reference) {
             var observation = reference.observation;
@@ -1368,9 +1394,16 @@ const script = String.raw`
             var metadataState = observation ? observation.availability + (observation.referenceState ? ' · ' + observation.referenceState : '') : 'not requested';
             var pinState = matchingPin ? ' · consumer pin ' + matchingPin.pinState : '';
             var lifecycle = observation && observation.reference ? ' · ProductShape lifecycle ' + observation.reference.lifecycle : '';
-            productList.appendChild(el('li', null, reference.id + ': ' + metadataState + lifecycle + pinState + '. These are build observations, not approval.'));
+            var cause = observation && observation.cause ? ' · cause ' + observation.cause : '';
+            var source = observation && observation.reference && observation.reference.source ? ' · ProductShape source ' + observation.reference.source : '';
+            var authorityNote = reference.provider === 'productshape'
+              ? ' ProductShape remains the product-intent authority; this architecture source is not a fallback product definition.'
+              : ' This publication does not substitute an architecture definition for an external provider.';
+            productList.appendChild(el('li', null, reference.id + ': ' + metadataState + cause + lifecycle + source + pinState + '.' + authorityNote));
           });
           productSection.appendChild(productList); detail.appendChild(productSection);
+        } else if (selected.type === 'context-definition') {
+          detail.appendChild(el('p', 'detail-note explorer-authority-note', 'This context is owned by its architecture source. No ProductShape definition is linked or substituted.'));
         }
         var relations = el('section', 'explorer-relations'); relations.appendChild(el('h3', null, 'Authored and derived relationships'));
         var relationList = el('ul', 'explorer-relation-list'); var relationCount = 0;
