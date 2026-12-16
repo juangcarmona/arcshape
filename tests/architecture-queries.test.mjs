@@ -1001,6 +1001,43 @@ describe("bounded architecture queries", () => {
     }
   });
 
+  it("filters by compiler-emitted endpoint relation names and rejects typos", async () => {
+    const root = await fixture();
+    try {
+      const endpoint = await query(root, [
+        "impact",
+        "--id",
+        "IF-RESERVE",
+        "--relation",
+        "destination.interface",
+        "--format",
+        "json",
+      ]);
+      expect(endpoint.exitCode).toBe(0);
+      const report = JSON.parse(endpoint.output);
+      expect(
+        report.candidates.some((candidate) =>
+          candidate.paths.some((path) =>
+            path.steps.some(
+              (step) => step.relation === "destination.interface",
+            ),
+          ),
+        ),
+      ).toBe(true);
+      expect(
+        await query(root, [
+          "impact",
+          "--id",
+          "IF-RESERVE",
+          "--relation",
+          "destination.interfce",
+        ]),
+      ).toMatchObject({ exitCode: 2 });
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("returns named bounded errors for malformed options and unknown identities", async () => {
     const root = await fixture();
     try {

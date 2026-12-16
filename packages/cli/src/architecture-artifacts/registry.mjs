@@ -269,3 +269,17 @@ export const RELATIONSHIPS = Object.freeze({
     cardinality: "0..1",
   },
 });
+
+const INVERSE_RELATIONSHIPS = Object.values(RELATIONSHIPS)
+  .map(({ inverse }) => inverse)
+  .filter(Boolean);
+const ENDPOINT_RELATIONSHIPS = ["source", "destination"].flatMap((endpoint) =>
+  ["element", "interface"].map((field) => `${endpoint}.${field}`),
+);
+
+/** Graph edge relation names admitted by the artifact contract and compiler. */
+export const RELATIONSHIP_FILTERS = Object.freeze([
+  ...Object.keys(RELATIONSHIPS),
+  ...INVERSE_RELATIONSHIPS,
+  ...ENDPOINT_RELATIONSHIPS,
+]);

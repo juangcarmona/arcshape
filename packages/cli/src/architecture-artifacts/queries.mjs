@@ -9,7 +9,7 @@ import {
   ARC42_SECTIONS,
   ARTIFACT_TYPES,
   CURRENT_STATUSES,
-  RELATIONSHIPS,
+  RELATIONSHIP_FILTERS,
 } from "./registry.mjs";
 import { digestEvidenceBytes } from "./evidence/digest.mjs";
 
@@ -215,7 +215,7 @@ function parseOptions(args, command) {
         exitCode: 2,
       });
   for (const value of options.get("--relation") ?? [])
-    if (!Object.hasOwn(RELATIONSHIPS, value))
+    if (!RELATIONSHIP_FILTERS.includes(value))
       throw Object.assign(new Error(`Unknown relationship '${value}'.`), {
         exitCode: 2,
       });
