@@ -4,6 +4,7 @@ import {
   lstat,
   mkdir,
   mkdtemp,
+  open,
   readdir,
   readFile,
   readlink,
@@ -11,6 +12,7 @@ import {
   symlink,
   writeFile,
 } from "node:fs/promises";
+import { constants as fsConstants } from "node:fs";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { dirname, join, relative, resolve } from "node:path";
@@ -1256,7 +1258,7 @@ async function filesystemInventory(root) {
     for (const name of (await readdir(absolutePath)).sort()) {
       const childPath = relativePath ? join(relativePath, name) : name;
       const fullPath = join(root, childPath);
-      const stat = await lstat(fullPath);
+      const stat = await lstat(fullPath, { bigint: true });
       if (stat.isSymbolicLink())
         inventory.push([childPath, "symlink", await readlink(fullPath)]);
       else if (stat.isDirectory()) {
@@ -1267,7 +1269,7 @@ async function filesystemInventory(root) {
           childPath,
           "file",
           createHash("sha256")
-            .update(await readFile(fullPath))
+            .update(await readInventoryFile(fullPath, stat))
             .digest("hex"),
         ]);
       else inventory.push([childPath, "other"]);
@@ -1303,4 +1305,45 @@ async function writeCitation(root, id, suppliedDigest) {
     readmePath,
     `${readme}\n<!-- pdac:cite id="${id}" digest="sha256:${digest}" -->\n`,
   );
+}
+
+async function readInventoryFile(path, pathStat) {
+  const flags =
+    fsConstants.O_RDONLY |
+    (fsConstants.O_NOFOLLOW ?? 0) |
+    (fsConstants.O_NONBLOCK ?? 0);
+  const handle = await open(path, flags);
+  try {
+    const before = await handle.stat({ bigint: true });
+    assertSameInventoryFile(path, pathStat, before);
+
+    const pathBeforeRead = await lstat(path, { bigint: true });
+    assertSameInventoryFile(path, pathStat, pathBeforeRead);
+    const bytes = await handle.readFile();
+
+    const after = await handle.stat({ bigint: true });
+    const pathAfterRead = await lstat(path, { bigint: true });
+    assertSameInventoryFile(path, before, after);
+    assertSameInventoryFile(path, before, pathAfterRead);
+    if (BigInt(bytes.length) !== after.size)
+      throw new Error(`File changed while inventorying '${path}'.`);
+
+    return bytes;
+  } finally {
+    await handle.close();
+  }
+}
+
+function assertSameInventoryFile(path, expected, actual) {
+  const sameFile =
+    !actual.isSymbolicLink() &&
+    actual.isFile() &&
+    expected.dev === actual.dev &&
+    expected.ino === actual.ino;
+  const sameVersion =
+    expected.size === actual.size &&
+    expected.mtimeNs === actual.mtimeNs &&
+    expected.ctimeNs === actual.ctimeNs;
+  if (!sameFile || !sameVersion)
+    throw new Error(`File changed while inventorying '${path}'.`);
 }
