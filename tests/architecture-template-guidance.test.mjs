@@ -307,6 +307,9 @@ describe("canonical F-CORE example", () => {
         RELATIONSHIPS["implements-interfaces"].inverse,
         "BLK-reservation",
       ],
+      ["PTN-client", "connections", "CONN-reservation"],
+      ["BLK-reservation", "connections", "CONN-reservation"],
+      ["IF-RESERVE", "connections", "CONN-reservation"],
     ]);
 
     const byId = new Map(artifacts.map((artifact) => [artifact.id, artifact]));
