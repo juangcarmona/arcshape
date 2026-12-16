@@ -406,6 +406,8 @@ describe("bounded architecture queries", () => {
         "decision",
         "--format",
         "json",
+        "--depth",
+        "0",
       ]);
       expect(result.exitCode).toBe(0);
       const data = JSON.parse(result.output);
@@ -421,6 +423,10 @@ describe("bounded architecture queries", () => {
         }),
       );
       expect(data.coverage.reviewComplete).toBe(false);
+      expect(data.coverage.traversal.distinctVisitedIdentities).toBeGreaterThan(
+        1,
+      );
+      expect(data.coverage.traversal.maximumDiscoveredDepth).toBeGreaterThan(0);
       expect(data.coverage.unknownApplicability).toContainEqual(
         expect.objectContaining({ id: "arcshape:CONCEPT-analytics" }),
       );
@@ -438,6 +444,22 @@ describe("bounded architecture queries", () => {
       expect(bounded.exitCode, bounded.error).toBe(0);
       expect(JSON.parse(bounded.output).coverage.reviewComplete).toBe(false);
       expect(JSON.parse(bounded.output).items.map(({ id }) => id)).toEqual(ids);
+      expect(JSON.parse(bounded.output).coverage.traversal).toEqual(
+        data.coverage.traversal,
+      );
+      const text = await query(root, [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--purpose",
+        "decision",
+        "--depth",
+        "0",
+      ]);
+      expect(text.exitCode, text.error).toBe(0);
+      expect(text.output).toContain(
+        `Traversal: distinctVisitedIdentities=${data.coverage.traversal.distinctVisitedIdentities}; maximumDiscoveredDepth=${data.coverage.traversal.maximumDiscoveredDepth}`,
+      );
     } finally {
       await rm(root, { recursive: true, force: true });
     }
@@ -457,7 +479,8 @@ describe("bounded architecture queries", () => {
       ];
       const complete = await query(root, base);
       expect(complete.exitCode, complete.error).toBe(0);
-      const expectedIds = JSON.parse(complete.output).items.map(({ id }) => id);
+      const completeData = JSON.parse(complete.output);
+      const expectedIds = completeData.items.map(({ id }) => id);
       const received = [];
       let cursor;
       let pageCount = 0;
@@ -481,6 +504,9 @@ describe("bounded architecture queries", () => {
           expect(data.omissions.count).toBe(expectedIds.length - 1);
           expect(data.coverage.reviewComplete).toBe(false);
         }
+        expect(data.coverage.traversal).toEqual(
+          completeData.coverage.traversal,
+        );
         cursor = data.cursor;
         pageCount++;
         expect(pageCount).toBeLessThanOrEqual(expectedIds.length);
@@ -995,6 +1021,7 @@ describe("bounded architecture queries", () => {
       expect(unknownShown.exitCode, unknownShown.error).toBe(0);
       const unknownCoverage = JSON.parse(unknownShown.output).coverage;
       expect(unknownCoverage.reviewComplete).toBe(false);
+      expect(unknownCoverage.traversal).toEqual(coverage.traversal);
       expect(
         unknownCoverage.unknownApplicability.map(({ id }) => id),
       ).toContain("arcshape:ADR-0003");
@@ -1087,6 +1114,10 @@ describe("bounded architecture queries", () => {
         "Its applicability was not recorded.",
       );
       expect(report.coverage.reviewComplete).toBe(false);
+      expect(report.coverage.compactGlobalSelectedCount).toBe(1);
+      expect(report.coverage.traversal.distinctVisitedIdentities).toBeGreaterThan(
+        1,
+      );
 
       await writeFile(
         join(directory, "PTN-owner.md"),
@@ -1269,8 +1300,15 @@ describe("bounded architecture queries", () => {
       expect(firstPage.items).toHaveLength(20);
       expect(new Set(firstPage.items.map(({ id }) => id)).size).toBe(20);
       expect(firstPage.hasMore).toBe(true);
+      expect(firstPage.coverage.traversal).toEqual({
+        distinctVisitedIdentities: 26,
+        maximumDiscoveredDepth: 1,
+      });
       const second = await query(root, [...args, "--cursor", firstPage.cursor]);
       const secondPage = JSON.parse(second.output);
+      expect(secondPage.coverage.traversal).toEqual(
+        firstPage.coverage.traversal,
+      );
       expect(secondPage.items.length).toBeGreaterThan(0);
       expect(
         secondPage.items.some(({ id }) =>

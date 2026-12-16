@@ -1069,6 +1069,16 @@ function graphItems(graph, query) {
   };
 }
 
+function traversalCoverage(visited) {
+  let maximumDiscoveredDepth = 0;
+  for (const depth of visited.values())
+    maximumDiscoveredDepth = Math.max(maximumDiscoveredDepth, depth);
+  return {
+    distinctVisitedIdentities: visited.size,
+    maximumDiscoveredDepth,
+  };
+}
+
 function traverse(graph, roots, query) {
   const { nodes, outgoing, incoming, relationCounts } = buildAdjacency(graph);
   const visited = new Map();
@@ -1097,6 +1107,7 @@ function traverse(graph, roots, query) {
   return {
     items: selected.map((node) => nodeMetadata(node, relationCounts)),
     visitedIds: [...visited.keys()],
+    coverage: { traversal: traversalCoverage(visited) },
     edges: [...edges.values()].sort((a, b) =>
       compare(
         `${a.from}\0${a.relation}\0${a.to}`,
@@ -1568,10 +1579,10 @@ function decisionContext(graph, root, query) {
     "deployment-environment",
     "deployment",
   ]);
-  const queue = [root.id];
-  const visited = new Set(queue);
+  const queue = [[root.id, 0]];
+  const visited = new Map([[root.id, 0]]);
   while (queue.length) {
-    const id = queue.shift();
+    const [id, depth] = queue.shift();
     const candidates = [
       ...(incoming.get(id) ?? []).filter((edge) =>
         ["applies-to", "decides-for", "affects", "concerns"].includes(
@@ -1597,12 +1608,12 @@ function decisionContext(graph, root, query) {
       edges.set(edgeIdentity(edge), edge);
       const node = nodes.get(other);
       if (!node || visited.has(other)) continue;
-      visited.add(other);
+      visited.set(other, depth + 1);
       // Decision roots may include only decision-bearing inputs and their
       // ancestry. Compact global applicability is applied within this set.
       if (selectedTypes.has(node.type)) {
         selected.set(other, node);
-        queue.push(other);
+        queue.push([other, depth + 1]);
       }
     }
   }
@@ -1613,6 +1624,7 @@ function decisionContext(graph, root, query) {
       )
       .map((rule) => rule.id),
   );
+  const compactGlobalSelectedIds = new Set();
   for (const node of graph.nodes) {
     if (
       node.status !== "current" ||
@@ -1623,6 +1635,7 @@ function decisionContext(graph, root, query) {
     )
       continue;
     selected.set(node.id, node);
+    compactGlobalSelectedIds.add(node.id);
   }
   const allSelected = [...selected.values()].sort((a, b) =>
     compare(a.id, b.id),
@@ -1713,6 +1726,8 @@ function decisionContext(graph, root, query) {
       filteredRequiredCount: requiredByFilter.length,
       filteredRequiredOmitted: Math.max(0, requiredByFilter.length - 20),
       acknowledgements,
+      traversal: traversalCoverage(visited),
+      compactGlobalSelectedCount: compactGlobalSelectedIds.size,
       excludedNonCurrent: allSelected.filter((node) => !items.includes(node))
         .length,
     },
@@ -1898,6 +1913,15 @@ function serialize(result, format) {
     );
   if (result.coverage)
     lines.push(`reviewComplete: ${result.coverage.reviewComplete}`);
+  if (result.coverage?.traversal) {
+    lines.push(
+      `Traversal: distinctVisitedIdentities=${result.coverage.traversal.distinctVisitedIdentities}; maximumDiscoveredDepth=${result.coverage.traversal.maximumDiscoveredDepth}`,
+    );
+    if (result.coverage.compactGlobalSelectedCount !== undefined)
+      lines.push(
+        `Compact global rules selected: ${result.coverage.compactGlobalSelectedCount}`,
+      );
+  }
   if (result.productProvider)
     lines.push(
       `Product provider: ${result.productProvider.state}${result.productProvider.observations?.length ? `; ${result.productProvider.observations.length} observation(s)` : ""}`,
@@ -2873,6 +2897,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
       items,
       edges: query.bulk ? edges : edges.slice(0, DISCOVERY_LIMIT),
       edgeOmissions,
+      ...(selected.coverage ? { coverage: selected.coverage } : {}),
       globals: graph.globalRules,
       sourceCount: graph.inventory.length,
       provider: providerStubs(edges, graph.nodes),
@@ -2906,6 +2931,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
         ...base,
         edges: edges.slice(0, DISCOVERY_LIMIT),
         edgeOmissions,
+        ...(selected.coverage ? { coverage: selected.coverage } : {}),
         nextCursor: (position) => cursorFor(start + position, graph, queryHash),
       },
       items.slice(start),
