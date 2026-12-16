@@ -17,7 +17,8 @@ finds no native citation candidates.
 Forty integrated contract/init/factory checks pass. A further 105 parser,
 verifier and query tests pass at `62cce45`; Sol independently passes both new
 parser regressions.
-F-CORE keyboard and enlarged-mobile checks pass in Chromium and Firefox. Export
+F-CORE keyboard, enlarged-mobile, light/dark contrast, forced-color and
+reduced-motion checks pass in Chromium and Firefox. Export
 coverage includes public native citation creation, optional product absence and
 all named generated-document consumers.
 
@@ -38,7 +39,7 @@ optimization. Its separate three-pair source comparison improves impact median
 from 3.18 to 2.46 seconds with identical output and unchanged source/index bytes.
 This remains well above the target and does not establish a cumulative speedup.
 
-Native task reconciliation now records Explorer 7/16, exports 5/13 and final
+Native task reconciliation now records Explorer 8/16, exports 5/13 and final
 qualification preparation 3/3. Final qualification tasks remain 0/3; real reader
 sessions remain 0/6. Detailed keyboard, responsive, state, graph-cap, export,
 provider and browser-matrix gaps remain in their native task lists.
@@ -56,5 +57,6 @@ excluded by owner choice.
 - [Parser comparison and raw output parity](evidence/citation-parser-source-comparison/README.md).
 - [Earlier impact read comparison](evidence/impact-sync-source-comparison/README.md).
 - [Explorer task reconciliation](../issue-140/evidence/task-reconciliation-4438.md) and [export task reconciliation](../issue-141/evidence/task-reconciliation-85d4.md).
+- [Rendered appearance evidence](../issue-140/evidence/rendered-ff97f19/review.json).
 - [Earlier checkpoints and exact source admissions](candidate-history.md).
 - [Release isolation](release-isolation.md).

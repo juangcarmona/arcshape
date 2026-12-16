@@ -1,0 +1,53 @@
+{
+  "source": "ff97f19ffec3fa241030746e6b3c3b946e816738",
+  "review": "Sol admitted whole task 5.3 after source/oracle review; root visually inspected Chromium light/forced-colors and Firefox dark/reduced-motion screenshots.",
+  "execution": "Author focused F-CORE publication journey: 1 passed, 11 skipped; both Chromium and Firefox activated forced-colors and reduced-motion.",
+  "light": {
+    "textMinimum": 6.99,
+    "edgeAndLegendMinimum": 7.15,
+    "leaderMinimum": 6.94,
+    "focusMinimum": 7.2
+  },
+  "dark": {
+    "textMinimum": 6.94,
+    "edgeAndLegendMinimum": 5.31,
+    "leaderMinimum": 5.92,
+    "focusMinimum": 6.31
+  },
+  "measurements": "Author-reported rounded ratios; source oracles account for group saturation and adjacent canvas/node paints. Numeric ratios cover light and dark states; forced-colors separately checks system paints and retained non-color cues.",
+  "limits": "The full browser/build matrix, performance and real-reader acceptance remain pending. Initial overview label overlap remains task 3.1.",
+  "screenshots": [
+    {
+      "file": "chromium-1440-light-dimmed.png",
+      "sha256": "65301e6a64244385cf9311011b853e05ade7d3fae89d4c14c68d5376e45f9761"
+    },
+    {
+      "file": "chromium-1920-dark-dimmed.png",
+      "sha256": "4568eaaa68adc69d010d7a89f9f65ffde39978262afdf9eea5a3c559e5b5be51"
+    },
+    {
+      "file": "chromium-forced-colors.png",
+      "sha256": "c780775ef5c111aa29157947af6ef104f9a3de0dd2dd5d8be772286f7bc44771"
+    },
+    {
+      "file": "chromium-reduced-motion.png",
+      "sha256": "a711e4463d3e13269ee3997ce6a2eff1b4009375f2ae770b89fc835c11f6e447"
+    },
+    {
+      "file": "firefox-1440-light-dimmed.png",
+      "sha256": "5c9829c4b8deabdc19a202b14b55f5a00ab9a9952cacf8f3daa2c11f60c3b5c5"
+    },
+    {
+      "file": "firefox-1920-dark-dimmed.png",
+      "sha256": "57b6021ac256d439adfb8d23085190837fe0568e7502b8c20d675d5e39b06b02"
+    },
+    {
+      "file": "firefox-forced-colors.png",
+      "sha256": "f1529c8a7bd3eb191fa125f4d211947e5c805e0c491124dc7db73a2637ed8136"
+    },
+    {
+      "file": "firefox-reduced-motion.png",
+      "sha256": "9034ed8dfbfb2f639a4cdd3935434c0b051832e20882f909a2fa6a0115166a02"
+    }
+  ]
+}

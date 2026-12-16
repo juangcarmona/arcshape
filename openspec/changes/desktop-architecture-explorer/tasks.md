@@ -46,7 +46,7 @@
 
 - [x] 5.1 Implement roving graph focus, activation, escape/close and explicit event ownership; document keys and verify predictable Tab exit, equivalent text relations and no narrative-key collisions or search cursor hijacking.
 - [x] 5.2 Implement 768x1024 and 360x800 layouts with reachable filters and persistent detail/list routes; verify resize continuity, touch activation, long titles, enlarged text, return navigation and no page-wide overflow.
-- [ ] 5.3 Verify rendered light/dark, forced-color, reduced-motion and dimmed-neighbor states; record screenshots and interaction/contrast evidence for 4.5:1 text and 3:1 interactive/focus cues without glow-only meaning.
+- [x] 5.3 Verify rendered light/dark, forced-color, reduced-motion and dimmed-neighbor states; record screenshots and interaction/contrast evidence for 4.5:1 text and 3:1 interactive/focus cues without glow-only meaning.
 
 ## 6. Prepare protocol and integrate evidence
 
@@ -63,6 +63,7 @@
 
 - The source/evidence reconciliation at `4438a24df0e2f62e7f8af55e6a842c5a84ed530d`, reviewed by Sol on 2026-12-16, admits tasks 2.1, 3.2, 4.1 and 4.3. See `docs/delivery/issue-140/evidence/task-reconciliation-4438.md` for exact evidence and remaining criteria. It ran no new tests and does not complete the cross-mode/browser matrix in 6.2.
 - Sol also admitted task 5.1 at `e46773684b1ad7da8db0a36ada11ad8047682b49`: the existing F-CORE publication journey passes in Chromium and Firefox with explicit Tab exit, Escape/return focus, search cursor and shortcut-isolation assertions. This fixes an actual document-shortcut ownership gap; it does not complete 6.2.
+- Sol admitted task 5.3 at `ff97f19ffec3fa241030746e6b3c3b946e816738` after source/oracle review and root visual inspection. Both engines exercised light/dark dimmed states, forced colors and reduced motion; [screenshots and scope](../../../docs/delivery/issue-140/evidence/rendered-ff97f19/review.json) retain the evidence. Initial overview overlap remains in 3.1; full matrix, performance and real readers remain separate.
 - Sol reviews exact implementation and evidence; fix findings before synchronization/archive.
 - Synchronize only implemented requirements; preserve existing canonical purposes and diagram contracts.
 - Hand real-reader protocol/outcomes to #142 and stable eligibility to #143; missing human evidence remains visible and blocks stable eligibility under accepted Q2.
