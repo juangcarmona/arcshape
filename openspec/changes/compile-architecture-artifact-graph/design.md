@@ -151,3 +151,7 @@ Core inventory and graph compilation require the root agent to admit the exact #
 ## Open Questions
 
 None remain in the graph/freshness/overlay approach specified by the supplied R3 analysis. The exact admitted input shapes are gates above, not assumptions to resolve locally.
+
+### Normalized discovery exclusions
+
+For the existing graph source inventory, a normalized POSIX discovery exclusion path may compare only static default subtrees by exact equality or a slash-delimited prefix. Keep custom exclusion comparisons and ignore-pattern semantics unchanged. Supplementary/configured roots with unestablished normalization, other inputs and Windows retain the existing comparator. This is a lexical optimization: every source observation, hash, identity, containment check, discovery order and public result remains unchanged. Verify exact subtree/child, near-prefix sibling, case difference and raw dot/absolute input fallback behavior against the existing scope semantics. It supports no latency claim by itself.
