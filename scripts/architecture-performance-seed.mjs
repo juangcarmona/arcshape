@@ -12,7 +12,7 @@ import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-ar
 import { digestEvidenceBytes } from "../packages/cli/src/architecture-artifacts/evidence/digest.mjs";
 
 export const DEFAULT_PERFORMANCE_SEED = "arcshape-a14-perf-seed-v1";
-export const PERFORMANCE_SEED_GENERATOR_VERSION = "1.1.0";
+export const PERFORMANCE_SEED_GENERATOR_VERSION = "1.2.0";
 
 const MAX_SEED_LENGTH = 128;
 const PROFILE_BYTE_RANGES = Object.freeze({
@@ -55,6 +55,51 @@ const PROFILES = Object.freeze({
     bodyTargetBytes: 5_500,
   },
 });
+
+const BOUNDED_DECISION_ROLES = Object.freeze([
+  {
+    role: "root-interface",
+    index: 64,
+    id: "A14-INTERFACE-000065",
+    type: "interface",
+    path: "docs/architecture/05-building-block-view/a14-interface-000065.md",
+  },
+  {
+    role: "owning-building-block",
+    index: 196,
+    id: "A14-BUILDING-BLOCK-000197",
+    type: "building-block",
+    path: "docs/architecture/05-building-block-view/a14-building-block-000197.md",
+  },
+  {
+    role: "applicable-constraint",
+    index: 193,
+    id: "A14-CONSTRAINT-000194",
+    type: "constraint",
+    path: "docs/architecture/02-constraints/a14-constraint-000194.md",
+  },
+  {
+    role: "decision",
+    index: 128,
+    id: "A14-ARCHITECTURE-DECISION-000129",
+    type: "architecture-decision",
+    path: "docs/architecture/09-architecture-decisions/a14-architecture-decision-000129.md",
+  },
+  {
+    role: "quality-scenario",
+    index: 34,
+    id: "A14-QUALITY-SCENARIO-000035",
+    type: "quality-scenario",
+    path: "docs/architecture/11-risks-and-technical-debt/a14-quality-scenario-000035.md",
+  },
+  {
+    role: "risk",
+    index: 130,
+    id: "A14-RISK-000131",
+    type: "risk",
+    path: "docs/architecture/11-risks-and-technical-debt/a14-risk-000131.md",
+  },
+]);
 
 const SECTION_NAMES = Object.freeze([
   "01-introduction-and-goals",
@@ -268,11 +313,20 @@ function newMetadata(index, type) {
   };
 }
 
-function relationTargetIds(artifacts, sourceIndex, count) {
+function relationTargetIds(
+  artifacts,
+  sourceIndex,
+  count,
+  excludedTargetIds = new Set(),
+) {
   const ids = [];
   for (let offset = 1; ids.length < count; offset += 1) {
     const candidate = artifacts[(sourceIndex + offset) % artifacts.length].id;
-    if (candidate !== artifacts[sourceIndex].id && !ids.includes(candidate))
+    if (
+      candidate !== artifacts[sourceIndex].id &&
+      !excludedTargetIds.has(candidate) &&
+      !ids.includes(candidate)
+    )
       ids.push(candidate);
   }
   return ids;
@@ -413,17 +467,20 @@ function setFixedRelationships(artifacts) {
   }
 }
 
-function addCountedArrayRelationships(artifacts) {
+function addCountedArrayRelationships(artifacts, excludedIds) {
   for (const [index, artifact] of artifacts.entries()) {
     const relation = ARRAY_RELATION_BY_TYPE[artifact.type];
-    if (!relation) continue;
-    artifact[relation] = [relationTargetIds(artifacts, index, 1)[0]];
+    if (!relation || excludedIds.has(artifact.id)) continue;
+    artifact[relation] = [
+      relationTargetIds(artifacts, index, 1, excludedIds)[0],
+    ];
   }
 }
 
-function distributeRemainingRelationships(artifacts, targetCount) {
+function distributeRemainingRelationships(artifacts, targetCount, excludedIds) {
   const extensible = artifacts.filter(
-    (artifact) => ARRAY_RELATION_BY_TYPE[artifact.type],
+    (artifact) =>
+      ARRAY_RELATION_BY_TYPE[artifact.type] && !excludedIds.has(artifact.id),
   );
   const indexById = new Map(
     artifacts.map((artifact, index) => [artifact.id, index]),
@@ -442,16 +499,115 @@ function distributeRemainingRelationships(artifacts, targetCount) {
     const relation = ARRAY_RELATION_BY_TYPE[artifact.type];
     const values = artifact[relation];
     const sourceIndex = indexById.get(artifact.id);
-    const targetIndex = (sourceIndex + values.length + 1) % artifacts.length;
-    if (targetIndex === sourceIndex)
-      throw new Error(
-        `Cannot allocate relationship ${relation} for ${artifact.id}.`,
-      );
+    let targetIndex = (sourceIndex + values.length + 1) % artifacts.length;
+    while (
+      targetIndex === sourceIndex ||
+      excludedIds.has(artifacts[targetIndex].id) ||
+      values.includes(artifacts[targetIndex].id)
+    )
+      targetIndex = (targetIndex + 1) % artifacts.length;
     values.push(artifacts[targetIndex].id);
     cursor += 1;
     current += 1;
   }
   return current;
+}
+
+function boundedDecisionRoles(artifacts) {
+  const roles = new Map(
+    BOUNDED_DECISION_ROLES.map(({ role, index }) => [role, artifacts[index]]),
+  );
+  for (const [role, artifact] of roles) {
+    const expected = BOUNDED_DECISION_ROLES.find((item) => item.role === role);
+    if (
+      !artifact ||
+      artifact.id !== expected.id ||
+      artifact.type !== expected.type
+    )
+      throw new Error(`The profile is missing bounded decision role ${role}.`);
+  }
+  return roles;
+}
+
+function setBoundedDecisionRelationships(roles) {
+  const root = roles.get("root-interface");
+  const owner = roles.get("owning-building-block");
+  root.owner = owner.id;
+  roles.get("applicable-constraint")["applies-to"] = [root.id];
+  roles.get("decision")["decides-for"] = [root.id, owner.id];
+  roles.get("quality-scenario").concerns = [root.id];
+  roles.get("risk").affects = [owner.id];
+}
+
+function boundedDecisionManifest(artifactSources) {
+  const roleFiles = new Map(
+    BOUNDED_DECISION_ROLES.map(({ role, index }) => [
+      role,
+      artifactSources[index],
+    ]),
+  );
+  const expectedArtifacts = BOUNDED_DECISION_ROLES.map(
+    ({ role, id, type, path }) => ({ role, id, type, path }),
+  ).sort((left, right) => left.id.localeCompare(right.id));
+  const artifactByRole = new Map(
+    expectedArtifacts.map((artifact) => [artifact.role, artifact]),
+  );
+  for (const [role, source] of roleFiles) {
+    const expected = artifactByRole.get(role);
+    if (
+      source.metadata.id !== expected.id ||
+      source.metadata.type !== expected.type ||
+      source.filePath.split(sep).join("/") !== expected.path
+    )
+      throw new Error(
+        `The generated source does not match bounded role ${role}.`,
+      );
+  }
+  const roleId = (role) => artifactByRole.get(role).id;
+  const rootId = roleId("root-interface");
+  const ownerId = roleId("owning-building-block");
+  const decisionId = roleId("decision");
+  const constraintId = roleId("applicable-constraint");
+  const qualityId = roleId("quality-scenario");
+  const riskId = roleId("risk");
+  const expectedArtifactIds = expectedArtifacts.map((artifact) => artifact.id);
+  const expectedImpactCandidateIds = expectedArtifactIds.filter(
+    (id) => id !== rootId,
+  );
+  return {
+    queryId: "bounded-decision-neighborhood",
+    rootId,
+    maxDepth: 2,
+    expectedVisitedCount: 6,
+    expectedMaximumDepth: 2,
+    expectedContextArtifactCount: 6,
+    expectedDecisionArtifactCount: 6,
+    expectedImpactCandidateCount: 5,
+    expectedContextArtifactIds: expectedArtifactIds,
+    expectedDecisionArtifactIds: expectedArtifactIds,
+    expectedImpactCandidateIds,
+    expectedArtifacts,
+    expectedPaths: [
+      [rootId],
+      [rootId, ownerId],
+      [rootId, constraintId],
+      [rootId, decisionId],
+      [rootId, qualityId],
+      [rootId, ownerId, riskId],
+    ],
+    expectedEdges: [
+      { from: rootId, relation: "owner", to: ownerId },
+      { from: constraintId, relation: "applies-to", to: rootId },
+      { from: decisionId, relation: "decides-for", to: rootId },
+      { from: decisionId, relation: "decides-for", to: ownerId },
+      { from: qualityId, relation: "concerns", to: rootId },
+      { from: riskId, relation: "affects", to: ownerId },
+    ].sort((left, right) =>
+      `${left.from}\0${left.relation}\0${left.to}`.localeCompare(
+        `${right.from}\0${right.relation}\0${right.to}`,
+      ),
+    ),
+  };
 }
 
 function makeConsumerBody({ index, target, targetPath, digest, seed }) {
@@ -540,8 +696,13 @@ function buildArtifacts(profile, seed, selectedEvidence) {
     target.evidence = [source.reference];
   }
   setFixedRelationships(artifacts);
-  addCountedArrayRelationships(artifacts);
-  distributeRemainingRelationships(artifacts, relationshipCount);
+  const decisionRoles = boundedDecisionRoles(artifacts);
+  const boundedIds = new Set(
+    [...decisionRoles.values()].map((artifact) => artifact.id),
+  );
+  addCountedArrayRelationships(artifacts, boundedIds);
+  setBoundedDecisionRelationships(decisionRoles);
+  distributeRemainingRelationships(artifacts, relationshipCount, boundedIds);
 
   const artifactSources = artifacts.map((metadata) => {
     const section = metadata["arc42-section"];
@@ -585,7 +746,11 @@ function buildArtifacts(profile, seed, selectedEvidence) {
     throw new Error(
       `Generated invalid relationship graph: ${JSON.stringify(relationErrors.slice(0, 5))}`,
     );
-  return { artifacts, artifactSources };
+  return {
+    artifacts,
+    artifactSources,
+    boundedDecisionNeighborhood: boundedDecisionManifest(artifactSources),
+  };
 }
 
 export async function generatePerformanceSeed({
@@ -621,11 +786,8 @@ export async function generatePerformanceSeed({
       };
     }),
   );
-  const { artifacts, artifactSources } = buildArtifacts(
-    selected,
-    seed,
-    selectedEvidence,
-  );
+  const { artifacts, artifactSources, boundedDecisionNeighborhood } =
+    buildArtifacts(selected, seed, selectedEvidence);
   const runtimeCallCycle = {
     participantIds: artifacts
       .filter((artifact) => artifact.type === "participant")
@@ -684,8 +846,14 @@ export async function generatePerformanceSeed({
   }
 
   const consumers = [];
+  const boundedIds = new Set(
+    boundedDecisionNeighborhood.expectedArtifacts.map(({ id }) => id),
+  );
+  const consumerTargets = artifactSources.filter(
+    (source) => !boundedIds.has(source.metadata.id),
+  );
   for (let index = 0; index < spec.consumerCount; index += 1) {
-    const targetSource = artifactSources[(index * 37) % artifactSources.length];
+    const targetSource = consumerTargets[(index * 37) % consumerTargets.length];
     const targetBytes = Buffer.from(targetSource.markdown, "utf8");
     const digest = computeArchitectureDigestV1(targetBytes);
     const consumerPath = join(
@@ -737,7 +905,7 @@ export async function generatePerformanceSeed({
       .join(""),
   );
   const manifest = {
-    manifestVersion: 2,
+    manifestVersion: 3,
     profile: selected,
     seed,
     generatorVersion: PERFORMANCE_SEED_GENERATOR_VERSION,
@@ -800,6 +968,7 @@ export async function generatePerformanceSeed({
     files,
     runtimeCallCycle,
     fixedQueries: queryContract(artifacts),
+    boundedDecisionNeighborhood,
     projectConfigHint: {
       schema: CONTRACT_VERSION,
       "architecture-roots": ["docs/architecture"],

@@ -37,6 +37,7 @@ async function assertConsumerPins(profileDirectory, manifest) {
     ];
     expect(pins).toHaveLength(1);
     const [, id, digest] = pins[0];
+    expect(id).toBe(consumer.targetId);
     const target = artifactsById.get(id);
     expect(target).toBeDefined();
     if (!digestById.has(id)) {
@@ -181,6 +182,7 @@ async function assertActualInventory(
   expect(crossSectionEdges).toBe(
     manifest.crossSectionAuthoredRelationshipCount,
   );
+  assertBoundedDecisionNeighborhood(manifest, parsedArtifacts);
 }
 
 async function assertSelectedSourceEvidence(profileDirectory, manifest) {
@@ -217,6 +219,229 @@ async function assertSelectedSourceEvidence(profileDirectory, manifest) {
       expect(reference).toEqual({ path: evidence.path });
     }
   }
+}
+
+function artifactRelationshipEdges(artifact) {
+  const edges = [];
+  for (const relation of [
+    "includes",
+    "concerns",
+    "applies-to",
+    "motivated-by",
+    "decides-for",
+    "affects",
+  ])
+    for (const target of artifact[relation] ?? [])
+      edges.push({ from: artifact.id, relation, to: target });
+  for (const relation of [
+    "owner",
+    "part-of",
+    "software",
+    "target",
+    "environment",
+  ])
+    if (typeof artifact[relation] === "string")
+      edges.push({ from: artifact.id, relation, to: artifact[relation] });
+  for (const relation of ["source", "destination"])
+    if (typeof artifact[relation]?.element === "string")
+      edges.push({
+        from: artifact.id,
+        relation,
+        to: artifact[relation].element,
+      });
+  for (const step of artifact.steps ?? [])
+    edges.push({
+      from: artifact.id,
+      relation: "relationship",
+      to: step.relationship,
+    });
+  return edges;
+}
+
+function assertBoundedDecisionNeighborhood(manifest, parsedArtifacts) {
+  const expected = {
+    queryId: "bounded-decision-neighborhood",
+    rootId: "A14-INTERFACE-000065",
+    maxDepth: 2,
+    expectedVisitedCount: 6,
+    expectedMaximumDepth: 2,
+    expectedContextArtifactCount: 6,
+    expectedDecisionArtifactCount: 6,
+    expectedImpactCandidateCount: 5,
+    expectedContextArtifactIds: [
+      "A14-ARCHITECTURE-DECISION-000129",
+      "A14-BUILDING-BLOCK-000197",
+      "A14-CONSTRAINT-000194",
+      "A14-INTERFACE-000065",
+      "A14-QUALITY-SCENARIO-000035",
+      "A14-RISK-000131",
+    ],
+    expectedDecisionArtifactIds: [
+      "A14-ARCHITECTURE-DECISION-000129",
+      "A14-BUILDING-BLOCK-000197",
+      "A14-CONSTRAINT-000194",
+      "A14-INTERFACE-000065",
+      "A14-QUALITY-SCENARIO-000035",
+      "A14-RISK-000131",
+    ],
+    expectedImpactCandidateIds: [
+      "A14-ARCHITECTURE-DECISION-000129",
+      "A14-BUILDING-BLOCK-000197",
+      "A14-CONSTRAINT-000194",
+      "A14-QUALITY-SCENARIO-000035",
+      "A14-RISK-000131",
+    ],
+    expectedArtifacts: [
+      {
+        role: "decision",
+        id: "A14-ARCHITECTURE-DECISION-000129",
+        type: "architecture-decision",
+        path: "docs/architecture/09-architecture-decisions/a14-architecture-decision-000129.md",
+      },
+      {
+        role: "owning-building-block",
+        id: "A14-BUILDING-BLOCK-000197",
+        type: "building-block",
+        path: "docs/architecture/05-building-block-view/a14-building-block-000197.md",
+      },
+      {
+        role: "applicable-constraint",
+        id: "A14-CONSTRAINT-000194",
+        type: "constraint",
+        path: "docs/architecture/02-constraints/a14-constraint-000194.md",
+      },
+      {
+        role: "root-interface",
+        id: "A14-INTERFACE-000065",
+        type: "interface",
+        path: "docs/architecture/05-building-block-view/a14-interface-000065.md",
+      },
+      {
+        role: "quality-scenario",
+        id: "A14-QUALITY-SCENARIO-000035",
+        type: "quality-scenario",
+        path: "docs/architecture/11-risks-and-technical-debt/a14-quality-scenario-000035.md",
+      },
+      {
+        role: "risk",
+        id: "A14-RISK-000131",
+        type: "risk",
+        path: "docs/architecture/11-risks-and-technical-debt/a14-risk-000131.md",
+      },
+    ],
+    expectedPaths: [
+      ["A14-INTERFACE-000065"],
+      ["A14-INTERFACE-000065", "A14-BUILDING-BLOCK-000197"],
+      ["A14-INTERFACE-000065", "A14-CONSTRAINT-000194"],
+      ["A14-INTERFACE-000065", "A14-ARCHITECTURE-DECISION-000129"],
+      ["A14-INTERFACE-000065", "A14-QUALITY-SCENARIO-000035"],
+      ["A14-INTERFACE-000065", "A14-BUILDING-BLOCK-000197", "A14-RISK-000131"],
+    ],
+    expectedEdges: [
+      {
+        from: "A14-INTERFACE-000065",
+        relation: "owner",
+        to: "A14-BUILDING-BLOCK-000197",
+      },
+      {
+        from: "A14-CONSTRAINT-000194",
+        relation: "applies-to",
+        to: "A14-INTERFACE-000065",
+      },
+      {
+        from: "A14-ARCHITECTURE-DECISION-000129",
+        relation: "decides-for",
+        to: "A14-INTERFACE-000065",
+      },
+      {
+        from: "A14-ARCHITECTURE-DECISION-000129",
+        relation: "decides-for",
+        to: "A14-BUILDING-BLOCK-000197",
+      },
+      {
+        from: "A14-QUALITY-SCENARIO-000035",
+        relation: "concerns",
+        to: "A14-INTERFACE-000065",
+      },
+      {
+        from: "A14-RISK-000131",
+        relation: "affects",
+        to: "A14-BUILDING-BLOCK-000197",
+      },
+    ].sort(compareEdges),
+  };
+  expect(manifest.manifestVersion).toBe(3);
+  expect(manifest.generatorVersion).toBe("1.2.0");
+  expect(manifest.boundedDecisionNeighborhood).toEqual(expected);
+  for (const artifact of expected.expectedArtifacts) {
+    expect(
+      manifest.files.find((file) => file.path === artifact.path),
+    ).toMatchObject({
+      fileType: "architecture-artifact",
+      id: artifact.id,
+      type: artifact.type,
+    });
+  }
+
+  const ids = new Set(expected.expectedContextArtifactIds);
+  const byId = new Map(
+    parsedArtifacts.map((artifact) => [artifact.id, artifact]),
+  );
+  const actualEdges = parsedArtifacts.flatMap(artifactRelationshipEdges);
+  const touchingEdges = actualEdges.filter(
+    ({ from, to }) => ids.has(from) || ids.has(to),
+  );
+  expect(touchingEdges.sort(compareEdges)).toEqual(
+    [...expected.expectedEdges].sort(compareEdges),
+  );
+  expect(byId.get("A14-INTERFACE-000065").owner).toBe(
+    "A14-BUILDING-BLOCK-000197",
+  );
+  expect(byId.get("A14-CONSTRAINT-000194")["applies-to"]).toEqual([
+    "A14-INTERFACE-000065",
+  ]);
+  expect(byId.get("A14-ARCHITECTURE-DECISION-000129")["decides-for"]).toEqual([
+    "A14-INTERFACE-000065",
+    "A14-BUILDING-BLOCK-000197",
+  ]);
+  expect(byId.get("A14-QUALITY-SCENARIO-000035").concerns).toEqual([
+    "A14-INTERFACE-000065",
+  ]);
+  expect(byId.get("A14-RISK-000131").affects).toEqual([
+    "A14-BUILDING-BLOCK-000197",
+  ]);
+  expect(
+    byId
+      .get("A14-ARCHITECTURE-DECISION-000015")
+      ["decides-for"].includes("A14-QUALITY-SCENARIO-000016"),
+  ).toBe(true);
+  expect(
+    manifest.files
+      .filter((file) => file.fileType === "consumer-document")
+      .some((file) => ids.has(file.targetId)),
+  ).toBe(false);
+  for (const path of expected.expectedPaths) {
+    for (let index = 0; index < path.length - 1; index += 1) {
+      const current = path[index];
+      const next = path[index + 1];
+      expect(
+        expected.expectedEdges.some(
+          ({ from, to }) =>
+            (from === current && to === next) ||
+            (from === next && to === current),
+        ),
+      ).toBe(true);
+    }
+  }
+  expect(
+    Math.max(...expected.expectedPaths.map((path) => path.length - 1)),
+  ).toBe(expected.expectedMaximumDepth);
+}
+
+function compareEdges(left, right) {
+  return `${left.from}\0${left.relation}\0${left.to}`.localeCompare(
+    `${right.from}\0${right.relation}\0${right.to}`,
+  );
 }
 
 describe("architecture performance seed", () => {
@@ -305,6 +530,37 @@ describe("architecture performance seed", () => {
             .map((file) => file.type),
         ).size,
       ).toBeGreaterThan(10);
+      expect(
+        [
+          ...new Set(
+            first.manifest.files
+              .filter((file) => file.fileType === "architecture-artifact")
+              .map((file) => file.type),
+          ),
+        ].sort(),
+      ).toEqual(
+        [
+          "architecture-decision",
+          "architecture-view",
+          "building-block",
+          "connection",
+          "constraint",
+          "context-definition",
+          "crosscutting-concept",
+          "deployment",
+          "deployment-environment",
+          "infrastructure-node",
+          "interface",
+          "participant",
+          "quality-scenario",
+          "risk",
+          "runtime-scenario",
+          "solution-approach",
+          "stakeholder",
+          "technical-debt",
+          "technical-term",
+        ].sort(),
+      );
       expect(
         new Set(
           first.manifest.files
