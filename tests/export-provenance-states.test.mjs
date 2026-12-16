@@ -4,6 +4,7 @@ import {
   cp,
   mkdir,
   mkdtemp,
+  rename,
   readFile,
   rm,
   symlink,
@@ -43,7 +44,7 @@ afterEach(async () => {
 
 describe("export provenance observations", () => {
   it("keeps native and optional product states visible in sanitized Confluence output", async () => {
-    const root = await mkdtemp(join(tmpdir(), "arcshape-141-states-"));
+    let root = await mkdtemp(join(tmpdir(), "arcshape-141-states-"));
     roots.push(root);
     await cp(
       join(packageRoot, "assets/architecture"),
@@ -171,6 +172,9 @@ describe("export provenance observations", () => {
         computeArchitectureDigestV1(currentTarget),
       ),
       "",
+      `[Missing](<../architecture/05-building-block-view/missing.md>)`,
+      nativePin("IF-EXPORT-MISSING", `sha256-v1:${"0".repeat(64)}`),
+      "",
       `[Moved](<../architecture/05-building-block-view/old-location.md>)`,
       nativePin(
         "IF-EXPORT-CURRENT",
@@ -218,6 +222,7 @@ describe("export provenance observations", () => {
     vi.spyOn(process.stdout, "write").mockImplementation(() => true);
     const pages = new Map([
       ["states", blankPage("states")],
+      ["absent-provider", blankPage("absent-provider")],
       ["default", blankPage("default")],
     ]);
     vi.stubGlobal("fetch", async (input, init = {}) => {
@@ -245,6 +250,9 @@ describe("export provenance observations", () => {
     expect(observed.exitCode).toBe(0);
     const html = pages.get("states").body.storage.value;
     expect(html).toContain("current / navigation current");
+    expect(html).toContain(
+      "missing / navigation unavailable → arcshape:IF-EXPORT-MISSING",
+    );
     expect(html).toContain("current / navigation stale");
     expect(html).toContain("stale / navigation current");
     expect(html).toContain("unavailable / navigation current");
@@ -255,6 +263,30 @@ describe("export provenance observations", () => {
     expect(html).toContain("unresolved → FR-EXPORT-UNRESOLVED");
     expect(html).not.toContain("<!-- pdac:cite");
     expect(html).not.toContain("ArcShape must help maintainers");
+    expect(await readFile(join(root, consumerPath))).toEqual(sourceBytes);
+
+    await rm(providerPackage, { recursive: true, force: true });
+    // Use a fresh lookup root because this in-process test already resolved the provider once.
+    process.chdir(originalCwd);
+    const rootWithoutProvider = `${root}-without-provider`;
+    await rename(root, rootWithoutProvider);
+    roots[roots.indexOf(root)] = rootWithoutProvider;
+    root = rootWithoutProvider;
+    process.chdir(root);
+    const absentOutcome = await verifyProductProviderCitations({
+      root,
+      consumer: consumerPath,
+    });
+    expect(absentOutcome.availability).toBe("absent");
+    expect(absentOutcome.cause).toBe("provider-absent");
+    const absentProvider = await sync("absent-provider", true);
+    expect(absentProvider.exitCode).toBe(0);
+    const absentProviderHtml = pages.get("absent-provider").body.storage.value;
+    expect(absentProviderHtml).toContain(
+      "absent; availability absent; cause provider-absent",
+    );
+    expect(absentProviderHtml).not.toContain("<!-- pdac:cite");
+    expect(absentProviderHtml).not.toContain("ArcShape must help maintainers");
     expect(await readFile(join(root, consumerPath))).toEqual(sourceBytes);
 
     const standalone = await sync("default");
