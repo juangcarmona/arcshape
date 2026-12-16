@@ -29,7 +29,7 @@ import {
 } from "./render.mjs";
 import { prepareDiagrams } from "./prepare-diagrams.mjs";
 import { checkPreview } from "./native-previews.mjs";
-import { buildSnapshotHtml } from "./shell.mjs";
+import { buildSnapshotHtml, buildStaticUnitFallbackHtml } from "./shell.mjs";
 import {
   buildUnitResource,
   createArchitecturePublication,
@@ -860,8 +860,13 @@ async function main(attempt = 0) {
         : {}),
     }));
   if (interactive) {
-    for (const [key, unit] of publication.units)
+    for (const [key, unit] of publication.units) {
       generatedFiles.set(`units/${key}.js`, buildUnitResource(key, unit));
+      generatedFiles.set(
+        `fallback/units/${key}.html`,
+        buildStaticUnitFallbackHtml(unit),
+      );
+    }
     generatedFiles.set(
       "publication.json",
       `${JSON.stringify(publication.manifest, null, 2)}\n`,
@@ -889,9 +894,13 @@ async function main(attempt = 0) {
     (total, unit) => total + Buffer.byteLength(unit.html, "utf8"),
     0,
   );
-  const resourceBytes = [...generatedFiles.entries()]
-    .filter(([path]) => path.startsWith("units/"))
-    .reduce((total, [, content]) => total + Buffer.byteLength(content), 0);
+  const folderUnitResources = [...generatedFiles.entries()].filter(([path]) =>
+    path.startsWith("units/"),
+  );
+  const resourceBytes = folderUnitResources.reduce(
+    (total, [, content]) => total + Buffer.byteLength(content),
+    0,
+  );
   const dataJson =
     /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/.exec(
       html,
@@ -902,13 +911,23 @@ async function main(attempt = 0) {
         "utf8",
       )
     : 0;
-  const noScriptBytes = [
+  const noScriptIndexBytes = [
     ...html.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g),
   ].reduce((total, match) => total + Buffer.byteLength(match[1], "utf8"), 0);
+  const fallbackPages = [...generatedFiles.entries()].filter(([path]) =>
+    path.startsWith("fallback/units/"),
+  );
+  const fallbackPageBytes = fallbackPages.reduce(
+    (total, [, content]) => total + Buffer.byteLength(content, "utf8"),
+    0,
+  );
   const generatedBodyRepresentationBytes =
-    resourceBytes + snapshotUnitMapBytes + noScriptBytes;
+    resourceBytes +
+    fallbackPageBytes +
+    snapshotUnitMapBytes +
+    noScriptIndexBytes;
   process.stdout.write(
-    `publication-bodies: ${publication.units.size} unit(s), ${uniqueBodyBytes} UTF-8 source-body byte(s), ${resourceBytes} folder-resource byte(s), ${snapshotUnitMapBytes} snapshot-unit-map byte(s), ${noScriptBytes} no-script fallback byte(s), ${generatedBodyRepresentationBytes} total generated representation byte(s)\n`,
+    `publication-bodies: ${publication.units.size} unit(s), ${uniqueBodyBytes} UTF-8 source-body byte(s), ${folderUnitResources.length} folder unit resource(s)/${resourceBytes} byte(s), ${fallbackPages.length} folder fallback page(s)/${fallbackPageBytes} byte(s), ${snapshotUnitMapBytes} snapshot-unit-map byte(s), ${noScriptIndexBytes} no-script index byte(s), ${generatedBodyRepresentationBytes} total generated representation byte(s)\n`,
   );
 
   const finalSnapshot = await verifyArchitectureGraphSnapshot(
