@@ -1622,6 +1622,10 @@ export function buildSnapshotHtml({
   const typedSourceByPath = new Map(
     (publication?.nodes ?? []).map((node) => [node.source, node]),
   );
+  const fallbackUnitHref = (key) =>
+    publication?.resources?.[key] === `units/${key}.js`
+      ? `fallback/units/${key}.html`
+      : null;
 
   const navItems = preparedSections
     .map((s) => {
@@ -1687,6 +1691,58 @@ export function buildSnapshotHtml({
         ),
   };
 
+  const staticDocumentFallback = [readme, ...preparedSections]
+    .map((document, i) => {
+      if (!interactive)
+        return `<article id="static-${i}"><h1>${esc(document.title)}</h1>${document.html}${(
+          document.supporting ?? []
+        )
+          .map((supporting) => {
+            const artifact = typedSourceByPath.get(supporting.source);
+            return artifact
+              ? `<section><h2><a href="#static-artifact-${esc(artifact.localId)}">${esc(supporting.title)}</a></h2><p>Open the architecture artifact detail below.</p></section>`
+              : `<section><h2>${esc(supporting.title)}</h2>${supporting.html}</section>`;
+          })
+          .join("")}</article>`;
+      const key = sourceUnitKey(document.source ?? "");
+      const href = fallbackUnitHref(key);
+      const supporting = (document.supporting ?? [])
+        .map((item) => {
+          const artifact = typedSourceByPath.get(item.source);
+          const itemHref = fallbackUnitHref(
+            artifact?.unitKey ?? sourceUnitKey(item.source ?? ""),
+          );
+          if (!itemHref) return "";
+          return `<li><a href="${esc(itemHref)}">${esc(item.title)}${artifact ? ` · ${esc(artifact.id)}` : ""}</a></li>`;
+        })
+        .filter(Boolean)
+        .join("");
+      return `<article id="static-${i}"><h1>${esc(document.title)}</h1>${document.description ? `<p>${esc(document.description)}</p>` : ""}${href ? `<p><a href="${esc(href)}">Read ${esc(document.title)}</a></p>` : ""}${supporting ? `<h2>Documents and artifacts</h2><ul>${supporting}</ul>` : ""}</article>`;
+    })
+    .join("");
+  const staticArtifactFallback = publication?.nodes?.length
+    ? interactive
+      ? `<nav aria-label="Static artifacts"><h2>Architecture artifacts</h2><ol>${publication.nodes
+          .map((node) => {
+            const href = fallbackUnitHref(node.unitKey);
+            return href
+              ? `<li><a href="${esc(href)}">${esc(node.title)} · ${esc(node.id)}</a></li>`
+              : "";
+          })
+          .join("")}</ol></nav>`
+      : `<nav aria-label="Static artifacts"><h2>Architecture artifacts</h2><ol>${publication.nodes
+          .map(
+            (node) =>
+              `<li><a href="#static-artifact-${esc(node.localId)}">${esc(node.title)} · ${esc(node.id)}</a></li>`,
+          )
+          .join("")}</ol></nav>${publication.nodes
+          .map((node) => {
+            const unit = publicationUnits.get(node.unitKey);
+            return `<article id="static-artifact-${esc(node.localId)}"><h1>${esc(node.title)}</h1><p>${esc(node.summary || "")}</p>${unit?.html || "<p>Source body is unavailable in this publication.</p>"}<p><a href="#">Back to architecture documents</a></p></article>`;
+          })
+          .join("")}`
+    : "";
+
   const lines = [
     "<!DOCTYPE html>",
     '<html lang="en">',
@@ -1734,31 +1790,9 @@ export function buildSnapshotHtml({
     '<button type="button" id="nav-backdrop" aria-label="Close navigation" hidden></button>',
     '<main id="main">',
     '  <div id="content"></div>',
-    `<noscript><style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe{display:none!important}</style><nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>${[
-      readme,
-      ...preparedSections,
-    ]
-      .map(
-        (document, i) =>
-          `<article id="static-${i}"><h1>${esc(document.title)}</h1>${document.html}${(
-            document.supporting ?? []
-          )
-            .map((supporting) => {
-              const artifact = typedSourceByPath.get(supporting.source);
-              return artifact
-                ? `<section><h2><a href="#static-artifact-${esc(artifact.localId)}">${esc(supporting.title)}</a></h2><p>Open the architecture artifact detail below.</p></section>`
-                : `<section><h2>${esc(supporting.title)}</h2>${supporting.html}</section>`;
-            })
-            .join("")}</article>`,
-      )
-      .join("")}</noscript>`,
-    publication?.nodes?.length
-      ? `<noscript><nav aria-label="Static artifacts"><h2>Architecture artifacts</h2><ol>${publication.nodes.map((node) => `<li><a href="#static-artifact-${esc(node.localId)}">${esc(node.title)} · ${esc(node.id)}</a></li>`).join("")}</ol></nav>${publication.nodes
-          .map((node) => {
-            const unit = publicationUnits.get(node.unitKey);
-            return `<article id="static-artifact-${esc(node.localId)}"><h1>${esc(node.title)}</h1><p>${esc(node.summary || "")}</p>${unit?.html || "<p>Source body is unavailable in this publication.</p>"}<p><a href="#">Back to architecture documents</a></p></article>`;
-          })
-          .join("")}</noscript>`
+    `<noscript><style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe{display:none!important}</style><nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>${staticDocumentFallback}</noscript>`,
+    staticArtifactFallback
+      ? `<noscript>${staticArtifactFallback}</noscript>`
       : "",
     "</main>",
     "</div>",
@@ -1787,4 +1821,26 @@ export function buildSnapshotHtml({
     "</html>",
   ];
   return `${lines.filter((l) => l !== "").join("\n")}\n`;
+}
+
+/** Render one already-sanitized publication unit as a script-free folder fallback. */
+export function buildStaticUnitFallbackHtml(unit) {
+  if (!unit || typeof unit.title !== "string" || typeof unit.html !== "string")
+    throw new TypeError("A static fallback requires a published unit.");
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'none'; base-uri 'self'; form-action 'none'">
+<base href="../../index.html">
+<title>${esc(unit.title)} · ArcShape architecture</title>
+<style>body{font-family:system-ui,sans-serif;line-height:1.55;max-width:76rem;margin:2rem auto;padding:0 1rem;color:#1f2430}nav{margin-bottom:2rem}pre{overflow:auto}svg{max-width:100%;height:auto}.native-viewport iframe{display:none!important}</style>
+</head>
+<body>
+<nav aria-label="Publication"><a href="#/">Back to architecture overview</a></nav>
+<main><article><h1>${esc(unit.title)}</h1>${unit.summary ? `<p>${esc(unit.summary)}</p>` : ""}${unit.html}</article></main>
+</body>
+</html>
+`;
 }

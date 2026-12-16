@@ -61,7 +61,7 @@ jobs:
       - name: Install Chromium and Firefox for browser-backed tests
         if: runner.os != 'Linux'
         run: npx --no -- playwright install chromium firefox
-      - run: npm test
+      - run: npm test -- --maxWorkers=2
       - run: npm run build
 
   product-model:

@@ -723,7 +723,21 @@ describe("generated publication contract", () => {
       current: 1,
       unavailable: 0,
     });
-    expect(html).toContain("Selected custom reader");
+    expect(html).not.toContain("Selected custom reader");
+    const customReadme = manifest.units.find(
+      (unit) => unit.source === "examples/custom-reader/README.md",
+    );
+    expect(customReadme).toBeDefined();
+    const customUnitResource = await readFile(
+      join(output, "units", `${customReadme.key}.js`),
+      "utf8",
+    );
+    const customFallback = await readFile(
+      join(output, "fallback", "units", `${customReadme.key}.html`),
+      "utf8",
+    );
+    expect(customUnitResource).toContain("Selected custom reader");
+    expect(customFallback).toContain("Selected custom reader");
 
     await symlink(
       join(root, "examples/custom-reader"),
@@ -947,28 +961,53 @@ describe("generated publication contract", () => {
     expect(manifest.units).toHaveLength(38);
     for (const log of [folderBuildLog, snapshotBuildLog])
       expect(log).toMatch(
-        /publication-bodies: 38 unit\(s\), \d+ UTF-8 source-body byte\(s\), \d+ folder-resource byte\(s\), \d+ snapshot-unit-map byte\(s\), \d+ no-script fallback byte\(s\), \d+ total generated representation byte\(s\)/,
+        /publication-bodies: 38 unit\(s\), \d+ UTF-8 source-body byte\(s\), \d+ folder unit resource\(s\)\/\d+ byte\(s\), \d+ folder fallback page\(s\)\/\d+ byte\(s\), \d+ snapshot-unit-map byte\(s\), \d+ no-script index byte\(s\), \d+ total generated representation byte\(s\)/,
       );
     const readBodyAccounting = (log) => {
       const match =
-        /publication-bodies: 38 unit\(s\), (\d+) UTF-8 source-body byte\(s\), (\d+) folder-resource byte\(s\), (\d+) snapshot-unit-map byte\(s\), (\d+) no-script fallback byte\(s\), (\d+) total generated representation byte\(s\)/.exec(
+        /publication-bodies: 38 unit\(s\), (\d+) UTF-8 source-body byte\(s\), (\d+) folder unit resource\(s\)\/(\d+) byte\(s\), (\d+) folder fallback page\(s\)\/(\d+) byte\(s\), (\d+) snapshot-unit-map byte\(s\), (\d+) no-script index byte\(s\), (\d+) total generated representation byte\(s\)/.exec(
           log,
         );
       expect(match).not.toBeNull();
-      const [, unique, folderResources, snapshotUnitMap, noScript, total] =
-        match.map(Number);
-      expect(total).toBe(folderResources + snapshotUnitMap + noScript);
-      return { unique, folderResources, snapshotUnitMap, noScript, total };
+      const [
+        ,
+        unique,
+        folderResourceCount,
+        folderResources,
+        fallbackPageCount,
+        fallbackPages,
+        snapshotUnitMap,
+        noScriptIndex,
+        total,
+      ] = match.map(Number);
+      expect(total).toBe(
+        folderResources + fallbackPages + snapshotUnitMap + noScriptIndex,
+      );
+      return {
+        unique,
+        folderResourceCount,
+        folderResources,
+        fallbackPageCount,
+        fallbackPages,
+        snapshotUnitMap,
+        noScriptIndex,
+        total,
+      };
     };
     const folderBodyAccounting = readBodyAccounting(folderBuildLog);
     const snapshotBodyAccounting = readBodyAccounting(snapshotBuildLog);
     expect(folderBodyAccounting.unique).toBe(snapshotBodyAccounting.unique);
+    expect(folderBodyAccounting.folderResourceCount).toBe(38);
     expect(folderBodyAccounting.folderResources).toBeGreaterThan(0);
+    expect(folderBodyAccounting.fallbackPageCount).toBe(38);
+    expect(folderBodyAccounting.fallbackPages).toBeGreaterThan(0);
     expect(folderBodyAccounting.snapshotUnitMap).toBe(2);
-    expect(folderBodyAccounting.noScript).toBeGreaterThan(0);
+    expect(folderBodyAccounting.noScriptIndex).toBeGreaterThan(0);
+    expect(snapshotBodyAccounting.folderResourceCount).toBe(0);
+    expect(snapshotBodyAccounting.fallbackPageCount).toBe(0);
     expect(snapshotBodyAccounting.folderResources).toBe(0);
     expect(snapshotBodyAccounting.snapshotUnitMap).toBeGreaterThan(0);
-    expect(snapshotBodyAccounting.noScript).toBeGreaterThan(0);
+    expect(snapshotBodyAccounting.noScriptIndex).toBeGreaterThan(0);
     expect(manifest.nodes.map((node) => node.id).sort()).toEqual(
       expected.expectedIdentities.slice().sort(),
     );
@@ -1033,13 +1072,26 @@ describe("generated publication contract", () => {
     ).toBe(1);
     const allFiles = await generatedFileContents(output);
     const snapshotHtml = await readFile(snapshot, "utf8");
-    const staticFallbacks = [generatedHtml, snapshotHtml].map((html) =>
+    const snapshotFallbacks = [snapshotHtml].map((html) =>
       [...html.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)]
         .map((match) => match[1])
         .join("\n"),
     );
-    for (const fallback of staticFallbacks)
+    for (const fallback of snapshotFallbacks)
       expect(fallback.match(/The service implements/g)).toHaveLength(1);
+    const reservationUnit = manifest.units.find((unit) =>
+      unit.source.endsWith("/BLK-reservation.md"),
+    );
+    const reservationFallback = await readFile(
+      join(output, "fallback", "units", `${reservationUnit.key}.html`),
+      "utf8",
+    );
+    expect(generatedHtml).not.toContain("The service implements");
+    expect(generatedHtml).toContain(
+      `href="fallback/units/${reservationUnit.key}.html"`,
+    );
+    expect(reservationFallback).toContain("The service implements");
+    expect(reservationFallback).toContain("script-src 'none'");
     expect(allFiles.join("\n") + snapshotHtml).not.toContain(
       "consumer-body-secret",
     );
@@ -1327,6 +1379,30 @@ async function exerciseGeneratedViews(folder, snapshot, manifest, artifactId) {
           false,
         );
         await verifyAnchorAndStaleRoute(browser, baseUrl);
+        const staticContext = await browser.newContext({
+          javaScriptEnabled: false,
+        });
+        try {
+          const staticPage = await staticContext.newPage();
+          await staticPage.goto(`${baseUrl}index.html`);
+          await playwrightExpect(
+            staticPage.getByRole("link", { name: "Read Section 01" }),
+          ).toBeVisible();
+          await staticPage
+            .getByRole("link", { name: "Read Section 01" })
+            .click();
+          await playwrightExpect(
+            staticPage.locator("main article"),
+          ).toContainText("Deep anchor");
+          await staticPage
+            .getByRole("link", { name: "Back to architecture overview" })
+            .click();
+          await playwrightExpect(
+            staticPage.getByRole("link", { name: "Read Section 01" }),
+          ).toBeVisible();
+        } finally {
+          await staticContext.close();
+        }
       } finally {
         await browser.close();
       }
@@ -1934,11 +2010,13 @@ async function verifyReaderPage(
 
 async function generatedFileContents(root) {
   const values = [];
-  for (const name of await readdir(root, { withFileTypes: true })) {
-    if (name.isDirectory()) {
-      for (const child of await readdir(join(root, name.name)))
-        values.push(await readFile(join(root, name.name, child), "utf8"));
-    } else values.push(await readFile(join(root, name.name), "utf8"));
+  async function collect(directory) {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const path = join(directory, entry.name);
+      if (entry.isDirectory()) await collect(path);
+      else if (entry.isFile()) values.push(await readFile(path, "utf8"));
+    }
   }
+  await collect(root);
   return values;
 }
