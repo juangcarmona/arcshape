@@ -28,6 +28,9 @@ const roots = [];
 const originalCwd = process.cwd();
 const originalEmail = process.env.CONFLUENCE_EMAIL;
 const originalToken = process.env.CONFLUENCE_API_TOKEN;
+// The public-provider fixture performs native citation creation and multiple exports.
+const provenanceStateIntegrationTimeoutMs =
+  process.platform === "win32" ? 120_000 : 60_000;
 
 afterEach(async () => {
   process.chdir(originalCwd);
@@ -43,7 +46,7 @@ afterEach(async () => {
 });
 
 describe("export provenance observations", () => {
-  it("keeps native and optional product states visible in sanitized Confluence output", async () => {
+  const keepsNativeAndOptionalProductStates = async () => {
     let root = await mkdtemp(join(tmpdir(), "arcshape-141-states-"));
     roots.push(root);
     await cp(
@@ -374,7 +377,12 @@ describe("export provenance observations", () => {
     expect(absentProviderHtml).not.toContain("<!-- pdac:cite");
     expect(absentProviderHtml).not.toContain("ArcShape must help maintainers");
     expect(await readFile(join(root, consumerPath))).toEqual(sourceBytes);
-  }, 60_000);
+  };
+  it(
+    "keeps native and optional product states visible in sanitized Confluence output",
+    keepsNativeAndOptionalProductStates,
+    provenanceStateIntegrationTimeoutMs,
+  );
 });
 
 function nativeTarget(id, title) {

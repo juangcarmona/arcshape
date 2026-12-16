@@ -548,7 +548,7 @@ describe("bounded architecture queries", () => {
     }
   }, 20_000); // Multi-command fixture includes independent budget probes.
 
-  it("uses the independent F-CORE expected paths for decision selection and omits unrelated views and default history", async () => {
+  const usesIndependentFcoreExpectedPaths = async () => {
     const root = await fixture();
     try {
       const manifest = JSON.parse(
@@ -643,7 +643,11 @@ describe("bounded architecture queries", () => {
     } finally {
       await rm(root, { recursive: true, force: true });
     }
-  });
+  };
+  impactIntegrationTest(
+    "uses the independent F-CORE expected paths for decision selection and omits unrelated views and default history",
+    usesIndependentFcoreExpectedPaths,
+  );
 
   it("counts every selected decision omitted by the page limit and reconstructs the full context", async () => {
     const root = await fixture();
@@ -1292,7 +1296,7 @@ describe("bounded architecture queries", () => {
     }
   });
 
-  it("keeps raw evidence pin states separate and legacy coverage incomplete", async () => {
+  const keepsRawEvidencePinStatesSeparate = async () => {
     const root = await fixture();
     try {
       const source = join(
@@ -1384,7 +1388,11 @@ describe("bounded architecture queries", () => {
     } finally {
       await rm(root, { recursive: true, force: true });
     }
-  });
+  };
+  impactIntegrationTest(
+    "keeps raw evidence pin states separate and legacy coverage incomplete",
+    keepsRawEvidencePinStatesSeparate,
+  );
 
   it("keeps required decisions incomplete when filters hide current or unknown inputs", async () => {
     const root = await fixture();
