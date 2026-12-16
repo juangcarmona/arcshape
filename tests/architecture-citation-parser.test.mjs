@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
+import { execFileSync } from "node:child_process";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { marked } from "marked";
 import { parseArchitectureCitations } from "../packages/cli/src/architecture-artifacts/citations/parser.mjs";
+
+const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const digest = "a".repeat(64);
 const localMarker = (id = "IF-RESERVE", hash = `sha256-v1:${digest}`) =>
@@ -17,6 +22,60 @@ describe("architecture citation marker parser", () => {
     } finally {
       render.mockRestore();
     }
+  });
+
+  it("keeps running custom Marked tokenizers for marker-free source", () => {
+    const previousExtensions = marked.defaults.extensions;
+    marked.use({
+      extensions: [
+        {
+          name: "citation-parser-fast-path-test",
+          level: "block",
+          start: (source) => source.indexOf("ordinary"),
+          tokenizer(source) {
+            if (source.startsWith("ordinary"))
+              throw new Error("custom marker-free tokenizer ran");
+          },
+        },
+      ],
+    });
+    try {
+      expect(() =>
+        parseArchitectureCitations("ordinary Markdown text."),
+      ).toThrow("custom marker-free tokenizer ran");
+    } finally {
+      marked.setOptions({ extensions: previousExtensions });
+    }
+  });
+
+  it("keeps a lexer configured before parser import on marker-free source", () => {
+    const result = execFileSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        `import { marked } from "marked";
+let calls = 0;
+marked.lexer = () => {
+  calls += 1;
+  throw new Error("pre-import custom lexer ran");
+};
+const { parseArchitectureCitations } = await import("./packages/cli/src/architecture-artifacts/citations/parser.mjs");
+let error;
+try {
+  parseArchitectureCitations("Plain Markdown without markers.");
+} catch (caught) {
+  error = caught.message;
+}
+process.stdout.write(JSON.stringify({ calls, error }));`,
+      ],
+      { cwd: repositoryRoot, encoding: "utf8" },
+    );
+
+    expect(JSON.parse(result)).toEqual({
+      calls: 1,
+      error: "pre-import custom lexer ran",
+    });
   });
 
   it("preserves the synchronous-rendering error under Marked async defaults", () => {
