@@ -92,12 +92,19 @@ for (const mutate of [
 assert.equal(evaluate(reviewedRows, 0).accepted, false);
 assert.equal(evaluate([], 183).accepted, false);
 assert.equal(evaluate([], 1).accepted, false);
-assert.throws(() =>
-  classifySecretScan({
-    rawOutput: '{"partial":',
-    exitCode: 183,
-    repositoryRoot,
-  }),
+const malformedSentinel = "SYNTHETIC_RAW_SCANNER_SENTINEL";
+assert.throws(
+  () =>
+    classifySecretScan({
+      rawOutput: `{"partial":"${malformedSentinel}`,
+      exitCode: 183,
+      repositoryRoot,
+    }),
+  (error) => {
+    assert.equal(error.message, "Scanner output contains malformed JSON");
+    assert.equal(error.message.includes(malformedSentinel), false);
+    return true;
+  },
 );
 assert.equal(hasScannerError('{"level":"error","msg":"scan failed"}'), true);
 assert.equal(hasScannerError('{"level":"info","msg":"scan started"}'), false);

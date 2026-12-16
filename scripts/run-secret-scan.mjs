@@ -184,7 +184,13 @@ function parseJsonLines(rawOutput) {
   if (lines.some((line) => line.length === 0)) {
     throw new Error("Scanner output contains an empty JSON record");
   }
-  return lines.map((line) => JSON.parse(line));
+  return lines.map((line) => {
+    try {
+      return JSON.parse(line);
+    } catch {
+      throw new Error("Scanner output contains malformed JSON");
+    }
+  });
 }
 
 function isReviewedFinding(finding, expected) {
