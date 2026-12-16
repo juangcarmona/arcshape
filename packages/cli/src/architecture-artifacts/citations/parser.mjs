@@ -85,6 +85,39 @@ export function parseArchitectureCitations(markdown, options = {}) {
   return citations.sort((left, right) => left.startOffset - right.startOffset);
 }
 
+/**
+ * Detect a marker namespace in comments that survive the shared Markdown to
+ * HTML boundary. This is applicability discovery only; provider reports keep
+ * their own complete citation grammar and result scope.
+ * @param {string} markdown
+ * @param {string} namespace
+ */
+export function hasLiveCommentNamespace(markdown, namespace) {
+  if (typeof markdown !== "string")
+    throw new TypeError("Comment source must be a string");
+  if (typeof namespace !== "string" || !namespace.trim())
+    throw new TypeError("Comment namespace must be a non-empty string");
+  const rendered = marked.parse(markdown);
+  if (typeof rendered !== "string")
+    throw new TypeError("Markdown rendering must be synchronous");
+  let found = false;
+  visitHtmlNodes(parseHtml(rendered), (node) => {
+    if (
+      node.nodeName === "#comment" &&
+      commentContainsNamespaceMarker(node.data, namespace)
+    )
+      found = true;
+  });
+  return found;
+}
+
+function commentContainsNamespaceMarker(comment, namespace) {
+  const escaped = namespace.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`${escaped}(?=\\s+[A-Za-z][A-Za-z0-9_-]*\\s*=)`).test(
+    comment,
+  );
+}
+
 function indexSourceLines(source) {
   const lines = [];
   let start = 0;
