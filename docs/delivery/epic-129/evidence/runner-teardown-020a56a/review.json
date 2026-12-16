@@ -1,0 +1,71 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "source": "020a56a655a1076ff42c7f8ff12eedd444140282",
+  "review": "Sol READY exact workers1c88bd3 andc73ef23; root integrated with no CLI source change.",
+  "cliGitTree": "7d36df34ce00643fb10274cbba2942fcf3380119",
+  "precedingHosted": {
+    "head": "0acbfdde3476cf2e19f0286dc37cbe51d1155e74",
+    "run": 49867378220,
+    "linux22": {
+      "job": 153668089577,
+      "passed": 694,
+      "files": 62
+    },
+    "linux24": {
+      "job": 153668089742,
+      "passed": 694,
+      "files": 62
+    },
+    "windows22": {
+      "job": 153668090318,
+      "packedCasesPassed": 14,
+      "suiteResult": "failed solely at afterAll30-second hook; cleanup phase was not yet observed"
+    },
+    "windows24": "packed step passes; ordinary suite still running at this checkpoint",
+    "macos22And24": "both cancelled without acquiring hosted runners; annotations explicitly identify arm64 capacity constraints"
+  },
+  "corrections": {
+    "macos": "Both logical macos-latest contexts now resolve to official macos-26-intel. All six OS/Node combinations, assertions, required context names and protections remain. This is macOS26x64 evidence; current-headARM64 is not claimed.",
+    "teardown": "Only Windows outer afterAll ceiling rises30\u2192120seconds. Linux/macOS remain30seconds. Same awaited work/children, server and directory cleanup; phase start/completion diagnostics preserve failure propagation. No product/per-test/command/SLO threshold changes."
+  },
+  "rootReplay": {
+    "scope": "existing two fixture-process lifecycle cases and new cleanup phase markers; installed-package cases are filtered out in this replay",
+    "passed": 2,
+    "lifecycleLogSha256": "5ee221dc358265de1fb06df08ccc1e992bdd5609b17dae5b47e21d1fbbf257f1"
+  },
+  "authorReplay": {
+    "platform": "Linux",
+    "packedPassed": 14,
+    "seconds": 173.82,
+    "evidenceLimit": "Author observed passing execution output; no raw output file was retained. This is not an independently replayed full packed result or Windows confirmation."
+  },
+  "rootQuality": [
+    "changed-source format and ESLint passed",
+    "typecheck passed",
+    "new commit messages passed",
+    "native final-qualification change strict validation passed"
+  ],
+  "citationPopulation": {
+    "totalDocuments": 72,
+    "currentDocuments": 72,
+    "bound": 69,
+    "exempt": 3,
+    "unclassified": 0,
+    "totalCitations": 698,
+    "current": 698,
+    "stale": 0,
+    "tampered": 0,
+    "unresolved": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+  "remaining": [
+    "Fresh required hosted CI on final published head.",
+    "Windows cleanup phase/result and current macOS26x64 execution remain unconfirmed until hosted results.",
+    "Complete adopter/platform/performance qualification and six real readers remain open.",
+    "Stable release PR146 remains held."
+  ]
+}
