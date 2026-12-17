@@ -1,0 +1,43 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+AssertionError: expected { …(5) } to deeply equal { …(5) }
+
+- Expected
++ Received
+
+  {
+    "hiddenByDisplay": "0",
+-   "mutations": [],
++   "mutations": [
++     {
++       "attributeName": "data-visible-relationships",
++       "type": "attributes",
++     },
++     {
++       "attributeName": "data-hidden-by-display",
++       "type": "attributes",
++     },
++     {
++       "attributeName": null,
++       "type": "childList",
++     },
++   ],
+    "pointerEntered": true,
+    "text": "Showing 15 of 25 matching artifacts · 3 relationships shown now (3 in this view) · 10 matching artifacts and 0 relationships outside this view · 0 artifacts and 85 relationships filtered out",
+    "visibleRelationships": "3",
+  }
+
+ ❯ verifyExplorerInteractions tests/architecture-publication.test.mjs:5220:29
+    5218|       };
+    5219|     });
+    5220|     expect(countAfterHover).toEqual({
+       |                             ^
+    5221|       ...countBeforeHover,
+    5222|       mutations: [],
+ ❯ exerciseGeneratedViews tests/architecture-publication.test.mjs:3664:11
+ ❯ tests/architecture-publication.test.mjs:2109:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

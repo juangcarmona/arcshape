@@ -1,0 +1,600 @@
+{
+  "recordType": "bounded-standalone-runtime-network-observation",
+  "status": "executed; Linux Node 22 only; not full platform-matrix qualification",
+  "scope": {
+    "claim": "During the listed installed arcshape CLI command executions, no IPv4/IPv6 socket creation/use or tracked internet-socket I/O was observed in the traced process trees.",
+    "exclusions": [
+      "package-manager installation is outside the runtime-network acceptance claim; its offline install was separately traced",
+      "explicit publication/provider operations",
+      "untraced kernel mechanisms and other operating systems"
+    ],
+    "note": "AF_NETLINK occurred in traces; AF_UNIX occurred during snapshot build. This is not a claim that no networking-related syscall of any kind occurred."
+  },
+  "source": {
+    "root": "/home/juan/.codex/worktrees/arcshape-133-inventory-feasibility/arcshape",
+    "commit": "97827b88d45922d1384c3694d620a16622a6973a",
+    "cliTree": "c3a2530d0d051d544079cfc86c534786443d4bb0"
+  },
+  "candidatePackage": {
+    "path": "/home/juan/.cache/arcshape-133-context-root/ancestor-scroll-140/ui-performance-b2d1232-99IxB6/packed-cli/arcshape-cli-0.4.0.tgz",
+    "sha256": "6c396e3bf8acf03c2d2dbc1ae7ecfbd91205b67cb3c0f2f9e62c561ea0106a87",
+    "bytes": 1093433,
+    "npmIntegrity": "sha512-OH0/eE1lxwaNbNTygOAWF653XJvg7En8udTN/JSev8ydtN/WA8RDfNcRpoUQBLRMDeNEBgbb2KYAhNze4T2Q1g==",
+    "packageFileCount": 413,
+    "packageFileBytes": 4913450
+  },
+  "provenance": {
+    "probePath": "/home/juan/.cache/arcshape-133-context-root/standalone-network-current/observe-installed-cli.mjs",
+    "probeSha256": "43690f5a2920dd250b6322ea18c7baa7d5c67a683fb5ab6eeca0f6f4816d6741",
+    "protocolPath": "/home/juan/.cache/arcshape-133-context-root/standalone-network-current/PROTOCOL.md",
+    "protocolSha256": "29fc1dde91ddfb5ec4baf7d911485ed0d6df330e55465779b6ebe12e052c84f1",
+    "protocolStatusCorrection": "The protocol heading says “prepared, not executed”; this completed receipt supersedes that status for the run below. The protocol file itself was not edited.",
+    "privateRunSummaryPath": "/home/juan/.cache/arcshape-133-context-root/standalone-network-current/executed-irbtgp/summary.json",
+    "privateRunSummarySha256": "825fa5560203aed35350b5f86ce373973ce8bdd21f8f4bff38ddbd8d56439c7b",
+    "privateCommandRecordsPath": "/home/juan/.cache/arcshape-133-context-root/standalone-network-current/executed-irbtgp/command-records.json",
+    "privateCommandRecordsSha256": "04f902046109be9c03d90c6a8664163079bbae646dd1ecef14cf45d0eaab1554",
+    "privateRawReceiptsPath": "/home/juan/.cache/arcshape-133-context-root/standalone-network-current/executed-irbtgp/raw-receipts.json",
+    "privateRawReceiptsSha256": "6235df6ae128cc526fcacea4d0ae5a45d98142abfacc121510e43c77bc5aba67",
+    "runtimeRoot": "/dev/shm/arcshape-133-installed-runtime-irbtgp",
+    "rawLogsBytes": 15033833,
+    "rawLogsRetainedInPlace": true
+  },
+  "environment": {
+    "node": "v22.22.1",
+    "platform": "linux",
+    "architecture": "x64",
+    "strace": "/usr/bin/strace",
+    "traceFilter": "execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl; -s 0; string payloads omitted"
+  },
+  "install": {
+    "mode": "npm ci --offline using existing global cache and repository-lock-derived closure",
+    "packageManagerNetworkClaimed": false,
+    "productShapeAbsent": true,
+    "packageFilesMatchedArchiveAndSource": 413,
+    "npmCi": {
+      "label": "offline npm ci",
+      "executable": "/usr/bin/strace",
+      "argv": [
+        "-f",
+        "-qq",
+        "-s",
+        "0",
+        "-e",
+        "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+        "-o",
+        "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/offline-npm-ci.strace",
+        "npm",
+        "ci",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund",
+        "--offline",
+        "--cache",
+        "/home/juan/.npm"
+      ],
+      "cwd": "/dev/shm/arcshape-133-installed-runtime-irbtgp/adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 27,
+      "stdoutSha256": "0d5665b2902217353a1c3bc4131a17abf9da373ff5548282d9ba12c24ca888f0",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timedOut": false,
+      "outputExceeded": false,
+      "trace": {
+        "path": "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/offline-npm-ci.strace",
+        "bytes": 6866241,
+        "sha256": "6d74bb01ee8421f0861cb926b8fa45da09b433b5ec64c9c953934605fa5cf2c8",
+        "addressFamilyOccurrences": {
+          "AF_NETLINK": 15
+        },
+        "classifierObservations": [],
+        "ipv4SocketOrUseLines": 0,
+        "ipv6SocketOrUseLines": 0
+      }
+    },
+    "archiveExtraction": {
+      "label": "extract exact archive package",
+      "executable": "tar",
+      "argv": [
+        "-xzf",
+        "/dev/shm/arcshape-133-installed-runtime-irbtgp/arcshape-cli-0.4.0.tgz",
+        "-C",
+        "/dev/shm/arcshape-133-installed-runtime-irbtgp/archive-extract",
+        "package"
+      ],
+      "cwd": "/dev/shm/arcshape-133-installed-runtime-irbtgp",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "timedOut": false,
+      "outputExceeded": false
+    }
+  },
+  "runtime": {
+    "commandCount": 11,
+    "allExitZero": true,
+    "allTracesHaveZeroClassifierObservations": true,
+    "authoredInventoryEntries": 41,
+    "authoredInventoryUnchangedAfterCommands": true,
+    "inventoryExclusions": ["node_modules/", ".arcshape/cache/index-v2.json"],
+    "installedPackageInventoryUnchangedAfterCommands": true,
+    "commandRecords": [
+      {
+        "label": "init-cli-only",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/init-cli-only.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "init",
+          "--no-agents",
+          "--yes"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-irbtgp/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 1645,
+        "stdoutSha256": "df35b57e83c16c18d1c6545fd7068ce97af375954f32de0e9886b1649f37670a",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timedOut": false,
+        "outputExceeded": false,
+        "trace": {
+          "path": "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/init-cli-only.strace",
+          "bytes": 36042,
+          "sha256": "817cad807c0ee6137e6a76d6b502dd1e90bcad2f27271f990f99641d2aa56e9b",
+          "addressFamilyOccurrences": {},
+          "classifierObservations": [],
+          "ipv4SocketOrUseLines": 0,
+          "ipv6SocketOrUseLines": 0
+        }
+      },
+      {
+        "label": "index",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/index.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "index"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-irbtgp/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 119,
+        "stdoutSha256": "00df8b8636debbb3d9956d46c289388209d98af08037639b1dd42489fc29f119",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timedOut": false,
+        "outputExceeded": false,
+        "trace": {
+          "path": "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/index.strace",
+          "bytes": 77125,
+          "sha256": "3b1ee08308a0097ddb17d94501fda074994bebc8f696622ef0658dc8605108d9",
+          "addressFamilyOccurrences": {
+            "AF_NETLINK": 15
+          },
+          "classifierObservations": [],
+          "ipv4SocketOrUseLines": 0,
+          "ipv6SocketOrUseLines": 0
+        }
+      },
+      {
+        "label": "native-citation-create",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/native-citation-create.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "citations",
+          "create",
+          "--id",
+          "ADR-0002",
+          "--consumer",
+          "docs/proposals/runtime-consumer.md",
+          "--format",
+          "json"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-irbtgp/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 837,
+        "stdoutSha256": "82ba558264a95d3d142a4ee1701bfc92f266c07a0753e9870be86d6417579666",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timedOut": false,
+        "outputExceeded": false,
+        "trace": {
+          "path": "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/native-citation-create.strace",
+          "bytes": 1112709,
+          "sha256": "a5c3cb96b51c5d2a28866b8ad4bcb001b4dd7a0e9e48542c9f142dd3f8fedd97",
+          "addressFamilyOccurrences": {
+            "AF_NETLINK": 15
+          },
+          "classifierObservations": [],
+          "ipv4SocketOrUseLines": 0,
+          "ipv6SocketOrUseLines": 0
+        }
+      },
+      {
+        "label": "artifacts-list",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/artifacts-list.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "artifacts",
+          "list",
+          "--format",
+          "json",
+          "--type",
+          "architecture-decision",
+          "--status",
+          "current",
+          "--limit",
+          "4"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-irbtgp/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 751,
+        "stdoutSha256": "e562a73941547a24c743a34991fce68ddf2b2bf7bba816d7878b79a88939105c",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timedOut": false,
+        "outputExceeded": false,
+        "trace": {
+          "path": "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/artifacts-list.strace",
+          "bytes": 60591,
+          "sha256": "f97c1244f736bc3b8173103169d5e9940a79c51ad190af9aa94f5cee447543b7",
+          "addressFamilyOccurrences": {
+            "AF_NETLINK": 15
+          },
+          "classifierObservations": [],
+          "ipv4SocketOrUseLines": 0,
+          "ipv6SocketOrUseLines": 0
+        }
+      },
+      {
+        "label": "artifacts-show",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/artifacts-show.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "artifacts",
+          "show",
+          "ADR-0002",
+          "--format",
+          "json"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-irbtgp/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 1500,
+        "stdoutSha256": "fbb3ce389f45df7e85bc3dc374ede4ee6aa9bb2e3483d88f14f79757b4565bb7",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timedOut": false,
+        "outputExceeded": false,
+        "trace": {
+          "path": "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/artifacts-show.strace",
+          "bytes": 60409,
+          "sha256": "77ab22d85f60fee1d463f0ee1a65e80833ceb270111e2105de1ddf7aa3f43435",
+          "addressFamilyOccurrences": {
+            "AF_NETLINK": 15
+          },
+          "classifierObservations": [],
+          "ipv4SocketOrUseLines": 0,
+          "ipv6SocketOrUseLines": 0
+        }
+      },
+      {
+        "label": "decision-context",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/decision-context.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "context",
+          "--id",
+          "IF-RESERVE",
+          "--purpose",
+          "decision",
+          "--depth",
+          "1",
+          "--max-bytes",
+          "16384",
+          "--format",
+          "json"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-irbtgp/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 15255,
+        "stdoutSha256": "5aa0ecefa1ca4d964fd702cc678ccd486c5d9ed111541d0b6f6b48dd6dd4eab6",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timedOut": false,
+        "outputExceeded": false,
+        "trace": {
+          "path": "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/decision-context.strace",
+          "bytes": 60470,
+          "sha256": "eb687d9e52d1a8d07b0019a2799e6f67851befc3978e599da14f93983f1888fd",
+          "addressFamilyOccurrences": {
+            "AF_NETLINK": 15
+          },
+          "classifierObservations": [],
+          "ipv4SocketOrUseLines": 0,
+          "ipv6SocketOrUseLines": 0
+        }
+      },
+      {
+        "label": "native-citations",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/native-citations.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "citations",
+          "verify",
+          "--format",
+          "json"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-irbtgp/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 3401,
+        "stdoutSha256": "77c5323b3a7ce1511fd93115bea8846398b0b8b97cb1eea7371534b1a2163758",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timedOut": false,
+        "outputExceeded": false,
+        "trace": {
+          "path": "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/native-citations.strace",
+          "bytes": 1485791,
+          "sha256": "22f98d063af83cb3e834a9287af012a930fdae11d048d0ee5c1060493c44929b",
+          "addressFamilyOccurrences": {
+            "AF_NETLINK": 15
+          },
+          "classifierObservations": [],
+          "ipv4SocketOrUseLines": 0,
+          "ipv6SocketOrUseLines": 0
+        }
+      },
+      {
+        "label": "strict-validation",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/strict-validation.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "validate",
+          "--strict",
+          "--links",
+          "--format",
+          "json"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-irbtgp/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 8132,
+        "stdoutSha256": "e2333fcbd610dc8c5744a04910e9012a1892e4cec826627c24b746da327f957a",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timedOut": false,
+        "outputExceeded": false,
+        "trace": {
+          "path": "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/strict-validation.strace",
+          "bytes": 2589380,
+          "sha256": "a7128add643470b02f07625ee018834b990d9609e3f921e69fe5143ffca20183",
+          "addressFamilyOccurrences": {
+            "AF_NETLINK": 15
+          },
+          "classifierObservations": [],
+          "ipv4SocketOrUseLines": 0,
+          "ipv6SocketOrUseLines": 0
+        }
+      },
+      {
+        "label": "impact",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/impact.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "impact",
+          "--id",
+          "IF-RESERVE",
+          "--direction",
+          "both",
+          "--depth",
+          "1",
+          "--format",
+          "json"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-irbtgp/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 12325,
+        "stdoutSha256": "da1f7d3c349cd42848a7d21fa389961512b106d4813eaaab5713346a4054707e",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timedOut": false,
+        "outputExceeded": false,
+        "trace": {
+          "path": "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/impact.strace",
+          "bytes": 62869,
+          "sha256": "555e1ec0f5e81cad253ccc5817065c9421484e9b4df07c61742c80732521fc50",
+          "addressFamilyOccurrences": {
+            "AF_NETLINK": 15
+          },
+          "classifierObservations": [],
+          "ipv4SocketOrUseLines": 0,
+          "ipv6SocketOrUseLines": 0
+        }
+      },
+      {
+        "label": "snapshot-build",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/snapshot-build.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "site",
+          "build",
+          "--format",
+          "snapshot",
+          "--out",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/architecture-snapshot.html"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-irbtgp/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 407,
+        "stdoutSha256": "9ce49125beb97c025818cf7ecc07f6ddc1cd7f740663cbd26de19b0d23b7899f",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timedOut": false,
+        "outputExceeded": false,
+        "trace": {
+          "path": "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/snapshot-build.strace",
+          "bytes": 1564994,
+          "sha256": "0a4380d543b2f88f030f82d1ceff3f4e7c820e5d409441eacd8162dd98b79f22",
+          "addressFamilyOccurrences": {
+            "AF_NETLINK": 15,
+            "AF_UNIX": 12
+          },
+          "classifierObservations": [],
+          "ipv4SocketOrUseLines": 0,
+          "ipv6SocketOrUseLines": 0
+        }
+      },
+      {
+        "label": "upgrade-dry-run",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/upgrade-dry-run.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-irbtgp/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "upgrade",
+          "--dry-run",
+          "--format",
+          "json"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-irbtgp/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 13548,
+        "stdoutSha256": "162283e11fdd32c928aac645300775f605131cd663273a2b073ea75d3f7eb31b",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timedOut": false,
+        "outputExceeded": false,
+        "trace": {
+          "path": "/dev/shm/arcshape-133-installed-runtime-irbtgp/logs/upgrade-dry-run.strace",
+          "bytes": 999265,
+          "sha256": "0fad42431f3e7287e117a40b2f731f498643cee095aecda811fd705fee62d4aa",
+          "addressFamilyOccurrences": {
+            "AF_NETLINK": 15
+          },
+          "classifierObservations": [],
+          "ipv4SocketOrUseLines": 0,
+          "ipv6SocketOrUseLines": 0
+        }
+      }
+    ]
+  },
+  "platformCoverage": {
+    "observedRuntimeRow": "Linux x64 / Node v22.22.1, local /dev/shm adopter",
+    "unrun": [
+      "Linux Node 24",
+      "Windows Node 22",
+      "Windows Node 24",
+      "macOS ARM64 Node 22",
+      "macOS ARM64 Node 24"
+    ],
+    "scopeNote": "CI results for these rows, if any, are not runtime network observations."
+  }
+}

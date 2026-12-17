@@ -2231,7 +2231,8 @@ describe("packed export compatibility", () => {
     "publishes a standalone installed artifact without ProductShape",
     () =>
       trackFixtureWork(async () => {
-        const { sandbox, publicBin } = packedFixture;
+        const { sandbox, publicBin, packageDirectory } = packedFixture;
+        const packageInventory = await byteInventory(packageDirectory);
         const root = join(sandbox, "packed-standalone-authored-artifact");
         await mkdir(root, { recursive: true });
         const sentinelPath = join(root, "USER-NOTE.txt");
@@ -2261,11 +2262,93 @@ describe("packed export compatibility", () => {
           sourcePath,
           `---\nid: CTX-PACKED-STANDALONE\ntype: context-definition\ntitle: Standalone packed context\nsummary: A local authored architecture artifact works without ProductShape.\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: A minimal standalone contract check.\n---\n${expectedBody}\n`,
         );
+        const consumerRelative = "docs/proposals/runtime-consumer.md";
+        const consumerPath = join(root, consumerRelative);
+        await mkdir(dirname(consumerPath), { recursive: true });
+        await writeFile(
+          consumerPath,
+          "# Runtime review\n\nThe standalone context is available locally.\n",
+        );
+
+        const graphCachePath = ".arcshape/cache/index-v2.json";
+        const graphIgnorePath = ".arcshape/cache/.gitignore";
+        const authoredBeforeIndex = await byteInventory(root);
+        expect(authoredBeforeIndex.has(graphCachePath)).toBe(false);
+        expect(authoredBeforeIndex.has(graphIgnorePath)).toBe(false);
+        const indexed = await runInstalledCli(
+          "standalone packed public index",
+          publicBin,
+          root,
+          ["index"],
+        );
+        expect(indexed.exitCode, indexed.stderr).toBe(0);
+        expect(indexed.stdout).toContain("Architecture index written");
+        const authoredAfterIndex = await byteInventory(root);
+        const generatedIndexPaths = [...authoredAfterIndex.keys()].filter(
+          (path) => !authoredBeforeIndex.has(path),
+        );
+        expect(generatedIndexPaths).toEqual([graphIgnorePath, graphCachePath]);
+        const authoredAfterIndexWithoutGenerated = new Map(authoredAfterIndex);
+        authoredAfterIndexWithoutGenerated.delete(graphIgnorePath);
+        authoredAfterIndexWithoutGenerated.delete(graphCachePath);
+        expect(authoredAfterIndexWithoutGenerated).toEqual(authoredBeforeIndex);
+        expect(await readFile(join(root, graphIgnorePath))).toEqual(
+          Buffer.from("*\n!.gitignore\n"),
+        );
+        expect(
+          (await readFile(join(root, graphCachePath))).length,
+        ).toBeGreaterThan(0);
+        await lstat(join(root, graphCachePath));
+
+        const beforeCitationCreate = await byteInventory(root);
+        const citation = await runInstalledCli(
+          "standalone packed native citation create",
+          publicBin,
+          root,
+          [
+            "citations",
+            "create",
+            "--id",
+            "CTX-PACKED-STANDALONE",
+            "--consumer",
+            consumerRelative,
+            "--format",
+            "json",
+          ],
+        );
+        expect(citation.exitCode, citation.stderr).toBe(0);
+        const citationResult = JSON.parse(citation.stdout);
+        expect(citationResult).toMatchObject({
+          schema: "arcshape/citations-v1",
+          operation: "create",
+          ok: true,
+          targetId: "arcshape:CTX-PACKED-STANDALONE",
+          targetPath: source,
+        });
+        expect(citationResult.marker).toContain('id="CTX-PACKED-STANDALONE"');
+        await expectByteInventory(root, beforeCitationCreate);
+        await writeFile(
+          consumerPath,
+          `${await readFile(consumerPath, "utf8")}\n${citationResult.marker}\n`,
+        );
+
         const authoredInventory = await byteInventory(root);
         const expectAuthoredTreeUnchanged = async () => {
           expect(await readFile(sentinelPath)).toEqual(sentinel);
           await expectByteInventory(root, authoredInventory);
         };
+
+        const context = await runInstalledCli(
+          "standalone packed public context",
+          publicBin,
+          root,
+          ["context", "--id", "CTX-PACKED-STANDALONE", "--format", "json"],
+        );
+        expect(context.exitCode, context.stderr).toBe(0);
+        expect(JSON.parse(context.stdout).items).toContainEqual(
+          expect.objectContaining({ id: "arcshape:CTX-PACKED-STANDALONE" }),
+        );
+        await expectAuthoredTreeUnchanged();
 
         const validation = await runInstalledCli(
           "standalone packed strict validation",
@@ -2299,6 +2382,32 @@ describe("packed export compatibility", () => {
         );
         await expectAuthoredTreeUnchanged();
 
+        const citationVerification = await runInstalledCli(
+          "standalone packed native citation verify",
+          publicBin,
+          root,
+          [
+            "citations",
+            "verify",
+            "--consumer",
+            consumerRelative,
+            "--format",
+            "json",
+          ],
+        );
+        expect(citationVerification.exitCode, citationVerification.stderr).toBe(
+          0,
+        );
+        expect(
+          JSON.parse(citationVerification.stdout).citations,
+        ).toContainEqual(
+          expect.objectContaining({
+            targetId: "arcshape:CTX-PACKED-STANDALONE",
+            status: "current",
+          }),
+        );
+        await expectAuthoredTreeUnchanged();
+
         const shown = await runInstalledCli(
           "standalone packed artifact show",
           publicBin,
@@ -2311,6 +2420,30 @@ describe("packed export compatibility", () => {
           source,
           type: "context-definition",
           body: expect.stringContaining(expectedBody),
+        });
+        await expectAuthoredTreeUnchanged();
+
+        const impact = await runInstalledCli(
+          "standalone packed public impact",
+          publicBin,
+          root,
+          [
+            "impact",
+            "--id",
+            "CTX-PACKED-STANDALONE",
+            "--direction",
+            "both",
+            "--depth",
+            "1",
+            "--format",
+            "json",
+          ],
+        );
+        expect(impact.exitCode, impact.stderr).toBe(0);
+        expect(JSON.parse(impact.stdout)).toMatchObject({
+          kind: "impact",
+          states: { current: { state: "current" } },
+          coverage: { provider: { state: "not-requested" } },
         });
         await expectAuthoredTreeUnchanged();
 
@@ -2408,6 +2541,29 @@ describe("packed export compatibility", () => {
         ).toBe(folderBody);
         expect(folderBody).toContain(expectedBody);
         await expectAuthoredTreeUnchanged();
+
+        const upgrade = await runInstalledCli(
+          "standalone packed upgrade dry run",
+          publicBin,
+          root,
+          ["upgrade", "--dry-run", "--format", "json"],
+        );
+        expect(upgrade.exitCode, upgrade.stderr).toBe(0);
+        expect(JSON.parse(upgrade.stdout)).toMatchObject({
+          status: "ready",
+          plan: {
+            operations: [
+              {
+                id: "create-project-config/v1",
+                target: ".arcshape/config.yaml",
+                expected: { exists: false },
+                parameters: { profile: null },
+              },
+            ],
+          },
+        });
+        await expectAuthoredTreeUnchanged();
+        await expectByteInventory(packageDirectory, packageInventory);
       }),
     packedCitationLifecycleTimeoutMs,
   );

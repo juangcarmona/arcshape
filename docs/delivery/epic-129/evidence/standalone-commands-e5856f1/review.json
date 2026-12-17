@@ -1,0 +1,71 @@
+{
+  "scope": "Installed standalone functional command coverage; not full platform, performance, network or human qualification",
+  "baseCommit": "63710423ca8ee55f8ccc1443bdbc4af202f42e6d",
+  "cliTree": "8367613065e0a4ae54e6663a786f8b42bb0828c1",
+  "testFile": "tests/export-compatibility-packed.test.mjs",
+  "testSha256": "e5856f19de80fce52febb861d2482dfd4e36f7f001be730fd9b53f3c931ff171",
+  "platform": "Linux x64",
+  "node": "v22.22.1",
+  "exitCode": 0,
+  "passedTests": 1,
+  "filteredTests": 21,
+  "totalSeconds": 95.49,
+  "testsSeconds": 93.21,
+  "publicCliCalls": 12,
+  "callCountSource": "The passing test source awaits twelve public CLI calls; successful Vitest output does not provide separate per-command receipts.",
+  "package": {
+    "name": "@arcshape/cli",
+    "version": "0.4.0",
+    "sha1": "cb62a1f2cac1bf3a518c3b0813c486c77727518b",
+    "bytes": 1094159
+  },
+  "behaviors": [
+    "ProductShape physically absent from installed fixture",
+    "init preserves the user sentinel",
+    "explicit index adds only its declared cache ignore file and index",
+    "citation create returns a current native pin without writing the consumer; marker insertion is explicit test setup",
+    "context, citation verify, strict validation, list/show, impact, folder/snapshot builds and upgrade dry-run preserve the full fixture inventory including the cache",
+    "impact leaves the optional product provider not requested",
+    "upgrade dry-run proposes the documented missing configuration without writing it",
+    "installed package inventory is identical before init and after all commands"
+  ],
+  "previousAttempt": {
+    "exitCode": 1,
+    "reason": "The draft test expected no-op from upgrade although init does not create project configuration. The documented config-creation plan is now asserted; no production code was changed.",
+    "rawLogs": "/home/juan/.cache/arcshape-142-standalone-completion/functional-v1"
+  },
+  "limitations": [
+    "Hosted execution of the expanded test remains pending",
+    "Citation verification establishes a current pin, not navigation freshness",
+    "This functional test does not observe runtime network calls",
+    "Historical Linux network evidence is separate and source-bound",
+    "No latency, human comprehension or stable release pass is claimed"
+  ],
+  "files": [
+    {
+      "path": "argv.txt",
+      "bytes": 278,
+      "sha256": "3efc6714ac61558568e3cd4f2beff259f74a930d8a5d0f6cc857130f7ba9cce0"
+    },
+    {
+      "path": "exit-status.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "source-test-sha256.txt",
+      "bytes": 109,
+      "sha256": "9fd524dc8834ff886f1e7272aaef5778a636fe01969a417ba6df15836e71f50c"
+    },
+    {
+      "path": "stderr.log",
+      "bytes": 457,
+      "sha256": "90fa7e964088a7bfaf6d60a12703d91817b9b49ba624821234618371f9210c9e"
+    },
+    {
+      "path": "stdout.log",
+      "bytes": 714,
+      "sha256": "7c2647bcbee6130fa16dafc540246aa927928157fbc7ee6d8ca33fc0c7dda554"
+    }
+  ]
+}

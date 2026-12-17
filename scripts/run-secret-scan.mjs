@@ -13,11 +13,14 @@ import { execFileSync } from "node:child_process";
 
 const scannerImage = "ghcr.io/trufflesecurity/trufflehog:3.99.2";
 const introductionCommit = "273b3c42bcaf311724371f70a5d2d06dad51fae5";
+const protocolReceiptCommit = "bac062b169fd5d62c254583c9140320181a20838";
 const packageCommit = "c1fa369a101bf5e801c19d2078d8936e0e0755c4";
 const packageSourcePath =
   "packages/cli/assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-16-use-the-technical-context-to-describe-protocols-or-channels.md";
 const packageReportPath =
   "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-16-use-the-technical-context-to-describe-protocols-or-channels.md";
+const protocolReceiptPath =
+  "docs/delivery/epic-129/evidence/standalone-runtime-network-97827b8.json";
 
 const reviewedFindings = [
   {
@@ -61,16 +64,18 @@ function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
-function assertReviewedFile(repositoryRoot, path) {
-  const historicalBytes = gitBytes(repositoryRoot, introductionCommit, path);
+function assertReviewedFile(
+  repositoryRoot,
+  path,
+  introducedAt = introductionCommit,
+) {
+  const historicalBytes = gitBytes(repositoryRoot, introducedAt, path);
   const currentBytes = readFileSync(join(repositoryRoot, path));
-  const historicalBlob = blobAt(repositoryRoot, introductionCommit, path);
+  const historicalBlob = blobAt(repositoryRoot, introducedAt, path);
   const currentBlob = blobForBytes(repositoryRoot, currentBytes);
 
   if (historicalBlob !== currentBlob || !historicalBytes.equals(currentBytes)) {
-    throw new Error(
-      `Reviewed file changed since ${introductionCommit}: ${path}`,
-    );
+    throw new Error(`Reviewed file changed since ${introducedAt}: ${path}`);
   }
 }
 
@@ -112,7 +117,15 @@ export function assertReviewedBlob({
   }
 }
 
-export function loadReviewedFindingTuples(repositoryRoot) {
+function commitsInRange(repositoryRoot, range) {
+  const head = range?.head || "HEAD";
+  const args = ["rev-list", head];
+  if (range?.base) args.push(`^${range.base}`);
+  const output = gitOutput(repositoryRoot, args).trim();
+  return new Set(output ? output.split(/\r?\n/) : []);
+}
+
+export function loadReviewedFindingTuples(repositoryRoot, range) {
   const originalSourceBlob = blobAt(
     repositoryRoot,
     introductionCommit,
@@ -166,7 +179,7 @@ export function loadReviewedFindingTuples(repositoryRoot) {
     );
   }
 
-  return reviewedFindings.map(({ file, line }) => {
+  const packageFindings = reviewedFindings.map(({ file, line }) => {
     assertReviewedFile(repositoryRoot, file);
     return {
       file,
@@ -175,6 +188,36 @@ export function loadReviewedFindingTuples(repositoryRoot) {
       raw: expectedRaw,
     };
   });
+
+  assertReviewedFile(
+    repositoryRoot,
+    protocolReceiptPath,
+    protocolReceiptCommit,
+  );
+  const receiptBytes = gitBytes(
+    repositoryRoot,
+    protocolReceiptCommit,
+    protocolReceiptPath,
+  );
+  const receipt = JSON.parse(receiptBytes.toString("utf8"));
+  const protocolDigest = receipt?.provenance?.protocolSha256;
+  if (!/^[a-f0-9]{64}$/.test(protocolDigest ?? "")) {
+    throw new Error(
+      "Reviewed runtime receipt has no canonical protocol digest",
+    );
+  }
+
+  const expected = [
+    ...packageFindings,
+    {
+      file: protocolReceiptPath,
+      line: 30,
+      commit: protocolReceiptCommit,
+      raw: protocolDigest,
+    },
+  ];
+  const scannedCommits = commitsInRange(repositoryRoot, range);
+  return expected.filter((finding) => scannedCommits.has(finding.commit));
 }
 
 function parseJsonLines(rawOutput) {
@@ -215,7 +258,12 @@ function isReviewedFinding(finding, expected) {
   );
 }
 
-export function classifySecretScan({ rawOutput, exitCode, repositoryRoot }) {
+export function classifySecretScan({
+  rawOutput,
+  exitCode,
+  repositoryRoot,
+  range,
+}) {
   const findings = parseJsonLines(rawOutput);
   if (exitCode === 0 && findings.length === 0)
     return { accepted: true, findingCount: 0 };
@@ -225,8 +273,8 @@ export function classifySecretScan({ rawOutput, exitCode, repositoryRoot }) {
       reason: "scanner exit status is not an allowed result",
     };
 
-  const expected = loadReviewedFindingTuples(repositoryRoot);
-  if (findings.length !== expected.length) {
+  const expected = loadReviewedFindingTuples(repositoryRoot, range);
+  if (expected.length === 0 || findings.length !== expected.length) {
     return {
       accepted: false,
       reason: "finding count differs from the reviewed result",
@@ -365,13 +413,14 @@ async function main() {
       rawOutput,
       exitCode: status,
       repositoryRoot,
+      range,
     });
     if (!result.accepted) throw new Error(result.reason);
     if (result.findingCount === 0)
       console.log("TruffleHog found no findings in the selected Git range.");
     else
       console.log(
-        "TruffleHog reported exactly the two reviewed, unverified package-digest matches.",
+        `TruffleHog reported ${result.findingCount} reviewed, unverified digest match(es).`,
       );
   } finally {
     rmSync(resultDirectory, { recursive: true, force: true });

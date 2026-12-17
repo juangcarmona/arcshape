@@ -1,0 +1,203 @@
+{
+  "schema": "arcshape-hosted-job-receipts/v1",
+  "run": {
+    "repository": "juangcarmona/arcshape",
+    "id": 50020349406,
+    "headSha": "a6f500cead3f3827ff354ad6d79dbde7b9d50273",
+    "conclusion": "failure",
+    "url": "https://github.com/juangcarmona/arcshape/actions/runs/50020349406"
+  },
+  "source": {
+    "cliTree": "8367613065e0a4ae54e6663a786f8b42bb0828c1",
+    "testsSha256": "e5856f19de80fce52febb861d2482dfd4e36f7f001be730fd9b53f3c931ff171"
+  },
+  "packageArtifacts": {
+    "linuxMac": {
+      "sha1": "e15035551aaccc0b0cc778ef9588fb9c72b88402",
+      "size": 1096295
+    },
+    "windows": {
+      "sha1": "6ad9dd5e5ee91408197f4c0fdb05ca5df00c50f3",
+      "size": 1096292
+    }
+  },
+  "jobs": [
+    {
+      "jobId": 154191932482,
+      "name": "Quality / ubuntu-latest / Node 22",
+      "conclusion": "success",
+      "jobUrl": "https://github.com/juangcarmona/arcshape/actions/runs/50020349406/job/154191932482",
+      "osImage": "ubuntu-26.04",
+      "node": "v22.23.5",
+      "npm": "10.9.9",
+      "packageLogLine": "[packed-export package] {\"name\":\"@arcshape/cli\",\"version\":\"0.4.0\",\"shasum\":\"e15035551aaccc0b0cc778ef9588fb9c72b88402\",\"integrity\":\"sha512-swDvZlvWkgxyZ2rE3MWAuzWVu71aKyoIwJ3UUDE2JXzVZguLsF30uxO8KsN4RCh4CdRyIBGD0xEu1Hye2pCxHQ==\",\"size\":1096295,\"platform\":\"linux\",\"architecture\":\"x64\",\"node\":\"v22.23.5\"}",
+      "package": {
+        "name": "@arcshape/cli",
+        "version": "0.4.0",
+        "shasum": "e15035551aaccc0b0cc778ef9588fb9c72b88402",
+        "integrity": "sha512-swDvZlvWkgxyZ2rE3MWAuzWVu71aKyoIwJ3UUDE2JXzVZguLsF30uxO8KsN4RCh4CdRyIBGD0xEu1Hye2pCxHQ==",
+        "size": 1096295,
+        "platform": "linux",
+        "architecture": "x64",
+        "node": "v22.23.5"
+      },
+      "tests": [
+        "Test Files  62 passed (62)",
+        "Tests  731 passed (731)"
+      ]
+    },
+    {
+      "jobId": 154191932380,
+      "name": "Quality / ubuntu-latest / Node 24",
+      "conclusion": "success",
+      "jobUrl": "https://github.com/juangcarmona/arcshape/actions/runs/50020349406/job/154191932380",
+      "osImage": "ubuntu-26.04",
+      "node": "v24.22.3",
+      "npm": "11.19.1",
+      "packageLogLine": "[packed-export package] {\"name\":\"@arcshape/cli\",\"version\":\"0.4.0\",\"shasum\":\"e15035551aaccc0b0cc778ef9588fb9c72b88402\",\"integrity\":\"sha512-swDvZlvWkgxyZ2rE3MWAuzWVu71aKyoIwJ3UUDE2JXzVZguLsF30uxO8KsN4RCh4CdRyIBGD0xEu1Hye2pCxHQ==\",\"size\":1096295,\"platform\":\"linux\",\"architecture\":\"x64\",\"node\":\"v24.22.3\"}",
+      "package": {
+        "name": "@arcshape/cli",
+        "version": "0.4.0",
+        "shasum": "e15035551aaccc0b0cc778ef9588fb9c72b88402",
+        "integrity": "sha512-swDvZlvWkgxyZ2rE3MWAuzWVu71aKyoIwJ3UUDE2JXzVZguLsF30uxO8KsN4RCh4CdRyIBGD0xEu1Hye2pCxHQ==",
+        "size": 1096295,
+        "platform": "linux",
+        "architecture": "x64",
+        "node": "v24.22.3"
+      },
+      "tests": [
+        "Test Files  62 passed (62)",
+        "Tests  731 passed (731)"
+      ]
+    },
+    {
+      "jobId": 154191932501,
+      "name": "Quality / macos-latest / Node 22",
+      "conclusion": "success",
+      "jobUrl": "https://github.com/juangcarmona/arcshape/actions/runs/50020349406/job/154191932501",
+      "osImage": "macos-26-arm64",
+      "node": "v22.23.5",
+      "npm": "10.9.9",
+      "packageLogLine": "[packed-export package] {\"name\":\"@arcshape/cli\",\"version\":\"0.4.0\",\"shasum\":\"e15035551aaccc0b0cc778ef9588fb9c72b88402\",\"integrity\":\"sha512-swDvZlvWkgxyZ2rE3MWAuzWVu71aKyoIwJ3UUDE2JXzVZguLsF30uxO8KsN4RCh4CdRyIBGD0xEu1Hye2pCxHQ==\",\"size\":1096295,\"platform\":\"darwin\",\"architecture\":\"arm64\",\"node\":\"v22.23.5\"}",
+      "package": {
+        "name": "@arcshape/cli",
+        "version": "0.4.0",
+        "shasum": "e15035551aaccc0b0cc778ef9588fb9c72b88402",
+        "integrity": "sha512-swDvZlvWkgxyZ2rE3MWAuzWVu71aKyoIwJ3UUDE2JXzVZguLsF30uxO8KsN4RCh4CdRyIBGD0xEu1Hye2pCxHQ==",
+        "size": 1096295,
+        "platform": "darwin",
+        "architecture": "arm64",
+        "node": "v22.23.5"
+      },
+      "tests": [
+        "Test Files  62 passed (62)",
+        "Tests  731 passed (731)"
+      ]
+    },
+    {
+      "jobId": 154191932313,
+      "name": "Quality / macos-latest / Node 24",
+      "conclusion": "success",
+      "jobUrl": "https://github.com/juangcarmona/arcshape/actions/runs/50020349406/job/154191932313",
+      "osImage": "macos-26-arm64",
+      "node": "v24.23.0",
+      "npm": "11.21.3",
+      "packageLogLine": "[packed-export package] {\"name\":\"@arcshape/cli\",\"version\":\"0.4.0\",\"shasum\":\"e15035551aaccc0b0cc778ef9588fb9c72b88402\",\"integrity\":\"sha512-swDvZlvWkgxyZ2rE3MWAuzWVu71aKyoIwJ3UUDE2JXzVZguLsF30uxO8KsN4RCh4CdRyIBGD0xEu1Hye2pCxHQ==\",\"size\":1096295,\"platform\":\"darwin\",\"architecture\":\"arm64\",\"node\":\"v24.23.0\"}",
+      "package": {
+        "name": "@arcshape/cli",
+        "version": "0.4.0",
+        "shasum": "e15035551aaccc0b0cc778ef9588fb9c72b88402",
+        "integrity": "sha512-swDvZlvWkgxyZ2rE3MWAuzWVu71aKyoIwJ3UUDE2JXzVZguLsF30uxO8KsN4RCh4CdRyIBGD0xEu1Hye2pCxHQ==",
+        "size": 1096295,
+        "platform": "darwin",
+        "architecture": "arm64",
+        "node": "v24.23.0"
+      },
+      "tests": [
+        "Test Files  62 passed (62)",
+        "Tests  731 passed (731)"
+      ]
+    },
+    {
+      "jobId": 154191932516,
+      "name": "Quality / windows-latest / Node 24",
+      "conclusion": "success",
+      "jobUrl": "https://github.com/juangcarmona/arcshape/actions/runs/50020349406/job/154191932516",
+      "osImage": "windows-2025-vs2026",
+      "node": "v24.23.0",
+      "npm": "11.21.3",
+      "packageLogLine": "[packed-export package] {\"name\":\"@arcshape/cli\",\"version\":\"0.4.0\",\"shasum\":\"6ad9dd5e5ee91408197f4c0fdb05ca5df00c50f3\",\"integrity\":\"sha512-SjZPtkz/e2u3syXWghS2KCLDWa8ND64J6F57zmCpzmYZWJCT1pnNiqD2A4wxQcCvL9KYToqlpanX84jU+LLdDA==\",\"size\":1096292,\"platform\":\"win32\",\"architecture\":\"x64\",\"node\":\"v24.23.0\"}",
+      "package": {
+        "name": "@arcshape/cli",
+        "version": "0.4.0",
+        "shasum": "6ad9dd5e5ee91408197f4c0fdb05ca5df00c50f3",
+        "integrity": "sha512-SjZPtkz/e2u3syXWghS2KCLDWa8ND64J6F57zmCpzmYZWJCT1pnNiqD2A4wxQcCvL9KYToqlpanX84jU+LLdDA==",
+        "size": 1096292,
+        "platform": "win32",
+        "architecture": "x64",
+        "node": "v24.23.0"
+      },
+      "tests": [
+        "Test Files  2 passed (2)",
+        "Tests  7 passed | 120 skipped (127)",
+        "Test Files  1 passed (1)",
+        "Tests  22 passed (22)",
+        "Test Files  59 passed | 2 skipped (61)",
+        "Tests  695 passed | 14 skipped (709)"
+      ]
+    },
+    {
+      "jobId": 154191932448,
+      "name": "Quality / windows-latest / Node 22",
+      "conclusion": "failure",
+      "jobUrl": "https://github.com/juangcarmona/arcshape/actions/runs/50020349406/job/154191932448",
+      "osImage": "windows-2025-vs2026",
+      "node": "v22.23.5",
+      "npm": "10.9.9",
+      "packageLogLine": "[packed-export package] {\"name\":\"@arcshape/cli\",\"version\":\"0.4.0\",\"shasum\":\"6ad9dd5e5ee91408197f4c0fdb05ca5df00c50f3\",\"integrity\":\"sha512-SjZPtkz/e2u3syXWghS2KCLDWa8ND64J6F57zmCpzmYZWJCT1pnNiqD2A4wxQcCvL9KYToqlpanX84jU+LLdDA==\",\"size\":1096292,\"platform\":\"win32\",\"architecture\":\"x64\",\"node\":\"v22.23.5\"}",
+      "package": {
+        "name": "@arcshape/cli",
+        "version": "0.4.0",
+        "shasum": "6ad9dd5e5ee91408197f4c0fdb05ca5df00c50f3",
+        "integrity": "sha512-SjZPtkz/e2u3syXWghS2KCLDWa8ND64J6F57zmCpzmYZWJCT1pnNiqD2A4wxQcCvL9KYToqlpanX84jU+LLdDA==",
+        "size": 1096292,
+        "platform": "win32",
+        "architecture": "x64",
+        "node": "v22.23.5"
+      },
+      "tests": [
+        "Test Files  2 passed (2)",
+        "Tests  7 passed | 120 skipped (127)",
+        "Test Files  1 passed (1)",
+        "Tests  22 passed (22)",
+        "Test Files  1 failed | 58 passed | 2 skipped (61)",
+        "Tests  1 failed | 694 passed | 14 skipped (709)"
+      ],
+      "failure": {
+        "summary": [
+          "Test Files  1 failed | 58 passed | 2 skipped (61)",
+          "Tests  1 failed | 694 passed | 14 skipped (709)"
+        ],
+        "details": [
+          "FAIL  tests/export-upgrade-compatibility.test.mjs > architecture exports after the supported upgrade > preserves ADR, Mermaid and navigation mappings after applying the real profile upgrade",
+          "Error: Test timed out in 30000ms.",
+          "If this is a long-running test, pass a timeout value as the last argument or configure it globally with \"testTimeout\".",
+          "\u276f tests/export-upgrade-compatibility.test.mjs:33:3",
+          "31|",
+          "32| describe(\"architecture exports after the supported upgrade\", () => {",
+          "33|   it(\"preserves ADR, Mermaid and navigation mappings after applying th\u2026",
+          "|   ^",
+          "34|     const root = await mkdtemp(join(tmpdir(), \"arcshape-141-upgrade-ex\u2026",
+          "35|     roots.push(root);",
+          "",
+          "\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af[1/1]\u23af"
+        ]
+      }
+    }
+  ],
+  "limits": {
+    "existing": "Five platform jobs passed. Windows Node 22 completed with packed subtests passing; its full suite had one 30s timeout in export-upgrade compatibility. No platform is pending.",
+    "rawLogs": "Full raw job logs were not copied into retained local artifacts; extracted receipt lines and job URLs are retained.",
+    "osImages": "Image families only; exact image build numbers and Linux kernel versions are not retained."
+  }
+}

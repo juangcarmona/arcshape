@@ -1,0 +1,33 @@
+{
+  "kind": "focused functional integration evidence; not hosted or latency qualification",
+  "baseCommit": "a6f500cead3f3827ff354ad6d79dbde7b9d50273",
+  "testPath": "tests/export-upgrade-compatibility.test.mjs",
+  "testSha256": "1ce6960bbd1f9f14fd0f586c858a7ea9e9dcdfdd86b3bcc19d3431a88bffacef",
+  "command": "npm test -- --reporter=verbose --maxWorkers=1 --no-file-parallelism tests/export-upgrade-compatibility.test.mjs",
+  "exitCode": 0,
+  "passed": 3,
+  "vitestDurationSeconds": 12.88,
+  "testDurationMilliseconds": {
+    "obsidian": 2526,
+    "confluenceSingle": 1636,
+    "confluenceIncludedDirectory": 3591
+  },
+  "logs": [
+    {
+      "path": "focused.stdout.log",
+      "bytes": 904,
+      "sha256": "86aba74a781aa0461421aa45d7ef90b0126a85fa8bcc5f57194b11f014380bd9"
+    },
+    {
+      "path": "focused.stderr.log",
+      "bytes": 613,
+      "sha256": "2e02dad09003f579e14676f5242018e79b5f65eeb213ff99f131881f61f34aec"
+    }
+  ],
+  "limits": [
+    "One local Linux/Node22 execution; Windows and the subsequent complete candidate matrix remain unverified.",
+    "Three independent 30-second test ceilings replace one aggregate 30-second ceiling; no product latency target or CI timeout changes.",
+    "The earlier unsupported --minWorkers invocation failed before any test ran; its logs remain in the private evidence directory.",
+    "Timing summaries are emitted only after completed cases; they do not establish which phase timed out in the historical Windows run."
+  ]
+}

@@ -125,10 +125,35 @@ beforeAll(async () => {
   });
 }, 120000);
 afterAll(async () => {
-  await browser?.close();
-  await new Promise((resolve) => (server ? server.close(resolve) : resolve()));
-  if (directory) await rm(directory, { recursive: true, force: true });
+  await runTeardownPhase("close-browser", () => browser?.close());
+  await runTeardownPhase(
+    "close-server",
+    () =>
+      new Promise((resolve) => (server ? server.close(resolve) : resolve())),
+  );
+  if (directory)
+    await runTeardownPhase("remove-temporary-directory", () =>
+      rm(directory, { recursive: true, force: true }),
+    );
 });
+
+async function runTeardownPhase(label, action) {
+  const startedAt = performance.now();
+  process.stderr.write(
+    `[native-diagrams teardown] phase=${label} status=started\n`,
+  );
+  try {
+    await action();
+  } catch (error) {
+    process.stderr.write(
+      `[native-diagrams teardown] phase=${label} status=failed elapsedMs=${Math.round(performance.now() - startedAt)}\n`,
+    );
+    throw error;
+  }
+  process.stderr.write(
+    `[native-diagrams teardown] phase=${label} status=completed elapsedMs=${Math.round(performance.now() - startedAt)}\n`,
+  );
+}
 
 describe("pinned native renderer", () => {
   it("renders converted decision cycles in all orientations and nested boundaries without layout collisions", async () => {
