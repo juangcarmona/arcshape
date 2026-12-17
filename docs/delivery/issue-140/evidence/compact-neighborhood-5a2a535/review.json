@@ -1,0 +1,141 @@
+{
+  "scope": "Small selected neighborhoods only; not dense-graph latency or human comprehension qualification",
+  "baseCommit": "da81a35c287b7d168a77125d6e33f15046bd0c6f",
+  "baseCliTree": "c3a2530d0d051d544079cfc86c534786443d4bb0",
+  "changedRuntimeFile": "packages/cli/src/arc42-site/shell.mjs",
+  "shellSha256": "5a2a535e85e655b3d5c41d1c4309212088e7d246bc6fea97ffa15e12261f9983",
+  "testFile": "tests/architecture-publication.test.mjs",
+  "testSha256": "71e884c2646c3583de33a453da619272b61f31fe3aae026a3da89646b496c6f8",
+  "review": "Sol independently reviewed the final shell and test: READY; AI static review, not human acceptance",
+  "functional": {
+    "argv": "GITHUB_ACTIONS=true PUPPETEER_SKIP_DOWNLOAD=true LD_LIBRARY_PATH=/home/juan/.cache/arcshape-browser-libs/extracted/usr/lib/x86_64-linux-gnu npm test -- tests/architecture-publication.test.mjs -t 'matches the admitted F-CORE graph and excludes consumer bodies in both build modes'",
+    "exitCode": 0,
+    "passedTests": 1,
+    "filteredTests": 19,
+    "totalSeconds": 99.44,
+    "testSeconds": 97.75,
+    "journeys": "Test source awaits four folder/snapshot file/non-root HTTP journeys in each of Chromium and Firefox, including resource failure/retry, pointer, keyboard, touch, appearance and navigation",
+    "geometrySetup": "Current-only lifecycle filter selects the compact case; all relationship sources, relationships and labels are enabled. Prior filter/viewport state is restored after geometry checks. Existing source failure/retry checks run first.",
+    "logLimit": "Successful Vitest output reports the focused test outcome, without individual journey console receipts"
+  },
+  "captures": {
+    "fixture": "Synthetic shipped F-CORE projected into initialized canonical layout; current-only publication. These images do not represent a production adopter or reader study.",
+    "generatedHtmlSha256": "efbedb9ed42060f9df8de255203e0753f81ff3523cd47ec9c680ac7507ab75f5",
+    "geometry": [
+      {
+        "browser": "chromium",
+        "version": "156.0.8078.4",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "nodes": 9,
+        "labels": 36,
+        "allNodesVisible": true,
+        "nodeCollisions": 0,
+        "labelNodeCollisions": 0,
+        "labelCollisions": 0,
+        "pageErrors": []
+      },
+      {
+        "browser": "chromium",
+        "version": "156.0.8078.4",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "nodes": 9,
+        "labels": 36,
+        "allNodesVisible": true,
+        "nodeCollisions": 0,
+        "labelNodeCollisions": 0,
+        "labelCollisions": 0,
+        "pageErrors": []
+      },
+      {
+        "browser": "firefox",
+        "version": "157.0",
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "nodes": 9,
+        "labels": 36,
+        "allNodesVisible": true,
+        "nodeCollisions": 0,
+        "labelNodeCollisions": 0,
+        "labelCollisions": 0,
+        "pageErrors": []
+      },
+      {
+        "browser": "firefox",
+        "version": "157.0",
+        "viewport": {
+          "width": 1920,
+          "height": 1080
+        },
+        "nodes": 9,
+        "labels": 36,
+        "allNodesVisible": true,
+        "nodeCollisions": 0,
+        "labelNodeCollisions": 0,
+        "labelCollisions": 0,
+        "pageErrors": []
+      }
+    ],
+    "screenshots": [
+      {
+        "path": "chromium-1440-authored.png",
+        "bytes": 332789,
+        "sha256": "c399a846061b13f474e043afb278fae8491c7c3bbeb260770ad4a0fa2be93f86"
+      },
+      {
+        "path": "firefox-1920-authored.png",
+        "bytes": 407273,
+        "sha256": "49e73e80850b3dd5a6c696073731063e6954f01a8b17ecd8137bc5002b279838"
+      }
+    ]
+  },
+  "limitations": [
+    "Explicit Grid and larger neighborhoods retain their previous layout.",
+    "Full S/L latency qualification remains open; no speedup is claimed.",
+    "Real-reader study remains 0/6 and stable release remains held."
+  ],
+  "files": [
+    {
+      "path": "chromium-1440-authored.png",
+      "bytes": 332789,
+      "sha256": "c399a846061b13f474e043afb278fae8491c7c3bbeb260770ad4a0fa2be93f86"
+    },
+    {
+      "path": "firefox-1920-authored.png",
+      "bytes": 407273,
+      "sha256": "49e73e80850b3dd5a6c696073731063e6954f01a8b17ecd8137bc5002b279838"
+    },
+    {
+      "path": "functional-argv.txt",
+      "bytes": 280,
+      "sha256": "880b055bbd07f9ca6e3da291e4955643804e0bde0756a5d39553bc253411e0dd"
+    },
+    {
+      "path": "functional-exit-status.txt",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "functional-source-test-sha256.txt",
+      "bytes": 210,
+      "sha256": "9720ec8cf478e231289a855f218589626b489d3fd16ab3f1ebd86a648532b2f8"
+    },
+    {
+      "path": "functional-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "functional-stdout.log",
+      "bytes": 414,
+      "sha256": "082486a4c5aac316d36c9b28f4b0382f7472e0c7bf51d2eedd0ae9773148507a"
+    }
+  ]
+}

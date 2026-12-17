@@ -1355,6 +1355,40 @@ const script = String.raw`
         });
         if (centerId) positions[centerId] = { x: graphWidth / 2, y: graphHeight / 2 };
       }
+      var compactSelectedNeighborhood = state.layout === 'neighborhood' && selectedId && visible.length <= 9 && positions[selectedId];
+      if (compactSelectedNeighborhood) {
+        var compactSideGap = 300; var compactRowGap = 152;
+        graphHeight = Math.max(280, compactRowGap * 2 + 134);
+        canvas.style.minHeight = graphHeight + 'px';
+        var perimeter = [
+          { x: -1, y: -1 }, { x: 0, y: -1 }, { x: 1, y: -1 }, { x: 1, y: 0 },
+          { x: 1, y: 1 }, { x: 0, y: 1 }, { x: -1, y: 1 }, { x: -1, y: 0 },
+        ];
+        var compactPositions = {}; var occupiedSlots = new Set();
+        var placeCompactNeighbor = function (node, preferredSlots) {
+          var slot = preferredSlots.find(function (index) { return !occupiedSlots.has(index); });
+          if (slot === undefined) return;
+          occupiedSlots.add(slot);
+          compactPositions[node.id] = {
+            x: graphWidth / 2 + perimeter[slot].x * compactSideGap,
+            y: graphHeight / 2 + perimeter[slot].y * compactRowGap,
+          };
+        };
+        var outgoingSlots = [3, 2, 4, 1, 5, 0, 6, 7];
+        var incomingSlots = [7, 0, 6, 1, 5, 2, 4, 3];
+        visible.forEach(function (node) {
+          if (node.id === selectedId) return;
+          var direction = authoredDirections.get(node.id);
+          if (direction === 1) placeCompactNeighbor(node, outgoingSlots);
+          else if (direction === -1) placeCompactNeighbor(node, incomingSlots);
+        });
+        visible.forEach(function (node) {
+          if (node.id !== selectedId && !compactPositions[node.id])
+            placeCompactNeighbor(node, [0, 1, 2, 3, 4, 5, 6, 7]);
+        });
+        compactPositions[selectedId] = { x: graphWidth / 2, y: graphHeight / 2 };
+        positions = compactPositions;
+      }
       var nodeById = PUBLICATION_INDEX.nodeById;
       var edgeGroups = new Map();
       visibleEdges.forEach(function (edge, index) {
@@ -1409,18 +1443,37 @@ const script = String.raw`
         var width = Math.max(40, String(edge.relation).length * 7.4 + 10); var height = 24;
         var chosen = null;
         var labelOffsets = [];
-        // Keep placement search bounded to twelve rings around this relation's curve.
-        for (var radius = 24; radius <= 288; radius += 24) {
+        if (compactSelectedNeighborhood) labelOffsets.push([0, 0]);
+        // Keep large-layout placement bounded to twelve rings; compact layouts can use their wider side margins.
+        var maxLabelRadius = compactSelectedNeighborhood ? Math.ceil(graphWidth / 48) * 24 : 288;
+        for (var radius = 24; radius <= maxLabelRadius; radius += 24) {
           labelOffsets.push([0, -radius], [radius, -radius], [radius, 0], [radius, radius], [0, radius], [-radius, radius], [-radius, 0], [-radius, -radius]);
         }
+        var tryLabelOffset = function (offset) {
+          var x = midpoint.x + offset[0];
+          var y = midpoint.y + offset[1];
+          if (x < width / 2 + 5 || x > graphWidth - width / 2 - 5 || y < height / 2 + 5 || y > graphHeight - height / 2 - 5) return;
+          var box = { left: x - width / 2, right: x + width / 2, top: y - height / 2, bottom: y + height / 2 };
+          var hitsNode = hasCollision(nodeCollisionCells, box, 4);
+          var hitsLabel = hasCollision(labelCollisionCells, box, 4);
+          if (!hitsNode && !hitsLabel) chosen = { x: x, y: y, box: box };
+        };
         for (var candidate = 0; candidate < labelOffsets.length && !chosen; candidate += 1) {
-            var x = midpoint.x + labelOffsets[candidate][0];
-            var y = midpoint.y + labelOffsets[candidate][1];
-            if (x < width / 2 + 5 || x > graphWidth - width / 2 - 5 || y < height / 2 + 5 || y > graphHeight - height / 2 - 5) continue;
-            var box = { left: x - width / 2, right: x + width / 2, top: y - height / 2, bottom: y + height / 2 };
-            var hitsNode = hasCollision(nodeCollisionCells, box, 4);
-            var hitsLabel = hasCollision(labelCollisionCells, box, 4);
-            if (!hitsNode && !hitsLabel) { chosen = { x: x, y: y, box: box }; }
+          tryLabelOffset(labelOffsets[candidate]);
+        }
+        if (!chosen && compactSelectedNeighborhood) {
+          var gridOffsets = [];
+          for (var gridY = Math.ceil((height / 2 + 5) / 24) * 24; gridY <= graphHeight - height / 2 - 5; gridY += 24) {
+            for (var gridX = Math.ceil((width / 2 + 5) / 24) * 24; gridX <= graphWidth - width / 2 - 5; gridX += 24) {
+              gridOffsets.push([gridX - midpoint.x, gridY - midpoint.y]);
+            }
+          }
+          gridOffsets.sort(function (left, right) {
+            return (left[0] * left[0] + left[1] * left[1]) - (right[0] * right[0] + right[1] * right[1]);
+          });
+          for (var gridCandidate = 0; gridCandidate < gridOffsets.length && !chosen; gridCandidate += 1) {
+            tryLabelOffset(gridOffsets[gridCandidate]);
+          }
         }
         if (!chosen) chosen = { x: midpoint.x, y: midpoint.y - 100, box: { left: midpoint.x - width / 2, right: midpoint.x + width / 2, top: midpoint.y - 110, bottom: midpoint.y - 90 } };
         addCollisionBox(labelCollisionCells, chosen.box);

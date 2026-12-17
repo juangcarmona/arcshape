@@ -4514,6 +4514,165 @@ async function verifyExplorerInteractions(
       expect(unitRequests).toBe(2);
     }
 
+    const relationshipsSelect = page.getByRole("combobox", {
+      name: "Relationships",
+    });
+    const labelsSelect = page.getByRole("combobox", { name: "Labels" });
+    const previousRelationships = await relationshipsSelect.inputValue();
+    const previousLabels = await labelsSelect.inputValue();
+    const previousStatuses = await page
+      .locator("#explorer-status-filter input")
+      .evaluateAll((inputs) =>
+        inputs.map((input) => ({ value: input.value, checked: input.checked })),
+      );
+    await setExplorerFilter("#explorer-status-filter", "current", true);
+    for (const status of previousStatuses) {
+      if (status.value !== "current")
+        await setExplorerFilter("#explorer-status-filter", status.value, false);
+    }
+    await relationshipsSelect.selectOption("all");
+    await labelsSelect.selectOption("all");
+    const settleExplorerLayout = () =>
+      page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+    const selectedNeighborhoodGeometry = () =>
+      page.evaluate(() => {
+        const center = document.querySelector(".explorer-center");
+        const canvas = document.querySelector(".explorer-canvas");
+        const intersect = (first, second) => ({
+          left: Math.max(first.left, second.left),
+          right: Math.min(first.right, second.right),
+          top: Math.max(first.top, second.top),
+          bottom: Math.min(first.bottom, second.bottom),
+        });
+        const clientBounds = (element) => {
+          const rect = element.getBoundingClientRect();
+          return {
+            left: rect.left + element.clientLeft,
+            right: rect.left + element.clientLeft + element.clientWidth,
+            top: rect.top + element.clientTop,
+            bottom: rect.top + element.clientTop + element.clientHeight,
+          };
+        };
+        const visibleBounds = [
+          { left: 0, right: innerWidth, top: 0, bottom: innerHeight },
+          clientBounds(center),
+          clientBounds(canvas),
+        ].reduce(intersect);
+        const rectangles = [
+          ...document.querySelectorAll(".explorer-node rect"),
+        ].map((node) => {
+          const rect = node.getBoundingClientRect();
+          return {
+            left: rect.left,
+            right: rect.right,
+            top: rect.top,
+            bottom: rect.bottom,
+          };
+        });
+        const overlaps = (first, second) =>
+          first.left < second.right &&
+          first.right > second.left &&
+          first.top < second.bottom &&
+          first.bottom > second.top;
+        const nodeOverlapCount = rectangles.reduce(
+          (count, rect, index) =>
+            count +
+            rectangles.slice(index + 1).filter((other) => overlaps(rect, other))
+              .length,
+          0,
+        );
+        const visibleLabels = [
+          ...document.querySelectorAll(".explorer-edge-label:not(.is-hidden)"),
+        ].filter((label) => {
+          const style = getComputedStyle(label);
+          return style.display !== "none" && style.visibility !== "hidden";
+        });
+        const labelNodeOverlapCount = visibleLabels.reduce((count, label) => {
+          const rect = label.getBoundingClientRect();
+          const stroke = parseFloat(getComputedStyle(label).strokeWidth) || 0;
+          const paintedBounds = {
+            left: rect.left - stroke / 2,
+            right: rect.right + stroke / 2,
+            top: rect.top - stroke / 2,
+            bottom: rect.bottom + stroke / 2,
+          };
+          return (
+            count +
+            rectangles.filter((node) => overlaps(paintedBounds, node)).length
+          );
+        }, 0);
+        return {
+          nodeCount: rectangles.length,
+          selectedId:
+            document.querySelector(".explorer-node.is-selected")?.dataset.id ??
+            null,
+          allNodesInsideVisibleBounds: rectangles.every(
+            (rect) =>
+              rect.left >= visibleBounds.left &&
+              rect.right <= visibleBounds.right &&
+              rect.top >= visibleBounds.top &&
+              rect.bottom <= visibleBounds.bottom,
+          ),
+          nodeOverlapCount,
+          visibleEdgeCount: document.querySelectorAll(
+            ".explorer-edge:not(.is-hidden)",
+          ).length,
+          visibleLabelCount: visibleLabels.length,
+          labelNodeOverlapCount,
+        };
+      });
+    const assertSelectedNeighborhoodGeometry = async (viewport) => {
+      await settleExplorerLayout();
+      const geometry = await selectedNeighborhoodGeometry();
+      expect(
+        geometry.nodeCount,
+        `${viewport} selected node count`,
+      ).toBeGreaterThan(1);
+      expect(
+        geometry.nodeCount,
+        `${viewport} selected node count`,
+      ).toBeLessThanOrEqual(9);
+      expect(geometry.selectedId, `${viewport} selected node`).toBe(
+        "arcshape:IF-RESERVE",
+      );
+      expect(
+        geometry.allNodesInsideVisibleBounds,
+        `${viewport} node clipping`,
+      ).toBe(true);
+      expect(geometry.nodeOverlapCount, `${viewport} node overlap`).toBe(0);
+      expect(
+        geometry.visibleLabelCount,
+        `${viewport} visible labels`,
+      ).toBeGreaterThan(0);
+      expect(geometry.visibleLabelCount, `${viewport} edge labels`).toBe(
+        geometry.visibleEdgeCount,
+      );
+      expect(
+        geometry.labelNodeOverlapCount,
+        `${viewport} label-node overlap`,
+      ).toBe(0);
+    };
+    try {
+      await assertSelectedNeighborhoodGeometry("1440x900");
+      await page.setViewportSize({ width: 1920, height: 1080 });
+      await assertSelectedNeighborhoodGeometry("1920x1080");
+    } finally {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await relationshipsSelect.selectOption(previousRelationships);
+      await labelsSelect.selectOption(previousLabels);
+      for (const status of previousStatuses)
+        await setExplorerFilter(
+          "#explorer-status-filter",
+          status.value,
+          status.checked,
+        );
+      await settleExplorerLayout();
+    }
     const keyboardNode = page.locator(".explorer-node").first();
     const selectedId = await keyboardNode.getAttribute("data-id");
     await keyboardNode.focus();

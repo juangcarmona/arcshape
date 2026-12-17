@@ -36,6 +36,8 @@ Build adjacency once from the published edges, including authored/derived proven
 
 Use native SVG/DOM with safely assigned text and attributes. Label arrow direction and relation type. Composition, runtime and deployment have distinct line/shape cues and an explicit legend; native/Mermaid diagrams remain separate authored views. Reuse reader surface/text/border/focus tokens. Neon is a relation highlight, not lifecycle or approval color. Hover/focus previews adjacency without loading bodies; activation persists selected identity. Pointer leave restores the current selection. Dim unrelated surfaces without opacity that destroys text/focus contrast. Do not render every large-graph node as the initial view.
 
+For a selected neighborhood of up to nine artifacts, place the selected artifact in the center and its neighbors in distinct surrounding slots. Authored incoming and outgoing relationships guide slot preference without giving position a semantic meaning. Leave room for node outlines and captions. Search near each relation first, then use a bounded canvas grid when the local caption positions are occupied. Every candidate uses the same node, caption and boundary collision checks. Explicit Grid layout and larger neighborhoods retain their existing placement. Check the actual visible desktop area and rendered captions; a screenshot of this small example does not qualify dense-graph latency.
+
 <!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
 
