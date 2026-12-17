@@ -10,6 +10,15 @@ This case uses the product's actual architecture documentation and source code. 
 
 The proposed review policy is [CHG-OWNER-ARCHITECTURE-REVIEW](../../product/changes/active/chg-owner-architecture-review/change.md). It remains a draft; the accepted six-reader requirement remains unchanged until that Product Change is approved and applied. One owner's two perspectives are not six independent readers.
 
+## Prepared build
+
+Use the [real-case evidence and desktop captures](evidence/self-architecture/README.md), built from source `f13387685ab31d0a88406de13bec310465152001`.
+
+- [Open the Explorer](http://192.168.0.3:8842/#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark).
+- [Open the portable snapshot](http://192.168.0.3:8842/arcshape-architecture.html#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark).
+
+Both addresses require the same LAN or VPN as the review machine. The prepared entry shows seven nodes and seven authored relations around the query interface. Use **Overview** for the orientation route; use the selected artifact and the recorded commands for the technical route. The initial focused view avoids displaying all 62 relations at once. The review server additionally serves the 34 published Markdown sources from the exact build revision; the evidence records the stock reader’s source-link publication limitation.
+
 ## Case and source authority
 
 Start at the generated reader's **Overview**, then **Artifacts**. The source is [ArcShape's architecture](../../architecture/README.md), using its existing twelve arc42 sections. Product intent is in [the product definition](../../product/model/); architecture explains implementation. The graph is derived from typed Markdown relations. Native diagram bundles and their gallery remain a separate diagram representation; Brisa gallery examples are not ArcShape components.

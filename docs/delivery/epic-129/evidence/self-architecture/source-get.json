@@ -1,0 +1,213 @@
+{
+  "schema": "arcshape/review-server-source-check-v1",
+  "sourceCommit": "f13387685ab31d0a88406de13bec310465152001",
+  "serverHelperSha256": "ed78e1ef1898476acd0a47a78ab6b1ef8fc461e19e6d798f15bd805a1f7736ba",
+  "scope": "Review server helper serves immutable Git bytes for exactly the 34 published source paths; this is not stock package output.",
+  "checks": [
+    {
+      "source": "docs/architecture/01-introduction-and-goals/README.md",
+      "status": 200,
+      "sha256": "c200db5b66dd77b6ffc470f499abe177a12d4d6fb9ab56934301c867ed65532c",
+      "bytes": 3467
+    },
+    {
+      "source": "docs/architecture/02-constraints/README.md",
+      "status": 200,
+      "sha256": "e273bd661b6be444b106ab4dd107dca1b874458e2972f6fc279d2672632da36b",
+      "bytes": 1791
+    },
+    {
+      "source": "docs/architecture/03-context-and-scope/CTX-ARCSHAPE.md",
+      "status": 200,
+      "sha256": "7b24c0c736663f505fb8bb18415ae44d2ee05475defc64de1b483263093f9b2d",
+      "bytes": 1147
+    },
+    {
+      "source": "docs/architecture/03-context-and-scope/README.md",
+      "status": 200,
+      "sha256": "06a51f6180f9d7475d4edb1129cef0160b54bd19038b1e1794d2f5700d452d91",
+      "bytes": 2557
+    },
+    {
+      "source": "docs/architecture/03-context-and-scope/STK-MAINTAINER.md",
+      "status": 200,
+      "sha256": "c4ca12249e6e910b2d3028a9e63099966f2117abf60f90827018e36b2448a10e",
+      "bytes": 586
+    },
+    {
+      "source": "docs/architecture/04-solution-strategy/README.md",
+      "status": 200,
+      "sha256": "8c641e7dda9cdf118fa826b97a5010128dcfc1fd0430012e78433a9d28920aff",
+      "bytes": 2954
+    },
+    {
+      "source": "docs/architecture/05-building-block-view/BLK-CITATIONS.md",
+      "status": 200,
+      "sha256": "4ee1426608524819b19a7675ca107ed6219898960c8914f9abb2601f156c8291",
+      "bytes": 843
+    },
+    {
+      "source": "docs/architecture/05-building-block-view/BLK-CLI.md",
+      "status": 200,
+      "sha256": "7f389980ceb7a6baede42097cb8c60823c2f533749c965c54863e50cec7fa030",
+      "bytes": 581
+    },
+    {
+      "source": "docs/architecture/05-building-block-view/BLK-GRAPH.md",
+      "status": 200,
+      "sha256": "5d7dcce6d0550e35ce73782f1b88faaee686d74ecf74ec3b8a39d2afda1c0724",
+      "bytes": 860
+    },
+    {
+      "source": "docs/architecture/05-building-block-view/BLK-QUERIES.md",
+      "status": 200,
+      "sha256": "7cdb783a9373be6cb3864f90625094b21507e65e9f39bdcc5f572eaf43f0ce4e",
+      "bytes": 681
+    },
+    {
+      "source": "docs/architecture/05-building-block-view/BLK-READER.md",
+      "status": 200,
+      "sha256": "00aa376a2cb1edd0e3a35aad57d464d072f366527f07340d78d147aec675214e",
+      "bytes": 792
+    },
+    {
+      "source": "docs/architecture/05-building-block-view/BLK-UPGRADE.md",
+      "status": 200,
+      "sha256": "4e032a316ba40b0324272e370a5b642e203b613220372411263167d9d90ca25c",
+      "bytes": 683
+    },
+    {
+      "source": "docs/architecture/05-building-block-view/CONN-CLI-QUERY.md",
+      "status": 200,
+      "sha256": "52fc20968b2a20aa3b6683aa26c1e325a5cac21aa5155b8f7f9840ef11c30064",
+      "bytes": 620
+    },
+    {
+      "source": "docs/architecture/05-building-block-view/CONN-QUERY-GRAPH.md",
+      "status": 200,
+      "sha256": "45baa72c16724c2b061c99bd5977a45f9816c8750b3fd56eee698fafe871fb70",
+      "bytes": 761
+    },
+    {
+      "source": "docs/architecture/05-building-block-view/IF-ARCH-QUERIES.md",
+      "status": 200,
+      "sha256": "54ccf147b695e136b279d4d93c99531f885addccf10baf56121f8cc978ed3eae",
+      "bytes": 821
+    },
+    {
+      "source": "docs/architecture/05-building-block-view/README.md",
+      "status": 200,
+      "sha256": "6eaeebb09554c6433e51c08744f1d359df92729152847aa93bd775c41b9c5a23",
+      "bytes": 7347
+    },
+    {
+      "source": "docs/architecture/06-runtime-view/README.md",
+      "status": 200,
+      "sha256": "fe19f9360607ffd15db4f8f1f17640b69510c21373a43a857f3c377fa30ef68c",
+      "bytes": 7319
+    },
+    {
+      "source": "docs/architecture/06-runtime-view/RUN-SELECT-ARCHITECTURE.md",
+      "status": 200,
+      "sha256": "8d702a17ae69078a295602a97620f863c3a7e742a0e2881b897fd56ea33717fb",
+      "bytes": 824
+    },
+    {
+      "source": "docs/architecture/06-runtime-view/VIEW-QUERY-RUNTIME.md",
+      "status": 200,
+      "sha256": "12e9d64607967ef4df7c5bc8f9313575f606fea35ff5d78ea6dff2e28d90d3d0",
+      "bytes": 837
+    },
+    {
+      "source": "docs/architecture/07-deployment-view/README.md",
+      "status": 200,
+      "sha256": "ec18ac456365dd378577a940be283b5202dbd0be5068e6d01d653a5d129a5d8b",
+      "bytes": 2857
+    },
+    {
+      "source": "docs/architecture/08-crosscutting-concepts/artifact-contract.md",
+      "status": 200,
+      "sha256": "afaa4ade070512ea3a330d2884a0d5a6d5593f2c2a980941e5c41d74fdb9e7ca",
+      "bytes": 28158
+    },
+    {
+      "source": "docs/architecture/08-crosscutting-concepts/diagram-gallery.md",
+      "status": 200,
+      "sha256": "991a07542b0d1e4ac18a568f029853b40a604500b8dd556acb9117562673ce06",
+      "bytes": 1952
+    },
+    {
+      "source": "docs/architecture/08-crosscutting-concepts/README.md",
+      "status": 200,
+      "sha256": "0e1cb3f1a9677c063d58b5852e48a79c963b6e15820b7ad85e246e0331a085e7",
+      "bytes": 4908
+    },
+    {
+      "source": "docs/architecture/09-architecture-decisions/ADR-0001-colocate-adrs-with-architecture-section-09.md",
+      "status": 200,
+      "sha256": "00b5de1844d3beddb5b778451fada54b573a5c66b8e2b7733b78b2d7421a1cad",
+      "bytes": 2358
+    },
+    {
+      "source": "docs/architecture/09-architecture-decisions/ADR-0002-isolate-native-diagram-viewers.md",
+      "status": 200,
+      "sha256": "167c78188186dd4760a7d5eadcd27429a914d7730f694cea5dba4fc403a64027",
+      "bytes": 2901
+    },
+    {
+      "source": "docs/architecture/09-architecture-decisions/ADR-0003-enhance-mermaid-with-native-diagrams.md",
+      "status": 200,
+      "sha256": "d1bd0467656c94d3062d6bdb1d23a2cdc8aff2d549a98c4e6a4ccd8346cdcbb2",
+      "bytes": 5245
+    },
+    {
+      "source": "docs/architecture/09-architecture-decisions/ADR-0004-publish-portable-png-previews.md",
+      "status": 200,
+      "sha256": "8be6445a23cd11b4f3d83884c2bdc4f716d6c38d155b71f1e386a11eae7d964f",
+      "bytes": 2734
+    },
+    {
+      "source": "docs/architecture/09-architecture-decisions/README.md",
+      "status": 200,
+      "sha256": "51f40596047259cb9463da96a9529a46b384e59c4c3091995afd0dfa62fdb87b",
+      "bytes": 1245
+    },
+    {
+      "source": "docs/architecture/10-quality-requirements/QSC-SELECTED-ARCHITECTURE.md",
+      "status": 200,
+      "sha256": "d31f1c3db328bdbc5d807b3fc503fb898a661cd739e7debdbc407575c22d14b5",
+      "bytes": 1020
+    },
+    {
+      "source": "docs/architecture/10-quality-requirements/README.md",
+      "status": 200,
+      "sha256": "93f6913ebba6962768479dfb16d57331a2d58ef50a8f7f9e084ce759a971aa63",
+      "bytes": 3178
+    },
+    {
+      "source": "docs/architecture/11-risks-and-technical-debt/README.md",
+      "status": 200,
+      "sha256": "cc004c81f79df55d16846f14092672aa53660a5159b715c336ecb45fc995d52f",
+      "bytes": 4282
+    },
+    {
+      "source": "docs/architecture/11-risks-and-technical-debt/RISK-SOURCE-DRIFT.md",
+      "status": 200,
+      "sha256": "a028262b834372f8f1b87a4b11737c8da8e1aaebd27056db5238061921039583",
+      "bytes": 819
+    },
+    {
+      "source": "docs/architecture/12-glossary/README.md",
+      "status": 200,
+      "sha256": "59edf9ebb60af888326b2619ae4cb9178278aa62dd83ef4b099afd339f28518b",
+      "bytes": 1300
+    },
+    {
+      "source": "docs/architecture/README.md",
+      "status": 200,
+      "sha256": "619a5b5b8f3a6e9f780cca30da2d4bc50901f7dbd4195f20fe941493f98b4024",
+      "bytes": 1153
+    }
+  ],
+  "stockReaderLimitation": "Open source uses a repository-relative .md path absent from ordinary generated folder output; plain static review server returned404. Runtime fix pending."
+}
