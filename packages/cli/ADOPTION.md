@@ -68,13 +68,14 @@ npx arcshape citations verify --format text
 For a focused review, discover metadata first and read only the selected artifact and bounded decision context:
 
 ```sh
+npx arcshape index
 npx arcshape artifacts list --type architecture-decision --status current --limit 20 --format json
 npx arcshape artifacts show ADR-0002 --format json
 npx arcshape context --id ADR-0002 --purpose decision --depth 1 --max-bytes 16384 --format json
 npx arcshape impact --id ADR-0002 --direction both --depth 1 --format json
 ```
 
-`ADR-0002` is an example ID; replace it with an ID returned for your repository. Listing and showing artifacts are native, read-only operations. Decision context is byte-bounded and reports unresolved evidence or incomplete coverage instead of treating a selected item as complete. Impact explains bounded structural paths; it is not approval or semantic validation. For an authored proposal directory, validate its read-only overlay with `npx arcshape validate --strict --proposal docs/proposals --format json`. Use the actual guarded base when a proposal replaces or removes an existing identity; see the [query reference](README.md#get-started) and [proposal validation details](README.md#architecture-validation) for filters, limits and `--expect-base` syntax.
+`index` builds the disposable graph cache; authored Markdown remains canonical. `ADR-0002` is an example ID; replace it with an ID returned for your repository. Listing and showing artifacts are native, read-only operations. Decision context is byte-bounded and reports unresolved evidence or incomplete coverage instead of treating a selected item as complete. Impact explains bounded structural paths; it is not approval or semantic validation. For an authored proposal directory, validate its read-only overlay with `npx arcshape validate --strict --proposal docs/proposals --format json`. If the selected proposal has ProductShape citations and the provider is already permitted in `.arcshape/config.yaml`, request that optional check explicitly with `npx arcshape validate --strict --proposal docs/proposals --citations --format json`. Use the actual guarded base when a proposal replaces or removes an existing identity; see the [query reference](README.md#get-started) and [proposal validation details](README.md#architecture-validation) for filters, limits and `--expect-base` syntax.
 
 Strict validation checks structure, local links and native `arcshape:cite` content pins. A pin reports matching content identity, not correctness or approval. ProductShape is optional. If the repository has enabled the provider, request it explicitly:
 
