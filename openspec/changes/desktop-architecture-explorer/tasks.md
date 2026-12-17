@@ -27,6 +27,7 @@
 
 - [x] 3.1 Implement deterministic adjacency/layout from the admitted graph and a useful initial subset within 120 nodes/300 edges; verify source parity, runtime/composition/deployment labels/directions, hidden/filtered counts and expansion without impact-completeness claims.
 - [x] 3.2 Implement neon adjacency preview for pointer/focus and persistent click/tap selection; document relation cues and verify equivalent neighbors through pointer, keyboard, touch and the complete text relation list without new body requests on preview.
+- [ ] 3.3 Reuse immutable publication lookups and one bounded filtered-graph view for identical publication/filter state; verify filter changes and reselection preserve graph order, caps and demand-loaded source behavior.
 
 ## 4. Connect detail, authority and navigation
 
