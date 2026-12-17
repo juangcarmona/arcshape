@@ -1,0 +1,68 @@
+{
+  "repository": { "fullName": "juangcarmona/arcshape", "id": 1421716074 },
+  "reviewedHead": "f2c4973a5db589b6fc4ff7b73cae53a6f4e5300b",
+  "pullRequest": "https://github.com/juangcarmona/arcshape/pull/152",
+  "merge": "b4b03b82dcdd8638401ad5219e9b57f085dd2326",
+  "reviewedAndMergedTree": "dc7b141fad2816181b8d0d86afbb052998486aa5",
+  "ci": "https://github.com/juangcarmona/arcshape/actions/runs/49916952429",
+  "qualityJobs": [
+    {
+      "platform": "ubuntu-latest",
+      "node": "22.24.0",
+      "job": 153845094888,
+      "passed": 716,
+      "files": 62
+    },
+    {
+      "platform": "ubuntu-latest",
+      "node": "24.24.0",
+      "job": 153845094524,
+      "passed": 716,
+      "files": 62
+    },
+    {
+      "platform": "windows-2025-vs2026",
+      "node": "22.24.0",
+      "job": 153845094781,
+      "earlyRegressions": 7,
+      "packedPassed": 19,
+      "remainingPassed": 683,
+      "remainingSkipped": 14
+    },
+    {
+      "platform": "windows-2025-vs2026",
+      "node": "24.23.0",
+      "job": 153845094688,
+      "earlyRegressions": 7,
+      "packedPassed": 19,
+      "remainingPassed": 683,
+      "remainingSkipped": 14
+    },
+    {
+      "platform": "macos-26-arm64",
+      "node": "22.23.5",
+      "job": 153865781376,
+      "passed": 716,
+      "files": 62
+    },
+    {
+      "platform": "macos-26-arm64",
+      "node": "24.23.0",
+      "job": 153865781534,
+      "passed": 716,
+      "files": 62
+    }
+  ],
+  "jobEvidence": "Each job is available under the CI URL followed by /job/<job>. Root inspected the completed logs and results. The seven Windows early cases repeat cases in the remaining suite and are not added to the unique test total. Skips, including package-smoke on Windows, are unqualified.",
+  "runnerRetry": "The first two macOS jobs never acquired runners. Retrying failed jobs retained successful platform results; both replacement ARM64 jobs ran the full suite and passed. No fallback runner, weaker gate or changed source was used.",
+  "otherRequiredChecks": "Product model, Secrets scan, Dependency audit, Analyze (javascript-typescript), SBOM and license policy all passed at the exact reviewed head. All review threads were resolved before merge; Sol's source review remains bound to that head.",
+  "nativeAndCitationEvidence": "recovery-cache-013b8e8/review.json records the strict changed-native checks and 644 current OpenSpec citations; it retains its actual earlier execution revisions and unchanged CLI-tree binding.",
+  "postMerge": {
+    "releaseRun": 49925772460,
+    "publisherJob": 153876187365,
+    "publisherConclusion": "skipped",
+    "versionPackagesPR": 146,
+    "versionPackagesState": "open, unmerged, no auto-merge"
+  },
+  "limits": "Required PR checks and exact merge-tree identity are verified. Post-merge CI is separate and still running at this checkpoint. This does not qualify performance targets, every skipped platform case, all epic acceptance or six real-reader sessions; no stable package was published."
+}

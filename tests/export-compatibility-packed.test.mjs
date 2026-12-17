@@ -418,6 +418,7 @@ describe("packed export compatibility", () => {
             "node_modules/\n.arcshape/cache/\n",
           );
           git(["init", "--quiet"]);
+          disableAutomaticGitMaintenance(git);
           git(["config", "user.name", "ArcShape Test"]);
           git(["config", "user.email", "test@example.invalid"]);
           git(["add", "--all"]);
@@ -1024,6 +1025,7 @@ describe("packed export compatibility", () => {
             stdio: ["ignore", "pipe", "pipe"],
           });
         git(["init", "--quiet"]);
+        disableAutomaticGitMaintenance(git);
         git(["config", "user.name", "ArcShape Test"]);
         git(["config", "user.email", "test@example.invalid"]);
         await writeFile(join(root, ".gitignore"), ".ignored-local.md\n");
@@ -1228,6 +1230,7 @@ describe("packed export compatibility", () => {
           ".ignored-local.md\n.arcshape/cache/\n",
         );
         git(["init", "--quiet"]);
+        disableAutomaticGitMaintenance(git);
         git(["config", "user.name", "ArcShape Test"]);
         git(["config", "user.email", "test@example.invalid"]);
         git(["add", "--all"]);
@@ -3075,6 +3078,12 @@ async function expectByteInventory(root, expected, excludedPaths = []) {
     expect(actual.get(path), `unchanged adopter bytes: ${path}`).toEqual(
       content,
     );
+}
+
+function disableAutomaticGitMaintenance(git) {
+  // Recursive fixture inventories can otherwise race Git's transient lockfiles.
+  git(["config", "--local", "gc.auto", "0"]);
+  git(["config", "--local", "maintenance.auto", "false"]);
 }
 
 async function writeInvocationRecordingProvider(root) {
