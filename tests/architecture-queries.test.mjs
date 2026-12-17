@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -80,13 +80,18 @@ const atomicReplacementCases = (
 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "arcshape-query-"));
-  await mkdir(join(root, "docs/architecture/f-core"), { recursive: true });
-  await cp(
-    join(example, "artifacts"),
-    join(root, "docs/architecture/f-core/artifacts"),
-    { recursive: true },
-  );
-  return root;
+  try {
+    await mkdir(join(root, "docs/architecture/f-core"), { recursive: true });
+    await cp(
+      join(example, "artifacts"),
+      join(root, "docs/architecture/f-core/artifacts"),
+      { recursive: true },
+    );
+    return root;
+  } catch (error) {
+    await rm(root, { recursive: true, force: true }).catch(() => {});
+    throw error;
+  }
 }
 
 async function fileSnapshot(root, directory = "") {
@@ -905,13 +910,33 @@ describe("bounded architecture queries", () => {
     }
   });
 
-  it("retries when config or consumer inventory changes between observations", async () => {
-    for (const change of [
-      "config-bytes",
-      "consumer-added",
-      "consumer-removed",
-    ]) {
-      const root = await fixture();
+  describe("config and consumer inventory retry isolation", () => {
+    let pendingRetryCase;
+
+    afterEach(async () => {
+      const currentCase = pendingRetryCase;
+      if (currentCase) await currentCase.catch(() => {});
+      if (pendingRetryCase === currentCase) pendingRetryCase = null;
+    });
+
+    it.each(["config-bytes", "consumer-added", "consumer-removed"])(
+      "retries when config or consumer inventory changes between observations (%s)",
+      async (change) => {
+        const casePromise = runConfigConsumerInventoryRetryCase(change);
+        pendingRetryCase = casePromise;
+        await casePromise;
+      },
+      5_000,
+    );
+  });
+
+  async function runConfigConsumerInventoryRetryCase(change) {
+    let root;
+    const originalOpenSync = fs.openSync;
+    const originalReadFileSync = fs.readFileSync;
+    let hooksInstalled = false;
+    try {
+      root = await fixture();
       const configPath = join(root, ".arcshape/config.yaml");
       const consumerRoot = join(root, "design-readers");
       const existingConsumer = join(consumerRoot, "consumer.md");
@@ -927,8 +952,6 @@ describe("bounded architecture queries", () => {
       const sourcePath = realpathForSourceObservation(
         join(root, "docs/architecture/f-core/artifacts/ADR-0000.md"),
       );
-      const originalOpenSync = fs.openSync;
-      const originalReadFileSync = fs.readFileSync;
       const openedPaths = new Map();
       let sourceReads = 0;
       let changed = false;
@@ -958,37 +981,41 @@ describe("bounded architecture queries", () => {
         }
         return bytes;
       };
+      hooksInstalled = true;
       syncBuiltinESMExports();
-      try {
-        let output = "";
-        let error = "";
-        const result = await runArchitectureQueryForCLI(
-          ["artifacts", "list", "--format", "json"],
-          {
-            root,
-            stdout: { write: (value) => (output += value) },
-            stderr: { write: (value) => (error += value) },
-          },
-        );
-        expect(
-          changed,
-          sourceObservationPathDiagnostic(sourcePath, openedPaths.values()),
-        ).toBe(true);
-        expect(
-          sourceReads,
-          sourceObservationPathDiagnostic(sourcePath, openedPaths.values()),
-        ).toBe(4);
-        expect(result.exitCode, `${error}\n${output}`).toBe(0);
-        expect(error).toBe("");
-        expect(JSON.parse(output).scope.consumer).toEqual(["design-readers"]);
-      } finally {
+
+      let output = "";
+      let error = "";
+      const result = await runArchitectureQueryForCLI(
+        ["artifacts", "list", "--format", "json"],
+        {
+          root,
+          stdout: { write: (value) => (output += value) },
+          stderr: { write: (value) => (error += value) },
+        },
+      );
+      expect(
+        changed,
+        sourceObservationPathDiagnostic(sourcePath, openedPaths.values()),
+      ).toBe(true);
+      expect(
+        sourceReads,
+        sourceObservationPathDiagnostic(sourcePath, openedPaths.values()),
+      ).toBe(4);
+      expect(result.exitCode, `${error}\n${output}`).toBe(0);
+      expect(error).toBe("");
+      expect(JSON.parse(output).scope.consumer).toEqual(["design-readers"]);
+    } finally {
+      if (hooksInstalled) {
         fs.openSync = originalOpenSync;
         fs.readFileSync = originalReadFileSync;
         syncBuiltinESMExports();
+      }
+      if (root) {
         await rm(root, { recursive: true, force: true });
       }
     }
-  });
+  }
 
   it("rechecks selected external evidence after snapshot B and retries once", async () => {
     for (const repeatedChange of [false, true]) {
