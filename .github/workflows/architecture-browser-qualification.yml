@@ -1,0 +1,119 @@
+name: Architecture browser qualification
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: Full commit SHA of the feature-complete candidate to qualify
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: "0"
+  PUPPETEER_SKIP_DOWNLOAD: "true"
+
+concurrency:
+  group: architecture-browser-qualification
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    name: Browser qualification / Linux x64 / Node 22
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Prepare evidence directory
+        if: always()
+        run: mkdir -p "$RUNNER_TEMP/arcshape-browser-qualification"
+
+      - name: Check out the workflow and runner revision
+        id: harness
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: harness
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate the requested candidate identity
+        id: validate-candidate
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          node -e 'if (!/^[0-9a-f]{40}$/.test(process.env.CANDIDATE_SHA ?? "")) { process.stderr.write("candidate_sha must be a full lowercase 40-character commit SHA\n"); process.exitCode = 1; }'
+
+      - name: Check out the requested candidate separately
+        id: candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up candidate Node version
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: candidate/package-lock.json
+
+      - name: Install candidate dependencies
+        id: dependencies
+        working-directory: candidate
+        run: npm ci
+
+      - name: Prepare the pinned peer for offline adopter installation
+        id: peer-cache
+        working-directory: candidate
+        run: npm run test:prepare-offline-export-cache
+
+      - name: Install browser engines and system libraries
+        id: browsers
+        working-directory: candidate
+        run: npx --no -- playwright install --with-deps chromium firefox
+
+      - name: Run the complete browser matrix
+        id: run-matrix
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          node harness/scripts/architecture-browser-qualification.mjs \
+            --candidate-root "$GITHUB_WORKSPACE/candidate" \
+            --output-root "$RUNNER_TEMP/arcshape-browser-qualification" \
+            --expected-source "$CANDIDATE_SHA" \
+            > "$RUNNER_TEMP/arcshape-browser-qualification/runner.stdout.txt" \
+            2> "$RUNNER_TEMP/arcshape-browser-qualification/runner.stderr.txt"
+
+      - name: Retain a blocked full-matrix receipt for setup failures
+        if: always() && steps.run-matrix.outcome == 'skipped'
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+          ARCSHAPE_REQUESTED_CANDIDATE: ${{ inputs.candidate_sha }}
+          ARCSHAPE_SETUP_OUTCOMES: harness=${{ steps.harness.outcome }},validation=${{ steps.validate-candidate.outcome }},candidate=${{ steps.candidate.outcome }},dependencies=${{ steps.dependencies.outcome }},peer-cache=${{ steps.peer-cache.outcome }},browsers=${{ steps.browsers.outcome }}
+        run: |
+          if test -f harness/scripts/architecture-browser-qualification.mjs; then
+            node harness/scripts/architecture-browser-qualification.mjs \
+              --candidate-root "$GITHUB_WORKSPACE/candidate" \
+              --output-root "$RUNNER_TEMP/arcshape-browser-qualification" \
+              --setup-failed "workflow-setup-did-not-reach-browser-runner" \
+              > "$RUNNER_TEMP/arcshape-browser-qualification/setup-failure.stdout.txt" \
+              2> "$RUNNER_TEMP/arcshape-browser-qualification/setup-failure.stderr.txt"
+          else
+            RESULT_PATH="$RUNNER_TEMP/arcshape-browser-qualification/ui-performance.json" \
+              STDOUT_PATH="$RUNNER_TEMP/arcshape-browser-qualification/setup-failure.stdout.txt" \
+              STDERR_PATH="$RUNNER_TEMP/arcshape-browser-qualification/setup-failure.stderr.txt" \
+              node -e 'const fs = require("node:fs"); const rows = ["S", "L"].flatMap(profile => ["folder", "snapshot"].flatMap(mode => ["chromium", "firefox"].flatMap(browser => ["offline-file", "non-root-static-http"].map(transport => ({ profile, mode, browser, transport, status: "unrun", metrics: { hover: "unrun", focus: "unrun", detail: "unrun" } }))))); const result = { schema: "arcshape/browser-qualification-result-v1", status: "blocked", reason: "workflow runner checkout unavailable; canonical runner could not execute", requestedCandidate: process.env.CANDIDATE_SHA ?? null, setupOutcomes: process.env.ARCSHAPE_SETUP_OUTCOMES ?? null, plannedCases: rows, unrunCaseSlots: rows, cases: [], readinessRecords: [], interactionRecords: [], commandRecords: [] }; fs.writeFileSync(process.env.RESULT_PATH, `${JSON.stringify(result, null, 2)}\n`); fs.writeFileSync(process.env.STDOUT_PATH, ""); fs.writeFileSync(process.env.STDERR_PATH, "Canonical qualification runner was unavailable.\n"); process.exitCode = 1;'
+          fi
+
+      - name: Retain raw browser qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: architecture-browser-qualification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/arcshape-browser-qualification/
+          if-no-files-found: warn
+          retention-days: 30

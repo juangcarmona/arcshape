@@ -52,7 +52,7 @@ function evaluate(findings, exitCode, range) {
 }
 
 const reviewedRows = tuples.map(findingFor);
-assert.equal(tuples.length, 3);
+assert.equal(tuples.length, 4);
 assert.equal(
   tuples.find(
     (tuple) =>
@@ -64,7 +64,7 @@ assert.equal(
 assert.deepEqual(evaluate([], 0), { accepted: true, findingCount: 0 });
 assert.deepEqual(evaluate(reviewedRows, 183), {
   accepted: true,
-  findingCount: 3,
+  findingCount: 4,
 });
 
 const commitParent = (commit) =>
@@ -78,7 +78,12 @@ const oldRange = {
 };
 const protocolRange = {
   base: "273b3c42bcaf311724371f70a5d2d06dad51fae5",
-  head: "HEAD",
+  head: "bac062b169fd5d62c254583c9140320181a20838",
+};
+const qualificationCommit = "73bd3f10ad50f0920822e18d6d2b7b228aa488da";
+const qualificationRange = {
+  base: commitParent(qualificationCommit),
+  head: qualificationCommit,
 };
 const oldRows = reviewedRows.filter(
   (row) =>
@@ -90,8 +95,17 @@ const protocolRows = reviewedRows.filter(
     row.SourceMetadata.Data.Git.commit ===
     "bac062b169fd5d62c254583c9140320181a20838",
 );
+const qualificationRows = reviewedRows.filter(
+  (row) => row.SourceMetadata.Data.Git.commit === qualificationCommit,
+);
 assert.equal(oldRows.length, 2);
 assert.equal(protocolRows.length, 1);
+assert.equal(qualificationRows.length, 1);
+assert.equal(
+  qualificationRows[0].SourceMetadata.Data.Git.file,
+  "docs/delivery/epic-129/evidence/browser-7049210/outcome.json",
+);
+assert.equal(qualificationRows[0].SourceMetadata.Data.Git.line, 33);
 assert.deepEqual(evaluate(oldRows, 183, oldRange), {
   accepted: true,
   findingCount: 2,
@@ -100,12 +114,20 @@ assert.deepEqual(evaluate(protocolRows, 183, protocolRange), {
   accepted: true,
   findingCount: 1,
 });
+assert.deepEqual(evaluate(qualificationRows, 183, qualificationRange), {
+  accepted: true,
+  findingCount: 1,
+});
 assert.equal(evaluate(reviewedRows, 183, oldRange).accepted, false);
 assert.equal(evaluate(oldRows, 183, protocolRange).accepted, false);
+assert.equal(evaluate(qualificationRows, 183, protocolRange).accepted, false);
 assert.equal(evaluate([], 183, { base: "HEAD", head: "HEAD" }).accepted, false);
 assert.equal(evaluate(oldRows, 183).accepted, false);
 assert.equal(
-  evaluate([reviewedRows[0], reviewedRows[0], reviewedRows[2]], 183).accepted,
+  evaluate(
+    [reviewedRows[0], reviewedRows[0], reviewedRows[2], reviewedRows[3]],
+    183,
+  ).accepted,
   false,
 );
 

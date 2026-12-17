@@ -1156,20 +1156,89 @@ describe("generated publication contract", () => {
           await playwrightExpect(
             page.locator('.explorer-node[data-id="arcshape:CTX-LOCAL"]'),
           ).toHaveCount(1);
-          await page
-            .locator('.explorer-node[data-id="arcshape:CTX-LOCAL"]')
-            .click();
-          await playwrightExpect(
-            page.locator(".explorer-authority-note"),
-          ).toContainText("owned by its architecture source");
-          await playwrightExpect(
-            page.locator(".explorer-detail .detail-body .doc-body"),
-          ).toContainText(
-            "local architecture definition remains authoritative",
-          );
-          await playwrightExpect(
-            page.locator(".explorer-product-references"),
-          ).toHaveCount(0);
+          const browserErrors = [];
+          const failedRequests = [];
+          const onPageError = (error) => {
+            if (browserErrors.length < 8) {
+              browserErrors.push({ type: "pageerror", message: error.message });
+            }
+          };
+          const onConsole = (message) => {
+            if (message.type() === "error" && browserErrors.length < 8) {
+              browserErrors.push({
+                type: "console",
+                message: message.text().slice(0, 500),
+              });
+            }
+          };
+          const onRequestFailed = (request) => {
+            if (failedRequests.length < 8) {
+              failedRequests.push({
+                url: request.url().slice(0, 500),
+                error: request.failure()?.errorText?.slice(0, 300) ?? null,
+              });
+            }
+          };
+          page.on("pageerror", onPageError);
+          page.on("console", onConsole);
+          page.on("requestfailed", onRequestFailed);
+          try {
+            await page
+              .locator('.explorer-node[data-id="arcshape:CTX-LOCAL"]')
+              .click();
+            await playwrightExpect(
+              page.locator(".explorer-authority-note"),
+            ).toContainText("owned by its architecture source");
+            await playwrightExpect(
+              page.locator(".explorer-detail .detail-body .doc-body"),
+            ).toContainText(
+              "local architecture definition remains authoritative",
+            );
+            await playwrightExpect(
+              page.locator(".explorer-product-references"),
+            ).toHaveCount(0);
+          } catch (error) {
+            const pageState = await page
+              .evaluate(() => ({
+                url: location.href,
+                hash: location.hash,
+                selectedIds: Array.from(
+                  document.querySelectorAll(".explorer-node.is-selected"),
+                )
+                  .map((node) => node.getAttribute("data-id"))
+                  .slice(0, 8),
+                activeNodeId:
+                  document.activeElement?.getAttribute("data-id") ?? null,
+                detailPresent: Boolean(
+                  document.querySelector(".explorer-detail"),
+                ),
+                detailTitle:
+                  document.querySelector(".explorer-detail .detail-title")
+                    ?.textContent ?? null,
+                detailBodyPresent: Boolean(
+                  document.querySelector(
+                    ".explorer-detail .detail-body .doc-body",
+                  ),
+                ),
+              }))
+              .catch((stateError) => ({
+                stateCaptureError: String(stateError.message).slice(0, 500),
+              }));
+            console.info(
+              `[publication-ctx-local-click-failure] ${JSON.stringify({
+                browser: browserType.name(),
+                pageState,
+                browserErrors,
+                failedRequests,
+                assertion: String(error.message).slice(0, 1000),
+              })}`,
+            );
+            throw error;
+          } finally {
+            page.off("pageerror", onPageError);
+            page.off("console", onConsole);
+            page.off("requestfailed", onRequestFailed);
+          }
         } finally {
           await browser.close();
         }

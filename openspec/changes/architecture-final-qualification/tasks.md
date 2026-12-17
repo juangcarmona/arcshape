@@ -34,3 +34,4 @@ The focused transaction checks are in `tests/architecture-queries.test.mjs`; the
 
 - [ ] 3.2 Record the six-reader comprehension protocol outcome only after six real sessions; verify absent sessions remain explicitly unrun and block any claim requiring that gate.
 - [ ] 3.3 Compare the final report against the complete required matrix, including ignored/untracked inventory mutations and network scope; verify no omitted or blocked row is presented as qualification success.
+- [ ] 3.4 Provide the manual, source-bound browser qualification workflow and runner; retain blocked, failed, unrun, and raw per-row evidence, and require every browser row plus its readiness and interaction gates before reporting a full pass. This execution tooling does not close the six-reader gate or claim that a qualifying host or browser run has been observed.

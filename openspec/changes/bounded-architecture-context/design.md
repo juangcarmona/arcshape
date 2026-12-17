@@ -49,6 +49,8 @@ Build candidate results in deterministic identity/edge order, serialize using th
 Continuation is stateless and bound to format version, snapshot fingerprint, normalized filter/order and the last whole candidate position/identity. Validate it before resuming; changed snapshots or query shapes return an explicit stale/invalid cursor outcome. Cursor and omission representation must stay bounded even for oversized legal identifiers or many unknown sources, and pagination must make progress. Hash bindings may keep opaque cursor contents bounded; there is no server-side cursor store.
 <!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
 
+Bounded graph, decision-context and impact results construct relation-count metadata only for selected candidate identities before pagination, while counting their incident edges from the original ordered edge sequence. This retains counts for edges whose opposite endpoint is not selected, preserves duplicate occurrences and self-edge endpoint counts, and keeps relation-key order stable. Whole-graph list and bulk results continue to construct counts for every graph identity.
+
 ### Decision selection and honest completeness
 
 `context --id IF-RESERVE --purpose decision` follows declared incoming applicability/decision edges and ancestry. It includes applicable current decisions, constraints, concepts, quality/risk and their evidence; compact globals apply within effective scope. Do not traverse unrelated view memberships into the entire graph. Proposed/superseded sources are distinct and only included when explicitly requested by status filters. Valid runtime call cycles terminate through visited qualified identities.

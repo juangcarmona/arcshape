@@ -1,0 +1,690 @@
+{
+  "kind": "historical-browser-performance-subset",
+  "status": "failed-or-incomplete",
+  "capturedAt": "2026-12-17T13:23:36.511Z",
+  "source": {
+    "expectedRevision": "7049210fe69047b39845e9272fdaffd5bf999a96",
+    "cliTree": "c18160acb3bd311af4ca9fc75c70fb062e202c53",
+    "shellSha256": "2215dcf52659188462da8ef5071fd5eb5f4ba1628fae0d78730038e5d0f08973",
+    "repositoryLockSha256": "f97f15fd412b2136494164bf682dedf70237cae8783d043b2f568ce577ab73a9",
+    "seedGeneratorSha256": "86ad13598723dd1f8379c167163fbab1e3379f81a19410f2e0ff163e1353c49e",
+    "dependencyMode": "verified local 704 archive and package payload; existing offline dependencies/browser binaries reused in place; no network or new dependency install"
+  },
+  "packageArchive": {
+    "path": "/home/juan/.cache/arcshape-133-context-root/current-704-ui-r3/packed/arcshape-cli-0.4.0.tgz",
+    "filename": "arcshape-cli-0.4.0.tgz",
+    "bytes": 1094450,
+    "sha256": "719ab1e93aa543e9a22d4f9b0f46fe6282fdc4606b25278d2baad94d66120352",
+    "integrity": "sha512-+Y2QqhZyxuIhmSv16ovhS3VnGbVrUICUyYaN2B/YQHXJ9Ylwl4BcE/js+uGGtuf1KQh257NVJIbXhiv9xtzWBw==",
+    "shasum": "aa248cf5382f7fa50106f592bde3a476b2dc1e53",
+    "fileCount": 413,
+    "receiptPath": "/home/juan/.cache/arcshape-133-context-root/current-704-ui-r3/runtime/summary.json",
+    "receiptSha256": "d325530ad0c000eae980375b7200051e7be418ef9259fcdfdf3319ad4948db60",
+    "installedRuntimeRoot": "/dev/shm/arcshape-133-installed-runtime-7049210"
+  },
+  "rawEvidence": {
+    "scope": "Owner-local evidence; raw samples are not included in this repository receipt.",
+    "path": "/home/juan/.cache/arcshape-133-context-root/current-704-ui-r3/ui-performance-S-folder-CwzV1z/ui-performance.json",
+    "bytes": 7193215,
+    "sha256": "365ccebbcb6313c2b401df8ba5be38558ecc11b3e1a906fd120f314e911b8c37"
+  },
+  "probe": {
+    "scriptSha256": "5a2c36a717e94807be04d0857a52b47f1a8f4e240fd9e0535101ca3f335a5b61",
+    "protocolSha256": "cb45a4515d2e8f377735972db3172cfca19659ce325ffd43c98468fc30c9237a",
+    "protocolPath": "/home/juan/.cache/arcshape-133-context-root/current-704-ui-r3/ui-performance-current-704-protocol.md"
+  },
+  "qualification": {
+    "kind": "private scoped current installed CLI block; one profile/mode only; never full qualification by itself",
+    "sourceCandidate": "committed source 7049210; private git-archive snapshot and package tree c18160a; prepared archive 719ab1e and offline-installed 413-file payload byte-verified",
+    "matrix": "S/L x Chromium/Firefox x folder/snapshot x (1440x900 offline file, 1920x1080 static HTTP under /arcshape-qualification/)",
+    "casesPlanned": 16,
+    "casesRun": 4,
+    "selectedBlock": {
+      "profile": "S",
+      "mode": "folder",
+      "casesPlanned": 4,
+      "completedCases": 4
+    },
+    "metrics": ["hover", "focus", "detail"],
+    "warmupsPerMetric": 5,
+    "samplesPerMetric": 100,
+    "sampleAttemptsPlanned": 5040,
+    "selectedBlockSampleAttemptsPlanned": 1260,
+    "thresholdsMs": {
+      "hover": 100,
+      "focus": 100,
+      "detail": 150
+    },
+    "readiness": "one initial usable-workspace observation per case, separately recorded; no readiness p95",
+    "focusOperation": "trusted ArrowRight after natural Layout Tab entry from a visible selected source; ordinary focus reveal/scroll is measured; destination must be visible and focus-highlighted after two frames; trusted ArrowLeft reset happens outside measured interval",
+    "excluded": [
+      "Safari/WebKit",
+      "any performance claim until full qualified outputs are interpreted"
+    ]
+  },
+  "readinessRecords": [
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 525.3000001907349,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 718.7999992370605,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 1138,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 1058,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    }
+  ],
+  "interactionRecords": [
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "metric": "hover",
+      "targetMs": 100,
+      "medianMs": 297,
+      "p95Ms": 436.0999994277954,
+      "maxMs": 805.8000001907349,
+      "status": "failed",
+      "cap": {
+        "nodes": 120,
+        "edges": 300,
+        "visibleEdges": 300,
+        "centerId": "arcshape:A14-BUILDING-BLOCK-000007",
+        "detailTargetId": "arcshape:A14-DEPLOYMENT-000944",
+        "identityEvidence": "full ordered cap identities remain in the pinned raw report"
+      },
+      "seedManifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+      "warmupCount": 5,
+      "sampleCount": 100
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "metric": "focus",
+      "targetMs": 100,
+      "medianMs": 195.39999961853027,
+      "p95Ms": 303.70000076293945,
+      "maxMs": 444.1000003814697,
+      "status": "failed",
+      "cap": {
+        "nodes": 120,
+        "edges": 300,
+        "visibleEdges": 300,
+        "centerId": "arcshape:A14-BUILDING-BLOCK-000007",
+        "detailTargetId": "arcshape:A14-DEPLOYMENT-000944",
+        "identityEvidence": "full ordered cap identities remain in the pinned raw report"
+      },
+      "seedManifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+      "warmupCount": 5,
+      "sampleCount": 100
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "metric": "detail",
+      "targetMs": 150,
+      "medianMs": 247,
+      "p95Ms": 411.5,
+      "maxMs": 555.5,
+      "status": "failed",
+      "cap": {
+        "nodes": 120,
+        "edges": 300,
+        "visibleEdges": 300,
+        "centerId": "arcshape:A14-BUILDING-BLOCK-000007",
+        "detailTargetId": "arcshape:A14-DEPLOYMENT-000944",
+        "identityEvidence": "full ordered cap identities remain in the pinned raw report"
+      },
+      "seedManifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+      "warmupCount": 5,
+      "sampleCount": 100
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "medianMs": 374.6000003814697,
+      "p95Ms": 579.7000007629395,
+      "maxMs": 698.5,
+      "status": "failed",
+      "cap": {
+        "nodes": 120,
+        "edges": 300,
+        "visibleEdges": 300,
+        "centerId": "arcshape:A14-BUILDING-BLOCK-000007",
+        "detailTargetId": "arcshape:A14-DEPLOYMENT-000963",
+        "identityEvidence": "full ordered cap identities remain in the pinned raw report"
+      },
+      "seedManifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+      "warmupCount": 5,
+      "sampleCount": 100
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "medianMs": 218.4000005722046,
+      "p95Ms": 335.80000019073486,
+      "maxMs": 375.29999923706055,
+      "status": "failed",
+      "cap": {
+        "nodes": 120,
+        "edges": 300,
+        "visibleEdges": 300,
+        "centerId": "arcshape:A14-BUILDING-BLOCK-000007",
+        "detailTargetId": "arcshape:A14-DEPLOYMENT-000963",
+        "identityEvidence": "full ordered cap identities remain in the pinned raw report"
+      },
+      "seedManifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+      "warmupCount": 5,
+      "sampleCount": 100
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "medianMs": 321.80000019073486,
+      "p95Ms": 459.30000019073486,
+      "maxMs": 672.1000003814697,
+      "status": "failed",
+      "cap": {
+        "nodes": 120,
+        "edges": 300,
+        "visibleEdges": 300,
+        "centerId": "arcshape:A14-BUILDING-BLOCK-000007",
+        "detailTargetId": "arcshape:A14-DEPLOYMENT-000963",
+        "identityEvidence": "full ordered cap identities remain in the pinned raw report"
+      },
+      "seedManifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+      "warmupCount": 5,
+      "sampleCount": 100
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "metric": "hover",
+      "targetMs": 100,
+      "medianMs": 268,
+      "p95Ms": 342,
+      "maxMs": 507,
+      "status": "failed",
+      "cap": {
+        "nodes": 120,
+        "edges": 300,
+        "visibleEdges": 300,
+        "centerId": "arcshape:A14-BUILDING-BLOCK-000007",
+        "detailTargetId": "arcshape:A14-DEPLOYMENT-000944",
+        "identityEvidence": "full ordered cap identities remain in the pinned raw report"
+      },
+      "seedManifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+      "warmupCount": 5,
+      "sampleCount": 100
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "metric": "focus",
+      "targetMs": 100,
+      "medianMs": 190,
+      "p95Ms": 306,
+      "maxMs": 406,
+      "status": "failed",
+      "cap": {
+        "nodes": 120,
+        "edges": 300,
+        "visibleEdges": 300,
+        "centerId": "arcshape:A14-BUILDING-BLOCK-000007",
+        "detailTargetId": "arcshape:A14-DEPLOYMENT-000944",
+        "identityEvidence": "full ordered cap identities remain in the pinned raw report"
+      },
+      "seedManifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+      "warmupCount": 5,
+      "sampleCount": 100
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "metric": "detail",
+      "targetMs": 150,
+      "medianMs": 540,
+      "p95Ms": 767,
+      "maxMs": 835,
+      "status": "failed",
+      "cap": {
+        "nodes": 120,
+        "edges": 300,
+        "visibleEdges": 300,
+        "centerId": "arcshape:A14-BUILDING-BLOCK-000007",
+        "detailTargetId": "arcshape:A14-DEPLOYMENT-000944",
+        "identityEvidence": "full ordered cap identities remain in the pinned raw report"
+      },
+      "seedManifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+      "warmupCount": 5,
+      "sampleCount": 100
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "medianMs": 378,
+      "p95Ms": 508,
+      "maxMs": 552,
+      "status": "failed",
+      "cap": {
+        "nodes": 120,
+        "edges": 300,
+        "visibleEdges": 300,
+        "centerId": "arcshape:A14-BUILDING-BLOCK-000007",
+        "detailTargetId": "arcshape:A14-DEPLOYMENT-000963",
+        "identityEvidence": "full ordered cap identities remain in the pinned raw report"
+      },
+      "seedManifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+      "warmupCount": 5,
+      "sampleCount": 100
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "medianMs": 296,
+      "p95Ms": 421,
+      "maxMs": 521,
+      "status": "failed",
+      "cap": {
+        "nodes": 120,
+        "edges": 300,
+        "visibleEdges": 300,
+        "centerId": "arcshape:A14-BUILDING-BLOCK-000007",
+        "detailTargetId": "arcshape:A14-DEPLOYMENT-000963",
+        "identityEvidence": "full ordered cap identities remain in the pinned raw report"
+      },
+      "seedManifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+      "warmupCount": 5,
+      "sampleCount": 100
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "medianMs": 574,
+      "p95Ms": 781,
+      "maxMs": 888,
+      "status": "failed",
+      "cap": {
+        "nodes": 120,
+        "edges": 300,
+        "visibleEdges": 300,
+        "centerId": "arcshape:A14-BUILDING-BLOCK-000007",
+        "detailTargetId": "arcshape:A14-DEPLOYMENT-000963",
+        "identityEvidence": "full ordered cap identities remain in the pinned raw report"
+      },
+      "seedManifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+      "warmupCount": 5,
+      "sampleCount": 100
+    }
+  ],
+  "unrunCaseSlots": [
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "status": "unrun",
+      "metrics": {
+        "hover": "unrun",
+        "focus": "unrun",
+        "detail": "unrun"
+      }
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "status": "unrun",
+      "metrics": {
+        "hover": "unrun",
+        "focus": "unrun",
+        "detail": "unrun"
+      }
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "status": "unrun",
+      "metrics": {
+        "hover": "unrun",
+        "focus": "unrun",
+        "detail": "unrun"
+      }
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "status": "unrun",
+      "metrics": {
+        "hover": "unrun",
+        "focus": "unrun",
+        "detail": "unrun"
+      }
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "status": "unrun",
+      "metrics": {
+        "hover": "unrun",
+        "focus": "unrun",
+        "detail": "unrun"
+      }
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "status": "unrun",
+      "metrics": {
+        "hover": "unrun",
+        "focus": "unrun",
+        "detail": "unrun"
+      }
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "status": "unrun",
+      "metrics": {
+        "hover": "unrun",
+        "focus": "unrun",
+        "detail": "unrun"
+      }
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "status": "unrun",
+      "metrics": {
+        "hover": "unrun",
+        "focus": "unrun",
+        "detail": "unrun"
+      }
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "status": "unrun",
+      "metrics": {
+        "hover": "unrun",
+        "focus": "unrun",
+        "detail": "unrun"
+      }
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "status": "unrun",
+      "metrics": {
+        "hover": "unrun",
+        "focus": "unrun",
+        "detail": "unrun"
+      }
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "status": "unrun",
+      "metrics": {
+        "hover": "unrun",
+        "focus": "unrun",
+        "detail": "unrun"
+      }
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "status": "unrun",
+      "metrics": {
+        "hover": "unrun",
+        "focus": "unrun",
+        "detail": "unrun"
+      }
+    }
+  ],
+  "health": [
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "health": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "requestFailures": [],
+        "httpFailures": [],
+        "externalRequests": [],
+        "cspViolations": []
+      }
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "health": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "requestFailures": [],
+        "httpFailures": [],
+        "externalRequests": [],
+        "cspViolations": []
+      }
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "health": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "requestFailures": [],
+        "httpFailures": [],
+        "externalRequests": [],
+        "cspViolations": []
+      }
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "health": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "requestFailures": [],
+        "httpFailures": [],
+        "externalRequests": [],
+        "cspViolations": []
+      }
+    }
+  ],
+  "host": {
+    "platform": "linux",
+    "release": "7.0.0-38-generic",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i9-10900X CPU @ 3.70GHz",
+    "logicalCpus": 4,
+    "node": "v22.22.1",
+    "affinity": "pid 157165's current affinity list: 0-3",
+    "loadAverageBefore": "28.91 28.29 28.28 36/3430 157227",
+    "loadAverageAfter": "32.85 32.62 31.07 30/3367 197163",
+    "memoryAvailableAtTimingStartBytes": 45507485696,
+    "sharedHostNote": "shared machine; no global isolation claim; use taskset CPU affinity 0-3 and coordinate local workload window"
+  },
+  "limitations": [
+    "Shared host had substantial unrelated CPU load; no causal before/after comparison is established.",
+    "One owned commit-message check ran on CPU 4 at 13:06:31 UTC, outside browser affinity CPUs 0-3.",
+    "Existing private runner removed generated output bodies after their receipts were captured; a later independent rehash of those bodies was unavailable.",
+    "Private runner exit 0 indicates orchestration completion only; all twelve interaction metrics failed their unchanged targets.",
+    "This tests source 7049210 and CLI tree c18160a, not PR 163 or a later complete candidate.",
+    "Twelve of sixteen browser cases remain unrun; six real-reader sessions remain unrun."
+  ]
+}

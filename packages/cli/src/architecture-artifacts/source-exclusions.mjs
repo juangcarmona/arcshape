@@ -11,6 +11,13 @@ export const DEFAULT_SOURCE_EXCLUSIONS = Object.freeze([
   ".git/**",
 ]);
 
+// Match Windows file IDs exactly when checking the configured file's identity.
+const useBigIntFileIdentity = process.platform === "win32";
+
+function lstatForIdentity(path) {
+  return useBigIntFileIdentity ? lstat(path, { bigint: true }) : lstat(path);
+}
+
 export function createSourceExclusionMatcher(config = {}) {
   return ignore().add([
     ...(Array.isArray(config.exclusions) ? config.exclusions : []),
@@ -27,7 +34,7 @@ async function readProjectConfig(root, configPath) {
   let current = root;
   for (const part of [".arcshape", "config.yaml"]) {
     current = resolve(current, part);
-    const info = await lstat(current);
+    const info = await lstatForIdentity(current);
     if (info.isSymbolicLink())
       throw new Error("Project configuration path must not use symlinks.");
     const actual = await realpath(current);
@@ -39,7 +46,9 @@ async function readProjectConfig(root, configPath) {
   let bytes;
   let opened;
   try {
-    opened = await handle.stat();
+    opened = useBigIntFileIdentity
+      ? await handle.stat({ bigint: true })
+      : await handle.stat();
     if (!opened.isFile())
       throw new Error("Project configuration is not a file.");
     bytes = await handle.readFile();
@@ -47,7 +56,7 @@ async function readProjectConfig(root, configPath) {
     await handle.close();
   }
   const after = await realpath(configPath);
-  const afterInfo = await lstat(after);
+  const afterInfo = await lstatForIdentity(after);
   if (
     !contained(root, after) ||
     after !== actual ||
