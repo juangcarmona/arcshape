@@ -30,6 +30,8 @@
 - [x] 3.2 Implement neon adjacency preview for pointer/focus and persistent click/tap selection; document relation cues and verify equivalent neighbors through pointer, keyboard, touch and the complete text relation list without new body requests on preview.
 - [x] 3.3 Reuse immutable publication lookups and one bounded filtered-graph view for identical publication/filter state; verify filter changes and reselection preserve graph order, caps and demand-loaded source behavior. Sol reviewed `c4a9601`; the correct F-CORE eight-journey Explorer matrix and both-browser mobile filter/reselection flow passed. [Source and exact functional logs](../../../docs/delivery/issue-140/evidence/lookup-reuse-c4a9601/review.json) distinguish the earlier reader-only journey, missing-library retry and unmeasured latency. No UI p95 qualification follows.
 
+- [x] 3.4 Keep selected neighborhoods of up to nine artifacts visible around their selected center; use bounded collision-checked caption placement and verify actual clipping and overlap at both desktop sizes in Chromium and Firefox. Preserve larger neighborhoods, explicit Grid layout, source ordering, navigation and neon cues; keep this visual check separate from full density/performance qualification. [Source-bound checks and screenshots](../../../docs/delivery/issue-140/evidence/compact-neighborhood-5a2a535/review.json) record the passing eight-journey test and four rendered geometry cases.
+
 ## 4. Connect detail, authority and navigation
 
 <!-- pdac:cite id="FR-ARCHITECTURE-CITATIONS" digest="sha256:c048439bf6d2610e12f9cae2dab226f376ee2231937b27512202acc974eb12ad" -->

@@ -1,0 +1,2 @@
+5a2a535e85e655b3d5c41d1c4309212088e7d246bc6fea97ffa15e12261f9983  packages/cli/src/arc42-site/shell.mjs
+71e884c2646c3583de33a453da619272b61f31fe3aae026a3da89646b496c6f8  tests/architecture-publication.test.mjs
