@@ -301,6 +301,18 @@ function nodeMetadata(node, relationCounts) {
   };
 }
 
+function buildRelationCounts(edges) {
+  const relationCounts = new Map();
+  for (const edge of edges) {
+    for (const id of [edge.from, edge.to]) {
+      const byRelation = relationCounts.get(id) ?? {};
+      byRelation[edge.relation] = (byRelation[edge.relation] ?? 0) + 1;
+      relationCounts.set(id, byRelation);
+    }
+  }
+  return relationCounts;
+}
+
 function buildAdjacency(graph) {
   const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
   const outgoing = new Map();
@@ -313,14 +325,7 @@ function buildAdjacency(graph) {
       edge,
     );
   }
-  const relationCounts = new Map();
-  for (const edge of graph.edges) {
-    for (const id of [edge.from, edge.to]) {
-      const byRelation = relationCounts.get(id) ?? {};
-      byRelation[edge.relation] = (byRelation[edge.relation] ?? 0) + 1;
-      relationCounts.set(id, byRelation);
-    }
-  }
+  const relationCounts = buildRelationCounts(graph.edges);
   return { nodes, outgoing, incoming, relationCounts };
 }
 
@@ -1111,19 +1116,12 @@ function edgeIdentity(edge) {
 }
 
 function graphItems(graph, query) {
-  const { nodes, outgoing, incoming, relationCounts } = buildAdjacency(graph);
+  const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
+  const relationCounts = buildRelationCounts(graph.edges);
   const all = [...nodes.values()]
     .filter((node) => matches(node, query))
     .sort((a, b) => compare(a.id, b.id));
-  const selectedIds = new Set(all.map(({ id }) => id));
-  const edges = filterEdges(graph.edges, query).filter(
-    (edge) => selectedIds.has(edge.from) || selectedIds.has(edge.to),
-  );
-  return {
-    items: all.map((node) => nodeMetadata(node, relationCounts)),
-    edges,
-    adjacency: { nodes, outgoing, incoming, relationCounts },
-  };
+  return all.map((node) => nodeMetadata(node, relationCounts));
 }
 
 function traversalCoverage(visited) {
@@ -2887,7 +2885,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
         : "";
       const evidence = await addEvidence(scope, node);
       const item = {
-        ...nodeMetadata(node, buildAdjacency(graph).relationCounts),
+        ...nodeMetadata(node, buildRelationCounts(graph.edges)),
         body,
         ...evidence,
       };
@@ -2899,7 +2897,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
         output: bounded.output,
       };
     }
-    const { items } = graphItems(graph, query);
+    const items = graphItems(graph, query);
     const queryHash = sha256(
       JSON.stringify({
         command,
@@ -2977,11 +2975,12 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
         ],
         exitCode: 1,
       };
+    const relationCounts = query.bulk
+      ? buildRelationCounts(graph.edges)
+      : undefined;
     const selected = query.bulk
       ? {
-          items: graph.nodes.map((node) =>
-            nodeMetadata(node, buildAdjacency(graph).relationCounts),
-          ),
+          items: graph.nodes.map((node) => nodeMetadata(node, relationCounts)),
           edges: graph.edges,
         }
       : traverse(graph, [rootNode], query);
