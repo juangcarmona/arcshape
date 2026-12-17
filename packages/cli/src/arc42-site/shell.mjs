@@ -1355,6 +1355,38 @@ const script = String.raw`
         });
         if (centerId) positions[centerId] = { x: graphWidth / 2, y: graphHeight / 2 };
       }
+      if (state.layout === 'neighborhood' && selectedId && visible.length <= 9 && positions[selectedId]) {
+        graphHeight = Math.max(280, rowGap * 2 + 104);
+        canvas.style.minHeight = graphHeight + 'px';
+        var perimeter = [
+          { x: -1, y: -1 }, { x: 0, y: -1 }, { x: 1, y: -1 }, { x: 1, y: 0 },
+          { x: 1, y: 1 }, { x: 0, y: 1 }, { x: -1, y: 1 }, { x: -1, y: 0 },
+        ];
+        var compactPositions = {}; var occupiedSlots = new Set();
+        var placeCompactNeighbor = function (node, preferredSlots) {
+          var slot = preferredSlots.find(function (index) { return !occupiedSlots.has(index); });
+          if (slot === undefined) return;
+          occupiedSlots.add(slot);
+          compactPositions[node.id] = {
+            x: graphWidth / 2 + perimeter[slot].x * 220,
+            y: graphHeight / 2 + perimeter[slot].y * rowGap,
+          };
+        };
+        var outgoingSlots = [3, 2, 4, 1, 5, 0, 6, 7];
+        var incomingSlots = [7, 0, 6, 1, 5, 2, 4, 3];
+        visible.forEach(function (node) {
+          if (node.id === selectedId) return;
+          var direction = authoredDirections.get(node.id);
+          if (direction === 1) placeCompactNeighbor(node, outgoingSlots);
+          else if (direction === -1) placeCompactNeighbor(node, incomingSlots);
+        });
+        visible.forEach(function (node) {
+          if (node.id !== selectedId && !compactPositions[node.id])
+            placeCompactNeighbor(node, [0, 1, 2, 3, 4, 5, 6, 7]);
+        });
+        compactPositions[selectedId] = { x: graphWidth / 2, y: graphHeight / 2 };
+        positions = compactPositions;
+      }
       var nodeById = PUBLICATION_INDEX.nodeById;
       var edgeGroups = new Map();
       visibleEdges.forEach(function (edge, index) {
