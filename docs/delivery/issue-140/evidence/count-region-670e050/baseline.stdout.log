@@ -1,0 +1,20 @@
+
+> test
+> vitest run tests/architecture-publication.test.mjs -t matches the admitted F-CORE graph and excludes consumer bodies in both build modes --maxWorkers=1
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-142-provider-states/arcshape
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.99481341212558,"edgeMinimum":7.14848521040067,"leaderMinimum":6.9360544810674325,"focusMinimum":7.203866738209675,"legendMinimum":7.14848521040067,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+ ❯ tests/architecture-publication.test.mjs (20 tests | 1 failed | 19 skipped) 16321ms
+     × matches the admitted F-CORE graph and excludes consumer bodies in both build modes 16317ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 skipped (20)
+   Start at  09:31:37
+   Duration  18.17s (transform 629ms, setup 0ms, import 1.57s, tests 16.32s, environment 0ms)
+
+
+::error file=/home/juan/.codex/worktrees/arcshape-142-provider-states/arcshape/tests/architecture-publication.test.mjs,title=tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes,line=5220,column=29::AssertionError: expected { …(5) } to deeply equal { …(5) }%0A%0A- Expected%0A+ Received%0A%0A  {%0A    "hiddenByDisplay": "0",%0A-   "mutations": [],%0A+   "mutations": [%0A+     {%0A+       "attributeName": "data-visible-relationships",%0A+       "type": "attributes",%0A+     },%0A+     {%0A+       "attributeName": "data-hidden-by-display",%0A+       "type": "attributes",%0A+     },%0A+     {%0A+       "attributeName": null,%0A+       "type": "childList",%0A+     },%0A+   ],%0A    "pointerEntered": true,%0A    "text": "Showing 15 of 25 matching artifacts · 3 relationships shown now (3 in this view) · 10 matching artifacts and 0 relationships outside this view · 0 artifacts and 85 relationships filtered out",%0A    "visibleRelationships": "3",%0A  }%0A%0A ❯ verifyExplorerInteractions tests/architecture-publication.test.mjs:5220:29%0A ❯ exerciseGeneratedViews tests/architecture-publication.test.mjs:3664:11%0A ❯ tests/architecture-publication.test.mjs:2109:5%0A%0A

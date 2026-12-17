@@ -1,0 +1,125 @@
+{
+  "kind": "arcshape-local-functional-evidence/v1",
+  "sourceCommit": "5fabccc8712bd3764a4d48878fda37d91bb81843",
+  "baseCommit": "a6f500cead3f3827ff354ad6d79dbde7b9d50273",
+  "cliTree": "7e961fc35478d2b65072d1190c45801e53a6f398",
+  "sources": [
+    {
+      "path": "packages/cli/src/arc42-site/shell.mjs",
+      "sha256": "670e050e85f31fa39eb10884c92b80815aaa33bc88e727e7b00a31c78228f85b"
+    },
+    {
+      "path": "tests/architecture-publication.test.mjs",
+      "sha256": "9a9960634ee363162f1cf036c9a6ee7cef57fe46d8450f6c9e8fd48e65905cc6"
+    }
+  ],
+  "nodeVersion": "v22.22.1",
+  "testName": "matches the admitted F-CORE graph and excludes consumer bodies in both build modes",
+  "baseline": {
+    "exitCode": 1,
+    "wallSeconds": 18.17,
+    "observedFailure": "Real pointer entry produced two redundant attribute mutations and one child-list mutation while all displayed count values stayed equal."
+  },
+  "candidate": {
+    "exitCode": 0,
+    "passedTests": 1,
+    "filteredTests": 19,
+    "wallSeconds": 99.66,
+    "testSeconds": 97.89,
+    "awaitedJourneys": [
+      "chromium/folder-file",
+      "chromium/folder-static",
+      "chromium/snapshot-file",
+      "chromium/snapshot-static",
+      "firefox/folder-file",
+      "firefox/folder-static",
+      "firefox/snapshot-file",
+      "firefox/snapshot-static"
+    ],
+    "journeyEnumeration": "Derived from the reviewed unconditionally awaited loop; successful Vitest output does not retain individual journey console records.",
+    "countAssertions": "Real pointer center hit-tests to the visible selected node, pointerenter occurs, count text and values remain correct, no count mutations occur, and no new source-body requests occur.",
+    "startedAt": "2026-12-17T09:32:10Z"
+  },
+  "checks": {
+    "prettier": "passed",
+    "eslint": "passed",
+    "diff": "passed",
+    "openSpecStrict": "passed",
+    "productCitations": {
+      "documents": 66,
+      "current": 627,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 0
+    }
+  },
+  "review": {
+    "model": "Sol",
+    "type": "independent automated source and retained-log review",
+    "result": "READY",
+    "reviewerExecutedTests": false,
+    "rootInspectedAllFourScreenshots": true
+  },
+  "logs": [
+    {
+      "path": "baseline.stdout.log",
+      "bytes": 2387,
+      "sha256": "8df137c19f88c56d67a3ea1856774304af5ba19f84605cec0d8458fedab70275"
+    },
+    {
+      "path": "baseline.stderr.log",
+      "bytes": 1427,
+      "sha256": "3160e57f165cd8d11e9d4cf3bd1afedf0344f368286c59099a67e3ed88d30423"
+    },
+    {
+      "path": "functional.stdout.log",
+      "bytes": 429,
+      "sha256": "ce1e4d03d3c991794e169f3ebcc48ba5ffb2089449cb26cda8e8c96245671a65"
+    },
+    {
+      "path": "functional.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "chromium-1440x900.png",
+      "browser": "chromium",
+      "viewport": "1440x900",
+      "bytes": 353259,
+      "sha256": "136474f08297e7c134ba9f65fb103bd6655e0f53922554d534d0925c34869944",
+      "freshAfterRunStart": true
+    },
+    {
+      "path": "chromium-1920x1080.png",
+      "browser": "chromium",
+      "viewport": "1920x1080",
+      "bytes": 455045,
+      "sha256": "27e47d7949207cc77b5ad737912521e13c1ddbfc1cf8643f471a8e43de55f38c",
+      "freshAfterRunStart": true
+    },
+    {
+      "path": "firefox-1440x900.png",
+      "browser": "firefox",
+      "viewport": "1440x900",
+      "bytes": 308162,
+      "sha256": "29d045fc513d23443ac2e8a977524a3883ef06e4f3648b4ece4ed1d24914a022",
+      "freshAfterRunStart": true
+    },
+    {
+      "path": "firefox-1920x1080.png",
+      "browser": "firefox",
+      "viewport": "1920x1080",
+      "bytes": 384117,
+      "sha256": "e89210d94bf31b3537b21e91d4a6865938a4b8c7b405b041d4d7c2e73f99a83b",
+      "freshAfterRunStart": true
+    }
+  ],
+  "limits": [
+    "Functional F-CORE check, not S/L density, p95, paint, platform qualification or a real-reader study.",
+    "The successful run does not retain exact engine versions or individual console records. Browser labels follow the reviewed source loop; no values are invented.",
+    "Earlier test drafts failed on SVG locator auto-scrolling and an incorrect selected-node class expectation. Those private attempts are not passes; this final coordinate-based test has its own failing baseline and passing candidate.",
+    "No stable release or publication is authorized by this evidence."
+  ]
+}

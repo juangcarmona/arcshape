@@ -5143,6 +5143,85 @@ async function verifyExplorerInteractions(
       nodeWithinViewport: true,
       toolbarRemainsFocused: true,
     });
+    await page.mouse.move(0, 0);
+    const countBeforeHover = await page.evaluate(() => {
+      const count = document.querySelector(
+        ".explorer-center > .explorer-count",
+      );
+      const records = [];
+      const observer = new MutationObserver((mutations) =>
+        records.push(
+          ...mutations.map(({ type, attributeName }) => ({
+            type,
+            attributeName,
+          })),
+        ),
+      );
+      observer.observe(count, {
+        attributes: true,
+        attributeFilter: [
+          "data-visible-relationships",
+          "data-hidden-by-display",
+        ],
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+      const probe = { count, observer, records, pointerEntered: false };
+      document.querySelector(".explorer-node.is-selected").addEventListener(
+        "pointerenter",
+        () => {
+          probe.pointerEntered = true;
+        },
+        { once: true },
+      );
+      window.explorerCountMutationProbe = probe;
+      return {
+        text: count.textContent,
+        visibleRelationships: count.dataset.visibleRelationships,
+        hiddenByDisplay: count.dataset.hiddenByDisplay,
+      };
+    });
+    const countHoverBounds = await page
+      .locator(".explorer-node.is-selected")
+      .boundingBox();
+    expect(countHoverBounds).not.toBeNull();
+    const countHoverPoint = {
+      x: countHoverBounds.x + countHoverBounds.width / 2,
+      y: countHoverBounds.y + countHoverBounds.height / 2,
+    };
+    expect(
+      await page.evaluate(
+        ({ x, y }) =>
+          document.elementFromPoint(x, y)?.closest(".explorer-node")?.dataset
+            .id,
+        countHoverPoint,
+      ),
+    ).toBe("arcshape:BLK-reservation");
+    await page.mouse.move(countHoverPoint.x, countHoverPoint.y);
+    const countAfterHover = await page.evaluate(async () => {
+      await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+      const probe = window.explorerCountMutationProbe;
+      probe.records.push(
+        ...probe.observer
+          .takeRecords()
+          .map(({ type, attributeName }) => ({ type, attributeName })),
+      );
+      probe.observer.disconnect();
+      delete window.explorerCountMutationProbe;
+      return {
+        text: probe.count.textContent,
+        visibleRelationships: probe.count.dataset.visibleRelationships,
+        hiddenByDisplay: probe.count.dataset.hiddenByDisplay,
+        mutations: probe.records,
+        pointerEntered: probe.pointerEntered,
+      };
+    });
+    expect(countAfterHover).toEqual({
+      ...countBeforeHover,
+      mutations: [],
+      pointerEntered: true,
+    });
     expect(unitRequests).toBe(bodyRequestsAfterSelection);
     if (captureScreenshots)
       await page.screenshot({
