@@ -106,8 +106,8 @@ describe("packed export compatibility", () => {
         const npmCli = process.env.npm_execpath;
         expect(npmCli, "run this test with npm test").toBeTruthy();
 
-        packedFixture.sandbox = await mkdtemp(
-          join(tmpdir(), "arcshape-141-packed-"),
+        packedFixture.sandbox = await realpath(
+          await mkdtemp(join(tmpdir(), "arcshape-141-packed-")),
         );
         temporaryDirectories.push(packedFixture.sandbox);
         const tarballs = join(packedFixture.sandbox, "tarballs");
