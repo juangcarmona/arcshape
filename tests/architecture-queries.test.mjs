@@ -3332,7 +3332,9 @@ describe("bounded architecture queries", () => {
     },
   );
 
-  impactIntegrationTest("rejects stale impact cursors", async () => {
+  // Six real queries and two fixtures exercise current, proposed and Git history.
+  // Their combined integration budget is separate from individual query SLOs.
+  it("rejects stale impact cursors", async () => {
     const root = await fixture();
     try {
       const baseArgs = ["impact", "--id", "IF-RESERVE", "--limit", "1"];
@@ -3448,7 +3450,7 @@ describe("bounded architecture queries", () => {
     } finally {
       await rm(historicalRoot, { recursive: true, force: true });
     }
-  });
+  }, 20_000);
 
   it("filters graph queries by compiler-emitted endpoint and inverse relation names", async () => {
     const root = await fixture();

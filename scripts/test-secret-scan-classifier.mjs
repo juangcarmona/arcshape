@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import {
   assertReviewedBlob,
@@ -43,21 +44,72 @@ function findingFor(tuple) {
   };
 }
 
-function evaluate(findings, exitCode) {
+function evaluate(findings, exitCode, range) {
   const rawOutput = findings
     .map((finding) => JSON.stringify(finding))
     .join("\n");
-  return classifySecretScan({ rawOutput, exitCode, repositoryRoot });
+  return classifySecretScan({ rawOutput, exitCode, repositoryRoot, range });
 }
 
 const reviewedRows = tuples.map(findingFor);
+assert.equal(tuples.length, 3);
+assert.equal(
+  tuples.find(
+    (tuple) =>
+      tuple.file ===
+      "docs/delivery/epic-129/evidence/standalone-runtime-network-97827b8.json",
+  )?.line,
+  30,
+);
 assert.deepEqual(evaluate([], 0), { accepted: true, findingCount: 0 });
 assert.deepEqual(evaluate(reviewedRows, 183), {
   accepted: true,
-  findingCount: 2,
+  findingCount: 3,
 });
 
-for (const mutate of [
+const commitParent = (commit) =>
+  execFileSync("git", ["rev-parse", `${commit}^`], {
+    cwd: repositoryRoot,
+    encoding: "utf8",
+  }).trim();
+const oldRange = {
+  base: commitParent("273b3c42bcaf311724371f70a5d2d06dad51fae5"),
+  head: commitParent("bac062b169fd5d62c254583c9140320181a20838"),
+};
+const protocolRange = {
+  base: "273b3c42bcaf311724371f70a5d2d06dad51fae5",
+  head: "HEAD",
+};
+const oldRows = reviewedRows.filter(
+  (row) =>
+    row.SourceMetadata.Data.Git.commit ===
+    "273b3c42bcaf311724371f70a5d2d06dad51fae5",
+);
+const protocolRows = reviewedRows.filter(
+  (row) =>
+    row.SourceMetadata.Data.Git.commit ===
+    "bac062b169fd5d62c254583c9140320181a20838",
+);
+assert.equal(oldRows.length, 2);
+assert.equal(protocolRows.length, 1);
+assert.deepEqual(evaluate(oldRows, 183, oldRange), {
+  accepted: true,
+  findingCount: 2,
+});
+assert.deepEqual(evaluate(protocolRows, 183, protocolRange), {
+  accepted: true,
+  findingCount: 1,
+});
+assert.equal(evaluate(reviewedRows, 183, oldRange).accepted, false);
+assert.equal(evaluate(oldRows, 183, protocolRange).accepted, false);
+assert.equal(evaluate([], 183, { base: "HEAD", head: "HEAD" }).accepted, false);
+assert.equal(evaluate(oldRows, 183).accepted, false);
+assert.equal(
+  evaluate([reviewedRows[0], reviewedRows[0], reviewedRows[2]], 183).accepted,
+  false,
+);
+
+const mutations = [
   (row) => {
     row.DetectorName = "OtherDetector";
   },
@@ -83,10 +135,13 @@ for (const mutate of [
   (row) => {
     row.SecretParts.key = "changed";
   },
-]) {
-  const changedRows = structuredClone(reviewedRows);
-  mutate(changedRows[0]);
-  assert.equal(evaluate(changedRows, 183).accepted, false);
+];
+for (const index of tuples.keys()) {
+  for (const mutate of mutations) {
+    const changedRows = structuredClone(reviewedRows);
+    mutate(changedRows[index]);
+    assert.equal(evaluate(changedRows, 183).accepted, false);
+  }
 }
 
 assert.equal(evaluate(reviewedRows, 0).accepted, false);
