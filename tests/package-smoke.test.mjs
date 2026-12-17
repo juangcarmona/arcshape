@@ -1280,12 +1280,18 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
               unit.source === "docs/architecture/06-runtime-view/README.md",
           );
           expect(runtimeUnit).toBeDefined();
-          const runtimePayload = publicationData.units[runtimeUnit.key];
-          expect(runtimePayload).toMatchObject({
+          const runtimeRange = publicationData.units[runtimeUnit.key];
+          expect(runtimeRange).toMatchObject({
             key: runtimeUnit.key,
             digest: runtimeUnit.digest,
           });
-          expectPublishedMermaid(runtimePayload.html);
+          expectPublishedMermaid(
+            readSnapshotUnitBody(
+              publishedHtml,
+              publicationData,
+              runtimeUnit.key,
+            ),
+          );
           expect(publicationData.publication.productProvider).toMatchObject({
             requested: false,
             state: "not-requested",
