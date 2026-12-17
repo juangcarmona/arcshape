@@ -34,4 +34,6 @@ Product artifacts this work depends on are `QR-ARCHITECTURE-QUERY-LATENCY`, `QR-
 
 ## Product definition drift
 
-None identified. The matrix and protocol retain the accepted product targets and evidence boundaries.
+The original matrix and protocol retain the accepted product targets and evidence boundaries. On 2026-12-17 the owner requested reviewing ArcShape's own architecture personally from technical and non-technical perspectives. Draft Product Change `CHG-OWNER-ARCHITECTURE-REVIEW` proposes replacing the six-reader gate in `QR-READER-COMPREHENSION`. Preparing this real architecture case is authorized; changing the accepted gate awaits product approval and explicit application. No human review result is claimed.
+
+<!-- pdac-drift ids="QR-READER-COMPREHENSION" summary="Owner requests real-architecture dogfooding instead of six independent readers; CHG-OWNER-ARCHITECTURE-REVIEW remains draft." -->

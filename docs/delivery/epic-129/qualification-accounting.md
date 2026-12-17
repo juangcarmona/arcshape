@@ -2,10 +2,10 @@
 title: Architecture candidate qualification accounting
 epic: 129
 issue: 142
-source: 30f57f41452d3d0ba48db3324dd22fc5d4771bb0
-candidate: 30f57f41452d3d0ba48db3324dd22fc5d4771bb0
+source: 8a508d2f7e9546f5f0d3aef1c989081570e8b861
+candidate: 8a508d2f7e9546f5f0d3aef1c989081570e8b861
 status: incomplete-qualification
-observed-at: 2026-12-17T17:08:00Z
+observed-at: 2026-12-17T17:55:00Z
 ---
 
 # Candidate evidence and outstanding rows
@@ -14,13 +14,23 @@ This accounts for the 19 required rows in the [qualification design](../../../op
 
 ## Current source and qualification status
 
+[PR #164](https://github.com/juangcarmona/arcshape/pull/164) merged as `8a508d2f7e9546f5f0d3aef1c989081570e8b861`, with tree `89fc417705a1be13b57364e1711e1750c64ea7dc` and unchanged CLI tree `f070835c9c681d169c52de3856bfdcf38a8d4dbc`. Sol reviewed the final source; all nine required checks passed on head `fd4559d7294d53b65344f5381364f23ac9e580b8` in [pre-merge CI 50111867430](https://github.com/juangcarmona/arcshape/actions/runs/50111867430) and its companion security workflows. Tested and merged trees match. Separate [post-merge CI 50117386703](https://github.com/juangcarmona/arcshape/actions/runs/50117386703) is still running at this observation.
+
+The full [browser protocol 50117510290](https://github.com/juangcarmona/arcshape/actions/runs/50117510290) and [CLI protocol 50117520035](https://github.com/juangcarmona/arcshape/actions/runs/50117520035) are executing on that exact merged candidate. Both reached measurement after environment admission; no final result is claimed yet. Their retained artifacts will determine the applicable rows. PR #164 supplies execution tooling and installed-package freshness/recovery checks; merging it is not a performance pass.
+
+The owner requested reviewing ArcShape's real architecture personally from technical and non-technical perspectives. [CHG-OWNER-ARCHITECTURE-REVIEW](../../product/changes/active/chg-owner-architecture-review/change.md) proposes adapting the comprehension gate. It remains draft: the accepted requirement is unchanged and the original six-reader sessions remain **0/6**. The [real review case and blank outcome record](owner-review.md) prepare those two walkthroughs without claiming either happened. One owner's two perspectives do not establish independent-reader comprehension.
+
+There are thirteen merged implementation PRs and eight closed children. Final qualification, exact-qualified-package guide replay, human review and stable publication remain pending. Version Packages #146 stays held. Safari/WebKit and macOS are excluded by owner; Linux/Windows Node 22/24 and Chromium/Firefox remain required.
+
+### Previous candidate attempts
+
 [PR #163](https://github.com/juangcarmona/arcshape/pull/163) merged as `30f57f41452d3d0ba48db3324dd22fc5d4771bb0`, with tree `b5ebee9dd7acb3bd87d7fbae6be4fa422df4eeb8` and CLI tree `f070835c9c681d169c52de3856bfdcf38a8d4dbc`. All nine retained required checks passed on reviewed head `a20f4a5da4f82ecdfed3591087da25c70a27669b` in [pre-merge run 50096116495](https://github.com/juangcarmona/arcshape/actions/runs/50096116495); its tree equals the merged tree. The main ruleset and CI now require Linux and Windows Node 22/24, with macOS excluded by the owner.
 
 The separate [post-merge CI run 50102659268](https://github.com/juangcarmona/arcshape/actions/runs/50102659268) passed the Linux jobs and Windows Node 24. [Windows Node 22](https://github.com/juangcarmona/arcshape/actions/runs/50102659268/job/154478090179) passed its packed fixture, then timed out in two combined query/browser tests: 696 remaining-suite tests passed, two timed out and 14 were skipped. These are test-harness timeouts, not product assertion failures; their cause is not established by the logs. The candidate does not have a green complete post-merge runtime matrix.
 
 The first [canonical browser run 50102707588](https://github.com/juangcarmona/arcshape/actions/runs/50102707588) blocked in storage preflight: the guest disk reported `ROTA=1`. It executed zero cases and retained all 16 planned cases as unrun in its [raw artifact](https://github.com/juangcarmona/arcshape/actions/runs/50102707588/artifacts/17139967776). That attempt remains blocked; it supplies no browser latency result.
 
-[PR #164](https://github.com/juangcarmona/arcshape/pull/164) is the sole active implementation PR. It prepares the full CLI qualification workflow, API-bound provider storage evidence and installed-package freshness/recovery checks, and separates the combined Windows scenarios into independently reported cases. Its focused source checks do not qualify the complete runtime, performance or browser matrix. Complete reference-host measurements, the final guide replay on the qualified package and six real-reader sessions remain pending; reader completion is **0/6** and stable publication remains held.
+At the preceding 17:08 checkpoint, [PR #164](https://github.com/juangcarmona/arcshape/pull/164) was the sole active implementation PR. It prepares the full CLI qualification workflow, API-bound provider storage evidence and installed-package freshness/recovery checks, and separates the combined Windows scenarios into independently reported cases. Its focused source checks do not qualify the complete runtime, performance or browser matrix. Complete reference-host measurements, the final guide replay on the qualified package and six real-reader sessions remain pending; reader completion is **0/6** and stable publication remains held.
 
 ## Historical implementation checkpoints
 

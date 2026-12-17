@@ -13,7 +13,10 @@ description: Quality goals and concrete scenarios for evaluating them.
 - **Usability:** make setup and conflicts understandable to maintainers.
 - **Traceability:** connect product-intent statements to ProductShape and implementation claims to repository evidence.
 
-<!-- pdac:cite id="QR-READER-COMPREHENSION" digest="sha256:dd41b1449b77f87c2d4061b9fd0740a5c42281988045835a304d532911064439" -->
+
+The reader-comprehension goal is to help technical and non-technical readers understand the system purpose, major components, relationships, decisions, and source authority.
+
+<!-- pdac:cite id="QR-READER-COMPREHENSION" digest="sha256:86bf1fb9e05ee4d39b753960248048d0e719eeca4d7081151c3bac8fad9f3b67" -->
 
 ## Quality scenarios
 
