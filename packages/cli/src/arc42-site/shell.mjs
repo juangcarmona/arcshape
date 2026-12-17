@@ -1573,6 +1573,19 @@ const script = String.raw`
         ? detail.querySelector('.detail-title')
         : null;
       if (mobileDetailHeading) mobileDetailHeading.scrollIntoView({ block: 'start', behavior: 'auto' });
+      if (selectedId && !window.matchMedia('(max-width: 600px)').matches) {
+        var selectedNode = Array.prototype.find.call(workspace.querySelectorAll('.explorer-node'), function (node) { return node.getAttribute('data-id') === selectedId; });
+        if (selectedNode) {
+          var canvasBounds = canvas.getBoundingClientRect();
+          var nodeBounds = selectedNode.getBoundingClientRect();
+          var canvasTop = canvasBounds.top + canvas.clientTop;
+          var canvasLeft = canvasBounds.left + canvas.clientLeft;
+          if (nodeBounds.top < canvasTop || nodeBounds.bottom > canvasTop + canvas.clientHeight)
+            canvas.scrollTop += (nodeBounds.top + nodeBounds.bottom - canvasTop * 2 - canvas.clientHeight) / 2;
+          if (nodeBounds.left < canvasLeft || nodeBounds.right > canvasLeft + canvas.clientWidth)
+            canvas.scrollLeft += (nodeBounds.left + nodeBounds.right - canvasLeft * 2 - canvas.clientWidth) / 2;
+        }
+      }
       search.addEventListener('input', function () {
         state.q = search.value; writeState(selectedId, false); var position = search.selectionStart;
         render('.explorer-field input', position);
