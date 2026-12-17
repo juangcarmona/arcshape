@@ -1,0 +1,265 @@
+{
+  "archive": {
+    "path": "/home/juan/.cache/arcshape-133-context-root/c2e-5e12e9be9e1b-arcshape-cli-0.4.0.tgz",
+    "sha256": "5e12e9be9e1bf742b386f73120cddac91c6aebc69b3b0ec5a8bbedb3331f6551",
+    "version": "0.4.0"
+  },
+  "installedPackageRoot": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/standalone-adopter/node_modules",
+  "runRoot": "/home/juan/.cache/arcshape-133-context-root/legacy-guide-70GN3e",
+  "root": "/home/juan/.cache/arcshape-133-context-root/legacy-guide-70GN3e/dirty-flat-adopter",
+  "layout": "flat",
+  "authoredBeforeAndAfter": [
+    [
+      ".gitignore",
+      "f2aa9a4415fceb6c1a1d24c9e49ff24d8fc7f0913e6aa1997fa498df337c7fad"
+    ],
+    [
+      ".ignored-local.md",
+      "b7c3bc826cfa66847307dcc7c62a94fdf90132a34de7e1399950baa8b22df87a"
+    ],
+    [
+      "docs/architecture/01-introduction-and-goals.md",
+      "a1e6b8222266351bbbcf66385a7b8a9eb9a419f9eab57dedc5586af4fade4ff5"
+    ],
+    [
+      "docs/architecture/02-constraints.md",
+      "090ca5a55fa71e40d3838061afa729158c160902d5662ad4a9648811a581ab4f"
+    ],
+    [
+      "docs/architecture/03-context-and-scope.md",
+      "84a0e1d564c2cf62c829f3ee31c460f1777e471f2e6496b4d4e4b40b765b8d00"
+    ],
+    [
+      "docs/architecture/04-solution-strategy.md",
+      "7c3106b7be0824b9c5fc07c6f3ee2497b17f154902161e8f4c364601d67fb809"
+    ],
+    [
+      "docs/architecture/05-building-block-view.md",
+      "f0467241fe790cf7047cbd2596f2e7b03d50e953a5b89c60fe42afb7f1e8d0bd"
+    ],
+    [
+      "docs/architecture/06-runtime-view.md",
+      "cfe3d50fa16a4e051e42d9bf0ea3309661b3d6b1360e8fbdbd8ab31583f2abb5"
+    ],
+    [
+      "docs/architecture/07-deployment-view.md",
+      "e298e1041525ef620e59806960fd178a3df567b573e37f788838ad1922ffe0c5"
+    ],
+    [
+      "docs/architecture/08-crosscutting-concepts.md",
+      "0902b2a4efae958fa262ff8dfcea9fc6ecf58ab21cfeb058936af946f95015be"
+    ],
+    [
+      "docs/architecture/09-architecture-decisions.md",
+      "ddbfd814ac12d85300ba73ef6b365496ddc18da7be7f1bb725835889dbf85376"
+    ],
+    [
+      "docs/architecture/10-quality-requirements.md",
+      "cd893d1df129415d0204f2795d95005dafb47e4a0d5cddb1da2405dde7a35d42"
+    ],
+    [
+      "docs/architecture/11-risks-and-technical-debt.md",
+      "f5b355a9cd55ea488316ba5081cc729239c200f205c6dcd2cfedcf1d22ac2141"
+    ],
+    [
+      "docs/architecture/12-glossary.md",
+      "5b6eca22000f17235f0c5a4b802226f7a50b44b03acff3f1498e7d34bbaca202"
+    ],
+    [
+      "docs/architecture/README.md",
+      "da48296996b5ca7d952bc626acbe7e5a6112df15da9e5dea6b3bb742ead0528c"
+    ],
+    [
+      "untracked note.md",
+      "5952e5d660eb5264d986fb0428f1c3e6154963a40225b3fecbf5bc51bea4812d"
+    ]
+  ],
+  "dirtyGitBeforeAndAfter": " M docs/architecture/README.md\n?? \"untracked note.md\"\n",
+  "records": [
+    {
+      "label": "fixture git init",
+      "executable": "git",
+      "args": ["init", "--quiet"],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "fixture git config",
+      "executable": "git",
+      "args": ["config", "gc.auto", "0"],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "fixture git config",
+      "executable": "git",
+      "args": ["config", "maintenance.auto", "false"],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "fixture git config",
+      "executable": "git",
+      "args": ["config", "user.name", "ArcShape disposable fixture"],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "fixture git config",
+      "executable": "git",
+      "args": ["config", "user.email", "fixture@example.invalid"],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "fixture git add",
+      "executable": "git",
+      "args": ["add", "--all"],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "fixture git commit",
+      "executable": "git",
+      "args": [
+        "commit",
+        "--quiet",
+        "-m",
+        "seed disposable flat legacy fixture"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "fixture git status",
+      "executable": "git",
+      "args": ["status", "--porcelain=v1", "--untracked-files=all"],
+      "exitCode": 0,
+      "stdout": " M docs/architecture/README.md\n?? \"untracked note.md\"\n",
+      "stderr": ""
+    },
+    {
+      "label": "documented plain dry run",
+      "executable": "npm",
+      "args": ["exec", "--offline", "--", "arcshape", "upgrade", "--dry-run"],
+      "exitCode": 0,
+      "stdout": "Upgrade ready (cba730d986ffb3fb3c390835d9e00771bea1d54fa614fb9e293f95b813e78137)\nLayout: flat\nOperations: 1\nConflicts: 0\nManual actions: 1\nManual FLAT_LAYOUT_REVIEW: Flat legacy documents remain in place; semantic extraction is a reviewed manual change.\nFull plan details: rerun with --format json (maximum report size is not limited).\n",
+      "stderr": ""
+    },
+    {
+      "label": "fixture git status",
+      "executable": "git",
+      "args": ["status", "--porcelain=v1", "--untracked-files=all"],
+      "exitCode": 0,
+      "stdout": " M docs/architecture/README.md\n?? \"untracked note.md\"\n",
+      "stderr": ""
+    },
+    {
+      "label": "documented JSON dry run",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "upgrade",
+        "--dry-run",
+        "--format",
+        "json"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"exitCode\": 0,\n  \"status\": \"ready\",\n  \"plan\": {\n    \"schema\": \"arcshape/upgrade-plan-v1\",\n    \"root\": {\n      \"path\": \"/home/juan/.cache/arcshape-133-context-root/legacy-guide-70GN3e/dirty-flat-adopter\"\n    },\n    \"source\": {\n      \"docs\": \"docs/architecture\",\n      \"layout\": \"flat\",\n      \"packageVersion\": \"0.4.0\",\n      \"inventorySummary\": {\n        \"markdownFiles\": 13,\n        \"diagramFiles\": 0,\n        \"adrFiles\": 0,\n        \"nativeCitationMarkers\": 0,\n        \"typedArtifacts\": 0,\n        \"managedCapabilityManifest\": \"absent\",\n        \"productProviderConfig\": \"absent\"\n      },\n      \"config\": {\n        \"exists\": false\n      },\n      \"inventory\": [\n        {\n          \"path\": \"docs/architecture/01-introduction-and-goals.md\",\n          \"rawDigest\": \"sha256:a1e6b8222266351bbbcf66385a7b8a9eb9a419f9eab57dedc5586af4fade4ff5\",\n          \"bytes\": 215,\n          \"roles\": [\n            \"architecture\",\n            \"consumer\"\n          ]\n        },\n        {\n          \"path\": \"docs/architecture/02-constraints.md\",\n          \"rawDigest\": \"sha256:090ca5a55fa71e40d3838061afa729158c160902d5662ad4a9648811a581ab4f\",\n          \"bytes\": 260,\n          \"roles\": [\n            \"architecture\",\n            \"consumer\"\n          ]\n        },\n        {\n          \"path\": \"docs/architecture/03-context-and-scope.md\",\n          \"rawDigest\": \"sha256:84a0e1d564c2cf62c829f3ee31c460f1777e471f2e6496b4d4e4b40b765b8d00\",\n          \"bytes\": 208,\n          \"roles\": [\n            \"architecture\",\n            \"consumer\"\n          ]\n        },\n        {\n          \"path\": \"docs/architecture/04-solution-strategy.md\",\n          \"rawDigest\": \"sha256:7c3106b7be0824b9c5fc07c6f3ee2497b17f154902161e8f4c364601d67fb809\",\n          \"bytes\": 233,\n          \"roles\": [\n            \"architecture\",\n            \"consumer\"\n          ]\n        },\n        {\n          \"path\": \"docs/architecture/05-building-block-view.md\",\n          \"rawDigest\": \"sha256:f0467241fe790cf7047cbd2596f2e7b03d50e953a5b89c60fe42afb7f1e8d0bd\",\n          \"bytes\": 204,\n          \"roles\": [\n            \"architecture\",\n            \"consumer\"\n          ]\n        },\n        {\n          \"path\": \"docs/architecture/06-runtime-view.md\",\n          \"rawDigest\": \"sha256:cfe3d50fa16a4e051e42d9bf0ea3309661b3d6b1360e8fbdbd8ab31583f2abb5\",\n          \"bytes\": 171,\n          \"roles\": [\n            \"architecture\",\n            \"consumer\"\n          ]\n        },\n        {\n          \"path\": \"docs/architecture/07-deployment-view.md\",\n          \"rawDigest\": \"sha256:e298e1041525ef620e59806960fd178a3df567b573e37f788838ad1922ffe0c5\",\n          \"bytes\": 192,\n          \"roles\": [\n            \"architecture\",\n            \"consumer\"\n          ]\n        },\n        {\n          \"path\": \"docs/architecture/08-crosscutting-concepts.md\",\n          \"rawDigest\": \"sha256:0902b2a4efae958fa262ff8dfcea9fc6ecf58ab21cfeb058936af946f95015be\",\n          \"bytes\": 232,\n          \"roles\": [\n            \"architecture\",\n            \"consumer\"\n          ]\n        },\n        {\n          \"path\": \"docs/architecture/09-architecture-decisions.md\",\n          \"rawDigest\": \"sha256:ddbfd814ac12d85300ba73ef6b365496ddc18da7be7f1bb725835889dbf85376\",\n          \"bytes\": 563,\n          \"roles\": [\n            \"architecture\",\n            \"consumer\"\n          ]\n        },\n        {\n          \"path\": \"docs/architecture/10-quality-requirements.md\",\n          \"rawDigest\": \"sha256:cd893d1df129415d0204f2795d95005dafb47e4a0d5cddb1da2405dde7a35d42\",\n          \"bytes\": 194,\n          \"roles\": [\n            \"architecture\",\n            \"consumer\"\n          ]\n        },\n        {\n          \"path\": \"docs/architecture/11-risks-and-technical-debt.md\",\n          \"rawDigest\": \"sha256:f5b355a9cd55ea488316ba5081cc729239c200f205c6dcd2cfedcf1d22ac2141\",\n          \"bytes\": 192,\n          \"roles\": [\n            \"architecture\",\n            \"consumer\"\n          ]\n        },\n        {\n          \"path\": \"docs/architecture/12-glossary.md\",\n          \"rawDigest\": \"sha256:5b6eca22000f17235f0c5a4b802226f7a50b44b03acff3f1498e7d34bbaca202\",\n          \"bytes\": 182,\n          \"roles\": [\n            \"architecture\",\n            \"consumer\"\n          ]\n        },\n        {\n          \"path\": \"docs/architecture/README.md\",\n          \"rawDigest\": \"sha256:da48296996b5ca7d952bc626acbe7e5a6112df15da9e5dea6b3bb742ead0528c\",\n          \"bytes\": 1278,\n          \"roles\": [\n            \"architecture\",\n            \"consumer\"\n          ]\n        }\n      ]\n    },\n    \"operations\": [\n      {\n        \"id\": \"create-project-config/v1\",\n        \"version\": 1,\n        \"target\": \".arcshape/config.yaml\",\n        \"expected\": {\n          \"exists\": false\n        },\n        \"parameters\": {\n          \"profile\": null\n        },\n        \"resultDigest\": \"sha256:32b92788ffb3db3ccfb9c5769c25e3d7b89a94105cbdb5dfa1788a04e2e5f4e5\"\n      }\n    ],\n    \"conflicts\": [],\n    \"manualActions\": [\n      {\n        \"code\": \"FLAT_LAYOUT_REVIEW\",\n        \"message\": \"Flat legacy documents remain in place; semantic extraction is a reviewed manual change.\"\n      }\n    ],\n    \"footprint\": [\n      \".arcshape/\",\n      \".arcshape/.arcshape-upgrade-<nonce>.tmp\",\n      \".arcshape/config.yaml\",\n      \".arcshape/upgrades/\",\n      \".arcshape/upgrades/<plan-id>/\",\n      \".arcshape/upgrades/<plan-id>/manifest.json\",\n      \".arcshape/upgrades/<plan-id>/manifest.json.<nonce>.tmp\",\n      \".arcshape/upgrades/<plan-id>/owner.json\",\n      \".arcshape/upgrades/<plan-id>/owner.json.claim\",\n      \".arcshape/upgrades/<plan-id>/preimages/\",\n      \".arcshape/upgrades/<plan-id>/preimages/0.json\"\n    ],\n    \"validation\": {\n      \"command\": \"validate\",\n      \"mode\": \"compatibility\",\n      \"before\": \"required-for-apply\",\n      \"after\": \"required-for-success\"\n    },\n    \"provider\": \"not-requested\",\n    \"planId\": \"cba730d986ffb3fb3c390835d9e00771bea1d54fa614fb9e293f95b813e78137\"\n  },\n  \"diagnostics\": [],\n  \"summary\": {\n    \"layout\": \"flat\",\n    \"operationCount\": 1,\n    \"conflictCount\": 0,\n    \"manualActionCount\": 1\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "label": "fixture git status",
+      "executable": "git",
+      "args": ["status", "--porcelain=v1", "--untracked-files=all"],
+      "exitCode": 0,
+      "stdout": " M docs/architecture/README.md\n?? \"untracked note.md\"\n",
+      "stderr": ""
+    },
+    {
+      "label": "documented apply",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "upgrade",
+        "--apply",
+        "/home/juan/.cache/arcshape-133-context-root/legacy-guide-70GN3e/upgrade-plan.json"
+      ],
+      "exitCode": 0,
+      "stdout": "Upgrade applied (cba730d986ffb3fb3c390835d9e00771bea1d54fa614fb9e293f95b813e78137)\nFull plan details: rerun with --format json (maximum report size is not limited).\n",
+      "stderr": ""
+    },
+    {
+      "label": "fixture git status",
+      "executable": "git",
+      "args": ["status", "--porcelain=v1", "--untracked-files=all"],
+      "exitCode": 0,
+      "stdout": " M docs/architecture/README.md\n?? \"untracked note.md\"\n",
+      "stderr": ""
+    },
+    {
+      "label": "documented repeat apply",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "upgrade",
+        "--apply",
+        "/home/juan/.cache/arcshape-133-context-root/legacy-guide-70GN3e/upgrade-plan.json"
+      ],
+      "exitCode": 0,
+      "stdout": "Upgrade already-applied (cba730d986ffb3fb3c390835d9e00771bea1d54fa614fb9e293f95b813e78137)\nFull plan details: rerun with --format json (maximum report size is not limited).\n",
+      "stderr": ""
+    },
+    {
+      "label": "fixture git status",
+      "executable": "git",
+      "args": ["status", "--porcelain=v1", "--untracked-files=all"],
+      "exitCode": 0,
+      "stdout": " M docs/architecture/README.md\n?? \"untracked note.md\"\n",
+      "stderr": ""
+    },
+    {
+      "label": "documented rollback",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "upgrade",
+        "--rollback",
+        "/home/juan/.cache/arcshape-133-context-root/legacy-guide-70GN3e/upgrade-plan.json"
+      ],
+      "exitCode": 0,
+      "stdout": "Upgrade rolled-back (cba730d986ffb3fb3c390835d9e00771bea1d54fa614fb9e293f95b813e78137)\nFull plan details: rerun with --format json (maximum report size is not limited).\n",
+      "stderr": ""
+    },
+    {
+      "label": "fixture git status",
+      "executable": "git",
+      "args": ["status", "--porcelain=v1", "--untracked-files=all"],
+      "exitCode": 0,
+      "stdout": " M docs/architecture/README.md\n?? \"untracked note.md\"\n",
+      "stderr": ""
+    }
+  ],
+  "limitations": [
+    "Ordinary flat-layout guide commands only; interrupted/conflicted recovery and complete qualification remain separate."
+  ]
+}

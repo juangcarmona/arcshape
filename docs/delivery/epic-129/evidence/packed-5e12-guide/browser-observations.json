@@ -1,0 +1,443 @@
+{
+  "archive": {
+    "path": "/home/juan/.cache/arcshape-133-context-root/c2e-5e12e9be9e1b-arcshape-cli-0.4.0.tgz",
+    "sha256": "5e12e9be9e1bf742b386f73120cddac91c6aebc69b3b0ec5a8bbedb3331f6551",
+    "version": "0.4.0"
+  },
+  "guideSummaryPath": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/summary.json",
+  "guideReader": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/standalone-adopter/docs/architecture-interactive",
+  "sourceRoot": "/home/juan/.codex/worktrees/arcshape-133-context-acceptance/arcshape",
+  "fcoreAdopter": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/fcore-adopter",
+  "fcoreReader": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/fcore-adopter/docs/architecture-interactive",
+  "fcoreArtifacts": [
+    {
+      "path": "docs/architecture/09-section-09/f-core/ADR-0000.md",
+      "sha256": "95303f32797ecfa7986c9c4fa1fb6d7914565f7f87997f6283801ba87b8b3884"
+    },
+    {
+      "path": "docs/architecture/09-section-09/f-core/ADR-0001.md",
+      "sha256": "81148bd44b9ab53595adc78c6d232721e2bb14565b578280e5ee714106b4fd31"
+    },
+    {
+      "path": "docs/architecture/09-section-09/f-core/ADR-0002.md",
+      "sha256": "2c06429887e84f1e0a86cef5150a91eb370f6dfe0aac53e79659802f5e319103"
+    },
+    {
+      "path": "docs/architecture/05-section-05/f-core/BLK-platform.md",
+      "sha256": "e8ecdc31000bc46b27920770ea88e41a55160f84f977c0049cd7f88208632604"
+    },
+    {
+      "path": "docs/architecture/05-section-05/f-core/BLK-reservation.md",
+      "sha256": "24c053dca19d3b5fe8b019db6bbba9b3fbb1ca13524c689e6324022339b7b11f"
+    },
+    {
+      "path": "docs/architecture/08-section-08/f-core/CONCEPT-analytics.md",
+      "sha256": "841c11a2c4e8842aa184d280055d9c64cb4910bda1684b50976e975f14778c44"
+    },
+    {
+      "path": "docs/architecture/08-section-08/f-core/CONCEPT-idempotency.md",
+      "sha256": "a35fb5e2184c9a5a5188f132c184b1cb5bcd86549806266b102f1978aabc4e49"
+    },
+    {
+      "path": "docs/architecture/05-section-05/f-core/CONN-reservation.md",
+      "sha256": "6700f609120d9147645810ba5a9e9f731046131ad540b3a5039e4722c2e2cf00"
+    },
+    {
+      "path": "docs/architecture/02-section-02/f-core/CONSTRAINT-idempotency.md",
+      "sha256": "07b87d56685084ed5ffa7e3046fa45258d5b2606258d05e3ec65c90839bae5b5"
+    },
+    {
+      "path": "docs/architecture/01-section-01/f-core/CTX-reservation.md",
+      "sha256": "9a02c3ee4ee6055a9fc48c0c64ce823e29f197e67c66c89741dce530d7d5f481"
+    },
+    {
+      "path": "docs/architecture/11-section-11/f-core/DEBT-retry-window.md",
+      "sha256": "7a56840b49e334f6610293e784b438dab7156425570d6ae3f48524d7f6f80549"
+    },
+    {
+      "path": "docs/architecture/07-section-07/f-core/DEP-reservation.md",
+      "sha256": "8c1d3c74da0594e8497f44dbd399f7c3b4696a2e32088f02ba80fcbd07e43fc0"
+    },
+    {
+      "path": "docs/architecture/07-section-07/f-core/ENV-production.md",
+      "sha256": "316d3f8d0429aa4d1f19234de3766179907a3a45094005ea610c04233efd2825"
+    },
+    {
+      "path": "docs/architecture/05-section-05/f-core/IF-RESERVE.md",
+      "sha256": "919b71141905dc6daf7b2cd45e4a2b9098da22020bc93397f77d3ee8f3b5347e"
+    },
+    {
+      "path": "docs/architecture/07-section-07/f-core/NODE-app.md",
+      "sha256": "bcdf4e37510edbfa078964634e1ab9dc264a1dac72881f3a6dddd2b12f1cb230"
+    },
+    {
+      "path": "docs/architecture/05-section-05/f-core/PTN-client.md",
+      "sha256": "86d5a1d7499157be3655ad7755a1179d6ce3b24e9976a1b32522b25af7bf1f96"
+    },
+    {
+      "path": "docs/architecture/10-section-10/f-core/QSC-reservation.md",
+      "sha256": "a2d853eeb53223ac68dd4197bf8494a4a73e9d75b5c31b3211e01eb7b11a7a3e"
+    },
+    {
+      "path": "docs/architecture/11-section-11/f-core/RISK-reservation.md",
+      "sha256": "62660afda4e6ce659ab2049de1fd97a4d7c8cc577be6036b1dbf4cffe9102dc3"
+    },
+    {
+      "path": "docs/architecture/06-section-06/f-core/RUN-retry.md",
+      "sha256": "fe8579ae814227a9393a962b4b9848176b2e92a9a0070fe675a3a45f67473118"
+    },
+    {
+      "path": "docs/architecture/04-section-04/f-core/SOL-idempotency.md",
+      "sha256": "2b394960c1cfdd32ad41087bfc9720c94e0b66a767c3830189652ac4079efe83"
+    },
+    {
+      "path": "docs/architecture/01-section-01/f-core/STK-household.md",
+      "sha256": "70168e84c52015eb0337954df42854e5b8d140f7aef335721ec540ffe4af01fa"
+    },
+    {
+      "path": "docs/architecture/12-section-12/f-core/TERM-idempotency.md",
+      "sha256": "7674c8b39ea0b301b35611cdc63be40890db60fc9fc15dad6cc9e8f4f4941df5"
+    },
+    {
+      "path": "docs/architecture/07-section-07/f-core/VIEW-deployment.md",
+      "sha256": "6098d5f6cd9b807115273388cf133147f1309aa135737fec2d2a32e7df3bc4fa"
+    },
+    {
+      "path": "docs/architecture/06-section-06/f-core/VIEW-runtime.md",
+      "sha256": "2dc047cd803e2023965ef23b709a747b6320f9cade1ac7adcc42ee0b8f210001"
+    },
+    {
+      "path": "docs/architecture/05-section-05/f-core/VIEW-structure.md",
+      "sha256": "5423c8aa90f6688ad5cf17c57226f658427eeaa6c6d7022c24546473e2a4c9c3"
+    }
+  ],
+  "localHttpBase": "http://127.0.0.1:38095",
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "deviceScaleFactor": 1
+  },
+  "browsers": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "httpErrors": [],
+      "externalRequests": []
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "httpErrors": [],
+      "externalRequests": [],
+      "ui": {
+        "hover": {
+          "preview": true,
+          "stroke": "rgb(28, 79, 163)",
+          "strokeWidth": "3px",
+          "accent": "rgb(28, 79, 163)",
+          "highlightedEdges": [
+            {
+              "from": "arcshape:BLK-reservation",
+              "relation": "implements-interfaces",
+              "to": "arcshape:IF-RESERVE"
+            },
+            {
+              "from": "arcshape:CONCEPT-idempotency",
+              "relation": "applies-to",
+              "to": "arcshape:IF-RESERVE"
+            },
+            {
+              "from": "arcshape:CONN-reservation",
+              "relation": "destination.interface",
+              "to": "arcshape:IF-RESERVE"
+            },
+            {
+              "from": "arcshape:IF-RESERVE",
+              "relation": "applicable-rules",
+              "to": "arcshape:CONCEPT-idempotency"
+            },
+            {
+              "from": "arcshape:IF-RESERVE",
+              "relation": "connections",
+              "to": "arcshape:CONN-reservation"
+            },
+            {
+              "from": "arcshape:IF-RESERVE",
+              "relation": "implemented-by",
+              "to": "arcshape:BLK-reservation"
+            },
+            {
+              "from": "arcshape:IF-RESERVE",
+              "relation": "included-in-view",
+              "to": "arcshape:VIEW-runtime"
+            },
+            {
+              "from": "arcshape:IF-RESERVE",
+              "relation": "included-in-view",
+              "to": "arcshape:VIEW-structure"
+            },
+            {
+              "from": "arcshape:VIEW-runtime",
+              "relation": "includes",
+              "to": "arcshape:IF-RESERVE"
+            },
+            {
+              "from": "arcshape:VIEW-structure",
+              "relation": "includes",
+              "to": "arcshape:IF-RESERVE"
+            }
+          ]
+        },
+        "customized": {
+          "relationships": "all",
+          "labels": "all",
+          "family": "composition",
+          "source": "authored",
+          "edges": [
+            {
+              "kind": "composition",
+              "title": "arcshape:BLK-reservation implements-interfaces arcshape:IF-RESERVE · authored"
+            },
+            {
+              "kind": "composition",
+              "title": "arcshape:BLK-reservation part-of arcshape:BLK-platform · authored"
+            },
+            {
+              "kind": "composition",
+              "title": "arcshape:IF-RESERVE owner arcshape:BLK-platform · authored"
+            }
+          ],
+          "highlightedEdges": 2
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "httpErrors": [],
+      "externalRequests": []
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": [],
+      "httpErrors": [],
+      "externalRequests": [],
+      "ui": {
+        "hover": {
+          "preview": true,
+          "stroke": "rgb(28, 79, 163)",
+          "strokeWidth": "3px",
+          "accent": "rgb(28, 79, 163)",
+          "highlightedEdges": [
+            {
+              "from": "arcshape:BLK-reservation",
+              "relation": "implements-interfaces",
+              "to": "arcshape:IF-RESERVE"
+            },
+            {
+              "from": "arcshape:CONCEPT-idempotency",
+              "relation": "applies-to",
+              "to": "arcshape:IF-RESERVE"
+            },
+            {
+              "from": "arcshape:CONN-reservation",
+              "relation": "destination.interface",
+              "to": "arcshape:IF-RESERVE"
+            },
+            {
+              "from": "arcshape:IF-RESERVE",
+              "relation": "applicable-rules",
+              "to": "arcshape:CONCEPT-idempotency"
+            },
+            {
+              "from": "arcshape:IF-RESERVE",
+              "relation": "connections",
+              "to": "arcshape:CONN-reservation"
+            },
+            {
+              "from": "arcshape:IF-RESERVE",
+              "relation": "implemented-by",
+              "to": "arcshape:BLK-reservation"
+            },
+            {
+              "from": "arcshape:IF-RESERVE",
+              "relation": "included-in-view",
+              "to": "arcshape:VIEW-runtime"
+            },
+            {
+              "from": "arcshape:IF-RESERVE",
+              "relation": "included-in-view",
+              "to": "arcshape:VIEW-structure"
+            },
+            {
+              "from": "arcshape:VIEW-runtime",
+              "relation": "includes",
+              "to": "arcshape:IF-RESERVE"
+            },
+            {
+              "from": "arcshape:VIEW-structure",
+              "relation": "includes",
+              "to": "arcshape:IF-RESERVE"
+            }
+          ]
+        },
+        "customized": {
+          "relationships": "all",
+          "labels": "all",
+          "family": "composition",
+          "source": "authored",
+          "edges": [
+            {
+              "kind": "composition",
+              "title": "arcshape:BLK-reservation implements-interfaces arcshape:IF-RESERVE · authored"
+            },
+            {
+              "kind": "composition",
+              "title": "arcshape:BLK-reservation part-of arcshape:BLK-platform · authored"
+            },
+            {
+              "kind": "composition",
+              "title": "arcshape:IF-RESERVE owner arcshape:BLK-platform · authored"
+            }
+          ],
+          "highlightedEdges": 2
+        }
+      }
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/screenshots/chromium-guide-interactive-guide-1920x1080.png",
+      "sha256": "3514bb2679d17b86cca6f63b78b4846c03c6f7aa975fbbd108772000f32056b5"
+    },
+    {
+      "path": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/screenshots/chromium-fcore-overview-toolbar-1920x1080.png",
+      "sha256": "03713006ec1416fbaf58a441e1980afc6634ae2b8c697a18b345ed6aef21aa82"
+    },
+    {
+      "path": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/screenshots/chromium-fcore-hover-if-reserve-neon-relations-1920x1080.png",
+      "sha256": "97d9157102c7237381b1186b4c78f2936f1c98d0e038199e5ee5380743fc6b39"
+    },
+    {
+      "path": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/screenshots/chromium-fcore-selected-reservation-detail-1920x1080.png",
+      "sha256": "6467be138efeb9389384862de948bfd6a7cfe9dd68e332960d65170b7101fd74"
+    },
+    {
+      "path": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/screenshots/chromium-fcore-toolbar-authored-composition-1920x1080.png",
+      "sha256": "5720e2d745ffe6162fc158139d08be9017d907eb8b10bf5fe52d1d05a136dcae"
+    },
+    {
+      "path": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/screenshots/firefox-guide-interactive-guide-1920x1080.png",
+      "sha256": "92ff0147f484f3a151c8e80fff9b56385ef12bbaa5d7fe0bac0368ca3f8d9e48"
+    },
+    {
+      "path": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/screenshots/firefox-fcore-overview-toolbar-1920x1080.png",
+      "sha256": "ed63b410d57bd40898edc1159a0b1297ce3b9c959d3b55857acbfd7757ef72dd"
+    },
+    {
+      "path": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/screenshots/firefox-fcore-hover-if-reserve-neon-relations-1920x1080.png",
+      "sha256": "4c6dd4786dbc3d775d86af044a60b486ecc5137b9277a4bc48197ec2333abd08"
+    },
+    {
+      "path": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/screenshots/firefox-fcore-selected-reservation-detail-1920x1080.png",
+      "sha256": "f27457e0408d6f706c8e4222b816645e0038de42bb7be1b0b7d9a71f421014e1"
+    },
+    {
+      "path": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/screenshots/firefox-fcore-toolbar-authored-composition-1920x1080.png",
+      "sha256": "301df5c0fe91a1b97391b78c10eae1b628e1e77a4741950d15946c8ab0f4a9af"
+    }
+  ],
+  "commandRecords": [
+    {
+      "label": "install exact ArcShape archive for F-CORE adopter",
+      "executable": "npm",
+      "args": [
+        "install",
+        "--offline",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund",
+        "--save-dev",
+        "/home/juan/.cache/arcshape-133-context-root/c2e-5e12e9be9e1b-arcshape-cli-0.4.0.tgz"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/fcore-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 26,
+      "stdoutSha256": "e3183ee788bea2fbd4b5f18d27f36d84a02f8011e453fb5002c3b3374af80ab1",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "F-CORE adopter CLI version",
+      "executable": "npm",
+      "args": ["exec", "--offline", "--", "arcshape", "--version"],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/fcore-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 6,
+      "stdoutSha256": "40b8eb4000a913a7791090535f291d3d369874162a89ef3c9e3d4e887a1b9e79",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "initialize F-CORE adopter",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "init",
+        "--no-agents",
+        "--yes"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/fcore-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 1645,
+      "stdoutSha256": "df35b57e83c16c18d1c6545fd7068ce97af375954f32de0e9886b1649f37670a",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "build packed F-CORE interactive reader",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "site",
+        "build",
+        "--format",
+        "interactive",
+        "--out",
+        "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/fcore-adopter/docs/architecture-interactive"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn/fcore-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 457,
+      "stdoutSha256": "cc352842255c7ced32ed31cca96de8f9fb7404130524388bfc3cae7404ee96aa",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "runRoot": "/home/juan/.cache/arcshape-133-context-root/browser-replay-jeipIn",
+  "pending": [
+    "This screenshot replay does not qualify performance targets or reader-study outcomes."
+  ]
+}

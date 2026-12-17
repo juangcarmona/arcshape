@@ -4412,6 +4412,71 @@ async function verifyExplorerInteractions(
     expect(keyboardHighlight.allMatch).toBe(true);
     expect(keyboardHighlight.highlighted).toBeGreaterThan(0);
     expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
+    await page.evaluate(() => {
+      location.hash =
+        window.arcshapePublication.artifactRoute("arcshape:BLK-reservation") +
+        "?a=light";
+    });
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toHaveText("arcshape:BLK-reservation");
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-body .doc-body"),
+    ).toContainText("Creates reservations and returns the stable result");
+    const bodyRequestsAfterSelection = unitRequests;
+    await page
+      .getByRole("combobox", { name: "Relationships" })
+      .selectOption("all");
+    await page.getByRole("combobox", { name: "Labels" }).selectOption("all");
+    await page
+      .getByRole("combobox", { name: "Relation family" })
+      .selectOption("composition");
+    await page
+      .getByRole("combobox", { name: "Relationship source" })
+      .selectOption("authored");
+    const selectedCanvasVisibility = await page.evaluate(() => {
+      const selected = document.querySelector(".explorer-node.is-selected");
+      const canvas = document.querySelector(".explorer-canvas");
+      const node = selected.getBoundingClientRect();
+      const bounds = canvas.getBoundingClientRect();
+      const top = bounds.top + canvas.clientTop;
+      const left = bounds.left + canvas.clientLeft;
+      return {
+        id: selected.dataset.id,
+        nodeWithinCanvas:
+          node.top >= top &&
+          node.bottom <= top + canvas.clientHeight &&
+          node.left >= left &&
+          node.right <= left + canvas.clientWidth,
+        nodeWithinViewport:
+          node.top >= 0 &&
+          node.bottom <= window.innerHeight &&
+          node.left >= 0 &&
+          node.right <= window.innerWidth,
+        toolbarRemainsFocused:
+          document.activeElement?.getAttribute("aria-label") ===
+          "Relationship source",
+      };
+    });
+    expect(selectedCanvasVisibility).toEqual({
+      id: "arcshape:BLK-reservation",
+      nodeWithinCanvas: true,
+      nodeWithinViewport: true,
+      toolbarRemainsFocused: true,
+    });
+    expect(unitRequests).toBe(bodyRequestsAfterSelection);
+    if (captureScreenshots)
+      await page.screenshot({
+        path: screenshot("1440-selected-visible-after-toolbar"),
+      });
+    await page.evaluate(() => {
+      location.hash =
+        window.arcshapePublication.artifactRoute("arcshape:ADR-0000") +
+        "?a=light";
+    });
+    await playwrightExpect(
+      page.locator(".explorer-detail .detail-id"),
+    ).toHaveText("arcshape:ADR-0000");
     if (captureScreenshots)
       await page.screenshot({
         path: screenshot("1440-light-selected"),

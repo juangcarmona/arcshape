@@ -1,0 +1,59 @@
+{
+  "epic": 129,
+  "issue": 140,
+  "worker": "aaf871f597f599290ad1f42eb5ffa72d58879510",
+  "integration": "d6878b0",
+  "base": "e7e88a719fe2778b63da187c39c27de47569c81c",
+  "review": "Sol READY at exact worker; same shell and test blobs in integration",
+  "sourceFiles": {
+    "packages/cli/src/arc42-site/shell.mjs": "aca813cc70a6350becc751befaa12bc43257d7dd284676c491a8d30d579b3371",
+    "tests/architecture-publication.test.mjs": "714528e1a130fda53c6896df8f4aa130733075f4c3226b54fe5f5893c460d6c4"
+  },
+  "verification": {
+    "producer": "Luna implementation agent; final log inspected by root and Sol",
+    "command": "npm test -- tests/architecture-publication.test.mjs -t 'matches the admitted F-CORE graph and excludes consumer bodies in both build modes' --reporter=default",
+    "passed": 1,
+    "deselected": 16,
+    "testSeconds": 90.01,
+    "journeys": "Chromium and Firefox, folder and snapshot, file and non-root static HTTP (8 combinations)",
+    "sourceBuild": true,
+    "installedPackageReplay": false,
+    "checks": [
+      "changed-file Prettier",
+      "changed-file ESLint",
+      "node --check",
+      "git diff --check"
+    ],
+    "newAssertions": [
+      "BLK-reservation fully inside canvas and viewport after toolbar changes at 1440x900",
+      "Relationship source control retains focus",
+      "Toolbar rerenders add no selected-body requests"
+    ]
+  },
+  "files": [
+    {
+      "name": "functional-log.json",
+      "sha256": "1616ad4a728cbb7bffe2fec7beda551ca59795b44c1eb465de9e5252b34b3f0a",
+      "bytes": 28156,
+      "encoding": "utf8-lines",
+      "rawSha256": "8b5dd6d99a3dcf599eb1715f8da85d56dfb4764ec2837b7cd8858c7debffae39",
+      "rawBytes": 25548
+    },
+    {
+      "name": "chromium-1440-selected.png",
+      "sha256": "1fc1488b42815d06d6c0b4ee2467480e07d19d77c14df32aa0cdf552791b62dc",
+      "bytes": 353174
+    },
+    {
+      "name": "firefox-1440-selected.png",
+      "sha256": "f84e2dfa24c4ef91e9517040c7da6ac2b45ac0b1ddcc9d05a0ceec8701e0ce48",
+      "bytes": 308652
+    }
+  ],
+  "limits": [
+    "Functional checks overlap the frozen CLI performance run on a shared host; no latency qualification.",
+    "The exact archive 5e12 guide replay is historical and does not qualify this repair.",
+    "Final combined-branch hosted checks remain pending at this source checkpoint.",
+    "Required S/L UI timing and six real readers remain open; Safari/WebKit excluded."
+  ]
+}
