@@ -1,0 +1,755 @@
+{
+  "kind": "retained-cli-qualification-outcome",
+  "source": {
+    "repository": "juangcarmona/arcshape",
+    "revision": "8a508d2f7e9546f5f0d3aef1c989081570e8b861",
+    "workingTreeDirty": false,
+    "workingTreePaths": [],
+    "runnerSha256": "c071e9413fc8ca8869e5848e8fa7277a1e199b45ea4d7fdc82b9258824b026d9",
+    "packageSource": "packages/cli"
+  },
+  "monitor": {
+    "revision": "8a508d2f7e9546f5f0d3aef1c989081570e8b861",
+    "runnerSha256": "c071e9413fc8ca8869e5848e8fa7277a1e199b45ea4d7fdc82b9258824b026d9"
+  },
+  "run": {
+    "id": "mxrupah5-2956",
+    "status": "complete",
+    "startedAt": "2026-12-17T17:46:22.409Z",
+    "completedAt": "2026-12-17T19:21:28.032Z",
+    "reportPath": "/home/runner/work/_temp/arcshape-performance-qualification/qualification.json",
+    "temporaryRootDisposition": "removed after measurements completed"
+  },
+  "package": {
+    "name": "@arcshape/cli",
+    "version": "0.4.0",
+    "tarball": "arcshape-cli-0.4.0.tgz",
+    "tarballSha256": "764d5a44dc6c655389fd3c0f72d0d6545860a6fcbf1ced1b91e6b0e0d899e3c3",
+    "unpackedBytes": 4918736,
+    "fileCount": 413,
+    "installMode": "local npm pack tarball; npm install --ignore-scripts --no-audit --no-fund",
+    "installedCliVersion": "0.4.0",
+    "npmVersion": "10.9.9"
+  },
+  "status": "failed",
+  "qualificationEligible": true,
+  "protocol": {
+    "scope": "installed public CLI performance protocol; this is not the complete final qualification matrix",
+    "profiles": ["S", "L"],
+    "profileStatus": {
+      "S": "executed-full-protocol",
+      "L": "executed-full-protocol"
+    },
+    "warmups": 5,
+    "spawnedSamplesPerQuery": 100,
+    "absentCacheBuildSamplesPerProfile": 10,
+    "timingIncludesProcessStartup": true,
+    "directInProcessLookup": {
+      "status": "unrun",
+      "reason": "This runner measures the required end-to-end installed CLI protocol only."
+    },
+    "smallRepositoryAndFirstQueryAfterEdit": {
+      "status": "unrun"
+    },
+    "packageProviderBrowserPlatformSafetyAndReaderRows": {
+      "status": "unrun by this performance runner"
+    }
+  },
+  "environment": {
+    "platform": "linux",
+    "architecture": "x64",
+    "nodeVersion": "v22.23.5",
+    "availableLogicalCpus": 4,
+    "totalMemoryBytes": 16759418880,
+    "hostIsolation": "not independently established; concurrent host workloads may affect timings",
+    "minimumReferenceResourcesVerified": true
+  },
+  "storage": {
+    "localSsdVerified": true,
+    "verificationBasis": "github-hosted-runner-contract",
+    "nonrotationalObserved": false,
+    "observation": {
+      "pathLabel": "system-temp",
+      "mountSource": "/dev/sda1",
+      "filesystem": "ext4",
+      "mountTarget": "/",
+      "mountOptions": "rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback",
+      "devices": [
+        {
+          "name": "/dev/sda1",
+          "path": "/dev/sda1",
+          "type": "part",
+          "rota": 1
+        },
+        {
+          "name": "/dev/sda",
+          "path": "/dev/sda",
+          "type": "disk",
+          "rota": 1
+        }
+      ]
+    }
+  },
+  "remote": {
+    "runUrl": "https://github.com/juangcarmona/arcshape/actions/runs/50117520035",
+    "artifactUrl": "https://github.com/juangcarmona/arcshape/actions/runs/50117520035/artifacts/17155995978",
+    "artifactBytes": 118304,
+    "artifactSha256": "5ba841ae51ee548bb85178df70a6a258588804e722dda111d0916652e839c9e3",
+    "rawFiles": {
+      "gate.json": {
+        "bytes": 935,
+        "sha256": "05f07d0786dee907dc515c62cd4b785fa2e62c90b64842dc020118d2ecf70c75"
+      },
+      "host-proof.stderr.txt": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "host-proof.stdout.txt": {
+        "bytes": 206,
+        "sha256": "34221eafadb84ec78b29ada23034f6fe2b72dde4453c841c83cd885219f10918"
+      },
+      "qualification.json": {
+        "bytes": 2649027,
+        "sha256": "92eb3977d3553b44dd4e88f454bb5388c365d892f2c1c38b08948dda460b785e"
+      },
+      "reference-host-proof.json": {
+        "bytes": 66939,
+        "sha256": "85fd2eb68e2b5c831f664cad6dde5981fe8a4c149ac283c7d9c8e27e6adb9524"
+      },
+      "runner.exit-code": {
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "runner.stderr.txt": {
+        "bytes": 102,
+        "sha256": "ff718705d865457e9a79782af4645545e179d425fe850aa1540165261d7060a5"
+      },
+      "runner.stdout.txt": {
+        "bytes": 2649027,
+        "sha256": "92eb3977d3553b44dd4e88f454bb5388c365d892f2c1c38b08948dda460b785e"
+      }
+    }
+  },
+  "gate": {
+    "schema": "arcshape/performance-qualification-gate-v1",
+    "status": "failed",
+    "candidateSha": "8a508d2f7e9546f5f0d3aef1c989081570e8b861",
+    "failures": [
+      "S/list-architecture-views did not pass its exact p95 threshold.",
+      "S/show-first-artifact did not pass its exact p95 threshold.",
+      "S/bounded-decision-neighborhood did not pass its exact p95 threshold.",
+      "S/bounded-decision-neighborhood-decision did not pass its exact p95 threshold.",
+      "S/bounded-decision-neighborhood-impact did not pass its exact p95 threshold.",
+      "L/list-architecture-views did not pass its exact p95 threshold.",
+      "L/show-first-artifact did not pass its exact p95 threshold.",
+      "L/bounded-decision-neighborhood did not pass its exact p95 threshold.",
+      "L/bounded-decision-neighborhood-decision did not pass its exact p95 threshold.",
+      "L/bounded-decision-neighborhood-impact did not pass its exact p95 threshold."
+    ]
+  },
+  "profiles": {
+    "S": {
+      "workload": {
+        "path": "manifest.json",
+        "sha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+        "generatorVersion": "1.2.0",
+        "seed": "arcshape-a14-perf-seed-v1",
+        "profile": "S",
+        "inventorySha256": "4b95d27da3b9ef87d30213ea6634d2f3374e6048fff05e7ba48c0e2ebdacc2dd",
+        "authoredSourceBytes": 7564087,
+        "fileCount": 1202,
+        "artifactCount": 1000,
+        "relationshipCount": 5000,
+        "consumerCount": 200
+      },
+      "sourceBytes": 7564087,
+      "sourceInventoryBefore": "4b95d27da3b9ef87d30213ea6634d2f3374e6048fff05e7ba48c0e2ebdacc2dd",
+      "sourceInventoryAfter": "4b95d27da3b9ef87d30213ea6634d2f3374e6048fff05e7ba48c0e2ebdacc2dd",
+      "osCacheState": "warm: generator validation and manifest inventory read precede timing; no OS cache flush was attempted",
+      "cacheState": "derived index verified current before query batch; unchanged source manifest reverified after batch",
+      "cacheBytesAfterQueryBatch": 4555075,
+      "finalIndexCheck": "Architecture index: current",
+      "queries": [
+        {
+          "id": "list-architecture-views",
+          "category": "discovery",
+          "command": [
+            "arcshape",
+            "artifacts",
+            "list",
+            "--type",
+            "architecture-view",
+            "--limit",
+            "20",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "warmups": 5,
+          "count": 100,
+          "medianMilliseconds": 713.605362,
+          "p95Milliseconds": 737.117903,
+          "maximumMilliseconds": 779.157538,
+          "qualificationRequired": true,
+          "oracleStatus": "verified",
+          "comparison": "fail",
+          "targetMilliseconds": 250,
+          "qualificationIssues": [],
+          "completenessNotes": [],
+          "outputBytesRange": [10819, 10819],
+          "sourceFreshness": "verified-before-emission in all 105 records"
+        },
+        {
+          "id": "show-first-artifact",
+          "category": "show",
+          "command": [
+            "arcshape",
+            "artifacts",
+            "show",
+            "A14-CONTEXT-DEFINITION-000001",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "warmups": 5,
+          "count": 100,
+          "medianMilliseconds": 710.509461,
+          "p95Milliseconds": 719.952662,
+          "maximumMilliseconds": 737.791368,
+          "qualificationRequired": true,
+          "oracleStatus": "verified",
+          "comparison": "fail",
+          "targetMilliseconds": 250,
+          "qualificationIssues": [],
+          "completenessNotes": [],
+          "outputBytesRange": [7941, 7941],
+          "sourceFreshness": "verified-before-emission in all 105 records"
+        },
+        {
+          "id": "bounded-context-architecture-view",
+          "category": "bounded-context",
+          "command": [
+            "arcshape",
+            "context",
+            "--id",
+            "A14-ARCHITECTURE-VIEW-000002",
+            "--depth",
+            "2",
+            "--limit",
+            "100",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "warmups": 5,
+          "count": 100,
+          "medianMilliseconds": 727.688197,
+          "p95Milliseconds": 739.525044,
+          "maximumMilliseconds": 760.946008,
+          "qualificationRequired": false,
+          "oracleStatus": "unqualified",
+          "comparison": "not-compared",
+          "targetMilliseconds": 250,
+          "qualificationIssues": [
+            "this diagnostic query has no independently admitted ordered identity oracle",
+            "public response explicitly omitted 182 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+            "deep diagnostic result is not compared with the bounded fixture oracle"
+          ],
+          "completenessNotes": [],
+          "outputBytesRange": [13586, 13586],
+          "sourceFreshness": "verified-before-emission in all 105 records"
+        },
+        {
+          "id": "bounded-decision-neighborhood",
+          "category": "bounded-context",
+          "command": [
+            "arcshape",
+            "context",
+            "--id",
+            "A14-INTERFACE-000065",
+            "--depth",
+            "2",
+            "--limit",
+            "500",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "warmups": 5,
+          "count": 100,
+          "medianMilliseconds": 714.041433,
+          "p95Milliseconds": 726.889882,
+          "maximumMilliseconds": 765.614129,
+          "qualificationRequired": true,
+          "oracleStatus": "verified",
+          "comparison": "fail",
+          "targetMilliseconds": 250,
+          "qualificationIssues": [],
+          "completenessNotes": [
+            "the public page omitted 5 independently expected record(s) (byte-budget); latency is observable, while review completeness remains false"
+          ],
+          "outputBytesRange": [11320, 11320],
+          "sourceFreshness": "verified-before-emission in all 105 records"
+        },
+        {
+          "id": "bounded-decision-neighborhood-decision",
+          "category": "decision-context",
+          "command": [
+            "arcshape",
+            "context",
+            "--id",
+            "A14-INTERFACE-000065",
+            "--purpose",
+            "decision",
+            "--depth",
+            "2",
+            "--limit",
+            "500",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "warmups": 5,
+          "count": 100,
+          "medianMilliseconds": 717.227089,
+          "p95Milliseconds": 728.164124,
+          "maximumMilliseconds": 766.359339,
+          "qualificationRequired": true,
+          "oracleStatus": "verified",
+          "comparison": "fail",
+          "targetMilliseconds": 500,
+          "qualificationIssues": [],
+          "completenessNotes": [
+            "the public page omitted 5 independently expected record(s) (byte-budget); latency is observable, while review completeness remains false"
+          ],
+          "outputBytesRange": [10209, 10209],
+          "sourceFreshness": "verified-before-emission in all 105 records"
+        },
+        {
+          "id": "decision-context-deep-diagnostic",
+          "category": "decision-context-deep",
+          "command": [
+            "arcshape",
+            "context",
+            "--id",
+            "A14-ARCHITECTURE-DECISION-000015",
+            "--purpose",
+            "decision",
+            "--depth",
+            "2",
+            "--limit",
+            "100",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "warmups": 5,
+          "count": 100,
+          "medianMilliseconds": 729.723864,
+          "p95Milliseconds": 740.872859,
+          "maximumMilliseconds": 774.589813,
+          "qualificationRequired": false,
+          "oracleStatus": "unqualified",
+          "comparison": "not-compared",
+          "targetMilliseconds": 250,
+          "qualificationIssues": [
+            "this diagnostic query has no independently admitted ordered identity oracle",
+            "public response explicitly omitted 127 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+            "deep diagnostic result is not compared with the bounded fixture oracle"
+          ],
+          "completenessNotes": [],
+          "outputBytesRange": [14240, 14240],
+          "sourceFreshness": "verified-before-emission in all 105 records"
+        },
+        {
+          "id": "impact-depth-two",
+          "category": "impact",
+          "command": [
+            "arcshape",
+            "impact",
+            "--id",
+            "A14-CONNECTION-000009",
+            "--depth",
+            "2",
+            "--limit",
+            "100",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "warmups": 5,
+          "count": 100,
+          "medianMilliseconds": 924.480788,
+          "p95Milliseconds": 936.383892,
+          "maximumMilliseconds": 994.871915,
+          "qualificationRequired": false,
+          "oracleStatus": "unqualified",
+          "comparison": "not-compared",
+          "targetMilliseconds": 500,
+          "qualificationIssues": [
+            "this diagnostic query has no independently admitted ordered identity oracle",
+            "public response explicitly omitted 70 result record(s) under its byte budget (byte-budget); this row cannot be considered a complete-result qualification"
+          ],
+          "completenessNotes": [],
+          "outputBytesRange": [14281, 14281],
+          "sourceFreshness": "verified-before-emission in all 105 records"
+        },
+        {
+          "id": "bounded-decision-neighborhood-impact",
+          "category": "impact",
+          "command": [
+            "arcshape",
+            "impact",
+            "--id",
+            "A14-INTERFACE-000065",
+            "--depth",
+            "2",
+            "--limit",
+            "500",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "warmups": 5,
+          "count": 100,
+          "medianMilliseconds": 925.629232,
+          "p95Milliseconds": 952.565023,
+          "maximumMilliseconds": 982.383325,
+          "qualificationRequired": true,
+          "oracleStatus": "verified",
+          "comparison": "fail",
+          "targetMilliseconds": 500,
+          "qualificationIssues": [],
+          "completenessNotes": [],
+          "outputBytesRange": [11304, 11304],
+          "sourceFreshness": "verified-before-emission in all 105 records"
+        }
+      ],
+      "absentCacheBuild": {
+        "count": 10,
+        "medianMilliseconds": 1610.025278,
+        "p95Milliseconds": 1692.80827,
+        "maximumMilliseconds": 1692.80827,
+        "targetMilliseconds": 3000,
+        "comparison": "pass"
+      }
+    },
+    "L": {
+      "workload": {
+        "path": "manifest.json",
+        "sha256": "e38899b3e9cd97d49a2c7d754c0082d82224d2343ff94acd5ec33748c1764447",
+        "generatorVersion": "1.2.0",
+        "seed": "arcshape-a14-perf-seed-v1",
+        "profile": "L",
+        "inventorySha256": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46",
+        "authoredSourceBytes": 64536604,
+        "fileCount": 12002,
+        "artifactCount": 10000,
+        "relationshipCount": 50000,
+        "consumerCount": 2000
+      },
+      "sourceBytes": 64536604,
+      "sourceInventoryBefore": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46",
+      "sourceInventoryAfter": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46",
+      "osCacheState": "warm: generator validation and manifest inventory read precede timing; no OS cache flush was attempted",
+      "cacheState": "derived index verified current before query batch; unchanged source manifest reverified after batch",
+      "cacheBytesAfterQueryBatch": 45539656,
+      "finalIndexCheck": "Architecture index: current",
+      "queries": [
+        {
+          "id": "list-architecture-views",
+          "category": "discovery",
+          "command": [
+            "arcshape",
+            "artifacts",
+            "list",
+            "--type",
+            "architecture-view",
+            "--limit",
+            "20",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "warmups": 5,
+          "count": 100,
+          "medianMilliseconds": 5440.243977,
+          "p95Milliseconds": 5479.861158,
+          "maximumMilliseconds": 5550.186765,
+          "qualificationRequired": true,
+          "oracleStatus": "verified",
+          "comparison": "fail",
+          "targetMilliseconds": 750,
+          "qualificationIssues": [],
+          "completenessNotes": [],
+          "outputBytesRange": [10919, 10919],
+          "sourceFreshness": "verified-before-emission in all 105 records"
+        },
+        {
+          "id": "show-first-artifact",
+          "category": "show",
+          "command": [
+            "arcshape",
+            "artifacts",
+            "show",
+            "A14-CONTEXT-DEFINITION-000001",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "warmups": 5,
+          "count": 100,
+          "medianMilliseconds": 5430.645801,
+          "p95Milliseconds": 5468.456984,
+          "maximumMilliseconds": 5529.810649,
+          "qualificationRequired": true,
+          "oracleStatus": "verified",
+          "comparison": "fail",
+          "targetMilliseconds": 750,
+          "qualificationIssues": [],
+          "completenessNotes": [],
+          "outputBytesRange": [6772, 6772],
+          "sourceFreshness": "verified-before-emission in all 105 records"
+        },
+        {
+          "id": "bounded-context-architecture-view",
+          "category": "bounded-context",
+          "command": [
+            "arcshape",
+            "context",
+            "--id",
+            "A14-ARCHITECTURE-VIEW-000002",
+            "--depth",
+            "2",
+            "--limit",
+            "100",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "warmups": 5,
+          "count": 100,
+          "medianMilliseconds": 5485.724711,
+          "p95Milliseconds": 5538.996852,
+          "maximumMilliseconds": 5576.621787,
+          "qualificationRequired": false,
+          "oracleStatus": "unqualified",
+          "comparison": "not-compared",
+          "targetMilliseconds": 750,
+          "qualificationIssues": [
+            "this diagnostic query has no independently admitted ordered identity oracle",
+            "public response explicitly omitted 1601 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+            "deep diagnostic result is not compared with the bounded fixture oracle"
+          ],
+          "completenessNotes": [],
+          "outputBytesRange": [12536, 12536],
+          "sourceFreshness": "verified-before-emission in all 105 records"
+        },
+        {
+          "id": "bounded-decision-neighborhood",
+          "category": "bounded-context",
+          "command": [
+            "arcshape",
+            "context",
+            "--id",
+            "A14-INTERFACE-000065",
+            "--depth",
+            "2",
+            "--limit",
+            "500",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "warmups": 5,
+          "count": 100,
+          "medianMilliseconds": 5450.562045,
+          "p95Milliseconds": 5502.513012,
+          "maximumMilliseconds": 5530.935431,
+          "qualificationRequired": true,
+          "oracleStatus": "verified",
+          "comparison": "fail",
+          "targetMilliseconds": 750,
+          "qualificationIssues": [],
+          "completenessNotes": [
+            "the public page omitted 5 independently expected record(s) (byte-budget); latency is observable, while review completeness remains false"
+          ],
+          "outputBytesRange": [10236, 10236],
+          "sourceFreshness": "verified-before-emission in all 105 records"
+        },
+        {
+          "id": "bounded-decision-neighborhood-decision",
+          "category": "decision-context",
+          "command": [
+            "arcshape",
+            "context",
+            "--id",
+            "A14-INTERFACE-000065",
+            "--purpose",
+            "decision",
+            "--depth",
+            "2",
+            "--limit",
+            "500",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "warmups": 5,
+          "count": 100,
+          "medianMilliseconds": 5455.011936,
+          "p95Milliseconds": 5495.629109,
+          "maximumMilliseconds": 5551.999135,
+          "qualificationRequired": true,
+          "oracleStatus": "verified",
+          "comparison": "fail",
+          "targetMilliseconds": 1000,
+          "qualificationIssues": [],
+          "completenessNotes": [
+            "the public page omitted 4 independently expected record(s) (byte-budget); latency is observable, while review completeness remains false"
+          ],
+          "outputBytesRange": [15611, 15611],
+          "sourceFreshness": "verified-before-emission in all 105 records"
+        },
+        {
+          "id": "decision-context-deep-diagnostic",
+          "category": "decision-context-deep",
+          "command": [
+            "arcshape",
+            "context",
+            "--id",
+            "A14-ARCHITECTURE-DECISION-000015",
+            "--purpose",
+            "decision",
+            "--depth",
+            "2",
+            "--limit",
+            "100",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "warmups": 5,
+          "count": 100,
+          "medianMilliseconds": 5479.581182,
+          "p95Milliseconds": 5520.034809,
+          "maximumMilliseconds": 5553.60634,
+          "qualificationRequired": false,
+          "oracleStatus": "unqualified",
+          "comparison": "not-compared",
+          "targetMilliseconds": 750,
+          "qualificationIssues": [
+            "this diagnostic query has no independently admitted ordered identity oracle",
+            "public response explicitly omitted 136 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification",
+            "deep diagnostic result is not compared with the bounded fixture oracle"
+          ],
+          "completenessNotes": [],
+          "outputBytesRange": [13156, 13156],
+          "sourceFreshness": "verified-before-emission in all 105 records"
+        },
+        {
+          "id": "impact-depth-two",
+          "category": "impact",
+          "command": [
+            "arcshape",
+            "impact",
+            "--id",
+            "A14-CONNECTION-000009",
+            "--depth",
+            "2",
+            "--limit",
+            "100",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "warmups": 5,
+          "count": 100,
+          "medianMilliseconds": 6618.714673,
+          "p95Milliseconds": 6689.519583,
+          "maximumMilliseconds": 6743.136764,
+          "qualificationRequired": false,
+          "oracleStatus": "unqualified",
+          "comparison": "not-compared",
+          "targetMilliseconds": 1000,
+          "qualificationIssues": [
+            "this diagnostic query has no independently admitted ordered identity oracle",
+            "public response explicitly omitted 494 result record(s) under its byte budget (byte-budget-and-discovery-limit); this row cannot be considered a complete-result qualification"
+          ],
+          "completenessNotes": [],
+          "outputBytesRange": [16170, 16170],
+          "sourceFreshness": "verified-before-emission in all 105 records"
+        },
+        {
+          "id": "bounded-decision-neighborhood-impact",
+          "category": "impact",
+          "command": [
+            "arcshape",
+            "impact",
+            "--id",
+            "A14-INTERFACE-000065",
+            "--depth",
+            "2",
+            "--limit",
+            "500",
+            "--format",
+            "json",
+            "--max-bytes",
+            "16384"
+          ],
+          "warmups": 5,
+          "count": 100,
+          "medianMilliseconds": 6598.979384,
+          "p95Milliseconds": 6651.408346,
+          "maximumMilliseconds": 6724.069115,
+          "qualificationRequired": true,
+          "oracleStatus": "verified",
+          "comparison": "fail",
+          "targetMilliseconds": 1000,
+          "qualificationIssues": [],
+          "completenessNotes": [],
+          "outputBytesRange": [11357, 11357],
+          "sourceFreshness": "verified-before-emission in all 105 records"
+        }
+      ],
+      "absentCacheBuild": {
+        "count": 10,
+        "medianMilliseconds": 11305.063985,
+        "p95Milliseconds": 11330.344607,
+        "maximumMilliseconds": 11330.344607,
+        "targetMilliseconds": 15000,
+        "comparison": "pass"
+      }
+    }
+  },
+  "summary": {
+    "requiredQueryPass": 0,
+    "requiredQueryFail": 10,
+    "diagnosticQueryNotCompared": 6,
+    "absentCacheBuildPass": 2,
+    "querySamples": 1600,
+    "queryWarmups": 80,
+    "absentCacheBuildSamples": 20
+  },
+  "limits": [
+    "The complete installed CLI performance protocol ran; this is not the complete final qualification matrix.",
+    "Direct in-process lookup and small-repository/first-query-after-edit rows were not run by this runner.",
+    "Storage admission uses the GitHub-hosted-runner contract; guest ROTA=1 is retained. Physical host isolation is not independently established.",
+    "No thresholds, sample counts, correctness or freshness requirements were relaxed; no rerun is substituted for these results."
+  ]
+}
