@@ -243,7 +243,7 @@ describe("architecture publication projection", () => {
         await browser.close();
       }
     },
-    30_000,
+    process.platform === "win32" ? 60_000 : 30_000,
   );
 
   it("projects only shared-inventory architecture units in the selected graph", () => {
