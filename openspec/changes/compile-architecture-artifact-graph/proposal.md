@@ -65,3 +65,7 @@ relation targets before validating the future state. Repair that shared-owner
 defect against the complete F-CORE history, preserving explicit lifecycle views
 and all current byte/base guards. This is completion of the existing guarded
 proposal contract, with real validation and impact consumers included.
+
+### Private inventory feasibility screen
+
+The remaining query bottleneck justifies the bounded disposable complete-pass experiment in design decision 9/task 4.14. Sol and Terra reviewed its staged scope. This measures feasibility before considering a worker-backed query path; it adds no production backend, package export, authoring format or product behavior. The accepted graph/freshness contract and product citations remain unchanged.

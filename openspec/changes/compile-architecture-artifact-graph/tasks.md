@@ -45,6 +45,8 @@
 
 - [x] 4.13 Use the existing complete synchronous inventory readers only at the standalone CLI index boundary, retaining every inventory pass, byte/hash/path check, retry and public async/custom-loader behavior. Verify nonempty public index output and actual CLI build/check parity, including a later authored edit. Sol reviewed `cc1b484`; 54 graph tests and five spawned CLI operations passed, with identical async/CLI cache bytes. S/L latency qualification remains separate under task 6.4.
 
+- [ ] 4.14 Run the isolated complete inventory-pass feasibility screen from Decision 9 at pinned `2d007b3` (or its verified identical-tree merge) and exact owned S/L inputs. Record stable inventory/capture/diagnostic parity, ordinary source-change and unsupported/protocol-failure dispositions, startup-inclusive pass wall time, CPU, whole-process peak RSS and retained bytes. Obtain Sol/Terra review before proposing a query backend; do not claim query latency or qualification.
+
 ## 5. Add guarded virtual proposals
 
 - [x] 5.1 Bind proposal guards to the admitted #134 pure helper at `535ae41` (normalized whole-byte `Uint8Array`, SHA-256 v1, 64 lowercase hexadecimal characters); verify its vectors and do not wait for or implement the full verifier.
