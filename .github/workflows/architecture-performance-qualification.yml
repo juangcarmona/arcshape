@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 env:
   HUSKY: "0"
@@ -24,6 +25,17 @@ jobs:
     name: CLI performance qualification / Linux x64 / Node 22
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    env:
+      ARCSHAPE_CONTEXT_REPOSITORY_ID: ${{ github.repository_id }}
+      ARCSHAPE_CONTEXT_RUN_ID: ${{ github.run_id }}
+      ARCSHAPE_CONTEXT_RUN_ATTEMPT: ${{ github.run_attempt }}
+      ARCSHAPE_CONTEXT_SHA: ${{ github.sha }}
+      ARCSHAPE_CONTEXT_WORKFLOW_REF: ${{ github.workflow_ref }}
+      ARCSHAPE_CONTEXT_WORKFLOW_SHA: ${{ github.workflow_sha }}
+      ARCSHAPE_CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      ARCSHAPE_HARNESS_SHA: ${{ github.sha }}
+      ARCSHAPE_WORKFLOW_PATH: .github/workflows/architecture-performance-qualification.yml
+      ARCSHAPE_JOB_NAME: CLI performance qualification / Linux x64 / Node 22
     steps:
       - name: Prepare evidence directory
         if: always()
@@ -79,6 +91,25 @@ jobs:
         working-directory: candidate
         run: npm run test:prepare-offline-export-cache
 
+      - name: Check the hosted-runner admission rules
+        id: host-proof-tests
+        run: node harness/scripts/test-reference-host-proof.mjs
+
+      - name: Capture the bound hosted-runner reference
+        id: host-proof
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCSHAPE_CONTEXT_JOB_ID: ${{ github.job }}
+          ARCSHAPE_CONTEXT_RUNNER_NAME: ${{ runner.name }}
+          ARCSHAPE_CONTEXT_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+          ARCSHAPE_CANDIDATE_ROOT: ${{ github.workspace }}/candidate
+          ARCSHAPE_HARNESS_ROOT: ${{ github.workspace }}/harness
+          ARCSHAPE_PROOF_OUTPUT: ${{ runner.temp }}/arcshape-performance-qualification/reference-host-proof.json
+        run: |
+          node harness/scripts/capture-reference-host-proof.mjs \
+            > "$RUNNER_TEMP/arcshape-performance-qualification/host-proof.stdout.txt" \
+            2> "$RUNNER_TEMP/arcshape-performance-qualification/host-proof.stderr.txt"
+
       - name: Check the qualification report gate
         id: gate-tests
         run: node harness/scripts/test-architecture-performance-qualification-gate.mjs
@@ -93,6 +124,7 @@ jobs:
           set +e
           node scripts/architecture-performance-qualification.mjs \
             --report "$EVIDENCE_DIR/qualification.json" \
+            --host-proof "$EVIDENCE_DIR/reference-host-proof.json" \
             > "$EVIDENCE_DIR/runner.stdout.txt" \
             2> "$EVIDENCE_DIR/runner.stderr.txt"
           result=$?
@@ -109,13 +141,14 @@ jobs:
           node harness/scripts/architecture-performance-qualification-gate.mjs \
             "$EVIDENCE_DIR/qualification.json" \
             "$CANDIDATE_SHA" \
-            "$EVIDENCE_DIR/gate.json"
+            "$EVIDENCE_DIR/gate.json" \
+            "$EVIDENCE_DIR/reference-host-proof.json"
 
       - name: Retain a blocked receipt when setup prevented the run
         if: always() && steps.run-performance.outcome == 'skipped'
         env:
           CANDIDATE_SHA: ${{ inputs.candidate_sha }}
-          SETUP_OUTCOMES: harness=${{ steps.harness.outcome }},validation=${{ steps.validate-candidate.outcome }},candidate=${{ steps.candidate.outcome }},verify=${{ steps.verify-candidate.outcome }},node=${{ steps.node.outcome }},dependencies=${{ steps.dependencies.outcome }},peer-cache=${{ steps.peer-cache.outcome }},gate-tests=${{ steps.gate-tests.outcome }}
+          SETUP_OUTCOMES: harness=${{ steps.harness.outcome }},validation=${{ steps.validate-candidate.outcome }},candidate=${{ steps.candidate.outcome }},verify=${{ steps.verify-candidate.outcome }},node=${{ steps.node.outcome }},dependencies=${{ steps.dependencies.outcome }},peer-cache=${{ steps.peer-cache.outcome }},gate-tests=${{ steps.gate-tests.outcome }},host-proof-tests=${{ steps.host-proof-tests.outcome }},host-proof=${{ steps.host-proof.outcome }}
           EVIDENCE_DIR: ${{ runner.temp }}/arcshape-performance-qualification
         run: |
           if test ! -f "$EVIDENCE_DIR/qualification.json"; then

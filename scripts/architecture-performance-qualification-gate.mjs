@@ -4,6 +4,12 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { minimumReferenceResourcesVerified } from "./architecture-performance-contract.mjs";
+import {
+  expectedReferenceHostBindings,
+  readProofFileSync,
+  validateReferenceHostProof,
+  verifyStorageObservation,
+} from "./reference-host-proof.mjs";
 
 const QUERY_CONTRACT = {
   "list-architecture-views": { required: true, category: "discovery" },
@@ -101,6 +107,70 @@ function nearestRankP95(samples) {
     .map((sample) => sample.elapsedMilliseconds)
     .sort((left, right) => left - right);
   return sorted[Math.ceil(0.95 * sorted.length) - 1];
+}
+
+export function compareReferenceHostEvidence(
+  report,
+  loaded,
+  candidateSha,
+  expected,
+) {
+  const failures = [];
+  const require = (condition, message) => {
+    if (!condition) failures.push(message);
+  };
+  const proof = loaded.proof;
+  failures.push(...validateReferenceHostProof(proof, expected).failures);
+  const storage = report?.environment?.storage;
+  const observation = storage?.observation;
+  const verification = verifyStorageObservation(proof, observation, expected);
+  require(verification.verified, `Hosted-runner storage proof failed: ${verification.failures.join("; ")}`);
+  require(storage?.referenceHostProof?.sha256 ===
+    loaded.sha256, "Report proof digest differs from the retained proof file.");
+  require(storage?.referenceHostProof?.candidateSha ===
+    candidateSha, "Report proof candidate differs from the requested candidate.");
+  require(storage?.referenceHostProof?.harnessSha ===
+    expected?.harnessSha, "Report proof harness revision differs from the workflow harness.");
+  require(storage?.referenceHostProof?.runId ===
+    proof?.context
+      ?.runId, "Report proof run ID differs from the retained proof.");
+  require(storage?.referenceHostProof?.runAttempt ===
+    proof?.context
+      ?.runAttempt, "Report proof run attempt differs from the retained proof.");
+  require(storage?.referenceHostProof?.jobId ===
+    proof?.api?.job?.parsed
+      ?.id, "Report proof job ID differs from the retained proof.");
+  require(storage?.providerContract?.sha256 ===
+    proof?.contract
+      ?.sha256, "Report provider-contract digest differs from the retained proof.");
+  require(storage?.localSsdVerified ===
+    verification.localSsdVerified, "Report SSD result differs from the verified host proof.");
+  require(storage?.verificationBasis ===
+    verification.verificationBasis, "Report storage verification basis differs from the verified host proof.");
+  require(storage?.nonrotationalObserved ===
+    verification.nonrotationalObserved, "Report rotational observation differs from the verified host proof.");
+  return { accepted: failures.length === 0, failures };
+}
+
+export function evaluateReferenceHostEvidence(
+  report,
+  proofFile,
+  candidateSha,
+  expected,
+) {
+  try {
+    return compareReferenceHostEvidence(
+      report,
+      readProofFileSync(proofFile),
+      candidateSha,
+      expected,
+    );
+  } catch (error) {
+    return {
+      accepted: false,
+      failures: [`Could not read the hosted-runner proof: ${error.message}`],
+    };
+  }
 }
 
 export function evaluatePerformanceQualification(report, candidateSha) {
@@ -272,10 +342,11 @@ export function evaluatePerformanceQualification(report, candidateSha) {
 }
 
 function main() {
-  const [reportPath, candidateSha, verdictPath] = process.argv.slice(2);
-  if (!reportPath || !candidateSha || !verdictPath) {
+  const [reportPath, candidateSha, verdictPath, proofPath] =
+    process.argv.slice(2);
+  if (!reportPath || !candidateSha || !verdictPath || !proofPath) {
     process.stderr.write(
-      "Usage: node architecture-performance-qualification-gate.mjs <report.json> <candidate-sha> <verdict.json>\n",
+      "Usage: node architecture-performance-qualification-gate.mjs <report.json> <candidate-sha> <verdict.json> <reference-host-proof.json>\n",
     );
     process.exitCode = 2;
     return;
@@ -283,10 +354,18 @@ function main() {
 
   let result;
   try {
-    result = evaluatePerformanceQualification(
-      JSON.parse(readFileSync(reportPath, "utf8")),
+    const report = JSON.parse(readFileSync(reportPath, "utf8"));
+    result = evaluatePerformanceQualification(report, candidateSha);
+    const hostResult = evaluateReferenceHostEvidence(
+      report,
+      proofPath,
       candidateSha,
+      expectedReferenceHostBindings(),
     );
+    result = {
+      accepted: result.accepted && hostResult.accepted,
+      failures: [...result.failures, ...hostResult.failures],
+    };
   } catch (error) {
     result = {
       accepted: false,

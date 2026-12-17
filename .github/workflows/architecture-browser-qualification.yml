@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 env:
   HUSKY: "0"
@@ -24,6 +25,17 @@ jobs:
     name: Browser qualification / Linux x64 / Node 22
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    env:
+      ARCSHAPE_CONTEXT_REPOSITORY_ID: ${{ github.repository_id }}
+      ARCSHAPE_CONTEXT_RUN_ID: ${{ github.run_id }}
+      ARCSHAPE_CONTEXT_RUN_ATTEMPT: ${{ github.run_attempt }}
+      ARCSHAPE_CONTEXT_SHA: ${{ github.sha }}
+      ARCSHAPE_CONTEXT_WORKFLOW_REF: ${{ github.workflow_ref }}
+      ARCSHAPE_CONTEXT_WORKFLOW_SHA: ${{ github.workflow_sha }}
+      ARCSHAPE_CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+      ARCSHAPE_HARNESS_SHA: ${{ github.sha }}
+      ARCSHAPE_WORKFLOW_PATH: .github/workflows/architecture-browser-qualification.yml
+      ARCSHAPE_JOB_NAME: Browser qualification / Linux x64 / Node 22
     steps:
       - name: Prepare evidence directory
         if: always()
@@ -76,6 +88,25 @@ jobs:
         working-directory: candidate
         run: npx --no -- playwright install --with-deps chromium firefox
 
+      - name: Check the hosted-runner admission rules
+        id: host-proof-tests
+        run: node harness/scripts/test-reference-host-proof.mjs
+
+      - name: Capture the bound hosted-runner reference
+        id: host-proof
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCSHAPE_CONTEXT_JOB_ID: ${{ github.job }}
+          ARCSHAPE_CONTEXT_RUNNER_NAME: ${{ runner.name }}
+          ARCSHAPE_CONTEXT_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+          ARCSHAPE_CANDIDATE_ROOT: ${{ github.workspace }}/candidate
+          ARCSHAPE_HARNESS_ROOT: ${{ github.workspace }}/harness
+          ARCSHAPE_PROOF_OUTPUT: ${{ runner.temp }}/arcshape-browser-qualification/reference-host-proof.json
+        run: |
+          node harness/scripts/capture-reference-host-proof.mjs \
+            > "$RUNNER_TEMP/arcshape-browser-qualification/host-proof.stdout.txt" \
+            2> "$RUNNER_TEMP/arcshape-browser-qualification/host-proof.stderr.txt"
+
       - name: Run the complete browser matrix
         id: run-matrix
         env:
@@ -85,6 +116,7 @@ jobs:
             --candidate-root "$GITHUB_WORKSPACE/candidate" \
             --output-root "$RUNNER_TEMP/arcshape-browser-qualification" \
             --expected-source "$CANDIDATE_SHA" \
+            --host-proof "$RUNNER_TEMP/arcshape-browser-qualification/reference-host-proof.json" \
             > "$RUNNER_TEMP/arcshape-browser-qualification/runner.stdout.txt" \
             2> "$RUNNER_TEMP/arcshape-browser-qualification/runner.stderr.txt"
 
@@ -93,7 +125,7 @@ jobs:
         env:
           CANDIDATE_SHA: ${{ inputs.candidate_sha }}
           ARCSHAPE_REQUESTED_CANDIDATE: ${{ inputs.candidate_sha }}
-          ARCSHAPE_SETUP_OUTCOMES: harness=${{ steps.harness.outcome }},validation=${{ steps.validate-candidate.outcome }},candidate=${{ steps.candidate.outcome }},dependencies=${{ steps.dependencies.outcome }},peer-cache=${{ steps.peer-cache.outcome }},browsers=${{ steps.browsers.outcome }}
+          ARCSHAPE_SETUP_OUTCOMES: harness=${{ steps.harness.outcome }},validation=${{ steps.validate-candidate.outcome }},candidate=${{ steps.candidate.outcome }},dependencies=${{ steps.dependencies.outcome }},peer-cache=${{ steps.peer-cache.outcome }},browsers=${{ steps.browsers.outcome }},host-proof-tests=${{ steps.host-proof-tests.outcome }},host-proof=${{ steps.host-proof.outcome }}
         run: |
           if test -f harness/scripts/architecture-browser-qualification.mjs; then
             node harness/scripts/architecture-browser-qualification.mjs \
