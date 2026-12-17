@@ -1649,6 +1649,7 @@ try {
           let timeout;
           let frame = 0;
           let settled = false;
+          let observedArrowRight = null;
           const finish = (result) => {
             if (settled) return;
             settled = true;
@@ -1657,8 +1658,166 @@ try {
             document.removeEventListener(eventName, onEvent, true);
             resolveSample(result);
           };
+          const observeFocusCompletion = (current, includeDetails = false) => {
+            const active = document.activeElement;
+            const activeIsExplorerNode = Boolean(
+              active?.matches(".explorer-node"),
+            );
+            const activeNodeId = active?.dataset?.id ?? null;
+            const previewClassPresent = Boolean(
+              current?.classList.contains("is-preview"),
+            );
+            if (
+              !includeDetails &&
+              !(
+                activeIsExplorerNode &&
+                activeNodeId === targetId &&
+                previewClassPresent
+              )
+            )
+              return false;
+            const activeRect = active?.querySelector("rect") ?? null;
+            const strokeWidth = activeRect
+              ? getComputedStyle(activeRect).strokeWidth
+              : null;
+            if (!includeDetails && (!activeRect || strokeWidth !== "3px"))
+              return false;
+            const focusCueSatisfied = Boolean(
+              activeIsExplorerNode &&
+              activeNodeId === targetId &&
+              previewClassPresent &&
+              activeRect &&
+              strokeWidth === "3px",
+            );
+            if (!includeDetails && !focusCueSatisfied) return false;
+
+            const nodeRect = current?.getBoundingClientRect() ?? null;
+            const svgRect =
+              current?.closest("svg")?.getBoundingClientRect() ?? null;
+            const clientBounds = (element) => {
+              if (!element) return null;
+              const rect = element.getBoundingClientRect();
+              return {
+                left: rect.left + element.clientLeft,
+                top: rect.top + element.clientTop,
+                right: rect.left + element.clientLeft + element.clientWidth,
+                bottom: rect.top + element.clientTop + element.clientHeight,
+              };
+            };
+            const canvasBounds = clientBounds(
+              current?.closest(".explorer-canvas"),
+            );
+            const centerBounds = clientBounds(
+              current?.closest(".explorer-center"),
+            );
+            const visibleBounds =
+              nodeRect && svgRect && canvasBounds && centerBounds
+                ? {
+                    left: Math.max(
+                      0,
+                      svgRect.left,
+                      canvasBounds.left,
+                      centerBounds.left,
+                    ),
+                    top: Math.max(
+                      0,
+                      svgRect.top,
+                      canvasBounds.top,
+                      centerBounds.top,
+                    ),
+                    right: Math.min(
+                      innerWidth,
+                      svgRect.right,
+                      canvasBounds.right,
+                      centerBounds.right,
+                    ),
+                    bottom: Math.min(
+                      innerHeight,
+                      svgRect.bottom,
+                      canvasBounds.bottom,
+                      centerBounds.bottom,
+                    ),
+                  }
+                : null;
+            const fullyContained = Boolean(
+              nodeRect &&
+              visibleBounds &&
+              nodeRect.left >= visibleBounds.left &&
+              nodeRect.top >= visibleBounds.top &&
+              nodeRect.right <= visibleBounds.right &&
+              nodeRect.bottom <= visibleBounds.bottom,
+            );
+            const hitTestX = nodeRect
+              ? (nodeRect.left + nodeRect.right) / 2
+              : null;
+            const hitTestY = nodeRect
+              ? (nodeRect.top + nodeRect.bottom) / 2
+              : null;
+            const hit =
+              fullyContained && hitTestX !== null && hitTestY !== null
+                ? document.elementFromPoint(hitTestX, hitTestY)
+                : null;
+            const hitNode = hit?.closest?.(".explorer-node") ?? null;
+            const hitTestWithinTarget = Boolean(hit && current?.contains(hit));
+            const completionSatisfied = Boolean(
+              focusCueSatisfied && fullyContained && hitTestWithinTarget,
+            );
+            if (!includeDetails) return completionSatisfied;
+            return {
+              expectedTargetId: targetId,
+              activeNodeId,
+              activeIsExplorerNode,
+              previewClassPresent,
+              strokeWidth,
+              visibilityHitTest: {
+                targetFound: Boolean(current),
+                viewportBounds: {
+                  left: 0,
+                  top: 0,
+                  right: innerWidth,
+                  bottom: innerHeight,
+                },
+                nodeRect: nodeRect
+                  ? {
+                      left: nodeRect.left,
+                      top: nodeRect.top,
+                      right: nodeRect.right,
+                      bottom: nodeRect.bottom,
+                    }
+                  : null,
+                svgRect: svgRect
+                  ? {
+                      left: svgRect.left,
+                      top: svgRect.top,
+                      right: svgRect.right,
+                      bottom: svgRect.bottom,
+                    }
+                  : null,
+                canvasBounds,
+                centerBounds,
+                visibleBounds,
+                fullyContained,
+                hitTestPoint:
+                  hitTestX === null || hitTestY === null
+                    ? null
+                    : { x: hitTestX, y: hitTestY },
+                hitNodeId: hitNode?.dataset?.id ?? null,
+                hitTestWithinTarget,
+              },
+              completionSatisfied,
+            };
+          };
           const onEvent = (event) => {
             const node = event.target.closest?.(".explorer-node");
+            if (
+              metric === "focus" &&
+              event.key === "ArrowRight" &&
+              observedArrowRight === null
+            )
+              observedArrowRight = {
+                trusted: event.isTrusted,
+                sourceNodeId: node?.dataset.id ?? null,
+              };
             if (
               metric === "focus"
                 ? event.key !== "ArrowRight" || node?.dataset.id !== sourceId
@@ -1676,82 +1835,11 @@ try {
                 ...document.querySelectorAll(".explorer-node"),
               ].find((item) => item.dataset.id === targetId);
               const detail = document.querySelector(".explorer-detail");
-              const focusTargetVisible = () => {
-                const nodeRect = current?.getBoundingClientRect();
-                const svgRect = current
-                  ?.closest("svg")
-                  ?.getBoundingClientRect();
-                const canvas = current?.closest(".explorer-canvas");
-                const center = current?.closest(".explorer-center");
-                const clientBounds = (element) => {
-                  if (!element) return null;
-                  const rect = element.getBoundingClientRect();
-                  return {
-                    left: rect.left + element.clientLeft,
-                    top: rect.top + element.clientTop,
-                    right: rect.left + element.clientLeft + element.clientWidth,
-                    bottom: rect.top + element.clientTop + element.clientHeight,
-                  };
-                };
-                const canvasBounds = clientBounds(canvas);
-                const centerBounds = clientBounds(center);
-                const visible =
-                  nodeRect && svgRect && canvasBounds && centerBounds
-                    ? {
-                        left: Math.max(
-                          0,
-                          svgRect.left,
-                          canvasBounds.left,
-                          centerBounds.left,
-                        ),
-                        top: Math.max(
-                          0,
-                          svgRect.top,
-                          canvasBounds.top,
-                          centerBounds.top,
-                        ),
-                        right: Math.min(
-                          innerWidth,
-                          svgRect.right,
-                          canvasBounds.right,
-                          centerBounds.right,
-                        ),
-                        bottom: Math.min(
-                          innerHeight,
-                          svgRect.bottom,
-                          canvasBounds.bottom,
-                          centerBounds.bottom,
-                        ),
-                      }
-                    : null;
-                const contained = Boolean(
-                  nodeRect &&
-                  visible &&
-                  nodeRect.left >= visible.left &&
-                  nodeRect.top >= visible.top &&
-                  nodeRect.right <= visible.right &&
-                  nodeRect.bottom <= visible.bottom,
-                );
-                const hit = contained
-                  ? document.elementFromPoint(
-                      (nodeRect.left + nodeRect.right) / 2,
-                      (nodeRect.top + nodeRect.bottom) / 2,
-                    )
-                  : null;
-                return Boolean(contained && hit && current.contains(hit));
-              };
               const complete =
                 metric === "hover"
                   ? current?.classList.contains("is-preview")
                   : metric === "focus"
-                    ? document.activeElement?.matches(".explorer-node") &&
-                      document.activeElement.dataset.id === targetId &&
-                      current?.classList.contains("is-preview") &&
-                      Boolean(document.activeElement.querySelector("rect")) &&
-                      getComputedStyle(
-                        document.activeElement.querySelector("rect"),
-                      ).strokeWidth === "3px" &&
-                      focusTargetVisible()
+                    ? observeFocusCompletion(current)
                     : detail
                         ?.querySelector(".detail-id")
                         ?.textContent.trim() === targetId &&
@@ -1799,6 +1887,24 @@ try {
                   metric === "focus"
                     ? "trusted-ArrowRight-from-tab-reached-node"
                     : `${eventName}-to-render`,
+                ...(metric === "focus"
+                  ? {
+                      timeoutObservation: {
+                        observationMoment: "timeout-callback",
+                        inputEvent: {
+                          observed: observedArrowRight !== null,
+                          trusted: observedArrowRight?.trusted ?? null,
+                          key: "ArrowRight",
+                          sourceNodeId:
+                            observedArrowRight?.sourceNodeId ?? null,
+                          expectedSourceId: sourceId,
+                          sourceMatched:
+                            observedArrowRight?.sourceNodeId === sourceId,
+                        },
+                        completion: observeFocusCompletion(null, true),
+                      },
+                    }
+                  : {}),
               }),
             5000,
           );

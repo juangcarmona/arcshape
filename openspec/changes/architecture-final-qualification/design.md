@@ -71,7 +71,7 @@ The reference host must be Linux x86_64 with at least four available logical CPU
 | WEB-FIREFOX-SNAPSHOT-1920-STATIC     | Firefox; single-file snapshot list and detail; 1920x1080; static hosting below a non-root base path  | exact browser/build/base path; snapshot identity; list/detail readability and accessibility errors                                             |
 | WEB-SAFARI                           | Safari/WebKit                                                                                        | excluded by accepted scope; not applicable                                                                                                     |
 
-Interactive-folder and snapshot behavior are distinct output modes, and local-file and static-hosting results remain separate. Use five warmups followed by 100 warm interactions on a graph capped at 120 nodes and 300 edges. Record hover/focus, detail, and readiness separately.
+Interactive-folder and snapshot behavior are distinct output modes, and local-file and static-hosting results remain separate. Use five warmups followed by 100 warm interactions on a graph capped at 120 nodes and 300 edges. Record hover/focus, detail, and readiness separately. When a focus sample times out, retain whether the intended ArrowRight event was observed and trusted plus a separate timeout-time observation of active node, preview cue, stroke, visibility, and hit-test state. This is diagnostic evidence only: it is not a measured sample and does not change eligibility or thresholds.
 
 ### Distribution, provider, and safety matrix
 
