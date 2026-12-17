@@ -1,0 +1,133 @@
+name: Architecture CLI performance qualification
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: Full commit SHA of the candidate to qualify
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: "0"
+  PUPPETEER_SKIP_DOWNLOAD: "true"
+
+concurrency:
+  group: architecture-performance-qualification
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    name: CLI performance qualification / Linux x64 / Node 22
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Prepare evidence directory
+        if: always()
+        run: mkdir -p "$RUNNER_TEMP/arcshape-performance-qualification"
+
+      - name: Check out the workflow and qualification gate
+        id: harness
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: harness
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate the requested candidate identity
+        id: validate-candidate
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          node -e 'if (!/^[0-9a-f]{40}$/.test(process.env.CANDIDATE_SHA ?? "")) { process.stderr.write("candidate_sha must be a full lowercase 40-character SHA\n"); process.exitCode = 1; }'
+
+      - name: Check out the requested candidate
+        id: candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate_sha }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the checked-out candidate SHA
+        id: verify-candidate
+        working-directory: candidate
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+        run: test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+
+      - name: Set up candidate Node version
+        id: node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: candidate/package-lock.json
+
+      - name: Install candidate dependencies
+        id: dependencies
+        working-directory: candidate
+        run: npm ci
+
+      - name: Prepare the pinned peer for offline adopter installation
+        id: peer-cache
+        working-directory: candidate
+        run: npm run test:prepare-offline-export-cache
+
+      - name: Check the qualification report gate
+        id: gate-tests
+        run: node harness/scripts/test-architecture-performance-qualification-gate.mjs
+
+      - name: Run the complete S/L CLI performance protocol
+        id: run-performance
+        working-directory: candidate
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+          EVIDENCE_DIR: ${{ runner.temp }}/arcshape-performance-qualification
+        run: |
+          set +e
+          node scripts/architecture-performance-qualification.mjs \
+            --report "$EVIDENCE_DIR/qualification.json" \
+            > "$EVIDENCE_DIR/runner.stdout.txt" \
+            2> "$EVIDENCE_DIR/runner.stderr.txt"
+          result=$?
+          printf '%s\n' "$result" > "$EVIDENCE_DIR/runner.exit-code"
+          exit "$result"
+
+      - name: Gate the complete report against the candidate
+        id: report-gate
+        if: always() && steps.run-performance.outcome != 'skipped'
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+          EVIDENCE_DIR: ${{ runner.temp }}/arcshape-performance-qualification
+        run: |
+          node harness/scripts/architecture-performance-qualification-gate.mjs \
+            "$EVIDENCE_DIR/qualification.json" \
+            "$CANDIDATE_SHA" \
+            "$EVIDENCE_DIR/gate.json"
+
+      - name: Retain a blocked receipt when setup prevented the run
+        if: always() && steps.run-performance.outcome == 'skipped'
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+          SETUP_OUTCOMES: harness=${{ steps.harness.outcome }},validation=${{ steps.validate-candidate.outcome }},candidate=${{ steps.candidate.outcome }},verify=${{ steps.verify-candidate.outcome }},node=${{ steps.node.outcome }},dependencies=${{ steps.dependencies.outcome }},peer-cache=${{ steps.peer-cache.outcome }},gate-tests=${{ steps.gate-tests.outcome }}
+          EVIDENCE_DIR: ${{ runner.temp }}/arcshape-performance-qualification
+        run: |
+          if test ! -f "$EVIDENCE_DIR/qualification.json"; then
+            node -e 'const fs=require("node:fs"); const out=process.env.EVIDENCE_DIR; const receipt={schema:"arcshape/performance-qualification-blocked-v1",status:"blocked",requestedCandidate:process.env.CANDIDATE_SHA??null,setupOutcomes:process.env.SETUP_OUTCOMES??null,profiles:{S:{status:"unrun"},L:{status:"unrun"}},reason:"Setup did not reach the qualification runner; no profile result is claimed."}; fs.writeFileSync(`${out}/qualification-blocked.json`,`${JSON.stringify(receipt,null,2)}\n`); fs.writeFileSync(`${out}/runner.stdout.txt`,""); fs.writeFileSync(`${out}/runner.stderr.txt`,"Qualification runner was not started because setup did not complete.\n");'
+          fi
+          exit 1
+
+      - name: Retain raw CLI performance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: architecture-cli-performance-qualification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/arcshape-performance-qualification/
+          if-no-files-found: error
+          retention-days: 30

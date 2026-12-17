@@ -13,6 +13,7 @@ import {
   rm,
   rename,
   symlink,
+  utimes,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -2564,6 +2565,223 @@ describe("packed export compatibility", () => {
         });
         await expectAuthoredTreeUnchanged();
         await expectByteInventory(packageDirectory, packageInventory);
+      }),
+    packedCitationLifecycleTimeoutMs,
+  );
+
+  it(
+    "observes same-size restored-mtime edits without rewriting the index or native pin",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin, packageDirectory } = packedFixture;
+        const root = join(sandbox, "packed-same-size-restored-mtime");
+        await seedFixture(root, "F-CORE");
+
+        const source =
+          "docs/architecture/05-section-05/artifacts/IF-RESERVE.md";
+        const sourcePath = join(root, source);
+        const originalText = await readFile(sourcePath, "utf8");
+        const originalPhrase = "authored synthetic contract example";
+        const changedPhrase = "authored alternate contract example";
+        expect(originalText).toContain(originalPhrase);
+        expect(Buffer.byteLength(changedPhrase)).toBe(
+          Buffer.byteLength(originalPhrase),
+        );
+        const changedText = originalText.replace(originalPhrase, changedPhrase);
+        const changedBytes = Buffer.from(changedText);
+        const originalBytes = Buffer.from(originalText);
+        expect(changedBytes.byteLength).toBe(originalBytes.byteLength);
+
+        const consumer = "docs/proposals/freshness-review.md";
+        const consumerPath = join(root, consumer);
+        await mkdir(dirname(consumerPath), { recursive: true });
+        await writeFile(
+          consumerPath,
+          "# Freshness review\n\n[Reserve](../architecture/05-section-05/artifacts/IF-RESERVE.md)\n",
+        );
+        const created = await runInstalledCli(
+          "packed freshness native citation creation",
+          publicBin,
+          root,
+          [
+            "citations",
+            "create",
+            "--id",
+            "IF-RESERVE",
+            "--consumer",
+            consumer,
+            "--format",
+            "json",
+          ],
+        );
+        expect(created.exitCode, created.stderr).toBe(0);
+        const citation = JSON.parse(created.stdout);
+        expect(citation).toMatchObject({
+          operation: "create",
+          ok: true,
+          targetId: "arcshape:IF-RESERVE",
+          targetPath: source,
+        });
+        await writeFile(
+          consumerPath,
+          `${await readFile(consumerPath, "utf8")}\n${citation.marker}\n`,
+        );
+
+        await writeFile(
+          join(root, ".gitignore"),
+          "node_modules/\n.arcshape/cache/\n",
+        );
+        const git = (args) =>
+          execFileSync("git", args, {
+            cwd: root,
+            stdio: ["ignore", "pipe", "pipe"],
+          });
+        git(["init", "--quiet"]);
+        disableAutomaticGitMaintenance(git);
+        git(["config", "user.name", "ArcShape Test"]);
+        git(["config", "user.email", "test@example.invalid"]);
+        const unrelatedTrackedPath = "docs/proposals/operator-notes.md";
+        const unrelatedTrackedBytes = Buffer.from("Committed operator note.\n");
+        await writeFile(
+          join(root, unrelatedTrackedPath),
+          unrelatedTrackedBytes,
+        );
+        git(["add", "--all"]);
+        git(["commit", "--quiet", "-m", "seed packed freshness adopter"]);
+        const headBefore = git(["rev-parse", "HEAD"]).toString().trim();
+        const indexPath = join(root, ".git/index");
+        const gitIndexBefore = await readFile(indexPath);
+
+        const unrelatedDirtyBytes = Buffer.from(
+          "Local operator change that queries must preserve.\n",
+        );
+        await writeFile(join(root, unrelatedTrackedPath), unrelatedDirtyBytes);
+        const untrackedPath = "docs/proposals/.local-operator-state";
+        const untrackedBytes = Buffer.from("Untracked local state.\n");
+        await writeFile(join(root, untrackedPath), untrackedBytes);
+
+        const fixedTime = new Date("2025-01-01T00:00:00.000Z");
+        await utimes(sourcePath, fixedTime, fixedTime);
+        const sourceStatBefore = await lstat(sourcePath);
+        const indexed = await runInstalledCli(
+          "packed freshness public index",
+          publicBin,
+          root,
+          ["index"],
+        );
+        expect(indexed.exitCode, indexed.stderr).toBe(0);
+        expect(indexed.stdout).toContain("Architecture index written");
+        const cachePath = ".arcshape/cache/index-v2.json";
+        const cacheBytes = await readFile(join(root, cachePath));
+        expect(cacheBytes.length).toBeGreaterThan(0);
+
+        const currentVerification = await runInstalledCli(
+          "packed freshness current native verification",
+          publicBin,
+          root,
+          ["citations", "verify", "--consumer", consumer, "--format", "json"],
+        );
+        expect(currentVerification.exitCode, currentVerification.stderr).toBe(
+          0,
+        );
+        expect(JSON.parse(currentVerification.stdout).citations).toContainEqual(
+          expect.objectContaining({
+            targetId: "arcshape:IF-RESERVE",
+            consumer,
+            status: "current",
+          }),
+        );
+        const beforeShow = await byteInventory(root, [".git/"]);
+        expect(beforeShow.get(source)).toEqual(originalBytes);
+        expect(beforeShow.get(".arcshape/config.yaml")).toBeDefined();
+        expect(beforeShow.get(cachePath)).toEqual(cacheBytes);
+        const packageBefore = await byteInventory(packageDirectory);
+        const initialShow = await runInstalledCli(
+          "packed freshness initial selected artifact",
+          publicBin,
+          root,
+          ["artifacts", "show", "IF-RESERVE", "--format", "json"],
+        );
+        expect(initialShow.exitCode, initialShow.stderr).toBe(0);
+        const initialData = JSON.parse(initialShow.stdout);
+        expect(initialData).toMatchObject({
+          sourceSnapshotFreshness: "verified-before-emission",
+        });
+        expect(initialData.items).toContainEqual(
+          expect.objectContaining({
+            id: "arcshape:IF-RESERVE",
+            source,
+            body: expect.stringContaining(originalPhrase),
+          }),
+        );
+        const originalSnapshot = initialData.snapshot;
+        await expectByteInventory(root, beforeShow, [".git/"]);
+
+        await writeFile(sourcePath, changedBytes);
+        await utimes(sourcePath, fixedTime, fixedTime);
+        const sourceStatAfter = await lstat(sourcePath);
+        expect(sourceStatAfter.size).toBe(sourceStatBefore.size);
+        expect(sourceStatAfter.mtimeMs).toBe(sourceStatBefore.mtimeMs);
+        expect(await readFile(sourcePath)).toEqual(changedBytes);
+
+        const changedShow = await runInstalledCli(
+          "packed freshness selected artifact after same-size edit",
+          publicBin,
+          root,
+          ["artifacts", "show", "IF-RESERVE", "--format", "json"],
+        );
+        expect(changedShow.exitCode, changedShow.stderr).toBe(0);
+        const changedData = JSON.parse(changedShow.stdout);
+        expect(changedData.sourceSnapshotFreshness).toBe(
+          "verified-before-emission",
+        );
+        expect(changedData.snapshot).not.toBe(originalSnapshot);
+        expect(changedData.items).toContainEqual(
+          expect.objectContaining({
+            id: "arcshape:IF-RESERVE",
+            source,
+            body: expect.stringContaining(changedPhrase),
+          }),
+        );
+        expect(changedData.items[0].body).not.toContain(originalPhrase);
+
+        const staleVerification = await runInstalledCli(
+          "packed freshness stale native verification after edit",
+          publicBin,
+          root,
+          ["citations", "verify", "--consumer", consumer, "--format", "json"],
+        );
+        expect(staleVerification.exitCode).toBe(1);
+        expect(JSON.parse(staleVerification.stdout).citations).toContainEqual(
+          expect.objectContaining({
+            targetId: "arcshape:IF-RESERVE",
+            consumer,
+            status: "stale",
+          }),
+        );
+
+        const expectedInventory = new Map(beforeShow);
+        expectedInventory.set(source, changedBytes);
+        await expectByteInventory(root, expectedInventory, [".git/"]);
+        expect(await readFile(join(root, ".arcshape/config.yaml"))).toEqual(
+          beforeShow.get(".arcshape/config.yaml"),
+        );
+        expect(await readFile(join(root, cachePath))).toEqual(cacheBytes);
+        expect(await readFile(indexPath)).toEqual(gitIndexBefore);
+        expect(git(["rev-parse", "HEAD"]).toString().trim()).toBe(headBefore);
+        const status = git([
+          "status",
+          "--porcelain=v1",
+          "--untracked-files=all",
+          "--ignored=matching",
+        ]).toString();
+        expect(status).toContain(
+          "M docs/architecture/05-section-05/artifacts/IF-RESERVE.md",
+        );
+        expect(status).toContain("M docs/proposals/operator-notes.md");
+        expect(status).toContain("?? docs/proposals/.local-operator-state");
+        expect(status).toContain("!! .arcshape/cache/");
+        await expectByteInventory(packageDirectory, packageBefore);
       }),
     packedCitationLifecycleTimeoutMs,
   );
