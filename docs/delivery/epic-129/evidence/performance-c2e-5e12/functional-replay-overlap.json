@@ -1,0 +1,16 @@
+{
+  "startedAt": "2026-12-17T00:33:19.563Z",
+  "performanceReport": "full-c2e-performance.json",
+  "activity": "ordinary guide adoption replay at nice10 and idle IO priority; browser functional replay may follow; no independent host isolation is claimed",
+  "timingQualificationClaim": false,
+  "endedAt": "2026-12-17T00:56:19.760Z",
+  "activities": [
+    "5e12 guide, optional provider, dirty flat upgrade and focused browser functional replays",
+    "127 graph/query functional cases and 8 source-build browser journeys at low priority",
+    "8172 repaired-package guide, optional provider, dirty flat upgrade and 1920px browser functional replays",
+    "Targeted formatting/lint/source metadata reads"
+  ],
+  "state": "functional overlap completed; CLI protocol still running",
+  "baselineCompletedAt": "2026-12-17T01:10:40.673Z",
+  "finalDisposition": "Full protocol completed with raw samples retained; disclosed functional overlap and shared-host background work mean no isolated-host claim. All twelve required comparisons missed their targets. Earlier state describes the overlap-end checkpoint."
+}

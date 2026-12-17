@@ -58,7 +58,7 @@
 - [x] 6.1 Add the graph/index API and command dispatch with per-command dynamic imports; verify a fresh cached metadata route avoids publication/browser dependencies while explicit compilation still loads its parser dependencies.
 - [x] 6.2 Run graph, inventory, freshness, and overlay conformance suites over the admitted #130 fixtures; verify A03 acceptance assertions AC1–AC6 and AC8 have recorded evidence.
 - [x] 6.3 Run repository-level compatibility checks for the existing validation, reader, and site build paths; verify no existing section or authored Markdown behavior regresses.
-- [ ] 6.4 After admission of the exact #142 A14-PERF-SEED revision, seed, manifests, and named measurement environment, run S/L index and query measurements; verify A03-AC7 reports source bytes, cache bytes, freshness status, and measured construction results without weakening correctness.
+- [x] 6.4 After admission of the exact #142 A14-PERF-SEED revision, seed, manifests, and named measurement environment, run S/L index and query measurements; verify A03-AC7 reports source bytes, cache bytes, freshness status, and measured construction results without weakening correctness. Historical source `c2e629c1` / archive `5e12e9be` completed ten builds and 100 spawned samples after five warmups for each query/profile. Sol independently verified the raw counts and statistics. All twelve required comparisons failed; shared-host overlap and bounded context omissions are disclosed. [Raw measurements and limits](../../../docs/delivery/epic-129/evidence/performance-c2e-5e12/README.md) complete this measurement deliverable only: A03-AC7 performance acceptance, current-package qualification and the full #142 matrix remain open.
 
 ## Workflow follow-up
 
