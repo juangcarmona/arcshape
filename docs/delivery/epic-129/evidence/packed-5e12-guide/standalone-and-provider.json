@@ -1,0 +1,401 @@
+{
+  "archive": {
+    "path": "/home/juan/.cache/arcshape-133-context-root/c2e-5e12e9be9e1b-arcshape-cli-0.4.0.tgz",
+    "sha256": "5e12e9be9e1bf742b386f73120cddac91c6aebc69b3b0ec5a8bbedb3331f6551",
+    "version": "0.4.0"
+  },
+  "sourceTree": "c2e (CLI tree equals af8b9ea)",
+  "provider": {
+    "package": "@prodshape/cli",
+    "version": "0.26.0",
+    "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7"
+  },
+  "agentUpdateExitCode": 0,
+  "commands": [
+    {
+      "label": "install exact ArcShape tarball",
+      "executable": "npm",
+      "args": [
+        "install",
+        "--offline",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund",
+        "--save-dev",
+        "/home/juan/.cache/arcshape-133-context-root/c2e-5e12e9be9e1b-arcshape-cli-0.4.0.tgz"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 26,
+      "stdoutSha256": "a217cfc3ab51c92bef14dfd3ec06d4905e8d694453ed39ea1f1c85383e72a9bf",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "guide version",
+      "executable": "npm",
+      "args": ["exec", "--offline", "--", "arcshape", "--version"],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 6,
+      "stdoutSha256": "40b8eb4000a913a7791090535f291d3d369874162a89ef3c9e3d4e887a1b9e79",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "fixture initialize CLI-only project",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "init",
+        "--no-agents",
+        "--yes"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 1645,
+      "stdoutSha256": "df35b57e83c16c18d1c6545fd7068ce97af375954f32de0e9886b1649f37670a",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "fixture seed managed Codex and Claude capabilities",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "agents",
+        "install",
+        "--providers",
+        "codex,claude",
+        "--yes"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 59950,
+      "stdoutSha256": "a8f47938b68f26688b0ad7aafd8990a5b2f39f0fb91beb2385fd9add73aae36b",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "guide agents update dry run",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "agents",
+        "update",
+        "--providers",
+        "codex,claude",
+        "--dry-run"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 59938,
+      "stdoutSha256": "e6c0dd4f64f9f88f254058cc7c241ade4e9082921d1ef527e15959f25af03fc0",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "guide agents update apply with local edit",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "agents",
+        "update",
+        "--providers",
+        "codex,claude",
+        "--yes"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 59976,
+      "stdoutSha256": "dd0e71a4f301952d7a694fcbed649a6a47cb597727388ff0688672fa32200964",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "guide upgrade JSON dry run",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "upgrade",
+        "--dry-run",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 6153,
+      "stdoutSha256": "88728a6e219c332b80d3b6db3797f72e7c4f27d1d688447c70fd98c5a14e86ad",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "guide upgrade apply",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "upgrade",
+        "--apply",
+        "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/upgrade-plan.json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 165,
+      "stdoutSha256": "9f8071aa865448e588a7795a9ef1ef2bb2b476cbef96ebb22e2b624901b7af5c",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "guide upgrade repeated apply",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "upgrade",
+        "--apply",
+        "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/upgrade-plan.json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 173,
+      "stdoutSha256": "bdf70187ba4ebc180a4be9e554eb372084955a1c1f57a13230e7ad0fd5de8b47",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "guide upgrade rollback",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "upgrade",
+        "--rollback",
+        "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/upgrade-plan.json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 169,
+      "stdoutSha256": "1d5255419a8f8e27ccfe152c441b15b095311d7608c5edfafcf60988d83a69a0",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "guide strict native validation",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "validate",
+        "--strict",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 4170,
+      "stdoutSha256": "d80b473fe7900509634a862bb128ca4c2c6f0daef9b20b9db020a20971c7ec09",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "guide native citation verification text",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "citations",
+        "verify",
+        "--format",
+        "text"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 123,
+      "stdoutSha256": "094f9f49defeb9d08ce7a04a6371e5ce515ed12b577703bd4bab00e64b8eba7f",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "guide interactive reader build",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "site",
+        "build",
+        "--format",
+        "interactive"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 458,
+      "stdoutSha256": "b0363e2bc44a185a86da4bbe9c8700dc4904814cd7e8e25ccbfb4b784205aa38",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "install exact ArcShape tarball for ProductShape variant",
+      "executable": "npm",
+      "args": [
+        "install",
+        "--offline",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund",
+        "--save-dev",
+        "/home/juan/.cache/arcshape-133-context-root/c2e-5e12e9be9e1b-arcshape-cli-0.4.0.tgz"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/optional-provider-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 26,
+      "stdoutSha256": "e3183ee788bea2fbd4b5f18d27f36d84a02f8011e453fb5002c3b3374af80ab1",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "fixture initialize optional-provider project",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "init",
+        "--no-agents",
+        "--yes"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/optional-provider-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 1645,
+      "stdoutSha256": "df35b57e83c16c18d1c6545fd7068ce97af375954f32de0e9886b1649f37670a",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "fixture public ProductShape inspect",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.codex/worktrees/arcshape-129-candidate/arcshape/node_modules/@prodshape/cli/dist/bin.js",
+        "inspect",
+        "FR-ARC42-DOCUMENTATION",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/optional-provider-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 876,
+      "stdoutSha256": "3a949b3dcf051feea446b5432bdcea07ac89584d347685c6903325dbdd858c82",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "fixture public ProductShape cite",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.codex/worktrees/arcshape-129-candidate/arcshape/node_modules/@prodshape/cli/dist/bin.js",
+        "cite",
+        "--id",
+        "FR-ARC42-DOCUMENTATION",
+        "--digest",
+        "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/optional-provider-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 119,
+      "stdoutSha256": "11232d41784c1d4adf458b6a7377b975c18f5900a7b9568ed306aea5639a53e3",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    },
+    {
+      "label": "guide optional strict ProductShape validation",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "validate",
+        "--strict",
+        "--citations",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/optional-provider-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 11766,
+      "stdoutSha256": "615884145b22b0149c52dd9f8d2785050c1bd8cf2c1919cbe44dc80f498d18f1",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [0]
+    }
+  ],
+  "runRoot": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3",
+  "logsRoot": "/home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/command-logs",
+  "pending": [
+    "Open /home/juan/.cache/arcshape-133-context-root/guide-replay-F6gTR3/standalone-adopter/docs/architecture-interactive/index.html at #/explorer in Chromium and Firefox.",
+    "This script does not qualify platform, performance, or reader-study rows."
+  ]
+}
