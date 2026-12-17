@@ -1746,10 +1746,28 @@ describe("generated publication contract", () => {
     const sectionPath = join(root, "docs/architecture/01-section-01/README.md");
     buildSite(root, ["--format", "snapshot", "--out", output]);
     const previousOutput = await readFile(output);
+    // Mutate inside the generator before its progress write returns. A parent
+    // stdout callback cannot establish ordering against final verification.
+    const mutationHook = join(root, "publication-race-hook.mjs");
+    await writeFile(
+      mutationHook,
+      [
+        'import { appendFileSync } from "node:fs";',
+        `const source = ${JSON.stringify(sectionPath)};`,
+        "const originalWrite = process.stdout.write;",
+        "let mutations = 0;",
+        "process.stdout.write = function (chunk, ...args) {",
+        "  if (/^arc42-snapshot: \\d+ sections,/.test(String(chunk)) && mutations < 2) {",
+        "    mutations += 1;",
+        '    appendFileSync(source, "\\nInjected race " + mutations + ".\\n");',
+        "  }",
+        "  return originalWrite.call(this, chunk, ...args);",
+        "};",
+      ].join("\n"),
+    );
+    const previousSource = await readFile(sectionPath, "utf8");
     let stdout = "";
     let stderr = "";
-    let progressLines = 0;
-    let mutations = Promise.resolve();
     const child = spawn(
       process.execPath,
       [
@@ -1771,34 +1789,29 @@ describe("generated publication contract", () => {
           ...process.env,
           GITHUB_ACTIONS: "true",
           PUPPETEER_SKIP_DOWNLOAD: "true",
+          NODE_OPTIONS: [
+            process.env.NODE_OPTIONS,
+            `--import=${pathToFileURL(mutationHook).href}`,
+          ]
+            .filter(Boolean)
+            .join(" "),
         },
       },
     );
     child.stdout.on("data", (chunk) => {
       stdout += chunk.toString();
-      const observedLines = [
-        ...stdout.matchAll(/arc42-snapshot: \d+ sections,/g),
-      ].length;
-      while (progressLines < observedLines && progressLines < 2) {
-        progressLines += 1;
-        const race = progressLines;
-        mutations = mutations.then(async () => {
-          await new Promise((resolve) => setTimeout(resolve, 0));
-          await writeFile(
-            sectionPath,
-            (await readFile(sectionPath, "utf8")) +
-              `\nInjected race ${race}.\n`,
-          );
-        });
-      }
     });
     child.stderr.on("data", (chunk) => {
       stderr += chunk.toString();
     });
     const [exitCode] = await once(child, "close");
-    await mutations;
 
-    expect(progressLines).toBe(2);
+    expect([...stdout.matchAll(/arc42-snapshot: \d+ sections,/g)]).toHaveLength(
+      2,
+    );
+    expect(await readFile(sectionPath, "utf8")).toBe(
+      previousSource + "\nInjected race 1.\n\nInjected race 2.\n",
+    );
     expect(exitCode).toBe(2);
     expect(stdout + stderr).toContain(
       "Architecture sources changed while publishing",
@@ -1806,313 +1819,321 @@ describe("generated publication contract", () => {
     expect(await readFile(output)).toEqual(previousOutput);
   }, 120_000);
 
-  // Eight rendered journeys plus fixture builds and reader checks need a separate bounded budget.
-  it("matches the admitted F-CORE graph and excludes consumer bodies in both build modes", async () => {
-    const root = await makeFcoreRepository();
-    const consumerPath = "openspec/a12-review-consumer.md";
-    const generatedPin = JSON.parse(
-      execFileSync(
-        process.execPath,
-        [
-          join(repository, "packages/cli/src/bin/arcshape.mjs"),
-          "citations",
-          "create",
-          "--root",
-          root,
-          "--id",
-          "IF-RESERVE",
-          "--consumer",
-          consumerPath,
-          "--format",
-          "json",
-        ],
-        { cwd: root, encoding: "utf8" },
-      ),
-    );
-    expect(generatedPin.ok).toBe(true);
-    const currentPin = JSON.parse(
-      execFileSync(
-        process.execPath,
-        [
-          join(repository, "packages/cli/src/bin/arcshape.mjs"),
-          "citations",
-          "create",
-          "--root",
-          root,
-          "--id",
-          "BLK-reservation",
-          "--consumer",
-          consumerPath,
-          "--format",
-          "json",
-        ],
-        { cwd: root, encoding: "utf8" },
-      ),
-    );
-    expect(currentPin.ok).toBe(true);
-    await writeFile(
-      join(root, consumerPath),
-      `# Synthetic citation state review\n\n${generatedPin.text}\n${currentPin.text}\n`,
-    );
-    const interfacePath = join(
-      root,
-      "docs/architecture/05-section-05/f-core/IF-RESERVE.md",
-    );
-    const originalInterface = await readFile(interfacePath, "utf8");
-    await writeFile(
-      interfacePath,
-      originalInterface.replace(
-        "summary: Accepts a reservation request",
-        "summary: Accepts a changed reservation request",
-      ),
-    );
-    const staleRun = spawnSync(
-      process.execPath,
-      [
-        join(repository, "packages/cli/src/bin/arcshape.mjs"),
-        "citations",
-        "verify",
-        "--root",
-        root,
-        "--consumer",
-        consumerPath,
-        "--format",
-        "json",
-      ],
-      { cwd: root, encoding: "utf8" },
-    );
-    expect(staleRun.error).toBeUndefined();
-    expect(staleRun.status).toBe(1);
-    const staleReport = JSON.parse(staleRun.stdout);
-    expect(staleReport.citations).toContainEqual(
-      expect.objectContaining({
-        status: "stale",
-        targetId: "arcshape:IF-RESERVE",
-      }),
-    );
-    expect(staleReport.citations).toContainEqual(
-      expect.objectContaining({
-        status: "current",
-        targetId: "arcshape:BLK-reservation",
-      }),
-    );
-    const output = join(root, "published-folder");
-    const snapshot = join(root, "published.html");
-    const folderBuildLog = buildSite(root, [
-      "--format",
-      "interactive",
-      "--out",
-      output,
-      "--site-base",
-      "/preview/docs/",
-      "--status",
-      "current",
-      "--status",
-      "proposed",
-      "--status",
-      "superseded",
-    ]);
-    const snapshotBuildLog = buildSite(root, [
-      "--format",
-      "snapshot",
-      "--out",
-      snapshot,
-      "--status",
-      "current",
-      "--status",
-      "proposed",
-      "--status",
-      "superseded",
-    ]);
-    const manifest = JSON.parse(
-      await readFile(`${output}/publication.json`, "utf8"),
-    );
-    const resourceNames = await readdir(`${output}/units`);
-    const generatedHtml = await readFile(`${output}/index.html`, "utf8");
-    const dataText = generatedHtml.match(
-      /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
-    )?.[1];
-    const expected = JSON.parse(
-      await readFile(
-        join(
-          repository,
-          "packages/cli/src/templates/architecture/examples/f-core/expected-relations.json",
+  // Each browser gets a fresh fixture and independent bounded case. Across
+  // both serial cases, all eight rendered journeys and their checks still run.
+  it.sequential.each(["chromium", "firefox"])(
+    "matches the admitted F-CORE graph and excludes consumer bodies in both build modes (%s)",
+    async (browserName) => {
+      const root = await makeFcoreRepository();
+      const consumerPath = "openspec/a12-review-consumer.md";
+      const generatedPin = JSON.parse(
+        execFileSync(
+          process.execPath,
+          [
+            join(repository, "packages/cli/src/bin/arcshape.mjs"),
+            "citations",
+            "create",
+            "--root",
+            root,
+            "--id",
+            "IF-RESERVE",
+            "--consumer",
+            consumerPath,
+            "--format",
+            "json",
+          ],
+          { cwd: root, encoding: "utf8" },
         ),
-        "utf8",
-      ),
-    );
-    const compiled =
-      await import("../packages/cli/src/architecture-artifacts/graph.mjs");
-    const result = await compiled.compileArchitectureGraph(root);
-    const selected = compiled.selectArchitectureLifecycle(result.graph, {
-      statuses: ["current", "proposed", "superseded"],
-    }).graph;
-    expect(manifest.schema).toBe("arcshape/publication-v1");
-    expect(expected.artifactFiles).toHaveLength(25);
-    expect(manifest.coverage.architectureSourceCount).toBe(38);
-    expect(manifest.units).toHaveLength(38);
-    for (const log of [folderBuildLog, snapshotBuildLog])
-      expect(log).toMatch(
-        /publication-bodies: 38 unit\(s\), \d+ UTF-8 source-body byte\(s\), \d+ folder unit resource\(s\)\/\d+ byte\(s\), \d+ folder fallback page\(s\)\/\d+ byte\(s\), \d+ snapshot-unit-map byte\(s\), \d+ no-script index byte\(s\), \d+ total generated representation byte\(s\)/,
       );
-    const readBodyAccounting = (log) => {
-      const match =
-        /publication-bodies: 38 unit\(s\), (\d+) UTF-8 source-body byte\(s\), (\d+) folder unit resource\(s\)\/(\d+) byte\(s\), (\d+) folder fallback page\(s\)\/(\d+) byte\(s\), (\d+) snapshot-unit-map byte\(s\), (\d+) no-script index byte\(s\), (\d+) total generated representation byte\(s\)/.exec(
-          log,
+      expect(generatedPin.ok).toBe(true);
+      const currentPin = JSON.parse(
+        execFileSync(
+          process.execPath,
+          [
+            join(repository, "packages/cli/src/bin/arcshape.mjs"),
+            "citations",
+            "create",
+            "--root",
+            root,
+            "--id",
+            "BLK-reservation",
+            "--consumer",
+            consumerPath,
+            "--format",
+            "json",
+          ],
+          { cwd: root, encoding: "utf8" },
+        ),
+      );
+      expect(currentPin.ok).toBe(true);
+      await writeFile(
+        join(root, consumerPath),
+        `# Synthetic citation state review\n\n${generatedPin.text}\n${currentPin.text}\n`,
+      );
+      const interfacePath = join(
+        root,
+        "docs/architecture/05-section-05/f-core/IF-RESERVE.md",
+      );
+      const originalInterface = await readFile(interfacePath, "utf8");
+      await writeFile(
+        interfacePath,
+        originalInterface.replace(
+          "summary: Accepts a reservation request",
+          "summary: Accepts a changed reservation request",
+        ),
+      );
+      const staleRun = spawnSync(
+        process.execPath,
+        [
+          join(repository, "packages/cli/src/bin/arcshape.mjs"),
+          "citations",
+          "verify",
+          "--root",
+          root,
+          "--consumer",
+          consumerPath,
+          "--format",
+          "json",
+        ],
+        { cwd: root, encoding: "utf8" },
+      );
+      expect(staleRun.error).toBeUndefined();
+      expect(staleRun.status).toBe(1);
+      const staleReport = JSON.parse(staleRun.stdout);
+      expect(staleReport.citations).toContainEqual(
+        expect.objectContaining({
+          status: "stale",
+          targetId: "arcshape:IF-RESERVE",
+        }),
+      );
+      expect(staleReport.citations).toContainEqual(
+        expect.objectContaining({
+          status: "current",
+          targetId: "arcshape:BLK-reservation",
+        }),
+      );
+      const output = join(root, "published-folder");
+      const snapshot = join(root, "published.html");
+      const folderBuildLog = buildSite(root, [
+        "--format",
+        "interactive",
+        "--out",
+        output,
+        "--site-base",
+        "/preview/docs/",
+        "--status",
+        "current",
+        "--status",
+        "proposed",
+        "--status",
+        "superseded",
+      ]);
+      const snapshotBuildLog = buildSite(root, [
+        "--format",
+        "snapshot",
+        "--out",
+        snapshot,
+        "--status",
+        "current",
+        "--status",
+        "proposed",
+        "--status",
+        "superseded",
+      ]);
+      const manifest = JSON.parse(
+        await readFile(`${output}/publication.json`, "utf8"),
+      );
+      const resourceNames = await readdir(`${output}/units`);
+      const generatedHtml = await readFile(`${output}/index.html`, "utf8");
+      const dataText = generatedHtml.match(
+        /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
+      )?.[1];
+      const expected = JSON.parse(
+        await readFile(
+          join(
+            repository,
+            "packages/cli/src/templates/architecture/examples/f-core/expected-relations.json",
+          ),
+          "utf8",
+        ),
+      );
+      const compiled =
+        await import("../packages/cli/src/architecture-artifacts/graph.mjs");
+      const result = await compiled.compileArchitectureGraph(root);
+      const selected = compiled.selectArchitectureLifecycle(result.graph, {
+        statuses: ["current", "proposed", "superseded"],
+      }).graph;
+      expect(manifest.schema).toBe("arcshape/publication-v1");
+      expect(expected.artifactFiles).toHaveLength(25);
+      expect(manifest.coverage.architectureSourceCount).toBe(38);
+      expect(manifest.units).toHaveLength(38);
+      for (const log of [folderBuildLog, snapshotBuildLog])
+        expect(log).toMatch(
+          /publication-bodies: 38 unit\(s\), \d+ UTF-8 source-body byte\(s\), \d+ folder unit resource\(s\)\/\d+ byte\(s\), \d+ folder fallback page\(s\)\/\d+ byte\(s\), \d+ snapshot-unit-map byte\(s\), \d+ no-script index byte\(s\), \d+ total generated representation byte\(s\)/,
         );
-      expect(match).not.toBeNull();
-      const [
-        ,
-        unique,
-        folderResourceCount,
-        folderResources,
-        fallbackPageCount,
-        fallbackPages,
-        snapshotUnitMap,
-        noScriptIndex,
-        total,
-      ] = match.map(Number);
-      expect(total).toBe(
-        folderResources + fallbackPages + snapshotUnitMap + noScriptIndex,
-      );
-      return {
-        unique,
-        folderResourceCount,
-        folderResources,
-        fallbackPageCount,
-        fallbackPages,
-        snapshotUnitMap,
-        noScriptIndex,
-        total,
+      const readBodyAccounting = (log) => {
+        const match =
+          /publication-bodies: 38 unit\(s\), (\d+) UTF-8 source-body byte\(s\), (\d+) folder unit resource\(s\)\/(\d+) byte\(s\), (\d+) folder fallback page\(s\)\/(\d+) byte\(s\), (\d+) snapshot-unit-map byte\(s\), (\d+) no-script index byte\(s\), (\d+) total generated representation byte\(s\)/.exec(
+            log,
+          );
+        expect(match).not.toBeNull();
+        const [
+          ,
+          unique,
+          folderResourceCount,
+          folderResources,
+          fallbackPageCount,
+          fallbackPages,
+          snapshotUnitMap,
+          noScriptIndex,
+          total,
+        ] = match.map(Number);
+        expect(total).toBe(
+          folderResources + fallbackPages + snapshotUnitMap + noScriptIndex,
+        );
+        return {
+          unique,
+          folderResourceCount,
+          folderResources,
+          fallbackPageCount,
+          fallbackPages,
+          snapshotUnitMap,
+          noScriptIndex,
+          total,
+        };
       };
-    };
-    const folderBodyAccounting = readBodyAccounting(folderBuildLog);
-    const snapshotBodyAccounting = readBodyAccounting(snapshotBuildLog);
-    expect(folderBodyAccounting.unique).toBe(snapshotBodyAccounting.unique);
-    expect(folderBodyAccounting.folderResourceCount).toBe(38);
-    expect(folderBodyAccounting.folderResources).toBeGreaterThan(0);
-    expect(folderBodyAccounting.fallbackPageCount).toBe(38);
-    expect(folderBodyAccounting.fallbackPages).toBeGreaterThan(0);
-    expect(folderBodyAccounting.snapshotUnitMap).toBe(2);
-    expect(folderBodyAccounting.noScriptIndex).toBeGreaterThan(0);
-    expect(snapshotBodyAccounting.folderResourceCount).toBe(0);
-    expect(snapshotBodyAccounting.fallbackPageCount).toBe(0);
-    expect(snapshotBodyAccounting.folderResources).toBe(0);
-    expect(snapshotBodyAccounting.snapshotUnitMap).toBeGreaterThan(0);
-    expect(snapshotBodyAccounting.noScriptIndex).toBeGreaterThan(0);
-    expect(manifest.nodes.map((node) => node.id).sort()).toEqual(
-      expected.expectedIdentities.slice().sort(),
-    );
-    expect(
-      sortRows(
-        manifest.edges
-          .filter((edge) => edge.authored)
-          .map(canonicalPublicationEdge),
-      ),
-    ).toEqual(
-      sortRows(
-        expected.authoredEdges.map(([from, relation, to]) => [
-          `arcshape:${from}`,
-          relation,
-          `arcshape:${to}`,
+      const folderBodyAccounting = readBodyAccounting(folderBuildLog);
+      const snapshotBodyAccounting = readBodyAccounting(snapshotBuildLog);
+      expect(folderBodyAccounting.unique).toBe(snapshotBodyAccounting.unique);
+      expect(folderBodyAccounting.folderResourceCount).toBe(38);
+      expect(folderBodyAccounting.folderResources).toBeGreaterThan(0);
+      expect(folderBodyAccounting.fallbackPageCount).toBe(38);
+      expect(folderBodyAccounting.fallbackPages).toBeGreaterThan(0);
+      expect(folderBodyAccounting.snapshotUnitMap).toBe(2);
+      expect(folderBodyAccounting.noScriptIndex).toBeGreaterThan(0);
+      expect(snapshotBodyAccounting.folderResourceCount).toBe(0);
+      expect(snapshotBodyAccounting.fallbackPageCount).toBe(0);
+      expect(snapshotBodyAccounting.folderResources).toBe(0);
+      expect(snapshotBodyAccounting.snapshotUnitMap).toBeGreaterThan(0);
+      expect(snapshotBodyAccounting.noScriptIndex).toBeGreaterThan(0);
+      expect(manifest.nodes.map((node) => node.id).sort()).toEqual(
+        expected.expectedIdentities.slice().sort(),
+      );
+      expect(
+        sortRows(
+          manifest.edges
+            .filter((edge) => edge.authored)
+            .map(canonicalPublicationEdge),
+        ),
+      ).toEqual(
+        sortRows(
+          expected.authoredEdges.map(([from, relation, to]) => [
+            `arcshape:${from}`,
+            relation,
+            `arcshape:${to}`,
+          ]),
+        ),
+      );
+      expect(manifest.nodes.map((node) => node.id)).toEqual(
+        selected.nodes.map((node) => node.id),
+      );
+      expect(
+        manifest.nodes.find((node) => node.id === "arcshape:IF-RESERVE").tags,
+      ).toContain("review-interface-tag");
+      expect(
+        manifest.edges.map((edge) => [
+          edge.from,
+          edge.relation,
+          edge.to,
+          edge.authored,
         ]),
-      ),
-    );
-    expect(manifest.nodes.map((node) => node.id)).toEqual(
-      selected.nodes.map((node) => node.id),
-    );
-    expect(
-      manifest.nodes.find((node) => node.id === "arcshape:IF-RESERVE").tags,
-    ).toContain("review-interface-tag");
-    expect(
-      manifest.edges.map((edge) => [
-        edge.from,
-        edge.relation,
-        edge.to,
-        edge.authored,
-      ]),
-    ).toEqual(
-      selected.edges.map((edge) => [
-        edge.from,
-        edge.relation,
-        edge.to,
-        edge.authored,
-      ]),
-    );
-    expect(resourceNames).toEqual(
-      expect.arrayContaining(
-        Object.keys(manifest.resources).map((key) => `${key}.js`),
-      ),
-    );
-    expect(
-      JSON.parse(dataText).sections.every(
-        (section) => !Object.hasOwn(section, "html"),
-      ),
-    ).toBe(true);
-    expect(JSON.parse(dataText).units).toEqual({});
-    expect(manifest.coverage).toHaveProperty("citationStates");
-    const snapshotHtml = await readFile(snapshot, "utf8");
-    const snapshotPublication = readSnapshotPublication(snapshotHtml);
-    for (const publication of [manifest, snapshotPublication]) {
-      expect(publication.coverage.citationStates.current).toBeGreaterThan(0);
-      expect(publication.coverage.citationStates.stale).toBeGreaterThan(0);
+      ).toEqual(
+        selected.edges.map((edge) => [
+          edge.from,
+          edge.relation,
+          edge.to,
+          edge.authored,
+        ]),
+      );
+      expect(resourceNames).toEqual(
+        expect.arrayContaining(
+          Object.keys(manifest.resources).map((key) => `${key}.js`),
+        ),
+      );
       expect(
-        publication.nodes.find((node) => node.id === "arcshape:BLK-reservation")
-          .citations.states.current,
-      ).toBeGreaterThan(0);
+        JSON.parse(dataText).sections.every(
+          (section) => !Object.hasOwn(section, "html"),
+        ),
+      ).toBe(true);
+      expect(JSON.parse(dataText).units).toEqual({});
+      expect(manifest.coverage).toHaveProperty("citationStates");
+      const snapshotHtml = await readFile(snapshot, "utf8");
+      const snapshotPublication = readSnapshotPublication(snapshotHtml);
+      for (const publication of [manifest, snapshotPublication]) {
+        expect(publication.coverage.citationStates.current).toBeGreaterThan(0);
+        expect(publication.coverage.citationStates.stale).toBeGreaterThan(0);
+        expect(
+          publication.nodes.find(
+            (node) => node.id === "arcshape:BLK-reservation",
+          ).citations.states.current,
+        ).toBeGreaterThan(0);
+        expect(
+          publication.nodes.find((node) => node.id === "arcshape:IF-RESERVE")
+            .citations.states.stale,
+        ).toBe(1);
+      }
+      expect(snapshotPublication.coverage.citationStates).toEqual(
+        manifest.coverage.citationStates,
+      );
+      expect(generatedHtml).toContain("script-src 'self'");
       expect(
-        publication.nodes.find((node) => node.id === "arcshape:IF-RESERVE")
+        manifest.nodes.find((node) => node.id === "arcshape:ADR-0001").status,
+      ).toBe("proposed");
+      expect(
+        manifest.nodes.find((node) => node.id === "arcshape:ADR-0000").status,
+      ).toBe("superseded");
+      expect(
+        manifest.nodes.find((node) => node.id === "arcshape:IF-RESERVE")
           .citations.states.stale,
       ).toBe(1);
-    }
-    expect(snapshotPublication.coverage.citationStates).toEqual(
-      manifest.coverage.citationStates,
-    );
-    expect(generatedHtml).toContain("script-src 'self'");
-    expect(
-      manifest.nodes.find((node) => node.id === "arcshape:ADR-0001").status,
-    ).toBe("proposed");
-    expect(
-      manifest.nodes.find((node) => node.id === "arcshape:ADR-0000").status,
-    ).toBe("superseded");
-    expect(
-      manifest.nodes.find((node) => node.id === "arcshape:IF-RESERVE").citations
-        .states.stale,
-    ).toBe(1);
-    const allFiles = await generatedFileContents(output);
-    const snapshotFallbacks = [snapshotHtml].map((html) =>
-      [...html.matchAll(/<noscript\b[^>]*>([\s\S]*?)<\/noscript>/g)]
-        .map((match) => match[1])
-        .join("\n"),
-    );
-    for (const fallback of snapshotFallbacks)
-      expect(fallback.match(/The service implements/g)).toHaveLength(1);
-    const reservationUnit = manifest.units.find((unit) =>
-      unit.source.endsWith("/BLK-reservation.md"),
-    );
-    const reservationFallback = await readFile(
-      join(output, "fallback", "units", `${reservationUnit.key}.html`),
-      "utf8",
-    );
-    expect(generatedHtml).not.toContain("The service implements");
-    expect(generatedHtml).toContain(
-      `href="fallback/units/${reservationUnit.key}.html"`,
-    );
-    expect(reservationFallback).toContain("The service implements");
-    expect(reservationFallback).toContain("script-src 'none'");
-    expect(allFiles.join("\n") + snapshotHtml).not.toContain(
-      "consumer-body-secret",
-    );
-    expect(snapshotHtml).toContain('"schema":"arcshape/publication-v1"');
-    expect(snapshotHtml).not.toContain('script src="units/');
+      const allFiles = await generatedFileContents(output);
+      const snapshotFallbacks = [snapshotHtml].map((html) =>
+        [...html.matchAll(/<noscript\b[^>]*>([\s\S]*?)<\/noscript>/g)]
+          .map((match) => match[1])
+          .join("\n"),
+      );
+      for (const fallback of snapshotFallbacks)
+        expect(fallback.match(/The service implements/g)).toHaveLength(1);
+      const reservationUnit = manifest.units.find((unit) =>
+        unit.source.endsWith("/BLK-reservation.md"),
+      );
+      const reservationFallback = await readFile(
+        join(output, "fallback", "units", `${reservationUnit.key}.html`),
+        "utf8",
+      );
+      expect(generatedHtml).not.toContain("The service implements");
+      expect(generatedHtml).toContain(
+        `href="fallback/units/${reservationUnit.key}.html"`,
+      );
+      expect(reservationFallback).toContain("The service implements");
+      expect(reservationFallback).toContain("script-src 'none'");
+      expect(allFiles.join("\n") + snapshotHtml).not.toContain(
+        "consumer-body-secret",
+      );
+      expect(snapshotHtml).toContain('"schema":"arcshape/publication-v1"');
+      expect(snapshotHtml).not.toContain('script src="units/');
 
-    await exerciseGeneratedViews(
-      output,
-      snapshot,
-      manifest,
-      manifest.nodes.find((node) => node.id === "arcshape:BLK-reservation").id,
-    );
-  }, 180_000);
+      await exerciseGeneratedViews(
+        output,
+        snapshot,
+        manifest,
+        manifest.nodes.find((node) => node.id === "arcshape:BLK-reservation")
+          .id,
+        browserName,
+      );
+    },
+    180_000,
+  );
 
   it("keeps a selected node visible through the tall desktop overview", async () => {
     const root = await makeFcoreRepository();
@@ -3576,7 +3597,13 @@ if (operation === "inspect") {
   return calls;
 }
 
-async function exerciseGeneratedViews(folder, snapshot, manifest, artifactId) {
+async function exerciseGeneratedViews(
+  folder,
+  snapshot,
+  manifest,
+  artifactId,
+  browserName,
+) {
   const sectionOne = manifest.units.find((unit) =>
     unit.source.endsWith("/01-section-01/README.md"),
   );
@@ -3621,7 +3648,11 @@ async function exerciseGeneratedViews(folder, snapshot, manifest, artifactId) {
   const baseUrl = `http://127.0.0.1:${server.address().port}/preview/docs/`;
   try {
     delayedUnitPath = `/preview/docs/units/${sectionOne.key}.js`;
-    for (const browserType of [chromium, firefox]) {
+    const browserTypes = [chromium, firefox].filter(
+      (browserType) => browserType.name() === browserName,
+    );
+    expect(browserTypes).toHaveLength(1);
+    for (const browserType of browserTypes) {
       const browser = await browserType.launch({
         headless: true,
         args: browserType === chromium ? ["--no-sandbox"] : [],
@@ -5227,6 +5258,353 @@ async function verifyExplorerInteractions(
       await page.screenshot({
         path: screenshot("1440-selected-visible-after-toolbar"),
       });
+
+    // The handoff-specific contract runs once per browser in folder-static.
+    // Across both cases, the eight original journeys and checks stay intact.
+    if (journeyName === "folder-static") {
+      const handoffStartedAt = Date.now();
+      // Observe the state marker while moving between two non-selected graph
+      // nodes. A clear-and-reapply would mutate the SVG class twice even though
+      // the final preview and selected state looked correct.
+      await page.getByRole("combobox", { name: "Layout" }).focus();
+      await page.mouse.move(0, 0);
+      const pointerHandoff = await page.evaluate(() => {
+        const canvas = document.querySelector(".explorer-canvas");
+        const selectedId = document.querySelector(".explorer-node.is-selected")
+          ?.dataset.id;
+        const candidates = [...document.querySelectorAll(".explorer-node")]
+          .filter((node) => node.dataset.id !== selectedId)
+          .map((node) => {
+            const rect = node.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+            const canvasRect = canvas.getBoundingClientRect();
+            const insideCanvas =
+              x >= canvasRect.left + canvas.clientLeft &&
+              x <= canvasRect.left + canvas.clientLeft + canvas.clientWidth &&
+              y >= canvasRect.top + canvas.clientTop &&
+              y <= canvasRect.top + canvas.clientTop + canvas.clientHeight;
+            const hit = document
+              .elementFromPoint(x, y)
+              ?.closest(".explorer-node");
+            return {
+              id: node.dataset.id,
+              x,
+              y,
+              visible:
+                insideCanvas &&
+                x >= 0 &&
+                x <= window.innerWidth &&
+                y >= 0 &&
+                y <= window.innerHeight &&
+                hit === node,
+            };
+          })
+          .filter((candidate) => candidate.visible);
+        return { selectedId, points: candidates.slice(0, 2) };
+      });
+      expect(pointerHandoff.selectedId).toBeTruthy();
+      expect(pointerHandoff.points).toHaveLength(2);
+      expect(pointerHandoff.points[0].id).not.toBe(pointerHandoff.selectedId);
+      expect(pointerHandoff.points[1].id).not.toBe(pointerHandoff.selectedId);
+      await page.mouse.move(
+        pointerHandoff.points[0].x,
+        pointerHandoff.points[0].y,
+      );
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      const pointerPreviewState = await page.evaluate(() => {
+        const svg = document.querySelector(".explorer-svg");
+        const records = [];
+        const observer = new MutationObserver((mutations) => {
+          records.push(...mutations.map(({ attributeName }) => attributeName));
+        });
+        observer.observe(svg, { attributes: true, attributeFilter: ["class"] });
+        window.graphHandoffProbe = { svg, observer, records };
+        return {
+          hasPreview: svg.classList.contains("has-preview"),
+          selectedId: document.querySelector(".explorer-node.is-selected")
+            ?.dataset.id,
+          previewIds: [
+            ...document.querySelectorAll(".explorer-node.is-preview"),
+          ].map((node) => node.dataset.id),
+        };
+      });
+      expect(pointerPreviewState.hasPreview).toBe(true);
+      expect(pointerPreviewState.selectedId).toBe(pointerHandoff.selectedId);
+      expect(pointerPreviewState.previewIds).toEqual([
+        pointerHandoff.points[0].id,
+      ]);
+      await page.mouse.move(
+        pointerHandoff.points[1].x,
+        pointerHandoff.points[1].y,
+      );
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      const pointerHandoffState = await page.evaluate(() => {
+        const probe = window.graphHandoffProbe;
+        probe.records.push(
+          ...probe.observer
+            .takeRecords()
+            .map(({ attributeName }) => attributeName),
+        );
+        probe.observer.disconnect();
+        delete window.graphHandoffProbe;
+        const svg = probe.svg;
+        const selectedId = document.querySelector(".explorer-node.is-selected")
+          ?.dataset.id;
+        const previewNode = document.querySelector(".explorer-node.is-preview");
+        const previewId = previewNode?.dataset.id;
+        const adjacent = new Set([previewId]);
+        const edges = [
+          ...svg.querySelectorAll(".explorer-edge:not(.is-hidden)"),
+        ];
+        for (const edge of edges) {
+          if (
+            edge.dataset.from === previewId ||
+            edge.dataset.to === previewId
+          ) {
+            adjacent.add(edge.dataset.from);
+            adjacent.add(edge.dataset.to);
+          }
+        }
+        const count = document.querySelector(
+          ".explorer-center > .explorer-count",
+        );
+        return {
+          mutations: probe.records,
+          hasPreview: svg.classList.contains("has-preview"),
+          selectedId,
+          previewId,
+          relatedIds: [...svg.querySelectorAll(".explorer-node.is-related")]
+            .map((node) => node.dataset.id)
+            .sort(),
+          expectedRelatedIds: [...adjacent]
+            .filter((id) => id !== previewId)
+            .sort(),
+          highlightedPairs: edges
+            .filter((edge) => edge.classList.contains("is-highlight"))
+            .map((edge) => [edge.dataset.from, edge.dataset.to]),
+          visibleRelationships: count.dataset.visibleRelationships,
+          displayedRelationships: edges.length,
+        };
+      });
+      expect(pointerHandoffState.mutations).toEqual([]);
+      expect(pointerHandoffState).toMatchObject({
+        hasPreview: true,
+        selectedId: pointerHandoff.selectedId,
+        previewId: pointerHandoff.points[1].id,
+        visibleRelationships: String(
+          pointerHandoffState.displayedRelationships,
+        ),
+      });
+      expect(pointerHandoffState.relatedIds).toEqual(
+        pointerHandoffState.expectedRelatedIds,
+      );
+      expect(
+        pointerHandoffState.highlightedPairs.every((pair) =>
+          pair.includes(pointerHandoff.points[1].id),
+        ),
+      ).toBe(true);
+
+      const layoutBounds = await page
+        .getByRole("combobox", { name: "Layout" })
+        .boundingBox();
+      expect(layoutBounds).not.toBeNull();
+      await page.mouse.move(
+        layoutBounds.x + layoutBounds.width / 2,
+        layoutBounds.y + layoutBounds.height / 2,
+      );
+      const pointerExitState = await page.evaluate(() => ({
+        hasPreview: document
+          .querySelector(".explorer-svg")
+          .classList.contains("has-preview"),
+        selectedId: document.querySelector(".explorer-node.is-selected")
+          ?.dataset.id,
+        previewIds: [
+          ...document.querySelectorAll(".explorer-node.is-preview"),
+        ].map((node) => node.dataset.id),
+      }));
+      expect(pointerExitState).toEqual({
+        hasPreview: false,
+        selectedId: pointerHandoff.selectedId,
+        previewIds: [pointerHandoff.selectedId],
+      });
+
+      await page.getByRole("combobox", { name: "Layout" }).focus();
+      let activeGraphId = null;
+      for (let tab = 0; tab < 10 && !activeGraphId; tab += 1) {
+        await page.keyboard.press("Tab");
+        await page.evaluate(
+          () =>
+            new Promise((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(resolve)),
+            ),
+        );
+        activeGraphId = await page.evaluate(() => {
+          const active = document.activeElement;
+          return active?.matches(".explorer-node") ? active.dataset.id : null;
+        });
+      }
+      expect(activeGraphId).toBeTruthy();
+      const focusPair = await page.evaluate((selectedId) => {
+        const nodes = [...document.querySelectorAll(".explorer-node")];
+        const pair = nodes.find((node, index) => {
+          const next = nodes[(index + 1) % nodes.length];
+          return (
+            node.dataset.id !== selectedId && next.dataset.id !== selectedId
+          );
+        });
+        if (!pair) return null;
+        const index = nodes.indexOf(pair);
+        return {
+          sourceId: pair.dataset.id,
+          destinationId: nodes[(index + 1) % nodes.length].dataset.id,
+          nodeCount: nodes.length,
+        };
+      }, pointerHandoff.selectedId);
+      expect(focusPair).not.toBeNull();
+      let focusSteps = 0;
+      while (
+        activeGraphId !== focusPair.sourceId &&
+        focusSteps < focusPair.nodeCount
+      ) {
+        await page.keyboard.press("ArrowRight");
+        await page.evaluate(
+          () =>
+            new Promise((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(resolve)),
+            ),
+        );
+        activeGraphId = await page.evaluate(() =>
+          document.activeElement?.matches(".explorer-node")
+            ? document.activeElement.dataset.id
+            : null,
+        );
+        focusSteps += 1;
+      }
+      expect(activeGraphId).toBe(focusPair.sourceId);
+      await page.evaluate(() => {
+        const svg = document.querySelector(".explorer-svg");
+        const records = [];
+        const observer = new MutationObserver((mutations) => {
+          records.push(...mutations.map(({ attributeName }) => attributeName));
+        });
+        observer.observe(svg, { attributes: true, attributeFilter: ["class"] });
+        window.graphHandoffProbe = { svg, observer, records };
+      });
+      await page.keyboard.press("ArrowRight");
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      const focusHandoffState = await page.evaluate(() => {
+        const probe = window.graphHandoffProbe;
+        probe.records.push(
+          ...probe.observer
+            .takeRecords()
+            .map(({ attributeName }) => attributeName),
+        );
+        probe.observer.disconnect();
+        delete window.graphHandoffProbe;
+        const svg = probe.svg;
+        const focused = document.activeElement;
+        const previewId = document.querySelector(".explorer-node.is-preview")
+          ?.dataset.id;
+        const selectedId = document.querySelector(".explorer-node.is-selected")
+          ?.dataset.id;
+        const edges = [
+          ...svg.querySelectorAll(".explorer-edge:not(.is-hidden)"),
+        ];
+        const adjacent = new Set([previewId]);
+        for (const edge of edges) {
+          if (
+            edge.dataset.from === previewId ||
+            edge.dataset.to === previewId
+          ) {
+            adjacent.add(edge.dataset.from);
+            adjacent.add(edge.dataset.to);
+          }
+        }
+        const count = document.querySelector(
+          ".explorer-center > .explorer-count",
+        );
+        return {
+          mutations: probe.records,
+          hasPreview: svg.classList.contains("has-preview"),
+          focusedId: focused?.matches(".explorer-node")
+            ? focused.dataset.id
+            : null,
+          selectedId,
+          previewId,
+          relatedIds: [...svg.querySelectorAll(".explorer-node.is-related")]
+            .map((node) => node.dataset.id)
+            .sort(),
+          expectedRelatedIds: [...adjacent]
+            .filter((id) => id !== previewId)
+            .sort(),
+          visibleRelationships: count.dataset.visibleRelationships,
+          displayedRelationships: edges.length,
+        };
+      });
+      expect(focusHandoffState.mutations).toEqual([]);
+      expect(focusHandoffState).toMatchObject({
+        hasPreview: true,
+        selectedId: pointerHandoff.selectedId,
+        visibleRelationships: String(focusHandoffState.displayedRelationships),
+      });
+      expect(focusHandoffState.focusedId).toBeTruthy();
+      expect(focusHandoffState.focusedId).toBe(focusPair.destinationId);
+      expect(focusHandoffState.focusedId).not.toBe(pointerHandoff.selectedId);
+      expect(focusHandoffState.previewId).toBe(focusHandoffState.focusedId);
+      expect(focusHandoffState.relatedIds).toEqual(
+        focusHandoffState.expectedRelatedIds,
+      );
+      await page.keyboard.press("Tab");
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      const focusExitState = await page.evaluate(() => ({
+        graphFocused:
+          document.activeElement?.matches(".explorer-node") ?? false,
+        hasPreview: document
+          .querySelector(".explorer-svg")
+          .classList.contains("has-preview"),
+        selectedId: document.querySelector(".explorer-node.is-selected")
+          ?.dataset.id,
+        previewIds: [
+          ...document.querySelectorAll(".explorer-node.is-preview"),
+        ].map((node) => node.dataset.id),
+      }));
+      expect(focusExitState).toEqual({
+        graphFocused: false,
+        hasPreview: false,
+        selectedId: pointerHandoff.selectedId,
+        previewIds: [pointerHandoff.selectedId],
+      });
+      console.info(
+        "[explorer-direct-handoff-diagnostic]",
+        JSON.stringify({
+          journey: journeyName,
+          browser: browserLabel,
+          elapsedMs: Date.now() - handoffStartedAt,
+        }),
+      );
+    }
+
     await page.evaluate(() => {
       location.hash =
         window.arcshapePublication.artifactRoute("arcshape:ADR-0000") +

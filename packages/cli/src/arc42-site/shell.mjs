@@ -1519,6 +1519,12 @@ const script = String.raw`
       edgeLabels.forEach(function (label) { svg.appendChild(label); });
       svg.setAttribute('viewBox', '0 0 ' + graphWidth + ' ' + graphHeight);
       var nodeElements = [];
+      var isCurrentGraphNodeHandoff = function (target, sourceGroup, resolveSvgDescendant) {
+        if (!target || target.nodeType !== 1 || !svg.contains(target)) return false;
+        var candidate = resolveSvgDescendant && target.closest ? target.closest('.explorer-node') : target;
+        return !!candidate && candidate !== sourceGroup && nodeElements.indexOf(candidate) !== -1 &&
+          candidate.isConnected === true && candidate.ownerSVGElement === svg && svg.contains(candidate);
+      };
       visible.forEach(function (node, index) {
         var pos = positions[node.id]; var group = makeSvg('g', { class: 'explorer-node', 'data-id': node.id, 'data-kind': node.type, tabindex: index === 0 ? '0' : '-1', role: 'button', 'aria-label': node.title + ', ' + typeLabel(node.type) + ', ' + node.status + ', ' + node.id });
         group.appendChild(makeSvg('title', {}, node.title + ' · ' + node.id));
@@ -1539,9 +1545,13 @@ const script = String.raw`
         if (node.id === selectedId) group.classList.add('is-selected');
         group.addEventListener('click', function () { location.hash = explorerHash(node.id, state); });
         group.addEventListener('pointerenter', function () { preview(node.id); });
-        group.addEventListener('pointerleave', function () { if (!group.matches(':focus')) preview(null); });
+        group.addEventListener('pointerleave', function (event) {
+          if (!group.matches(':focus') && !isCurrentGraphNodeHandoff(event.relatedTarget, group, true)) preview(null);
+        });
         group.addEventListener('focus', function () { preview(node.id); if (group.matches(':focus-visible')) revealNodeInScrollAncestors(group); });
-        group.addEventListener('blur', function () { preview(null); });
+        group.addEventListener('blur', function (event) {
+          if (!isCurrentGraphNodeHandoff(event.relatedTarget, group, false)) preview(null);
+        });
         group.addEventListener('keydown', function (event) {
           if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); location.hash = explorerHash(node.id, state); }
           else if (event.key === 'Escape' && selectedId) { event.preventDefault(); event.stopPropagation(); restoreGraphFocusAfterRoute(selectedId); location.hash = explorerHash(null, state); }

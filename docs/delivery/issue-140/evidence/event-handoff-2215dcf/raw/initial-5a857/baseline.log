@@ -1,0 +1,47 @@
+
+> test
+> vitest run tests/architecture-publication.test.mjs -t matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-142-provider-states/arcshape
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.99481341212558,"edgeMinimum":7.14848521040067,"leaderMinimum":6.9360544810674325,"focusMinimum":7.203866738209675,"legendMinimum":7.14848521040067,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+ ❯ tests/architecture-publication.test.mjs (20 tests | 1 failed | 19 skipped) 16006ms
+     × matches the admitted F-CORE graph and excludes consumer bodies in both build modes 16003ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+AssertionError: expected [ 'class', 'class' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "class",
++   "class",
++ ]
+
+ ❯ verifyExplorerInteractions tests/architecture-publication.test.mjs:5356:43
+    5354|       };
+    5355|     });
+    5356|     expect(pointerHandoffState.mutations).toEqual([]);
+       |                                           ^
+    5357|     expect(pointerHandoffState).toMatchObject({
+    5358|       hasPreview: true,
+ ❯ exerciseGeneratedViews tests/architecture-publication.test.mjs:3664:11
+ ❯ tests/architecture-publication.test.mjs:2109:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 skipped (20)
+   Start at  12:01:11
+   Duration  21.94s (transform 4.70s, setup 0ms, import 5.64s, tests 16.01s, environment 0ms)
+
+
+::error file=/home/juan/.codex/worktrees/arcshape-142-provider-states/arcshape/tests/architecture-publication.test.mjs,title=tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes,line=5356,column=43::AssertionError: expected [ 'class', 'class' ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "class",%0A+   "class",%0A+ ]%0A%0A ❯ verifyExplorerInteractions tests/architecture-publication.test.mjs:5356:43%0A ❯ exerciseGeneratedViews tests/architecture-publication.test.mjs:3664:11%0A ❯ tests/architecture-publication.test.mjs:2109:5%0A%0A

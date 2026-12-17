@@ -1,0 +1,113 @@
+{
+  "schema": "arcshape-event-handoff-functional-evidence/v1",
+  "status": "functional checks passed; R3 focus evidence pending",
+  "scope": "Ordinary local F-CORE publication interaction check for pointer and keyboard direct node handoff. The handoff-specific assertions run only in folder-static, once in Chromium and once in Firefox; the existing eight folder/snapshot Chromium/Firefox journeys and their other assertions remain intact. This does not qualify performance, the full S/L matrix, release or human comprehension.",
+  "candidate": {
+    "sourcePath": "packages/cli/src/arc42-site/shell.mjs",
+    "sourceSha256": "2215dcf52659188462da8ef5071fd5eb5f4ba1628fae0d78730038e5d0f08973",
+    "currentTestPath": "tests/architecture-publication.test.mjs",
+    "currentTestSha256": "104532a1e75113913296850a5a3862efff0fdbe2b1f4fa80df2252a313e8aca2",
+    "baselineSourceSha256": "670e050e85f31fa39eb10884c92b80815aaa33bc88e727e7b00a31c78228f85b"
+  },
+  "sourceReview": {
+    "reviewer": "Sol",
+    "result": "No source/test blocker reported; this is source review, separate from runtime evidence."
+  },
+  "execution": {
+    "command": [
+      "npm",
+      "test",
+      "--",
+      "tests/architecture-publication.test.mjs",
+      "-t",
+      "matches the admitted F-CORE graph and excludes consumer bodies in both build modes"
+    ],
+    "previousBaselineCheck": {
+      "testSha256": "5a857393e4907a5d501fbfec356d6f9f18e5d5fa36c5ce9fdcb077b2322c0993",
+      "exitCode": 1,
+      "result": "Expected regression: the old shell produced two SVG class mutations across direct pointer handoff."
+    },
+    "previousCandidateCheck": {
+      "sourceSha256": "2215dcf52659188462da8ef5071fd5eb5f4ba1628fae0d78730038e5d0f08973",
+      "testSha256": "5a857393e4907a5d501fbfec356d6f9f18e5d5fa36c5ce9fdcb077b2322c0993",
+      "exitCode": 0,
+      "durationMs": 99880,
+      "result": "All eight folder/snapshot Chromium/Firefox journeys passed. Its selected-visible screenshot was captured after keyboard focus handoff and is not reused as current evidence."
+    },
+    "captureOrderRevision": {
+      "testSha256": "f3a11ab8ee26cc2effa5431a390e21bd2ecd09c6f1f9e0d701f4e0e907677fb4",
+      "firstAttemptExitCode": 1,
+      "firstAttemptResult": "The focused test reached its existing 180-second timeout before all eight journeys completed; no source assertion failure was reported.",
+      "retry": {
+        "exitCode": 1,
+        "result": "The unchanged eight-journey candidate run reached its existing 180-second test timeout. No timing threshold or timeout was changed.",
+        "execution": "raw/capture-order-f3a/retry-execution.json",
+        "log": "raw/capture-order-f3a/retry.log"
+      }
+    },
+    "scopedHandoffRevision": {
+      "testSha256": "fb88ad466d9fd36b434becd9849509979c6511612eef04e52f8a0983c5f2beb9",
+      "handoffJourneyCount": 2,
+      "handoffJourneys": [
+        "folder-static / Chromium",
+        "folder-static / Firefox"
+      ],
+      "totalOriginalJourneys": 8,
+      "exitCode": 1,
+      "result": "Reached the existing 180-second test timeout after six of eight original journeys; the last two Firefox snapshot journeys did not complete. Both handoff-specific checks passed, with diagnostic phase elapsed values of 444 ms in Chromium and 520 ms in Firefox. This saved only the duplicated work, not enough to finish the full case.",
+      "execution": "raw/two-browser-handoff-fb88/execution.json",
+      "log": "raw/two-browser-handoff-fb88/run.log"
+    },
+    "perBrowserSplit": {
+      "testSha256": "104532a1e75113913296850a5a3862efff0fdbe2b1f4fa80df2252a313e8aca2",
+      "exitCode": 0,
+      "status": "Passed 2/2 sequential fresh-fixture browser cases; 19 unrelated tests skipped by the focused filter.",
+      "cases": [
+        "Chromium: fresh fixture, all four original journeys plus the folder-static pointer and keyboard handoff checks",
+        "Firefox: fresh fixture, all four original journeys plus the folder-static pointer and keyboard handoff checks"
+      ],
+      "originalJourneyCount": 8,
+      "handoffJourneyCount": 2,
+      "testDurationMs": 248460,
+      "commandWallDurationMs": 257442,
+      "timeoutMsPerCase": 180000,
+      "effectiveAggregateBudgetMs": 360000,
+      "productLatencyTargetsChanged": false,
+      "limitation": "Serial per-browser cases preserve the individual 180-second test ceiling; the aggregate allowance is now 360 seconds. This is functional UI coverage, not performance or SLO evidence."
+    }
+  },
+  "screenshots": {
+    "status": "Captured during the passing per-browser split run; all earlier captures are excluded.",
+    "files": [
+      {
+        "path": "screenshots/chromium-1440-selected-visible-after-toolbar.png",
+        "sha256": "7a78daaa499a9eecdc7f65863f795dc98d78d2bb2e9910a5a60bda81016ee5c3"
+      },
+      {
+        "path": "screenshots/firefox-1440-selected-visible-after-toolbar.png",
+        "sha256": "368e841e7061b8ba962ddb09d395b715bfd7621d1387e8ac1b99b4723986eb0c"
+      },
+      {
+        "path": "screenshots/chromium-1920-dark-selected.png",
+        "sha256": "d01c1bb71aaa5cd7764ce1c345459db8d8b93f3d001ed30e7532c080e5624831"
+      },
+      {
+        "path": "screenshots/firefox-1920-dark-selected.png",
+        "sha256": "7e9d71701d573b789e348f622ac25c26bc0885771cb855ec8f90f80d27409583"
+      }
+    ]
+  },
+  "qualification": {
+    "task3_6": "open pending R3 focus protocol evidence",
+    "performanceOrSloClaim": false,
+    "fullMatrixClaim": false,
+    "humanSessions": "0/6",
+    "releaseAuthorized": false
+  },
+  "rawEvidence": {
+    "previousChecks": "raw/initial-5a857/",
+    "captureOrderRetry": "raw/capture-order-f3a/",
+    "scopedHandoffRun": "raw/two-browser-handoff-fb88/",
+    "passingPerBrowserRun": "raw/independent-browsers-104532/"
+  }
+}

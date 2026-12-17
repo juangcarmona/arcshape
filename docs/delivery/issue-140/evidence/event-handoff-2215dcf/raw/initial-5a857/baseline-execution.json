@@ -1,0 +1,18 @@
+{
+  "kind": "baseline-regression-check",
+  "candidateSha256": "2215dcf52659188462da8ef5071fd5eb5f4ba1628fae0d78730038e5d0f08973",
+  "baselineSha256": "670e050e85f31fa39eb10884c92b80815aaa33bc88e727e7b00a31c78228f85b",
+  "testSha256": "5a857393e4907a5d501fbfec356d6f9f18e5d5fa36c5ce9fdcb077b2322c0993",
+  "command": [
+    "npm",
+    "test",
+    "--",
+    "tests/architecture-publication.test.mjs",
+    "-t",
+    "matches the admitted F-CORE graph and excludes consumer bodies in both build modes"
+  ],
+  "startedAt": 1797508870.5004454,
+  "exitCode": 1,
+  "endedAt": 1797508893.4572515,
+  "candidateRestored": true
+}

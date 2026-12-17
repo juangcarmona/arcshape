@@ -55,6 +55,10 @@ The graph MUST show bounded neighborhoods with typed, labelled, directed edges, 
 - **WHEN** a reader hovers, focuses, clicks or taps a node
 - **THEN** the same related nodes and edges receive neon plus non-color cues; click/tap persists selection and pointer leave restores the selected scope
 
+#### Scenario: Direct handoff within the current graph
+- **WHEN** pointer or keyboard focus moves directly from one graph node to a different connected node in the same current SVG
+- **THEN** the destination becomes the active adjacency preview without changing the selected identity; moving to graph background, another control or an unrelated target restores the existing focused/selected/default fallback preview
+
 #### Scenario: Typed relation distinctions
 - **WHEN** composition, runtime and deployment edges occur together
 - **THEN** labels, direction and line/shape cues preserve their different meanings without inferring topology from layout or diagram geometry
