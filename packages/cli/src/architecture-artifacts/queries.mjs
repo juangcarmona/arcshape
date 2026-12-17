@@ -301,10 +301,12 @@ function nodeMetadata(node, relationCounts) {
   };
 }
 
-function buildRelationCounts(edges) {
+function buildRelationCounts(edges, selectedIds) {
   const relationCounts = new Map();
+  const selected = selectedIds ? new Set(selectedIds) : undefined;
   for (const edge of edges) {
     for (const id of [edge.from, edge.to]) {
+      if (selected && !selected.has(id)) continue;
       const byRelation = relationCounts.get(id) ?? {};
       byRelation[edge.relation] = (byRelation[edge.relation] ?? 0) + 1;
       relationCounts.set(id, byRelation);
@@ -325,8 +327,7 @@ function buildAdjacency(graph) {
       edge,
     );
   }
-  const relationCounts = buildRelationCounts(graph.edges);
-  return { nodes, outgoing, incoming, relationCounts };
+  return { nodes, outgoing, incoming };
 }
 
 function matches(node, query) {
@@ -1135,7 +1136,7 @@ function traversalCoverage(visited) {
 }
 
 function traverse(graph, roots, query) {
-  const { nodes, outgoing, incoming, relationCounts } = buildAdjacency(graph);
+  const { nodes, outgoing, incoming } = buildAdjacency(graph);
   const visited = new Map();
   const edges = new Map();
   const queue = roots.map((node) => [node.id, 0]);
@@ -1159,6 +1160,10 @@ function traverse(graph, roots, query) {
     .map((id) => nodes.get(id))
     .filter((node) => node && matches(node, query))
     .sort((a, b) => compare(a.id, b.id));
+  const relationCounts = buildRelationCounts(
+    graph.edges,
+    selected.map((node) => node.id),
+  );
   return {
     items: selected.map((node) => nodeMetadata(node, relationCounts)),
     visitedIds: [...visited.keys()],
@@ -1169,7 +1174,6 @@ function traverse(graph, roots, query) {
         `${b.from}\0${b.relation}\0${b.to}`,
       ),
     ),
-    adjacency: { nodes, outgoing, incoming, relationCounts },
   };
 }
 
@@ -1414,7 +1418,7 @@ function impactReach(
   },
 ) {
   const adjacency = buildAdjacency(graph);
-  const { nodes, relationCounts } = adjacency;
+  const { nodes } = adjacency;
   const orderedNodes = [...nodes.values()].sort((left, right) =>
     compare(left.id, right.id),
   );
@@ -1546,20 +1550,23 @@ function impactReach(
     }
   }
 
-  const allItems = [...nodePaths.keys()]
+  const candidateIds = [...nodePaths.keys()]
     .filter((id) => id !== root.id)
-    .sort(compare)
-    .map((id) => ({
-      ...nodeMetadata(nodes.get(id), relationCounts),
-      disposition: "review-candidate",
-      paths: nodePaths.get(id).map((steps) => ({
-        state,
-        depth: steps.length,
-        steps,
-      })),
-      alternativesOmitted: pathOmissions.get(id) ?? 0,
-    }));
-  const items = allItems.filter((item) => matches(nodes.get(item.id), query));
+    .sort(compare);
+  const selectedIds = candidateIds.filter((id) =>
+    matches(nodes.get(id), query),
+  );
+  const relationCounts = buildRelationCounts(graph.edges, selectedIds);
+  const items = selectedIds.map((id) => ({
+    ...nodeMetadata(nodes.get(id), relationCounts),
+    disposition: "review-candidate",
+    paths: nodePaths.get(id).map((steps) => ({
+      state,
+      depth: steps.length,
+      steps,
+    })),
+    alternativesOmitted: pathOmissions.get(id) ?? 0,
+  }));
   const unresolved = [...unresolvedPaths]
     .sort(([left], [right]) => compare(left, right))
     .map(([id, paths]) => ({
@@ -1608,14 +1615,14 @@ function impactReach(
         pathsPerCandidate: IMPACT_PATH_LIMIT,
         alternativePathsOmitted: alternativesOmitted,
         filteredEdgesConsidered: filteredEdges,
-        filteredCandidateCount: allItems.length - items.length,
+        filteredCandidateCount: candidateIds.length - items.length,
       },
     },
   };
 }
 
 function decisionContext(graph, root, query) {
-  const { nodes, incoming, outgoing, relationCounts } = buildAdjacency(graph);
+  const { nodes, incoming, outgoing } = buildAdjacency(graph);
   const selected = new Map([[root.id, root]]);
   const edges = new Map();
   const typedInputTypes = new Set([
@@ -1755,6 +1762,10 @@ function decisionContext(graph, root, query) {
     unclassified.length === 0 &&
     requiredByFilter.length === 0 &&
     items.every((node) => node.status === "current");
+  const relationCounts = buildRelationCounts(
+    graph.edges,
+    items.map((node) => node.id),
+  );
   return {
     items: items.map((node) => nodeMetadata(node, relationCounts)),
     requiredBindingSourceIds: allSelected.map((node) => node.id),

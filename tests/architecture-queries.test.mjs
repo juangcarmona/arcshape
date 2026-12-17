@@ -2038,75 +2038,93 @@ describe("bounded architecture queries", () => {
     }
   });
 
-  it(
-    "keeps list, show, and bulk relation counts aligned for authored and derived self-edges",
-    async () => {
-      const root = await fixture();
-      const artifactPath = join(
-        root,
-        "docs/architecture/f-core/artifacts/CONSTRAINT-self.md",
+  // Four real query-producer calls share one isolated full-graph fixture.
+  it("keeps list, show, and bulk relation counts aligned for authored and derived self-edges", async () => {
+    const root = await fixture();
+    const artifactPath = join(
+      root,
+      "docs/architecture/f-core/artifacts/CONSTRAINT-self.md",
+    );
+    const identity = "arcshape:CONSTRAINT-self";
+    try {
+      await writeFile(
+        artifactPath,
+        '---\nid: CONSTRAINT-self\ntype: constraint\ntitle: Self applicability\nsummary: A constraint that explicitly applies to itself and another constraint.\narc42-section: "02"\nstatus: current\nschema: arcshape/v1\nstatement: This fixture exercises relation metadata counting.\napplies-to:\n  - CONSTRAINT-self\n  - CONSTRAINT-outside\n---\n\n# Self applicability\n',
       );
-      const identity = "arcshape:CONSTRAINT-self";
-      try {
-        await writeFile(
-          artifactPath,
-          '---\nid: CONSTRAINT-self\ntype: constraint\ntitle: Self applicability\nsummary: A constraint that explicitly applies to itself.\narc42-section: "02"\nstatus: current\nschema: arcshape/v1\nstatement: This fixture exercises relation metadata counting.\napplies-to:\n  - CONSTRAINT-self\n---\n\n# Self applicability\n',
-        );
+      await writeFile(
+        join(dirname(artifactPath), "CONSTRAINT-outside.md"),
+        '---\nid: CONSTRAINT-outside\ntype: constraint\ntitle: Outside constraint\nsummary: This target stays outside the bounded result.\narc42-section: "02"\nstatus: current\nschema: arcshape/v1\nstatement: An unselected relation target.\n---\n\n# Outside constraint\n',
+      );
 
-        const bulk = await query(root, ["graph", "--bulk", "--format", "json"]);
-        expect(bulk.exitCode, bulk.error).toBe(0);
-        const bulkData = JSON.parse(bulk.output);
-        const bulkItem = bulkData.items.find(({ id }) => id === identity);
-        const selfEdges = bulkData.edges
-          .filter((edge) => edge.from === identity && edge.to === identity)
-          .map(({ relation, authored }) => ({ relation, authored }))
-          .sort((left, right) => left.relation.localeCompare(right.relation));
-        expect(selfEdges).toEqual([
-          { relation: "applicable-rules", authored: false },
-          { relation: "applies-to", authored: true },
-        ]);
-        expect(bulkItem.relations).toEqual({
-          "applicable-rules": 2,
-          "applies-to": 2,
-        });
+      const bulk = await query(root, ["graph", "--bulk", "--format", "json"]);
+      expect(bulk.exitCode, bulk.error).toBe(0);
+      const bulkData = JSON.parse(bulk.output);
+      const bulkItem = bulkData.items.find(({ id }) => id === identity);
+      const selfEdges = bulkData.edges
+        .filter((edge) => edge.from === identity && edge.to === identity)
+        .map(({ relation, authored }) => ({ relation, authored }))
+        .sort((left, right) => left.relation.localeCompare(right.relation));
+      expect(selfEdges).toEqual([
+        { relation: "applicable-rules", authored: false },
+        { relation: "applies-to", authored: true },
+      ]);
+      expect(bulkItem.relations).toEqual({
+        "applicable-rules": 3,
+        "applies-to": 3,
+      });
 
-        const listed = await query(root, [
-          "artifacts",
-          "list",
-          "--search",
-          "Self applicability",
-          "--format",
-          "json",
-          "--limit",
-          "100",
-          "--max-bytes",
-          "65536",
-        ]);
-        expect(listed.exitCode, listed.error).toBe(0);
-        const listedItem = JSON.parse(listed.output).items.find(
-          ({ id }) => id === identity,
-        );
-        expect(listedItem.relations).toEqual(bulkItem.relations);
+      const bounded = await query(root, [
+        "graph",
+        "--id",
+        "CONSTRAINT-self",
+        "--depth",
+        "0",
+        "--format",
+        "json",
+        "--max-bytes",
+        "65536",
+      ]);
+      expect(bounded.exitCode, bounded.error).toBe(0);
+      const boundedData = JSON.parse(bounded.output);
+      expect(boundedData.items.map(({ id }) => id)).toEqual([identity]);
+      expect(boundedData.edges).toEqual([]);
+      expect(boundedData.items[0].relations).toEqual(bulkItem.relations);
 
-        const shown = await query(root, [
-          "artifacts",
-          "show",
-          "CONSTRAINT-self",
-          "--format",
-          "json",
-          "--max-bytes",
-          "65536",
-        ]);
-        expect(shown.exitCode, shown.error).toBe(0);
-        expect(JSON.parse(shown.output).items[0].relations).toEqual(
-          bulkItem.relations,
-        );
-      } finally {
-        await rm(root, { recursive: true, force: true });
-      }
-    },
-    canonicalDecisionBindingsIntegrationTimeoutMs,
-  );
+      const listed = await query(root, [
+        "artifacts",
+        "list",
+        "--search",
+        "Self applicability",
+        "--format",
+        "json",
+        "--limit",
+        "100",
+        "--max-bytes",
+        "65536",
+      ]);
+      expect(listed.exitCode, listed.error).toBe(0);
+      const listedItem = JSON.parse(listed.output).items.find(
+        ({ id }) => id === identity,
+      );
+      expect(listedItem.relations).toEqual(bulkItem.relations);
+
+      const shown = await query(root, [
+        "artifacts",
+        "show",
+        "CONSTRAINT-self",
+        "--format",
+        "json",
+        "--max-bytes",
+        "65536",
+      ]);
+      expect(shown.exitCode, shown.error).toBe(0);
+      expect(JSON.parse(shown.output).items[0].relations).toEqual(
+        bulkItem.relations,
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 20_000);
 
   sourceInventoryIntegrationTest(hiddenSourceStateTitle, async () => {
     const root = await fixture();
