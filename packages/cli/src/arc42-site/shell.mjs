@@ -1305,11 +1305,60 @@ const script = String.raw`
       });
       var candidateEdges = controlScopedEdges.filter(function (edge) { return visibleIds.has(edge.from) && visibleIds.has(edge.to); });
       var visibleEdges = candidateEdges.slice(0, 300);
+      var nodeGeometry = { width: 184, halfWidth: 92, titleInset: 12, titleWidth: 160, titleFontSize: 17.5, titleLineHeight: 21, typeLineHeight: 17, statusLineHeight: 18, verticalPadding: 20, minimumHeight: 86 };
+      var titleMeasureCanvas = doc.createElement('canvas');
+      var titleMeasureContext = titleMeasureCanvas.getContext && titleMeasureCanvas.getContext('2d');
+      if (titleMeasureContext) titleMeasureContext.font = '600 ' + nodeGeometry.titleFontSize + 'px ' + getComputedStyle(doc.documentElement).getPropertyValue('--sans');
+      var measuredTitleWidth = function (text) {
+        return titleMeasureContext ? titleMeasureContext.measureText(text).width : Array.from(text).length * nodeGeometry.titleFontSize;
+      };
+      var fitTitlePrefix = function (text, suffix) {
+        var characters = Array.from(text); var low = 0; var high = characters.length;
+        while (low < high) {
+          var middle = Math.ceil((low + high) / 2);
+          if (measuredTitleWidth(characters.slice(0, middle).join('') + suffix) <= nodeGeometry.titleWidth) low = middle;
+          else high = middle - 1;
+        }
+        return { prefix: characters.slice(0, low).join(''), remainder: characters.slice(low).join('') };
+      };
+      var wrapNodeTitle = function (title) {
+        var words = String(title || '').trim().split(/\s+/).filter(Boolean); var lines = []; var line = ''; var wordIndex = 0;
+        while (wordIndex < words.length && lines.length < 3) {
+          var word = words[wordIndex]; var candidate = line ? line + ' ' + word : word;
+          if (measuredTitleWidth(candidate) <= nodeGeometry.titleWidth) { line = candidate; wordIndex += 1; continue; }
+          if (line) { lines.push(line); line = ''; continue; }
+          var fitted = fitTitlePrefix(word, '');
+          if (!fitted.prefix) fitted = { prefix: Array.from(word)[0] || '', remainder: Array.from(word).slice(1).join('') };
+          line = fitted.prefix; words[wordIndex] = fitted.remainder; if (!fitted.remainder) wordIndex += 1;
+          if (wordIndex < words.length || fitted.remainder) { lines.push(line); line = ''; }
+        }
+        if (line) lines.push(line);
+        if (wordIndex < words.length) {
+          var lastIndex = lines.length - 1; var trimmed = fitTitlePrefix(lines[lastIndex], '…').prefix;
+          lines[lastIndex] = trimmed + '…';
+        }
+        return lines.length ? lines.slice(0, 3) : [''];
+      };
+      var nodeContent = new Map(); var maxNodeHeight = nodeGeometry.minimumHeight;
+      visible.forEach(function (node) {
+        var kindWords = typeLabel(node.type).split(/\s+/); var kindLines = []; var kindLine = '';
+        kindWords.forEach(function (word) {
+          if (kindLine && (kindLine + ' ' + word).length > 14) { kindLines.push(kindLine); kindLine = word; }
+          else kindLine = kindLine ? kindLine + ' ' + word : word;
+        });
+        if (kindLine) kindLines.push(kindLine);
+        kindLines = kindLines.slice(0, 2);
+        var titleLines = wrapNodeTitle(node.title);
+        var stackHeight = titleLines.length * nodeGeometry.titleLineHeight + kindLines.length * nodeGeometry.typeLineHeight + nodeGeometry.statusLineHeight;
+        var height = Math.max(nodeGeometry.minimumHeight, stackHeight + nodeGeometry.verticalPadding);
+        nodeContent.set(node.id, { titleLines: titleLines, kindLines: kindLines, height: height, stackHeight: stackHeight });
+        maxNodeHeight = Math.max(maxNodeHeight, height);
+      });
       var cols = Math.max(1, Math.min(5, Math.ceil(Math.sqrt(visible.length))));
       var rows = Math.ceil(visible.length / cols);
       var graphWidth = 1120;
       var xGap = cols > 1 ? Math.min(250, (graphWidth - 210) / (cols - 1)) : 156;
-      var rowGap = 118;
+      var rowGap = maxNodeHeight + 24;
       var xStart = (graphWidth - (cols - 1) * xGap) / 2;
       var graphHeight = Math.max(340, rows * rowGap + 110);
       var yStart = (graphHeight - (rows - 1) * rowGap) / 2;
@@ -1357,8 +1406,8 @@ const script = String.raw`
       }
       var compactSelectedNeighborhood = state.layout === 'neighborhood' && selectedId && visible.length <= 9 && positions[selectedId];
       if (compactSelectedNeighborhood) {
-        var compactSideGap = 300; var compactRowGap = 152;
-        graphHeight = Math.max(280, compactRowGap * 2 + 134);
+        var compactSideGap = 300; var compactRowGap = maxNodeHeight + 24;
+        graphHeight = Math.max(280, compactRowGap * 2 + maxNodeHeight + 32);
         canvas.style.minHeight = graphHeight + 'px';
         var perimeter = [
           { x: -1, y: -1 }, { x: 0, y: -1 }, { x: 1, y: -1 }, { x: 1, y: 0 },
@@ -1402,16 +1451,17 @@ const script = String.raw`
           edgeLanes.set(index, (laneIndex - (indices.length - 1) / 2) * 24);
         });
       });
-      var rayPoint = function (origin, toward, clearance) {
+      var rayPoint = function (origin, toward, clearance, halfHeight) {
         var dx = toward.x - origin.x; var dy = toward.y - origin.y;
-        var scaleX = Math.abs(dx) < 0.001 ? Infinity : (92 + clearance) / Math.abs(dx);
-        var scaleY = Math.abs(dy) < 0.001 ? Infinity : (43 + clearance) / Math.abs(dy);
+        var scaleX = Math.abs(dx) < 0.001 ? Infinity : (nodeGeometry.halfWidth + clearance) / Math.abs(dx);
+        var scaleY = Math.abs(dy) < 0.001 ? Infinity : (halfHeight + clearance) / Math.abs(dy);
         var scale = Math.min(scaleX, scaleY);
         return { x: origin.x + dx * scale, y: origin.y + dy * scale };
       };
       var nodeBoxes = visible.map(function (node) {
         var point = positions[node.id];
-        return { left: point.x - 92, right: point.x + 92, top: point.y - 43, bottom: point.y + 43 };
+        var height = nodeContent.get(node.id).height;
+        return { id: node.id, left: point.x - nodeGeometry.halfWidth, right: point.x + nodeGeometry.halfWidth, top: point.y - height / 2, bottom: point.y + height / 2 };
       });
       var collisionCellSize = 128;
       var nodeCollisionCells = new Map(); var labelCollisionCells = new Map();
@@ -1437,6 +1487,77 @@ const script = String.raw`
         return false;
       };
       nodeBoxes.forEach(function (box) { addCollisionBox(nodeCollisionCells, box); });
+      var compactRoutePadding = 8;
+      var segmentHitsBox = function (start, end, box) {
+        var left = box.left - compactRoutePadding; var right = box.right + compactRoutePadding;
+        var top = box.top - compactRoutePadding; var bottom = box.bottom + compactRoutePadding;
+        var dx = end.x - start.x; var dy = end.y - start.y; var low = 0; var high = 1;
+        var clip = function (p, q) {
+          if (Math.abs(p) < 0.001) return q >= 0;
+          var ratio = q / p;
+          if (p < 0) { if (ratio > high) return false; low = Math.max(low, ratio); }
+          else { if (ratio < low) return false; high = Math.min(high, ratio); }
+          return true;
+        };
+        return clip(-dx, start.x - left) && clip(dx, right - start.x) && clip(-dy, start.y - top) && clip(dy, bottom - start.y) && low <= high;
+      };
+      var compactRouteClear = function (points, fromId, toId) {
+        for (var pointIndex = 1; pointIndex < points.length; pointIndex += 1) {
+          for (var boxIndex = 0; boxIndex < nodeBoxes.length; boxIndex += 1) {
+            var box = nodeBoxes[boxIndex];
+            if (box.id === fromId || box.id === toId) continue;
+            if (segmentHitsBox(points[pointIndex - 1], points[pointIndex], box)) return false;
+          }
+        }
+        return true;
+      };
+      var compactRouteLength = function (points) {
+        var length = 0;
+        for (var pointIndex = 1; pointIndex < points.length; pointIndex += 1) {
+          length += Math.hypot(points[pointIndex].x - points[pointIndex - 1].x, points[pointIndex].y - points[pointIndex - 1].y);
+        }
+        return length;
+      };
+      var compactBezierHitsNode = function (start, firstControl, secondControl, end, fromId, toId) {
+        var previous = start;
+        for (var step = 1; step <= 24; step += 1) {
+          var t = step / 24; var inverse = 1 - t;
+          var current = {
+            x: inverse * inverse * inverse * start.x + 3 * inverse * inverse * t * firstControl.x + 3 * inverse * t * t * secondControl.x + t * t * t * end.x,
+            y: inverse * inverse * inverse * start.y + 3 * inverse * inverse * t * firstControl.y + 3 * inverse * t * t * secondControl.y + t * t * t * end.y,
+          };
+          if (!compactRouteClear([previous, current], fromId, toId)) return true;
+          previous = current;
+        }
+        return false;
+      };
+      var compactDetour = function (start, end, direction, horizontal, fromId, toId, lane) {
+        var stubLength = 24; var startStub = horizontal ? { x: start.x + direction * stubLength, y: start.y } : { x: start.x, y: start.y + direction * stubLength };
+        var endStub = horizontal ? { x: end.x - direction * stubLength, y: end.y } : { x: end.x, y: end.y - direction * stubLength };
+        var low = Infinity; var high = -Infinity; var channelValues = [horizontal ? (start.y + end.y) / 2 : (start.x + end.x) / 2];
+        nodeBoxes.forEach(function (box) {
+          if (horizontal) {
+            low = Math.min(low, box.top); high = Math.max(high, box.bottom);
+            channelValues.push(box.top - compactRoutePadding - 1, box.bottom + compactRoutePadding + 1);
+          } else {
+            low = Math.min(low, box.left); high = Math.max(high, box.right);
+            channelValues.push(box.left - compactRoutePadding - 1, box.right + compactRoutePadding + 1);
+          }
+        });
+        var minimumChannel = compactRoutePadding; var maximumChannel = horizontal ? graphHeight - compactRoutePadding : graphWidth - compactRoutePadding;
+        channelValues = channelValues.map(function (channel) { return channel + lane; });
+        var candidates = Array.from(new Set(channelValues.filter(function (channel) { return channel >= minimumChannel && channel <= maximumChannel; }))).map(function (channel, order) {
+          var points = horizontal
+            ? [start, startStub, { x: startStub.x, y: channel }, { x: endStub.x, y: channel }, endStub, end]
+            : [start, startStub, { x: channel, y: startStub.y }, { x: channel, y: endStub.y }, endStub, end];
+          var insideView = points.every(function (point) { return point.x >= 0 && point.x <= graphWidth && point.y >= 0 && point.y <= graphHeight; });
+          return { points: points, length: compactRouteLength(points), order: order, insideView: insideView };
+        }).sort(function (left, right) { return left.length - right.length || left.order - right.order; });
+        for (var candidate = 0; candidate < candidates.length; candidate += 1) {
+          if (candidates[candidate].insideView && compactRouteClear(candidates[candidate].points, fromId, toId)) return candidates[candidate].points;
+        }
+        return null;
+      };
       var placeLabel = function (edge, start, control, end, curveMidpoint) {
         var half = function (point, toward) { return { x: (point.x + toward.x) / 2, y: (point.y + toward.y) / 2 }; };
         var midpoint = curveMidpoint || half(half(start, control), half(control, end));
@@ -1494,20 +1615,46 @@ const script = String.raw`
         var pairLength = Math.max(1, Math.sqrt(pairDx * pairDx + pairDy * pairDy));
         var lane = edgeLanes.get(index) || 0;
         var control = { x: (from.x + to.x) / 2 - pairDy / pairLength * lane, y: (from.y + to.y) / 2 + pairDx / pairLength * lane };
-        var start; var end; var pathData; var labelMidpoint;
+        var start; var end; var pathData; var labelMidpoint; var routedPoints;
         if (state.layout === 'neighborhood' && Math.abs(from.x - to.x) > 1) {
           var direction = to.x > from.x ? 1 : -1;
           var portOffset = Math.max(-22, Math.min(22, lane));
-          start = { x: from.x + direction * 93, y: from.y + portOffset };
-          end = { x: to.x - direction * 101, y: to.y + portOffset };
+          start = { x: from.x + direction * (nodeGeometry.halfWidth + 1), y: from.y + portOffset };
+          end = { x: to.x - direction * (nodeGeometry.halfWidth + 9), y: to.y + portOffset };
           var channelX = (start.x + end.x) / 2;
           var firstControl = { x: channelX, y: start.y };
           var secondControl = { x: channelX, y: end.y };
           pathData = 'M ' + start.x + ' ' + start.y + ' C ' + firstControl.x + ' ' + firstControl.y + ' ' + secondControl.x + ' ' + secondControl.y + ' ' + end.x + ' ' + end.y;
           labelMidpoint = { x: (start.x + 3 * firstControl.x + 3 * secondControl.x + end.x) / 8, y: (start.y + 3 * firstControl.y + 3 * secondControl.y + end.y) / 8 };
+          if (compactSelectedNeighborhood && compactBezierHitsNode(start, firstControl, secondControl, end, edge.from, edge.to)) {
+            routedPoints = compactDetour(start, end, direction, true, edge.from, edge.to, lane);
+          }
         } else {
-          start = rayPoint(from, control, 1); end = rayPoint(to, control, 9);
+          start = rayPoint(from, control, 1, nodeContent.get(edge.from).height / 2); end = rayPoint(to, control, 9, nodeContent.get(edge.to).height / 2);
           pathData = 'M ' + start.x + ' ' + start.y + ' Q ' + control.x + ' ' + control.y + ' ' + end.x + ' ' + end.y;
+          if (compactSelectedNeighborhood) {
+            var previousCurvePoint = start; var curveCollision = false;
+            for (var curveStep = 1; curveStep <= 24 && !curveCollision; curveStep += 1) {
+              var curveT = curveStep / 24; var inverseCurveT = 1 - curveT;
+              var curvePoint = { x: inverseCurveT * inverseCurveT * start.x + 2 * inverseCurveT * curveT * control.x + curveT * curveT * end.x, y: inverseCurveT * inverseCurveT * start.y + 2 * inverseCurveT * curveT * control.y + curveT * curveT * end.y };
+              curveCollision = !compactRouteClear([previousCurvePoint, curvePoint], edge.from, edge.to); previousCurvePoint = curvePoint;
+            }
+            if (curveCollision) routedPoints = compactDetour(start, end, to.y >= from.y ? 1 : -1, false, edge.from, edge.to, lane);
+          }
+        }
+        if (routedPoints) {
+          pathData = routedPoints.map(function (point, pointIndex) { return (pointIndex === 0 ? 'M ' : 'L ') + point.x + ' ' + point.y; }).join(' ');
+          var routeHalfLength = compactRouteLength(routedPoints) / 2; var traversed = 0;
+          for (var routeIndex = 1; routeIndex < routedPoints.length; routeIndex += 1) {
+            var routeStart = routedPoints[routeIndex - 1]; var routeEnd = routedPoints[routeIndex];
+            var segmentLength = Math.hypot(routeEnd.x - routeStart.x, routeEnd.y - routeStart.y);
+            if (traversed + segmentLength >= routeHalfLength) {
+              var segmentT = segmentLength ? (routeHalfLength - traversed) / segmentLength : 0;
+              labelMidpoint = { x: routeStart.x + (routeEnd.x - routeStart.x) * segmentT, y: routeStart.y + (routeEnd.y - routeStart.y) * segmentT };
+              break;
+            }
+            traversed += segmentLength;
+          }
         }
         var path = makeSvg('path', { d: pathData, class: 'explorer-edge', 'data-kind': edgeKind(edge), 'data-from': edge.from, 'data-to': edge.to, 'data-relation': edge.relation, 'marker-end': 'url(#explorer-arrow)' });
         var title = makeSvg('title', {}, edge.from + ' ' + edge.relation + ' ' + edge.to + (edge.authored ? ' · authored' : ' · derived'));
@@ -1527,22 +1674,21 @@ const script = String.raw`
           candidate.isConnected === true && candidate.ownerSVGElement === svg && svg.contains(candidate);
       };
       visible.forEach(function (node, index) {
-        var pos = positions[node.id]; var group = makeSvg('g', { class: 'explorer-node', 'data-id': node.id, 'data-kind': node.type, tabindex: index === 0 ? '0' : '-1', role: 'button', 'aria-label': node.title + ', ' + typeLabel(node.type) + ', ' + node.status + ', ' + node.id });
+        var pos = positions[node.id]; var content = nodeContent.get(node.id); var group = makeSvg('g', { class: 'explorer-node', 'data-id': node.id, 'data-kind': node.type, tabindex: index === 0 ? '0' : '-1', role: 'button', 'aria-label': node.title + ', ' + typeLabel(node.type) + ', ' + node.status + ', ' + node.id });
         group.appendChild(makeSvg('title', {}, node.title + ' · ' + node.id));
-        group.appendChild(makeSvg('rect', { x: pos.x - 92, y: pos.y - 43, width: 184, height: 86 }));
-        group.appendChild(makeSvg('text', { x: pos.x - 80, y: pos.y - 19 }, node.title.length > 14 ? node.title.slice(0, 13) + '…' : node.title));
-        var kindWords = typeLabel(node.type).split(/\s+/);
-        var kindLines = [];
-        var kindLine = '';
-        kindWords.forEach(function (word) {
-          if (kindLine && (kindLine + ' ' + word).length > 14) { kindLines.push(kindLine); kindLine = word; }
-          else kindLine = kindLine ? kindLine + ' ' + word : word;
+        group.appendChild(makeSvg('rect', { x: pos.x - nodeGeometry.halfWidth, y: pos.y - content.height / 2, width: nodeGeometry.width, height: content.height }));
+        var titleBaseline = pos.y - content.stackHeight / 2 + nodeGeometry.titleLineHeight / 2 + nodeGeometry.titleFontSize * 0.35;
+        var titleText = makeSvg('text', { x: pos.x - nodeGeometry.halfWidth + nodeGeometry.titleInset, class: 'explorer-node-title' });
+        content.titleLines.forEach(function (line, lineIndex) {
+          titleText.appendChild(makeSvg('tspan', { x: pos.x - nodeGeometry.halfWidth + nodeGeometry.titleInset, y: titleBaseline + lineIndex * nodeGeometry.titleLineHeight }, line));
         });
-        if (kindLine) kindLines.push(kindLine);
-        kindLines.slice(0, 2).forEach(function (line, lineIndex) {
-          group.appendChild(makeSvg('text', { x: pos.x - 80, y: pos.y + 3 + lineIndex * 17, class: 'explorer-node-type' }, line));
+        group.appendChild(titleText);
+        var typeBaseline = titleBaseline + content.titleLines.length * nodeGeometry.titleLineHeight;
+        content.kindLines.forEach(function (line, lineIndex) {
+          group.appendChild(makeSvg('text', { x: pos.x - nodeGeometry.halfWidth + nodeGeometry.titleInset, y: typeBaseline + lineIndex * nodeGeometry.typeLineHeight, class: 'explorer-node-type' }, line));
         });
-        group.appendChild(makeSvg('text', { x: pos.x - 80, y: pos.y + (kindLines.length > 1 ? 36 : 22), class: 'explorer-node-status' }, node.status || 'unrecorded'));
+        var statusBaseline = typeBaseline + content.kindLines.length * nodeGeometry.typeLineHeight;
+        group.appendChild(makeSvg('text', { x: pos.x - nodeGeometry.halfWidth + nodeGeometry.titleInset, y: statusBaseline, class: 'explorer-node-status' }, node.status || 'unrecorded'));
         if (node.id === selectedId) group.classList.add('is-selected');
         group.addEventListener('click', function () { location.hash = explorerHash(node.id, state); });
         group.addEventListener('pointerenter', function () {

@@ -124,6 +124,14 @@ Keyboard, touch and text alternatives MUST expose graph relationships and detail
 - **WHEN** titles are long or text is enlarged
 - **THEN** essential identity, actions, lifecycle and relation labels remain readable and reachable without overlay collisions
 
+#### Scenario: Distinguishable graph titles
+- **WHEN** a graph node has a multiword title that exceeds its card width
+- **THEN** the title wraps by measured text width to at most three lines, shows an ellipsis only for remaining overflow, stays inside its card with kind and lifecycle text, and retains the complete title in accessible metadata
+
+#### Scenario: Compact relationship path clears unrelated cards
+- **WHEN** a relationship path in a selected neighborhood of up to nine artifacts intersects an unrelated node card
+- **THEN** the map uses a bounded deterministic clear detour when one is available, anchors the relation label to that route, and preserves the relationship endpoints and lane separation
+
 ### Requirement: Navigation and responsive layouts preserve selection
 Qualified deep links, filters, breadcrumbs and appearance MUST survive navigation history. Narrow layouts MUST retain usable overview/list/detail routes without removing information.
 
