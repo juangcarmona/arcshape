@@ -8,7 +8,9 @@ description: Concepts and rules that affect multiple building blocks.
 
 ## Typed architecture artifacts
 
-The [ArcShape architecture artifact contract](artifact-contract.md) defines the versioned metadata, kind registry, optional project configuration, lifecycle and relationship semantics used by future typed architecture consumers. It is an authoring contract; current section Markdown remains compatible.
+The [ArcShape architecture artifact contract](artifact-contract.md) defines versioned metadata, kinds, optional project configuration, lifecycle, and relationships. The CLI currently discovers typed Markdown under configured architecture roots and exposes it through `artifacts`, `graph`, `context`, and `impact`; the compiler is implemented in [`graph-core.mjs`](../../../packages/cli/src/architecture-artifacts/graph-core.mjs) and the query surface in [`queries.mjs`](../../../packages/cli/src/architecture-artifacts/queries.mjs). Untyped section narrative remains supported and is not inferred into graph nodes.
+
+This repository's small typed graph is a working dogfood of that implementation, not a complete inventory. Existing ADRs retain their `Accepted` and `Proposed` narrative frontmatter and remain readable in section 09, but are not typed graph nodes. The current graph compiler validates typed statuses strictly; although a legacy status adapter is exported for explicit callers, the normal graph loader does not apply it. No ADR status has been promoted or duplicated to make the graph appear more complete.
 
 ## Ownership and authority
 
