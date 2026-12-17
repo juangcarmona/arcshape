@@ -1,0 +1,348 @@
+{
+  "scope": "One L snapshot before/after diagnostic; 10013-unit content parity plus three alternating readiness observations per Chromium/Firefox at 1440x900 over HTTP no-store; not a p95 qualification or full matrix.",
+  "source": {
+    "root": "/home/juan/.codex/worktrees/arcshape-133-inventory-feasibility/arcshape",
+    "revision": "d441ec6b6d7d4cbd5af73a5a82ca0bbc72a69b90",
+    "worktreeCleanAtRun": true,
+    "shellSha256": "64aadde2eba47eb7c8eddfa0197d438551f35657c376b0bf118f1d4af33efb61",
+    "generateSha256": "87428801c065537c2a3172715d7d4ecb11deb26e593d47968937e7f63f164299",
+    "tree": "517ba82308a7da6fdfceaf018968db8ca4fb2aad",
+    "cliTree": "c8249a689dd015d25d36944b0b3829b3fb0b1c52"
+  },
+  "command": {
+    "executable": "node",
+    "args": [
+      "/home/juan/.codex/worktrees/arcshape-133-inventory-feasibility/arcshape/packages/cli/src/bin/arcshape.mjs",
+      "site",
+      "build",
+      "--format",
+      "snapshot",
+      "--out",
+      "/home/juan/.cache/arcshape-133-context-root/snapshot-c3-L-d441ec6.html"
+    ],
+    "cwd": "/home/juan/.cache/arcshape-133-context-root/ui-performance-c3-partial-dZAH1x/seed-L",
+    "rejectedAttempt": "--out without .html/.htm extension; rejected before generation; no project files changed",
+    "exitCode": 0,
+    "stdout": "arc42-snapshot: 12 sections, 0 mermaid diagram(s)\npublication-bodies: 10013 unit(s), 62382173 UTF-8 source-body byte(s), 0 folder unit resource(s)/0 byte(s), 0 folder fallback page(s)/0 byte(s), 1800072 snapshot-unit-map byte(s), 68153791 no-script index byte(s), 69953863 total generated representation byte(s)\narc42-snapshot: snapshot written to /home/juan/.cache/arcshape-133-context-root/snapshot-c3-L-d441ec6.html"
+  },
+  "fixture": {
+    "root": "/home/juan/.cache/arcshape-133-context-root/ui-performance-c3-partial-dZAH1x/seed-L",
+    "seed": "arcshape-a14-perf-seed-v1",
+    "generatorVersion": "1.2.0",
+    "inventorySha256": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46",
+    "oldSnapshot": {
+      "path": "/home/juan/.cache/arcshape-133-context-root/ui-performance-c3-partial-dZAH1x/seed-L/snapshot.html",
+      "bytes": 176920221,
+      "sha256": "641e7a60d8f97e483cbaac70a56de3833bb969a48b3482c38c20e41ef54a460d",
+      "utf16CodeUnits": 176468082
+    },
+    "newSnapshot": {
+      "path": "/home/juan/.cache/arcshape-133-context-root/snapshot-c3-L-d441ec6.html",
+      "bytes": 111000051,
+      "sha256": "5b9a711b188795920ef33e4be6f430e7a49e7d7490ad766b71868418c0c7d86b"
+    },
+    "publishedUnitsCompared": 10013,
+    "recoveredHtmlParity": "all 10013 per-unit bodies match after CRLF/lone-CR to LF and NUL to U+FFFD normalization using JS UTF-16 range slicing",
+    "oldPublicationUnits": 10013,
+    "newRangeRecords": 10013,
+    "manifestSha256": "e38899b3e9cd97d49a2c7d754c0082d82224d2343ff94acd5ec33748c1764447",
+    "byteReduction": 65920170
+  },
+  "accounting": {
+    "cliOutput": "publication-bodies: 10013 unit(s), 62382173 UTF-8 source-body byte(s), 0 folder unit resource(s)/0 byte(s), 0 folder fallback page(s)/0 byte(s), 1800072 snapshot-unit-map byte(s), 68153791 no-script index byte(s), 69953863 total generated representation byte(s)"
+  },
+  "browserVersions": [
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.4"
+    },
+    {
+      "browser": "firefox",
+      "version": "157.0"
+    }
+  ],
+  "observations": [
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "variant": "old",
+      "order": 1,
+      "transport": "HTTP no-store",
+      "status": 200,
+      "readinessMs": 4390.800000190735,
+      "visible": {
+        "workspace": true,
+        "nodeCount": 8,
+        "title": "ArcShape — seed-L arc42 Architecture Snapshot"
+      },
+      "errors": []
+    },
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "variant": "new",
+      "order": 2,
+      "transport": "HTTP no-store",
+      "status": 200,
+      "readinessMs": 2186.199999809265,
+      "visible": {
+        "workspace": true,
+        "nodeCount": 8,
+        "title": "ArcShape — seed-L arc42 Architecture Snapshot"
+      },
+      "errors": []
+    },
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "variant": "old",
+      "order": 3,
+      "transport": "HTTP no-store",
+      "status": 200,
+      "readinessMs": 4290.699999809265,
+      "visible": {
+        "workspace": true,
+        "nodeCount": 8,
+        "title": "ArcShape — seed-L arc42 Architecture Snapshot"
+      },
+      "errors": []
+    },
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "variant": "new",
+      "order": 4,
+      "transport": "HTTP no-store",
+      "status": 200,
+      "readinessMs": 2384.300000190735,
+      "visible": {
+        "workspace": true,
+        "nodeCount": 8,
+        "title": "ArcShape — seed-L arc42 Architecture Snapshot"
+      },
+      "errors": []
+    },
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "variant": "old",
+      "order": 5,
+      "transport": "HTTP no-store",
+      "status": 200,
+      "readinessMs": 4292.5,
+      "visible": {
+        "workspace": true,
+        "nodeCount": 8,
+        "title": "ArcShape — seed-L arc42 Architecture Snapshot"
+      },
+      "errors": []
+    },
+    {
+      "browser": "chromium",
+      "version": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "variant": "new",
+      "order": 6,
+      "transport": "HTTP no-store",
+      "status": 200,
+      "readinessMs": 2254.9000005722046,
+      "visible": {
+        "workspace": true,
+        "nodeCount": 8,
+        "title": "ArcShape — seed-L arc42 Architecture Snapshot"
+      },
+      "errors": []
+    },
+    {
+      "browser": "firefox",
+      "version": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "variant": "old",
+      "order": 1,
+      "transport": "HTTP no-store",
+      "status": 200,
+      "readinessMs": 2193,
+      "visible": {
+        "workspace": true,
+        "nodeCount": 8,
+        "title": "ArcShape — seed-L arc42 Architecture Snapshot"
+      },
+      "errors": []
+    },
+    {
+      "browser": "firefox",
+      "version": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "variant": "new",
+      "order": 2,
+      "transport": "HTTP no-store",
+      "status": 200,
+      "readinessMs": 1739,
+      "visible": {
+        "workspace": true,
+        "nodeCount": 8,
+        "title": "ArcShape — seed-L arc42 Architecture Snapshot"
+      },
+      "errors": []
+    },
+    {
+      "browser": "firefox",
+      "version": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "variant": "old",
+      "order": 3,
+      "transport": "HTTP no-store",
+      "status": 200,
+      "readinessMs": 2138,
+      "visible": {
+        "workspace": true,
+        "nodeCount": 8,
+        "title": "ArcShape — seed-L arc42 Architecture Snapshot"
+      },
+      "errors": []
+    },
+    {
+      "browser": "firefox",
+      "version": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "variant": "new",
+      "order": 4,
+      "transport": "HTTP no-store",
+      "status": 200,
+      "readinessMs": 1702,
+      "visible": {
+        "workspace": true,
+        "nodeCount": 8,
+        "title": "ArcShape — seed-L arc42 Architecture Snapshot"
+      },
+      "errors": []
+    },
+    {
+      "browser": "firefox",
+      "version": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "variant": "old",
+      "order": 5,
+      "transport": "HTTP no-store",
+      "status": 200,
+      "readinessMs": 2055,
+      "visible": {
+        "workspace": true,
+        "nodeCount": 8,
+        "title": "ArcShape — seed-L arc42 Architecture Snapshot"
+      },
+      "errors": []
+    },
+    {
+      "browser": "firefox",
+      "version": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "variant": "new",
+      "order": 6,
+      "transport": "HTTP no-store",
+      "status": 200,
+      "readinessMs": 1528,
+      "visible": {
+        "workspace": true,
+        "nodeCount": 8,
+        "title": "ArcShape — seed-L arc42 Architecture Snapshot"
+      },
+      "errors": []
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "/home/juan/.cache/arcshape-133-context-root/ui-performance-c3-d441ec6-selected-detail.png",
+      "sha256": "2712671bfe06c3ae5e25cf2b26e4cbfc8e852d1ce3268c9969f559b4c6502c17",
+      "selectedId": "arcshape:A14-BUILDING-BLOCK-000007",
+      "action": "ordinary trusted click on first visible graph node",
+      "detailVisible": true,
+      "variant": "new",
+      "browser": "chromium",
+      "detailPanelHasNonemptyDom": true,
+      "selectedGraphNodeVisibleInViewport": false,
+      "sourceNarrativeVisibleInViewport": false,
+      "scopeNote": "Detail panel is open with non-empty detail content; selected graph node and source narrative body are below the viewport."
+    }
+  ],
+  "httpFailures": [],
+  "host": {
+    "platform": "linux",
+    "release": "7.0.0-38-generic",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i9-10900X CPU @ 3.70GHz",
+    "node": "v22.22.1"
+  },
+  "cache": {
+    "browserContext": "fresh context for every observation",
+    "HTTP": "Cache-Control no-store, max-age=0; Pragma no-cache",
+    "OSPageCache": "not controlled",
+    "warmups": "none; three old/new readiness navigations per browser",
+    "observedHealth": "HTTP response status, pageerror and requestfailed only; console and CSP/resource-error collection was not enabled"
+  },
+  "startedAt": "2026-12-17T03:39:53.550Z",
+  "completedAt": "2026-12-17T03:40:32.491Z",
+  "evidenceFiles": {
+    "runLog": {
+      "path": "/home/juan/.cache/arcshape-133-context-root/ui-performance-c3-d441-comparison.log",
+      "bytes": 1283,
+      "sha256": "671f62e3320a09248b1ec7e1e4291b0c3577246297d2985ec7c5f67bee259adb"
+    },
+    "oneOffScript": {
+      "path": "/home/juan/.cache/arcshape-133-context-root/ui-performance-c3-d441-compare.mjs",
+      "bytes": 11461,
+      "sha256": "0eb958ecf17e46eef39ecd326d56ebe09fd59586a86be18db331dbb4934ea90d"
+    },
+    "screenshot": {
+      "path": "/home/juan/.cache/arcshape-133-context-root/ui-performance-c3-d441ec6-selected-detail.png",
+      "bytes": 405256,
+      "sha256": "2712671bfe06c3ae5e25cf2b26e4cbfc8e852d1ce3268c9969f559b4c6502c17"
+    },
+    "focusedTestLog": {
+      "path": "/home/juan/.cache/arcshape-133-context-root/unit-range-final-focused.log",
+      "bytes": 274,
+      "sha256": "343044be1d8e2bd82657d4ab18dd9eb8d7f64f57bc11e3fd11bcddc0ad130351"
+    }
+  }
+}

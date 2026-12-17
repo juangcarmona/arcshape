@@ -32,6 +32,25 @@ const productShapePackageRoot = dirname(dirname(productShapeBin));
 const temporaryDirectories = [];
 const packageUnpackedByteBudget = 5 * 1024 * 1024;
 
+function readSnapshotUnitBody(html, data, key) {
+  const range = data.units?.[key];
+  const bodyStore =
+    /<noscript id="arcshape-snapshot-unit-bodies">([\s\S]*?)<\/noscript>/.exec(
+      html,
+    )?.[1];
+  if (
+    !range ||
+    !bodyStore ||
+    !Number.isSafeInteger(range.start) ||
+    !Number.isSafeInteger(range.end) ||
+    range.start < 0 ||
+    range.end < range.start ||
+    range.end > bodyStore.length
+  )
+    throw new Error(`Generated snapshot unit range ${key} is invalid.`);
+  return bodyStore.slice(range.start, range.end);
+}
+
 afterEach(async () => {
   await Promise.all(
     temporaryDirectories
@@ -533,14 +552,16 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
         rendererVersion,
       );
       expect(changedAssetHtml).not.toBe(snapshotHtml);
-      const treeUnit = Object.values(snapshotData.units).find((unit) =>
-        unit.html.includes("Capability decomposition"),
-      );
-      const changedTreeUnit = Object.values(changedAssetData.units).find(
-        (unit) => unit.html.includes("Capability decomposition"),
-      );
+      const treeUnit = Object.entries(snapshotData.units)
+        .map(([key]) => readSnapshotUnitBody(snapshotHtml, snapshotData, key))
+        .find((body) => body.includes("Capability decomposition"));
+      const changedTreeUnit = Object.entries(changedAssetData.units)
+        .map(([key]) =>
+          readSnapshotUnitBody(changedAssetHtml, changedAssetData, key),
+        )
+        .find((body) => body.includes("Capability decomposition"));
       expect(treeUnit).toBeDefined();
-      expect(changedTreeUnit?.html).not.toBe(treeUnit?.html);
+      expect(changedTreeUnit).not.toBe(treeUnit);
       await writeFile(installedTreeRenderer, originalTreeRenderer);
       await writeFile(sectionReadme, originalSectionReadme);
 
@@ -1259,12 +1280,18 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
               unit.source === "docs/architecture/06-runtime-view/README.md",
           );
           expect(runtimeUnit).toBeDefined();
-          const runtimePayload = publicationData.units[runtimeUnit.key];
-          expect(runtimePayload).toMatchObject({
+          const runtimeRange = publicationData.units[runtimeUnit.key];
+          expect(runtimeRange).toMatchObject({
             key: runtimeUnit.key,
             digest: runtimeUnit.digest,
           });
-          expectPublishedMermaid(runtimePayload.html);
+          expectPublishedMermaid(
+            readSnapshotUnitBody(
+              publishedHtml,
+              publicationData,
+              runtimeUnit.key,
+            ),
+          );
           expect(publicationData.publication.productProvider).toMatchObject({
             requested: false,
             state: "not-requested",

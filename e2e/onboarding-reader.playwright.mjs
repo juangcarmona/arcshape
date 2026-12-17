@@ -110,11 +110,16 @@ test("publishes the accessible deployment diagram from section 07 on a narrow vi
   );
   await buildSite();
 
-  const generatedHtml = await readFile(siteFile, "utf8");
   const diagramTitle = "ArcShape publication and adopter deployment boundaries";
-  expect(generatedHtml).toContain(diagramTitle);
-  expect(generatedHtml).toMatch(
-    /\\u003cfigure class=\\"native-diagram\\"[\s\S]*?data:image\/svg\+xml;base64,/,
+  const generatedHtml = await readFile(siteFile, "utf8");
+  const snapshotBodies =
+    /<noscript id="arcshape-snapshot-unit-bodies">([\s\S]*?)<\/noscript>/.exec(
+      generatedHtml,
+    )?.[1];
+  expect(snapshotBodies).toBeDefined();
+  expect(snapshotBodies).toContain(diagramTitle);
+  expect(snapshotBodies).toMatch(
+    /<figure class="native-diagram"[\s\S]*?data:image\/svg\+xml;base64,/,
   );
 
   const externalRequests = [];

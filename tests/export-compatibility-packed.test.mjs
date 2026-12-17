@@ -187,6 +187,18 @@ describe("packed export compatibility", () => {
           JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"))
             .version,
         );
+        process.stdout.write(
+          `[packed-export package] ${JSON.stringify({
+            name: packRecord.name,
+            version: packRecord.version,
+            shasum: packRecord.shasum,
+            integrity: packRecord.integrity ?? null,
+            size: packRecord.size ?? null,
+            platform: process.platform,
+            architecture: process.arch,
+            node: process.version,
+          })}\n`,
+        );
         expect(
           (await lstat(join(adopter, "node_modules"))).isSymbolicLink(),
         ).toBe(false);

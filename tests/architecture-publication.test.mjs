@@ -30,6 +30,7 @@ import {
   projectAllowedArchitectureUnits,
   sourceUnitKey,
 } from "../packages/cli/src/arc42-site/publication.mjs";
+import { buildSnapshotHtml } from "../packages/cli/src/arc42-site/shell.mjs";
 import { verifyArchitectureCitations } from "../packages/cli/src/architecture-artifacts/citations/verify.mjs";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 
@@ -103,6 +104,143 @@ afterEach(async () => {
 });
 
 describe("architecture publication projection", () => {
+  it("maps snapshot units to normalized UTF-16 ranges in the shared no-script fallback", () => {
+    const source = "docs/architecture/README.md";
+    const key = sourceUnitKey(source);
+    const digest = "sha256:test-body";
+    const publication = {
+      nodes: [],
+      units: [{ key, source, digest }],
+      resources: { [key]: `units/${key}.js` },
+    };
+    const snapshot = buildSnapshotHtml({
+      readme: {
+        source,
+        title: "Snapshot README",
+        description: "Fixture",
+        html: "ignored for publication snapshots",
+      },
+      sections: [],
+      stackName: "Range fixture",
+      publication,
+      publicationUnits: new Map([
+        [key, { key, digest, html: "<p>A\r\n🧭\0</p>" }],
+      ]),
+    });
+    const data = readSnapshotData(snapshot);
+    const bodyStore =
+      /<noscript id="arcshape-snapshot-unit-bodies">([\s\S]*?)<\/noscript>/.exec(
+        snapshot,
+      )?.[1];
+    expect(bodyStore).toBeDefined();
+    expect(data.units).toEqual({
+      [key]: {
+        key,
+        digest,
+        start: expect.any(Number),
+        end: expect.any(Number),
+      },
+    });
+    const range = data.units[key];
+    expect(bodyStore.slice(range.start, range.end)).toBe("<p>A\n🧭\uFFFD</p>");
+    expect(range.end - range.start).toBe("<p>A\n🧭\uFFFD</p>".length);
+    expect(snapshot).not.toContain('"html":"<p>A');
+
+    expect(() =>
+      buildSnapshotHtml({
+        readme: { source, title: "Snapshot README", description: "", html: "" },
+        sections: [],
+        stackName: "Incomplete range fixture",
+        publication,
+        publicationUnits: new Map([
+          [key, { key, digest, html: "<p>body</p>" }],
+          [
+            "000000000000000000000000",
+            { key: "000000000000000000000000", digest, html: "<p>missing</p>" },
+          ],
+        ]),
+      }),
+    ).toThrow(/does not contain exactly one body range/);
+  });
+
+  it("loads normalized snapshot ranges in both browsers and rejects missing local ranges without folder requests", async () => {
+    const source = "docs/architecture/README.md";
+    const key = sourceUnitKey(source);
+    const digest = "sha256:test-body";
+    const publication = {
+      nodes: [],
+      units: [{ key, source, digest }],
+      resources: { [key]: `units/${key}.js` },
+    };
+    const snapshot = buildSnapshotHtml({
+      readme: {
+        source,
+        title: "Snapshot\r\n🧭\0 README",
+        description: "Fixture",
+        html: "ignored for publication snapshots",
+      },
+      sections: [],
+      stackName: "Range fixture",
+      publication,
+      publicationUnits: new Map([
+        [key, { key, digest, html: "<p>inside\rA\n🧭\0</p>" }],
+      ]),
+    });
+    const data = readSnapshotData(snapshot);
+    const expectedBody = "<p>inside\nA\n🧭\uFFFD</p>";
+
+    for (const browserType of [chromium, firefox]) {
+      const browser = await browserType.launch({
+        headless: true,
+        args: browserType === chromium ? ["--no-sandbox"] : [],
+      });
+      try {
+        const page = await browser.newPage();
+        await page.setContent(snapshot);
+        const loadedBody = await page.evaluate(async (unitKey) => {
+          const unit = await window.arcshapePublication.loadUnit(unitKey);
+          return unit.html;
+        }, key);
+        expect(loadedBody).toBe(expectedBody);
+
+        for (const units of [
+          {
+            ...data.units,
+            [key]: { ...data.units[key], start: -1 },
+          },
+          {},
+        ]) {
+          const alteredData = { ...data, units };
+          const alteredSnapshot = snapshot.replace(
+            /<script id="arc42-data" type="application\/json">[\s\S]*?<\/script>/,
+            `<script id="arc42-data" type="application/json">${JSON.stringify(alteredData).replace(/</g, "\\u003c")}</script>`,
+          );
+          const badPage = await browser.newPage();
+          const unitRequests = [];
+          badPage.on("request", (request) => {
+            if (request.url().includes(`/units/${key}.js`))
+              unitRequests.push(request.url());
+          });
+          await badPage.setContent(alteredSnapshot);
+          const error = await badPage.evaluate(async (unitKey) => {
+            try {
+              await window.arcshapePublication.loadUnit(unitKey);
+              return null;
+            } catch (caught) {
+              return caught.message;
+            }
+          }, key);
+          expect(error).toMatch(/local snapshot source range/);
+          expect(unitRequests).toEqual([]);
+          await badPage.close();
+        }
+        await page.close();
+      } finally {
+        await browser.close();
+      }
+    }
+  }, 30_000);
+
   it("projects only shared-inventory architecture units in the selected graph", () => {
     const projection = projectAllowedArchitectureUnits({
       inventory: [
@@ -487,7 +625,11 @@ describe("generated publication contract", () => {
       digest: sectionUnit.digest,
     });
     const folderBody = await readPublishedUnitBody(folder, sectionUnit.key);
-    const snapshotBody = snapshotData.units[sectionUnit.key]?.html;
+    const snapshotBody = readSnapshotUnitBody(
+      snapshotHtml,
+      snapshotData,
+      sectionUnit.key,
+    );
     for (const body of [folderBody, snapshotBody]) {
       expect(body).toContain(
         "This legacy route marker keeps the authored section searchable.",
@@ -513,7 +655,9 @@ describe("generated publication contract", () => {
     );
     expect(artifactUnit).toBeDefined();
     const artifactBody = await readPublishedUnitBody(folder, artifactUnit.key);
-    expect(snapshotData.units[artifactUnit.key]?.html).toBe(artifactBody);
+    expect(
+      readSnapshotUnitBody(snapshotHtml, snapshotData, artifactUnit.key),
+    ).toBe(artifactBody);
     for (const publication of [folderManifest, snapshotData.publication]) {
       expect(publication.nodes).toHaveLength(1);
       expect(publication.nodes[0]).toMatchObject(expectedArtifact);
@@ -1937,7 +2081,7 @@ describe("generated publication contract", () => {
     ).toBe(1);
     const allFiles = await generatedFileContents(output);
     const snapshotFallbacks = [snapshotHtml].map((html) =>
-      [...html.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)]
+      [...html.matchAll(/<noscript\b[^>]*>([\s\S]*?)<\/noscript>/g)]
         .map((match) => match[1])
         .join("\n"),
     );
@@ -1969,6 +2113,25 @@ describe("generated publication contract", () => {
       manifest.nodes.find((node) => node.id === "arcshape:BLK-reservation").id,
     );
   }, 180_000);
+
+  it("keeps a selected node visible through the tall desktop overview", async () => {
+    const root = await makeFcoreRepository();
+    await addDenseOverviewArtifacts(root);
+    const snapshot = join(root, "dense-overview.html");
+    buildSite(root, [
+      "--format",
+      "snapshot",
+      "--out",
+      snapshot,
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+    ]);
+    await verifyDenseOverviewNodeReveal(snapshot);
+  }, 120_000);
 
   it("keeps rendered neighborhoods within the node and relationship caps", async () => {
     const root = await makeFcoreRepository();
@@ -2597,6 +2760,343 @@ describe("generated publication contract", () => {
   }, 120_000);
 });
 
+async function addDenseOverviewArtifacts(root) {
+  const source = join(
+    repository,
+    "packages/cli/src/templates/architecture/examples/f-core/artifacts",
+  );
+  const templates = (await readdir(source))
+    .filter((name) => name.endsWith(".md"))
+    .sort();
+  for (let section = 1; section <= 12; section += 1) {
+    const number = String(section).padStart(2, "0");
+    const directory = join(
+      root,
+      `docs/architecture/${number}-section-${number}/f-core`,
+    );
+    await mkdir(directory, { recursive: true });
+    for (const [index, templateName] of templates.entries()) {
+      const original = await readFile(join(source, templateName), "utf8");
+      const originalId = /^id:\s*(\S+)$/m.exec(original)?.[1];
+      if (!originalId)
+        throw new Error(`F-CORE fixture is missing an ID: ${templateName}`);
+      const prefix = originalId.split("-")[0];
+      const id = `${prefix}-OVERVIEW-${number}-${String(index + 1).padStart(2, "0")}`;
+      const content = original
+        .replace(/^id:\s*\S+$/m, `id: ${id}`)
+        .replace(/^title:.*$/m, `title: Overview fixture ${id}`)
+        .replace(/^arc42-section:.*$/m, `arc42-section: "${number}"`)
+        .replace(/^summary:.*$/m, `summary: Dense overview fixture ${id}.`);
+      await writeFile(join(directory, `${id}.md`), content);
+    }
+  }
+}
+
+async function verifyDenseOverviewNodeReveal(snapshot) {
+  const server = createServer(async (_request, response) => {
+    response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    response.end(await readFile(snapshot));
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const entryUrl = `http://127.0.0.1:${server.address().port}/dense-overview.html`;
+  try {
+    for (const browserType of [chromium, firefox]) {
+      const browser = await browserType.launch({
+        headless: true,
+        args: browserType === chromium ? ["--no-sandbox"] : [],
+      });
+      try {
+        const page = await browser.newPage({
+          viewport: { width: 1440, height: 900 },
+        });
+        try {
+          await page.goto(`${entryUrl}#/explorer?a=light`, {
+            waitUntil: "domcontentloaded",
+          });
+          await page.locator(".explorer-node").first().waitFor();
+          const beforeSelection = await page.evaluate(() => {
+            const center = document.querySelector(".explorer-center");
+            const canvas = document.querySelector(".explorer-canvas");
+            const intersect = (first, second) => ({
+              left: Math.max(first.left, second.left),
+              right: Math.min(first.right, second.right),
+              top: Math.max(first.top, second.top),
+              bottom: Math.min(first.bottom, second.bottom),
+            });
+            const clientBounds = (element) => {
+              const rect = element.getBoundingClientRect();
+              return {
+                left: rect.left + element.clientLeft,
+                right: rect.left + element.clientLeft + element.clientWidth,
+                top: rect.top + element.clientTop,
+                bottom: rect.top + element.clientTop + element.clientHeight,
+              };
+            };
+            const viewport = {
+              left: 0,
+              right: innerWidth,
+              top: 0,
+              bottom: innerHeight,
+            };
+            const visibleAt = (node) => {
+              const rect = node.getBoundingClientRect();
+              const visible = intersect(
+                intersect(viewport, clientBounds(center)),
+                clientBounds(canvas),
+              );
+              return (
+                visible.left < visible.right &&
+                visible.top < visible.bottom &&
+                rect.left >= visible.left &&
+                rect.right <= visible.right &&
+                rect.top >= visible.top &&
+                rect.bottom <= visible.bottom
+              );
+            };
+            center.scrollTop = center.scrollHeight;
+            canvas.scrollTop = 0;
+            const visibleAfterScroll = [
+              ...document.querySelectorAll(".explorer-node"),
+            ].filter(visibleAt);
+            center.scrollTop = 0;
+            const target = visibleAfterScroll.find((node) => !visibleAt(node));
+            center.scrollTop = center.scrollHeight;
+            return {
+              centerScrollHeight: center.scrollHeight,
+              centerClientHeight: center.clientHeight,
+              centerScrollTop: center.scrollTop,
+              tileKinds: [...document.querySelectorAll(".explorer-tile small")]
+                .map((tile) => tile.textContent.split(" · ").length)
+                .sort((left, right) => right - left)[0],
+              visibleAfterScroll: visibleAfterScroll.length,
+              targetId: target?.dataset.id ?? null,
+            };
+          });
+          expect(beforeSelection.tileKinds).toBeGreaterThanOrEqual(19);
+          expect(
+            beforeSelection.centerScrollHeight -
+              beforeSelection.centerClientHeight,
+          ).toBeGreaterThan(100);
+          expect(beforeSelection.centerScrollTop).toBeGreaterThan(0);
+          expect(beforeSelection.visibleAfterScroll).toBeGreaterThan(0);
+          expect(beforeSelection.targetId).toBeTruthy();
+          const readFocusedNode = () =>
+            page.evaluate(() => {
+              const node = document.activeElement?.matches(".explorer-node")
+                ? document.activeElement
+                : null;
+              const center = document.querySelector(".explorer-center");
+              const canvas = document.querySelector(".explorer-canvas");
+              const clientBounds = (element) => {
+                const rect = element.getBoundingClientRect();
+                return {
+                  left: rect.left + element.clientLeft,
+                  right: rect.left + element.clientLeft + element.clientWidth,
+                  top: rect.top + element.clientTop,
+                  bottom: rect.top + element.clientTop + element.clientHeight,
+                };
+              };
+              const visible = [
+                { left: 0, right: innerWidth, top: 0, bottom: innerHeight },
+                clientBounds(center),
+                clientBounds(canvas),
+              ].reduce((area, next) => ({
+                left: Math.max(area.left, next.left),
+                right: Math.min(area.right, next.right),
+                top: Math.max(area.top, next.top),
+                bottom: Math.min(area.bottom, next.bottom),
+              }));
+              const rect = node?.getBoundingClientRect();
+              return {
+                id: node?.dataset.id ?? null,
+                rect: rect && {
+                  left: rect.left,
+                  right: rect.right,
+                  top: rect.top,
+                  bottom: rect.bottom,
+                },
+                visible,
+                strokeWidth: node
+                  ? getComputedStyle(node.querySelector("rect")).strokeWidth
+                  : null,
+                selected: Boolean(
+                  document.querySelector(".explorer-node.is-selected"),
+                ),
+              };
+            });
+          await page.getByRole("combobox", { name: "Layout" }).focus();
+          let focusedNode = null;
+          for (let tab = 0; tab < 3 && !focusedNode?.id; tab += 1) {
+            await page.keyboard.press("Tab");
+            await page.evaluate(
+              () =>
+                new Promise((resolve) =>
+                  requestAnimationFrame(() => requestAnimationFrame(resolve)),
+                ),
+            );
+            focusedNode = await readFocusedNode();
+          }
+          expect(focusedNode.id).toBeTruthy();
+          expect(focusedNode.rect.left).toBeGreaterThanOrEqual(
+            focusedNode.visible.left,
+          );
+          expect(focusedNode.rect.right).toBeLessThanOrEqual(
+            focusedNode.visible.right,
+          );
+          expect(focusedNode.rect.top).toBeGreaterThanOrEqual(
+            focusedNode.visible.top,
+          );
+          expect(focusedNode.rect.bottom).toBeLessThanOrEqual(
+            focusedNode.visible.bottom,
+          );
+          expect(Number.parseFloat(focusedNode.strokeWidth)).toBe(3);
+          expect(focusedNode.selected).toBe(false);
+          await page.keyboard.press("ArrowRight");
+          await page.evaluate(
+            () =>
+              new Promise((resolve) =>
+                requestAnimationFrame(() => requestAnimationFrame(resolve)),
+              ),
+          );
+          const arrowFocusedNode = await readFocusedNode();
+          expect(arrowFocusedNode.id).toBeTruthy();
+          expect(arrowFocusedNode.id).not.toBe(focusedNode.id);
+          expect(arrowFocusedNode.rect.left).toBeGreaterThanOrEqual(
+            arrowFocusedNode.visible.left,
+          );
+          expect(arrowFocusedNode.rect.right).toBeLessThanOrEqual(
+            arrowFocusedNode.visible.right,
+          );
+          expect(arrowFocusedNode.rect.top).toBeGreaterThanOrEqual(
+            arrowFocusedNode.visible.top,
+          );
+          expect(arrowFocusedNode.rect.bottom).toBeLessThanOrEqual(
+            arrowFocusedNode.visible.bottom,
+          );
+          expect(Number.parseFloat(arrowFocusedNode.strokeWidth)).toBe(3);
+          expect(arrowFocusedNode.selected).toBe(false);
+          await page.evaluate(() => {
+            const center = document.querySelector(".explorer-center");
+            const canvas = document.querySelector(".explorer-canvas");
+            center.scrollTop = center.scrollHeight;
+            canvas.scrollTop = 0;
+          });
+          await page
+            .locator(`.explorer-node[data-id="${beforeSelection.targetId}"]`)
+            .click();
+          await playwrightExpect(
+            page.locator(".explorer-detail .detail-id"),
+          ).toHaveText(beforeSelection.targetId);
+          await playwrightExpect(
+            page.locator(".explorer-detail .detail-body .doc-body"),
+          ).toBeVisible();
+          const selectedBounds = await page.evaluate(() => {
+            const node = document.querySelector(".explorer-node.is-selected");
+            const center = document.querySelector(".explorer-center");
+            const canvas = document.querySelector(".explorer-canvas");
+            const clientBounds = (element) => {
+              const rect = element.getBoundingClientRect();
+              return {
+                left: rect.left + element.clientLeft,
+                right: rect.left + element.clientLeft + element.clientWidth,
+                top: rect.top + element.clientTop,
+                bottom: rect.top + element.clientTop + element.clientHeight,
+              };
+            };
+            const visible = [
+              { left: 0, right: innerWidth, top: 0, bottom: innerHeight },
+              clientBounds(center),
+              clientBounds(canvas),
+            ].reduce((area, next) => ({
+              left: Math.max(area.left, next.left),
+              right: Math.min(area.right, next.right),
+              top: Math.max(area.top, next.top),
+              bottom: Math.min(area.bottom, next.bottom),
+            }));
+            const rect = node.getBoundingClientRect();
+            return {
+              id: node.dataset.id,
+              rect: {
+                left: rect.left,
+                right: rect.right,
+                top: rect.top,
+                bottom: rect.bottom,
+              },
+              visible,
+              tabStops: document.querySelectorAll(
+                '.explorer-node[tabindex="0"]',
+              ).length,
+            };
+          });
+          const evidenceDir = process.env.ARCSHAPE_ANCESTOR_SCROLL_EVIDENCE_DIR;
+          if (evidenceDir) {
+            await mkdir(evidenceDir, { recursive: true });
+            await page.screenshot({
+              path: join(evidenceDir, `${browserType.name()}-selected.png`),
+            });
+          }
+          console.info(
+            "[explorer-ancestor-scroll]",
+            JSON.stringify({
+              browser: browserType.name(),
+              browserVersion: browser.version(),
+              beforeSelection,
+              selectedBounds,
+              detailLoaded: true,
+            }),
+          );
+          expect(selectedBounds.id).toBe(beforeSelection.targetId);
+          expect(selectedBounds.rect.left).toBeGreaterThanOrEqual(
+            selectedBounds.visible.left,
+          );
+          expect(selectedBounds.rect.right).toBeLessThanOrEqual(
+            selectedBounds.visible.right,
+          );
+          expect(selectedBounds.rect.top).toBeGreaterThanOrEqual(
+            selectedBounds.visible.top,
+          );
+          expect(selectedBounds.rect.bottom).toBeLessThanOrEqual(
+            selectedBounds.visible.bottom,
+          );
+          expect(selectedBounds.tabStops).toBe(1);
+          await page
+            .getByRole("combobox", { name: "Relationships" })
+            .selectOption("all");
+          await playwrightExpect(
+            page.getByRole("combobox", { name: "Relationships" }),
+          ).toHaveValue("all");
+          expect(
+            await page
+              .locator(".explorer-center")
+              .evaluate((center) => center.scrollTop),
+          ).toBe(0);
+          await page.locator('[data-explorer-section="05"]').click();
+          await playwrightExpect(
+            page.locator('[data-explorer-section="05"]'),
+          ).toHaveAttribute("aria-pressed", "true");
+          expect(
+            await page
+              .locator(".explorer-center")
+              .evaluate((center) => center.scrollTop),
+          ).toBe(0);
+          await playwrightExpect(
+            page.locator(".explorer-detail .detail-id"),
+          ).toHaveText(beforeSelection.targetId);
+        } finally {
+          await page.close();
+        }
+      } finally {
+        await browser.close();
+      }
+    }
+  } finally {
+    await new Promise((resolveServer, rejectServer) =>
+      server.close((error) => (error ? rejectServer(error) : resolveServer())),
+    );
+  }
+}
+
 async function makeFcoreRepository() {
   const root = await createCanonicalTempDirectory("arcshape-139-fcore-");
   tempRoots.push(root);
@@ -2740,6 +3240,25 @@ function readSnapshotData(html) {
   return JSON.parse(match[1]);
 }
 
+function readSnapshotUnitBody(html, data, key) {
+  const range = data.units?.[key];
+  const bodyStore =
+    /<noscript id="arcshape-snapshot-unit-bodies">([\s\S]*?)<\/noscript>/.exec(
+      html,
+    )?.[1];
+  if (
+    !range ||
+    !bodyStore ||
+    !Number.isSafeInteger(range.start) ||
+    !Number.isSafeInteger(range.end) ||
+    range.start < 0 ||
+    range.end < range.start ||
+    range.end > bodyStore.length
+  )
+    throw new Error(`Generated snapshot unit range ${key} is invalid.`);
+  return bodyStore.slice(range.start, range.end);
+}
+
 function readSnapshotPublication(html) {
   return readSnapshotData(html).publication;
 }
@@ -2836,9 +3355,10 @@ async function verifyLegacyDiagramJourney(
     const sectionLink = page.locator('#arc42-nav a[data-route="#/section/01"]');
     await playwrightExpect(sectionLink).toBeVisible();
     await sectionLink.click();
-    await playwrightExpect(page.locator("#content .doc-title")).toHaveText(
-      "Section 01",
-    );
+    await playwrightExpect(
+      page.locator("#content .doc-title"),
+      `section route in ${entry.name}`,
+    ).toHaveText("Section 01");
     const sectionBody = page.locator("#content article.doc > .doc-body");
     await playwrightExpect(sectionBody).toContainText(
       "This legacy route marker keeps the authored section searchable.",
