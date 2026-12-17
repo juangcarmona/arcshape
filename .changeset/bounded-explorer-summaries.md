@@ -2,4 +2,4 @@
 "@arcshape/cli": patch
 ---
 
-Keep section overview summaries readable while preserving their full text for assistive technology and titles.
+Keep section overview summaries readable and preserve keyboard adjacency during scroll-only pointer transitions.

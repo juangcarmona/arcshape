@@ -1,0 +1,101 @@
+
+> test
+> vitest run tests/architecture-publication.test.mjs -t matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-140-target-visibility/arcshape
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.99481341212558,"edgeMinimum":7.14848521040067,"leaderMinimum":6.9360544810674325,"focusMinimum":7.203866738209675,"legendMinimum":7.14848521040067,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+[explorer-rendered-contrast] {"appearance":"dark","canvasPaint":["#1a2029","rgb(30.8 38.75 51.699999999999996)"],"textMinimum":6.939395539181913,"edgeMinimum":5.30940414210356,"leaderMinimum":5.923943959404653,"focusMinimum":6.313754209659662,"legendMinimum":5.30940414210356,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+[explorer-special-rendered-states] chromium {"forcedColors":{"selectedStroke":"rgba(5, 0, 73, 0.8)","edgeStroke":"rgb(0, 0, 0)","highlightedStroke":"rgba(5, 0, 73, 0.8)","visibleLabels":12,"relationCount":6,"directionCount":6},"reducedMotion":{"longestMotionMs":0.001,"selectedId":"arcshape:ADR-0000","visibleRelations":6,"directionCount":6,"appearanceToggleRetainedSelection":true},"contrast":{"lightText":6.99481341212558,"lightEdge":7.14848521040067,"darkText":6.939395539181913,"darkEdge":5.30940414210356}}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+[explorer-touch-observation] {"journey":"folder-file","browser":"chromium","browserVersion":"156.0.8078.4","requests":2,"responses":[200,200],"consoleErrors":[],"pageErrors":[],"cspMeta":"default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-t+PJU9u6zXr4+YPjSLaEYV/5owtVJwSyHuhx1rGlztc='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+[explorer-6.2-journey] {"journey":"folder-file","transport":"file","browser":"chromium","browserVersion":"156.0.8078.4","nodeVersion":"v22.22.1","manifest":{"schema":"arcshape/publication-v1","nodes":25,"edges":88,"units":38},"viewports":["1440x900","1920x1080","768x1024","360x800"],"touch":"hasTouch context and real tap interaction","requests":4,"unitRequests":3,"responses":[200,200,200,200],"cspMeta":"default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-t+PJU9u6zXr4+YPjSLaEYV/5owtVJwSyHuhx1rGlztc='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0,"consoleErrors":[],"expectedRetryConsoleErrors":[],"pageErrors":[],"timingTargets":"unchanged; not measured by this interaction matrix"}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.99481341212558,"edgeMinimum":7.14848521040067,"leaderMinimum":6.9360544810674325,"focusMinimum":7.203866738209675,"legendMinimum":7.14848521040067,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+[explorer-focus-priority-diagnostic] {"journey":"folder-static","browser":"chromium","focusPair":{"sourceId":"arcshape:ADR-0002","destinationId":"arcshape:BLK-platform","nodeCount":15},"stationaryPoint":{"id":"arcshape:IF-RESERVE","x":842,"y":640.125,"hit":"arcshape:IF-RESERVE"},"scrollBefore":{"top":114,"left":0},"focusHandoffState":{"mutations":[],"hasPreview":true,"focusedId":"arcshape:BLK-platform","selectedId":"arcshape:BLK-reservation","previewId":"arcshape:IF-RESERVE","relatedIds":["arcshape:BLK-platform","arcshape:BLK-reservation"],"expectedRelatedIds":["arcshape:BLK-platform","arcshape:BLK-reservation"],"pointerEvents":[{"type":"pointerenter","id":"arcshape:IF-RESERVE","trusted":true,"x":842,"y":640.125},{"type":"pointerenter","id":"arcshape:IF-RESERVE","trusted":true,"x":842,"y":640.125}],"stationaryPointer":{"id":"arcshape:IF-RESERVE","x":842,"y":640.125,"hit":"arcshape:IF-RESERVE"},"scrollAfter":{"top":379,"left":0},"pointerTargetId":"arcshape:IF-RESERVE","visibleRelationships":"3","displayedRelationships":3,"highlightedPairs":["arcshape:BLK-reservation -> arcshape:IF-RESERVE","arcshape:IF-RESERVE -> arcshape:BLK-platform"],"expectedHighlightedPairs":["arcshape:BLK-reservation -> arcshape:BLK-platform","arcshape:IF-RESERVE -> arcshape:BLK-platform"]}}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.99481341212558,"edgeMinimum":7.14848521040067,"leaderMinimum":6.9360544810674325,"focusMinimum":7.203866738209675,"legendMinimum":7.14848521040067,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+[explorer-rendered-contrast] {"appearance":"dark","canvasPaint":["#1a2029","rgb(30.8 38.75 51.699999999999996)"],"textMinimum":6.939395539181913,"edgeMinimum":5.30940414210356,"leaderMinimum":5.923943959404653,"focusMinimum":6.313754209659662,"legendMinimum":5.30940414210356,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+[explorer-special-rendered-states] firefox {"forcedColors":{"selectedStroke":"rgb(51, 153, 255)","edgeStroke":"rgb(0, 0, 0)","highlightedStroke":"rgb(51, 153, 255)","visibleLabels":12,"relationCount":6,"directionCount":6},"reducedMotion":{"longestMotionMs":0.001,"selectedId":"arcshape:ADR-0000","visibleRelations":6,"directionCount":6,"appearanceToggleRetainedSelection":true},"contrast":{"lightText":6.99481341212558,"lightEdge":7.14848521040067,"darkText":6.939395539181913,"darkEdge":5.30940414210356}}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+[explorer-touch-observation] {"journey":"folder-file","browser":"firefox","browserVersion":"157.0","requests":0,"responses":[],"consoleErrors":[],"pageErrors":[],"cspMeta":"default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-t+PJU9u6zXr4+YPjSLaEYV/5owtVJwSyHuhx1rGlztc='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+[explorer-6.2-journey] {"journey":"folder-file","transport":"file","browser":"firefox","browserVersion":"157.0","nodeVersion":"v22.22.1","manifest":{"schema":"arcshape/publication-v1","nodes":25,"edges":88,"units":38},"viewports":["1440x900","1920x1080","768x1024","360x800"],"touch":"hasTouch context and real tap interaction","requests":0,"unitRequests":0,"responses":[],"cspMeta":"default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-t+PJU9u6zXr4+YPjSLaEYV/5owtVJwSyHuhx1rGlztc='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0,"consoleErrors":[],"expectedRetryConsoleErrors":[],"pageErrors":[],"timingTargets":"unchanged; not measured by this interaction matrix"}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.99481341212558,"edgeMinimum":7.14848521040067,"leaderMinimum":6.9360544810674325,"focusMinimum":7.203866738209675,"legendMinimum":7.14848521040067,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+[explorer-focus-priority-diagnostic] {"journey":"folder-static","browser":"firefox","focusPair":{"sourceId":"arcshape:ADR-0002","destinationId":"arcshape:BLK-platform","nodeCount":15},"stationaryPoint":{"id":"arcshape:IF-RESERVE","x":842,"y":640.316650390625,"hit":"arcshape:IF-RESERVE"},"scrollBefore":{"top":0,"left":0},"focusHandoffState":{"mutations":[],"hasPreview":true,"focusedId":"arcshape:BLK-platform","selectedId":"arcshape:BLK-reservation","previewId":"arcshape:IF-RESERVE","relatedIds":["arcshape:BLK-platform","arcshape:BLK-reservation"],"expectedRelatedIds":["arcshape:BLK-platform","arcshape:BLK-reservation"],"pointerEvents":[{"type":"pointerenter","id":"arcshape:IF-RESERVE","trusted":true,"x":842,"y":640},{"type":"pointerenter","id":"arcshape:IF-RESERVE","trusted":true,"x":842,"y":640}],"stationaryPointer":{"id":"arcshape:IF-RESERVE","x":842,"y":640.316650390625,"hit":"arcshape:IF-RESERVE"},"scrollAfter":{"top":379,"left":0},"pointerTargetId":"arcshape:IF-RESERVE","visibleRelationships":"3","displayedRelationships":3,"highlightedPairs":["arcshape:BLK-reservation -> arcshape:IF-RESERVE","arcshape:IF-RESERVE -> arcshape:BLK-platform"],"expectedHighlightedPairs":["arcshape:BLK-reservation -> arcshape:BLK-platform","arcshape:IF-RESERVE -> arcshape:BLK-platform"]}}
+
+ ❯ tests/architecture-publication.test.mjs (23 tests | 2 failed | 21 skipped) 56266ms
+     × matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium) 24312ms
+     × matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox) 31951ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+AssertionError: {"focusPair":{"sourceId":"arcshape:ADR-0002","destinationId":"arcshape:BLK-platform","nodeCount":15},"stationaryPoint":{"id":"arcshape:IF-RESERVE","x":842,"y":640.125,"hit":"arcshape:IF-RESERVE"},"scrollBefore":{"top":114,"left":0},"focusHandoffState":{"mutations":[],"hasPreview":true,"focusedId":"arcshape:BLK-platform","selectedId":"arcshape:BLK-reservation","previewId":"arcshape:IF-RESERVE","relatedIds":["arcshape:BLK-platform","arcshape:BLK-reservation"],"expectedRelatedIds":["arcshape:BLK-platform","arcshape:BLK-reservation"],"pointerEvents":[{"type":"pointerenter","id":"arcshape:IF-RESERVE","trusted":true,"x":842,"y":640.125},{"type":"pointerenter","id":"arcshape:IF-RESERVE","trusted":true,"x":842,"y":640.125}],"stationaryPointer":{"id":"arcshape:IF-RESERVE","x":842,"y":640.125,"hit":"arcshape:IF-RESERVE"},"scrollAfter":{"top":379,"left":0},"pointerTargetId":"arcshape:IF-RESERVE","visibleRelationships":"3","displayedRelationships":3,"highlightedPairs":["arcshape:BLK-reservation -> arcshape:IF-RESERVE","arcshape:IF-RESERVE -> arcshape:BLK-platform"],"expectedHighlightedPairs":["arcshape:BLK-reservation -> arcshape:BLK-platform","arcshape:IF-RESERVE -> arcshape:BLK-platform"]}}: expected 'arcshape:IF-RESERVE' to be 'arcshape:BLK-platform' // Object.is equality
+
+Expected: "arcshape:BLK-platform"
+Received: "arcshape:IF-RESERVE"
+
+ ❯ verifyExplorerInteractions tests/architecture-publication.test.mjs:6032:60
+    6030|         scrollBefore.top,
+    6031|       );
+    6032|       expect(focusHandoffState.previewId, focusDiagnostic).toBe(
+       |                                                            ^
+    6033|         focusHandoffState.focusedId,
+    6034|       );
+ ❯ exerciseGeneratedViews tests/architecture-publication.test.mjs:3981:11
+ ❯ tests/architecture-publication.test.mjs:2282:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+AssertionError: {"focusPair":{"sourceId":"arcshape:ADR-0002","destinationId":"arcshape:BLK-platform","nodeCount":15},"stationaryPoint":{"id":"arcshape:IF-RESERVE","x":842,"y":640.316650390625,"hit":"arcshape:IF-RESERVE"},"scrollBefore":{"top":0,"left":0},"focusHandoffState":{"mutations":[],"hasPreview":true,"focusedId":"arcshape:BLK-platform","selectedId":"arcshape:BLK-reservation","previewId":"arcshape:IF-RESERVE","relatedIds":["arcshape:BLK-platform","arcshape:BLK-reservation"],"expectedRelatedIds":["arcshape:BLK-platform","arcshape:BLK-reservation"],"pointerEvents":[{"type":"pointerenter","id":"arcshape:IF-RESERVE","trusted":true,"x":842,"y":640},{"type":"pointerenter","id":"arcshape:IF-RESERVE","trusted":true,"x":842,"y":640}],"stationaryPointer":{"id":"arcshape:IF-RESERVE","x":842,"y":640.316650390625,"hit":"arcshape:IF-RESERVE"},"scrollAfter":{"top":379,"left":0},"pointerTargetId":"arcshape:IF-RESERVE","visibleRelationships":"3","displayedRelationships":3,"highlightedPairs":["arcshape:BLK-reservation -> arcshape:IF-RESERVE","arcshape:IF-RESERVE -> arcshape:BLK-platform"],"expectedHighlightedPairs":["arcshape:BLK-reservation -> arcshape:BLK-platform","arcshape:IF-RESERVE -> arcshape:BLK-platform"]}}: expected 'arcshape:IF-RESERVE' to be 'arcshape:BLK-platform' // Object.is equality
+
+Expected: "arcshape:BLK-platform"
+Received: "arcshape:IF-RESERVE"
+
+ ❯ verifyExplorerInteractions tests/architecture-publication.test.mjs:6032:60
+    6030|         scrollBefore.top,
+    6031|       );
+    6032|       expect(focusHandoffState.previewId, focusDiagnostic).toBe(
+       |                                                            ^
+    6033|         focusHandoffState.focusedId,
+    6034|       );
+ ❯ exerciseGeneratedViews tests/architecture-publication.test.mjs:3981:11
+ ❯ tests/architecture-publication.test.mjs:2282:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 21 skipped (23)
+   Start at  21:32:22
+   Duration  57.95s (transform 446ms, setup 0ms, import 1.41s, tests 56.27s, environment 0ms)
+
+
+::error file=/home/juan/.codex/worktrees/arcshape-140-target-visibility/arcshape/tests/architecture-publication.test.mjs,title=tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium),line=6032,column=60::AssertionError: {"focusPair":{"sourceId":"arcshape:ADR-0002","destinationId":"arcshape:BLK-platform","nodeCount":15},"stationaryPoint":{"id":"arcshape:IF-RESERVE","x":842,"y":640.125,"hit":"arcshape:IF-RESERVE"},"scrollBefore":{"top":114,"left":0},"focusHandoffState":{"mutations":[],"hasPreview":true,"focusedId":"arcshape:BLK-platform","selectedId":"arcshape:BLK-reservation","previewId":"arcshape:IF-RESERVE","relatedIds":["arcshape:BLK-platform","arcshape:BLK-reservation"],"expectedRelatedIds":["arcshape:BLK-platform","arcshape:BLK-reservation"],"pointerEvents":[{"type":"pointerenter","id":"arcshape:IF-RESERVE","trusted":true,"x":842,"y":640.125},{"type":"pointerenter","id":"arcshape:IF-RESERVE","trusted":true,"x":842,"y":640.125}],"stationaryPointer":{"id":"arcshape:IF-RESERVE","x":842,"y":640.125,"hit":"arcshape:IF-RESERVE"},"scrollAfter":{"top":379,"left":0},"pointerTargetId":"arcshape:IF-RESERVE","visibleRelationships":"3","displayedRelationships":3,"highlightedPairs":["arcshape:BLK-reservation -> arcshape:IF-RESERVE","arcshape:IF-RESERVE -> arcshape:BLK-platform"],"expectedHighlightedPairs":["arcshape:BLK-reservation -> arcshape:BLK-platform","arcshape:IF-RESERVE -> arcshape:BLK-platform"]}}: expected 'arcshape:IF-RESERVE' to be 'arcshape:BLK-platform' // Object.is equality%0A%0AExpected: "arcshape:BLK-platform"%0AReceived: "arcshape:IF-RESERVE"%0A%0A ❯ verifyExplorerInteractions tests/architecture-publication.test.mjs:6032:60%0A ❯ exerciseGeneratedViews tests/architecture-publication.test.mjs:3981:11%0A ❯ tests/architecture-publication.test.mjs:2282:7%0A%0A
+
+::error file=/home/juan/.codex/worktrees/arcshape-140-target-visibility/arcshape/tests/architecture-publication.test.mjs,title=tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox),line=6032,column=60::AssertionError: {"focusPair":{"sourceId":"arcshape:ADR-0002","destinationId":"arcshape:BLK-platform","nodeCount":15},"stationaryPoint":{"id":"arcshape:IF-RESERVE","x":842,"y":640.316650390625,"hit":"arcshape:IF-RESERVE"},"scrollBefore":{"top":0,"left":0},"focusHandoffState":{"mutations":[],"hasPreview":true,"focusedId":"arcshape:BLK-platform","selectedId":"arcshape:BLK-reservation","previewId":"arcshape:IF-RESERVE","relatedIds":["arcshape:BLK-platform","arcshape:BLK-reservation"],"expectedRelatedIds":["arcshape:BLK-platform","arcshape:BLK-reservation"],"pointerEvents":[{"type":"pointerenter","id":"arcshape:IF-RESERVE","trusted":true,"x":842,"y":640},{"type":"pointerenter","id":"arcshape:IF-RESERVE","trusted":true,"x":842,"y":640}],"stationaryPointer":{"id":"arcshape:IF-RESERVE","x":842,"y":640.316650390625,"hit":"arcshape:IF-RESERVE"},"scrollAfter":{"top":379,"left":0},"pointerTargetId":"arcshape:IF-RESERVE","visibleRelationships":"3","displayedRelationships":3,"highlightedPairs":["arcshape:BLK-reservation -> arcshape:IF-RESERVE","arcshape:IF-RESERVE -> arcshape:BLK-platform"],"expectedHighlightedPairs":["arcshape:BLK-reservation -> arcshape:BLK-platform","arcshape:IF-RESERVE -> arcshape:BLK-platform"]}}: expected 'arcshape:IF-RESERVE' to be 'arcshape:BLK-platform' // Object.is equality%0A%0AExpected: "arcshape:BLK-platform"%0AReceived: "arcshape:IF-RESERVE"%0A%0A ❯ verifyExplorerInteractions tests/architecture-publication.test.mjs:6032:60%0A ❯ exerciseGeneratedViews tests/architecture-publication.test.mjs:3981:11%0A ❯ tests/architecture-publication.test.mjs:2282:7%0A%0A

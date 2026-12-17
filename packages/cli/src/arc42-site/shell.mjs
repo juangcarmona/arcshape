@@ -1519,6 +1519,7 @@ const script = String.raw`
       edgeLabels.forEach(function (label) { svg.appendChild(label); });
       svg.setAttribute('viewBox', '0 0 ' + graphWidth + ' ' + graphHeight);
       var nodeElements = [];
+      var keyboardPreviewActive = false;
       var isCurrentGraphNodeHandoff = function (target, sourceGroup, resolveSvgDescendant) {
         if (!target || target.nodeType !== 1 || !svg.contains(target)) return false;
         var candidate = resolveSvgDescendant && target.closest ? target.closest('.explorer-node') : target;
@@ -1544,13 +1545,25 @@ const script = String.raw`
         group.appendChild(makeSvg('text', { x: pos.x - 80, y: pos.y + (kindLines.length > 1 ? 36 : 22), class: 'explorer-node-status' }, node.status || 'unrecorded'));
         if (node.id === selectedId) group.classList.add('is-selected');
         group.addEventListener('click', function () { location.hash = explorerHash(node.id, state); });
-        group.addEventListener('pointerenter', function () { preview(node.id); });
+        group.addEventListener('pointerenter', function () {
+          if (!keyboardPreviewActive) preview(node.id);
+        });
+        group.addEventListener('pointermove', function (event) {
+          if (keyboardPreviewActive && event.isTrusted) {
+            keyboardPreviewActive = false;
+            preview(node.id);
+          }
+        });
         group.addEventListener('pointerleave', function (event) {
           if (!group.matches(':focus') && !isCurrentGraphNodeHandoff(event.relatedTarget, group, true)) preview(null);
         });
-        group.addEventListener('focus', function () { preview(node.id); if (group.matches(':focus-visible')) revealNodeInScrollAncestors(group); });
+        group.addEventListener('focus', function () {
+          keyboardPreviewActive = group.matches(':focus-visible');
+          preview(node.id);
+          if (keyboardPreviewActive) revealNodeInScrollAncestors(group);
+        });
         group.addEventListener('blur', function (event) {
-          if (!isCurrentGraphNodeHandoff(event.relatedTarget, group, false)) preview(null);
+          if (!isCurrentGraphNodeHandoff(event.relatedTarget, group, false)) { keyboardPreviewActive = false; preview(null); }
         });
         group.addEventListener('keydown', function (event) {
           if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); location.hash = explorerHash(node.id, state); }

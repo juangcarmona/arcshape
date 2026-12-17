@@ -59,6 +59,10 @@ The graph MUST show bounded neighborhoods with typed, labelled, directed edges, 
 - **WHEN** pointer or keyboard focus moves directly from one graph node to a different connected node in the same current SVG
 - **THEN** the destination becomes the active adjacency preview without changing the selected identity; moving to graph background, another control or an unrelated target restores the existing focused/selected/default fallback preview
 
+#### Scenario: Keyboard preview survives scroll-only pointer transitions
+- **WHEN** keyboard focus reveals a graph node while the pointer remains stationary and scrolling causes pointer boundary events over another graph node
+- **THEN** the focused node and its adjacency remain previewed until actual pointer movement reaches a graph node; pointer movement then previews that node, and leaving the graph restores the existing focused/selected/default fallback
+
 #### Scenario: Typed relation distinctions
 - **WHEN** composition, runtime and deployment edges occur together
 - **THEN** labels, direction and line/shape cues preserve their different meanings without inferring topology from layout or diagram geometry

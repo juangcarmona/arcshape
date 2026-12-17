@@ -1,6 +1,6 @@
 ---
 title: Owner review of ArcShape's own architecture
-status: prepared-not-reviewed
+status: review-incomplete
 epic: 129
 ---
 
@@ -10,7 +10,13 @@ This case uses the product's actual architecture documentation and source code. 
 
 The proposed review policy is [CHG-OWNER-ARCHITECTURE-REVIEW](../../product/changes/active/chg-owner-architecture-review/change.md). It remains a draft; the accepted six-reader requirement remains unchanged until that Product Change is approved and applied. One owner's two perspectives are not six independent readers.
 
-## Prepared build
+## Public review case
+
+[Open ArcShape's real Architecture Explorer](https://juangcarmona.github.io/arcshape/architecture/#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark). The published case contains 15 typed artifacts and 62 relations; its initial neighborhood has seven nodes and seven authored relations. Publication was checked at source `1d935616416d66a8f52a8c48a8425b9a51f6a702` in Chromium and Firefox, including source links, hover and keyboard navigation. Record the displayed revision when reviewing: the public site follows later deployments.
+
+On 2026-12-17 the owner gave positive visual feedback and explicitly said the work was unfinished: “Me gusta. No es perfecto pero tiene buen aspecto. No podemos darlo por terminado.” Neither prepared walkthrough has a recorded outcome. This feedback does not approve the draft review policy or complete human or performance acceptance.
+
+## Original pinned preparation
 
 Use the [real-case evidence and desktop captures](evidence/self-architecture/README.md), built from source `f13387685ab31d0a88406de13bec310465152001`.
 
@@ -49,14 +55,15 @@ Follow the actual path from an authored Markdown change to an inspected architec
 
 The owner supplies these outcomes after using the concrete build. Leave unperformed steps unrun; do not infer acceptance from a screenshot or automated test. Repeat an affected route after correcting a material gap.
 
-| Record                                 | Current value                           |
-| -------------------------------------- | --------------------------------------- |
-| Reviewed candidate/build               | Not reviewed                            |
-| Orientation outcome                    | Unrun                                   |
-| Technical-trace outcome                | Unrun                                   |
-| Documentation/navigation gaps          | Awaiting owner review                   |
-| Corrections and affected-route recheck | Unrun                                   |
-| Accepted review policy                 | Draft proposal only; baseline unchanged |
+| Record                                 | Current value                              |
+| -------------------------------------- | ------------------------------------------ |
+| Walkthrough candidate/build            | Not reviewed                               |
+| Visual feedback                        | Positive; owner explicitly says unfinished |
+| Orientation outcome                    | Unrun                                      |
+| Technical-trace outcome                | Unrun                                      |
+| Documentation/navigation gaps          | Awaiting owner review                      |
+| Corrections and affected-route recheck | Unrun                                      |
+| Accepted review policy                 | Draft proposal only; baseline unchanged    |
 
 Retain concise findings and build identity here. No recordings or participant data are needed. Performance qualification, platform checks and stable publication remain separate.
 
