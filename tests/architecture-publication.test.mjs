@@ -2231,6 +2231,7 @@ describe("generated publication contract", () => {
   it("keeps rendered neighborhoods within the node and relationship caps", async () => {
     const root = await makeFcoreRepository();
     await addLargeFcoreNeighborhood(root, 150);
+    await addDenseOverviewArtifacts(root);
     const output = join(root, "bounded-overview");
     buildSite(root, [
       "--format",
@@ -2305,8 +2306,21 @@ describe("generated publication contract", () => {
           await page
             .getByRole("combobox", { name: "Relationships" })
             .selectOption("all");
+          await page.evaluate(() => {
+            location.hash =
+              window.arcshapePublication.artifactRoute(
+                "arcshape:BLK-platform",
+              ) + "?relationships=all&a=light";
+          });
+          await expect
+            .poll(() =>
+              page
+                .locator(".explorer-node.is-selected")
+                .getAttribute("data-id"),
+            )
+            .toBe("arcshape:BLK-platform");
           await page
-            .locator('.explorer-node[data-id="arcshape:BLK-platform"]')
+            .getByRole("button", { name: "Expand neighborhood" })
             .click();
           await expect
             .poll(() => page.locator(".explorer-node").count())
@@ -2328,7 +2342,75 @@ describe("generated publication contract", () => {
                 edge.dataset.to,
               ],
             );
-            return { ids, edges, counts: { ...count.dataset } };
+            const center = document.querySelector(".explorer-center");
+            const canvas = document.querySelector(".explorer-canvas");
+            const svg = canvas.querySelector("svg");
+            const clientBounds = (element) => {
+              const rect = element.getBoundingClientRect();
+              return {
+                left: rect.left + element.clientLeft,
+                right: rect.left + element.clientLeft + element.clientWidth,
+                top: rect.top + element.clientTop,
+                bottom: rect.top + element.clientTop + element.clientHeight,
+              };
+            };
+            const visible = [
+              { left: 0, right: innerWidth, top: 0, bottom: innerHeight },
+              clientBounds(center),
+              clientBounds(canvas),
+              svg.getBoundingClientRect(),
+            ].reduce((area, next) => ({
+              left: Math.max(area.left, next.left),
+              right: Math.min(area.right, next.right),
+              top: Math.max(area.top, next.top),
+              bottom: Math.min(area.bottom, next.bottom),
+            }));
+            const selectedId = document.querySelector(
+              ".explorer-node.is-selected",
+            )?.dataset.id;
+            const eligibleNoncenterCount = [
+              ...document.querySelectorAll(".explorer-node"),
+            ].filter((node) => {
+              if (node.dataset.id === selectedId) return false;
+              const rect = node.getBoundingClientRect();
+              if (
+                rect.left < visible.left ||
+                rect.right > visible.right ||
+                rect.top < visible.top ||
+                rect.bottom > visible.bottom
+              )
+                return false;
+              const hit = document.elementFromPoint(
+                (rect.left + rect.right) / 2,
+                (rect.top + rect.bottom) / 2,
+              );
+              return Boolean(hit && node.contains(hit));
+            }).length;
+            const canvasRect = canvas.getBoundingClientRect();
+            const centerBounds = clientBounds(center);
+            const summaries = [
+              ...document.querySelectorAll(".explorer-tile small"),
+            ];
+            const tileSummaries = summaries.map((summary) => ({
+              height: summary.getBoundingClientRect().height,
+              maxHeight: Number.parseFloat(getComputedStyle(summary).maxHeight),
+              kinds: summary.textContent.split(" · ").length,
+              text: summary.textContent,
+              title: summary.closest(".explorer-tile").title,
+            }));
+            return {
+              ids,
+              edges,
+              counts: { ...count.dataset },
+              selectedId,
+              eligibleNoncenterCount,
+              canvasVisibleHeight: Math.max(
+                0,
+                Math.min(canvasRect.bottom, centerBounds.bottom, innerHeight) -
+                  Math.max(canvasRect.top, centerBounds.top, 0),
+              ),
+              tileSummaries,
+            };
           });
           expect(bounded.ids).toHaveLength(120);
           expect(new Set(bounded.ids).size).toBe(120);
@@ -2343,6 +2425,18 @@ describe("generated publication contract", () => {
             filteredArtifacts: "0",
             filteredRelationships: "0",
           });
+          expect(bounded.selectedId).toBe("arcshape:BLK-platform");
+          expect(bounded.canvasVisibleHeight).toBeGreaterThanOrEqual(200);
+          expect(bounded.eligibleNoncenterCount).toBeGreaterThan(0);
+          expect(bounded.tileSummaries).toHaveLength(12);
+          expect(
+            Math.max(...bounded.tileSummaries.map((tile) => tile.kinds)),
+          ).toBeGreaterThanOrEqual(19);
+          for (const summary of bounded.tileSummaries) {
+            expect(summary.height).toBeLessThanOrEqual(summary.maxHeight + 1);
+            expect(summary.text).toBeTruthy();
+            expect(summary.title).toContain(summary.text);
+          }
           const expected = manifest.edges
             .filter(
               (edge) =>
@@ -2949,6 +3043,19 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
                 rect.bottom <= visible.bottom
               );
             };
+            const tileSummaries = [
+              ...document.querySelectorAll(".explorer-tile small"),
+            ];
+            const canvasRect = canvas.getBoundingClientRect();
+            const centerBounds = clientBounds(center);
+            const canvasVisibleHeight = Math.max(
+              0,
+              Math.min(
+                canvasRect.bottom,
+                centerBounds.bottom,
+                viewport.bottom,
+              ) - Math.max(canvasRect.top, centerBounds.top, viewport.top),
+            );
             center.scrollTop = center.scrollHeight;
             canvas.scrollTop = 0;
             const visibleAfterScroll = [
@@ -2964,11 +3071,29 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
               tileKinds: [...document.querySelectorAll(".explorer-tile small")]
                 .map((tile) => tile.textContent.split(" · ").length)
                 .sort((left, right) => right - left)[0],
+              tileSummaryHeights: tileSummaries.map((tile) => ({
+                height: tile.getBoundingClientRect().height,
+                maxHeight: Number.parseFloat(getComputedStyle(tile).maxHeight),
+                textLength: tile.textContent.length,
+                titleContainsFullText: tile
+                  .closest(".explorer-tile")
+                  .title.includes(tile.textContent),
+              })),
+              canvasVisibleHeight,
               visibleAfterScroll: visibleAfterScroll.length,
               targetId: target?.dataset.id ?? null,
             };
           });
           expect(beforeSelection.tileKinds).toBeGreaterThanOrEqual(19);
+          expect(beforeSelection.tileSummaryHeights).toHaveLength(12);
+          for (const summary of beforeSelection.tileSummaryHeights) {
+            expect(summary.height).toBeLessThanOrEqual(summary.maxHeight + 1);
+            expect(summary.textLength).toBeGreaterThan(0);
+            expect(summary.titleContainsFullText).toBe(true);
+          }
+          expect(beforeSelection.canvasVisibleHeight).toBeGreaterThanOrEqual(
+            200,
+          );
           expect(
             beforeSelection.centerScrollHeight -
               beforeSelection.centerClientHeight,

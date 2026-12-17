@@ -514,7 +514,7 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-tile:hover,.explorer-tile[aria-pressed='true'] { border-color:var(--accent); background:var(--accent-soft); }
 .explorer-tile strong { display:block; font:600 .72rem/1.2 var(--mono); }
 .explorer-tile span { display:block; overflow:hidden; color:var(--muted); font-size:.68rem; text-overflow:ellipsis; white-space:nowrap; }
-.explorer-tile small { display:block; color:var(--muted); font-size:.62rem; line-height:1.3; overflow-wrap:anywhere; }
+.explorer-tile small { display:block; max-height:2.6em; overflow:hidden; color:var(--muted); font-size:.62rem; line-height:1.3; overflow-wrap:anywhere; }
 .explorer-map-head { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
 .explorer-map-head h2 { margin:0; font-size:.95rem; }
 .explorer-count { color:var(--muted); font-size:.72rem; }

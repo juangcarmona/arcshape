@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "kind": "ordinary-ui-functional-visibility",
+  "baseCommit": "8a508d2f7e9546f5f0d3aef1c989081570e8b861",
+  "source": {
+    "shellPath": "packages/cli/src/arc42-site/shell.mjs",
+    "shellSha256": "484c3ce5b066c0a0136ca98ffbe2230635a7631eac2b97c2e6a9af7bb865a54b",
+    "testPath": "tests/architecture-publication.test.mjs",
+    "testSha256": "d7e028fe644b4c2ef6551d65e6bf3eea088ad50663c09f27b0cad2a04e40ca5d",
+    "changesetPath": ".changeset/bounded-explorer-summaries.md",
+    "changesetSha256": "23bbe0b83d9f1005bf9025ab48417b50139196acf6dcef85f9bfa6d4e5fcbd08"
+  },
+  "focusedTests": {
+    "command": "GITHUB_ACTIONS=true PUPPETEER_SKIP_DOWNLOAD=true LD_LIBRARY_PATH=/home/juan/.cache/arcshape-browser-libs/extracted/usr/lib/x86_64-linux-gnu npm test -- tests/architecture-publication.test.mjs -t 'keeps a selected node visible through the tall desktop overview|keeps rendered neighborhoods within the node and relationship caps'",
+    "result": "passed: 2 tests; 20 skipped",
+    "checks": [
+      "npx prettier --check packages/cli/src/arc42-site/shell.mjs tests/architecture-publication.test.mjs .changeset/bounded-explorer-summaries.md",
+      "npx eslint packages/cli/src/arc42-site/shell.mjs tests/architecture-publication.test.mjs",
+      "git diff --check"
+    ],
+    "checksResult": "all passed"
+  },
+  "oldCssRegression": {
+    "test": "keeps a selected node visible through the tall desktop overview",
+    "revertedPropertiesOnly": ["max-height:2.6em", "overflow:hidden"],
+    "baselineShellSha256": "2215dcf52659188462da8ef5071fd5eb5f4ba1628fae0d78730038e5d0f08973",
+    "exitCode": 1,
+    "failure": "The rendered-height assertion failed when max-height computed to none; the candidate shell was restored.",
+    "candidateShellAfterRestoreSha256": "484c3ce5b066c0a0136ca98ffbe2230635a7631eac2b97c2e6a9af7bb865a54b",
+    "stdoutPath": "/home/juan/.cache/arcshape-140-target-visibility/old-red.stdout",
+    "stdoutSha256": "961a98404f30e7f881aabb9e9352a8fe5d71ae1f95c7df14e6383f566fd192a0",
+    "stderrPath": "/home/juan/.cache/arcshape-140-target-visibility/old-red.stderr",
+    "stderrSha256": "aa7a6976ac2d13e5919655dae51b2c5e316c31506cbf0a815154175b5e6289f3"
+  },
+  "fixture": {
+    "path": "/home/juan/.cache/arcshape-133-context-root/ui-performance-c3-partial-dZAH1x/seed-L",
+    "manifestSha256": "e38899b3e9cd97d49a2c7d754c0082d82224d2343ff94acd5ec33748c1764447",
+    "configSha256": "4c66de43c25d94530331434225773ddf4e9936241b22b70c20b11c5b9504b9d7"
+  },
+  "generatedReader": {
+    "path": "/home/juan/.cache/arcshape-140-target-visibility/reader-summary-cap/index.html",
+    "sha256": "42bfef9bacee1a54a9a07f13c2c65879553c3ac6301e4bb2ec3571cead32a674",
+    "bytes": 43612817,
+    "sourceContext": "local working tree at the base commit plus the shell change; not a packed package build"
+  },
+  "screenshotComparison": {
+    "route": "#/artifact/arcshape%3AA14-PARTICIPANT-000025?expanded=1&relationships=all&a=light",
+    "viewport": "1440x900",
+    "fixture": "the same pinned L fixture listed above",
+    "before": {
+      "path": "before-summary-bound.png",
+      "sha256": "c16834c338f86ae8cc939df8c3873190d8de10af903d203fcaf0cc4d479f57c8",
+      "originalCachePath": "/home/juan/.cache/arcshape-140-target-visibility/captures/runner-state-chromium-center-restored.png",
+      "sourceShellSha256": "2215dcf52659188462da8ef5071fd5eb5f4ba1628fae0d78730038e5d0f08973",
+      "archiveSha256": "a698c14de25b6e37fb4b0bc78d2cc85db04a2a4fd3c0d72030c6a8976ec79046"
+    },
+    "after": {
+      "path": "after-summary-bound.png",
+      "sha256": "f27de2cd5753086a33de2d6dfd2ccee348b7eea39936cc3da10a41e32dbceee8",
+      "originalCachePath": "/home/juan/.cache/arcshape-140-target-visibility/visual-fix-check-v2/captures/chromium-1440x900-expanded.png",
+      "sourceShellSha256": "484c3ce5b066c0a0136ca98ffbe2230635a7631eac2b97c2e6a9af7bb865a54b"
+    }
+  },
+  "probe": {
+    "scriptPath": "/home/juan/.cache/arcshape-140-target-visibility/visual-fix-check-v2/probe.mjs",
+    "scriptSha256": "273d57ccb7ff8c126155e64c0ac1f089e7229ba34badc9ac495728fb955de707",
+    "reportPath": "/home/juan/.cache/arcshape-140-target-visibility/visual-fix-check-v2/report.json",
+    "reportSha256": "ed09c251ca5d01e5c7fe231059015df9502d1750f45b55927564afeac4d5c40a",
+    "stdoutSha256": "0930ea482335b62cc344152a9635754e9c5eb11497c78a440136f37cb6451f24",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cases": [
+      {
+        "browser": "Chromium",
+        "viewport": "1440x900",
+        "nodes": 120,
+        "visibleEdges": 300,
+        "eligibleNoncenterNodes": 4,
+        "selectedNode": "arcshape:A14-CONNECTION-001073",
+        "matchingDetail": true,
+        "browserHealth": "clean",
+        "expandedScreenshot": "after-summary-bound.png",
+        "expandedScreenshotSha256": "f27de2cd5753086a33de2d6dfd2ccee348b7eea39936cc3da10a41e32dbceee8",
+        "expandedScreenshotOriginalCachePath": "/home/juan/.cache/arcshape-140-target-visibility/visual-fix-check-v2/captures/chromium-1440x900-expanded.png",
+        "detailScreenshot": "/home/juan/.cache/arcshape-140-target-visibility/visual-fix-check-v2/captures/chromium-1440x900-detail.png",
+        "detailScreenshotSha256": "45c89538c26c16687950dbd94fe6409b2256059a77de5b2da5239353db27bd39"
+      },
+      {
+        "browser": "Chromium",
+        "viewport": "1920x1080",
+        "nodes": 120,
+        "visibleEdges": 300,
+        "eligibleNoncenterNodes": 3,
+        "selectedNode": "arcshape:A14-CONNECTION-001092",
+        "matchingDetail": true,
+        "browserHealth": "clean",
+        "expandedScreenshot": "/home/juan/.cache/arcshape-140-target-visibility/visual-fix-check-v2/captures/chromium-1920x1080-expanded.png",
+        "expandedScreenshotSha256": "14ae8231419a848cc18840ce91f021e16461402c30068bb4adfba6d995f24d65",
+        "detailScreenshot": "/home/juan/.cache/arcshape-140-target-visibility/visual-fix-check-v2/captures/chromium-1920x1080-detail.png",
+        "detailScreenshotSha256": "578adb54a388a73618204edd3e50bd93b666108440d327298c21c72f36da8218"
+      },
+      {
+        "browser": "Firefox",
+        "viewport": "1440x900",
+        "nodes": 120,
+        "visibleEdges": 300,
+        "eligibleNoncenterNodes": 4,
+        "selectedNode": "arcshape:A14-CONNECTION-001073",
+        "matchingDetail": true,
+        "browserHealth": "clean",
+        "expandedScreenshot": "/home/juan/.cache/arcshape-140-target-visibility/visual-fix-check-v2/captures/firefox-1440x900-expanded.png",
+        "expandedScreenshotSha256": "b6daf62d19d63f90a1fe96d9e6d62d24981bd15242c77badc82a09a83a1f1851",
+        "detailScreenshot": "/home/juan/.cache/arcshape-140-target-visibility/visual-fix-check-v2/captures/firefox-1440x900-detail.png",
+        "detailScreenshotSha256": "7e21ef9333cb06925b0bbf0fbc4d34bd052adbb1f520ee1deafd5c7cfcadaef7"
+      },
+      {
+        "browser": "Firefox",
+        "viewport": "1920x1080",
+        "nodes": 120,
+        "visibleEdges": 300,
+        "eligibleNoncenterNodes": 3,
+        "selectedNode": "arcshape:A14-CONNECTION-001092",
+        "matchingDetail": true,
+        "browserHealth": "clean",
+        "expandedScreenshot": "/home/juan/.cache/arcshape-140-target-visibility/visual-fix-check-v2/captures/firefox-1920x1080-expanded.png",
+        "expandedScreenshotSha256": "b8bc0d5dba219dbc5d4a28838c5eba0d751fe14cbac2c021fb7f04a7fcf6538f",
+        "detailScreenshot": "/home/juan/.cache/arcshape-140-target-visibility/visual-fix-check-v2/captures/firefox-1920x1080-detail.png",
+        "detailScreenshotSha256": "b32a2dec01e5a0f2456bd1211322497fdfa3dd4262602d1644de594dc2fefeb6"
+      }
+    ]
+  }
+}
