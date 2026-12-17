@@ -55,5 +55,6 @@ The dedicated assurance workflow runs a Playwright Chromium journey against a te
 
 ## Pinned query scenario
 
-[Select a bounded architecture context](RUN-SELECT-ARCHITECTURE.md)
+<!-- prettier-ignore -->
+[Select a bounded architecture context](<RUN-SELECT-ARCHITECTURE.md>)
 <!-- arcshape:cite id="RUN-SELECT-ARCHITECTURE" hash="sha256-v1:8d702a17ae69078a295602a97620f863c3a7e742a0e2881b897fd56ea33717fb" -->

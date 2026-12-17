@@ -55,11 +55,14 @@ Retain concise findings and build identity here. No recordings or participant da
 
 These links pin the exact architecture records used to prepare the technical route. Reverify them after editing a source. Freshness does not approve a decision or prove runtime conformance.
 
-[Architecture query interface](../../architecture/05-building-block-view/BLK-QUERIES.md)
+<!-- prettier-ignore -->
+[Architecture query interface](<../../architecture/05-building-block-view/BLK-QUERIES.md>)
 <!-- arcshape:cite id="BLK-QUERIES" hash="sha256-v1:7cdb783a9373be6cb3864f90625094b21507e65e9f39bdcc5f572eaf43f0ce4e" -->
 
-[Bounded architecture query path](../../architecture/06-runtime-view/VIEW-QUERY-RUNTIME.md)
+<!-- prettier-ignore -->
+[Bounded architecture query path](<../../architecture/06-runtime-view/VIEW-QUERY-RUNTIME.md>)
 <!-- arcshape:cite id="VIEW-QUERY-RUNTIME" hash="sha256-v1:12e9d64607967ef4df7c5bc8f9313575f606fea35ff5d78ea6dff2e28d90d3d0" -->
 
-[Architecture evidence can drift after review](../../architecture/11-risks-and-technical-debt/RISK-SOURCE-DRIFT.md)
+<!-- prettier-ignore -->
+[Architecture evidence can drift after review](<../../architecture/11-risks-and-technical-debt/RISK-SOURCE-DRIFT.md>)
 <!-- arcshape:cite id="RISK-SOURCE-DRIFT" hash="sha256-v1:a028262b834372f8f1b87a4b11737c8da8e1aaebd27056db5238061921039583" -->
