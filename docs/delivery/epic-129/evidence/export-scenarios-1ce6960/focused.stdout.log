@@ -1,0 +1,16 @@
+
+> test
+> vitest run --reporter=verbose --maxWorkers=1 --no-file-parallelism tests/export-upgrade-compatibility.test.mjs
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-142-provider-states/arcshape
+
+ ✓ tests/export-upgrade-compatibility.test.mjs > architecture exports after the supported upgrade > preserves ADR, Mermaid and navigation mappings in Obsidian 2526ms
+ ✓ tests/export-upgrade-compatibility.test.mjs > architecture exports after the supported upgrade > preserves authored links and heading fragments in single-page Confluence 1636ms
+ ✓ tests/export-upgrade-compatibility.test.mjs > architecture exports after the supported upgrade > preserves included-directory navigation and encoded paths in Confluence 3591ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  10:01:21
+   Duration  12.88s (transform 4.02s, setup 0ms, import 4.85s, tests 7.76s, environment 0ms)
+
