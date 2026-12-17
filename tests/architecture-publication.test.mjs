@@ -2114,6 +2114,25 @@ describe("generated publication contract", () => {
     );
   }, 180_000);
 
+  it("keeps a selected node visible through the tall desktop overview", async () => {
+    const root = await makeFcoreRepository();
+    await addDenseOverviewArtifacts(root);
+    const snapshot = join(root, "dense-overview.html");
+    buildSite(root, [
+      "--format",
+      "snapshot",
+      "--out",
+      snapshot,
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+    ]);
+    await verifyDenseOverviewNodeReveal(snapshot);
+  }, 120_000);
+
   it("keeps rendered neighborhoods within the node and relationship caps", async () => {
     const root = await makeFcoreRepository();
     await addLargeFcoreNeighborhood(root, 150);
@@ -2740,6 +2759,343 @@ describe("generated publication contract", () => {
     }
   }, 120_000);
 });
+
+async function addDenseOverviewArtifacts(root) {
+  const source = join(
+    repository,
+    "packages/cli/src/templates/architecture/examples/f-core/artifacts",
+  );
+  const templates = (await readdir(source))
+    .filter((name) => name.endsWith(".md"))
+    .sort();
+  for (let section = 1; section <= 12; section += 1) {
+    const number = String(section).padStart(2, "0");
+    const directory = join(
+      root,
+      `docs/architecture/${number}-section-${number}/f-core`,
+    );
+    await mkdir(directory, { recursive: true });
+    for (const [index, templateName] of templates.entries()) {
+      const original = await readFile(join(source, templateName), "utf8");
+      const originalId = /^id:\s*(\S+)$/m.exec(original)?.[1];
+      if (!originalId)
+        throw new Error(`F-CORE fixture is missing an ID: ${templateName}`);
+      const prefix = originalId.split("-")[0];
+      const id = `${prefix}-OVERVIEW-${number}-${String(index + 1).padStart(2, "0")}`;
+      const content = original
+        .replace(/^id:\s*\S+$/m, `id: ${id}`)
+        .replace(/^title:.*$/m, `title: Overview fixture ${id}`)
+        .replace(/^arc42-section:.*$/m, `arc42-section: "${number}"`)
+        .replace(/^summary:.*$/m, `summary: Dense overview fixture ${id}.`);
+      await writeFile(join(directory, `${id}.md`), content);
+    }
+  }
+}
+
+async function verifyDenseOverviewNodeReveal(snapshot) {
+  const server = createServer(async (_request, response) => {
+    response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    response.end(await readFile(snapshot));
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const entryUrl = `http://127.0.0.1:${server.address().port}/dense-overview.html`;
+  try {
+    for (const browserType of [chromium, firefox]) {
+      const browser = await browserType.launch({
+        headless: true,
+        args: browserType === chromium ? ["--no-sandbox"] : [],
+      });
+      try {
+        const page = await browser.newPage({
+          viewport: { width: 1440, height: 900 },
+        });
+        try {
+          await page.goto(`${entryUrl}#/explorer?a=light`, {
+            waitUntil: "domcontentloaded",
+          });
+          await page.locator(".explorer-node").first().waitFor();
+          const beforeSelection = await page.evaluate(() => {
+            const center = document.querySelector(".explorer-center");
+            const canvas = document.querySelector(".explorer-canvas");
+            const intersect = (first, second) => ({
+              left: Math.max(first.left, second.left),
+              right: Math.min(first.right, second.right),
+              top: Math.max(first.top, second.top),
+              bottom: Math.min(first.bottom, second.bottom),
+            });
+            const clientBounds = (element) => {
+              const rect = element.getBoundingClientRect();
+              return {
+                left: rect.left + element.clientLeft,
+                right: rect.left + element.clientLeft + element.clientWidth,
+                top: rect.top + element.clientTop,
+                bottom: rect.top + element.clientTop + element.clientHeight,
+              };
+            };
+            const viewport = {
+              left: 0,
+              right: innerWidth,
+              top: 0,
+              bottom: innerHeight,
+            };
+            const visibleAt = (node) => {
+              const rect = node.getBoundingClientRect();
+              const visible = intersect(
+                intersect(viewport, clientBounds(center)),
+                clientBounds(canvas),
+              );
+              return (
+                visible.left < visible.right &&
+                visible.top < visible.bottom &&
+                rect.left >= visible.left &&
+                rect.right <= visible.right &&
+                rect.top >= visible.top &&
+                rect.bottom <= visible.bottom
+              );
+            };
+            center.scrollTop = center.scrollHeight;
+            canvas.scrollTop = 0;
+            const visibleAfterScroll = [
+              ...document.querySelectorAll(".explorer-node"),
+            ].filter(visibleAt);
+            center.scrollTop = 0;
+            const target = visibleAfterScroll.find((node) => !visibleAt(node));
+            center.scrollTop = center.scrollHeight;
+            return {
+              centerScrollHeight: center.scrollHeight,
+              centerClientHeight: center.clientHeight,
+              centerScrollTop: center.scrollTop,
+              tileKinds: [...document.querySelectorAll(".explorer-tile small")]
+                .map((tile) => tile.textContent.split(" · ").length)
+                .sort((left, right) => right - left)[0],
+              visibleAfterScroll: visibleAfterScroll.length,
+              targetId: target?.dataset.id ?? null,
+            };
+          });
+          expect(beforeSelection.tileKinds).toBeGreaterThanOrEqual(19);
+          expect(
+            beforeSelection.centerScrollHeight -
+              beforeSelection.centerClientHeight,
+          ).toBeGreaterThan(100);
+          expect(beforeSelection.centerScrollTop).toBeGreaterThan(0);
+          expect(beforeSelection.visibleAfterScroll).toBeGreaterThan(0);
+          expect(beforeSelection.targetId).toBeTruthy();
+          const readFocusedNode = () =>
+            page.evaluate(() => {
+              const node = document.activeElement?.matches(".explorer-node")
+                ? document.activeElement
+                : null;
+              const center = document.querySelector(".explorer-center");
+              const canvas = document.querySelector(".explorer-canvas");
+              const clientBounds = (element) => {
+                const rect = element.getBoundingClientRect();
+                return {
+                  left: rect.left + element.clientLeft,
+                  right: rect.left + element.clientLeft + element.clientWidth,
+                  top: rect.top + element.clientTop,
+                  bottom: rect.top + element.clientTop + element.clientHeight,
+                };
+              };
+              const visible = [
+                { left: 0, right: innerWidth, top: 0, bottom: innerHeight },
+                clientBounds(center),
+                clientBounds(canvas),
+              ].reduce((area, next) => ({
+                left: Math.max(area.left, next.left),
+                right: Math.min(area.right, next.right),
+                top: Math.max(area.top, next.top),
+                bottom: Math.min(area.bottom, next.bottom),
+              }));
+              const rect = node?.getBoundingClientRect();
+              return {
+                id: node?.dataset.id ?? null,
+                rect: rect && {
+                  left: rect.left,
+                  right: rect.right,
+                  top: rect.top,
+                  bottom: rect.bottom,
+                },
+                visible,
+                strokeWidth: node
+                  ? getComputedStyle(node.querySelector("rect")).strokeWidth
+                  : null,
+                selected: Boolean(
+                  document.querySelector(".explorer-node.is-selected"),
+                ),
+              };
+            });
+          await page.getByRole("combobox", { name: "Layout" }).focus();
+          let focusedNode = null;
+          for (let tab = 0; tab < 3 && !focusedNode?.id; tab += 1) {
+            await page.keyboard.press("Tab");
+            await page.evaluate(
+              () =>
+                new Promise((resolve) =>
+                  requestAnimationFrame(() => requestAnimationFrame(resolve)),
+                ),
+            );
+            focusedNode = await readFocusedNode();
+          }
+          expect(focusedNode.id).toBeTruthy();
+          expect(focusedNode.rect.left).toBeGreaterThanOrEqual(
+            focusedNode.visible.left,
+          );
+          expect(focusedNode.rect.right).toBeLessThanOrEqual(
+            focusedNode.visible.right,
+          );
+          expect(focusedNode.rect.top).toBeGreaterThanOrEqual(
+            focusedNode.visible.top,
+          );
+          expect(focusedNode.rect.bottom).toBeLessThanOrEqual(
+            focusedNode.visible.bottom,
+          );
+          expect(Number.parseFloat(focusedNode.strokeWidth)).toBe(3);
+          expect(focusedNode.selected).toBe(false);
+          await page.keyboard.press("ArrowRight");
+          await page.evaluate(
+            () =>
+              new Promise((resolve) =>
+                requestAnimationFrame(() => requestAnimationFrame(resolve)),
+              ),
+          );
+          const arrowFocusedNode = await readFocusedNode();
+          expect(arrowFocusedNode.id).toBeTruthy();
+          expect(arrowFocusedNode.id).not.toBe(focusedNode.id);
+          expect(arrowFocusedNode.rect.left).toBeGreaterThanOrEqual(
+            arrowFocusedNode.visible.left,
+          );
+          expect(arrowFocusedNode.rect.right).toBeLessThanOrEqual(
+            arrowFocusedNode.visible.right,
+          );
+          expect(arrowFocusedNode.rect.top).toBeGreaterThanOrEqual(
+            arrowFocusedNode.visible.top,
+          );
+          expect(arrowFocusedNode.rect.bottom).toBeLessThanOrEqual(
+            arrowFocusedNode.visible.bottom,
+          );
+          expect(Number.parseFloat(arrowFocusedNode.strokeWidth)).toBe(3);
+          expect(arrowFocusedNode.selected).toBe(false);
+          await page.evaluate(() => {
+            const center = document.querySelector(".explorer-center");
+            const canvas = document.querySelector(".explorer-canvas");
+            center.scrollTop = center.scrollHeight;
+            canvas.scrollTop = 0;
+          });
+          await page
+            .locator(`.explorer-node[data-id="${beforeSelection.targetId}"]`)
+            .click();
+          await playwrightExpect(
+            page.locator(".explorer-detail .detail-id"),
+          ).toHaveText(beforeSelection.targetId);
+          await playwrightExpect(
+            page.locator(".explorer-detail .detail-body .doc-body"),
+          ).toBeVisible();
+          const selectedBounds = await page.evaluate(() => {
+            const node = document.querySelector(".explorer-node.is-selected");
+            const center = document.querySelector(".explorer-center");
+            const canvas = document.querySelector(".explorer-canvas");
+            const clientBounds = (element) => {
+              const rect = element.getBoundingClientRect();
+              return {
+                left: rect.left + element.clientLeft,
+                right: rect.left + element.clientLeft + element.clientWidth,
+                top: rect.top + element.clientTop,
+                bottom: rect.top + element.clientTop + element.clientHeight,
+              };
+            };
+            const visible = [
+              { left: 0, right: innerWidth, top: 0, bottom: innerHeight },
+              clientBounds(center),
+              clientBounds(canvas),
+            ].reduce((area, next) => ({
+              left: Math.max(area.left, next.left),
+              right: Math.min(area.right, next.right),
+              top: Math.max(area.top, next.top),
+              bottom: Math.min(area.bottom, next.bottom),
+            }));
+            const rect = node.getBoundingClientRect();
+            return {
+              id: node.dataset.id,
+              rect: {
+                left: rect.left,
+                right: rect.right,
+                top: rect.top,
+                bottom: rect.bottom,
+              },
+              visible,
+              tabStops: document.querySelectorAll(
+                '.explorer-node[tabindex="0"]',
+              ).length,
+            };
+          });
+          const evidenceDir = process.env.ARCSHAPE_ANCESTOR_SCROLL_EVIDENCE_DIR;
+          if (evidenceDir) {
+            await mkdir(evidenceDir, { recursive: true });
+            await page.screenshot({
+              path: join(evidenceDir, `${browserType.name()}-selected.png`),
+            });
+          }
+          console.info(
+            "[explorer-ancestor-scroll]",
+            JSON.stringify({
+              browser: browserType.name(),
+              browserVersion: browser.version(),
+              beforeSelection,
+              selectedBounds,
+              detailLoaded: true,
+            }),
+          );
+          expect(selectedBounds.id).toBe(beforeSelection.targetId);
+          expect(selectedBounds.rect.left).toBeGreaterThanOrEqual(
+            selectedBounds.visible.left,
+          );
+          expect(selectedBounds.rect.right).toBeLessThanOrEqual(
+            selectedBounds.visible.right,
+          );
+          expect(selectedBounds.rect.top).toBeGreaterThanOrEqual(
+            selectedBounds.visible.top,
+          );
+          expect(selectedBounds.rect.bottom).toBeLessThanOrEqual(
+            selectedBounds.visible.bottom,
+          );
+          expect(selectedBounds.tabStops).toBe(1);
+          await page
+            .getByRole("combobox", { name: "Relationships" })
+            .selectOption("all");
+          await playwrightExpect(
+            page.getByRole("combobox", { name: "Relationships" }),
+          ).toHaveValue("all");
+          expect(
+            await page
+              .locator(".explorer-center")
+              .evaluate((center) => center.scrollTop),
+          ).toBe(0);
+          await page.locator('[data-explorer-section="05"]').click();
+          await playwrightExpect(
+            page.locator('[data-explorer-section="05"]'),
+          ).toHaveAttribute("aria-pressed", "true");
+          expect(
+            await page
+              .locator(".explorer-center")
+              .evaluate((center) => center.scrollTop),
+          ).toBe(0);
+          await playwrightExpect(
+            page.locator(".explorer-detail .detail-id"),
+          ).toHaveText(beforeSelection.targetId);
+        } finally {
+          await page.close();
+        }
+      } finally {
+        await browser.close();
+      }
+    }
+  } finally {
+    await new Promise((resolveServer, rejectServer) =>
+      server.close((error) => (error ? rejectServer(error) : resolveServer())),
+    );
+  }
+}
 
 async function makeFcoreRepository() {
   const root = await createCanonicalTempDirectory("arcshape-139-fcore-");

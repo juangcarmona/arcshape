@@ -1067,6 +1067,7 @@ const script = String.raw`
   }
 
   function showExplorer(host, selectedId) {
+    var selectedRouteRevealPending = Boolean(selectedId);
     var publication = PUBLICATION || EMPTY_PUBLICATION;
     var allNodes = PUBLICATION_INDEX.nodes;
     var params = new URLSearchParams((location.hash.split('?')[1] || '').replace(/&?a=(light|dark)/g, ''));
@@ -1107,6 +1108,40 @@ const script = String.raw`
       if (useHistory) location.hash = hash;
       else history.replaceState(null, '', location.pathname + location.search + hash);
     };
+    var revealNodeInScrollAncestors = function (target, force) {
+      var initialRect = target.getBoundingClientRect();
+      var clipped = initialRect.left < 0 || initialRect.right > window.innerWidth || initialRect.top < 0 || initialRect.bottom > window.innerHeight;
+      var checkAncestor = target.parentElement;
+      while (checkAncestor && checkAncestor !== doc.body) {
+        var checkStyle = window.getComputedStyle(checkAncestor);
+        var checkBounds = checkAncestor.getBoundingClientRect();
+        var checkLeft = checkBounds.left + checkAncestor.clientLeft;
+        var checkTop = checkBounds.top + checkAncestor.clientTop;
+        if (/(auto|scroll)/.test(checkStyle.overflowX) && checkAncestor.scrollWidth > checkAncestor.clientWidth && (initialRect.left < checkLeft || initialRect.right > checkLeft + checkAncestor.clientWidth))
+          clipped = true;
+        if (/(auto|scroll)/.test(checkStyle.overflowY) && checkAncestor.scrollHeight > checkAncestor.clientHeight && (initialRect.top < checkTop || initialRect.bottom > checkTop + checkAncestor.clientHeight))
+          clipped = true;
+        checkAncestor = checkAncestor.parentElement;
+      }
+      if (!force && !clipped) return;
+      target.scrollIntoView({ block: 'center', inline: 'center' });
+      var ancestor = target.parentElement;
+      while (ancestor && ancestor !== doc.body) {
+        var style = window.getComputedStyle(ancestor);
+        var rect = target.getBoundingClientRect();
+        var bounds = ancestor.getBoundingClientRect();
+        if (/(auto|scroll)/.test(style.overflowX) && ancestor.scrollWidth > ancestor.clientWidth && (rect.left < bounds.left || rect.right > bounds.right))
+          ancestor.scrollLeft += (rect.left + rect.right - bounds.left - bounds.right) / 2;
+        if (/(auto|scroll)/.test(style.overflowY) && ancestor.scrollHeight > ancestor.clientHeight && (rect.top < bounds.top || rect.bottom > bounds.bottom))
+          ancestor.scrollTop += (rect.top + rect.bottom - bounds.top - bounds.bottom) / 2;
+        ancestor = ancestor.parentElement;
+      }
+      var viewportRect = target.getBoundingClientRect();
+      if (viewportRect.left < 0 || viewportRect.right > window.innerWidth)
+        window.scrollBy((viewportRect.left + viewportRect.right - window.innerWidth) / 2, 0);
+      if (viewportRect.top < 0 || viewportRect.bottom > window.innerHeight)
+        window.scrollBy(0, (viewportRect.top + viewportRect.bottom - window.innerHeight) / 2);
+    };
     var restoreGraphFocusAfterRoute = function (originId) {
       window.addEventListener('hashchange', function () {
         requestAnimationFrame(function () {
@@ -1114,23 +1149,7 @@ const script = String.raw`
           if (target) {
             Array.prototype.forEach.call(doc.querySelectorAll('.explorer-node'), function (node) { node.setAttribute('tabindex', node === target ? '0' : '-1'); });
             target.focus();
-            target.scrollIntoView({ block: 'center', inline: 'center' });
-            var ancestor = target.parentElement;
-            while (ancestor && ancestor !== doc.body) {
-              var style = window.getComputedStyle(ancestor);
-              var rect = target.getBoundingClientRect();
-              var bounds = ancestor.getBoundingClientRect();
-              if (/(auto|scroll)/.test(style.overflowX) && ancestor.scrollWidth > ancestor.clientWidth && (rect.left < bounds.left || rect.right > bounds.right))
-                ancestor.scrollLeft += (rect.left + rect.right - bounds.left - bounds.right) / 2;
-              if (/(auto|scroll)/.test(style.overflowY) && ancestor.scrollHeight > ancestor.clientHeight && (rect.top < bounds.top || rect.bottom > bounds.bottom))
-                ancestor.scrollTop += (rect.top + rect.bottom - bounds.top - bounds.bottom) / 2;
-              ancestor = ancestor.parentElement;
-            }
-            var viewportRect = target.getBoundingClientRect();
-            if (viewportRect.left < 0 || viewportRect.right > window.innerWidth)
-              window.scrollBy((viewportRect.left + viewportRect.right - window.innerWidth) / 2, 0);
-            if (viewportRect.top < 0 || viewportRect.bottom > window.innerHeight)
-              window.scrollBy(0, (viewportRect.top + viewportRect.bottom - window.innerHeight) / 2);
+            revealNodeInScrollAncestors(target, true);
           }
         });
       }, { once: true });
@@ -1468,7 +1487,7 @@ const script = String.raw`
         group.addEventListener('click', function () { location.hash = explorerHash(node.id, state); });
         group.addEventListener('pointerenter', function () { preview(node.id); });
         group.addEventListener('pointerleave', function () { if (!group.matches(':focus')) preview(null); });
-        group.addEventListener('focus', function () { preview(node.id); });
+        group.addEventListener('focus', function () { preview(node.id); if (group.matches(':focus-visible')) revealNodeInScrollAncestors(group); });
         group.addEventListener('blur', function () { preview(null); });
         group.addEventListener('keydown', function (event) {
           if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); location.hash = explorerHash(node.id, state); }
@@ -1667,6 +1686,10 @@ const script = String.raw`
             canvas.scrollTop += (nodeBounds.top + nodeBounds.bottom - canvasTop * 2 - canvas.clientHeight) / 2;
           if (nodeBounds.left < canvasLeft || nodeBounds.right > canvasLeft + canvas.clientWidth)
             canvas.scrollLeft += (nodeBounds.left + nodeBounds.right - canvasLeft * 2 - canvas.clientWidth) / 2;
+          if (selectedRouteRevealPending) {
+            selectedRouteRevealPending = false;
+            revealNodeInScrollAncestors(selectedNode);
+          }
         }
       }
       search.addEventListener('input', function () {
