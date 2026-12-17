@@ -2541,6 +2541,146 @@ describe("generated publication contract", () => {
     }
   }, 120_000);
 
+  it("routes a compact authored path around an unrelated architecture card", async () => {
+    const root = await createCanonicalTempDirectory("arcshape-140-route-");
+    tempRoots.push(root);
+    const output = join(root, "published");
+    buildSite(repository, [
+      "--format",
+      "interactive",
+      "--out",
+      output,
+      "--site-base",
+      "/",
+    ]);
+    const server = createServer(async (request, response) => {
+      const requestPath = new URL(request.url, "http://127.0.0.1").pathname;
+      const file = resolve(output, `.${requestPath}`);
+      if (file !== output && !file.startsWith(`${output}${sep}`)) {
+        response.writeHead(404);
+        response.end();
+        return;
+      }
+      try {
+        const body = await readFile(file);
+        response.writeHead(200, {
+          "Content-Type": file.endsWith(".js")
+            ? "text/javascript"
+            : file.endsWith(".json")
+              ? "application/json"
+              : "text/html",
+        });
+        response.end(body);
+      } catch {
+        response.writeHead(404);
+        response.end("Not found");
+      }
+    });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const url = `http://127.0.0.1:${server.address().port}/index.html#/artifact/${encodeURIComponent("arcshape:BLK-QUERIES")}?source=all&relationships=all&a=dark`;
+    try {
+      const browser = await chromium.launch({
+        headless: true,
+        args: ["--no-sandbox"],
+      });
+      try {
+        const page = await browser.newPage({
+          viewport: { width: 1440, height: 900 },
+        });
+        await page.goto(url);
+        const route = page.locator(
+          '.explorer-edge[data-from="arcshape:VIEW-QUERY-RUNTIME"][data-to="arcshape:IF-ARCH-QUERIES"]',
+        );
+        await playwrightExpect(route).toBeVisible();
+        const proof = await route.evaluate((path) => {
+          const obstacle = document
+            .querySelector(
+              '.explorer-node[data-id="arcshape:BLK-QUERIES"] rect',
+            )
+            .getBBox();
+          const box = {
+            left: obstacle.x - 2,
+            right: obstacle.x + obstacle.width + 2,
+            top: obstacle.y - 2,
+            bottom: obstacle.y + obstacle.height + 2,
+          };
+          const total = path.getTotalLength();
+          let insideSamples = 0;
+          for (let distance = 0; distance <= total; distance += 2) {
+            const point = path.getPointAtLength(distance);
+            if (
+              point.x > box.left &&
+              point.x < box.right &&
+              point.y > box.top &&
+              point.y < box.bottom
+            )
+              insideSamples += 1;
+          }
+          const bounds = path.getBBox();
+          const view = path.ownerSVGElement.viewBox.baseVal;
+          const visibleEdgeTitles = [
+            ...document.querySelectorAll(
+              ".explorer-edge:not(.is-hidden) title",
+            ),
+          ].map((title) => title.textContent);
+          return {
+            d: path.getAttribute("d"),
+            insideSamples,
+            length: total,
+            visibleEdgeTitles,
+            clipped:
+              bounds.x < 0 ||
+              bounds.y < 0 ||
+              bounds.x + bounds.width > view.width ||
+              bounds.y + bounds.height > view.height,
+          };
+        });
+        expect(proof.insideSamples).toBe(0);
+        expect(proof.length).toBeGreaterThan(0);
+        expect(proof.clipped).toBe(false);
+        expect(
+          proof.visibleEdgeTitles.some((title) => title.endsWith("derived")),
+        ).toBe(true);
+        const beforeHover = proof.d;
+        const labelMidpointError = await page.evaluate(() => {
+          const route = document.querySelector(
+            '.explorer-edge[data-from="arcshape:VIEW-QUERY-RUNTIME"][data-to="arcshape:IF-ARCH-QUERIES"]',
+          );
+          const leader = document.querySelector(
+            '.explorer-edge-label-leader[data-from="arcshape:VIEW-QUERY-RUNTIME"][data-to="arcshape:IF-ARCH-QUERIES"]',
+          );
+          const pathMidpoint = route.getPointAtLength(
+            route.getTotalLength() / 2,
+          );
+          const leaderStart = leader.getPointAtLength(0);
+          return Math.hypot(
+            pathMidpoint.x - leaderStart.x,
+            pathMidpoint.y - leaderStart.y,
+          );
+        });
+        expect(labelMidpointError).toBeLessThan(0.1);
+        await page
+          .locator('.explorer-node[data-id="arcshape:VIEW-QUERY-RUNTIME"]')
+          .hover();
+        await playwrightExpect(route).toHaveClass(/is-highlight/);
+        await playwrightExpect(
+          page.locator(".explorer-node.is-preview"),
+        ).toHaveAttribute("data-id", "arcshape:VIEW-QUERY-RUNTIME");
+        expect(await route.getAttribute("d")).toBe(beforeHover);
+        await page
+          .locator('.explorer-node[data-id="arcshape:VIEW-QUERY-RUNTIME"]')
+          .focus();
+        expect(await route.getAttribute("d")).toBe(beforeHover);
+      } finally {
+        await browser.close();
+      }
+    } finally {
+      server.close();
+      await once(server, "close");
+    }
+  }, 120_000);
+
   it("keeps a synthetic long-title selection and its lifecycle reachable on mobile at enlarged text", async () => {
     const root = await makeFcoreRepository();
     const canonicalPath = join(
@@ -2549,7 +2689,9 @@ describe("generated publication contract", () => {
     );
     const canonical = await readFile(canonicalPath, "utf8");
     const longTitle =
-      "Synthetic mobile interface for reserving a shared resource across multiple independently managed schedules";
+      "Architecture query interface and quality node" +
+      " additional context".repeat(5);
+    const wideTitle = "W".repeat(220);
     const variant = canonical
       .replace("id: IF-RESERVE", "id: IF-MOBILE-LONG-TITLE")
       .replace("title: Reserve a resource", `title: ${longTitle}`)
@@ -2561,6 +2703,14 @@ describe("generated publication contract", () => {
       "docs/architecture/05-section-05/f-core/IF-MOBILE-LONG-TITLE.md",
     );
     await writeFile(variantPath, variant);
+    const wideVariant = canonical
+      .replace("id: IF-RESERVE", "id: IF-WIDE-TITLE")
+      .replace("title: Reserve a resource", `title: ${wideTitle}`)
+      .replace("# Reserve a resource", `# ${wideTitle}`);
+    await writeFile(
+      join(root, "docs/architecture/05-section-05/f-core/IF-WIDE-TITLE.md"),
+      wideVariant,
+    );
 
     const output = join(root, "published-folder");
     buildSite(root, [
@@ -2587,7 +2737,7 @@ describe("generated publication contract", () => {
       title: longTitle,
       status: "current",
     });
-    expect(manifest.nodes).toHaveLength(26);
+    expect(manifest.nodes).toHaveLength(27);
     expect(await readFile(canonicalPath, "utf8")).toBe(canonical);
 
     const server = createServer(async (request, response) => {
@@ -2658,6 +2808,167 @@ describe("generated publication contract", () => {
             .poll(() => page.evaluate(() => location.hash))
             .toContain("IF-MOBILE-LONG-TITLE");
           await search.fill("");
+
+          await page.setViewportSize({ width: 1440, height: 900 });
+          const titleGeometry = await page.evaluate((id) => {
+            const nodes = [...document.querySelectorAll(".explorer-node")];
+            const rectangles = nodes.map((node) => ({
+              id: node.dataset.id,
+              rect: node.querySelector("rect").getBBox(),
+            }));
+            const overlaps = (a, b) =>
+              a.x < b.x + b.width &&
+              a.x + a.width > b.x &&
+              a.y < b.y + b.height &&
+              a.y + a.height > b.y;
+            const nodeOverlapCount = rectangles.reduce(
+              (count, current, index) =>
+                count +
+                rectangles
+                  .slice(index + 1)
+                  .filter((other) => overlaps(current.rect, other.rect)).length,
+              0,
+            );
+            const selected = nodes.find((node) => node.dataset.id === id);
+            const selectedRect = selected.querySelector("rect").getBBox();
+            const title = selected.querySelector(
+              ".explorer-node text:not(.explorer-node-type):not(.explorer-node-status)",
+            );
+            const titleLines = [...title.querySelectorAll("tspan")].map(
+              (line) => ({
+                text: line.textContent,
+                box: line.getBBox(),
+              }),
+            );
+            if (!titleLines.length)
+              titleLines.push({
+                text: title.textContent,
+                box: title.getBBox(),
+              });
+            const textBoxesInsideRect = [
+              ...selected.querySelectorAll("text"),
+            ].every((text) => {
+              const box = text.getBBox();
+              return (
+                box.x >= selectedRect.x &&
+                box.x + box.width <= selectedRect.x + selectedRect.width &&
+                box.y >= selectedRect.y &&
+                box.y + box.height <= selectedRect.y + selectedRect.height
+              );
+            });
+            const edgeEndpointsOutsideNodes = [
+              ...document.querySelectorAll(".explorer-edge:not(.is-hidden)"),
+            ].every((edge) => {
+              const length = edge.getTotalLength();
+              const endpoints = [
+                edge.getPointAtLength(0),
+                edge.getPointAtLength(length),
+              ];
+              return endpoints.every(
+                (point) =>
+                  !rectangles.some(
+                    ({ rect }) =>
+                      point.x > rect.x &&
+                      point.x < rect.x + rect.width &&
+                      point.y > rect.y &&
+                      point.y < rect.y + rect.height,
+                  ),
+              );
+            });
+            return {
+              nodeCount: nodes.length,
+              nodeOverlapCount,
+              selectedRect,
+              titleLines,
+              fullTitle: selected.querySelector("title").textContent,
+              accessibleName: selected.getAttribute("aria-label"),
+              textBoxesInsideRect,
+              edgeEndpointsOutsideNodes,
+            };
+          }, "arcshape:IF-MOBILE-LONG-TITLE");
+          expect(titleGeometry.nodeCount).toBeGreaterThan(1);
+          expect(titleGeometry.nodeOverlapCount).toBe(0);
+          expect(titleGeometry.titleLines.length).toBeLessThanOrEqual(3);
+          expect(
+            titleGeometry.titleLines.map((line) => line.text).join(" "),
+          ).toContain("Architecture query interface");
+          expect(titleGeometry.titleLines.at(-1).text).toContain("…");
+          expect(titleGeometry.fullTitle).toBe(
+            `${longTitle} · arcshape:IF-MOBILE-LONG-TITLE`,
+          );
+          expect(titleGeometry.accessibleName).toContain(longTitle);
+          expect(titleGeometry.textBoxesInsideRect).toBe(true);
+          expect(titleGeometry.edgeEndpointsOutsideNodes).toBe(true);
+          await page.goto(`${baseUrl}index.html#/explorer?a=light`);
+          await search.fill("IF-WIDE-TITLE");
+          await page
+            .locator('.explorer-node[data-id="arcshape:IF-WIDE-TITLE"]')
+            .waitFor();
+          const unbrokenTitleGeometry = await page.evaluate(() => {
+            const node = document.querySelector(
+              '.explorer-node[data-id="arcshape:IF-WIDE-TITLE"]',
+            );
+            const rect = node.querySelector("rect").getBBox();
+            const title = node.querySelector(
+              "text:not(.explorer-node-type):not(.explorer-node-status)",
+            );
+            const lines = [...title.querySelectorAll("tspan")].map((line) => {
+              const box = line.getBBox();
+              return {
+                text: line.textContent,
+                width: box.width,
+                right: box.x + box.width,
+              };
+            });
+            return {
+              fullTitle: node.querySelector("title").textContent,
+              lines,
+              rectRight: rect.x + rect.width,
+            };
+          });
+          expect(unbrokenTitleGeometry.lines).toHaveLength(3);
+          expect(
+            unbrokenTitleGeometry.lines.every((line) => line.width <= 160),
+          ).toBe(true);
+          expect(unbrokenTitleGeometry.lines.at(-1).text).toContain("…");
+          expect(
+            unbrokenTitleGeometry.lines.every(
+              (line) => line.right <= unbrokenTitleGeometry.rectRight,
+            ),
+          ).toBe(true);
+          expect(unbrokenTitleGeometry.fullTitle).toBe(
+            `${wideTitle} · arcshape:IF-WIDE-TITLE`,
+          );
+          await page.goto(`${baseUrl}index.html#/explorer?a=light`);
+          await search.fill("IF-MOBILE-LONG-TITLE");
+          const mobileNode = page.locator(
+            '.explorer-node[data-id="arcshape:IF-MOBILE-LONG-TITLE"]',
+          );
+          await mobileNode.click();
+          await playwrightExpect(detailId).toHaveText(
+            "arcshape:IF-MOBILE-LONG-TITLE",
+          );
+          await playwrightExpect
+            .poll(() => page.evaluate(() => location.hash))
+            .toContain("IF-MOBILE-LONG-TITLE");
+          await search.fill("");
+          await playwrightExpect(mobileNode).toBeVisible();
+          await page.setViewportSize({ width: 1920, height: 1080 });
+          await page
+            .locator(
+              '.explorer-node[data-id="arcshape:IF-MOBILE-LONG-TITLE"] .explorer-node-title tspan',
+            )
+            .first()
+            .waitFor();
+          const wideTitleGeometry = await page
+            .locator(
+              '.explorer-node[data-id="arcshape:IF-MOBILE-LONG-TITLE"] .explorer-node-title tspan',
+            )
+            .evaluateAll((lines) => lines.map((line) => line.textContent));
+          expect(wideTitleGeometry).toEqual(
+            titleGeometry.titleLines.map((line) => line.text),
+          );
+          await page.setViewportSize({ width: 768, height: 1024 });
 
           const detailTitle = page.locator(".explorer-detail .detail-title");
           await playwrightExpect(detailId).toHaveText(
