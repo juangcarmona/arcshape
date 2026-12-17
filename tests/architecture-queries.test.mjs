@@ -2173,13 +2173,32 @@ describe("bounded architecture queries", () => {
   });
 
   impactIntegrationTest("checks read-only impact files", async () => {
+    const startPhase = (phase) => {
+      const startedAt = performance.now();
+      process.stderr.write(
+        `[impact-readonly-phase] ${JSON.stringify({ phase, event: "start" })}\n`,
+      );
+      return (status = "ok") => {
+        process.stderr.write(
+          `[impact-readonly-phase] ${JSON.stringify({
+            phase,
+            event: "end",
+            status,
+            elapsedMs: Math.round(performance.now() - startedAt),
+          })}\n`,
+        );
+      };
+    };
+    const endFixturePhase = startPhase("fixture-copy");
     const root = await fixture();
+    endFixturePhase();
     const git = (args) =>
       execFileSync("git", args, {
         cwd: root,
         stdio: ["ignore", "pipe", "pipe"],
       });
     try {
+      const gitSetupEnd = startPhase("git-fixture-setup");
       await mkdir(join(root, ".hidden-impact/untracked"), {
         recursive: true,
       });
@@ -2252,9 +2271,11 @@ describe("bounded architecture queries", () => {
         "private/proposals/ADR-0002.md",
       ])
         expect(beforePaths, path).toContain(path);
+      gitSetupEnd();
 
       const operations = [
         {
+          name: "current-impact",
           args: ["impact", "--id", "IF-RESERVE", "--format", "json"],
           verify(result) {
             expect(result.exitCode, result.error).toBe(0);
@@ -2264,6 +2285,7 @@ describe("bounded architecture queries", () => {
           },
         },
         {
+          name: "head-impact",
           args: [
             "impact",
             "--id",
@@ -2281,6 +2303,7 @@ describe("bounded architecture queries", () => {
           },
         },
         {
+          name: "proposal-impact",
           args: [
             "impact",
             "--id",
@@ -2300,6 +2323,7 @@ describe("bounded architecture queries", () => {
           },
         },
         {
+          name: "missing-history-impact",
           args: [
             "impact",
             "--id",
@@ -2317,27 +2341,47 @@ describe("bounded architecture queries", () => {
           },
         },
       ];
-      for (const { args, verify } of operations) {
-        const result = await query(root, args);
-        verify(result);
-        expect(await fileSnapshot(root)).toEqual(before);
+      for (const { name, args, verify } of operations) {
+        const endPhase = startPhase(name);
+        let status = "ok";
+        try {
+          const result = await query(root, args);
+          verify(result);
+          expect(await fileSnapshot(root)).toEqual(before);
+        } catch (error) {
+          status = "error";
+          throw error;
+        } finally {
+          endPhase(status);
+        }
       }
 
+      const endNonGitFixturePhase = startPhase("non-git-fixture-copy");
       const nonGitRoot = await fixture();
+      endNonGitFixturePhase();
       try {
-        const nonGitBefore = await fileSnapshot(nonGitRoot);
-        const nonGitCurrent = await query(nonGitRoot, [
-          "impact",
-          "--id",
-          "IF-RESERVE",
-          "--format",
-          "json",
-        ]);
-        expect(nonGitCurrent.exitCode, nonGitCurrent.error).toBe(0);
-        expect(JSON.parse(nonGitCurrent.output).states.current.state).toBe(
-          "current",
-        );
-        expect(await fileSnapshot(nonGitRoot)).toEqual(nonGitBefore);
+        const endPhase = startPhase("non-git-impact-and-snapshot");
+        let status = "ok";
+        try {
+          const nonGitBefore = await fileSnapshot(nonGitRoot);
+          const nonGitCurrent = await query(nonGitRoot, [
+            "impact",
+            "--id",
+            "IF-RESERVE",
+            "--format",
+            "json",
+          ]);
+          expect(nonGitCurrent.exitCode, nonGitCurrent.error).toBe(0);
+          expect(JSON.parse(nonGitCurrent.output).states.current.state).toBe(
+            "current",
+          );
+          expect(await fileSnapshot(nonGitRoot)).toEqual(nonGitBefore);
+        } catch (error) {
+          status = "error";
+          throw error;
+        } finally {
+          endPhase(status);
+        }
       } finally {
         await rm(nonGitRoot, { recursive: true, force: true });
       }

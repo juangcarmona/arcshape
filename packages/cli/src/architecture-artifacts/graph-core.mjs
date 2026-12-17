@@ -149,6 +149,26 @@ function realpathSyncForResolver(path) {
     : realpathSync.native(path);
 }
 
+// Windows file IDs can exceed Number's exact integer range; identity checks
+// must compare the exact descriptor and path values on that platform.
+const useBigIntFileIdentity = process.platform === "win32";
+
+function lstatForIdentity(path) {
+  return useBigIntFileIdentity ? lstat(path, { bigint: true }) : lstat(path);
+}
+
+function lstatSyncForIdentity(path) {
+  return useBigIntFileIdentity
+    ? lstatSync(path, { bigint: true })
+    : lstatSync(path);
+}
+
+function fstatSyncForIdentity(descriptor) {
+  return useBigIntFileIdentity
+    ? fstatSync(descriptor, { bigint: true })
+    : fstatSync(descriptor);
+}
+
 async function resolveContainedPath(
   root,
   path,
@@ -156,11 +176,11 @@ async function resolveContainedPath(
 ) {
   const plan = containedPathPlan(root, path);
   let realPath = root;
-  let info = await lstat(root);
+  let info = await lstatForIdentity(root);
   let targetInfo = info;
   for (const [index, current] of plan.componentPaths.entries()) {
     try {
-      info = await lstat(current);
+      info = await lstatForIdentity(current);
     } catch (error) {
       if (error.code === "ENOENT")
         return { absolute: plan.absolute, realPath: null, info: null };
@@ -171,7 +191,7 @@ async function resolveContainedPath(
     }
     realPath = await realpath(current);
     if (!canonicalPathWithin(root, realPath)) throw new Error("PATH_ESCAPE");
-    targetInfo = await lstat(realPath);
+    targetInfo = await lstatForIdentity(realPath);
     if (index < plan.componentPaths.length - 1) {
       if (!targetInfo.isDirectory()) throw new Error("PATH_NOT_DIRECTORY");
     }
@@ -199,7 +219,9 @@ async function readContainedBytes(root, path, options = {}) {
   let bytes;
   let opened;
   try {
-    opened = await handle.stat();
+    opened = useBigIntFileIdentity
+      ? await handle.stat({ bigint: true })
+      : await handle.stat();
     if (!opened.isFile()) throw new Error("PATH_NOT_FILE");
     if (
       opened.dev !== before.targetInfo.dev ||
@@ -228,12 +250,12 @@ function resolveContainedPathSync(
 ) {
   const plan = containedPathPlan(root, path);
   let realPath = root;
-  let info = lstatSync(root);
+  let info = lstatSyncForIdentity(root);
   let targetInfo = info;
   observeComponent?.(root, root, info, info);
   for (const [index, current] of plan.componentPaths.entries()) {
     try {
-      info = lstatSync(current);
+      info = lstatSyncForIdentity(current);
     } catch (error) {
       if (error.code === "ENOENT")
         return { absolute: plan.absolute, realPath: null, info: null };
@@ -243,7 +265,7 @@ function resolveContainedPathSync(
       throw new Error("PATH_SYMLINK");
     realPath = realpathSyncForResolver(current);
     if (!canonicalPathWithin(root, realPath)) throw new Error("PATH_ESCAPE");
-    targetInfo = lstatSync(realPath);
+    targetInfo = lstatSyncForIdentity(realPath);
     observeComponent?.(current, realPath, info, targetInfo);
     if (index < plan.componentPaths.length - 1 && !targetInfo.isDirectory())
       throw new Error("PATH_NOT_DIRECTORY");
@@ -267,7 +289,7 @@ function readContainedBytesSync(root, path, options = {}) {
   let bytes;
   let opened;
   try {
-    opened = fstatSync(descriptor);
+    opened = fstatSyncForIdentity(descriptor);
     if (!opened.isFile()) throw new Error("PATH_NOT_FILE");
     if (
       opened.dev !== before.targetInfo.dev ||
@@ -343,7 +365,7 @@ function createInventoryLineage() {
     let opened;
     let bytes;
     try {
-      opened = fstatSync(descriptor);
+      opened = fstatSyncForIdentity(descriptor);
       if (!opened.isFile()) {
         changed = true;
         throw new Error("PATH_NOT_FILE");
@@ -361,8 +383,8 @@ function createInventoryLineage() {
     }
     try {
       const canonical = realpathSyncForResolver(path);
-      const leaf = lstatSync(path);
-      const target = lstatSync(canonical);
+      const leaf = lstatSyncForIdentity(path);
+      const target = lstatSyncForIdentity(canonical);
       if (leaf.isSymbolicLink()) unsupported = true;
       if (
         !canonicalPathWithin(root, canonical) ||
@@ -383,7 +405,7 @@ function createInventoryLineage() {
   function confirm() {
     for (const [path, expected] of directories) {
       try {
-        const info = lstatSync(path);
+        const info = lstatSyncForIdentity(path);
         if (
           info.isSymbolicLink() ||
           !info.isDirectory() ||
