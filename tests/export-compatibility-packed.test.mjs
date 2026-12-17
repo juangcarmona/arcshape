@@ -1898,6 +1898,80 @@ describe("packed export compatibility", () => {
   );
 
   it(
+    "reports an unsupported installed ProductShape version through packed validation",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin } = packedFixture;
+        const root = join(sandbox, "packed-unsupported-provider-version");
+        await seedFixture(root, "F-CORE");
+        const configPath = join(root, ".arcshape/config.yaml");
+        await writeFile(
+          configPath,
+          `schema: arcshape/v1\nproduct-provider:\n  enabled: true\n`,
+        );
+
+        const providerFixture = await writeInvocationRecordingProvider(root);
+        const packagePath = join(
+          dirname(dirname(providerFixture.bin)),
+          "package.json",
+        );
+        const packageMetadata = JSON.parse(await readFile(packagePath, "utf8"));
+        packageMetadata.version = "0.26.1";
+        await writeFile(
+          packagePath,
+          `${JSON.stringify(packageMetadata, null, 2)}\n`,
+        );
+
+        const consumerRelative =
+          "docs/architecture/01-section-01/CTX-packed-unsupported-provider.md";
+        await writeFile(
+          join(root, consumerRelative),
+          `---\nid: CTX-PACKED-UNSUPPORTED-PROVIDER\ntype: context-definition\ntitle: Unsupported packed provider\nsummary: A typed product binding requires a supported provider version.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: FR-ARC42-DOCUMENTATION\n---\nThe architecture decision remains locally authored.\n`,
+        );
+        const beforeValidation = await byteInventory(root);
+
+        const validation = await runInstalledCli(
+          "packed validation with an unsupported ProductShape version",
+          publicBin,
+          root,
+          ["validate", "--citations", "--format", "json"],
+        );
+        expect(validation.exitCode, validation.stderr).toBe(1);
+        const report = JSON.parse(validation.stdout);
+        expect(report).toMatchObject({
+          checks: {
+            productCitations: {
+              status: "unsupported",
+              required: true,
+              coverage: {
+                typedBindings: 1,
+                unverifiedTypedBindings: [
+                  {
+                    source: consumerRelative,
+                    id: "FR-ARC42-DOCUMENTATION",
+                  },
+                ],
+              },
+            },
+          },
+          productCitations: {
+            status: "unsupported",
+            provider: {
+              availability: "unsupported",
+              cause: "unsupported-version",
+              packageVersion: "0.26.1",
+            },
+          },
+        });
+        await expect(lstat(providerFixture.markerPath)).rejects.toMatchObject({
+          code: "ENOENT",
+        });
+        await expectByteInventory(root, beforeValidation);
+      }),
+    packedProviderIntegrationTimeoutMs,
+  );
+
+  it(
     "keeps custom-root ProductShape pin states aligned across packed validation and snapshot publication",
     () =>
       trackFixtureWork(async () => {
