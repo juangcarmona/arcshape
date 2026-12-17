@@ -1,0 +1,3 @@
+schema: arcshape/v1
+product-provider:
+  enabled: true

@@ -19,6 +19,10 @@ The initialization activity view makes the per-file loop and its three mutually 
 
 `arcshape validate` loads the architecture README and twelve numbered sections. New adopters use one `NN-slug/README.md` directory per section and may add supporting Markdown there; the legacy flat layout remains compatible during migration. The command checks the arc42 frontmatter contract and can print a human-readable summary or machine-readable JSON. Site generation runs the same structural validation before writing HTML.
 
+### Discover and inspect architecture
+
+The local `artifacts`, `graph`, `context`, and `impact` commands operate on the selected repository's Markdown. `artifacts list` discovers typed records, `artifacts show` reads one selected record, and graph/context/impact return bounded views with source identity and coverage. For example, `arcshape artifacts list --type building-block` and `arcshape context --id BLK-CLI --purpose decision` inspect the typed records in this documentation tree. `arcshape index` maintains a disposable derived index; Markdown remains authoritative. ProductShape data is requested only when the operation explicitly selects it and local configuration permits it.
+
 ### Synchronize with an Obsidian vault
 
 `arcshape sync obsidian --vault <path>` copies Markdown files from the architecture directory to a selected vault folder. Repeatable `--include` options add selected Markdown directories such as `docs/architecture/09-architecture-decisions`; ArcShape preserves a shared relative directory structure so links between the selected documents continue to work. A local manifest records content hashes. On later runs, ArcShape updates a note only when its current content still matches the last synced version; local edits are reported as conflicts. Source files removed from the repository are reported as orphaned vault notes and are not deleted.
@@ -39,7 +43,7 @@ The diagram shows the successful path. Malformed input, a rendering failure, or 
 <!-- pdac:cite id="FR-INTERACTIVE-DIAGRAMS" digest="sha256:c3b23d66ee088a457d58ae8bd22645d99e0f0618ff30fa242bd7ddf700a1f7c7" -->
 
 The builder resolves native bundle references, checks generated SVG, available or selected PNG and Mermaid Markdown against their canonical JSON, and creates the static or isolated interactive representation. Existing Mermaid fences retain their bounded compatibility conversion. Generated companion-only Markdown is excluded from duplicate navigation. Only after validation succeeds is the complete site published; authored files remain unchanged.
-<!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:8ef95cb49549967275a46362840b5e8b272696b14cabb7c80a321e5b7719ffff" -->
+<!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:f39f88a4dd4df9997e4c8f189dc65eb88bd37f85cf2eafc2f612346d4fbdb33e" -->
 
 ### Resume an evidence-analysis session
 
@@ -48,3 +52,9 @@ The builder resolves native bundle references, checks generated SVG, available o
 ### Run risk-based CI assurance
 
 The dedicated assurance workflow runs a Playwright Chromium journey against a temporary initialized repository and generated reader. A separate job builds the reader from the checked-out commit, serves it only on the ephemeral runner, and runs OWASP ZAP Baseline in passive mode. The severity adapter reports all findings and fails for High risk. The weekly and manually dispatched mutation job runs Stryker's Vitest runner against the bounded onboarding and provider-lifecycle modules and retains its report. New assurance check contexts are not required by the `main` ruleset pending maintainer review of measured thresholds and findings.
+
+## Pinned query scenario
+
+<!-- prettier-ignore -->
+[Select a bounded architecture context](<RUN-SELECT-ARCHITECTURE.md>)
+<!-- arcshape:cite id="RUN-SELECT-ARCHITECTURE" hash="sha256-v1:8d702a17ae69078a295602a97620f863c3a7e742a0e2881b897fd56ea33717fb" -->

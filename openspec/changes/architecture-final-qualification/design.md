@@ -109,7 +109,13 @@ The manual `Architecture CLI performance qualification` workflow accepts only a 
 
 The workflow's report gate consumes the runner's existing source, dirty-tree, host-resource, protocol, oracle, and threshold fields and independently revalidates the retained hosted-runner proof against the report's filesystem observation. It requires the five fixed qualification query IDs and absent-cache build row to pass for both S and L, with exact sample counts and target values. The three broad/deep query rows remain diagnostic-only and cannot count as qualification passes. The gate rejects incomplete, duplicated, extra, dirty-source, mismatched-revision, or threshold-miss reports. This workflow supplies manual execution and result gating only; it does not assert that a reference host or qualifying performance result has been observed, and it does not close the remaining full qualification or six-reader gates.
 
-### Initial execution status
+### Real architecture review preparation
+
+The owner's 2026-12-17 request adds a real review case: ArcShape's own architecture, represented by the existing typed Markdown contract and derived Explorer graph. Preserve the twelve arc42 sections, diagram source bundles and existing ADR lifecycle values. Document observed implementation with repository evidence; record discrepancies without inventing approvals. Provide separate technical-trace and plain-language navigation walkthroughs and a human outcome record at `docs/delivery/epic-129/owner-review.md`.
+
+`CHG-OWNER-ARCHITECTURE-REVIEW` is a draft proposal to replace the six-reader gate. Until the accepted product definition changes, the original sessions remain unrun. Case preparation, automated browser checks and the owner's two perspectives do not establish independent-reader comprehension. Performance and other qualification rows remain separate.
+
+### Execution evidence
 
 Every execution row was `planned`/unrun at the original planning handoff. The current [candidate accounting report](../../../docs/delivery/epic-129/qualification-accounting.md) records later evidence and explicit outstanding rows, preserving source/package boundaries. This design itself asserts no execution result. Final qualification requires the complete matrix to be accounted for; an omitted, blocked, failed, or unrun required row cannot be reported as qualification success.
 

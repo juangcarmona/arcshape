@@ -1,0 +1,1020 @@
+{
+  "schema": "arcshape/hosted-browser-outcome-v1",
+  "run": "https://github.com/juangcarmona/arcshape/actions/runs/50117510290",
+  "artifact": "https://github.com/juangcarmona/arcshape/actions/runs/50117510290/artifacts/17147874566",
+  "candidate": "8a508d2f7e9546f5f0d3aef1c989081570e8b861",
+  "cliTree": "f070835c9c681d169c52de3856bfdcf38a8d4dbc",
+  "artifactZipSha256": "3d256267ae5edfc430344e33c9a4819c0482ee9cc1d3cbca8c95e71b543cbc72",
+  "rawReportSha256": "7d179864879b51e9d8a0509794fb0a6e455c1910ffdba3b0012a30503dd73708",
+  "status": "failed-or-incomplete",
+  "source": {
+    "observationCheckoutRevision": "8a508d2f7e9546f5f0d3aef1c989081570e8b861",
+    "revisionAtPreparation": "8a508d2f7e9546f5f0d3aef1c989081570e8b861",
+    "expectedRevision": "8a508d2f7e9546f5f0d3aef1c989081570e8b861",
+    "cliTree": "f070835c9c681d169c52de3856bfdcf38a8d4dbc",
+    "shellSha256": "2215dcf52659188462da8ef5071fd5eb5f4ba1628fae0d78730038e5d0f08973",
+    "cliPackageManifestSha256": "d0f3eb3b7ff47951e4e7f5a9a2d44c6775d776e37880a2f5cd9aead8d6cb558a",
+    "repositoryLockSha256": "f97f15fd412b2136494164bf682dedf70237cae8783d043b2f568ce577ab73a9",
+    "seedGeneratorSha256": "86ad13598723dd1f8379c167163fbab1e3379f81a19410f2e0ff163e1353c49e",
+    "dependencyMode": "candidate package packed locally and installed offline; browser dependencies loaded from candidate checkout",
+    "package": {
+      "archive": {
+        "filename": "arcshape-cli-0.4.0.tgz",
+        "bytes": 1096922,
+        "sha256": "764d5a44dc6c655389fd3c0f72d0d6545860a6fcbf1ced1b91e6b0e0d899e3c3",
+        "sha1": "08ac9974d1073fa3458fd24772b728a362b550c8",
+        "integrity": "sha512-iy8BK6pPK0AoP6sKv8CAyxSClcLLE7Tt8BQWZLBnHFZLA+QLoEWqVeWQBoNdspYMHeHuCWxxF+dMgMjLwNd3Ig==",
+        "fileCount": 413
+      },
+      "extractedFiles": 413,
+      "extractedFileListSha256": "29ee7177a4b6b32151ade115fecd783f627deaa253c1140003392fa3032db75c"
+    }
+  },
+  "hostProof": {
+    "status": "verified",
+    "validation": {
+      "valid": true,
+      "failures": []
+    },
+    "storageBasis": "github-hosted-runner-contract; guest ROTA observation retained in raw proof"
+  },
+  "caseStatusCounts": {
+    "pass": 4,
+    "failed": 8,
+    "ineligible": 4
+  },
+  "interactionStatusCounts": {
+    "pass": 28,
+    "failed": 10,
+    "ineligible": 10
+  },
+  "readiness": [
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 194.10000000000582,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 208.29999999998836,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 307,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 285,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 316,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 320.9000000000233,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 331,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 546,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 877.9000000000233,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 3000,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 987.5,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 3000,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 914,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 3000,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 1067,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 3000,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 1613.8000000000466,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 3000,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 1799.8000000000466,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 3000,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 1305,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 3000,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 1341,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 3000,
+      "status": "pass"
+    }
+  ],
+  "plannedCases": [
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "status": "pass",
+      "metrics": {
+        "hover": "pass",
+        "focus": "pass",
+        "detail": "pass"
+      }
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "status": "pass",
+      "metrics": {
+        "hover": "pass",
+        "focus": "pass",
+        "detail": "pass"
+      }
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "status": "failed",
+      "metrics": {
+        "hover": "pass",
+        "focus": "pass",
+        "detail": "failed"
+      }
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "status": "failed",
+      "metrics": {
+        "hover": "failed",
+        "focus": "pass",
+        "detail": "failed"
+      }
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "status": "pass",
+      "metrics": {
+        "hover": "pass",
+        "focus": "pass",
+        "detail": "pass"
+      }
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "status": "pass",
+      "metrics": {
+        "hover": "pass",
+        "focus": "pass",
+        "detail": "pass"
+      }
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "status": "failed",
+      "metrics": {
+        "hover": "pass",
+        "focus": "pass",
+        "detail": "failed"
+      }
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "status": "failed",
+      "metrics": {
+        "hover": "failed",
+        "focus": "pass",
+        "detail": "failed"
+      }
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "status": "ineligible",
+      "metrics": {
+        "hover": "ineligible",
+        "focus": "pass",
+        "detail": "ineligible"
+      }
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "status": "failed",
+      "metrics": {
+        "hover": "pass",
+        "focus": "failed",
+        "detail": "ineligible"
+      }
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "status": "ineligible",
+      "metrics": {
+        "hover": "ineligible",
+        "focus": "pass",
+        "detail": "ineligible"
+      }
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "status": "failed",
+      "metrics": {
+        "hover": "pass",
+        "focus": "pass",
+        "detail": "failed"
+      }
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "status": "ineligible",
+      "metrics": {
+        "hover": "ineligible",
+        "focus": "pass",
+        "detail": "ineligible"
+      }
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "status": "failed",
+      "metrics": {
+        "hover": "pass",
+        "focus": "failed",
+        "detail": "ineligible"
+      }
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "status": "ineligible",
+      "metrics": {
+        "hover": "ineligible",
+        "focus": "pass",
+        "detail": "ineligible"
+      }
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "status": "failed",
+      "metrics": {
+        "hover": "pass",
+        "focus": "pass",
+        "detail": "failed"
+      }
+    }
+  ],
+  "metrics": [
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "offline-file",
+      "metric": "hover",
+      "targetMs": 100,
+      "p95Ms": 82.20000000001164,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "offline-file",
+      "metric": "focus",
+      "targetMs": 100,
+      "p95Ms": 72.69999999998254,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "offline-file",
+      "metric": "detail",
+      "targetMs": 150,
+      "p95Ms": 92.5,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "p95Ms": 67.39999999999418,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "p95Ms": 71,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "p95Ms": 100.09999999997672,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "offline-file",
+      "metric": "hover",
+      "targetMs": 100,
+      "p95Ms": 97,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "offline-file",
+      "metric": "focus",
+      "targetMs": 100,
+      "p95Ms": 82,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "offline-file",
+      "metric": "detail",
+      "targetMs": 150,
+      "p95Ms": 161,
+      "status": "failed"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "p95Ms": 137,
+      "status": "failed"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "p95Ms": 97,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "p95Ms": 158,
+      "status": "failed"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "offline-file",
+      "metric": "hover",
+      "targetMs": 100,
+      "p95Ms": 67.29999999993015,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "offline-file",
+      "metric": "focus",
+      "targetMs": 100,
+      "p95Ms": 72,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "offline-file",
+      "metric": "detail",
+      "targetMs": 150,
+      "p95Ms": 97.09999999997672,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "p95Ms": 68.29999999993015,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "p95Ms": 71.59999999997672,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "p95Ms": 92.40000000002328,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "offline-file",
+      "metric": "hover",
+      "targetMs": 100,
+      "p95Ms": 96,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "offline-file",
+      "metric": "focus",
+      "targetMs": 100,
+      "p95Ms": 75,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "offline-file",
+      "metric": "detail",
+      "targetMs": 150,
+      "p95Ms": 155,
+      "status": "failed"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "p95Ms": 136,
+      "status": "failed"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "p95Ms": 95,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "p95Ms": 157,
+      "status": "failed"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "offline-file",
+      "metric": "hover",
+      "targetMs": 100,
+      "status": "ineligible"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "offline-file",
+      "metric": "focus",
+      "targetMs": 100,
+      "p95Ms": 43.5,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "offline-file",
+      "metric": "detail",
+      "targetMs": 150,
+      "status": "ineligible"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "p95Ms": 50.800000000046566,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "p95Ms": null,
+      "status": "failed"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "status": "ineligible"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "offline-file",
+      "metric": "hover",
+      "targetMs": 100,
+      "status": "ineligible"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "offline-file",
+      "metric": "focus",
+      "targetMs": 100,
+      "p95Ms": 48,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "offline-file",
+      "metric": "detail",
+      "targetMs": 150,
+      "status": "ineligible"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "p95Ms": 81,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "p95Ms": 61,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "p95Ms": 155,
+      "status": "failed"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "offline-file",
+      "metric": "hover",
+      "targetMs": 100,
+      "status": "ineligible"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "offline-file",
+      "metric": "focus",
+      "targetMs": 100,
+      "p95Ms": 43.5,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "offline-file",
+      "metric": "detail",
+      "targetMs": 150,
+      "status": "ineligible"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "p95Ms": 50.5,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "p95Ms": null,
+      "status": "failed"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "status": "ineligible"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "offline-file",
+      "metric": "hover",
+      "targetMs": 100,
+      "status": "ineligible"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "offline-file",
+      "metric": "focus",
+      "targetMs": 100,
+      "p95Ms": 48,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "offline-file",
+      "metric": "detail",
+      "targetMs": 150,
+      "status": "ineligible"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "p95Ms": 78,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "p95Ms": 53,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "p95Ms": 156,
+      "status": "failed"
+    }
+  ],
+  "unrunCaseSlots": [],
+  "orchestrationFailure": null,
+  "limits": [
+    "No full qualification pass: eight measured Firefox SLO misses, two incomplete Chromium focus measurements, ten ineligible target interactions.",
+    "All 16 readiness observations passed; this is not a readiness p95.",
+    "Raw sample and geometry evidence is retained in the linked artifact; no thresholds or failed outcomes were changed."
+  ],
+  "localDogfoodArchiveComparison": {
+    "archiveSha256": "e6d37a121b0d77f09816c9033dfd0b014bb3862f2024c73d05d90c013fafce2c",
+    "filesCompared": 413,
+    "differentFilePaths": [],
+    "note": "Archive identities differ; the comparison is of extracted path and file-byte hashes, not tar metadata."
+  }
+}

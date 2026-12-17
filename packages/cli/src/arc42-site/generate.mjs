@@ -26,6 +26,7 @@ import {
   extractMermaidSources,
   extractNativeSources,
   renderMermaid,
+  githubSourceFileLink,
 } from "./render.mjs";
 import { prepareDiagrams } from "./prepare-diagrams.mjs";
 import { checkPreview } from "./native-previews.mjs";
@@ -696,6 +697,8 @@ async function main(attempt = 0) {
     sourceContext
       ? relative(sourceContext.root, join(docsDir, file)).split(sep).join("/")
       : undefined;
+  const toSourceLink = (file) =>
+    githubSourceFileLink(sourceContext, toSourcePath(file));
   const readmeMermaid = documentMermaid.get(docs.readme.file);
 
   const readmeRendered = await renderMarkdown(docs.readme.body, {
@@ -767,7 +770,7 @@ async function main(attempt = 0) {
       summary: docs.readme.description,
       html: readmeRendered.html,
       digest: selectedDigests.get(repositoryPath(docs.readme.file)) ?? null,
-      sourceLink: toSourcePath(docs.readme.file),
+      sourceLink: toSourceLink(docs.readme.file),
     },
     ...docs.sections.flatMap((section, index) => [
       {
@@ -776,7 +779,7 @@ async function main(attempt = 0) {
         summary: section.description,
         html: sectionsRendered[index].html,
         digest: selectedDigests.get(repositoryPath(section.file)) ?? null,
-        sourceLink: toSourcePath(section.file),
+        sourceLink: toSourceLink(section.file),
       },
       ...section.supporting.map((document, documentIndex) => ({
         source: repositoryPath(document.file),
@@ -784,7 +787,7 @@ async function main(attempt = 0) {
         summary: document.description,
         html: sectionsRendered[index].supporting[documentIndex].html,
         digest: selectedDigests.get(repositoryPath(document.file)) ?? null,
-        sourceLink: toSourcePath(document.file),
+        sourceLink: toSourceLink(document.file),
       })),
     ]),
   ];
