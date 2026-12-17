@@ -3,6 +3,7 @@ dist/
 .product/cache/
 .product/generated/
 .arcshape/sessions/
+.arcshape/cache/
 .arcshape/confluence-sync/
 playwright-report/
 test-results/
