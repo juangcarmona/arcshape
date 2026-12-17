@@ -23,6 +23,9 @@
 - [x] 3.5 Audit release notes against exact timing/workload/cache/browser/reader evidence and accepted authority limits; link known failures/not-run stages and supported recovery.
 - [x] 3.6 Run guide/link/package/help checks, strict native validation and complete current OpenSpec citation verification. Keep this change open if required real-reader or other qualification evidence is missing; no source-only completion claim.
 
+- [ ] 3.7 Replay the expanded metadata-first index/discovery/show/decision-context/impact/proposal route from the exact package containing the updated guide. Preserve bounded-output and incomplete-review states; exercise the optional-product variant only when permission and provider are present.
+- [ ] 3.8 Replay documented recovery on that package after real prepared/published child interruptions, a stale authored-source plan and a conflicting later config edit. Retain the actual journal, preimages, command logs and authored inventories; keep source review, functional evidence and final qualification distinct.
+
 <!-- pdac:cite id="FR-ONBOARD-REPOSITORY" digest="sha256:ad28a7a6a80b8c334af9daa92a36c929b812c654611bebe10aac9b487072ef98" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-UPGRADE" digest="sha256:8ff5c4d3e4b5392da22870524251eee992b9cd220e046c7c936577d916f8501e" -->
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
