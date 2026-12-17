@@ -29,5 +29,8 @@ The focused transaction checks are in `tests/architecture-queries.test.mjs`; the
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
 
 - [ ] 3.1 Run applicable packed, provider, browser, platform, safety, and performance rows against the feature-complete candidate; verify every result records exact revision/package/environment, workload identity, raw evidence, and pass/fail/unrun status. Use #131's canonical F-CORE source for final journeys where required.
+
+  The packed standalone test in `tests/export-compatibility-packed.test.mjs` owns local installed-package coverage for init, index, context, citation create/verify, strict validation, impact, folder/snapshot build, and upgrade dry-run with ProductShape absent. The dry-run proposes the missing project configuration without writing it. This is functional test coverage, not the final platform/network qualification record; 3.1 remains open until hosted rows and their exact evidence are reconciled.
+
 - [ ] 3.2 Record the six-reader comprehension protocol outcome only after six real sessions; verify absent sessions remain explicitly unrun and block any claim requiring that gate.
 - [ ] 3.3 Compare the final report against the complete required matrix, including ignored/untracked inventory mutations and network scope; verify no omitted or blocked row is presented as qualification success.

@@ -1,0 +1,670 @@
+{
+  "format": "arcshape-standalone-runtime-observation/v1",
+  "status": "completed",
+  "scope": "one Linux local-runtime observation; no external endpoint or ProductShape provider configured",
+  "source": {
+    "root": "/home/juan/.codex/worktrees/arcshape-142-provider-states/arcshape",
+    "commit": "63710423ca8ee55f8ccc1443bdbc4af202f42e6d",
+    "cliTree": "8367613065e0a4ae54e6663a786f8b42bb0828c1",
+    "cliStatus": "",
+    "preexistingPorcelainStatus": "M docs/delivery/epic-129/qualification-accounting.md\n M openspec/changes/architecture-final-qualification/tasks.md\n M tests/export-compatibility-packed.test.mjs\n?? docs/delivery/epic-129/evidence/standalone-commands-e5856f1/\n?? docs/delivery/epic-129/evidence/standalone-runtime-network-97827b8.json",
+    "statusGuarantee": "porcelain status unchanged only; unrelated pre-existing dirty file bytes were not snapshotted",
+    "offlineInputBlobs": {
+      "package.json": "4b7bbbe0eac798e13621cac5922383214f3f5144",
+      "package-lock.json": "6c7479632d40ea817c29acc7990cd0fa9855847c",
+      "tests/fixtures/export-compatibility/offline-peer-cache-records.json": "6555082fff6bfc65363a155b74c0c43f8aa066ac"
+    }
+  },
+  "archive": {
+    "path": "/home/juan/.cache/arcshape-133-context-root/standalone-network-main-63710423/packed/arcshape-cli-0.4.0.tgz",
+    "sha1": "cb62a1f2cac1bf3a518c3b0813c486c77727518b",
+    "sha256": "5e27cd679588c0d0cf65d27906cc31b555c66aecaaf8eda53e71d2aa7b671c3c",
+    "bytes": 1094159,
+    "packageFileCount": 413,
+    "packageFileBytes": 4916281,
+    "npmIntegrity": "sha512-u4MLSLoT6pwJPyKWo+NBch0sKp9fYz2ePoO+dV4ZUmeSiPwDAwAyUw42fcWO6UFrgcpHo104ELnsUH19gN7o3Q=="
+  },
+  "installation": {
+    "mode": "npm ci --offline using existing global cache and repository-lock-derived closure",
+    "cachePath": "/home/juan/.npm",
+    "standaloneProductShapeAbsent": true,
+    "archiveInstalledSourceFileParityCount": 413,
+    "command": {
+      "label": "offline npm ci",
+      "executable": "/usr/bin/strace",
+      "argv": [
+        "-f",
+        "-qq",
+        "-s",
+        "0",
+        "-e",
+        "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+        "-o",
+        "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/logs/offline-npm-ci.strace",
+        "npm",
+        "ci",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund",
+        "--offline",
+        "--cache",
+        "/home/juan/.npm"
+      ],
+      "cwd": "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 26,
+      "stdoutSha256": "ad94fba3dc703246dc73d461e4b92ce5bd94452408c405aa8a2279128039363e",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "traceFile": "logs/offline-npm-ci.strace",
+      "traceObservations": []
+    }
+  },
+  "runtime": {
+    "node": "v22.22.1",
+    "platform": "linux",
+    "architecture": "x64",
+    "strace": "/usr/bin/strace",
+    "traceFilter": "execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl; -s 0; string payloads omitted",
+    "authoredInventoryEntries": 41,
+    "indexCacheExcluded": ".arcshape/cache/index-v2.json",
+    "commands": [
+      {
+        "label": "init-cli-only",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/logs/init-cli-only.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "init",
+          "--no-agents",
+          "--yes"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 1645,
+        "stdoutSha256": "df35b57e83c16c18d1c6545fd7068ce97af375954f32de0e9886b1649f37670a",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "traceFile": "logs/init-cli-only.strace",
+        "traceObservations": [],
+        "timedOut": false,
+        "outputExceeded": false
+      },
+      {
+        "label": "index",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/logs/index.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "index"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 127,
+        "stdoutSha256": "ef3915537f30dbd13a1d6fdc7cd974b6c47b4ef4ce3c6b4c766c082becda3fee",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "traceFile": "logs/index.strace",
+        "traceObservations": [],
+        "timedOut": false,
+        "outputExceeded": false
+      },
+      {
+        "label": "native-citation-create",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/logs/native-citation-create.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "citations",
+          "create",
+          "--id",
+          "ADR-0002",
+          "--consumer",
+          "docs/proposals/runtime-consumer.md",
+          "--format",
+          "json"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 837,
+        "stdoutSha256": "82ba558264a95d3d142a4ee1701bfc92f266c07a0753e9870be86d6417579666",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "traceFile": "logs/native-citation-create.strace",
+        "traceObservations": [],
+        "timedOut": false,
+        "outputExceeded": false
+      },
+      {
+        "label": "artifacts-list",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/logs/artifacts-list.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "artifacts",
+          "list",
+          "--format",
+          "json",
+          "--type",
+          "architecture-decision",
+          "--status",
+          "current",
+          "--limit",
+          "4"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 751,
+        "stdoutSha256": "e562a73941547a24c743a34991fce68ddf2b2bf7bba816d7878b79a88939105c",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "traceFile": "logs/artifacts-list.strace",
+        "traceObservations": [],
+        "timedOut": false,
+        "outputExceeded": false
+      },
+      {
+        "label": "artifacts-show",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/logs/artifacts-show.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "artifacts",
+          "show",
+          "ADR-0002",
+          "--format",
+          "json"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 1500,
+        "stdoutSha256": "fbb3ce389f45df7e85bc3dc374ede4ee6aa9bb2e3483d88f14f79757b4565bb7",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "traceFile": "logs/artifacts-show.strace",
+        "traceObservations": [],
+        "timedOut": false,
+        "outputExceeded": false
+      },
+      {
+        "label": "decision-context",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/logs/decision-context.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "context",
+          "--id",
+          "IF-RESERVE",
+          "--purpose",
+          "decision",
+          "--depth",
+          "1",
+          "--max-bytes",
+          "16384",
+          "--format",
+          "json"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 15255,
+        "stdoutSha256": "5aa0ecefa1ca4d964fd702cc678ccd486c5d9ed111541d0b6f6b48dd6dd4eab6",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "traceFile": "logs/decision-context.strace",
+        "traceObservations": [],
+        "timedOut": false,
+        "outputExceeded": false
+      },
+      {
+        "label": "native-citations",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/logs/native-citations.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "citations",
+          "verify",
+          "--format",
+          "json"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 3401,
+        "stdoutSha256": "77c5323b3a7ce1511fd93115bea8846398b0b8b97cb1eea7371534b1a2163758",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "traceFile": "logs/native-citations.strace",
+        "traceObservations": [],
+        "timedOut": false,
+        "outputExceeded": false
+      },
+      {
+        "label": "strict-validation",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/logs/strict-validation.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "validate",
+          "--strict",
+          "--links",
+          "--format",
+          "json"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 8140,
+        "stdoutSha256": "43c2e032953ec9de4d93360258c1f7e6d7bcbfb38a5b384ff8bfc204b2604a01",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "traceFile": "logs/strict-validation.strace",
+        "traceObservations": [],
+        "timedOut": false,
+        "outputExceeded": false
+      },
+      {
+        "label": "impact",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/logs/impact.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "impact",
+          "--id",
+          "IF-RESERVE",
+          "--direction",
+          "both",
+          "--depth",
+          "1",
+          "--format",
+          "json"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 12325,
+        "stdoutSha256": "da1f7d3c349cd42848a7d21fa389961512b106d4813eaaab5713346a4054707e",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "traceFile": "logs/impact.strace",
+        "traceObservations": [],
+        "timedOut": false,
+        "outputExceeded": false
+      },
+      {
+        "label": "snapshot-build",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/logs/snapshot-build.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "site",
+          "build",
+          "--format",
+          "snapshot",
+          "--out",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/architecture-snapshot.html"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 415,
+        "stdoutSha256": "3635c6d3210f77d478ac7b94c3efc00ff72a822e0b7faeea0b2371c8ed394611",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "traceFile": "logs/snapshot-build.strace",
+        "traceObservations": [],
+        "timedOut": false,
+        "outputExceeded": false
+      },
+      {
+        "label": "upgrade-dry-run",
+        "executable": "/usr/bin/strace",
+        "argv": [
+          "-f",
+          "-qq",
+          "-s",
+          "0",
+          "-e",
+          "trace=execve,socket,socketpair,connect,send,sendto,sendmsg,sendmmsg,read,readv,recvfrom,recvmsg,recvmmsg,write,writev,close,dup,dup2,dup3,fcntl",
+          "-o",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/logs/upgrade-dry-run.strace",
+          "/usr/bin/node",
+          "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+          "upgrade",
+          "--dry-run",
+          "--format",
+          "json"
+        ],
+        "cwd": "/dev/shm/arcshape-133-installed-runtime-main637-22JLu3/plain-adopter",
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 13556,
+        "stdoutSha256": "8ddd548c128e23d89afc2b803359d24a77ea3a315145c647396a4c062570a014",
+        "stderrBytes": 0,
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "traceFile": "logs/upgrade-dry-run.strace",
+        "traceObservations": [],
+        "timedOut": false,
+        "outputExceeded": false
+      }
+    ],
+    "networkObservation": "No AF_INET/AF_INET6 socket, network syscall, or tracked internet-socket read/write was observed in the configured trace set. The classifier is scoped to IPv4/IPv6; AF_UNIX and AF_NETLINK operations are disclosed as outside that external-network classification and may appear in raw traces."
+  },
+  "limitation": "The /dev/shm tmpfs adopter is an ordinary functional/network-observation fixture, not a reference-performance host or OS-matrix qualification. ProductShape and remote services are not configured.",
+  "durablePrivateEvidence": {
+    "directory": "/home/juan/.cache/arcshape-133-context-root/standalone-network-main-63710423/receipt-main637-22JLu3",
+    "artifacts": [
+      {
+        "path": "summary.json",
+        "bytes": 46653,
+        "sha256": "d7eb8de578d069dc55205364516542426db622768a089d50c643e2a9d6166fbf"
+      },
+      {
+        "path": "f-core-fixture-projection.json",
+        "bytes": 25736,
+        "sha256": "74d8f3cb16c96c9e845dad63a255a7a65808dcc1f2174e593e79463d47555b06"
+      },
+      {
+        "path": "command-records.json",
+        "bytes": 14887,
+        "sha256": "0b0773b3802c0900efe99786381a3f7097b9657597a63647e10e77a0b13f3b2a"
+      },
+      {
+        "path": "execution.stdout",
+        "bytes": 9445,
+        "sha256": "b994e34b060b475d99ac81ab45c980c1531795424680d001ea608237278c3536"
+      },
+      {
+        "path": "execution.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "pack-receipt.json",
+        "bytes": 213,
+        "sha256": "b941d5fd095e05391064d745d4898231c6b39ec550535a3201024516038dcda0"
+      },
+      {
+        "path": "npm-pack.json",
+        "bytes": 70867,
+        "sha256": "5d189693b498399f85d7d76cfcd1c4641d838e36868d5d89e93c4528623d44a9"
+      },
+      {
+        "path": "logs/artifacts-list.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "logs/artifacts-list.stdout",
+        "bytes": 751,
+        "sha256": "e562a73941547a24c743a34991fce68ddf2b2bf7bba816d7878b79a88939105c"
+      },
+      {
+        "path": "logs/artifacts-list.strace",
+        "bytes": 60421,
+        "sha256": "e24757dd4d8197dca62270b61a93ee3cdc952bae7d7a1a431bf2910033f48657"
+      },
+      {
+        "path": "logs/artifacts-show.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "logs/artifacts-show.stdout",
+        "bytes": 1500,
+        "sha256": "fbb3ce389f45df7e85bc3dc374ede4ee6aa9bb2e3483d88f14f79757b4565bb7"
+      },
+      {
+        "path": "logs/artifacts-show.strace",
+        "bytes": 60470,
+        "sha256": "4d35345f742dc6a509170a0787fa29971662dca75aeeb2c0cf6e51bceab7f566"
+      },
+      {
+        "path": "logs/decision-context.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "logs/decision-context.stdout",
+        "bytes": 15255,
+        "sha256": "5aa0ecefa1ca4d964fd702cc678ccd486c5d9ed111541d0b6f6b48dd6dd4eab6"
+      },
+      {
+        "path": "logs/decision-context.strace",
+        "bytes": 60511,
+        "sha256": "8a45c94fd66955ab16be09306dbcaaaef77fb98ef50c652e9d910fc8d5b993d7"
+      },
+      {
+        "path": "logs/extract-exact-archive-package.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "logs/extract-exact-archive-package.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "logs/impact.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "logs/impact.stdout",
+        "bytes": 12325,
+        "sha256": "da1f7d3c349cd42848a7d21fa389961512b106d4813eaaab5713346a4054707e"
+      },
+      {
+        "path": "logs/impact.strace",
+        "bytes": 63021,
+        "sha256": "8c5436418d784b6d16043d59dd792e8d8df173a5ce6e345996b731fc9ae7880a"
+      },
+      {
+        "path": "logs/index.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "logs/index.stdout",
+        "bytes": 127,
+        "sha256": "ef3915537f30dbd13a1d6fdc7cd974b6c47b4ef4ce3c6b4c766c082becda3fee"
+      },
+      {
+        "path": "logs/index.strace",
+        "bytes": 77005,
+        "sha256": "23175c663455278bb4c1d14e6fde7e986a87d8361699690aa617014c2f05f87d"
+      },
+      {
+        "path": "logs/init-cli-only.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "logs/init-cli-only.stdout",
+        "bytes": 1645,
+        "sha256": "df35b57e83c16c18d1c6545fd7068ce97af375954f32de0e9886b1649f37670a"
+      },
+      {
+        "path": "logs/init-cli-only.strace",
+        "bytes": 35914,
+        "sha256": "754b5b97164013c0f2d399f7b10edf6e5777ca3399afa17281cf6c706fee7f46"
+      },
+      {
+        "path": "logs/native-citation-create.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "logs/native-citation-create.stdout",
+        "bytes": 837,
+        "sha256": "82ba558264a95d3d142a4ee1701bfc92f266c07a0753e9870be86d6417579666"
+      },
+      {
+        "path": "logs/native-citation-create.strace",
+        "bytes": 1085467,
+        "sha256": "febc111b40d833dce98a8db25e85a9e631ba4e02e495f5f1e44ea04f3c15b4b4"
+      },
+      {
+        "path": "logs/native-citations.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "logs/native-citations.stdout",
+        "bytes": 3401,
+        "sha256": "77c5323b3a7ce1511fd93115bea8846398b0b8b97cb1eea7371534b1a2163758"
+      },
+      {
+        "path": "logs/native-citations.strace",
+        "bytes": 1346810,
+        "sha256": "6a1c48763774ec53aff9db6980dc96ffdb1f022c8d10cc04b5418765ec41828b"
+      },
+      {
+        "path": "logs/offline-npm-ci.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "logs/offline-npm-ci.stdout",
+        "bytes": 26,
+        "sha256": "ad94fba3dc703246dc73d461e4b92ce5bd94452408c405aa8a2279128039363e"
+      },
+      {
+        "path": "logs/offline-npm-ci.strace",
+        "bytes": 6748296,
+        "sha256": "0072c92453f896bc5bc65e4dc07451c496dcbd1c6c3fbe3bb6086ac18506c8a6"
+      },
+      {
+        "path": "logs/snapshot-build.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "logs/snapshot-build.stdout",
+        "bytes": 415,
+        "sha256": "3635c6d3210f77d478ac7b94c3efc00ff72a822e0b7faeea0b2371c8ed394611"
+      },
+      {
+        "path": "logs/snapshot-build.strace",
+        "bytes": 1675242,
+        "sha256": "f33dec69dfae7725b2fddbde1a5c1afb3b0b3afaa9c088217b2f4d3fd023c165"
+      },
+      {
+        "path": "logs/strict-validation.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "logs/strict-validation.stdout",
+        "bytes": 8140,
+        "sha256": "43c2e032953ec9de4d93360258c1f7e6d7bcbfb38a5b384ff8bfc204b2604a01"
+      },
+      {
+        "path": "logs/strict-validation.strace",
+        "bytes": 2480485,
+        "sha256": "3f0421871dc853b19abede179448ed5e0f2a4c04181bcce77e259c2b1636a4b4"
+      },
+      {
+        "path": "logs/upgrade-dry-run.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "logs/upgrade-dry-run.stdout",
+        "bytes": 13556,
+        "sha256": "8ddd548c128e23d89afc2b803359d24a77ea3a315145c647396a4c062570a014"
+      },
+      {
+        "path": "logs/upgrade-dry-run.strace",
+        "bytes": 938037,
+        "sha256": "49ff409569af24e92f9a1c21ee569b36f08e25f6aa24fe1bc91f9f07864802f3"
+      }
+    ]
+  }
+}

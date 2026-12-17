@@ -1,0 +1,14 @@
+
+> test
+> vitest run tests/export-compatibility-packed.test.mjs --maxWorkers=1 -t publishes a standalone installed artifact without ProductShape
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-142-provider-states/arcshape
+
+[packed-export package] {"name":"@arcshape/cli","version":"0.4.0","shasum":"cb62a1f2cac1bf3a518c3b0813c486c77727518b","integrity":"sha512-u4MLSLoT6pwJPyKWo+NBch0sKp9fYz2ePoO+dV4ZUmeSiPwDAwAyUw42fcWO6UFrgcpHo104ELnsUH19gN7o3Q==","size":1094159,"platform":"linux","architecture":"x64","node":"v22.22.1"}
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 21 skipped (22)
+   Start at  08:22:56
+   Duration  95.49s (transform 1.58s, setup 0ms, import 1.68s, tests 93.21s, environment 0ms)
+

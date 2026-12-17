@@ -1,0 +1,1 @@
+GITHUB_ACTIONS=true PUPPETEER_SKIP_DOWNLOAD=true LD_LIBRARY_PATH=/home/juan/.cache/arcshape-browser-libs/extracted/usr/lib/x86_64-linux-gnu npm test -- tests/export-compatibility-packed.test.mjs --maxWorkers=1 -t 'publishes a standalone installed artifact without ProductShape'
