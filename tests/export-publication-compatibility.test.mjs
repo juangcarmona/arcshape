@@ -10,12 +10,14 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCanonicalExportProjection } from "../packages/cli/src/arc42-site/export-projection.mjs";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 import { sourceUnitKey } from "../packages/cli/src/arc42-site/publication.mjs";
+import { runConfluenceSync } from "../packages/cli/src/bin/confluence.mjs";
+import { runSync } from "../packages/cli/src/bin/sync.mjs";
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const tempRoots = [];
@@ -133,6 +135,236 @@ describe("publication source compatibility", () => {
       sectionReadme("01", "Ordinary section narrative is preserved."),
     );
     expect(await readFile(join(root, typedSource))).toEqual(typedBytes);
+  }, 30_000);
+
+  it("keeps canonical export scope and provenance aligned across Obsidian and Confluence", async () => {
+    const root = await fixtureRoot("arcshape-export-sync-scope-");
+    const originalCwd = process.cwd();
+    const originalEmail = process.env.CONFLUENCE_EMAIL;
+    const originalToken = process.env.CONFLUENCE_API_TOKEN;
+    const sourcePath = "docs/architecture/01-section-01/README.md";
+    const targetPath = "docs/architecture/05-section-05/CTX-CURRENT.md";
+    const diagramPath = "docs/architecture/08-section-08/diagram-gallery.md";
+    const appendixPath = "docs/architecture/appendix/CTX-APPENDIX.md";
+    const targetBytes = Buffer.from(contextArtifact("CTX-CURRENT", "05"));
+    const digest = computeArchitectureDigestV1(targetBytes);
+    const authoredBytes = Buffer.from(
+      sectionReadme(
+        "01",
+        `Current architecture remains readable.\n\n<script>alert(1)</script>\n\n[Current interface](<../05-section-05/CTX-CURRENT.md>)\n<!-- arcshape:cite id="CTX-CURRENT" hash="${digest}" -->`,
+      ),
+    );
+    const nativeJsonBytes = await readFile(
+      join(repository, "tests/fixtures/native-diagrams/workflow.json"),
+    );
+    const diagramBytes = Buffer.from(
+      "# Diagram gallery\n\n```archify\n" +
+        nativeJsonBytes.toString("utf8") +
+        "\n```\n\n```mermaid\nflowchart LR\n  A[Fixture Mermaid] --> B[Published]\n```\n",
+    );
+    expect(diagramBytes.includes(nativeJsonBytes)).toBe(true);
+    let page = {
+      id: "page1",
+      title: "Architecture fixture",
+      status: "current",
+      version: { number: 1 },
+      body: { storage: { value: "<p></p>" } },
+    };
+    let fetchCalls = 0;
+    const output = vi
+      .spyOn(process.stdout, "write")
+      .mockImplementation(() => true);
+
+    try {
+      process.chdir(root);
+      process.env.CONFLUENCE_EMAIL = "fixture@example.invalid";
+      process.env.CONFLUENCE_API_TOKEN = "fixture-token";
+      await writeFile(join(root, sourcePath), authoredBytes);
+      await writeFile(join(root, targetPath), targetBytes);
+      await writeFile(join(root, diagramPath), diagramBytes);
+      await writeFile(
+        join(root, "docs/architecture/01-section-01/CTX-PROPOSED.md"),
+        contextArtifact("CTX-PROPOSED", "01", {
+          status: "proposed",
+          body: "PROPOSED_PRIVATE_SENTINEL",
+        }),
+      );
+      await mkdir(join(root, ".arcshape/cache"), { recursive: true });
+      await writeFile(
+        join(root, ".arcshape/cache/private.md"),
+        "CACHE_PRIVATE_SENTINEL\n",
+      );
+
+      vi.stubGlobal("fetch", async (_input, init = {}) => {
+        fetchCalls += 1;
+        if (init.method === "PUT") {
+          const request = JSON.parse(init.body);
+          page.version.number = request.version.number;
+          page.body.storage.value = request.body.value;
+        }
+        return new Response(JSON.stringify(page), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      });
+
+      const vault = join(root, "vault");
+      await mkdir(vault);
+      const firstVaultSync = await runSync(["obsidian", "--vault", vault]);
+      expect(firstVaultSync.exitCode).toBe(0);
+      const vaultTarget = join(vault, "Architecture", basename(root));
+      const vaultManifestPath = join(vaultTarget, ".arcshape-sync.json");
+      const firstManifest = JSON.parse(
+        await readFile(vaultManifestPath, "utf8"),
+      );
+      const firstFingerprint = firstManifest.provenance.sourceFingerprint;
+      expect(Object.keys(firstManifest.files)).not.toContain(
+        "01-section-01/CTX-PROPOSED.md",
+      );
+      expect(
+        Object.keys(firstManifest.files).some((path) => path.includes("cache")),
+      ).toBe(false);
+      expect(firstManifest.provenance.mappings).toContainEqual(
+        expect.objectContaining({
+          source: targetPath,
+          identity: "arcshape:CTX-CURRENT",
+        }),
+      );
+      expect(
+        await readFile(join(vaultTarget, "01-section-01/README.md")),
+      ).toEqual(authoredBytes);
+      expect(
+        await readFile(join(vaultTarget, "05-section-05/CTX-CURRENT.md")),
+      ).toEqual(targetBytes);
+      expect(
+        await readFile(join(vaultTarget, "08-section-08/diagram-gallery.md")),
+      ).toEqual(diagramBytes);
+      const vaultProvenance = await readFile(
+        join(vaultTarget, "_arcshape-provenance.md"),
+        "utf8",
+      );
+      expect(vaultProvenance).toContain("current / navigation current");
+      expect(vaultProvenance).not.toContain("PROPOSED_PRIVATE_SENTINEL");
+      expect(vaultProvenance).not.toContain("CACHE_PRIVATE_SENTINEL");
+
+      const confluence = await runConfluenceSync({
+        baseUrl: "https://example.atlassian.net/wiki",
+        pageId: "page1",
+      });
+      expect(confluence.exitCode).toBe(0);
+      const confluenceManifest = JSON.parse(
+        await readFile(
+          join(root, ".arcshape/confluence-sync/page1.json"),
+          "utf8",
+        ),
+      );
+      expect(confluenceManifest.provenance.sourceFingerprint).toBe(
+        firstFingerprint,
+      );
+      const confluenceHtml = page.body.storage.value;
+      expect(confluenceHtml).toContain("Current interface");
+      expect(confluenceHtml).toContain("current / navigation current");
+      expect(confluenceHtml).not.toContain("<!-- arcshape:cite");
+      expect(confluenceHtml).not.toContain("<script");
+      expect(confluenceHtml).not.toContain("PROPOSED_PRIVATE_SENTINEL");
+      expect(confluenceHtml).not.toContain("CACHE_PRIVATE_SENTINEL");
+      expect(confluenceHtml).toContain("diagram_type");
+      expect(confluenceHtml).toContain("workflow");
+      expect(confluenceHtml).toContain(
+        "Native and Mermaid source documents remain readable references",
+      );
+      expect(await readFile(join(root, sourcePath))).toEqual(authoredBytes);
+      expect(await readFile(join(root, diagramPath))).toEqual(diagramBytes);
+
+      const cachePath = ".arcshape/cache/private.md";
+      const vaultManifestBeforeBlockedInclude =
+        await readFile(vaultManifestPath);
+      const vaultProvenanceBeforeBlockedInclude = await readFile(
+        join(vaultTarget, "_arcshape-provenance.md"),
+      );
+      const blockedVaultInclude = await runSync([
+        "obsidian",
+        "--vault",
+        vault,
+        "--include",
+        cachePath,
+      ]);
+      expect(blockedVaultInclude.exitCode).toBe(1);
+      expect(blockedVaultInclude.result.conflicts).toContainEqual(
+        expect.objectContaining({
+          path: cachePath,
+          reason: expect.stringContaining("explicit include is blocked"),
+        }),
+      );
+      expect(await readFile(vaultManifestPath)).toEqual(
+        vaultManifestBeforeBlockedInclude,
+      );
+      expect(
+        await readFile(join(vaultTarget, "_arcshape-provenance.md")),
+      ).toEqual(vaultProvenanceBeforeBlockedInclude);
+      const confluenceManifestPath = join(
+        root,
+        ".arcshape/confluence-sync/page1.json",
+      );
+      const confluenceManifestBeforeBlockedInclude = await readFile(
+        confluenceManifestPath,
+      );
+      const blockedConfluenceInclude = await runConfluenceSync({
+        baseUrl: "https://example.atlassian.net/wiki",
+        pageId: "page1",
+        include: [cachePath],
+      });
+      expect(blockedConfluenceInclude.exitCode).toBe(1);
+      expect(blockedConfluenceInclude.result.action).toBe("conflict");
+      expect(blockedConfluenceInclude.result.includeSelections).toContainEqual(
+        expect.objectContaining({ path: cachePath, state: "blocked" }),
+      );
+      expect(fetchCalls).toBe(3);
+      expect(await readFile(confluenceManifestPath)).toEqual(
+        confluenceManifestBeforeBlockedInclude,
+      );
+
+      await mkdir(dirname(join(root, appendixPath)), { recursive: true });
+      const appendixBytes = Buffer.from(contextArtifact("CTX-APPENDIX", "01"));
+      await writeFile(join(root, appendixPath), appendixBytes);
+      const expandedVaultSync = await runSync(["obsidian", "--vault", vault]);
+      expect(expandedVaultSync.exitCode).toBe(0);
+      const expandedManifest = JSON.parse(
+        await readFile(vaultManifestPath, "utf8"),
+      );
+      expect(expandedManifest.provenance.sourceFingerprint).not.toBe(
+        firstFingerprint,
+      );
+      expect(expandedManifest.provenance.mappings).toContainEqual(
+        expect.objectContaining({
+          source: appendixPath,
+          identity: "arcshape:CTX-APPENDIX",
+        }),
+      );
+      expect(
+        await readFile(join(vaultTarget, "appendix/CTX-APPENDIX.md")),
+      ).toEqual(appendixBytes);
+      expect(await readFile(join(root, sourcePath))).toEqual(authoredBytes);
+      expect(await readFile(join(root, targetPath))).toEqual(targetBytes);
+      expect(await readFile(join(root, diagramPath))).toEqual(diagramBytes);
+      await expect(
+        runConfluenceSync({
+          baseUrl: "https://example.atlassian.net/wiki",
+          pageId: "page1",
+        }),
+      ).rejects.toThrow(
+        `${appendixPath}: typed source is in the shared inventory but is not supported by this reader layout`,
+      );
+      expect(fetchCalls).toBe(3);
+    } finally {
+      process.chdir(originalCwd);
+      if (originalEmail === undefined) delete process.env.CONFLUENCE_EMAIL;
+      else process.env.CONFLUENCE_EMAIL = originalEmail;
+      if (originalToken === undefined) delete process.env.CONFLUENCE_API_TOKEN;
+      else process.env.CONFLUENCE_API_TOKEN = originalToken;
+      vi.unstubAllGlobals();
+      output.mockRestore();
+    }
   }, 30_000);
 
   it("maps an outside-layout typed source in export and reports the reader limitation", async () => {

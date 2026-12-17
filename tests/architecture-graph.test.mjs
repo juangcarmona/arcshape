@@ -7,6 +7,7 @@ import { syncBuiltinESMExports } from "node:module";
 import fsPromises from "node:fs/promises";
 import {
   cp,
+  lstat,
   mkdtemp,
   mkdir,
   open,
@@ -2185,12 +2186,32 @@ describe("architecture graph inventory and index", () => {
     const replacementPath = `${architecturePath}.replacement`;
     const cacheDirectory = join(root, ".arcshape/cache");
     const cachePath = join(cacheDirectory, "index-v2.json");
+    const replacementIdentityObservations = [];
+    const fileIdentity = async (path) => {
+      const numeric = await lstat(path);
+      const bigint = await lstat(path, { bigint: true });
+      return {
+        dev: numeric.dev,
+        devIsSafeInteger: Number.isSafeInteger(numeric.dev),
+        ino: numeric.ino,
+        inoIsSafeInteger: Number.isSafeInteger(numeric.ino),
+        bigintDev: bigint.dev.toString(),
+        bigintIno: bigint.ino.toString(),
+      };
+    };
     const replaceSource = async (revision) => {
       await writeFile(
         replacementPath,
         `${block("a")}Atomic replacement ${revision}.\n`,
       );
+      const identity = {
+        revision,
+        sourceBeforeRename: await fileIdentity(architecturePath),
+        replacementBeforeRename: await fileIdentity(replacementPath),
+      };
       await rename(replacementPath, architecturePath);
+      identity.sourceAfterRename = await fileIdentity(architecturePath);
+      replacementIdentityObservations.push(identity);
     };
     const mutationErrorDetails = (error) => ({
       code: typeof error?.code === "string" ? error.code.slice(0, 80) : null,
@@ -2236,6 +2257,7 @@ describe("architecture graph inventory and index", () => {
         attempts: replacementAttempts,
         completed: replacementCount,
         errors: replacementErrors,
+        identity: replacementIdentityObservations[0],
         sourceBytes: replacementBytes.length,
         sourceDigest: `sha256:${createHash("sha256").update(replacementBytes).digest("hex")}`,
       };
@@ -2315,12 +2337,28 @@ describe("architecture graph inventory and index", () => {
         () => runArchitectureIndex([], { root }),
       );
       const exhaustedSourceBytes = await readFile(architecturePath);
+      const exhaustedCacheBytes = await readFile(cachePath).catch(() => null);
+      const exhaustedCacheFiles = await cacheFiles();
       const exhaustedMutationObservation = {
         attempts: repeatedReplacementAttempts,
         completed: repeatedReplacements,
         errors: repeatedReplacementErrors,
+        exitCode: exhausted.exitCode,
+        diagnostics: exhausted.diagnostics,
+        selectedOpens: repeatedSelectedOpens,
+        selectedReads: repeatedSelectedReads,
+        replacementIdentities: replacementIdentityObservations.slice(1),
         sourceBytes: exhaustedSourceBytes.length,
         sourceDigest: `sha256:${createHash("sha256").update(exhaustedSourceBytes).digest("hex")}`,
+        cache: {
+          bytes: exhaustedCacheBytes?.length ?? null,
+          digest: exhaustedCacheBytes
+            ? `sha256:${createHash("sha256").update(exhaustedCacheBytes).digest("hex")}`
+            : null,
+          matchesRetriedCache:
+            exhaustedCacheBytes?.equals(retriedCache) ?? false,
+          files: exhaustedCacheFiles,
+        },
       };
       expect(
         repeatedReplacementErrors,
