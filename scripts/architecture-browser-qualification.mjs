@@ -1658,39 +1658,7 @@ try {
             document.removeEventListener(eventName, onEvent, true);
             resolveSample(result);
           };
-          const observeFocusCompletion = (current, includeDetails = false) => {
-            const active = document.activeElement;
-            const activeIsExplorerNode = Boolean(
-              active?.matches(".explorer-node"),
-            );
-            const activeNodeId = active?.dataset?.id ?? null;
-            const previewClassPresent = Boolean(
-              current?.classList.contains("is-preview"),
-            );
-            if (
-              !includeDetails &&
-              !(
-                activeIsExplorerNode &&
-                activeNodeId === targetId &&
-                previewClassPresent
-              )
-            )
-              return false;
-            const activeRect = active?.querySelector("rect") ?? null;
-            const strokeWidth = activeRect
-              ? getComputedStyle(activeRect).strokeWidth
-              : null;
-            if (!includeDetails && (!activeRect || strokeWidth !== "3px"))
-              return false;
-            const focusCueSatisfied = Boolean(
-              activeIsExplorerNode &&
-              activeNodeId === targetId &&
-              previewClassPresent &&
-              activeRect &&
-              strokeWidth === "3px",
-            );
-            if (!includeDetails && !focusCueSatisfied) return false;
-
+          const focusTargetVisible = (current, details = null) => {
             const nodeRect = current?.getBoundingClientRect() ?? null;
             const svgRect =
               current?.closest("svg")?.getBoundingClientRect() ?? null;
@@ -1757,19 +1725,10 @@ try {
               fullyContained && hitTestX !== null && hitTestY !== null
                 ? document.elementFromPoint(hitTestX, hitTestY)
                 : null;
-            const hitNode = hit?.closest?.(".explorer-node") ?? null;
             const hitTestWithinTarget = Boolean(hit && current?.contains(hit));
-            const completionSatisfied = Boolean(
-              focusCueSatisfied && fullyContained && hitTestWithinTarget,
-            );
-            if (!includeDetails) return completionSatisfied;
-            return {
-              expectedTargetId: targetId,
-              activeNodeId,
-              activeIsExplorerNode,
-              previewClassPresent,
-              strokeWidth,
-              visibilityHitTest: {
+            if (details) {
+              const hitNode = hit?.closest?.(".explorer-node") ?? null;
+              details.visibilityHitTest = {
                 targetFound: Boolean(current),
                 viewportBounds: {
                   left: 0,
@@ -1803,7 +1762,44 @@ try {
                     : { x: hitTestX, y: hitTestY },
                 hitNodeId: hitNode?.dataset?.id ?? null,
                 hitTestWithinTarget,
-              },
+              };
+            }
+            return Boolean(fullyContained && hitTestWithinTarget);
+          };
+          const observeFocusCompletionAtTimeout = () => {
+            const current = [
+              ...document.querySelectorAll(".explorer-node"),
+            ].find((item) => item.dataset.id === targetId);
+            const active = document.activeElement;
+            const activeIsExplorerNode = Boolean(
+              active?.matches(".explorer-node"),
+            );
+            const activeNodeId = active?.dataset?.id ?? null;
+            const previewClassPresent = Boolean(
+              current?.classList.contains("is-preview"),
+            );
+            const activeRect = active?.querySelector("rect") ?? null;
+            const strokeWidth = activeRect
+              ? getComputedStyle(activeRect).strokeWidth
+              : null;
+            const visibilityHitTest = {};
+            const visible = focusTargetVisible(current, visibilityHitTest);
+            const completionSatisfied = Boolean(
+              activeIsExplorerNode &&
+              activeNodeId === targetId &&
+              previewClassPresent &&
+              activeRect &&
+              strokeWidth === "3px" &&
+              visible,
+            );
+            return {
+              observationMoment: "timeout-callback",
+              expectedTargetId: targetId,
+              activeNodeId,
+              activeIsExplorerNode,
+              previewClassPresent,
+              strokeWidth,
+              visibilityHitTest,
               completionSatisfied,
             };
           };
@@ -1839,7 +1835,14 @@ try {
                 metric === "hover"
                   ? current?.classList.contains("is-preview")
                   : metric === "focus"
-                    ? observeFocusCompletion(current)
+                    ? document.activeElement?.matches(".explorer-node") &&
+                      document.activeElement.dataset.id === targetId &&
+                      current?.classList.contains("is-preview") &&
+                      Boolean(document.activeElement.querySelector("rect")) &&
+                      getComputedStyle(
+                        document.activeElement.querySelector("rect"),
+                      ).strokeWidth === "3px" &&
+                      focusTargetVisible(current)
                     : detail
                         ?.querySelector(".detail-id")
                         ?.textContent.trim() === targetId &&
@@ -1901,12 +1904,7 @@ try {
                           sourceMatched:
                             observedArrowRight?.sourceNodeId === sourceId,
                         },
-                        completion: observeFocusCompletion(
-                          [...document.querySelectorAll(".explorer-node")].find(
-                            (item) => item.dataset.id === targetId,
-                          ) ?? null,
-                          true,
-                        ),
+                        completion: observeFocusCompletionAtTimeout(),
                       },
                     }
                   : {}),
