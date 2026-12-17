@@ -1,0 +1,307 @@
+{
+  "valid": true,
+  "docs": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-O5itCi/ac5-route/docs/architecture",
+  "sections": 12,
+  "title": "Architecture Documentation",
+  "diagnostics": [],
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "strict",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 25,
+        "edges": 88
+      }
+    },
+    "structure": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "links": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "empty",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "consumers": [
+          "docs/architecture/01-introduction-and-goals/f-core/CTX-reservation.md",
+          "docs/architecture/01-introduction-and-goals/f-core/STK-household.md",
+          "docs/architecture/01-introduction-and-goals/README.md",
+          "docs/architecture/02-constraints/f-core/CONSTRAINT-idempotency.md",
+          "docs/architecture/02-constraints/README.md",
+          "docs/architecture/03-context-and-scope/README.md",
+          "docs/architecture/04-solution-strategy/f-core/SOL-idempotency.md",
+          "docs/architecture/04-solution-strategy/README.md",
+          "docs/architecture/05-building-block-view/f-core/BLK-platform.md",
+          "docs/architecture/05-building-block-view/f-core/BLK-reservation.md",
+          "docs/architecture/05-building-block-view/f-core/CONN-reservation.md",
+          "docs/architecture/05-building-block-view/f-core/IF-RESERVE.md",
+          "docs/architecture/05-building-block-view/f-core/PTN-client.md",
+          "docs/architecture/05-building-block-view/f-core/VIEW-structure.md",
+          "docs/architecture/05-building-block-view/README.md",
+          "docs/architecture/06-runtime-view/f-core/RUN-retry.md",
+          "docs/architecture/06-runtime-view/f-core/VIEW-runtime.md",
+          "docs/architecture/06-runtime-view/README.md",
+          "docs/architecture/07-deployment-view/f-core/DEP-reservation.md",
+          "docs/architecture/07-deployment-view/f-core/ENV-production.md",
+          "docs/architecture/07-deployment-view/f-core/NODE-app.md",
+          "docs/architecture/07-deployment-view/f-core/VIEW-deployment.md",
+          "docs/architecture/07-deployment-view/README.md",
+          "docs/architecture/08-crosscutting-concepts/f-core/CONCEPT-analytics.md",
+          "docs/architecture/08-crosscutting-concepts/f-core/CONCEPT-idempotency.md",
+          "docs/architecture/08-crosscutting-concepts/README.md",
+          "docs/architecture/09-architecture-decisions/f-core/ADR-0000.md",
+          "docs/architecture/09-architecture-decisions/f-core/ADR-0001.md",
+          "docs/architecture/09-architecture-decisions/f-core/ADR-0002.md",
+          "docs/architecture/09-architecture-decisions/README.md",
+          "docs/architecture/10-quality-requirements/f-core/QSC-reservation.md",
+          "docs/architecture/10-quality-requirements/README.md",
+          "docs/architecture/11-risks-and-technical-debt/f-core/DEBT-retry-window.md",
+          "docs/architecture/11-risks-and-technical-debt/f-core/RISK-reservation.md",
+          "docs/architecture/11-risks-and-technical-debt/README.md",
+          "docs/architecture/12-glossary/f-core/TERM-idempotency.md",
+          "docs/architecture/12-glossary/README.md",
+          "docs/architecture/README.md",
+          "docs/proposals/native-proposal.md"
+        ],
+        "consumerCount": 39,
+        "citationCount": 0,
+        "empty": true,
+        "counts": {
+          "current": 0,
+          "stale": 0,
+          "missing": 0,
+          "malformed": 0,
+          "unsupported": 0,
+          "unavailable": 0
+        },
+        "baseObservation": {
+          "asOf": "base-filesystem-snapshot",
+          "counts": {
+            "current": 0,
+            "stale": 0,
+            "missing": 0,
+            "malformed": 0,
+            "unsupported": 0,
+            "unavailable": 0
+          },
+          "citationCount": 0
+        }
+      }
+    },
+    "proposal": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "directory": "docs/proposals",
+        "files": 1,
+        "removals": 0
+      }
+    },
+    "proposalCitations": {
+      "status": "empty",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "consumers": [
+          "docs/architecture/01-introduction-and-goals/f-core/CTX-reservation.md",
+          "docs/architecture/01-introduction-and-goals/f-core/STK-household.md",
+          "docs/architecture/01-introduction-and-goals/README.md",
+          "docs/architecture/02-constraints/f-core/CONSTRAINT-idempotency.md",
+          "docs/architecture/02-constraints/README.md",
+          "docs/architecture/03-context-and-scope/README.md",
+          "docs/architecture/04-solution-strategy/f-core/SOL-idempotency.md",
+          "docs/architecture/04-solution-strategy/README.md",
+          "docs/architecture/05-building-block-view/f-core/BLK-platform.md",
+          "docs/architecture/05-building-block-view/f-core/BLK-reservation.md",
+          "docs/architecture/05-building-block-view/f-core/CONN-reservation.md",
+          "docs/architecture/05-building-block-view/f-core/IF-RESERVE.md",
+          "docs/architecture/05-building-block-view/f-core/PTN-client.md",
+          "docs/architecture/05-building-block-view/f-core/VIEW-structure.md",
+          "docs/architecture/05-building-block-view/README.md",
+          "docs/architecture/06-runtime-view/f-core/RUN-retry.md",
+          "docs/architecture/06-runtime-view/f-core/VIEW-runtime.md",
+          "docs/architecture/06-runtime-view/README.md",
+          "docs/architecture/07-deployment-view/f-core/DEP-reservation.md",
+          "docs/architecture/07-deployment-view/f-core/ENV-production.md",
+          "docs/architecture/07-deployment-view/f-core/NODE-app.md",
+          "docs/architecture/07-deployment-view/f-core/VIEW-deployment.md",
+          "docs/architecture/07-deployment-view/README.md",
+          "docs/architecture/08-crosscutting-concepts/f-core/CONCEPT-analytics.md",
+          "docs/architecture/08-crosscutting-concepts/f-core/CONCEPT-idempotency.md",
+          "docs/architecture/08-crosscutting-concepts/README.md",
+          "docs/architecture/09-architecture-decisions/f-core/ADR-0000.md",
+          "docs/architecture/09-architecture-decisions/f-core/ADR-0001.md",
+          "docs/architecture/09-architecture-decisions/f-core/ADR-0002.md",
+          "docs/architecture/09-architecture-decisions/README.md",
+          "docs/architecture/10-quality-requirements/f-core/QSC-reservation.md",
+          "docs/architecture/10-quality-requirements/README.md",
+          "docs/architecture/11-risks-and-technical-debt/f-core/DEBT-retry-window.md",
+          "docs/architecture/11-risks-and-technical-debt/f-core/RISK-reservation.md",
+          "docs/architecture/11-risks-and-technical-debt/README.md",
+          "docs/architecture/12-glossary/f-core/TERM-idempotency.md",
+          "docs/architecture/12-glossary/README.md",
+          "docs/architecture/README.md",
+          "docs/proposals/native-proposal.md"
+        ],
+        "consumerCount": 39,
+        "citationCount": 0,
+        "empty": true,
+        "counts": {
+          "current": 0,
+          "stale": 0,
+          "missing": 0,
+          "malformed": 0,
+          "unsupported": 0,
+          "unavailable": 0
+        }
+      }
+    },
+    "productCitations": {
+      "status": "not-applicable",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "liveConsumers": 0,
+        "typedBindings": 0
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "legacy-default",
+      "expectedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "observedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 25,
+      "edges": 88
+    },
+    "nativeCitations": {
+      "consumers": [
+        "docs/architecture/01-introduction-and-goals/f-core/CTX-reservation.md",
+        "docs/architecture/01-introduction-and-goals/f-core/STK-household.md",
+        "docs/architecture/01-introduction-and-goals/README.md",
+        "docs/architecture/02-constraints/f-core/CONSTRAINT-idempotency.md",
+        "docs/architecture/02-constraints/README.md",
+        "docs/architecture/03-context-and-scope/README.md",
+        "docs/architecture/04-solution-strategy/f-core/SOL-idempotency.md",
+        "docs/architecture/04-solution-strategy/README.md",
+        "docs/architecture/05-building-block-view/f-core/BLK-platform.md",
+        "docs/architecture/05-building-block-view/f-core/BLK-reservation.md",
+        "docs/architecture/05-building-block-view/f-core/CONN-reservation.md",
+        "docs/architecture/05-building-block-view/f-core/IF-RESERVE.md",
+        "docs/architecture/05-building-block-view/f-core/PTN-client.md",
+        "docs/architecture/05-building-block-view/f-core/VIEW-structure.md",
+        "docs/architecture/05-building-block-view/README.md",
+        "docs/architecture/06-runtime-view/f-core/RUN-retry.md",
+        "docs/architecture/06-runtime-view/f-core/VIEW-runtime.md",
+        "docs/architecture/06-runtime-view/README.md",
+        "docs/architecture/07-deployment-view/f-core/DEP-reservation.md",
+        "docs/architecture/07-deployment-view/f-core/ENV-production.md",
+        "docs/architecture/07-deployment-view/f-core/NODE-app.md",
+        "docs/architecture/07-deployment-view/f-core/VIEW-deployment.md",
+        "docs/architecture/07-deployment-view/README.md",
+        "docs/architecture/08-crosscutting-concepts/f-core/CONCEPT-analytics.md",
+        "docs/architecture/08-crosscutting-concepts/f-core/CONCEPT-idempotency.md",
+        "docs/architecture/08-crosscutting-concepts/README.md",
+        "docs/architecture/09-architecture-decisions/f-core/ADR-0000.md",
+        "docs/architecture/09-architecture-decisions/f-core/ADR-0001.md",
+        "docs/architecture/09-architecture-decisions/f-core/ADR-0002.md",
+        "docs/architecture/09-architecture-decisions/README.md",
+        "docs/architecture/10-quality-requirements/f-core/QSC-reservation.md",
+        "docs/architecture/10-quality-requirements/README.md",
+        "docs/architecture/11-risks-and-technical-debt/f-core/DEBT-retry-window.md",
+        "docs/architecture/11-risks-and-technical-debt/f-core/RISK-reservation.md",
+        "docs/architecture/11-risks-and-technical-debt/README.md",
+        "docs/architecture/12-glossary/f-core/TERM-idempotency.md",
+        "docs/architecture/12-glossary/README.md",
+        "docs/architecture/README.md",
+        "docs/proposals/native-proposal.md"
+      ],
+      "consumerCount": 39,
+      "citationCount": 0,
+      "empty": true,
+      "counts": {
+        "current": 0,
+        "stale": 0,
+        "missing": 0,
+        "malformed": 0,
+        "unsupported": 0,
+        "unavailable": 0
+      },
+      "baseObservation": {
+        "asOf": "base-filesystem-snapshot",
+        "counts": {
+          "current": 0,
+          "stale": 0,
+          "missing": 0,
+          "malformed": 0,
+          "unsupported": 0,
+          "unavailable": 0
+        },
+        "citationCount": 0
+      }
+    },
+    "productCitations": {
+      "liveConsumers": 0,
+      "typedBindings": 0
+    }
+  },
+  "diagnosticCounts": {
+    "error": 0,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": "arcshape/citations-v1",
+    "productProvider": null,
+    "proposal": {
+      "directory": "docs/proposals",
+      "removals": [],
+      "overlayFingerprint": "e64135f55a6954862f802b9a402d62d15a17599a3ebed12015c949259f019aaa"
+    }
+  }
+}

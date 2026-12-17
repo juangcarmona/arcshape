@@ -863,6 +863,26 @@ export async function loadProjectScope(root = process.cwd(), options = {}) {
   return loadProjectScopeWithInventoryReader(root, options, readContainedBytes);
 }
 
+async function loadProjectScopeForIndexBuild(root, options, collector) {
+  return loadProjectScopeWithInventoryReader(
+    root,
+    options,
+    readContainedBytes,
+    resolveContainedPath,
+    collector,
+  );
+}
+
+async function loadProjectScopeForCLI(root, options, sourceByteCollector) {
+  return loadProjectScopeWithInventoryReader(
+    root,
+    options,
+    readContainedBytesSync,
+    resolveContainedPathSync,
+    sourceByteCollector,
+  );
+}
+
 function normalizeSourceFiles(values, diagnostics) {
   if (!Array.isArray(values)) {
     diagnostics.push({
@@ -1680,18 +1700,16 @@ async function runLegacyArchitectureIndexBuild(root, scopeOptions, loadScope) {
   };
 }
 
-async function runCapturedArchitectureIndexBuild(root, scopeOptions) {
+async function runCapturedArchitectureIndexBuild(
+  root,
+  scopeOptions,
+  loadScope = loadProjectScopeForIndexBuild,
+) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const collector = createVerifiedSourceByteCollector();
     let sourceCapture;
     try {
-      const scope = await loadProjectScopeWithInventoryReader(
-        root,
-        scopeOptions,
-        readContainedBytes,
-        resolveContainedPath,
-        collector,
-      );
+      const scope = await loadScope(root, scopeOptions, collector);
       const initialDiagnostics = scopeDiagnostics(scope);
       if (
         initialDiagnostics.some(({ code }) => code === "SOURCE_CHANGED") &&
@@ -1706,7 +1724,7 @@ async function runCapturedArchitectureIndexBuild(root, scopeOptions) {
         return await runLegacyArchitectureIndexBuild(
           root,
           scopeOptions,
-          loadProjectScope,
+          loadScope,
         );
       }
 
@@ -1714,7 +1732,7 @@ async function runCapturedArchitectureIndexBuild(root, scopeOptions) {
         scope,
         collector.entries,
       );
-      const after = await loadProjectScope(root, scopeOptions);
+      const after = await loadScope(root, scopeOptions);
       const afterDiagnostics = scopeDiagnostics(after);
       if (afterDiagnostics.length) {
         if (attempt === 0) continue;
@@ -1740,7 +1758,7 @@ async function runCapturedArchitectureIndexBuild(root, scopeOptions) {
         return await runLegacyArchitectureIndexBuild(
           root,
           scopeOptions,
-          loadProjectScope,
+          loadScope,
         );
       }
 
@@ -1748,7 +1766,7 @@ async function runCapturedArchitectureIndexBuild(root, scopeOptions) {
         scope,
         result.graph,
         async () => {
-          const currentScope = await loadProjectScope(root, scopeOptions);
+          const currentScope = await loadScope(root, scopeOptions);
           const diagnostics = scopeDiagnostics(currentScope);
           return {
             current:
@@ -2132,9 +2150,10 @@ export function architectureGraphMatchesScope(graph, scope) {
   return graphMatchesScope(graph, scope);
 }
 
-export async function runArchitectureIndex(
+async function runArchitectureIndexInternal(
   args = [],
   { root = process.cwd(), loadScope = loadProjectScope } = {},
+  useSynchronousCliInventory = false,
 ) {
   const opts = parseArgs(args);
   if (opts.has("--root")) root = resolve(opts.get("--root").at(-1));
@@ -2142,7 +2161,11 @@ export async function runArchitectureIndex(
     ? { roots: opts.get("--architecture-root") }
     : {};
   if (opts.has("--check")) {
-    const scope = await loadScope(root, scopeOptions);
+    const inventoryLoader =
+      useSynchronousCliInventory && loadScope === loadProjectScope
+        ? loadProjectScopeForCLI
+        : loadScope;
+    const scope = await inventoryLoader(root, scopeOptions);
     let existing = null;
     let cachePathDiagnostic;
     try {
@@ -2196,7 +2219,7 @@ export async function runArchitectureIndex(
         sha256(Buffer.from(JSON.stringify(inventoryIdentity(scope.inventory))));
     let rescanDiagnostics = [];
     if (current) {
-      const after = await loadScope(root, scopeOptions);
+      const after = await inventoryLoader(root, scopeOptions);
       rescanDiagnostics = [
         ...(after.configDiagnostics ?? []),
         ...(after.traversalDiagnostics ?? []),
@@ -2218,8 +2241,23 @@ export async function runArchitectureIndex(
     };
   }
   if (loadScope === loadProjectScope)
-    return runCapturedArchitectureIndexBuild(root, scopeOptions);
+    return runCapturedArchitectureIndexBuild(
+      root,
+      scopeOptions,
+      useSynchronousCliInventory
+        ? loadProjectScopeForCLI
+        : loadProjectScopeForIndexBuild,
+    );
   return runLegacyArchitectureIndexBuild(root, scopeOptions, loadScope);
+}
+
+export async function runArchitectureIndex(args = [], options = {}) {
+  return runArchitectureIndexInternal(args, options);
+}
+
+// Used only by the standalone CLI. Public index callers retain async readers.
+export async function runArchitectureIndexForCLI(args = [], options = {}) {
+  return runArchitectureIndexInternal(args, options, true);
 }
 
 export function selectArchitectureLifecycle(

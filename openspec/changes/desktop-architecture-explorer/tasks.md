@@ -27,6 +27,7 @@
 
 - [x] 3.1 Implement deterministic adjacency/layout from the admitted graph and a useful initial subset within 120 nodes/300 edges; verify source parity, runtime/composition/deployment labels/directions, hidden/filtered counts and expansion without impact-completeness claims.
 - [x] 3.2 Implement neon adjacency preview for pointer/focus and persistent click/tap selection; document relation cues and verify equivalent neighbors through pointer, keyboard, touch and the complete text relation list without new body requests on preview.
+- [x] 3.3 Reuse immutable publication lookups and one bounded filtered-graph view for identical publication/filter state; verify filter changes and reselection preserve graph order, caps and demand-loaded source behavior. Sol reviewed `c4a9601`; the correct F-CORE eight-journey Explorer matrix and both-browser mobile filter/reselection flow passed. [Source and exact functional logs](../../../docs/delivery/issue-140/evidence/lookup-reuse-c4a9601/review.json) distinguish the earlier reader-only journey, missing-library retry and unmeasured latency. No UI p95 qualification follows.
 
 ## 4. Connect detail, authority and navigation
 

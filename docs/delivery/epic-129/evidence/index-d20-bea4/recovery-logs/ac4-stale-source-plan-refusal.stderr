@@ -1,0 +1,3 @@
+Upgrade failed
+SOURCE_CHANGED: Selected source changed since planning: docs/architecture/README.md
+Full plan details: rerun with --format json (maximum report size is not limited).

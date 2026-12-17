@@ -1,0 +1,1090 @@
+{
+  "valid": true,
+  "docs": "/home/juan/.cache/arcshape-133-context-root/guide-replay-Vkgg9X/optional-provider-adopter/docs/architecture",
+  "sections": 12,
+  "title": "Architecture Documentation",
+  "diagnostics": [],
+  "productCitations": {
+    "status": "verified",
+    "citations": [
+      {
+        "id": "FR-ARC42-DOCUMENTATION",
+        "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+        "source": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+        "line": 15,
+        "form": "inline",
+        "status": "current"
+      }
+    ],
+    "diagnostics": [],
+    "summary": {
+      "total": 1,
+      "current": 1,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 0,
+      "errors": 0,
+      "warnings": 0
+    },
+    "provider": {
+      "schema": "arcshape/product-provider-v1",
+      "operation": "citations",
+      "availability": "available",
+      "packageVersion": "0.26.0",
+      "referenceState": "current",
+      "report": {
+        "schema": "product-definition-as-code/citations/v1alpha1",
+        "targets": [
+          "docs/architecture/01-introduction-and-goals/CTX-guide-product.md"
+        ],
+        "citations": [
+          {
+            "id": "FR-ARC42-DOCUMENTATION",
+            "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+            "source": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+            "line": 15,
+            "form": "inline",
+            "status": "current"
+          }
+        ],
+        "diagnostics": [],
+        "summary": {
+          "total": 1,
+          "current": 1,
+          "stale": 0,
+          "tampered": 0,
+          "unresolved": 0,
+          "errors": 0,
+          "warnings": 0
+        }
+      },
+      "process": {
+        "exitCode": 0,
+        "signal": null,
+        "stdoutBytes": 636,
+        "stderrBytes": 0,
+        "capturedBytes": 636,
+        "timeoutMs": 5000,
+        "maxOutputBytes": 1048576
+      },
+      "coverage": {
+        "checked": 1,
+        "empty": false,
+        "counts": {
+          "current": 1,
+          "stale": 0,
+          "tampered": 0,
+          "unresolved": 0
+        }
+      }
+    },
+    "proposalConsumers": [
+      {
+        "consumer": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+        "result": {
+          "status": "verified",
+          "citations": [
+            {
+              "id": "FR-ARC42-DOCUMENTATION",
+              "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+              "source": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+              "line": 15,
+              "form": "inline",
+              "status": "current"
+            }
+          ],
+          "diagnostics": [],
+          "summary": {
+            "total": 1,
+            "current": 1,
+            "stale": 0,
+            "tampered": 0,
+            "unresolved": 0,
+            "errors": 0,
+            "warnings": 0
+          },
+          "provider": {
+            "schema": "arcshape/product-provider-v1",
+            "operation": "citations",
+            "availability": "available",
+            "packageVersion": "0.26.0",
+            "referenceState": "current",
+            "report": {
+              "schema": "product-definition-as-code/citations/v1alpha1",
+              "targets": [
+                "docs/architecture/01-introduction-and-goals/CTX-guide-product.md"
+              ],
+              "citations": [
+                {
+                  "id": "FR-ARC42-DOCUMENTATION",
+                  "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                  "source": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+                  "line": 15,
+                  "form": "inline",
+                  "status": "current"
+                }
+              ],
+              "diagnostics": [],
+              "summary": {
+                "total": 1,
+                "current": 1,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 0,
+                "errors": 0,
+                "warnings": 0
+              }
+            },
+            "process": {
+              "exitCode": 0,
+              "signal": null,
+              "stdoutBytes": 636,
+              "stderrBytes": 0,
+              "capturedBytes": 636,
+              "timeoutMs": 5000,
+              "maxOutputBytes": 1048576
+            },
+            "coverage": {
+              "checked": 1,
+              "empty": false,
+              "counts": {
+                "current": 1,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 0
+              }
+            }
+          }
+        }
+      },
+      {
+        "consumer": "docs/proposals/CTX-guide-product-proposal.md",
+        "result": {
+          "status": "verified",
+          "citations": [
+            {
+              "id": "FR-ARC42-DOCUMENTATION",
+              "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+              "source": "docs/proposals/CTX-guide-product-proposal.md",
+              "line": 15,
+              "form": "inline",
+              "status": "current"
+            }
+          ],
+          "diagnostics": [],
+          "summary": {
+            "total": 1,
+            "current": 1,
+            "stale": 0,
+            "tampered": 0,
+            "unresolved": 0,
+            "errors": 0,
+            "warnings": 0
+          },
+          "provider": {
+            "schema": "arcshape/product-provider-v1",
+            "operation": "citations",
+            "availability": "available",
+            "packageVersion": "0.26.0",
+            "referenceState": "current",
+            "report": {
+              "schema": "product-definition-as-code/citations/v1alpha1",
+              "targets": [
+                "docs/proposals/CTX-guide-product-proposal.md"
+              ],
+              "citations": [
+                {
+                  "id": "FR-ARC42-DOCUMENTATION",
+                  "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                  "source": "docs/proposals/CTX-guide-product-proposal.md",
+                  "line": 15,
+                  "form": "inline",
+                  "status": "current"
+                }
+              ],
+              "diagnostics": [],
+              "summary": {
+                "total": 1,
+                "current": 1,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 0,
+                "errors": 0,
+                "warnings": 0
+              }
+            },
+            "process": {
+              "exitCode": 0,
+              "signal": null,
+              "stdoutBytes": 596,
+              "stderrBytes": 0,
+              "capturedBytes": 596,
+              "timeoutMs": 5000,
+              "maxOutputBytes": 1048576
+            },
+            "coverage": {
+              "checked": 1,
+              "empty": false,
+              "counts": {
+                "current": 1,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 0
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "strict",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 1,
+        "edges": 1
+      }
+    },
+    "structure": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "links": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "empty",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "consumers": [
+          "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+          "docs/architecture/01-introduction-and-goals/README.md",
+          "docs/architecture/02-constraints/README.md",
+          "docs/architecture/03-context-and-scope/README.md",
+          "docs/architecture/04-solution-strategy/README.md",
+          "docs/architecture/05-building-block-view/README.md",
+          "docs/architecture/06-runtime-view/README.md",
+          "docs/architecture/07-deployment-view/README.md",
+          "docs/architecture/08-crosscutting-concepts/README.md",
+          "docs/architecture/09-architecture-decisions/README.md",
+          "docs/architecture/10-quality-requirements/README.md",
+          "docs/architecture/11-risks-and-technical-debt/README.md",
+          "docs/architecture/12-glossary/README.md",
+          "docs/architecture/README.md",
+          "docs/proposals/CTX-guide-product-proposal.md"
+        ],
+        "consumerCount": 15,
+        "citationCount": 0,
+        "empty": true,
+        "counts": {
+          "current": 0,
+          "stale": 0,
+          "missing": 0,
+          "malformed": 0,
+          "unsupported": 0,
+          "unavailable": 0
+        },
+        "baseObservation": {
+          "asOf": "base-filesystem-snapshot",
+          "counts": {
+            "current": 0,
+            "stale": 0,
+            "missing": 0,
+            "malformed": 0,
+            "unsupported": 0,
+            "unavailable": 0
+          },
+          "citationCount": 0
+        }
+      }
+    },
+    "proposal": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "directory": "docs/proposals",
+        "files": 1,
+        "removals": 0
+      }
+    },
+    "proposalCitations": {
+      "status": "empty",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "consumers": [
+          "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+          "docs/architecture/01-introduction-and-goals/README.md",
+          "docs/architecture/02-constraints/README.md",
+          "docs/architecture/03-context-and-scope/README.md",
+          "docs/architecture/04-solution-strategy/README.md",
+          "docs/architecture/05-building-block-view/README.md",
+          "docs/architecture/06-runtime-view/README.md",
+          "docs/architecture/07-deployment-view/README.md",
+          "docs/architecture/08-crosscutting-concepts/README.md",
+          "docs/architecture/09-architecture-decisions/README.md",
+          "docs/architecture/10-quality-requirements/README.md",
+          "docs/architecture/11-risks-and-technical-debt/README.md",
+          "docs/architecture/12-glossary/README.md",
+          "docs/architecture/README.md",
+          "docs/proposals/CTX-guide-product-proposal.md"
+        ],
+        "consumerCount": 15,
+        "citationCount": 0,
+        "empty": true,
+        "counts": {
+          "current": 0,
+          "stale": 0,
+          "missing": 0,
+          "malformed": 0,
+          "unsupported": 0,
+          "unavailable": 0
+        }
+      }
+    },
+    "productCitations": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "checked": 2,
+        "empty": false,
+        "liveConsumers": 2,
+        "typedBindings": 2,
+        "unverifiedTypedBindings": [],
+        "proposalConsumers": [
+          {
+            "consumer": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+            "status": "verified",
+            "citations": [
+              {
+                "id": "FR-ARC42-DOCUMENTATION",
+                "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                "source": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+                "line": 15,
+                "form": "inline",
+                "status": "current"
+              }
+            ],
+            "diagnostics": [],
+            "summary": {
+              "total": 1,
+              "current": 1,
+              "stale": 0,
+              "tampered": 0,
+              "unresolved": 0,
+              "errors": 0,
+              "warnings": 0
+            },
+            "provider": {
+              "schema": "arcshape/product-provider-v1",
+              "operation": "citations",
+              "availability": "available",
+              "packageVersion": "0.26.0",
+              "referenceState": "current",
+              "report": {
+                "schema": "product-definition-as-code/citations/v1alpha1",
+                "targets": [
+                  "docs/architecture/01-introduction-and-goals/CTX-guide-product.md"
+                ],
+                "citations": [
+                  {
+                    "id": "FR-ARC42-DOCUMENTATION",
+                    "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                    "source": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+                    "line": 15,
+                    "form": "inline",
+                    "status": "current"
+                  }
+                ],
+                "diagnostics": [],
+                "summary": {
+                  "total": 1,
+                  "current": 1,
+                  "stale": 0,
+                  "tampered": 0,
+                  "unresolved": 0,
+                  "errors": 0,
+                  "warnings": 0
+                }
+              },
+              "process": {
+                "exitCode": 0,
+                "signal": null,
+                "stdoutBytes": 636,
+                "stderrBytes": 0,
+                "capturedBytes": 636,
+                "timeoutMs": 5000,
+                "maxOutputBytes": 1048576
+              },
+              "coverage": {
+                "checked": 1,
+                "empty": false,
+                "counts": {
+                  "current": 1,
+                  "stale": 0,
+                  "tampered": 0,
+                  "unresolved": 0
+                }
+              }
+            }
+          },
+          {
+            "consumer": "docs/proposals/CTX-guide-product-proposal.md",
+            "status": "verified",
+            "citations": [
+              {
+                "id": "FR-ARC42-DOCUMENTATION",
+                "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                "source": "docs/proposals/CTX-guide-product-proposal.md",
+                "line": 15,
+                "form": "inline",
+                "status": "current"
+              }
+            ],
+            "diagnostics": [],
+            "summary": {
+              "total": 1,
+              "current": 1,
+              "stale": 0,
+              "tampered": 0,
+              "unresolved": 0,
+              "errors": 0,
+              "warnings": 0
+            },
+            "provider": {
+              "schema": "arcshape/product-provider-v1",
+              "operation": "citations",
+              "availability": "available",
+              "packageVersion": "0.26.0",
+              "referenceState": "current",
+              "report": {
+                "schema": "product-definition-as-code/citations/v1alpha1",
+                "targets": [
+                  "docs/proposals/CTX-guide-product-proposal.md"
+                ],
+                "citations": [
+                  {
+                    "id": "FR-ARC42-DOCUMENTATION",
+                    "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                    "source": "docs/proposals/CTX-guide-product-proposal.md",
+                    "line": 15,
+                    "form": "inline",
+                    "status": "current"
+                  }
+                ],
+                "diagnostics": [],
+                "summary": {
+                  "total": 1,
+                  "current": 1,
+                  "stale": 0,
+                  "tampered": 0,
+                  "unresolved": 0,
+                  "errors": 0,
+                  "warnings": 0
+                }
+              },
+              "process": {
+                "exitCode": 0,
+                "signal": null,
+                "stdoutBytes": 596,
+                "stderrBytes": 0,
+                "capturedBytes": 596,
+                "timeoutMs": 5000,
+                "maxOutputBytes": 1048576
+              },
+              "coverage": {
+                "checked": 1,
+                "empty": false,
+                "counts": {
+                  "current": 1,
+                  "stale": 0,
+                  "tampered": 0,
+                  "unresolved": 0
+                }
+              }
+            }
+          }
+        ],
+        "consumers": [
+          {
+            "consumer": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+            "status": "verified",
+            "citations": [
+              {
+                "id": "FR-ARC42-DOCUMENTATION",
+                "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                "source": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+                "line": 15,
+                "form": "inline",
+                "status": "current"
+              }
+            ],
+            "diagnostics": [],
+            "summary": {
+              "total": 1,
+              "current": 1,
+              "stale": 0,
+              "tampered": 0,
+              "unresolved": 0,
+              "errors": 0,
+              "warnings": 0
+            },
+            "provider": {
+              "schema": "arcshape/product-provider-v1",
+              "operation": "citations",
+              "availability": "available",
+              "packageVersion": "0.26.0",
+              "referenceState": "current",
+              "report": {
+                "schema": "product-definition-as-code/citations/v1alpha1",
+                "targets": [
+                  "docs/architecture/01-introduction-and-goals/CTX-guide-product.md"
+                ],
+                "citations": [
+                  {
+                    "id": "FR-ARC42-DOCUMENTATION",
+                    "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                    "source": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+                    "line": 15,
+                    "form": "inline",
+                    "status": "current"
+                  }
+                ],
+                "diagnostics": [],
+                "summary": {
+                  "total": 1,
+                  "current": 1,
+                  "stale": 0,
+                  "tampered": 0,
+                  "unresolved": 0,
+                  "errors": 0,
+                  "warnings": 0
+                }
+              },
+              "process": {
+                "exitCode": 0,
+                "signal": null,
+                "stdoutBytes": 636,
+                "stderrBytes": 0,
+                "capturedBytes": 636,
+                "timeoutMs": 5000,
+                "maxOutputBytes": 1048576
+              },
+              "coverage": {
+                "checked": 1,
+                "empty": false,
+                "counts": {
+                  "current": 1,
+                  "stale": 0,
+                  "tampered": 0,
+                  "unresolved": 0
+                }
+              }
+            }
+          },
+          {
+            "consumer": "docs/proposals/CTX-guide-product-proposal.md",
+            "status": "verified",
+            "citations": [
+              {
+                "id": "FR-ARC42-DOCUMENTATION",
+                "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                "source": "docs/proposals/CTX-guide-product-proposal.md",
+                "line": 15,
+                "form": "inline",
+                "status": "current"
+              }
+            ],
+            "diagnostics": [],
+            "summary": {
+              "total": 1,
+              "current": 1,
+              "stale": 0,
+              "tampered": 0,
+              "unresolved": 0,
+              "errors": 0,
+              "warnings": 0
+            },
+            "provider": {
+              "schema": "arcshape/product-provider-v1",
+              "operation": "citations",
+              "availability": "available",
+              "packageVersion": "0.26.0",
+              "referenceState": "current",
+              "report": {
+                "schema": "product-definition-as-code/citations/v1alpha1",
+                "targets": [
+                  "docs/proposals/CTX-guide-product-proposal.md"
+                ],
+                "citations": [
+                  {
+                    "id": "FR-ARC42-DOCUMENTATION",
+                    "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                    "source": "docs/proposals/CTX-guide-product-proposal.md",
+                    "line": 15,
+                    "form": "inline",
+                    "status": "current"
+                  }
+                ],
+                "diagnostics": [],
+                "summary": {
+                  "total": 1,
+                  "current": 1,
+                  "stale": 0,
+                  "tampered": 0,
+                  "unresolved": 0,
+                  "errors": 0,
+                  "warnings": 0
+                }
+              },
+              "process": {
+                "exitCode": 0,
+                "signal": null,
+                "stdoutBytes": 596,
+                "stderrBytes": 0,
+                "capturedBytes": 596,
+                "timeoutMs": 5000,
+                "maxOutputBytes": 1048576
+              },
+              "coverage": {
+                "checked": 1,
+                "empty": false,
+                "counts": {
+                  "current": 1,
+                  "stale": 0,
+                  "tampered": 0,
+                  "unresolved": 0
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "legacy-default",
+      "expectedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "observedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 1,
+      "edges": 1
+    },
+    "nativeCitations": {
+      "consumers": [
+        "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+        "docs/architecture/01-introduction-and-goals/README.md",
+        "docs/architecture/02-constraints/README.md",
+        "docs/architecture/03-context-and-scope/README.md",
+        "docs/architecture/04-solution-strategy/README.md",
+        "docs/architecture/05-building-block-view/README.md",
+        "docs/architecture/06-runtime-view/README.md",
+        "docs/architecture/07-deployment-view/README.md",
+        "docs/architecture/08-crosscutting-concepts/README.md",
+        "docs/architecture/09-architecture-decisions/README.md",
+        "docs/architecture/10-quality-requirements/README.md",
+        "docs/architecture/11-risks-and-technical-debt/README.md",
+        "docs/architecture/12-glossary/README.md",
+        "docs/architecture/README.md",
+        "docs/proposals/CTX-guide-product-proposal.md"
+      ],
+      "consumerCount": 15,
+      "citationCount": 0,
+      "empty": true,
+      "counts": {
+        "current": 0,
+        "stale": 0,
+        "missing": 0,
+        "malformed": 0,
+        "unsupported": 0,
+        "unavailable": 0
+      },
+      "baseObservation": {
+        "asOf": "base-filesystem-snapshot",
+        "counts": {
+          "current": 0,
+          "stale": 0,
+          "missing": 0,
+          "malformed": 0,
+          "unsupported": 0,
+          "unavailable": 0
+        },
+        "citationCount": 0
+      }
+    },
+    "productCitations": {
+      "checked": 2,
+      "empty": false,
+      "liveConsumers": 2,
+      "typedBindings": 2,
+      "unverifiedTypedBindings": [],
+      "proposalConsumers": [
+        {
+          "consumer": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+          "status": "verified",
+          "citations": [
+            {
+              "id": "FR-ARC42-DOCUMENTATION",
+              "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+              "source": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+              "line": 15,
+              "form": "inline",
+              "status": "current"
+            }
+          ],
+          "diagnostics": [],
+          "summary": {
+            "total": 1,
+            "current": 1,
+            "stale": 0,
+            "tampered": 0,
+            "unresolved": 0,
+            "errors": 0,
+            "warnings": 0
+          },
+          "provider": {
+            "schema": "arcshape/product-provider-v1",
+            "operation": "citations",
+            "availability": "available",
+            "packageVersion": "0.26.0",
+            "referenceState": "current",
+            "report": {
+              "schema": "product-definition-as-code/citations/v1alpha1",
+              "targets": [
+                "docs/architecture/01-introduction-and-goals/CTX-guide-product.md"
+              ],
+              "citations": [
+                {
+                  "id": "FR-ARC42-DOCUMENTATION",
+                  "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                  "source": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+                  "line": 15,
+                  "form": "inline",
+                  "status": "current"
+                }
+              ],
+              "diagnostics": [],
+              "summary": {
+                "total": 1,
+                "current": 1,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 0,
+                "errors": 0,
+                "warnings": 0
+              }
+            },
+            "process": {
+              "exitCode": 0,
+              "signal": null,
+              "stdoutBytes": 636,
+              "stderrBytes": 0,
+              "capturedBytes": 636,
+              "timeoutMs": 5000,
+              "maxOutputBytes": 1048576
+            },
+            "coverage": {
+              "checked": 1,
+              "empty": false,
+              "counts": {
+                "current": 1,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 0
+              }
+            }
+          }
+        },
+        {
+          "consumer": "docs/proposals/CTX-guide-product-proposal.md",
+          "status": "verified",
+          "citations": [
+            {
+              "id": "FR-ARC42-DOCUMENTATION",
+              "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+              "source": "docs/proposals/CTX-guide-product-proposal.md",
+              "line": 15,
+              "form": "inline",
+              "status": "current"
+            }
+          ],
+          "diagnostics": [],
+          "summary": {
+            "total": 1,
+            "current": 1,
+            "stale": 0,
+            "tampered": 0,
+            "unresolved": 0,
+            "errors": 0,
+            "warnings": 0
+          },
+          "provider": {
+            "schema": "arcshape/product-provider-v1",
+            "operation": "citations",
+            "availability": "available",
+            "packageVersion": "0.26.0",
+            "referenceState": "current",
+            "report": {
+              "schema": "product-definition-as-code/citations/v1alpha1",
+              "targets": [
+                "docs/proposals/CTX-guide-product-proposal.md"
+              ],
+              "citations": [
+                {
+                  "id": "FR-ARC42-DOCUMENTATION",
+                  "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                  "source": "docs/proposals/CTX-guide-product-proposal.md",
+                  "line": 15,
+                  "form": "inline",
+                  "status": "current"
+                }
+              ],
+              "diagnostics": [],
+              "summary": {
+                "total": 1,
+                "current": 1,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 0,
+                "errors": 0,
+                "warnings": 0
+              }
+            },
+            "process": {
+              "exitCode": 0,
+              "signal": null,
+              "stdoutBytes": 596,
+              "stderrBytes": 0,
+              "capturedBytes": 596,
+              "timeoutMs": 5000,
+              "maxOutputBytes": 1048576
+            },
+            "coverage": {
+              "checked": 1,
+              "empty": false,
+              "counts": {
+                "current": 1,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 0
+              }
+            }
+          }
+        }
+      ],
+      "consumers": [
+        {
+          "consumer": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+          "status": "verified",
+          "citations": [
+            {
+              "id": "FR-ARC42-DOCUMENTATION",
+              "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+              "source": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+              "line": 15,
+              "form": "inline",
+              "status": "current"
+            }
+          ],
+          "diagnostics": [],
+          "summary": {
+            "total": 1,
+            "current": 1,
+            "stale": 0,
+            "tampered": 0,
+            "unresolved": 0,
+            "errors": 0,
+            "warnings": 0
+          },
+          "provider": {
+            "schema": "arcshape/product-provider-v1",
+            "operation": "citations",
+            "availability": "available",
+            "packageVersion": "0.26.0",
+            "referenceState": "current",
+            "report": {
+              "schema": "product-definition-as-code/citations/v1alpha1",
+              "targets": [
+                "docs/architecture/01-introduction-and-goals/CTX-guide-product.md"
+              ],
+              "citations": [
+                {
+                  "id": "FR-ARC42-DOCUMENTATION",
+                  "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                  "source": "docs/architecture/01-introduction-and-goals/CTX-guide-product.md",
+                  "line": 15,
+                  "form": "inline",
+                  "status": "current"
+                }
+              ],
+              "diagnostics": [],
+              "summary": {
+                "total": 1,
+                "current": 1,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 0,
+                "errors": 0,
+                "warnings": 0
+              }
+            },
+            "process": {
+              "exitCode": 0,
+              "signal": null,
+              "stdoutBytes": 636,
+              "stderrBytes": 0,
+              "capturedBytes": 636,
+              "timeoutMs": 5000,
+              "maxOutputBytes": 1048576
+            },
+            "coverage": {
+              "checked": 1,
+              "empty": false,
+              "counts": {
+                "current": 1,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 0
+              }
+            }
+          }
+        },
+        {
+          "consumer": "docs/proposals/CTX-guide-product-proposal.md",
+          "status": "verified",
+          "citations": [
+            {
+              "id": "FR-ARC42-DOCUMENTATION",
+              "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+              "source": "docs/proposals/CTX-guide-product-proposal.md",
+              "line": 15,
+              "form": "inline",
+              "status": "current"
+            }
+          ],
+          "diagnostics": [],
+          "summary": {
+            "total": 1,
+            "current": 1,
+            "stale": 0,
+            "tampered": 0,
+            "unresolved": 0,
+            "errors": 0,
+            "warnings": 0
+          },
+          "provider": {
+            "schema": "arcshape/product-provider-v1",
+            "operation": "citations",
+            "availability": "available",
+            "packageVersion": "0.26.0",
+            "referenceState": "current",
+            "report": {
+              "schema": "product-definition-as-code/citations/v1alpha1",
+              "targets": [
+                "docs/proposals/CTX-guide-product-proposal.md"
+              ],
+              "citations": [
+                {
+                  "id": "FR-ARC42-DOCUMENTATION",
+                  "digest": "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7",
+                  "source": "docs/proposals/CTX-guide-product-proposal.md",
+                  "line": 15,
+                  "form": "inline",
+                  "status": "current"
+                }
+              ],
+              "diagnostics": [],
+              "summary": {
+                "total": 1,
+                "current": 1,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 0,
+                "errors": 0,
+                "warnings": 0
+              }
+            },
+            "process": {
+              "exitCode": 0,
+              "signal": null,
+              "stdoutBytes": 596,
+              "stderrBytes": 0,
+              "capturedBytes": 596,
+              "timeoutMs": 5000,
+              "maxOutputBytes": 1048576
+            },
+            "coverage": {
+              "checked": 1,
+              "empty": false,
+              "counts": {
+                "current": 1,
+                "stale": 0,
+                "tampered": 0,
+                "unresolved": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "diagnosticCounts": {
+    "error": 0,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": "arcshape/citations-v1",
+    "productProvider": null,
+    "proposal": {
+      "directory": "docs/proposals",
+      "removals": [],
+      "overlayFingerprint": "259f9e5c501816c94b15e4823c903e4ab1f872f326206fb211b7fe1ed98a636f"
+    }
+  }
+}

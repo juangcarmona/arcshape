@@ -1,0 +1,3 @@
+Upgrade failed
+ROLLBACK_POSTCONDITION_MISMATCH: Rollback preserved .arcshape/config.yaml: its owned postcondition no longer matches.
+Full plan details: rerun with --format json (maximum report size is not limited).

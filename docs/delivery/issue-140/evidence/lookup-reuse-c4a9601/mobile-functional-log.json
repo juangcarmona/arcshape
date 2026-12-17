@@ -1,0 +1,21 @@
+{
+  "rawSha256": "4c917a4ba95d4961a21e6095042b6695f06088cfdd47ff4c2bf65dcd49862974",
+  "rawBytes": 635,
+  "representation": "UTF-8 lines joined with LF reconstruct the exact original bytes",
+  "lines": [
+    "commit=c4a9601d4ed14d3d86c11bbe45a8c9347ebfc85d",
+    "command=GITHUB_ACTIONS=true PUPPETEER_SKIP_DOWNLOAD=true LD_LIBRARY_PATH=/home/juan/.cache/arcshape-browser-libs/extracted/usr/lib/x86_64-linux-gnu node_modules/.bin/vitest run tests/architecture-publication.test.mjs -t 'keeps a synthetic long-title selection and its lifecycle reachable on mobile at enlarged text'",
+    "",
+    " RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-140-reader-indexes/arcshape",
+    "",
+    "",
+    " Test Files  1 passed (1)",
+    "      Tests  1 passed | 16 skipped (17)",
+    "   Start at  02:00:57",
+    "   Duration  7.74s (transform 252ms, setup 0ms, import 714ms, tests 6.80s, environment 0ms)",
+    "",
+    "",
+    "exit=0",
+    ""
+  ]
+}

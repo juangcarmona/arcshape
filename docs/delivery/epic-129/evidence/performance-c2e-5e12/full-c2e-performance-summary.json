@@ -1,0 +1,162 @@
+{
+  "source": "c2e629c1b6f72f8085d05b91c88e269e92e5e1e8",
+  "archive": "5e12e9be9e1bf742b386f73120cddac91c6aebc69b3b0ec5a8bbedb3331f6551",
+  "reportSha256": "d53279109fe0d0bd846717ac57d61ce26adb7aa67af6d01ffa9134119ebea1df",
+  "startedAt": "2026-12-16T23:16:01.416Z",
+  "completedAt": "2026-12-17T01:10:40.673Z",
+  "scope": "Earlier frozen package baseline, not PR154 qualification; nonisolated host; see functional-replay-overlap.json",
+  "profiles": {
+    "S": {
+      "build": {
+        "p95Milliseconds": 3254.202504,
+        "targetMilliseconds": 3000,
+        "comparison": "fail"
+      },
+      "queries": [
+        {
+          "id": "list-architecture-views",
+          "oracle": "verified",
+          "p95": 1062.9287,
+          "target": 250,
+          "result": "fail",
+          "completenessNotes": []
+        },
+        {
+          "id": "show-first-artifact",
+          "oracle": "verified",
+          "p95": 1048.312095,
+          "target": 250,
+          "result": "fail",
+          "completenessNotes": []
+        },
+        {
+          "id": "bounded-decision-neighborhood",
+          "oracle": "verified",
+          "p95": 1050.907256,
+          "target": 250,
+          "result": "fail",
+          "completenessNotes": [
+            "the public page omitted 5 independently expected record(s) (byte-budget); latency is observable, while review completeness remains false"
+          ]
+        },
+        {
+          "id": "bounded-decision-neighborhood-decision",
+          "oracle": "verified",
+          "p95": 1046.301946,
+          "target": 500,
+          "result": "fail",
+          "completenessNotes": [
+            "the public page omitted 5 independently expected record(s) (byte-budget); latency is observable, while review completeness remains false"
+          ]
+        },
+        {
+          "id": "bounded-decision-neighborhood-impact",
+          "oracle": "verified",
+          "p95": 1319.938498,
+          "target": 500,
+          "result": "fail",
+          "completenessNotes": []
+        }
+      ],
+      "sampleCounts": [
+        {
+          "id": "list-architecture-views",
+          "samples": 100
+        },
+        {
+          "id": "show-first-artifact",
+          "samples": 100
+        },
+        {
+          "id": "bounded-decision-neighborhood",
+          "samples": 100
+        },
+        {
+          "id": "bounded-decision-neighborhood-decision",
+          "samples": 100
+        },
+        {
+          "id": "bounded-decision-neighborhood-impact",
+          "samples": 100
+        }
+      ],
+      "inventoryUnchanged": true
+    },
+    "L": {
+      "build": {
+        "p95Milliseconds": 24418.387983,
+        "targetMilliseconds": 15000,
+        "comparison": "fail"
+      },
+      "queries": [
+        {
+          "id": "list-architecture-views",
+          "oracle": "verified",
+          "p95": 6548.114163,
+          "target": 750,
+          "result": "fail",
+          "completenessNotes": []
+        },
+        {
+          "id": "show-first-artifact",
+          "oracle": "verified",
+          "p95": 6779.294284,
+          "target": 750,
+          "result": "fail",
+          "completenessNotes": []
+        },
+        {
+          "id": "bounded-decision-neighborhood",
+          "oracle": "verified",
+          "p95": 6516.668277,
+          "target": 750,
+          "result": "fail",
+          "completenessNotes": [
+            "the public page omitted 5 independently expected record(s) (byte-budget); latency is observable, while review completeness remains false"
+          ]
+        },
+        {
+          "id": "bounded-decision-neighborhood-decision",
+          "oracle": "verified",
+          "p95": 6605.597714,
+          "target": 1000,
+          "result": "fail",
+          "completenessNotes": [
+            "the public page omitted 4 independently expected record(s) (byte-budget); latency is observable, while review completeness remains false"
+          ]
+        },
+        {
+          "id": "bounded-decision-neighborhood-impact",
+          "oracle": "verified",
+          "p95": 8216.691708,
+          "target": 1000,
+          "result": "fail",
+          "completenessNotes": []
+        }
+      ],
+      "sampleCounts": [
+        {
+          "id": "list-architecture-views",
+          "samples": 100
+        },
+        {
+          "id": "show-first-artifact",
+          "samples": 100
+        },
+        {
+          "id": "bounded-decision-neighborhood",
+          "samples": 100
+        },
+        {
+          "id": "bounded-decision-neighborhood-decision",
+          "samples": 100
+        },
+        {
+          "id": "bounded-decision-neighborhood-impact",
+          "samples": 100
+        }
+      ],
+      "inventoryUnchanged": true
+    }
+  }
+}

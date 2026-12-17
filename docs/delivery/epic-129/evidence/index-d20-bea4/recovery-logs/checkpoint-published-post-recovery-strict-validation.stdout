@@ -1,0 +1,158 @@
+{
+  "valid": true,
+  "docs": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-O5itCi/checkpoint-published/docs/architecture",
+  "sections": 12,
+  "title": "Architecture Documentation",
+  "diagnostics": [],
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "strict",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 0,
+        "edges": 0
+      }
+    },
+    "structure": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "links": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "empty",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "consumers": [
+          "docs/architecture/01-introduction-and-goals/README.md",
+          "docs/architecture/02-constraints/README.md",
+          "docs/architecture/03-context-and-scope/README.md",
+          "docs/architecture/04-solution-strategy/README.md",
+          "docs/architecture/05-building-block-view/README.md",
+          "docs/architecture/06-runtime-view/README.md",
+          "docs/architecture/07-deployment-view/README.md",
+          "docs/architecture/08-crosscutting-concepts/README.md",
+          "docs/architecture/09-architecture-decisions/README.md",
+          "docs/architecture/10-quality-requirements/README.md",
+          "docs/architecture/11-risks-and-technical-debt/README.md",
+          "docs/architecture/12-glossary/README.md",
+          "docs/architecture/README.md"
+        ],
+        "consumerCount": 13,
+        "citationCount": 0,
+        "empty": true,
+        "counts": {
+          "current": 0,
+          "stale": 0,
+          "missing": 0,
+          "malformed": 0,
+          "unsupported": 0,
+          "unavailable": 0
+        }
+      }
+    },
+    "productCitations": {
+      "status": "not-applicable",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "liveConsumers": 0,
+        "typedBindings": 0
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "legacy-default",
+      "expectedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "observedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 0,
+      "edges": 0
+    },
+    "nativeCitations": {
+      "consumers": [
+        "docs/architecture/01-introduction-and-goals/README.md",
+        "docs/architecture/02-constraints/README.md",
+        "docs/architecture/03-context-and-scope/README.md",
+        "docs/architecture/04-solution-strategy/README.md",
+        "docs/architecture/05-building-block-view/README.md",
+        "docs/architecture/06-runtime-view/README.md",
+        "docs/architecture/07-deployment-view/README.md",
+        "docs/architecture/08-crosscutting-concepts/README.md",
+        "docs/architecture/09-architecture-decisions/README.md",
+        "docs/architecture/10-quality-requirements/README.md",
+        "docs/architecture/11-risks-and-technical-debt/README.md",
+        "docs/architecture/12-glossary/README.md",
+        "docs/architecture/README.md"
+      ],
+      "consumerCount": 13,
+      "citationCount": 0,
+      "empty": true,
+      "counts": {
+        "current": 0,
+        "stale": 0,
+        "missing": 0,
+        "malformed": 0,
+        "unsupported": 0,
+        "unavailable": 0
+      }
+    },
+    "productCitations": {
+      "liveConsumers": 0,
+      "typedBindings": 0
+    }
+  },
+  "diagnosticCounts": {
+    "error": 0,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": "arcshape/citations-v1",
+    "productProvider": null,
+    "proposal": null
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "measuredArchiveSha256": "bea4a26a1533d913ddab54bfff1579306cfa1f92590ad1db890330f2f4fc4b3a",
+  "currentArchiveSha256": "cb9d2c18c6e04cdc08ee480f6c8dd58f76183bb0e1546e552d0528ceef85e13b",
+  "allPackedFiles": 413,
+  "changedFiles": [
+    "src/arc42-site/shell.mjs",
+    "src/bin/validate.mjs"
+  ],
+  "unchangedFiles": 411,
+  "scope": "The measured index entrypoint, compiler and all other package bytes are unchanged; current UI shell and validation branch have separate functional evidence. Current complete-package performance qualification is not claimed."
+}

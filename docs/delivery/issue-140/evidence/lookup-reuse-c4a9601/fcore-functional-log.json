@@ -1,0 +1,21 @@
+{
+  "rawSha256": "78dabc5adad31c9a9154a143aada276f62471fe61dc6b43d16b0033e5cbf02cb",
+  "rawBytes": 626,
+  "representation": "UTF-8 lines joined with LF reconstruct the exact original bytes",
+  "lines": [
+    "commit=c4a9601d4ed14d3d86c11bbe45a8c9347ebfc85d",
+    "command=GITHUB_ACTIONS=true PUPPETEER_SKIP_DOWNLOAD=true LD_LIBRARY_PATH=/home/juan/.cache/arcshape-browser-libs/extracted/usr/lib/x86_64-linux-gnu node_modules/.bin/vitest run tests/architecture-publication.test.mjs -t 'matches the admitted F-CORE graph and excludes consumer bodies in both build modes'",
+    "",
+    " RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-140-reader-indexes/arcshape",
+    "",
+    "",
+    " Test Files  1 passed (1)",
+    "      Tests  1 passed | 16 skipped (17)",
+    "   Start at  02:03:13",
+    "   Duration  92.28s (transform 356ms, setup 0ms, import 836ms, tests 91.19s, environment 0ms)",
+    "",
+    "",
+    "exit=0",
+    ""
+  ]
+}

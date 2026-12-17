@@ -624,6 +624,54 @@ const script = String.raw`
   var README = DATA.readme || {};
   var SECTIONS = DATA.sections || [];
   var PUBLICATION = DATA.publication || null;
+  function indexPublication(publication) {
+    var nodes = publication && publication.nodes || [];
+    var edges = publication && publication.edges || [];
+    var units = publication && publication.units || [];
+    var nodeById = new Map();
+    var unitByKey = new Map();
+    var incidentEdgeIndexesByNode = new Map();
+    var sectionNodes = new Map();
+    var typeCounts = new Map();
+    var statusCounts = new Map();
+    var typeOrder = [];
+    nodes.forEach(function (node) {
+      nodeById.set(node.id, node);
+      if (!incidentEdgeIndexesByNode.has(node.id)) incidentEdgeIndexesByNode.set(node.id, []);
+      if (!sectionNodes.has(node.section)) sectionNodes.set(node.section, []);
+      sectionNodes.get(node.section).push(node);
+      if (!typeCounts.has(node.type)) typeOrder.push(node.type);
+      typeCounts.set(node.type, (typeCounts.get(node.type) || 0) + 1);
+      statusCounts.set(node.status, (statusCounts.get(node.status) || 0) + 1);
+    });
+    units.forEach(function (unit) {
+      if (!unitByKey.has(unit.key)) unitByKey.set(unit.key, unit);
+    });
+    edges.forEach(function (edge, index) {
+      var sourceIndexes = incidentEdgeIndexesByNode.get(edge.from);
+      if (sourceIndexes) sourceIndexes.push(index);
+      if (edge.to !== edge.from) {
+        var targetIndexes = incidentEdgeIndexesByNode.get(edge.to);
+        if (targetIndexes) targetIndexes.push(index);
+      }
+    });
+    incidentEdgeIndexesByNode.forEach(function (indexes) { Object.freeze(indexes); });
+    sectionNodes.forEach(function (section) { Object.freeze(section); });
+    return Object.freeze({
+      publication: publication,
+      nodes: nodes,
+      edges: edges,
+      nodeById: nodeById,
+      unitByKey: unitByKey,
+      incidentEdgeIndexesByNode: incidentEdgeIndexesByNode,
+      sectionNodes: sectionNodes,
+      typeCounts: typeCounts,
+      statusCounts: statusCounts,
+      typeOrder: Object.freeze(typeOrder)
+    });
+  }
+  var EMPTY_PUBLICATION = { nodes: [], edges: [], units: [], statuses: [] };
+  var PUBLICATION_INDEX = indexPublication(PUBLICATION || EMPTY_PUBLICATION);
   var UNIT_DATA = DATA.units || {};
   var UNIT_RECORDS = {};
   var UNIT_PENDING = {};
@@ -679,7 +727,7 @@ const script = String.raw`
     if (!match) return null;
     var id;
     try { id = decodeURIComponent(match[1]); } catch (error) { return null; }
-    return PUBLICATION && PUBLICATION.nodes.some(function (node) { return node.id === id; }) ? id : null;
+    return PUBLICATION_INDEX.nodeById.has(id) ? id : null;
   }
   window.arcshapePublication = {
     manifest: PUBLICATION,
@@ -962,20 +1010,43 @@ const script = String.raw`
     '09': 'Architecture Decisions', '10': 'Quality Requirements',
     '11': 'Risks and Technical Debt', '12': 'Glossary'
   };
-  var explorerTypes = [];
-  if (PUBLICATION) {
-    var seenExplorerTypes = {};
-    PUBLICATION.nodes.forEach(function (node) {
-      if (!seenExplorerTypes[node.type]) {
-        seenExplorerTypes[node.type] = true;
-        explorerTypes.push(node.type);
-      }
+  var explorerTypes = PUBLICATION_INDEX.typeOrder;
+  var filteredExplorerGraph = null;
+
+  function getFilteredExplorerGraph(publication, state, allNodes) {
+    var key = JSON.stringify([state.q, state.statuses, state.types, state.section]);
+    if (filteredExplorerGraph && filteredExplorerGraph.publication === publication && filteredExplorerGraph.key === key)
+      return filteredExplorerGraph;
+    var query = state.q.trim().toLowerCase();
+    var filtered = allNodes.filter(function (node) {
+      if (state.statuses.indexOf(node.status) < 0 || state.types.indexOf(node.type) < 0) return false;
+      if (state.section && node.section !== state.section) return false;
+      if (!query) return true;
+      var source = PUBLICATION_INDEX.unitByKey.get(node.unitKey);
+      var metadata = [node.title, node.id, node.type, node.status, node.summary, node.section, source && source.source].concat(node.tags || []).join(' ').toLowerCase();
+      return metadata.indexOf(query) >= 0;
     });
+    var currentSet = new Map(filtered.map(function (node) { return [node.id, node]; }));
+    var scopedEdges = PUBLICATION_INDEX.edges.filter(function (edge) { return currentSet.has(edge.from) && currentSet.has(edge.to); });
+    var scopedNeighbors = new Map(filtered.map(function (node) { return [node.id, new Set()]; }));
+    scopedEdges.forEach(function (edge) {
+      scopedNeighbors.get(edge.from).add(edge.to);
+      scopedNeighbors.get(edge.to).add(edge.from);
+    });
+    filteredExplorerGraph = {
+      publication: publication,
+      key: key,
+      filtered: Object.freeze(filtered),
+      currentSet: currentSet,
+      scopedEdges: Object.freeze(scopedEdges),
+      scopedNeighbors: scopedNeighbors
+    };
+    return filteredExplorerGraph;
   }
 
   function showExplorer(host, selectedId) {
-    var publication = PUBLICATION || { nodes: [], edges: [], units: [], statuses: [] };
-    var allNodes = publication.nodes || [];
+    var publication = PUBLICATION || EMPTY_PUBLICATION;
+    var allNodes = PUBLICATION_INDEX.nodes;
     var params = new URLSearchParams((location.hash.split('?')[1] || '').replace(/&?a=(light|dark)/g, ''));
     var state = {
       q: params.get('q') || '',
@@ -989,7 +1060,7 @@ const script = String.raw`
       source: ['all', 'authored'].indexOf(params.get('source')) >= 0 ? params.get('source') : 'all',
       layout: ['neighborhood', 'grid'].indexOf(params.get('layout')) >= 0 ? params.get('layout') : 'neighborhood',
     };
-    if (!allNodes.some(function (node) { return node.id === selectedId; })) selectedId = null;
+    if (!PUBLICATION_INDEX.nodeById.has(selectedId)) selectedId = null;
     doc.body.classList.add('explorer-active');
     var routeId = routeRequestId;
     var svgNS = 'http://www.w3.org/2000/svg';
@@ -1042,17 +1113,6 @@ const script = String.raw`
         });
       }, { once: true });
     };
-    var filteredNodes = function () {
-      var query = state.q.trim().toLowerCase();
-      return allNodes.filter(function (node) {
-        if (state.statuses.indexOf(node.status) < 0 || state.types.indexOf(node.type) < 0) return false;
-        if (state.section && node.section !== state.section) return false;
-        if (!query) return true;
-        var source = publication.units.find(function (unit) { return unit.key === node.unitKey; });
-        var metadata = [node.title, node.id, node.type, node.status, node.summary, node.section, source && source.source].concat(node.tags || []).join(' ').toLowerCase();
-        return metadata.indexOf(query) >= 0;
-      });
-    };
     var render = function (focusSelector, cursor) {
       clear(host);
       var workspace = el('div', 'explorer-workspace');
@@ -1093,22 +1153,23 @@ const script = String.raw`
         var input = doc.createElement('input'); input.type = 'checkbox'; input.value = type;
         input.id = 'explorer-kind-' + explorerTypes.indexOf(type);
         input.checked = state.types.indexOf(type) >= 0;
-        var typeCount = allNodes.filter(function (node) { return node.type === type; }).length;
+        var typeCount = PUBLICATION_INDEX.typeCounts.get(type) || 0;
         label.htmlFor = input.id;
         label.appendChild(input); label.appendChild(el('span', null, typeLabel(type) + ' · ' + typeCount)); typeChecks.appendChild(label);
       });
       typeGroup.appendChild(typeChecks); rail.appendChild(typeGroup);
-      var filtered = filteredNodes();
+      var scopedGraph = getFilteredExplorerGraph(publication, state, allNodes);
+      var filtered = scopedGraph.filtered;
       var stateCounts = {};
       explorerStatuses.forEach(function (status) {
-        stateCounts[status] = allNodes.filter(function (node) { return node.status === status; }).length;
+        stateCounts[status] = PUBLICATION_INDEX.statusCounts.get(status) || 0;
       });
       var included = el('p', 'explorer-included', 'Included in this publication: ' + allNodes.length + ' typed artifacts · ' + Object.keys(stateCounts).map(function (key) { return key + ' ' + stateCounts[key]; }).join(' · '));
       rail.appendChild(included);
       var center = el('section', 'explorer-center'); center.setAttribute('aria-label', 'Architecture graph and section overview');
       var tiles = el('div', 'explorer-tiles');
       SECTIONS.forEach(function (section) {
-        var sectionNodes = allNodes.filter(function (node) { return node.section === section.number; });
+        var sectionNodes = PUBLICATION_INDEX.sectionNodes.get(section.number) || [];
         if (!sectionNodes.length) return;
         var kinds = {};
         sectionNodes.forEach(function (node) { kinds[node.type] = (kinds[node.type] || 0) + 1; });
@@ -1155,12 +1216,11 @@ const script = String.raw`
       var svg = makeSvg('svg', { viewBox: '0 0 392 226', class: 'explorer-svg', role: 'group', 'aria-label': 'Architecture relationship graph. Use arrow keys to move between visible artifacts, Enter to open details, and Escape to close details.' });
       var defs = makeSvg('defs'); var marker = makeSvg('marker', { id: 'explorer-arrow', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '9', markerHeight: '9', markerUnits: 'userSpaceOnUse', orient: 'auto' });
       marker.appendChild(makeSvg('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: 'context-stroke' })); defs.appendChild(marker); svg.appendChild(defs);
-      var currentSet = new Map(filtered.map(function (node) { return [node.id, node]; }));
-      var sourceEdges = publication.edges || [];
-      var scopedEdges = sourceEdges.filter(function (edge) { return currentSet.has(edge.from) && currentSet.has(edge.to); });
-      var scopedNeighbors = new Map(filtered.map(function (node) { return [node.id, new Set()]; }));
-      scopedEdges.forEach(function (edge) { scopedNeighbors.get(edge.from).add(edge.to); scopedNeighbors.get(edge.to).add(edge.from); });
-      var seed = allNodes.find(function (node) { return node.id === selectedId; });
+      var currentSet = scopedGraph.currentSet;
+      var sourceEdges = PUBLICATION_INDEX.edges;
+      var scopedEdges = scopedGraph.scopedEdges;
+      var scopedNeighbors = scopedGraph.scopedNeighbors;
+      var seed = PUBLICATION_INDEX.nodeById.get(selectedId);
       if (!seed && filtered.length) {
         seed = filtered.slice().sort(function (left, right) {
           var degreeDifference = scopedNeighbors.get(right.id).size - scopedNeighbors.get(left.id).size;
@@ -1197,7 +1257,7 @@ const script = String.raw`
       } else if (!seed) {
         filtered.slice(0, 120).forEach(addVisible);
       }
-      if (selectedId && !visibleIds.has(selectedId)) addVisible(allNodes.find(function (node) { return node.id === selectedId; }));
+      if (selectedId && !visibleIds.has(selectedId)) addVisible(PUBLICATION_INDEX.nodeById.get(selectedId));
       var controlScopedEdges = scopedEdges.filter(function (edge) {
         return (state.family === 'all' || edgeKind(edge) === state.family) &&
           (state.source !== 'authored' || edge.authored);
@@ -1254,7 +1314,7 @@ const script = String.raw`
         });
         if (centerId) positions[centerId] = { x: graphWidth / 2, y: graphHeight / 2 };
       }
-      var nodeById = new Map(allNodes.map(function (node) { return [node.id, node]; }));
+      var nodeById = PUBLICATION_INDEX.nodeById;
       var edgeGroups = new Map();
       visibleEdges.forEach(function (edge, index) {
         var pair = [edge.from, edge.to].sort(); var key = pair[0] + '\u0000' + pair[1];
@@ -1468,7 +1528,7 @@ const script = String.raw`
         detail.appendChild(el('p', 'detail-note', 'Lifecycle, citation checks and evidence observations are separate records. A current pin reports a content match, not approval.'));
       } else {
         var selected = nodeById.get(selectedId);
-        var unit = (publication.units || []).find(function (record) { return record.key === selected.unitKey; });
+        var unit = PUBLICATION_INDEX.unitByKey.get(selected.unitKey);
         detail.appendChild(el('span', 'explorer-eyebrow', 'Artifact details'));
         var breadcrumb = el('nav', 'breadcrumbs'); breadcrumb.setAttribute('aria-label', 'Breadcrumb');
         var crumbList = el('ol');
@@ -1543,7 +1603,8 @@ const script = String.raw`
         }
         var relations = el('section', 'explorer-relations'); relations.appendChild(el('h3', null, 'Authored and derived relationships'));
         var relationList = el('ul', 'explorer-relation-list'); var relationCount = 0;
-        (publication.edges || []).filter(function (edge) { return edge.from === selectedId || edge.to === selectedId; }).forEach(function (edge) {
+        (PUBLICATION_INDEX.incidentEdgeIndexesByNode.get(selectedId) || []).forEach(function (edgeIndex) {
+          var edge = PUBLICATION_INDEX.edges[edgeIndex];
           var targetId = edge.from === selectedId ? edge.to : edge.from; var target = nodeById.get(targetId);
           if (!target) return;
           relationCount += 1; var item = el('li'); var link = doc.createElement('a'); link.href = explorerHash(targetId, state); link.setAttribute('data-explorer-link', targetId);

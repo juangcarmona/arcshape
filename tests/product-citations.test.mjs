@@ -255,6 +255,109 @@ describe("ProductShape citation validation", () => {
     });
   });
 
+  it("serializes current and proposal provider reports without circular references", async () => {
+    const root = await makeRepository(true);
+    const productId = "FR-ARC42-DOCUMENTATION";
+    const marker = await emitPublicCitation(root, productId);
+    const artifact = (id, status, title) =>
+      [
+        "---",
+        `id: ${id}`,
+        "type: context-definition",
+        `title: ${title}`,
+        "summary: Product-linked architecture context for validation output.",
+        'arc42-section: "01"',
+        `status: ${status}`,
+        "category: capability",
+        "product-ref:",
+        "  provider: productshape",
+        `  id: ${productId}`,
+        "---",
+        "Architecture-owned context remains distinct from product meaning.",
+        marker,
+        "",
+      ].join("\n");
+    const currentConsumer =
+      "docs/architecture/01-introduction-and-goals/CTX-CURRENT-PRODUCT.md";
+    const proposalConsumer = "docs/proposals/CTX-PROPOSED-PRODUCT.md";
+    await mkdir(dirname(join(root, currentConsumer)), { recursive: true });
+    await mkdir(dirname(join(root, proposalConsumer)), { recursive: true });
+    await writeFile(
+      join(root, currentConsumer),
+      artifact("CTX-CURRENT-PRODUCT", "current", "Current product context"),
+    );
+    await writeFile(
+      join(root, proposalConsumer),
+      artifact("CTX-PROPOSED-PRODUCT", "proposed", "Proposed product context"),
+    );
+
+    const output = { stdout: "", stderr: "" };
+    const validation = await runValidate(
+      [
+        "--strict",
+        "--proposal",
+        "docs/proposals",
+        "--citations",
+        "--format",
+        "json",
+      ],
+      {
+        cwd: root,
+        productShapeCliPath,
+        stdout: { write: (chunk) => (output.stdout += chunk) },
+        stderr: { write: (chunk) => (output.stderr += chunk) },
+      },
+    );
+
+    expect(validation.exitCode, output.stderr).toBe(0);
+    const report = JSON.parse(output.stdout);
+    expect(report).toMatchObject({
+      valid: true,
+      checks: {
+        proposal: { status: "verified", required: true },
+        productCitations: { status: "verified", required: true },
+      },
+      provenance: {
+        proposal: {
+          directory: "docs/proposals",
+          overlayFingerprint: expect.stringMatching(/^[a-f0-9]{64}$/),
+        },
+      },
+    });
+
+    const consumerReports = report.checks.productCitations.coverage.consumers;
+    for (const consumer of [currentConsumer, proposalConsumer]) {
+      const currentReport = consumerReports.find(
+        ({ consumer: source }) => source === consumer,
+      );
+      expect(currentReport).toMatchObject({
+        status: "verified",
+        provider: {
+          availability: "available",
+          packageVersion: "0.26.0",
+        },
+      });
+      expect(currentReport.citations).toContainEqual(
+        expect.objectContaining({
+          id: productId,
+          status: "current",
+          source: consumer,
+        }),
+      );
+    }
+
+    const proposalConsumers = report.productCitations.proposalConsumers;
+    for (const consumer of [currentConsumer, proposalConsumer]) {
+      const currentReport = proposalConsumers.find(
+        ({ consumer: source }) => source === consumer,
+      );
+      expect(currentReport.result.status).toBe("verified");
+      expect(currentReport.result.citations).toContainEqual(
+        expect.objectContaining({ id: productId, status: "current" }),
+      );
+    }
+  }, 30_000);
+
   it.each([
     [
       "stale",

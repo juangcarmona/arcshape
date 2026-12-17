@@ -1,0 +1,28 @@
+ArcShape init plan (project scope)
+  create       docs/architecture/01-introduction-and-goals/README.md
+  create       docs/architecture/02-constraints/README.md
+  create       docs/architecture/03-context-and-scope/README.md
+  create       docs/architecture/04-solution-strategy/README.md
+  create       docs/architecture/05-building-block-view/README.md
+  create       docs/architecture/06-runtime-view/README.md
+  create       docs/architecture/07-deployment-view/README.md
+  create       docs/architecture/08-crosscutting-concepts/README.md
+  create       docs/architecture/09-architecture-decisions/README.md
+  create       docs/architecture/10-quality-requirements/README.md
+  create       docs/architecture/11-risks-and-technical-debt/README.md
+  create       docs/architecture/12-glossary/README.md
+  create       docs/architecture/README.md
+Agent capabilities: skipped (CLI-only setup)
+  created docs/architecture/01-introduction-and-goals/README.md
+  created docs/architecture/02-constraints/README.md
+  created docs/architecture/03-context-and-scope/README.md
+  created docs/architecture/04-solution-strategy/README.md
+  created docs/architecture/05-building-block-view/README.md
+  created docs/architecture/06-runtime-view/README.md
+  created docs/architecture/07-deployment-view/README.md
+  created docs/architecture/08-crosscutting-concepts/README.md
+  created docs/architecture/09-architecture-decisions/README.md
+  created docs/architecture/10-quality-requirements/README.md
+  created docs/architecture/11-risks-and-technical-debt/README.md
+  created docs/architecture/12-glossary/README.md
+  created docs/architecture/README.md

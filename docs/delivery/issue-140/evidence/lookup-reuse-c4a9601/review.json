@@ -1,0 +1,42 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "reviewedSource": "c4a9601d4ed14d3d86c11bbe45a8c9347ebfc85d",
+  "shellSha256": "38f8ea35cb60c4209bd503f4dfc043c85d23b3732692bf35b2cd1635a41ae5e7",
+  "independentReview": "Sol READY; one-entry filter key covers q/status/types/section; no later cached-state mutation; original incident-edge order and one self-loop occurrence retained. Correct F-CORE evidence verified after earlier reader-only test was distinguished.",
+  "checks": [
+    {
+      "case": "matches the admitted F-CORE graph and excludes consumer bodies in both build modes",
+      "passed": 1,
+      "skipped": 16,
+      "seconds": 92.28,
+      "journeys": "Chromium and Firefox, folder/snapshot, file/non-root HTTP; eight actual Explorer journeys"
+    },
+    {
+      "case": "keeps a synthetic long-title selection and its lifecycle reachable on mobile at enlarged text",
+      "passed": 1,
+      "journeys": "Chromium and Firefox; query/type/status/section changes and resets, outside-filter selection, keyboard/history and demand-loaded source behavior"
+    }
+  ],
+  "logs": [
+    {
+      "file": "fcore-functional-log.json",
+      "rawSha256": "78dabc5adad31c9a9154a143aada276f62471fe61dc6b43d16b0033e5cbf02cb",
+      "rawBytes": 626
+    },
+    {
+      "file": "mobile-functional-log.json",
+      "rawSha256": "4c917a4ba95d4961a21e6095042b6695f06088cfdd47ff4c2bf65dcd49862974",
+      "rawBytes": 635
+    }
+  ],
+  "staticChecks": [
+    "Prettier",
+    "ESLint",
+    "module and embedded-script syntax",
+    "git diff --check"
+  ],
+  "limits": "Earlier Firefox launch lacked existing library path; replay passed with the installed libraries. The separate legacy diagram test is not the F-CORE Explorer interaction matrix. No p95, whole platform/browser matrix or real-reader qualification; these journeys do not explicitly assert source-load cancellation. Source guards and layout/preview code are unchanged."
+}
