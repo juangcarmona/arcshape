@@ -32,9 +32,12 @@
   },
   "files": [
     {
-      "name": "functional.log",
-      "sha256": "8b5dd6d99a3dcf599eb1715f8da85d56dfb4764ec2837b7cd8858c7debffae39",
-      "bytes": 25548
+      "name": "functional-log.json",
+      "sha256": "1616ad4a728cbb7bffe2fec7beda551ca59795b44c1eb465de9e5252b34b3f0a",
+      "bytes": 28156,
+      "encoding": "utf8-lines",
+      "rawSha256": "8b5dd6d99a3dcf599eb1715f8da85d56dfb4764ec2837b7cd8858c7debffae39",
+      "rawBytes": 25548
     },
     {
       "name": "chromium-1440-selected.png",
