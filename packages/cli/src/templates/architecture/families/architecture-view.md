@@ -17,6 +17,12 @@ Use to name a structural, runtime, or deployment view over stable artifact IDs.
 
 Views point to existing identities; they do not clone an artifact to create a second representation.
 
+## View intent and notation
+
+In the body, explain the view's purpose and audience, its scope and exclusions, and the level of detail it presents. State what each diagram's shapes, lines, arrows, colors or other notation means; distinguish flows from dependencies or other relations where the source model does. Use the repository's existing Mermaid and C4 conventions when they fit, and name a C4 level only when the view actually follows that level. Keep identities stable across views and link to their canonical artifacts instead of copying their facts.
+
+`includes` identifies artifacts shown in this view. It records view membership; it does not assert that one artifact contains or owns another. A spatial map may help readers navigate relationships, but its positions alone do not define architecture topology.
+
 ## Required metadata
 
 - `id`
@@ -29,4 +35,4 @@ Views point to existing identities; they do not clone an artifact to create a se
 
 ## Authoring notes
 
-Keep this artifact focused on architecture-owned detail. Replace the sample values with evidence-backed content; see [shared metadata](../metadata.md) and [the optional arc42 editorial tree](../arc42-sections.md). The sample is a template, not a complete architecture example.
+Keep this artifact focused on architecture-owned detail. Replace the sample values with evidence-backed content; see [shared metadata](../metadata.md) and [the optional arc42 editorial tree](../arc42-sections.md). These body notes are optional authoring guidance, not new frontmatter or schema requirements. The sample is a template, not a complete architecture example.

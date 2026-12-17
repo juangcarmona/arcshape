@@ -67,6 +67,10 @@ The graph MUST show bounded neighborhoods with typed, labelled, directed edges, 
 - **WHEN** composition, runtime and deployment edges occur together
 - **THEN** labels, direction and line/shape cues preserve their different meanings without inferring topology from layout or diagram geometry
 
+#### Scenario: Relationship captions clarify map notation
+- **WHEN** a reader explores a compact neighborhood containing relation labels
+- **THEN** captions sit on collision-free points along their relation paths where possible; any locator line is visibly marked and explained, while the map explains relation direction, authored or derived provenance, and that spatial position does not encode topology or a C4 level
+
 ### Requirement: Details preserve source and observation meaning
 Artifact detail MUST reuse its publication unit, show authored lifecycle and as-of citation/provider observations, and distinguish content agreement from approval or semantic truth.
 
