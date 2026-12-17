@@ -119,30 +119,41 @@ export function compareReferenceHostEvidence(
   const require = (condition, message) => {
     if (!condition) failures.push(message);
   };
-  const proof = loaded.proof;
-  failures.push(...validateReferenceHostProof(proof, expected).failures);
+  const proofSupplied = loaded != null;
+  const proof = proofSupplied ? loaded.proof : null;
+  if (proofSupplied)
+    failures.push(...validateReferenceHostProof(proof, expected).failures);
   const storage = report?.environment?.storage;
   const observation = storage?.observation;
   const verification = verifyStorageObservation(proof, observation, expected);
   require(verification.verified, `Hosted-runner storage proof failed: ${verification.failures.join("; ")}`);
-  require(storage?.referenceHostProof?.sha256 ===
-    loaded.sha256, "Report proof digest differs from the retained proof file.");
-  require(storage?.referenceHostProof?.candidateSha ===
-    candidateSha, "Report proof candidate differs from the requested candidate.");
-  require(storage?.referenceHostProof?.harnessSha ===
-    expected?.harnessSha, "Report proof harness revision differs from the workflow harness.");
-  require(storage?.referenceHostProof?.runId ===
-    proof?.context
-      ?.runId, "Report proof run ID differs from the retained proof.");
-  require(storage?.referenceHostProof?.runAttempt ===
-    proof?.context
-      ?.runAttempt, "Report proof run attempt differs from the retained proof.");
-  require(storage?.referenceHostProof?.jobId ===
-    proof?.api?.job?.parsed
-      ?.id, "Report proof job ID differs from the retained proof.");
+  if (proofSupplied) {
+    require(storage?.referenceHostProof?.sha256 ===
+      loaded.sha256, "Report proof digest differs from the retained proof file.");
+    require(storage?.referenceHostProof?.candidateSha ===
+      candidateSha, "Report proof candidate differs from the requested candidate.");
+    require(storage?.referenceHostProof?.harnessSha ===
+      expected?.harnessSha, "Report proof harness revision differs from the workflow harness.");
+    require(storage?.referenceHostProof?.runId ===
+      proof?.context
+        ?.runId, "Report proof run ID differs from the retained proof.");
+    require(storage?.referenceHostProof?.runAttempt ===
+      proof?.context
+        ?.runAttempt, "Report proof run attempt differs from the retained proof.");
+    require(storage?.referenceHostProof?.jobId ===
+      proof?.api?.job?.parsed
+        ?.id, "Report proof job ID differs from the retained proof.");
+  } else {
+    require(storage?.referenceHostProof ==
+      null, "Report unexpectedly claims a provider proof without a retained proof file.");
+    require(verification.verified &&
+      verification.verificationBasis === "guest-block-observation" &&
+      verification.nonrotationalObserved &&
+      verification.localSsdVerified, "A proof-free report requires verified native nonrotational block storage.");
+  }
   require(storage?.providerContract?.sha256 ===
-    proof?.contract
-      ?.sha256, "Report provider-contract digest differs from the retained proof.");
+    verification.providerContract
+      .sha256, "Report provider-contract digest differs from the verified storage contract.");
   require(storage?.localSsdVerified ===
     verification.localSsdVerified, "Report SSD result differs from the verified host proof.");
   require(storage?.verificationBasis ===
@@ -161,7 +172,7 @@ export function evaluateReferenceHostEvidence(
   try {
     return compareReferenceHostEvidence(
       report,
-      readProofFileSync(proofFile),
+      proofFile == null ? null : readProofFileSync(proofFile),
       candidateSha,
       expected,
     );
@@ -342,11 +353,17 @@ export function evaluatePerformanceQualification(report, candidateSha) {
 }
 
 function main() {
-  const [reportPath, candidateSha, verdictPath, proofPath] =
-    process.argv.slice(2);
-  if (!reportPath || !candidateSha || !verdictPath || !proofPath) {
+  const args = process.argv.slice(2);
+  const [reportPath, candidateSha, verdictPath, proofPath] = args;
+  if (
+    (args.length !== 3 && args.length !== 4) ||
+    !reportPath ||
+    !candidateSha ||
+    !verdictPath ||
+    (args.length === 4 && !proofPath)
+  ) {
     process.stderr.write(
-      "Usage: node architecture-performance-qualification-gate.mjs <report.json> <candidate-sha> <verdict.json> <reference-host-proof.json>\n",
+      "Usage: node architecture-performance-qualification-gate.mjs <report.json> <candidate-sha> <verdict.json> [reference-host-proof.json]\n",
     );
     process.exitCode = 2;
     return;

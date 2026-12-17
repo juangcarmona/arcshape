@@ -175,8 +175,81 @@ const guestObserved = verifyStorageObservation(
 assert.equal(guestObserved.verified, true);
 assert.equal(guestObserved.verificationBasis, "guest-block-observation");
 assert.equal(guestObserved.nonrotationalObserved, true);
+const nativeStorage = {
+  observation: local.observation,
+  localSsdVerified: guestObserved.localSsdVerified,
+  verificationBasis: guestObserved.verificationBasis,
+  nonrotationalObserved: guestObserved.nonrotationalObserved,
+  providerContract: guestObserved.providerContract,
+  referenceHostProof: null,
+};
+const nativeReport = { environment: { storage: nativeStorage } };
+assert.equal(
+  compareReferenceHostEvidence(
+    nativeReport,
+    null,
+    expected.candidateSha,
+    expected,
+  ).accepted,
+  true,
+);
+const rotationalStorage = structuredClone(nativeStorage);
+rotationalStorage.observation = valid.observation;
+const rotationalReport = { environment: { storage: rotationalStorage } };
+assert.equal(
+  compareReferenceHostEvidence(
+    rotationalReport,
+    null,
+    expected.candidateSha,
+    expected,
+  ).accepted,
+  false,
+);
+nativeStorage.verificationBasis = "github-hosted-runner-contract";
+assert.equal(
+  compareReferenceHostEvidence(
+    nativeReport,
+    null,
+    expected.candidateSha,
+    expected,
+  ).accepted,
+  false,
+);
+nativeStorage.verificationBasis = guestObserved.verificationBasis;
+nativeStorage.referenceHostProof = {};
+assert.equal(
+  compareReferenceHostEvidence(
+    nativeReport,
+    null,
+    expected.candidateSha,
+    expected,
+  ).accepted,
+  false,
+);
+nativeStorage.referenceHostProof = null;
 assert.equal(
   verifyStorageObservation(null, valid.observation, expected).verified,
+  false,
+);
+
+const malformedProof = fixture();
+malformedProof.proof.status = "captured";
+assert.equal(
+  compareReferenceHostEvidence(
+    report,
+    { proof: malformedProof.proof, sha256: "d".repeat(64) },
+    expected.candidateSha,
+    expected,
+  ).accepted,
+  false,
+);
+assert.equal(
+  compareReferenceHostEvidence(
+    nativeReport,
+    { proof: null, sha256: "e".repeat(64) },
+    expected.candidateSha,
+    expected,
+  ).accepted,
   false,
 );
 
