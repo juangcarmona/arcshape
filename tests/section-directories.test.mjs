@@ -10,10 +10,11 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { performance } from "node:perf_hooks";
 import { dirname, join, posix, resolve, sep, win32 } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFailed, vi } from "vitest";
 import {
   isOutsideRoot,
   loadDocs,
@@ -48,13 +49,42 @@ const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 const productShapeCliPath = require.resolve("@prodshape/cli/dist/bin.js");
 const temporaryDirectories = [];
+let sectionDirectoryDiagnostic = null;
 
 afterEach(async () => {
-  await Promise.all(
-    temporaryDirectories
-      .splice(0)
-      .map((directory) => rm(directory, { recursive: true, force: true })),
-  );
+  const diagnostic = sectionDirectoryDiagnostic;
+  const cleanupStartedAt = performance.now();
+  if (diagnostic) {
+    diagnostic.failureReport = {
+      test: diagnostic.test,
+      completedPhases: [...diagnostic.completedPhases],
+      phaseAtFailure: diagnostic.phaseAtFailure,
+      phaseElapsedAtFailureMs:
+        diagnostic.phaseElapsedAtFailureMs ??
+        (diagnostic.phaseStartedAt === null
+          ? null
+          : Math.round(cleanupStartedAt - diagnostic.phaseStartedAt)),
+    };
+  }
+  let cleanupFailed = false;
+  try {
+    await Promise.all(
+      temporaryDirectories
+        .splice(0)
+        .map((directory) => rm(directory, { recursive: true, force: true })),
+    );
+  } catch (error) {
+    cleanupFailed = true;
+    throw error;
+  } finally {
+    if (diagnostic) {
+      diagnostic.failureReport.fixtureCleanupMs = Math.round(
+        performance.now() - cleanupStartedAt,
+      );
+      diagnostic.failureReport.fixtureCleanupFailed = cleanupFailed;
+    }
+    sectionDirectoryDiagnostic = null;
+  }
 });
 
 describe("architecture section directories", () => {
@@ -1213,17 +1243,54 @@ describe("architecture section directories", () => {
   }, 20_000);
 
   it("indexes a typed supporting artifact under its canonical section", async () => {
-    const fixture = await makeFixture();
+    const diagnostic = {
+      test: "indexes a typed supporting artifact under its canonical section",
+      completedPhases: [],
+      phaseAtFailure: null,
+      phaseStartedAt: null,
+      phaseElapsedAtFailureMs: null,
+    };
+    sectionDirectoryDiagnostic = diagnostic;
+    onTestFailed(() => {
+      console.error(
+        `[section-directory-diagnostic] ${JSON.stringify(diagnostic.failureReport)}`,
+      );
+    });
+    const runPhase = async (name, action) => {
+      diagnostic.phaseAtFailure = name;
+      diagnostic.phaseStartedAt = performance.now();
+      try {
+        const result = await action();
+        diagnostic.phaseAtFailure = null;
+        diagnostic.phaseElapsedAtFailureMs = null;
+        return result;
+      } catch (error) {
+        diagnostic.phaseElapsedAtFailureMs = Math.round(
+          performance.now() - diagnostic.phaseStartedAt,
+        );
+        throw error;
+      } finally {
+        diagnostic.completedPhases.push({
+          phase: name,
+          elapsedMs: Math.round(performance.now() - diagnostic.phaseStartedAt),
+        });
+        diagnostic.phaseStartedAt = null;
+      }
+    };
+
+    const fixture = await runPhase("fixture-setup", () => makeFixture());
     const artifactPath = join(
       fixture.docsDir,
       "01-introduction-and-goals",
       "system-context.md",
     );
-    await writeFile(
-      artifactPath,
-      '---\nid: system-context\ntype: context-definition\ntitle: System context\nsummary: System context summary\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: System boundary\n---\n# System context\n',
+    await runPhase("artifact-write", () =>
+      writeFile(
+        artifactPath,
+        '---\nid: system-context\ntype: context-definition\ntitle: System context\nsummary: System context summary\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: System boundary\n---\n# System context\n',
+      ),
     );
-    const docs = await loadDocs(fixture.docsDir);
+    const docs = await runPhase("load-docs", () => loadDocs(fixture.docsDir));
     expect(docs.sections[0].supporting).toContainEqual(
       expect.objectContaining({
         file: "01-introduction-and-goals/system-context.md",
@@ -1271,55 +1338,69 @@ describe("architecture section directories", () => {
     );
   });
 
-  it("uses configured inventory for custom-root readers and lifecycle selection", async () => {
-    const fixture = await makeFixture();
-    const customDocs = join(fixture.root, "nested", "content", "architecture");
-    await cp(fixture.docsDir, customDocs, { recursive: true });
-    const section = join(customDocs, "01-introduction-and-goals");
-    await writeFile(join(section, "private.md"), "Private content");
-    await writeFile(
-      join(section, "current.md"),
-      '---\nid: custom-current\ntype: context-definition\ntitle: Current\nsummary: Current\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: Current\n---\nCurrent body\n',
-    );
-    await writeFile(
-      join(section, "proposal.md"),
-      '---\nid: custom-proposal\ntype: context-definition\ntitle: Proposal\nsummary: Proposal\narc42-section: "01"\nstatus: proposed\ncategory: purpose\ndefinition: Proposal\n---\nProposal body\n',
-    );
-    await mkdir(join(fixture.root, ".arcshape"), { recursive: true });
-    await writeFile(
-      join(fixture.root, ".arcshape/config.yaml"),
-      [
-        "schema: arcshape/v1",
-        "architecture-roots: [nested/content/architecture]",
-        "consumer-roots: [nested/content]",
-        "exclusions:",
-        "  - nested/content/architecture/01-introduction-and-goals/private.md",
-        "",
-      ].join("\n"),
-    );
+  it.each([
+    {
+      lifecycle: "current",
+      included: "current.md",
+      excluded: "proposal.md",
+    },
+    {
+      lifecycle: "proposed",
+      included: "proposal.md",
+      excluded: "current.md",
+    },
+  ])(
+    "uses configured inventory for custom-root readers ($lifecycle lifecycle)",
+    async ({ lifecycle, included, excluded }) => {
+      const fixture = await makeFixture();
+      const customDocs = join(
+        fixture.root,
+        "nested",
+        "content",
+        "architecture",
+      );
+      await cp(fixture.docsDir, customDocs, { recursive: true });
+      const section = join(customDocs, "01-introduction-and-goals");
+      await writeFile(join(section, "private.md"), "Private content");
+      await writeFile(
+        join(section, "current.md"),
+        '---\nid: custom-current\ntype: context-definition\ntitle: Current\nsummary: Current\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: Current\n---\nCurrent body\n',
+      );
+      await writeFile(
+        join(section, "proposal.md"),
+        '---\nid: custom-proposal\ntype: context-definition\ntitle: Proposal\nsummary: Proposal\narc42-section: "01"\nstatus: proposed\ncategory: purpose\ndefinition: Proposal\n---\nProposal body\n',
+      );
+      await mkdir(join(fixture.root, ".arcshape"), { recursive: true });
+      await writeFile(
+        join(fixture.root, ".arcshape/config.yaml"),
+        [
+          "schema: arcshape/v1",
+          "architecture-roots: [nested/content/architecture]",
+          "consumer-roots: [nested/content]",
+          "exclusions:",
+          "  - nested/content/architecture/01-introduction-and-goals/private.md",
+          "",
+        ].join("\n"),
+      );
 
-    const current = await loadDocs(customDocs, { root: fixture.root });
-    expect(current.sections[0].supporting.map(({ file }) => file)).toContain(
-      "01-introduction-and-goals/current.md",
-    );
-    expect(
-      current.sections[0].supporting.map(({ file }) => file),
-    ).not.toContain("01-introduction-and-goals/private.md");
-    expect(
-      current.sections[0].supporting.map(({ file }) => file),
-    ).not.toContain("01-introduction-and-goals/proposal.md");
-
-    const proposed = await loadDocs(customDocs, {
-      root: fixture.root,
-      statuses: ["proposed"],
-    });
-    expect(proposed.sections[0].supporting.map(({ file }) => file)).toContain(
-      "01-introduction-and-goals/proposal.md",
-    );
-    expect(
-      proposed.sections[0].supporting.map(({ file }) => file),
-    ).not.toContain("01-introduction-and-goals/current.md");
-  });
+      const docs = await loadDocs(customDocs, {
+        root: fixture.root,
+        ...(lifecycle === "proposed" ? { statuses: ["proposed"] } : {}),
+      });
+      const supportingFiles = docs.sections[0].supporting.map(
+        ({ file }) => file,
+      );
+      expect(supportingFiles).toContain(
+        `01-introduction-and-goals/${included}`,
+      );
+      expect(supportingFiles).not.toContain(
+        `01-introduction-and-goals/${excluded}`,
+      );
+      expect(supportingFiles).not.toContain(
+        "01-introduction-and-goals/private.md",
+      );
+    },
+  );
 
   it("does not publish a typed unit discovered only through a consumer root", async () => {
     const fixture = await makeFixture();
