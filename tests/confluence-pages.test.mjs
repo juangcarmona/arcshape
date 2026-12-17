@@ -29,7 +29,7 @@ let pages;
 let pageCounter;
 let writeSpy;
 let confluenceDiagnostic;
-let pendingConfluencePhase;
+let pendingConfluenceCase;
 
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), "arcshape-confluence-"));
@@ -85,7 +85,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   const diagnostic = confluenceDiagnostic;
-  const pendingPhase = pendingConfluencePhase;
+  const pendingCase = pendingConfluenceCase;
   const phaseAtCleanup = diagnostic?.currentPhase ?? null;
   const phaseElapsedAtCleanupMs = diagnostic?.phaseStartedAt
     ? Math.round(performance.now() - diagnostic.phaseStartedAt)
@@ -116,16 +116,16 @@ afterEach(async () => {
         lastCompletedPhase: failureSnapshot.lastCompletedPhase,
         requests: failureSnapshot.requests,
         drain: {
-          status: pendingPhase ? "pending" : "none",
+          status: pendingCase ? "pending" : "none",
           elapsedMs: null,
         },
       }
     : null;
   if (diagnostic) diagnostic.failureReport = failureReport;
   const drainStartedAt = performance.now();
-  if (pendingPhase) {
+  if (pendingCase) {
     try {
-      await pendingPhase;
+      await pendingCase;
       failureReport.drain.status = "settled";
     } catch {
       failureReport.drain.status = "rejected";
@@ -145,12 +145,12 @@ afterEach(async () => {
     await rm(root, { recursive: true, force: true });
   } finally {
     confluenceDiagnostic = null;
-    pendingConfluencePhase = null;
+    pendingConfluenceCase = null;
   }
 });
 
 describe("multi-page Confluence sync", () => {
-  it("previews the complete index and section-page set without writing pages", async () => {
+  it("previews the complete index and section-page set without writing pages", () => {
     const diagnostic = beginConfluenceDiagnostic("full-coverage preview");
     onTestFailed(() => {
       if (diagnostic.failureReport) {
@@ -159,55 +159,60 @@ describe("multi-page Confluence sync", () => {
         );
       }
     });
-    await runConfluencePhase("fixture", installArchitectureCoverageFixture);
-    const options = {
-      baseUrl: "https://example.atlassian.net/wiki",
-      spaceId: "space",
-      parentId: "parent",
-      titlePrefix: "ArcShape",
-      include: ["docs/architecture/09-architecture-decisions"],
-    };
+    return trackConfluenceCase(async () => {
+      await runConfluencePhase("fixture", installArchitectureCoverageFixture);
+      const options = {
+        baseUrl: "https://example.atlassian.net/wiki",
+        spaceId: "space",
+        parentId: "parent",
+        titlePrefix: "ArcShape",
+        include: ["docs/architecture/09-architecture-decisions"],
+      };
 
-    const preview = await runConfluencePhase("preview", () =>
-      syncConfluencePages({ ...options, dryRun: true }),
-    );
-    expect(preview.exitCode).toBe(0);
-    const adrCount = (
-      await readdir(join(root, "docs/architecture/09-architecture-decisions"), {
-        recursive: true,
-      })
-    ).filter((file) => /(?:^|[/\\])ADR-\d{4}[^/\\]*\.md$/.test(file)).length;
-    // Index, twelve sections, the real ADR collection, gallery and artifact-contract page.
-    const expectedPages = 1 + 12 + adrCount + 2;
-    expect(preview.outcomes).toHaveLength(expectedPages);
-    expect(
-      preview.outcomes.some(
-        (outcome) =>
-          outcome.source ===
-          "docs/architecture/08-crosscutting-concepts/artifact-contract.md",
-      ),
-    ).toBe(true);
-    expect(
-      preview.outcomes.some(
-        (outcome) =>
-          outcome.source ===
-          "docs/architecture/08-crosscutting-concepts/diagram-gallery.md",
-      ),
-    ).toBe(true);
-    expect(
-      preview.outcomes.some(
-        (outcome) =>
-          outcome.source ===
-          "docs/architecture/09-architecture-decisions/ADR-0001-colocate-adrs-with-architecture-section-09.md",
-      ),
-    ).toBe(true);
-    expect(
-      preview.outcomes.every((outcome) => outcome.action === "create"),
-    ).toBe(true);
-    expect(pages.size).toBe(0);
+      const preview = await runConfluencePhase("preview", () =>
+        syncConfluencePages({ ...options, dryRun: true }),
+      );
+      expect(preview.exitCode).toBe(0);
+      const adrCount = (
+        await readdir(
+          join(root, "docs/architecture/09-architecture-decisions"),
+          {
+            recursive: true,
+          },
+        )
+      ).filter((file) => /(?:^|[/\\])ADR-\d{4}[^/\\]*\.md$/.test(file)).length;
+      // Index, twelve sections, the real ADR collection, gallery and artifact-contract page.
+      const expectedPages = 1 + 12 + adrCount + 2;
+      expect(preview.outcomes).toHaveLength(expectedPages);
+      expect(
+        preview.outcomes.some(
+          (outcome) =>
+            outcome.source ===
+            "docs/architecture/08-crosscutting-concepts/artifact-contract.md",
+        ),
+      ).toBe(true);
+      expect(
+        preview.outcomes.some(
+          (outcome) =>
+            outcome.source ===
+            "docs/architecture/08-crosscutting-concepts/diagram-gallery.md",
+        ),
+      ).toBe(true);
+      expect(
+        preview.outcomes.some(
+          (outcome) =>
+            outcome.source ===
+            "docs/architecture/09-architecture-decisions/ADR-0001-colocate-adrs-with-architecture-section-09.md",
+        ),
+      ).toBe(true);
+      expect(
+        preview.outcomes.every((outcome) => outcome.action === "create"),
+      ).toBe(true);
+      expect(pages.size).toBe(0);
+    });
   }, 20_000); // Multi-page functional fixture on slower Windows runners.
 
-  it("creates all pages and recognizes a repeat sync", async () => {
+  it("creates all pages and recognizes a repeat sync", () => {
     const diagnostic = beginConfluenceDiagnostic(
       "full-coverage publish and repeat",
     );
@@ -218,52 +223,57 @@ describe("multi-page Confluence sync", () => {
         );
       }
     });
-    await runConfluencePhase("fixture", installArchitectureCoverageFixture);
-    const options = {
-      baseUrl: "https://example.atlassian.net/wiki",
-      spaceId: "space",
-      parentId: "parent",
-      titlePrefix: "ArcShape",
-      include: ["docs/architecture/09-architecture-decisions"],
-    };
+    return trackConfluenceCase(async () => {
+      await runConfluencePhase("fixture", installArchitectureCoverageFixture);
+      const options = {
+        baseUrl: "https://example.atlassian.net/wiki",
+        spaceId: "space",
+        parentId: "parent",
+        titlePrefix: "ArcShape",
+        include: ["docs/architecture/09-architecture-decisions"],
+      };
 
-    const adrCount = (
-      await readdir(join(root, "docs/architecture/09-architecture-decisions"), {
-        recursive: true,
-      })
-    ).filter((file) => /(?:^|[/\\])ADR-\d{4}[^/\\]*\.md$/.test(file)).length;
-    // Index, twelve sections, the real ADR collection, gallery and artifact-contract page.
-    const expectedPages = 1 + 12 + adrCount + 2;
-    const created = await runConfluencePhase("create", () =>
-      syncConfluencePages(options),
-    );
-    expect(created.exitCode).toBe(0);
-    expect(
-      created.outcomes.filter((outcome) => outcome.action === "created"),
-    ).toHaveLength(expectedPages);
-    expect(pages.size).toBe(expectedPages);
-    const index = [...pages.values()].find(
-      (page) => page.title === "ArcShape — Architecture Documentation",
-    );
-    expect(index.body.storage.value).toContain(
-      "/wiki/pages/viewpage.action?pageId=",
-    );
-    expect(index.body.storage.value).toContain("ArcShape source provenance");
+      const adrCount = (
+        await readdir(
+          join(root, "docs/architecture/09-architecture-decisions"),
+          {
+            recursive: true,
+          },
+        )
+      ).filter((file) => /(?:^|[/\\])ADR-\d{4}[^/\\]*\.md$/.test(file)).length;
+      // Index, twelve sections, the real ADR collection, gallery and artifact-contract page.
+      const expectedPages = 1 + 12 + adrCount + 2;
+      const created = await runConfluencePhase("create", () =>
+        syncConfluencePages(options),
+      );
+      expect(created.exitCode).toBe(0);
+      expect(
+        created.outcomes.filter((outcome) => outcome.action === "created"),
+      ).toHaveLength(expectedPages);
+      expect(pages.size).toBe(expectedPages);
+      const index = [...pages.values()].find(
+        (page) => page.title === "ArcShape — Architecture Documentation",
+      );
+      expect(index.body.storage.value).toContain(
+        "/wiki/pages/viewpage.action?pageId=",
+      );
+      expect(index.body.storage.value).toContain("ArcShape source provenance");
 
-    const manifest = JSON.parse(
-      await readFile(
-        join(root, ".arcshape/confluence-sync/space-parent.json"),
-        "utf8",
-      ),
-    );
-    expect(Object.keys(manifest.pages)).toHaveLength(expectedPages);
-    const repeated = await runConfluencePhase("repeat", () =>
-      syncConfluencePages({ ...options, dryRun: true }),
-    );
-    expect(repeated.exitCode).toBe(0);
-    expect(
-      repeated.outcomes.every((outcome) => outcome.action === "unchanged"),
-    ).toBe(true);
+      const manifest = JSON.parse(
+        await readFile(
+          join(root, ".arcshape/confluence-sync/space-parent.json"),
+          "utf8",
+        ),
+      );
+      expect(Object.keys(manifest.pages)).toHaveLength(expectedPages);
+      const repeated = await runConfluencePhase("repeat", () =>
+        syncConfluencePages({ ...options, dryRun: true }),
+      );
+      expect(repeated.exitCode).toBe(0);
+      expect(
+        repeated.outcomes.every((outcome) => outcome.action === "unchanged"),
+      ).toBe(true);
+    });
   }, 20_000); // Multi-page functional fixture on slower Windows runners.
 
   it("reports a conflict when a managed page changes remotely", async () => {
@@ -611,31 +621,46 @@ function runConfluencePhase(phase, action) {
   if (!diagnostic) return action();
   diagnostic.currentPhase = phase;
   diagnostic.phaseStartedAt = performance.now();
-  let phasePromise;
-  phasePromise = (async () => {
-    try {
-      const result = await action();
-      diagnostic.completedPhases.push({
-        phase,
-        elapsedMs: Math.round(performance.now() - diagnostic.phaseStartedAt),
-      });
-      diagnostic.lastCompletedPhase = phase;
-      return result;
-    } catch (error) {
-      diagnostic.failedPhase = phase;
-      diagnostic.failedPhaseElapsedMs = Math.round(
-        performance.now() - diagnostic.phaseStartedAt,
-      );
-      throw error;
-    } finally {
-      if (pendingConfluencePhase === phasePromise)
-        pendingConfluencePhase = null;
-      diagnostic.currentPhase = null;
-      diagnostic.phaseStartedAt = null;
-    }
-  })();
-  pendingConfluencePhase = phasePromise;
-  return phasePromise;
+  try {
+    const result = action();
+    return Promise.resolve(result).then(
+      (value) => {
+        diagnostic.completedPhases.push({
+          phase,
+          elapsedMs: Math.round(performance.now() - diagnostic.phaseStartedAt),
+        });
+        diagnostic.lastCompletedPhase = phase;
+        diagnostic.currentPhase = null;
+        diagnostic.phaseStartedAt = null;
+        return value;
+      },
+      (error) => {
+        diagnostic.failedPhase = phase;
+        diagnostic.failedPhaseElapsedMs = Math.round(
+          performance.now() - diagnostic.phaseStartedAt,
+        );
+        diagnostic.currentPhase = null;
+        diagnostic.phaseStartedAt = null;
+        throw error;
+      },
+    );
+  } catch (error) {
+    diagnostic.failedPhase = phase;
+    diagnostic.failedPhaseElapsedMs = Math.round(
+      performance.now() - diagnostic.phaseStartedAt,
+    );
+    diagnostic.currentPhase = null;
+    diagnostic.phaseStartedAt = null;
+    throw error;
+  }
+}
+
+function trackConfluenceCase(action) {
+  const casePromise = Promise.resolve().then(action);
+  pendingConfluenceCase = casePromise;
+  return casePromise.finally(() => {
+    if (pendingConfluenceCase === casePromise) pendingConfluenceCase = null;
+  });
 }
 
 async function installMinimalArchitectureFixture() {
