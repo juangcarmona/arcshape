@@ -1,0 +1,110 @@
+{
+  "observedAt": "2026-12-17T01:59:06.185Z",
+  "observationTiming": "After completed construction measurements; earlier baseline environment retained separately",
+  "hostname": "bastion",
+  "platform": "linux",
+  "architecture": "x64",
+  "osRelease": "7.0.0-38-generic",
+  "node": "v22.22.1",
+  "availableLogicalCpus": 20,
+  "logicalCpus": 20,
+  "totalMemoryBytes": 132340465664,
+  "availableMemoryBytes": 56568090624,
+  "loadAverage": [
+    3.05,
+    3.21,
+    3.56
+  ],
+  "hostIsolation": "Not independently established; shared host; no other local functional tests or browser replay deliberately launched during the completed construction run",
+  "earlierEnvironment": {
+    "hostname": "bastion",
+    "platform": "linux",
+    "architecture": "x64",
+    "osRelease": "Linux 7.0.0-38-generic x86_64 GNU/Linux",
+    "nodeVersion": "v22.22.1",
+    "availableLogicalCpus": 20,
+    "logicalCpus": 20,
+    "totalMemoryBytes": 132340465664,
+    "availableMemoryBytes": 42400231424,
+    "cpuQuota": {
+      "state": "unlimited",
+      "sourcePath": "/sys/fs/cgroup/user.slice/user-1000.slice/session-11.scope/cpu.max",
+      "rawValue": "max 100000",
+      "periodMicroseconds": 100000
+    },
+    "loadAverage": [
+      4.02,
+      3.91,
+      4.08
+    ],
+    "hostIsolation": "not independently established; concurrent host workloads may affect timings",
+    "storage": {
+      "mountSource": "/dev/mapper/ubuntu--vg-ubuntu--lv",
+      "filesystem": "ext4",
+      "mountTarget": "/",
+      "backingDevices": [
+        {
+          "name": "ubuntu--vg-ubuntu--lv",
+          "rotational": false,
+          "type": "lvm"
+        },
+        {
+          "name": "└─nvme0n1p3",
+          "rotational": false,
+          "type": "part"
+        },
+        {
+          "name": "└─nvme0n1",
+          "rotational": false,
+          "type": "disk"
+        }
+      ],
+      "localSsdVerified": true
+    },
+    "minimumReferenceResourcesVerified": true
+  },
+  "seedGeneratorSha256": "86ad13598723dd1f8379c167163fbab1e3379f81a19410f2e0ff163e1353c49e",
+  "seeds": [
+    {
+      "profile": "S",
+      "root": "/home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/S",
+      "manifestPath": "/home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/S/manifest.json",
+      "manifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+      "artifacts": 1000,
+      "authoredRelationships": 5000,
+      "consumers": 200,
+      "sourceBytes": {
+        "total": 7564087,
+        "architectureArtifacts": 7438290,
+        "consumerDocuments": 116250,
+        "selectedSourceEvidence": 9547,
+        "artifactFrontmatter": 477034,
+        "artifactBodies": 6961256,
+        "syntheticEvidenceNoteBytes": 253740,
+        "syntheticEvidenceNoteIsIncludedInArtifactBodies": true
+      },
+      "authoredInventoryUnchanged": true
+    },
+    {
+      "profile": "L",
+      "root": "/home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/L",
+      "manifestPath": "/home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/L/manifest.json",
+      "manifestSha256": "e38899b3e9cd97d49a2c7d754c0082d82224d2343ff94acd5ec33748c1764447",
+      "artifacts": 10000,
+      "authoredRelationships": 50000,
+      "consumers": 2000,
+      "sourceBytes": {
+        "total": 64536604,
+        "architectureArtifacts": 63366413,
+        "consumerDocuments": 1160644,
+        "selectedSourceEvidence": 9547,
+        "artifactFrontmatter": 4767570,
+        "artifactBodies": 58598843,
+        "syntheticEvidenceNoteBytes": 2537364,
+        "syntheticEvidenceNoteIsIncludedInArtifactBodies": true
+      },
+      "authoredInventoryUnchanged": true
+    }
+  ],
+  "measurementScriptSha256": "ee2c10bd3b3296d9352acff0cf55d26f35208a3cb423445a195dab2e06c3deaa"
+}

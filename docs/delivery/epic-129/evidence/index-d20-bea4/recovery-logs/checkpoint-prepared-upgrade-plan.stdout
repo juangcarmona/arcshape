@@ -1,0 +1,190 @@
+{
+  "exitCode": 0,
+  "status": "ready",
+  "plan": {
+    "schema": "arcshape/upgrade-plan-v1",
+    "root": {
+      "path": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-O5itCi/checkpoint-prepared"
+    },
+    "source": {
+      "docs": "docs/architecture",
+      "layout": "directory",
+      "packageVersion": "0.4.0",
+      "inventorySummary": {
+        "markdownFiles": 13,
+        "diagramFiles": 0,
+        "adrFiles": 0,
+        "nativeCitationMarkers": 0,
+        "typedArtifacts": 0,
+        "managedCapabilityManifest": "absent",
+        "productProviderConfig": "absent"
+      },
+      "config": {
+        "exists": false
+      },
+      "inventory": [
+        {
+          "path": "docs/architecture/01-introduction-and-goals/README.md",
+          "rawDigest": "sha256:a1e6b8222266351bbbcf66385a7b8a9eb9a419f9eab57dedc5586af4fade4ff5",
+          "bytes": 215,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/02-constraints/README.md",
+          "rawDigest": "sha256:090ca5a55fa71e40d3838061afa729158c160902d5662ad4a9648811a581ab4f",
+          "bytes": 260,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/03-context-and-scope/README.md",
+          "rawDigest": "sha256:84a0e1d564c2cf62c829f3ee31c460f1777e471f2e6496b4d4e4b40b765b8d00",
+          "bytes": 208,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/04-solution-strategy/README.md",
+          "rawDigest": "sha256:7c3106b7be0824b9c5fc07c6f3ee2497b17f154902161e8f4c364601d67fb809",
+          "bytes": 233,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/05-building-block-view/README.md",
+          "rawDigest": "sha256:f0467241fe790cf7047cbd2596f2e7b03d50e953a5b89c60fe42afb7f1e8d0bd",
+          "bytes": 204,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/06-runtime-view/README.md",
+          "rawDigest": "sha256:cfe3d50fa16a4e051e42d9bf0ea3309661b3d6b1360e8fbdbd8ab31583f2abb5",
+          "bytes": 171,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/07-deployment-view/README.md",
+          "rawDigest": "sha256:e298e1041525ef620e59806960fd178a3df567b573e37f788838ad1922ffe0c5",
+          "bytes": 192,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/08-crosscutting-concepts/README.md",
+          "rawDigest": "sha256:0902b2a4efae958fa262ff8dfcea9fc6ecf58ab21cfeb058936af946f95015be",
+          "bytes": 232,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/09-architecture-decisions/README.md",
+          "rawDigest": "sha256:ddbfd814ac12d85300ba73ef6b365496ddc18da7be7f1bb725835889dbf85376",
+          "bytes": 563,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/10-quality-requirements/README.md",
+          "rawDigest": "sha256:cd893d1df129415d0204f2795d95005dafb47e4a0d5cddb1da2405dde7a35d42",
+          "bytes": 194,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/11-risks-and-technical-debt/README.md",
+          "rawDigest": "sha256:f5b355a9cd55ea488316ba5081cc729239c200f205c6dcd2cfedcf1d22ac2141",
+          "bytes": 192,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/12-glossary/README.md",
+          "rawDigest": "sha256:5b6eca22000f17235f0c5a4b802226f7a50b44b03acff3f1498e7d34bbaca202",
+          "bytes": 182,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        },
+        {
+          "path": "docs/architecture/README.md",
+          "rawDigest": "sha256:d91ef81a0cd5f7b8219538a91625c4ba96c8a4183cce70a55906a8ce9fef687d",
+          "bytes": 1231,
+          "roles": [
+            "architecture",
+            "consumer"
+          ]
+        }
+      ]
+    },
+    "operations": [
+      {
+        "id": "create-project-config/v1",
+        "version": 1,
+        "target": ".arcshape/config.yaml",
+        "expected": {
+          "exists": false
+        },
+        "parameters": {
+          "profile": null
+        },
+        "resultDigest": "sha256:32b92788ffb3db3ccfb9c5769c25e3d7b89a94105cbdb5dfa1788a04e2e5f4e5"
+      }
+    ],
+    "conflicts": [],
+    "manualActions": [],
+    "footprint": [
+      ".arcshape/",
+      ".arcshape/.arcshape-upgrade-<nonce>.tmp",
+      ".arcshape/config.yaml",
+      ".arcshape/upgrades/",
+      ".arcshape/upgrades/<plan-id>/",
+      ".arcshape/upgrades/<plan-id>/manifest.json",
+      ".arcshape/upgrades/<plan-id>/manifest.json.<nonce>.tmp",
+      ".arcshape/upgrades/<plan-id>/owner.json",
+      ".arcshape/upgrades/<plan-id>/owner.json.claim",
+      ".arcshape/upgrades/<plan-id>/preimages/",
+      ".arcshape/upgrades/<plan-id>/preimages/0.json"
+    ],
+    "validation": {
+      "command": "validate",
+      "mode": "compatibility",
+      "before": "required-for-apply",
+      "after": "required-for-success"
+    },
+    "provider": "not-requested",
+    "planId": "0ff7440ffb8c9758685489f92f43d66f1ff381ee3ceed55b7b3d3c13bc1a6b17"
+  },
+  "diagnostics": [],
+  "summary": {
+    "layout": "directory",
+    "operationCount": 1,
+    "conflictCount": 0,
+    "manualActionCount": 0
+  }
+}

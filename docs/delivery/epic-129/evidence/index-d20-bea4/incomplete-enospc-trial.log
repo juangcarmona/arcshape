@@ -1,0 +1,38 @@
+Measuring S absent-cache construction
+S 1/10 1494.40ms
+S 2/10 1680.55ms
+S 3/10 1593.63ms
+S 4/10 1656.33ms
+S 5/10 1848.34ms
+S 6/10 1624.01ms
+S 7/10 1724.39ms
+S 8/10 1620.99ms
+S 9/10 1732.87ms
+S 10/10 1756.36ms
+Measuring L absent-cache construction
+L 1/10 9703.91ms
+L 2/10 9865.06ms
+L 3/10 9944.65ms
+L 4/10 9835.90ms
+L 5/10 9398.59ms
+L 6/10 9196.90ms
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: L-build-7: arcshape index: ENOSPC: no space left on device, write
+
+
+2 !== 0
+
+    at run (file:///home/juan/.cache/arcshape-133-context-root/measure-d20-index.mjs:25:247)
+    at file:///home/juan/.cache/arcshape-133-context-root/measure-d20-index.mjs:27:374 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 2,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.1

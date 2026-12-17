@@ -1,0 +1,12 @@
+{
+  "at": "2026-12-17T01:51:26.896547+00:00",
+  "reason": "ENOSPC during index L build7; incomplete timing run remains failed",
+  "removedOnlyGeneratedDependencies": [
+    "guide-replay-F6gTR3/standalone-adopter/node_modules",
+    "guide-replay-F6gTR3/optional-provider-adopter/node_modules",
+    "browser-replay-jeipIn/fcore-adopter/node_modules",
+    "browser-replay-v2DDkG/fcore-adopter/node_modules",
+    "guide-replay-HWz8T9/optional-provider-adopter/node_modules"
+  ],
+  "preserved": "Archives, installed-package receipts, authored fixtures, logs, raw timings, source code and screenshots. Prior dependency trees can be reinstalled from retained exact archives."
+}

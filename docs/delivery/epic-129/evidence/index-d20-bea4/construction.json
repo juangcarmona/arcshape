@@ -1,0 +1,603 @@
+{
+  "scope": "Installed candidate absent-cache construction only; ten fresh spawned CLI builds per canonical profile; no query, browser, platform, reader or whole-matrix qualification",
+  "source": "d20bafaf3c8513b6c7e526d61e87adb2768cda51",
+  "cliTree": "57ceb85ee3a6195c07237e36e1a0cf477f8807cb",
+  "archive": {
+    "path": "/home/juan/.cache/arcshape-133-context-root/packed-d20bafa/arcshape-cli-0.4.0.tgz",
+    "sha256": "bea4a26a1533d913ddab54bfff1579306cfa1f92590ad1db890330f2f4fc4b3a"
+  },
+  "startedAt": "2026-12-17T01:53:20.773Z",
+  "completedAt": "2026-12-17T01:56:17.109Z",
+  "node": "v22.22.1",
+  "platform": "linux",
+  "hostIsolation": "Shared host; no independently established isolation; no concurrent local tests or browser replay deliberately launched during this run",
+  "runRoot": "/home/juan/.cache/arcshape-133-context-root/index-d20-QFr04u",
+  "records": [
+    {
+      "profile": "S",
+      "root": "/home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/S",
+      "inventoryBefore": {
+        "files": 1202,
+        "sourceBytes": {
+          "total": 7564087,
+          "architectureArtifacts": 7438290,
+          "consumerDocuments": 116250,
+          "selectedSourceEvidence": 9547,
+          "artifactFrontmatter": 477034,
+          "artifactBodies": 6961256,
+          "syntheticEvidenceNoteBytes": 253740,
+          "syntheticEvidenceNoteIsIncludedInArtifactBodies": true
+        },
+        "inventorySha256": "4b95d27da3b9ef87d30213ea6634d2f3374e6048fff05e7ba48c0e2ebdacc2dd"
+      },
+      "inventoryAfter": {
+        "files": 1202,
+        "sourceBytes": {
+          "total": 7564087,
+          "architectureArtifacts": 7438290,
+          "consumerDocuments": 116250,
+          "selectedSourceEvidence": 9547,
+          "artifactFrontmatter": 477034,
+          "artifactBodies": 6961256,
+          "syntheticEvidenceNoteBytes": 253740,
+          "syntheticEvidenceNoteIsIncludedInArtifactBodies": true
+        },
+        "inventorySha256": "4b95d27da3b9ef87d30213ea6634d2f3374e6048fff05e7ba48c0e2ebdacc2dd"
+      },
+      "cacheBytes": 4544074,
+      "cacheSha256": "db6b081296c6ca29bc3c90dc91dfe298cbd1750d6e476159d0279aa4f0c90c88",
+      "builds": [
+        {
+          "label": "S-build-1",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 1620.04703,
+          "exitCode": 0,
+          "stdoutSha256": "bcf371a30a0249d9e693d7170b3c5b5c4e089404b7627916987735580e8cf59a",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/S/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 4544074,
+          "cacheSha256": "db6b081296c6ca29bc3c90dc91dfe298cbd1750d6e476159d0279aa4f0c90c88"
+        },
+        {
+          "label": "S-build-2",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 1608.4227740000001,
+          "exitCode": 0,
+          "stdoutSha256": "bcf371a30a0249d9e693d7170b3c5b5c4e089404b7627916987735580e8cf59a",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/S/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 4544074,
+          "cacheSha256": "db6b081296c6ca29bc3c90dc91dfe298cbd1750d6e476159d0279aa4f0c90c88"
+        },
+        {
+          "label": "S-build-3",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 1554.6937149999994,
+          "exitCode": 0,
+          "stdoutSha256": "bcf371a30a0249d9e693d7170b3c5b5c4e089404b7627916987735580e8cf59a",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/S/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 4544074,
+          "cacheSha256": "db6b081296c6ca29bc3c90dc91dfe298cbd1750d6e476159d0279aa4f0c90c88"
+        },
+        {
+          "label": "S-build-4",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 1724.102582999999,
+          "exitCode": 0,
+          "stdoutSha256": "bcf371a30a0249d9e693d7170b3c5b5c4e089404b7627916987735580e8cf59a",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/S/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 4544074,
+          "cacheSha256": "db6b081296c6ca29bc3c90dc91dfe298cbd1750d6e476159d0279aa4f0c90c88"
+        },
+        {
+          "label": "S-build-5",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 1661.1672579999995,
+          "exitCode": 0,
+          "stdoutSha256": "bcf371a30a0249d9e693d7170b3c5b5c4e089404b7627916987735580e8cf59a",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/S/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 4544074,
+          "cacheSha256": "db6b081296c6ca29bc3c90dc91dfe298cbd1750d6e476159d0279aa4f0c90c88"
+        },
+        {
+          "label": "S-build-6",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 1497.3075870000011,
+          "exitCode": 0,
+          "stdoutSha256": "bcf371a30a0249d9e693d7170b3c5b5c4e089404b7627916987735580e8cf59a",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/S/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 4544074,
+          "cacheSha256": "db6b081296c6ca29bc3c90dc91dfe298cbd1750d6e476159d0279aa4f0c90c88"
+        },
+        {
+          "label": "S-build-7",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 1611.1975059999986,
+          "exitCode": 0,
+          "stdoutSha256": "bcf371a30a0249d9e693d7170b3c5b5c4e089404b7627916987735580e8cf59a",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/S/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 4544074,
+          "cacheSha256": "db6b081296c6ca29bc3c90dc91dfe298cbd1750d6e476159d0279aa4f0c90c88"
+        },
+        {
+          "label": "S-build-8",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 1701.0864040000015,
+          "exitCode": 0,
+          "stdoutSha256": "bcf371a30a0249d9e693d7170b3c5b5c4e089404b7627916987735580e8cf59a",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/S/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 4544074,
+          "cacheSha256": "db6b081296c6ca29bc3c90dc91dfe298cbd1750d6e476159d0279aa4f0c90c88"
+        },
+        {
+          "label": "S-build-9",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 1757.8035659999987,
+          "exitCode": 0,
+          "stdoutSha256": "bcf371a30a0249d9e693d7170b3c5b5c4e089404b7627916987735580e8cf59a",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/S/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 4544074,
+          "cacheSha256": "db6b081296c6ca29bc3c90dc91dfe298cbd1750d6e476159d0279aa4f0c90c88"
+        },
+        {
+          "label": "S-build-10",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 1691.8039310000022,
+          "exitCode": 0,
+          "stdoutSha256": "bcf371a30a0249d9e693d7170b3c5b5c4e089404b7627916987735580e8cf59a",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/S/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 4544074,
+          "cacheSha256": "db6b081296c6ca29bc3c90dc91dfe298cbd1750d6e476159d0279aa4f0c90c88"
+        }
+      ],
+      "checks": [
+        {
+          "label": "S-check-1",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 727.8851400000003,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "S-check-2",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 779.7577870000005,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "S-check-3",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 816.2127799999998,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "S-check-4",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 735.146632,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "S-check-5",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 701.297133,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "S-check-6",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 844.3989899999997,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "S-check-7",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 767.9643060000017,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "S-check-8",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 866.3168079999996,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "S-check-9",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 777.5191000000013,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "S-check-10",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 665.7040789999992,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        }
+      ],
+      "p95Ms": 1757.8035659999987,
+      "medianMs": 1640.6071439999996,
+      "maxMs": 1757.8035659999987,
+      "targetMs": 3000,
+      "comparison": "pass"
+    },
+    {
+      "profile": "L",
+      "root": "/home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/L",
+      "inventoryBefore": {
+        "files": 12002,
+        "sourceBytes": {
+          "total": 64536604,
+          "architectureArtifacts": 63366413,
+          "consumerDocuments": 1160644,
+          "selectedSourceEvidence": 9547,
+          "artifactFrontmatter": 4767570,
+          "artifactBodies": 58598843,
+          "syntheticEvidenceNoteBytes": 2537364,
+          "syntheticEvidenceNoteIsIncludedInArtifactBodies": true
+        },
+        "inventorySha256": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46"
+      },
+      "inventoryAfter": {
+        "files": 12002,
+        "sourceBytes": {
+          "total": 64536604,
+          "architectureArtifacts": 63366413,
+          "consumerDocuments": 1160644,
+          "selectedSourceEvidence": 9547,
+          "artifactFrontmatter": 4767570,
+          "artifactBodies": 58598843,
+          "syntheticEvidenceNoteBytes": 2537364,
+          "syntheticEvidenceNoteIsIncludedInArtifactBodies": true
+        },
+        "inventorySha256": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46"
+      },
+      "cacheBytes": 45429655,
+      "cacheSha256": "62aeea3dea8d253299445a65dcbc9c4fe39918e198ff7064ab087e2a0ee5a583",
+      "builds": [
+        {
+          "label": "L-build-1",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 10287.234524999996,
+          "exitCode": 0,
+          "stdoutSha256": "c14688f30a1dfbba8de38f12258d8f42d3985905ee2ad3b3a793a4067e696a7e",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/L/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 45429655,
+          "cacheSha256": "62aeea3dea8d253299445a65dcbc9c4fe39918e198ff7064ab087e2a0ee5a583"
+        },
+        {
+          "label": "L-build-2",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 10459.502112000002,
+          "exitCode": 0,
+          "stdoutSha256": "c14688f30a1dfbba8de38f12258d8f42d3985905ee2ad3b3a793a4067e696a7e",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/L/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 45429655,
+          "cacheSha256": "62aeea3dea8d253299445a65dcbc9c4fe39918e198ff7064ab087e2a0ee5a583"
+        },
+        {
+          "label": "L-build-3",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 10005.835610000002,
+          "exitCode": 0,
+          "stdoutSha256": "c14688f30a1dfbba8de38f12258d8f42d3985905ee2ad3b3a793a4067e696a7e",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/L/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 45429655,
+          "cacheSha256": "62aeea3dea8d253299445a65dcbc9c4fe39918e198ff7064ab087e2a0ee5a583"
+        },
+        {
+          "label": "L-build-4",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 9984.706638000003,
+          "exitCode": 0,
+          "stdoutSha256": "c14688f30a1dfbba8de38f12258d8f42d3985905ee2ad3b3a793a4067e696a7e",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/L/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 45429655,
+          "cacheSha256": "62aeea3dea8d253299445a65dcbc9c4fe39918e198ff7064ab087e2a0ee5a583"
+        },
+        {
+          "label": "L-build-5",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 9433.662462000008,
+          "exitCode": 0,
+          "stdoutSha256": "c14688f30a1dfbba8de38f12258d8f42d3985905ee2ad3b3a793a4067e696a7e",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/L/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 45429655,
+          "cacheSha256": "62aeea3dea8d253299445a65dcbc9c4fe39918e198ff7064ab087e2a0ee5a583"
+        },
+        {
+          "label": "L-build-6",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 9670.764253000001,
+          "exitCode": 0,
+          "stdoutSha256": "c14688f30a1dfbba8de38f12258d8f42d3985905ee2ad3b3a793a4067e696a7e",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/L/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 45429655,
+          "cacheSha256": "62aeea3dea8d253299445a65dcbc9c4fe39918e198ff7064ab087e2a0ee5a583"
+        },
+        {
+          "label": "L-build-7",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 10131.562709999998,
+          "exitCode": 0,
+          "stdoutSha256": "c14688f30a1dfbba8de38f12258d8f42d3985905ee2ad3b3a793a4067e696a7e",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/L/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 45429655,
+          "cacheSha256": "62aeea3dea8d253299445a65dcbc9c4fe39918e198ff7064ab087e2a0ee5a583"
+        },
+        {
+          "label": "L-build-8",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 9774.371992999993,
+          "exitCode": 0,
+          "stdoutSha256": "c14688f30a1dfbba8de38f12258d8f42d3985905ee2ad3b3a793a4067e696a7e",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/L/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 45429655,
+          "cacheSha256": "62aeea3dea8d253299445a65dcbc9c4fe39918e198ff7064ab087e2a0ee5a583"
+        },
+        {
+          "label": "L-build-9",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 10209.755070000014,
+          "exitCode": 0,
+          "stdoutSha256": "c14688f30a1dfbba8de38f12258d8f42d3985905ee2ad3b3a793a4067e696a7e",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/L/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 45429655,
+          "cacheSha256": "62aeea3dea8d253299445a65dcbc9c4fe39918e198ff7064ab087e2a0ee5a583"
+        },
+        {
+          "label": "L-build-10",
+          "args": [
+            "index"
+          ],
+          "elapsedMs": 10127.818793000013,
+          "exitCode": 0,
+          "stdoutSha256": "c14688f30a1dfbba8de38f12258d8f42d3985905ee2ad3b3a793a4067e696a7e",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index written: /home/juan/.cache/arcshape-133-context-root/current-8172-cpu-7RHEhi/L/.arcshape/cache/index-v2.json\n",
+          "cacheBytes": 45429655,
+          "cacheSha256": "62aeea3dea8d253299445a65dcbc9c4fe39918e198ff7064ab087e2a0ee5a583"
+        }
+      ],
+      "checks": [
+        {
+          "label": "L-check-1",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 4755.276174999999,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "L-check-2",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 4724.732311,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "L-check-3",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 4798.243893999999,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "L-check-4",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 4837.705761999998,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "L-check-5",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 4730.061671999996,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "L-check-6",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 4363.747457000005,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "L-check-7",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 4817.65913,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "L-check-8",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 4350.073615000001,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "L-check-9",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 4693.526672999986,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        },
+        {
+          "label": "L-check-10",
+          "args": [
+            "index",
+            "--check"
+          ],
+          "elapsedMs": 4611.903812000004,
+          "exitCode": 0,
+          "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout": "Architecture index: current\n"
+        }
+      ],
+      "p95Ms": 10459.502112000002,
+      "medianMs": 10066.827201500008,
+      "maxMs": 10459.502112000002,
+      "targetMs": 15000,
+      "comparison": "pass"
+    }
+  ]
+}
