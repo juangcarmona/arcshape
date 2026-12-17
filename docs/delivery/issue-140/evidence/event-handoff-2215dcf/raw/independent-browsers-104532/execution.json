@@ -1,0 +1,24 @@
+{
+  "kind": "candidate-independent-browser-cases",
+  "startedAt": 1797510484.186704,
+  "command": [
+    "npm",
+    "test",
+    "--",
+    "tests/architecture-publication.test.mjs",
+    "-t",
+    "matches the admitted F-CORE graph and excludes consumer bodies in both build modes"
+  ],
+  "candidateSha256": "2215dcf52659188462da8ef5071fd5eb5f4ba1628fae0d78730038e5d0f08973",
+  "testSha256": "104532a1e75113913296850a5a3862efff0fdbe2b1f4fa80df2252a313e8aca2",
+  "scope": "Two sequential fresh-fixture browser cases, four original journeys each. Newhandoff assertions once in each browser. All original assertions retained.",
+  "testBudgetMs": {
+    "priorCombined": 180000,
+    "perBrowser": 180000,
+    "newCombined": 360000
+  },
+  "productLatencyTargetsChanged": false,
+  "limitation": "Shared host; no exclusive CPU reservation. No other root-owned heavy check planned concurrently.",
+  "exitCode": 0,
+  "endedAt": 1797510741.62849
+}

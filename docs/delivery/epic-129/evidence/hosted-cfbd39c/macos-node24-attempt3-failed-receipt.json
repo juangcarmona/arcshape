@@ -1,0 +1,153 @@
+{
+  "format": "arcshape-hosted-job-receipt/v1",
+  "capturedAt": "2026-12-17T11:33:24.382Z",
+  "headSha": "cfbd39c0ff35385db67e09528d02c80150b2d973",
+  "runId": 50029842641,
+  "runAttempt": 3,
+  "jobId": 154253017087,
+  "url": "https://github.com/juangcarmona/arcshape/actions/runs/50029842641/job/154253017087",
+  "name": "Quality / macos-latest / Node 24",
+  "status": "completed",
+  "conclusion": "failure",
+  "startedAt": "2026-12-17T11:10:04Z",
+  "completedAt": "2026-12-17T11:30:15Z",
+  "runner": {
+    "os": "macOS 26.7.3 (25G342)",
+    "image": "macos-26-arm64",
+    "imageVersion": "20261207.0551.1",
+    "node": "v24.23.0",
+    "npm": "11.21.3",
+    "architecture": "arm64"
+  },
+  "packedPackage": {
+    "name": "@arcshape/cli",
+    "version": "0.4.0",
+    "shasum": "cf35d0230b2b12a9f04ed1fd0e8c1ffaf6644307",
+    "integrity": "sha512-HkrLVEhDbTCBagrZBz3UK0jT8vK4TldTM06E1qtXbOchh+dANtOlp+THsJ1l+Lt1g+BORjLE3UOWhcq7mqizlw==",
+    "size": 1096366,
+    "platform": "darwin",
+    "architecture": "arm64",
+    "node": "v24.23.0"
+  },
+  "results": {
+    "packedTestsPassed": 22,
+    "packedTestsFailed": 0,
+    "testFilesPassed": 61,
+    "testFilesFailed": 1,
+    "testsPassed": 732,
+    "testsFailed": 1,
+    "failingCase": "tests/upgrade.test.mjs:1599 native architecture upgrade > resumes an interrupted profile append after target publication",
+    "failure": "Test timed out in 5000ms",
+    "failingPhase": "unknown; outer test timeout does not identify phase",
+    "build": "skipped after failed suite"
+  },
+  "checkout": {
+    "ref": "refs/remotes/pull/161/merge",
+    "sha": "ce8727dc9b375f0f4823375162bd1536b7b9ce05",
+    "tree": "695ebba1bd865392f1fc78eefda40a2b99870d6d"
+  },
+  "logCharacters": 637948,
+  "rawLogRetained": false,
+  "selectedLogLines": [
+    "2026-12-17T11:15:25.0655280Z [packed-export package] {\"name\":\"@arcshape/cli\",\"version\":\"0.4.0\",\"shasum\":\"cf35d0230b2b12a9f04ed1fd0e8c1ffaf6644307\",\"integrity\":\"sha512-HkrLVEhDbTCBagrZBz3UK0jT8vK4TldTM06E1qtXbOchh+dANtOlp+THsJ1l+Lt1g+BORjLE3UOWhcq7mqizlw==\",\"size\":1096366,\"platform\":\"darwin\",\"architecture\":\"arm64\",\"node\":\"v24.23.0\"}",
+    "2026-12-17T11:22:49.2244220Z  ✓ tests/export-compatibility-packed.test.mjs (22 tests) 472147ms",
+    "2026-12-17T11:30:02.3490480Z  FAIL  tests/upgrade.test.mjs > native architecture upgrade > resumes an interrupted profile append after target publication",
+    "2026-12-17T11:30:02.3590790Z Error: Test timed out in 5000ms.",
+    "2026-12-17T11:30:02.3815310Z  Test Files  1 failed | 61 passed (62)",
+    "2026-12-17T11:30:02.4235840Z       Tests  1 failed | 732 passed (733)",
+    "2026-12-17T11:30:02.4729010Z ##[error]Error: Test timed out in 5000ms."
+  ],
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/checkout@v4",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run actions/setup-node@v4",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm ci",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm run format:check",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm run lint",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run npm run typecheck",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run bounded Windows source-retry regressions",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Install Chromium and Firefox for browser-backed tests",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Install Chromium and Firefox for browser-backed tests",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Cache pinned peer package for offline packed-export test",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Run the packed-export fixture alone on Windows",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Run the test suite outside Windows",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "name": "Run the Windows test suite except the packed-export fixture",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Run npm run build",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Post Run actions/setup-node@v4",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Post Run actions/checkout@v4",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "nextAction": "One same-head failed-jobs rerun requested after preserving failure. No source or timeout changes; rerun does not establish cause or erase failure."
+}

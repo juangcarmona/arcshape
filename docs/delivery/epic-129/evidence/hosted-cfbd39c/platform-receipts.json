@@ -1,0 +1,508 @@
+{
+  "format": "arcshape-hosted-platform-receipts/v1",
+  "capturedAt": "2026-12-17T12:04:16.274244+00:00",
+  "run": {
+    "id": 50029842641,
+    "url": "https://github.com/juangcarmona/arcshape/actions/runs/50029842641",
+    "pullRequest": 161,
+    "pullRequestUrl": "https://github.com/juangcarmona/arcshape/pull/161",
+    "headBranch": "test/142-standalone-workflow",
+    "headSha": "cfbd39c0ff35385db67e09528d02c80150b2d973",
+    "baseSha": "63710423ca8ee55f8ccc1443bdbc4af202f42e6d",
+    "mergeCommitSha": "ce8727dc9b375f0f4823375162bd1536b7b9ce05",
+    "checkoutRefInJobLogs": "refs/remotes/pull/161/merge",
+    "cliTree": "7e961fc35478d2b65072d1190c45801e53a6f398",
+    "mergedCommitSha": "c545c2c4e0001eedc4f5d0076b338b1ca112d3e2",
+    "mergedTree": "695ebba1bd865392f1fc78eefda40a2b99870d6d"
+  },
+  "collection": {
+    "method": "GitHub workflow-job metadata and decoded logs fetched through the supported GitHub connector, only for jobs reported completed",
+    "rawLogsRetained": false,
+    "note": "This compact receipt retains the observed environment, package, result, and step facts rather than full hosted logs."
+  },
+  "platformJobs": [
+    {
+      "jobId": 154224455966,
+      "name": "Quality / ubuntu-latest / Node 22",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/50029842641/job/154224455966",
+      "status": "completed",
+      "conclusion": "success",
+      "runner": {
+        "os": "Ubuntu 26.04.1 LTS",
+        "image": "ubuntu-26.04",
+        "imageVersion": "20261129.15.1",
+        "node": "v22.23.5",
+        "npm": "10.9.9",
+        "architecture": "x64"
+      },
+      "packedPackage": {
+        "name": "@arcshape/cli",
+        "version": "0.4.0",
+        "platform": "linux",
+        "architecture": "x64",
+        "node": "v22.23.5",
+        "shasum": "cf35d0230b2b12a9f04ed1fd0e8c1ffaf6644307",
+        "integrity": "sha512-HkrLVEhDbTCBagrZBz3UK0jT8vK4TldTM06E1qtXbOchh+dANtOlp+THsJ1l+Lt1g+BORjLE3UOWhcq7mqizlw==",
+        "tarballBytes": 1096366
+      },
+      "results": {
+        "formatCheck": "success",
+        "lint": "success",
+        "typecheck": "success",
+        "browserSetup": "success",
+        "offlinePeerCacheSetup": "success",
+        "packedFixtureAloneWindowsStep": "skipped; packed fixture ran in the general Linux suite",
+        "testSuiteStep": "success",
+        "testFilesPassed": 62,
+        "testsPassed": 733,
+        "testsSkipped": 0,
+        "build": "success"
+      },
+      "logCharacters": 666983
+    },
+    {
+      "jobId": 154224455921,
+      "name": "Quality / ubuntu-latest / Node 24",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/50029842641/job/154224455921",
+      "status": "completed",
+      "conclusion": "success",
+      "runner": {
+        "os": "Ubuntu 26.04.1 LTS",
+        "image": "ubuntu-26.04",
+        "imageVersion": "20261129.15.1",
+        "node": "v24.22.3",
+        "npm": "11.19.1",
+        "architecture": "x64"
+      },
+      "packedPackage": {
+        "name": "@arcshape/cli",
+        "version": "0.4.0",
+        "platform": "linux",
+        "architecture": "x64",
+        "node": "v24.22.3",
+        "shasum": "cf35d0230b2b12a9f04ed1fd0e8c1ffaf6644307",
+        "integrity": "sha512-HkrLVEhDbTCBagrZBz3UK0jT8vK4TldTM06E1qtXbOchh+dANtOlp+THsJ1l+Lt1g+BORjLE3UOWhcq7mqizlw==",
+        "tarballBytes": 1096366
+      },
+      "results": {
+        "formatCheck": "success",
+        "lint": "success",
+        "typecheck": "success",
+        "browserSetup": "success",
+        "offlinePeerCacheSetup": "success",
+        "packedFixtureAloneWindowsStep": "skipped; packed fixture ran in the general Linux suite",
+        "testSuiteStep": "success",
+        "testFilesPassed": 62,
+        "testsPassed": 733,
+        "testsSkipped": 0,
+        "build": "success"
+      },
+      "logCharacters": 667550
+    },
+    {
+      "jobId": 154224456273,
+      "name": "Quality / windows-latest / Node 24",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/50029842641/job/154224456273",
+      "status": "completed",
+      "conclusion": "success",
+      "runner": {
+        "os": "Microsoft Windows Server 2025 10.0.26100 Datacenter",
+        "image": "windows-2025-vs2026",
+        "imageVersion": "20261207.335.1",
+        "node": "v24.23.0",
+        "npm": "11.21.3",
+        "architecture": "x64"
+      },
+      "packedPackage": {
+        "name": "@arcshape/cli",
+        "version": "0.4.0",
+        "platform": "win32",
+        "architecture": "x64",
+        "node": "v24.23.0",
+        "shasum": "c400d542f97998bd984a2b07656edffdee43af1b",
+        "integrity": "sha512-MSAzyaMqGtbZZfo4Hc6wvOXIYAg30cSCf0StrRiTt9oasv+FcFT8yaeUkl8wrPlyS73WCaiEevaHn/EPR2wZxg==",
+        "tarballBytes": 1096364
+      },
+      "results": {
+        "formatCheck": "success",
+        "lint": "success",
+        "typecheck": "success",
+        "windowsSourceRetryRegressions": "success",
+        "browserSetup": "success",
+        "offlinePeerCacheSetup": "success",
+        "packedFixtureStep": "success",
+        "packedTestFilesPassed": 1,
+        "packedTestsPassed": 22,
+        "packedTestsSkipped": 0,
+        "windowsSuiteExcludingPackedStep": "success",
+        "windowsTestFilesPassed": 59,
+        "windowsTestFilesSkipped": 2,
+        "windowsTestsPassed": 697,
+        "windowsTestsSkipped": 14,
+        "build": "success"
+      },
+      "logCharacters": 664570
+    },
+    {
+      "jobId": 154224455993,
+      "name": "Quality / windows-latest / Node 22",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/50029842641/job/154224455993",
+      "status": "completed",
+      "conclusion": "success",
+      "runner": {
+        "os": "Microsoft Windows Server 2025 10.0.26100 Datacenter",
+        "image": "windows-2025-vs2026",
+        "imageVersion": "20261207.335.1",
+        "node": "v22.23.5",
+        "npm": "10.9.9",
+        "architecture": "x64"
+      },
+      "packedPackage": {
+        "name": "@arcshape/cli",
+        "version": "0.4.0",
+        "platform": "win32",
+        "architecture": "x64",
+        "node": "v22.23.5",
+        "shasum": "c400d542f97998bd984a2b07656edffdee43af1b",
+        "integrity": "sha512-MSAzyaMqGtbZZfo4Hc6wvOXIYAg30cSCf0StrRiTt9oasv+FcFT8yaeUkl8wrPlyS73WCaiEevaHn/EPR2wZxg==",
+        "tarballBytes": 1096364
+      },
+      "results": {
+        "formatCheck": "success",
+        "lint": "success",
+        "typecheck": "success",
+        "windowsSourceRetryRegressions": "success",
+        "browserSetup": "success",
+        "offlinePeerCacheSetup": "success",
+        "packedFixtureStep": "success",
+        "packedTestFilesPassed": 1,
+        "packedTestsPassed": 22,
+        "packedTestsSkipped": 0,
+        "windowsSuiteExcludingPackedStep": "success",
+        "windowsTestFilesPassed": 59,
+        "windowsTestFilesSkipped": 2,
+        "windowsTestsPassed": 697,
+        "windowsTestsSkipped": 14,
+        "build": "success"
+      },
+      "logCharacters": 670723,
+      "logFetchedAfterCompletion": true
+    },
+    {
+      "format": "arcshape-hosted-job-receipt/v1",
+      "capturedAt": "2026-12-17T11:21:45.298Z",
+      "headSha": "cfbd39c0ff35385db67e09528d02c80150b2d973",
+      "runId": 50029842641,
+      "runAttempt": 2,
+      "jobId": 154243385320,
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/50029842641/job/154243385320",
+      "name": "Quality / macos-latest / Node 22",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-17T10:49:14Z",
+      "completedAt": "2026-12-17T11:03:27Z",
+      "runner": {
+        "os": "macOS 26.7.3 (25G342)",
+        "image": "macos-26-arm64",
+        "imageVersion": "20261215.0569.1",
+        "node": "v22.24.0",
+        "npm": "10.9.9",
+        "architecture": "arm64"
+      },
+      "packedPackage": {
+        "name": "@arcshape/cli",
+        "version": "0.4.0",
+        "shasum": "cf35d0230b2b12a9f04ed1fd0e8c1ffaf6644307",
+        "integrity": "sha512-HkrLVEhDbTCBagrZBz3UK0jT8vK4TldTM06E1qtXbOchh+dANtOlp+THsJ1l+Lt1g+BORjLE3UOWhcq7mqizlw==",
+        "size": 1096366,
+        "platform": "darwin",
+        "architecture": "arm64",
+        "node": "v22.24.0"
+      },
+      "results": {
+        "format": "success",
+        "lint": "success",
+        "typecheck": "success",
+        "testFilesPassed": 62,
+        "testsPassed": 733,
+        "testsSkipped": 0,
+        "build": "success"
+      },
+      "checkout": {
+        "ref": "refs/remotes/pull/161/merge",
+        "sha": "ce8727dc9b375f0f4823375162bd1536b7b9ce05"
+      },
+      "logCharacters": 634466,
+      "rawLogRetained": false,
+      "selectedLogLines": [
+        "2026-12-17T10:49:20.2650770Z HEAD is now at ce8727d Merge cfbd39c0ff35385db67e09528d02c80150b2d973 into 63710423ca8ee55f8ccc1443bdbc4af202f42e6d",
+        "2026-12-17T10:53:30.4645170Z [packed-export package] {\"name\":\"@arcshape/cli\",\"version\":\"0.4.0\",\"shasum\":\"cf35d0230b2b12a9f04ed1fd0e8c1ffaf6644307\",\"integrity\":\"sha512-HkrLVEhDbTCBagrZBz3UK0jT8vK4TldTM06E1qtXbOchh+dANtOlp+THsJ1l+Lt1g+BORjLE3UOWhcq7mqizlw==\",\"size\":1096366,\"platform\":\"darwin\",\"architecture\":\"arm64\",\"node\":\"v22.24.0\"}",
+        "2026-12-17T11:03:18.9428640Z  Test Files  62 passed (62)",
+        "2026-12-17T11:03:18.9430470Z       Tests  733 passed (733)"
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run format:check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run lint",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run typecheck",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run bounded Windows source-retry regressions",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install Chromium and Firefox for browser-backed tests",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install Chromium and Firefox for browser-backed tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Cache pinned peer package for offline packed-export test",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run the packed-export fixture alone on Windows",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run the test suite outside Windows",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run the Windows test suite except the packed-export fixture",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run npm run build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "format": "arcshape-hosted-job-receipt/v1",
+      "capturedAt": "2026-12-17T12:01:35.950Z",
+      "headSha": "cfbd39c0ff35385db67e09528d02c80150b2d973",
+      "runId": 50029842641,
+      "runAttempt": 4,
+      "jobId": 154269624552,
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/50029842641/job/154269624552",
+      "name": "Quality / macos-latest / Node 24",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-17T11:37:20Z",
+      "completedAt": "2026-12-17T11:53:19Z",
+      "runner": {
+        "os": "macOS 26.7.3 (25G342)",
+        "image": "macos-26-arm64",
+        "imageVersion": "20261207.0551.1",
+        "node": "v24.23.0",
+        "npm": "11.21.3",
+        "architecture": "arm64"
+      },
+      "packedPackage": {
+        "name": "@arcshape/cli",
+        "version": "0.4.0",
+        "shasum": "cf35d0230b2b12a9f04ed1fd0e8c1ffaf6644307",
+        "integrity": "sha512-HkrLVEhDbTCBagrZBz3UK0jT8vK4TldTM06E1qtXbOchh+dANtOlp+THsJ1l+Lt1g+BORjLE3UOWhcq7mqizlw==",
+        "size": 1096366,
+        "platform": "darwin",
+        "architecture": "arm64",
+        "node": "v24.23.0"
+      },
+      "results": {
+        "format": "success",
+        "lint": "success",
+        "typecheck": "success",
+        "testFilesPassed": 62,
+        "testsPassed": 733,
+        "testsSkipped": 0,
+        "build": "success"
+      },
+      "checkout": {
+        "ref": "refs/remotes/pull/161/merge",
+        "sha": "ce8727dc9b375f0f4823375162bd1536b7b9ce05",
+        "tree": "695ebba1bd865392f1fc78eefda40a2b99870d6d"
+      },
+      "logCharacters": 633196,
+      "rawLogRetained": false,
+      "selectedLogLines": [
+        "2026-12-17T11:37:21.0316300Z Image: macos-26-arm64",
+        "2026-12-17T11:37:21.0316720Z Version: 20261207.0551.1",
+        "2026-12-17T11:37:26.7153620Z HEAD is now at ce8727d Merge cfbd39c0ff35385db67e09528d02c80150b2d973 into 63710423ca8ee55f8ccc1443bdbc4af202f42e6d",
+        "2026-12-17T11:37:28.0450880Z node: v24.23.0",
+        "2026-12-17T11:37:28.0497460Z npm: 11.21.3",
+        "2026-12-17T11:41:47.4200600Z [packed-export package] {\"name\":\"@arcshape/cli\",\"version\":\"0.4.0\",\"shasum\":\"cf35d0230b2b12a9f04ed1fd0e8c1ffaf6644307\",\"integrity\":\"sha512-HkrLVEhDbTCBagrZBz3UK0jT8vK4TldTM06E1qtXbOchh+dANtOlp+THsJ1l+Lt1g+BORjLE3UOWhcq7mqizlw==\",\"size\":1096366,\"platform\":\"darwin\",\"architecture\":\"arm64\",\"node\":\"v24.23.0\"}",
+        "2026-12-17T11:46:40.1483330Z      \u2713 resumes an interrupted profile append after target publication  3035ms",
+        "2026-12-17T11:53:06.2148500Z  Test Files  62 passed (62)",
+        "2026-12-17T11:53:06.2149500Z       Tests  733 passed (733)"
+      ],
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm ci",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run format:check",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run lint",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run npm run typecheck",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run bounded Windows source-retry regressions",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install Chromium and Firefox for browser-backed tests",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Install Chromium and Firefox for browser-backed tests",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Cache pinned peer package for offline packed-export test",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run the packed-export fixture alone on Windows",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run the test suite outside Windows",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run the Windows test suite except the packed-export fixture",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Run npm run build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "priorFailure": {
+        "jobId": 154253017087,
+        "testsPassed": 732,
+        "testsFailed": 1,
+        "reason": "Outer 5-second timeout in interrupted profile append recovery test; root cause unresolved.",
+        "sourceOrTimeoutChanged": false
+      }
+    }
+  ],
+  "qualificationBoundary": "Six platform suites and builds passed for the exact PR161 tree. Source matches merged main tree. No latency, release, or real-reader acceptance claim.",
+  "history": {
+    "initialSnapshot": "platform-receipts-initial-1050.json",
+    "macosNode24PriorFailure": "macos-node24-attempt3-failed-receipt.json",
+    "note": "Successful jobs carried forward across retries retain original actual execution IDs. Capacity cancellations and one 732/733 timeout preceded six successful platform executions. Retry changed no source or timeout."
+  },
+  "qualification": "Six platform suites and builds passed for PR161 tree only; no release or latency qualification claim.",
+  "retryHistory": {
+    "attempt1": "Linux and Windows four actual executions passed; both macOS jobs cancelled before runner acquisition.",
+    "attempt2": "macOS Node22 actual job154243385320 passed; Node24 cancelled before runner acquisition.",
+    "attempt3": "macOS Node24 actual job154253017087 failed one of733 tests at outer5s recovery timeout; packed22 passed; build skipped. Cause remains unresolved.",
+    "attempt4": "macOS Node24 actual job154269624552 passed all733 tests and build with unchanged source and timeouts."
+  }
+}

@@ -1,0 +1,123 @@
+
+> test
+> vitest run tests/architecture-publication.test.mjs -t matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-142-provider-states/arcshape
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.99481341212558,"edgeMinimum":7.14848521040067,"leaderMinimum":6.9360544810674325,"focusMinimum":7.203866738209675,"legendMinimum":7.14848521040067,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"dark","canvasPaint":["#1a2029","rgb(30.8 38.75 51.699999999999996)"],"textMinimum":6.939395539181913,"edgeMinimum":5.30940414210356,"leaderMinimum":5.923943959404653,"focusMinimum":6.313754209659662,"legendMinimum":5.30940414210356,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-special-rendered-states] chromium {"forcedColors":{"selectedStroke":"rgba(5, 0, 73, 0.8)","edgeStroke":"rgb(0, 0, 0)","highlightedStroke":"rgba(5, 0, 73, 0.8)","visibleLabels":12,"relationCount":6,"directionCount":6},"reducedMotion":{"longestMotionMs":0.001,"selectedId":"arcshape:ADR-0000","visibleRelations":6,"directionCount":6,"appearanceToggleRetainedSelection":true},"contrast":{"lightText":6.99481341212558,"lightEdge":7.14848521040067,"darkText":6.939395539181913,"darkEdge":5.30940414210356}}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-touch-observation] {"journey":"folder-file","browser":"chromium","browserVersion":"156.0.8078.4","requests":2,"responses":[200,200],"consoleErrors":[],"pageErrors":[],"cspMeta":"default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-t+PJU9u6zXr4+YPjSLaEYV/5owtVJwSyHuhx1rGlztc='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-6.2-journey] {"journey":"folder-file","transport":"file","browser":"chromium","browserVersion":"156.0.8078.4","nodeVersion":"v22.22.1","manifest":{"schema":"arcshape/publication-v1","nodes":25,"edges":88,"units":38},"viewports":["1440x900","1920x1080","768x1024","360x800"],"touch":"hasTouch context and real tap interaction","requests":4,"unitRequests":3,"responses":[200,200,200,200],"cspMeta":"default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-t+PJU9u6zXr4+YPjSLaEYV/5owtVJwSyHuhx1rGlztc='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0,"consoleErrors":[],"expectedRetryConsoleErrors":[],"pageErrors":[],"timingTargets":"unchanged; not measured by this interaction matrix"}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.99481341212558,"edgeMinimum":7.14848521040067,"leaderMinimum":6.9360544810674325,"focusMinimum":7.203866738209675,"legendMinimum":7.14848521040067,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"dark","canvasPaint":["#1a2029","rgb(30.8 38.75 51.699999999999996)"],"textMinimum":6.939395539181913,"edgeMinimum":5.30940414210356,"leaderMinimum":5.923943959404653,"focusMinimum":6.313754209659662,"legendMinimum":5.30940414210356,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-special-rendered-states] chromium {"forcedColors":{"selectedStroke":"rgba(5, 0, 73, 0.8)","edgeStroke":"rgb(0, 0, 0)","highlightedStroke":"rgba(5, 0, 73, 0.8)","visibleLabels":12,"relationCount":6,"directionCount":6},"reducedMotion":{"longestMotionMs":0.001,"selectedId":"arcshape:ADR-0000","visibleRelations":6,"directionCount":6,"appearanceToggleRetainedSelection":true},"contrast":{"lightText":6.99481341212558,"lightEdge":7.14848521040067,"darkText":6.939395539181913,"darkEdge":5.30940414210356}}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-touch-observation] {"journey":"folder-static","browser":"chromium","browserVersion":"156.0.8078.4","requests":2,"responses":[200,200],"consoleErrors":[],"pageErrors":[],"cspMeta":"default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-t+PJU9u6zXr4+YPjSLaEYV/5owtVJwSyHuhx1rGlztc='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-6.2-journey] {"journey":"folder-static","transport":"static-http","browser":"chromium","browserVersion":"156.0.8078.4","nodeVersion":"v22.22.1","manifest":{"schema":"arcshape/publication-v1","nodes":25,"edges":88,"units":38},"viewports":["1440x900","1920x1080","768x1024","360x800"],"touch":"hasTouch context and real tap interaction","requests":5,"unitRequests":4,"responses":[200,503,200,200,200],"cspMeta":"default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-t+PJU9u6zXr4+YPjSLaEYV/5owtVJwSyHuhx1rGlztc='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0,"consoleErrors":["Failed to load resource: the server responded with a status of 503 (Service Unavailable)"],"expectedRetryConsoleErrors":["Failed to load resource: the server responded with a status of 503 (Service Unavailable)"],"pageErrors":[],"timingTargets":"unchanged; not measured by this interaction matrix"}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.99481341212558,"edgeMinimum":7.14848521040067,"leaderMinimum":6.9360544810674325,"focusMinimum":7.203866738209675,"legendMinimum":7.14848521040067,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"dark","canvasPaint":["#1a2029","rgb(30.8 38.75 51.699999999999996)"],"textMinimum":6.939395539181913,"edgeMinimum":5.30940414210356,"leaderMinimum":5.923943959404653,"focusMinimum":6.313754209659662,"legendMinimum":5.30940414210356,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-special-rendered-states] chromium {"forcedColors":{"selectedStroke":"rgba(5, 0, 73, 0.8)","edgeStroke":"rgb(0, 0, 0)","highlightedStroke":"rgba(5, 0, 73, 0.8)","visibleLabels":12,"relationCount":6,"directionCount":6},"reducedMotion":{"longestMotionMs":0.001,"selectedId":"arcshape:ADR-0000","visibleRelations":6,"directionCount":6,"appearanceToggleRetainedSelection":true},"contrast":{"lightText":6.99481341212558,"lightEdge":7.14848521040067,"darkText":6.939395539181913,"darkEdge":5.30940414210356}}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-touch-observation] {"journey":"snapshot-file","browser":"chromium","browserVersion":"156.0.8078.4","requests":1,"responses":[200],"consoleErrors":[],"pageErrors":[],"cspMeta":"default-src 'none'; img-src data:; script-src 'sha256-8RILSbGCrO9O6Kyx3m5Z1C+7TKYp3Fnsr+yluOOk1M0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-6.2-journey] {"journey":"snapshot-file","transport":"file","browser":"chromium","browserVersion":"156.0.8078.4","nodeVersion":"v22.22.1","manifest":{"schema":"arcshape/publication-v1","nodes":25,"edges":88,"units":38},"viewports":["1440x900","1920x1080","768x1024","360x800"],"touch":"hasTouch context and real tap interaction","requests":1,"unitRequests":0,"responses":[200],"cspMeta":"default-src 'none'; img-src data:; script-src 'sha256-8RILSbGCrO9O6Kyx3m5Z1C+7TKYp3Fnsr+yluOOk1M0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0,"consoleErrors":[],"expectedRetryConsoleErrors":[],"pageErrors":[],"timingTargets":"unchanged; not measured by this interaction matrix"}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.99481341212558,"edgeMinimum":7.14848521040067,"leaderMinimum":6.9360544810674325,"focusMinimum":7.203866738209675,"legendMinimum":7.14848521040067,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"dark","canvasPaint":["#1a2029","rgb(30.8 38.75 51.699999999999996)"],"textMinimum":6.939395539181913,"edgeMinimum":5.30940414210356,"leaderMinimum":5.923943959404653,"focusMinimum":6.313754209659662,"legendMinimum":5.30940414210356,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-special-rendered-states] chromium {"forcedColors":{"selectedStroke":"rgba(5, 0, 73, 0.8)","edgeStroke":"rgb(0, 0, 0)","highlightedStroke":"rgba(5, 0, 73, 0.8)","visibleLabels":12,"relationCount":6,"directionCount":6},"reducedMotion":{"longestMotionMs":0.001,"selectedId":"arcshape:ADR-0000","visibleRelations":6,"directionCount":6,"appearanceToggleRetainedSelection":true},"contrast":{"lightText":6.99481341212558,"lightEdge":7.14848521040067,"darkText":6.939395539181913,"darkEdge":5.30940414210356}}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-touch-observation] {"journey":"snapshot-static","browser":"chromium","browserVersion":"156.0.8078.4","requests":1,"responses":[200],"consoleErrors":[],"pageErrors":[],"cspMeta":"default-src 'none'; img-src data:; script-src 'sha256-8RILSbGCrO9O6Kyx3m5Z1C+7TKYp3Fnsr+yluOOk1M0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-6.2-journey] {"journey":"snapshot-static","transport":"static-http","browser":"chromium","browserVersion":"156.0.8078.4","nodeVersion":"v22.22.1","manifest":{"schema":"arcshape/publication-v1","nodes":25,"edges":88,"units":38},"viewports":["1440x900","1920x1080","768x1024","360x800"],"touch":"hasTouch context and real tap interaction","requests":1,"unitRequests":0,"responses":[200],"cspMeta":"default-src 'none'; img-src data:; script-src 'sha256-8RILSbGCrO9O6Kyx3m5Z1C+7TKYp3Fnsr+yluOOk1M0='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0,"consoleErrors":[],"expectedRetryConsoleErrors":[],"pageErrors":[],"timingTargets":"unchanged; not measured by this interaction matrix"}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.99481341212558,"edgeMinimum":7.14848521040067,"leaderMinimum":6.9360544810674325,"focusMinimum":7.203866738209675,"legendMinimum":7.14848521040067,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"dark","canvasPaint":["#1a2029","rgb(30.8 38.75 51.699999999999996)"],"textMinimum":6.939395539181913,"edgeMinimum":5.30940414210356,"leaderMinimum":5.923943959404653,"focusMinimum":6.313754209659662,"legendMinimum":5.30940414210356,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-special-rendered-states] firefox {"forcedColors":{"selectedStroke":"rgb(51, 153, 255)","edgeStroke":"rgb(0, 0, 0)","highlightedStroke":"rgb(51, 153, 255)","visibleLabels":12,"relationCount":6,"directionCount":6},"reducedMotion":{"longestMotionMs":0.001,"selectedId":"arcshape:ADR-0000","visibleRelations":6,"directionCount":6,"appearanceToggleRetainedSelection":true},"contrast":{"lightText":6.99481341212558,"lightEdge":7.14848521040067,"darkText":6.939395539181913,"darkEdge":5.30940414210356}}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-touch-observation] {"journey":"folder-file","browser":"firefox","browserVersion":"157.0","requests":0,"responses":[],"consoleErrors":[],"pageErrors":[],"cspMeta":"default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-t+PJU9u6zXr4+YPjSLaEYV/5owtVJwSyHuhx1rGlztc='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-6.2-journey] {"journey":"folder-file","transport":"file","browser":"firefox","browserVersion":"157.0","nodeVersion":"v22.22.1","manifest":{"schema":"arcshape/publication-v1","nodes":25,"edges":88,"units":38},"viewports":["1440x900","1920x1080","768x1024","360x800"],"touch":"hasTouch context and real tap interaction","requests":0,"unitRequests":0,"responses":[],"cspMeta":"default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-t+PJU9u6zXr4+YPjSLaEYV/5owtVJwSyHuhx1rGlztc='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0,"consoleErrors":[],"expectedRetryConsoleErrors":[],"pageErrors":[],"timingTargets":"unchanged; not measured by this interaction matrix"}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.99481341212558,"edgeMinimum":7.14848521040067,"leaderMinimum":6.9360544810674325,"focusMinimum":7.203866738209675,"legendMinimum":7.14848521040067,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-rendered-contrast] {"appearance":"dark","canvasPaint":["#1a2029","rgb(30.8 38.75 51.699999999999996)"],"textMinimum":6.939395539181913,"edgeMinimum":5.30940414210356,"leaderMinimum":5.923943959404653,"focusMinimum":6.313754209659662,"legendMinimum":5.30940414210356,"focusStrokeWidth":"3px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-special-rendered-states] firefox {"forcedColors":{"selectedStroke":"rgb(51, 153, 255)","edgeStroke":"rgb(0, 0, 0)","highlightedStroke":"rgb(51, 153, 255)","visibleLabels":12,"relationCount":6,"directionCount":6},"reducedMotion":{"longestMotionMs":0.001,"selectedId":"arcshape:ADR-0000","visibleRelations":6,"directionCount":6,"appearanceToggleRetainedSelection":true},"contrast":{"lightText":6.99481341212558,"lightEdge":7.14848521040067,"darkText":6.939395539181913,"darkEdge":5.30940414210356}}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-touch-observation] {"journey":"folder-static","browser":"firefox","browserVersion":"157.0","requests":2,"responses":[200,200],"consoleErrors":[],"pageErrors":[],"cspMeta":"default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-t+PJU9u6zXr4+YPjSLaEYV/5owtVJwSyHuhx1rGlztc='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+[explorer-6.2-journey] {"journey":"folder-static","transport":"static-http","browser":"firefox","browserVersion":"157.0","nodeVersion":"v22.22.1","manifest":{"schema":"arcshape/publication-v1","nodes":25,"edges":88,"units":38},"viewports":["1440x900","1920x1080","768x1024","360x800"],"touch":"hasTouch context and real tap interaction","requests":5,"unitRequests":4,"responses":[200,503,200,200,200],"cspMeta":"default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-t+PJU9u6zXr4+YPjSLaEYV/5owtVJwSyHuhx1rGlztc='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0,"consoleErrors":[],"expectedRetryConsoleErrors":[],"pageErrors":[],"timingTargets":"unchanged; not measured by this interaction matrix"}
+
+ ❯ tests/architecture-publication.test.mjs (20 tests | 1 failed | 19 skipped) 180096ms
+     × matches the admitted F-CORE graph and excludes consumer bodies in both build modes 180066ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes
+Error: Test timed out in 180000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/architecture-publication.test.mjs:1810:3
+    1808|
+    1809|   // Eight rendered journeys plus fixture builds and reader checks nee…
+    1810|   it("matches the admitted F-CORE graph and excludes consumer bodies i…
+       |   ^
+    1811|     const root = await makeFcoreRepository();
+    1812|     const consumerPath = "openspec/a12-review-consumer.md";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 skipped (20)
+   Start at  12:09:06
+   Duration  190.19s (transform 7.25s, setup 0ms, import 9.28s, tests 180.10s, environment 0ms)
+
+
+::error file=/home/juan/.codex/worktrees/arcshape-142-provider-states/arcshape/tests/architecture-publication.test.mjs,title=tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes,line=1810,column=3::Error: Test timed out in 180000ms.%0AIf this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".%0A ❯ tests/architecture-publication.test.mjs:1810:3%0A%0A

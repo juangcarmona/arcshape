@@ -1,0 +1,16 @@
+{
+  "kind": "candidate-functional-check-after-capture-order-correction",
+  "startedAt": 1797509343.8282778,
+  "command": [
+    "npm",
+    "test",
+    "--",
+    "tests/architecture-publication.test.mjs",
+    "-t",
+    "matches the admitted F-CORE graph and excludes consumer bodies in both build modes"
+  ],
+  "candidateSha256": "2215dcf52659188462da8ef5071fd5eb5f4ba1628fae0d78730038e5d0f08973",
+  "testSha256": "f3a11ab8ee26cc2effa5431a390e21bd2ecd09c6f1f9e0d701f4e0e907677fb4",
+  "exitCode": 1,
+  "endedAt": 1797509537.3237007
+}
