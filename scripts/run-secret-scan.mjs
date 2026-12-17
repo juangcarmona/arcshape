@@ -14,6 +14,7 @@ import { execFileSync } from "node:child_process";
 const scannerImage = "ghcr.io/trufflesecurity/trufflehog:3.99.2";
 const introductionCommit = "273b3c42bcaf311724371f70a5d2d06dad51fae5";
 const protocolReceiptCommit = "bac062b169fd5d62c254583c9140320181a20838";
+const browserQualificationCommit = "73bd3f10ad50f0920822e18d6d2b7b228aa488da";
 const packageCommit = "c1fa369a101bf5e801c19d2078d8936e0e0755c4";
 const packageSourcePath =
   "packages/cli/assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-16-use-the-technical-context-to-describe-protocols-or-channels.md";
@@ -21,6 +22,8 @@ const packageReportPath =
   "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-16-use-the-technical-context-to-describe-protocols-or-channels.md";
 const protocolReceiptPath =
   "docs/delivery/epic-129/evidence/standalone-runtime-network-97827b8.json";
+const browserQualificationPath =
+  "docs/delivery/epic-129/evidence/browser-7049210/outcome.json";
 
 const reviewedFindings = [
   {
@@ -207,6 +210,24 @@ export function loadReviewedFindingTuples(repositoryRoot, range) {
     );
   }
 
+  assertReviewedFile(
+    repositoryRoot,
+    browserQualificationPath,
+    browserQualificationCommit,
+  );
+  const qualificationBytes = gitBytes(
+    repositoryRoot,
+    browserQualificationCommit,
+    browserQualificationPath,
+  );
+  const qualification = JSON.parse(qualificationBytes.toString("utf8"));
+  const qualificationProtocolDigest = qualification?.probe?.protocolSha256;
+  if (!/^[a-f0-9]{64}$/.test(qualificationProtocolDigest ?? "")) {
+    throw new Error(
+      "Reviewed browser qualification has no canonical protocol digest",
+    );
+  }
+
   const expected = [
     ...packageFindings,
     {
@@ -214,6 +235,13 @@ export function loadReviewedFindingTuples(repositoryRoot, range) {
       line: 30,
       commit: protocolReceiptCommit,
       raw: protocolDigest,
+    },
+    // The failed qualification records the digest of its separately retained protocol file.
+    {
+      file: browserQualificationPath,
+      line: 33,
+      commit: browserQualificationCommit,
+      raw: qualificationProtocolDigest,
     },
   ];
   const scannedCommits = commitsInRange(repositoryRoot, range);
