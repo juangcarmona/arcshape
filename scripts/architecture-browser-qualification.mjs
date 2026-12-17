@@ -1901,7 +1901,12 @@ try {
                           sourceMatched:
                             observedArrowRight?.sourceNodeId === sourceId,
                         },
-                        completion: observeFocusCompletion(null, true),
+                        completion: observeFocusCompletion(
+                          [...document.querySelectorAll(".explorer-node")].find(
+                            (item) => item.dataset.id === targetId,
+                          ) ?? null,
+                          true,
+                        ),
                       },
                     }
                   : {}),
