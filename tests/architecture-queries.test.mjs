@@ -678,21 +678,34 @@ describe("bounded architecture queries", () => {
       const cachePath = join(root, ".arcshape/cache/index-v2.json");
       const cacheBefore = await readFile(cachePath);
       const verified = await loadFreshArchitectureGraph(root);
-      const optimized = await runArchitectureGraphQueryTransaction(
-        root,
-        {},
-        { inventoryReadMode: "sync" },
-        async ({ scope, graph, diagnostics, source }) => ({
-          scope,
-          graph,
-          diagnostics,
-          source,
-        }),
-      );
-      expect(optimized.scope).toEqual(verified.scope);
-      expect(optimized.graph).toEqual(verified.graph);
-      expect(optimized.diagnostics).toEqual(verified.diagnostics);
-      expect(optimized.source).toBe(verified.source);
+      const observeTransaction = (inventoryReadMode) =>
+        runArchitectureGraphQueryTransaction(
+          root,
+          {},
+          {
+            inventoryReadMode,
+            captureArchitectureSourceBytes: true,
+          },
+          async ({ scope, graph, diagnostics, source }, transaction) => ({
+            scope,
+            graph,
+            diagnostics,
+            source,
+            capturedSources: Array.from(
+              transaction.sourceByteCapture.entries,
+              ([path, entry]) => [path, { ...entry }],
+            ),
+          }),
+        );
+      const synchronous = await observeTransaction("sync");
+      const asynchronous = await observeTransaction("async-lineage-probe");
+      for (const optimized of [synchronous, asynchronous]) {
+        expect(optimized.scope).toEqual(verified.scope);
+        expect(optimized.graph).toEqual(verified.graph);
+        expect(optimized.diagnostics).toEqual(verified.diagnostics);
+        expect(optimized.source).toBe(verified.source);
+      }
+      expect(asynchronous).toEqual(synchronous);
       expect(await readFile(cachePath)).toEqual(cacheBefore);
     } finally {
       await rm(root, { recursive: true, force: true });
@@ -717,6 +730,42 @@ describe("bounded architecture queries", () => {
         try {
           const args = ["artifacts", "list", "--format", "json"];
           const library = await query(root, args);
+          const verified = await loadFreshArchitectureGraph(
+            root,
+            {},
+            {
+              captureArchitectureSourceBytes: true,
+            },
+          );
+          const probe = await runArchitectureGraphQueryTransaction(
+            root,
+            {},
+            {
+              inventoryReadMode: "async-lineage-probe",
+              captureArchitectureSourceBytes: true,
+            },
+            async ({ scope, graph, diagnostics, source }, transaction) => ({
+              scope,
+              graph,
+              diagnostics,
+              source,
+              capturedSources: transaction.sourceByteCapture
+                ? Array.from(
+                    transaction.sourceByteCapture.entries,
+                    ([path, entry]) => [path, { ...entry }],
+                  )
+                : undefined,
+            }),
+          );
+          expect(probe.scope).toEqual(verified.scope);
+          expect(probe.graph).toEqual(verified.graph);
+          expect(probe.diagnostics).toEqual(verified.diagnostics);
+          expect(probe.source).toBe(verified.source);
+          expect(probe.capturedSources).toEqual(
+            verified.sourceByteCapture
+              ? Array.from(verified.sourceByteCapture.entries)
+              : undefined,
+          );
           fs.openSync = (path, ...args) => {
             const descriptor = originalOpen(path, ...args);
             const opened = fs.fstatSync(descriptor);

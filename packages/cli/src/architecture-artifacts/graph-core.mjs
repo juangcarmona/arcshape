@@ -172,12 +172,13 @@ function fstatSyncForIdentity(descriptor) {
 async function resolveContainedPath(
   root,
   path,
-  { rejectSymlinks = false } = {},
+  { rejectSymlinks = false, observeComponent } = {},
 ) {
   const plan = containedPathPlan(root, path);
   let realPath = root;
   let info = await lstatForIdentity(root);
   let targetInfo = info;
+  observeComponent?.(root, root, info, info);
   for (const [index, current] of plan.componentPaths.entries()) {
     try {
       info = await lstatForIdentity(current);
@@ -192,6 +193,7 @@ async function resolveContainedPath(
     realPath = await realpath(current);
     if (!canonicalPathWithin(root, realPath)) throw new Error("PATH_ESCAPE");
     targetInfo = await lstatForIdentity(realPath);
+    observeComponent?.(current, realPath, info, targetInfo);
     if (index < plan.componentPaths.length - 1) {
       if (!targetInfo.isDirectory()) throw new Error("PATH_NOT_DIRECTORY");
     }
@@ -423,6 +425,123 @@ function createInventoryLineage() {
   return { resolvePath, readBytes, confirm };
 }
 
+// Private comparison path for the bounded async lineage experiment. The CLI
+// continues to select createInventoryLineage; this mode is test-only.
+function createAsyncInventoryLineage() {
+  const directories = new Map();
+  const maxDirectories = 20_000;
+  const supported =
+    process.platform === "linux" &&
+    Boolean(process.report?.getReport()?.header?.glibcVersionRuntime);
+  let unsupported = !supported;
+  let changed = false;
+  function observeComponent(path, canonical, info, target) {
+    if (info.isSymbolicLink() || path !== canonical) {
+      unsupported = true;
+      return;
+    }
+    if (!target.isDirectory()) return;
+    const previous = directories.get(path);
+    if (previous) {
+      if (previous.dev !== target.dev || previous.ino !== target.ino)
+        changed = true;
+    } else if (directories.size >= maxDirectories) {
+      unsupported = true;
+    } else {
+      directories.set(path, { dev: target.dev, ino: target.ino });
+    }
+  }
+  async function resolvePath(root, path, options = {}) {
+    try {
+      return await resolveContainedPath(root, path, {
+        ...options,
+        observeComponent,
+      });
+    } catch (error) {
+      unsupported = true;
+      throw error;
+    }
+  }
+  async function readBytes(root, path) {
+    const before = await resolvePath(root, path);
+    if (!before.info || !before.targetInfo?.isFile() || !before.realPath) {
+      changed = true;
+      throw new Error("PATH_MISSING_OR_NOT_FILE");
+    }
+    const flags =
+      fsConstants.O_RDONLY |
+      (fsConstants.O_NONBLOCK ?? 0) |
+      (fsConstants.O_NOFOLLOW ?? 0);
+    let handle;
+    try {
+      handle = await open(before.realPath, flags);
+    } catch (error) {
+      if (["ENOENT", "ENOTDIR", "ELOOP"].includes(error.code)) changed = true;
+      throw error;
+    }
+    let opened;
+    let bytes;
+    try {
+      opened = useBigIntFileIdentity
+        ? await handle.stat({ bigint: true })
+        : await handle.stat();
+      if (!opened.isFile()) {
+        changed = true;
+        throw new Error("PATH_NOT_FILE");
+      }
+      if (
+        opened.dev !== before.targetInfo.dev ||
+        opened.ino !== before.targetInfo.ino
+      ) {
+        changed = true;
+        throw new Error("PATH_CHANGED_DURING_READ");
+      }
+      bytes = await handle.readFile();
+    } finally {
+      await handle.close();
+    }
+    try {
+      const canonical = await realpath(path);
+      const leaf = await lstatForIdentity(path);
+      const target = await lstatForIdentity(canonical);
+      if (leaf.isSymbolicLink()) unsupported = true;
+      if (
+        !canonicalPathWithin(root, canonical) ||
+        canonical !== before.realPath ||
+        !target.isFile() ||
+        (!leaf.isSymbolicLink() &&
+          (leaf.dev !== opened.dev || leaf.ino !== opened.ino)) ||
+        target.dev !== opened.dev ||
+        target.ino !== opened.ino
+      )
+        throw new Error("PATH_CHANGED_DURING_READ");
+    } catch (error) {
+      changed = true;
+      throw error;
+    }
+    return bytes;
+  }
+  async function confirm() {
+    for (const [path, expected] of directories) {
+      try {
+        const info = await lstatForIdentity(path);
+        if (
+          info.isSymbolicLink() ||
+          !info.isDirectory() ||
+          info.dev !== expected.dev ||
+          info.ino !== expected.ino ||
+          (await realpath(path)) !== path
+        )
+          changed = true;
+      } catch {
+        changed = true;
+      }
+    }
+    return { changed, unsupported };
+  }
+  return { resolvePath, readBytes, confirm, supported };
+}
+
 function parseArgs(args) {
   const values = new Map();
   for (let i = 0; i < args.length; i++) {
@@ -447,6 +566,7 @@ async function loadProjectScopeWithInventoryReader(
   readInventoryBytes,
   resolveTraversalPath = resolveContainedPath,
   sourceByteCollector,
+  orderedInventoryReads = false,
 ) {
   root = await realpath(root);
   const configPath = resolve(root, ".arcshape/config.yaml");
@@ -826,6 +946,49 @@ async function loadProjectScopeWithInventoryReader(
     .sort((left, right) => left.path.localeCompare(right.path, "en"));
   const inventory = [];
   for (let start = 0; start < ordered.length; start += 32) {
+    if (orderedInventoryReads) {
+      const batch = await Promise.all(
+        ordered.slice(start, start + 32).map(async ({ absolutePath, path }) => {
+          try {
+            return {
+              absolutePath,
+              path,
+              bytes: await readInventoryBytes(root, absolutePath),
+            };
+          } catch (error) {
+            return { absolutePath, path, error };
+          }
+        }),
+      );
+      for (const { absolutePath, path, bytes, error } of batch) {
+        if (error) {
+          traversalFailure(
+            error.message === "PATH_ESCAPE"
+              ? "SOURCE_SYMLINK_ESCAPE"
+              : "SOURCE_CHANGED",
+            absolutePath,
+            `Source file could not be read safely (${error.message}).`,
+          );
+          continue;
+        }
+        const rawHash = sha256(bytes);
+        const item = {
+          path,
+          bytes: bytes.length,
+          digest: architectureDigestFromRawBytes(bytes, rawHash),
+          rawDigest: `sha256:${rawHash}`,
+          roles: [...files.get(absolutePath)].sort(),
+          classification: files.get(absolutePath).has("architecture")
+            ? "architecture-source"
+            : "consumer-source",
+        };
+        if (sourceByteCollector && item.roles.length) {
+          appendVerifiedSourceBytes(sourceByteCollector, item, bytes);
+        }
+        inventory.push(item);
+      }
+      continue;
+    }
     const batch = await Promise.all(
       ordered.slice(start, start + 32).map(async ({ absolutePath, path }) => {
         let bytes;
@@ -1887,6 +2050,42 @@ function sourceChangedError(root) {
 }
 
 async function loadQueryScope(root, scopeOptions, internalOptions, collector) {
+  if (internalOptions.inventoryReadMode === "async-lineage-probe") {
+    const lineage = createAsyncInventoryLineage();
+    if (!lineage.supported)
+      return loadProjectScopeWithInventoryReader(
+        root,
+        scopeOptions,
+        readContainedBytesSync,
+        resolveContainedPathSync,
+        collector,
+      );
+    const scope = await loadProjectScopeWithInventoryReader(
+      root,
+      scopeOptions,
+      lineage.readBytes,
+      lineage.resolvePath,
+      collector,
+      true,
+    );
+    const result = await lineage.confirm();
+    if (result.changed || result.unsupported) {
+      if (collector) {
+        collector.entries.clear();
+        collector.totalBytes = 0;
+        collector.failed = false;
+      }
+      if (result.changed) throw sourceChangedError(root);
+      return loadProjectScopeWithInventoryReader(
+        root,
+        scopeOptions,
+        readContainedBytesSync,
+        resolveContainedPathSync,
+        collector,
+      );
+    }
+    return scope;
+  }
   if (internalOptions.inventoryReadMode !== "sync")
     return loadProjectScopeWithInventoryReader(
       root,
@@ -1937,8 +2136,12 @@ async function runVerifiedQueryFallback(
   run,
   confirmExternal,
 ) {
+  const fallbackOptions =
+    internalOptions.inventoryReadMode === "async-lineage-probe"
+      ? { ...internalOptions, inventoryReadMode: "sync" }
+      : internalOptions;
   const loaded = await loadFreshArchitectureGraph(root, selection, {
-    ...internalOptions,
+    ...fallbackOptions,
     captureArchitectureSourceBytes: false,
   });
   if (!loaded.scope) throw sourceChangedError(root);
@@ -1959,7 +2162,7 @@ async function runVerifiedQueryFallback(
       const current = await loadQueryScope(
         root,
         selection.scopeOptions ?? {},
-        internalOptions,
+        fallbackOptions,
       );
       if (
         scopeDiagnostics(current).length ||
@@ -1973,7 +2176,7 @@ async function runVerifiedQueryFallback(
       const current = await loadQueryScope(
         root,
         selection.scopeOptions ?? {},
-        internalOptions,
+        fallbackOptions,
       );
       if (
         queryScopeObservation(loaded.scope) !== queryScopeObservation(current)
