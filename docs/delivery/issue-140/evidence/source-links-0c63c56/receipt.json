@@ -1,0 +1,242 @@
+{
+  "purpose": "ordinary functional source-link and Explorer interaction check; no latency or reader qualification claim",
+  "cliCommit": "0c63c568c93391bf57417162b4f1410d28dbb5e7",
+  "dogfoodSourceCommit": "6dd95b8318901e5c320c683c2d96f63aed42dae0",
+  "archive": {
+    "path": "/home/juan/.cache/arcshape-140-source-links/candidate/arcshape-cli-0.4.0.tgz",
+    "bytes": 1094882,
+    "sha256": "a698c14de25b6e37fb4b0bc78d2cc85db04a2a4fd3c0d72030c6a8976ec79046",
+    "packedFiles": 413
+  },
+  "reusedDependencies": "/home/juan/.codex/worktrees/arcshape-141-export-mapping-review-fix/node_modules (linked for local execution; not a clean dependency install)",
+  "sourceLink": "https://github.com/juangcarmona/arcshape/blob/6dd95b8318901e5c320c683c2d96f63aed42dae0/docs/architecture/05-building-block-view/BLK-QUERIES.md",
+  "server": "127.0.0.1:8843",
+  "viewport": {
+    "width": 1920,
+    "height": 1080,
+    "deviceScaleFactor": 1,
+    "colorScheme": "dark"
+  },
+  "limitations": [
+    "ordinary local HTTP functional journeys only",
+    "no performance, SLO, or full qualification claim",
+    "external source URLs were inspected as hrefs but never fetched",
+    "dependency tree was reused and is disclosed above"
+  ],
+  "archiveGitComparison": {
+    "files": 413,
+    "different": 0,
+    "source": "0c63c568c93391bf57417162b4f1410d28dbb5e7"
+  },
+  "rawReport": {
+    "path": "/home/juan/.cache/arcshape-140-source-links/candidate/functional-report.json",
+    "sha256": "3a824d3c35f9d5bf064e862138778cc2bf890e9c86f0965813b8d289dd5dd46b"
+  },
+  "outputs": {
+    "snapshot": {
+      "path": "/home/juan/.cache/arcshape-140-source-links/candidate/arcshape-architecture.html",
+      "bytes": 1881513,
+      "sha256": "c2477900ca7e210c77ff4afeda78b46a2d29e62df7b641b76c0f2cb664d203bf"
+    },
+    "folder": {
+      "path": "/home/juan/.cache/arcshape-140-source-links/candidate/reader-folder",
+      "fileCount": 161,
+      "publicationSha256": "8818b6db3f45617d828d40b400a96703657814c59e699116de55be954f9c8197"
+    }
+  },
+  "runs": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "format": "folder",
+      "errors": {
+        "console": [],
+        "page": [],
+        "failedRequests": [],
+        "http": [],
+        "externalRequests": []
+      },
+      "selected": {
+        "id": "arcshape:BLK-QUERIES",
+        "title": "Architecture query interface",
+        "body": "Exposes artifacts list, artifacts show, graph, context, and impact. Context reads selected source units within a byte budget. Impact overlays are read-only; they do not promote proposal files.",
+        "sourceHref": "https://github.com/juangcarmona/arcshape/blob/6dd95b8318901e5c320c683c2d96f63aed42dae0/docs/architecture/05-building-block-view/BLK-QUERIES.md",
+        "visibleNodes": [
+          "arcshape:BLK-QUERIES",
+          "arcshape:VIEW-QUERY-RUNTIME",
+          "arcshape:BLK-CLI",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:IF-ARCH-QUERIES"
+        ],
+        "visibleEdges": 7,
+        "theme": null
+      },
+      "hover": {
+        "targetId": "arcshape:BLK-CLI",
+        "trustedCoordinate": {
+          "x": 1246.8428955078125,
+          "y": 651.6875,
+          "visible": true,
+          "hitId": "arcshape:BLK-CLI"
+        },
+        "highlightedEdges": 3
+      },
+      "keyboardFocus": {
+        "id": "arcshape:BLK-QUERIES",
+        "focused": true,
+        "focusVisible": true,
+        "stroke": "rgb(122, 167, 255)"
+      }
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "format": "snapshot",
+      "errors": {
+        "console": [],
+        "page": [],
+        "failedRequests": [],
+        "http": [],
+        "externalRequests": []
+      },
+      "selected": {
+        "id": "arcshape:BLK-QUERIES",
+        "title": "Architecture query interface",
+        "body": "Exposes artifacts list, artifacts show, graph, context, and impact. Context reads selected source units within a byte budget. Impact overlays are read-only; they do not promote proposal files.",
+        "sourceHref": "https://github.com/juangcarmona/arcshape/blob/6dd95b8318901e5c320c683c2d96f63aed42dae0/docs/architecture/05-building-block-view/BLK-QUERIES.md",
+        "visibleNodes": [
+          "arcshape:BLK-QUERIES",
+          "arcshape:VIEW-QUERY-RUNTIME",
+          "arcshape:BLK-CLI",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:IF-ARCH-QUERIES"
+        ],
+        "visibleEdges": 7,
+        "theme": null
+      },
+      "hover": {
+        "targetId": "arcshape:BLK-CLI",
+        "trustedCoordinate": {
+          "x": 1246.8428955078125,
+          "y": 651.6875,
+          "visible": true,
+          "hitId": "arcshape:BLK-CLI"
+        },
+        "highlightedEdges": 3
+      },
+      "keyboardFocus": {
+        "id": "arcshape:BLK-QUERIES",
+        "focused": true,
+        "focusVisible": true,
+        "stroke": "rgb(122, 167, 255)"
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "format": "folder",
+      "errors": {
+        "console": [],
+        "page": [],
+        "failedRequests": [],
+        "http": [],
+        "externalRequests": []
+      },
+      "selected": {
+        "id": "arcshape:BLK-QUERIES",
+        "title": "Architecture query interface",
+        "body": "Exposes artifacts list, artifacts show, graph, context, and impact. Context reads selected source units within a byte budget. Impact overlays are read-only; they do not promote proposal files.",
+        "sourceHref": "https://github.com/juangcarmona/arcshape/blob/6dd95b8318901e5c320c683c2d96f63aed42dae0/docs/architecture/05-building-block-view/BLK-QUERIES.md",
+        "visibleNodes": [
+          "arcshape:BLK-QUERIES",
+          "arcshape:VIEW-QUERY-RUNTIME",
+          "arcshape:BLK-CLI",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:IF-ARCH-QUERIES"
+        ],
+        "visibleEdges": 7,
+        "theme": null
+      },
+      "hover": {
+        "targetId": "arcshape:BLK-CLI",
+        "trustedCoordinate": {
+          "x": 1246.8666229248047,
+          "y": 651.7416763305664,
+          "visible": true,
+          "hitId": "arcshape:BLK-CLI"
+        },
+        "highlightedEdges": 3
+      },
+      "keyboardFocus": {
+        "id": "arcshape:BLK-QUERIES",
+        "focused": true,
+        "focusVisible": true,
+        "stroke": "rgb(122, 167, 255)"
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "format": "snapshot",
+      "errors": {
+        "console": [],
+        "page": [],
+        "failedRequests": [],
+        "http": [],
+        "externalRequests": []
+      },
+      "selected": {
+        "id": "arcshape:BLK-QUERIES",
+        "title": "Architecture query interface",
+        "body": "Exposes artifacts list, artifacts show, graph, context, and impact. Context reads selected source units within a byte budget. Impact overlays are read-only; they do not promote proposal files.",
+        "sourceHref": "https://github.com/juangcarmona/arcshape/blob/6dd95b8318901e5c320c683c2d96f63aed42dae0/docs/architecture/05-building-block-view/BLK-QUERIES.md",
+        "visibleNodes": [
+          "arcshape:BLK-QUERIES",
+          "arcshape:VIEW-QUERY-RUNTIME",
+          "arcshape:BLK-CLI",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:IF-ARCH-QUERIES"
+        ],
+        "visibleEdges": 7,
+        "theme": null
+      },
+      "hover": {
+        "targetId": "arcshape:BLK-CLI",
+        "trustedCoordinate": {
+          "x": 1246.8666229248047,
+          "y": 651.7416763305664,
+          "visible": true,
+          "hitId": "arcshape:BLK-CLI"
+        },
+        "highlightedEdges": 3
+      },
+      "keyboardFocus": {
+        "id": "arcshape:BLK-QUERIES",
+        "focused": true,
+        "focusVisible": true,
+        "stroke": "rgb(122, 167, 255)"
+      }
+    }
+  ],
+  "screenshot": {
+    "path": "chromium-desktop.png",
+    "sha256": "2fc97eb2da2e688f74c0614424fe4628610a36392d3ec30a90e82b3215a06791"
+  },
+  "remoteSourceVerification": {
+    "method": "GitHub connector fetched exact source URL; returned Markdown equals Git6dd blob bytes",
+    "sourceUrl": "https://github.com/juangcarmona/arcshape/blob/6dd95b8318901e5c320c683c2d96f63aed42dae0/docs/architecture/05-building-block-view/BLK-QUERIES.md",
+    "browserExternalNavigationPerformed": false
+  },
+  "retainedAttempts": [
+    "Initial local renderer sandbox startup failure; then supported local launcher environment enabled.",
+    "Initial private harness expected the duplicated title inside the source body; DOM showed it in the separate detail heading. Corrected private oracle to verify title and authored paragraph separately."
+  ]
+}
