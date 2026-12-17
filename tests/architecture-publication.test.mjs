@@ -1746,10 +1746,28 @@ describe("generated publication contract", () => {
     const sectionPath = join(root, "docs/architecture/01-section-01/README.md");
     buildSite(root, ["--format", "snapshot", "--out", output]);
     const previousOutput = await readFile(output);
+    // Mutate inside the generator before its progress write returns. A parent
+    // stdout callback cannot establish ordering against final verification.
+    const mutationHook = join(root, "publication-race-hook.mjs");
+    await writeFile(
+      mutationHook,
+      [
+        'import { appendFileSync } from "node:fs";',
+        `const source = ${JSON.stringify(sectionPath)};`,
+        "const originalWrite = process.stdout.write;",
+        "let mutations = 0;",
+        "process.stdout.write = function (chunk, ...args) {",
+        "  if (/^arc42-snapshot: \\d+ sections,/.test(String(chunk)) && mutations < 2) {",
+        "    mutations += 1;",
+        '    appendFileSync(source, "\\nInjected race " + mutations + ".\\n");',
+        "  }",
+        "  return originalWrite.call(this, chunk, ...args);",
+        "};",
+      ].join("\n"),
+    );
+    const previousSource = await readFile(sectionPath, "utf8");
     let stdout = "";
     let stderr = "";
-    let progressLines = 0;
-    let mutations = Promise.resolve();
     const child = spawn(
       process.execPath,
       [
@@ -1771,34 +1789,29 @@ describe("generated publication contract", () => {
           ...process.env,
           GITHUB_ACTIONS: "true",
           PUPPETEER_SKIP_DOWNLOAD: "true",
+          NODE_OPTIONS: [
+            process.env.NODE_OPTIONS,
+            `--import=${pathToFileURL(mutationHook).href}`,
+          ]
+            .filter(Boolean)
+            .join(" "),
         },
       },
     );
     child.stdout.on("data", (chunk) => {
       stdout += chunk.toString();
-      const observedLines = [
-        ...stdout.matchAll(/arc42-snapshot: \d+ sections,/g),
-      ].length;
-      while (progressLines < observedLines && progressLines < 2) {
-        progressLines += 1;
-        const race = progressLines;
-        mutations = mutations.then(async () => {
-          await new Promise((resolve) => setTimeout(resolve, 0));
-          await writeFile(
-            sectionPath,
-            (await readFile(sectionPath, "utf8")) +
-              `\nInjected race ${race}.\n`,
-          );
-        });
-      }
     });
     child.stderr.on("data", (chunk) => {
       stderr += chunk.toString();
     });
     const [exitCode] = await once(child, "close");
-    await mutations;
 
-    expect(progressLines).toBe(2);
+    expect([...stdout.matchAll(/arc42-snapshot: \d+ sections,/g)]).toHaveLength(
+      2,
+    );
+    expect(await readFile(sectionPath, "utf8")).toBe(
+      previousSource + "\nInjected race 1.\n\nInjected race 2.\n",
+    );
     expect(exitCode).toBe(2);
     expect(stdout + stderr).toContain(
       "Architecture sources changed while publishing",
