@@ -74,6 +74,9 @@ const hiddenSourceStateTitle =
   "leaves hidden, ignored, untracked, index, cache, ignore, and checkpoint state unchanged";
 const staleIndexArtifactTitle =
   "A03 AC5 discovers a new untracked artifact from stale index state without writing";
+const atomicReplacementCases = (
+  process.platform === "win32" ? ["file"] : ["file", "directory"]
+).flatMap((kind) => [false, true].map((repeated) => ({ kind, repeated })));
 
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "arcshape-query-"));
@@ -741,98 +744,96 @@ describe("bounded architecture queries", () => {
     },
   );
 
-  it("retries atomic file and directory replacements before emitting a result", async () => {
-    for (const kind of process.platform === "win32"
-      ? ["file"]
-      : ["file", "directory"]) {
-      for (const repeated of [false, true]) {
-        const root = await fixture();
-        const directory = realpathForSourceObservation(
-          join(root, "docs/architecture/f-core/artifacts"),
-        );
-        const lastFile = fs
-          .readdirSync(directory)
-          .sort((a, b) => a.localeCompare(b, "en"))
-          .at(-1);
-        const source = realpathForSourceObservation(
-          join(directory, kind === "directory" ? lastFile : "ADR-0000.md"),
-        );
-        const originalOpen = fs.openSync;
-        const originalRead = fs.readFileSync;
-        const opened = new Map();
-        let mutations = 0;
-        let output = "";
-        let error = "";
-        try {
-          expect((await runArchitectureIndex([], { root })).exitCode).toBe(0);
-          const cachePath = join(root, ".arcshape/cache/index-v2.json");
-          const cacheBefore = await readFile(cachePath);
-          fs.openSync = (path, ...args) => {
-            const descriptor = originalOpen(path, ...args);
-            opened.set(descriptor, String(path));
-            return descriptor;
-          };
-          fs.readFileSync = (descriptor, ...args) => {
-            const bytes = originalRead(descriptor, ...args);
-            if (
-              opened.get(descriptor) === source &&
-              mutations < (repeated ? 2 : 1)
-            ) {
-              expect(output).toBe("");
-              mutations++;
-              if (kind === "file") {
-                const replacement = `${source}.replacement`;
-                fs.writeFileSync(replacement, bytes);
-                fs.renameSync(replacement, source);
-              } else {
-                const replacement = `${directory}.replacement`;
-                const previous = `${directory}.previous`;
-                const selectedIdentity = fs.statSync(source);
-                fs.cpSync(directory, replacement, { recursive: true });
-                const replacementSource = join(replacement, lastFile);
-                fs.unlinkSync(replacementSource);
-                fs.linkSync(source, replacementSource);
-                fs.renameSync(directory, previous);
-                fs.renameSync(replacement, directory);
-                fs.rmSync(previous, { recursive: true, force: true });
-                expect(fs.statSync(source).ino).toBe(selectedIdentity.ino);
-                expect(fs.statSync(source).dev).toBe(selectedIdentity.dev);
-              }
-            }
-            return bytes;
-          };
-          syncBuiltinESMExports();
-          const result = await runArchitectureQueryForCLI(
-            ["artifacts", "list", "--format", "json"],
-            {
-              root,
-              stdout: { write: (value) => (output += value) },
-              stderr: { write: (value) => (error += value) },
-            },
-          );
-          expect(
-            mutations,
-            sourceObservationPathDiagnostic(source, opened.values()),
-          ).toBe(repeated ? 2 : 1);
-          expect(await readFile(cachePath)).toEqual(cacheBefore);
-          if (repeated) {
-            expect(result.exitCode).toBe(1);
+  it.each(atomicReplacementCases)(
+    "retries atomic file and directory replacements before emitting a result ($kind, repeated=$repeated)",
+    async ({ kind, repeated }) => {
+      const root = await fixture();
+      const directory = realpathForSourceObservation(
+        join(root, "docs/architecture/f-core/artifacts"),
+      );
+      const lastFile = fs
+        .readdirSync(directory)
+        .sort((a, b) => a.localeCompare(b, "en"))
+        .at(-1);
+      const source = realpathForSourceObservation(
+        join(directory, kind === "directory" ? lastFile : "ADR-0000.md"),
+      );
+      const originalOpen = fs.openSync;
+      const originalRead = fs.readFileSync;
+      const opened = new Map();
+      let mutations = 0;
+      let output = "";
+      let error = "";
+      try {
+        expect((await runArchitectureIndex([], { root })).exitCode).toBe(0);
+        const cachePath = join(root, ".arcshape/cache/index-v2.json");
+        const cacheBefore = await readFile(cachePath);
+        fs.openSync = (path, ...args) => {
+          const descriptor = originalOpen(path, ...args);
+          opened.set(descriptor, String(path));
+          return descriptor;
+        };
+        fs.readFileSync = (descriptor, ...args) => {
+          const bytes = originalRead(descriptor, ...args);
+          if (
+            opened.get(descriptor) === source &&
+            mutations < (repeated ? 2 : 1)
+          ) {
             expect(output).toBe("");
-            expect(error).toContain("SOURCE_CHANGED");
-          } else {
-            expect(result.exitCode, error).toBe(0);
-            expect(JSON.parse(output).items.length).toBeGreaterThan(0);
-            expect(error).toBe("");
+            mutations++;
+            if (kind === "file") {
+              const replacement = `${source}.replacement`;
+              fs.writeFileSync(replacement, bytes);
+              fs.renameSync(replacement, source);
+            } else {
+              const replacement = `${directory}.replacement`;
+              const previous = `${directory}.previous`;
+              const selectedIdentity = fs.statSync(source);
+              fs.cpSync(directory, replacement, { recursive: true });
+              const replacementSource = join(replacement, lastFile);
+              fs.unlinkSync(replacementSource);
+              fs.linkSync(source, replacementSource);
+              fs.renameSync(directory, previous);
+              fs.renameSync(replacement, directory);
+              fs.rmSync(previous, { recursive: true, force: true });
+              expect(fs.statSync(source).ino).toBe(selectedIdentity.ino);
+              expect(fs.statSync(source).dev).toBe(selectedIdentity.dev);
+            }
           }
-        } finally {
-          fs.openSync = originalOpen;
-          fs.readFileSync = originalRead;
-          syncBuiltinESMExports();
-          await rm(root, { recursive: true, force: true });
+          return bytes;
+        };
+        syncBuiltinESMExports();
+        const result = await runArchitectureQueryForCLI(
+          ["artifacts", "list", "--format", "json"],
+          {
+            root,
+            stdout: { write: (value) => (output += value) },
+            stderr: { write: (value) => (error += value) },
+          },
+        );
+        expect(
+          mutations,
+          sourceObservationPathDiagnostic(source, opened.values()),
+        ).toBe(repeated ? 2 : 1);
+        expect(await readFile(cachePath)).toEqual(cacheBefore);
+        if (repeated) {
+          expect(result.exitCode).toBe(1);
+          expect(output).toBe("");
+          expect(error).toContain("SOURCE_CHANGED");
+        } else {
+          expect(result.exitCode, error).toBe(0);
+          expect(JSON.parse(output).items.length).toBeGreaterThan(0);
+          expect(error).toBe("");
         }
+      } finally {
+        fs.openSync = originalOpen;
+        fs.readFileSync = originalRead;
+        syncBuiltinESMExports();
+        await rm(root, { recursive: true, force: true });
       }
-    }
-  });
+    },
+    5_000,
+  );
 
   it("retries a source-derived not-found when snapshot B changes", async () => {
     const root = await fixture();

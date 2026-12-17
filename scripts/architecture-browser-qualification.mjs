@@ -30,6 +30,12 @@ import {
 } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import os from "node:os";
+import {
+  expectedReferenceHostBindings,
+  probeStorage,
+  readProofFileSync,
+  verifyStorageObservation,
+} from "./reference-host-proof.mjs";
 
 const PROFILES = ["S", "L"];
 const MODES = ["folder", "snapshot"];
@@ -73,6 +79,7 @@ function parseArgs(args) {
         "--output-root",
         "--candidate-root",
         "--expected-source",
+        "--host-proof",
         "--diagnostic",
         "--profile",
         "--mode",
@@ -95,6 +102,7 @@ function parseArgs(args) {
       options.candidateRoot = value;
       options.candidateRootExplicit = true;
     } else if (key === "--expected-source") options.expectedSource = value;
+    else if (key === "--host-proof") options.hostProofPath = value;
     else if (key === "--profile") options.profile = value;
     else if (key === "--mode") options.mode = value;
     else options.setupFailure = value;
@@ -750,6 +758,8 @@ try {
   let mountEvidence = null;
   let storageSource = null;
   let storageDeviceDetails = null;
+  let storageObservation = null;
+  let hostProof = null;
   let osRelease = "unavailable";
   let loadAverageBefore = "unavailable";
   try {
@@ -778,30 +788,36 @@ try {
     resourceEvidence.probeErrors.loadAverage = error.message;
   }
   const totalMemoryBytes = os.totalmem();
-  try {
-    mountEvidence = execFileSync(
-      "findmnt",
-      ["-no", "SOURCE,FSTYPE,OPTIONS", "-T", runRoot],
-      { encoding: "utf8" },
-    ).trim();
-    storageSource = execFileSync("findmnt", ["-no", "SOURCE", "-T", runRoot], {
-      encoding: "utf8",
-    })
-      .trim()
-      .replace(/\[.*$/, "");
-    storageDeviceDetails = execFileSync(
-      "lsblk",
-      ["-no", "NAME,PATH,TYPE,ROTA", "-s", storageSource],
-      { encoding: "utf8" },
-    ).trim();
-  } catch (error) {
-    resourceEvidence.probeErrors.outputFilesystemBacking = error.message;
-  }
-  const storageRows = (storageDeviceDetails ?? "")
-    .split("\n")
+  storageObservation = probeStorage(runRoot, "runner-temp");
+  if (storageObservation.error)
+    resourceEvidence.probeErrors.outputFilesystemBacking =
+      storageObservation.error;
+  storageSource = storageObservation.mountSource ?? null;
+  mountEvidence = [
+    storageObservation.mountSource,
+    storageObservation.filesystem,
+    storageObservation.mountOptions,
+  ]
     .filter(Boolean)
-    .map((line) => line.trim().split(/\s+/));
-  const diskRows = storageRows.filter(([, , type]) => type === "disk");
+    .join(" ");
+  storageDeviceDetails = (storageObservation.devices ?? [])
+    .map(
+      ({ name, path, type, rota }) =>
+        `${name} ${path ?? "-"} ${type} ${rota ?? "unknown"}`,
+    )
+    .join("\n");
+  let storageVerification = null;
+  try {
+    if (options.hostProofPath)
+      hostProof = readProofFileSync(options.hostProofPath);
+    storageVerification = verifyStorageObservation(
+      hostProof?.proof ?? null,
+      storageObservation,
+      expectedReferenceHostBindings(),
+    );
+  } catch (error) {
+    resourceEvidence.probeErrors.hostProof = error.message;
+  }
   resourceEvidence.totalMemoryBytes = totalMemoryBytes;
   resourceEvidence.availableMemoryBytes = memoryAvailableBeforeBytes;
   resourceEvidence.outputFilesystem = {
@@ -809,6 +825,19 @@ try {
     source: storageSource,
     devices: storageDeviceDetails,
     availableBytes,
+    observation: storageObservation,
+    verification: storageVerification,
+    proof: hostProof
+      ? {
+          sha256: hostProof.sha256,
+          status: hostProof.proof.status,
+          runId: hostProof.proof.context?.runId,
+          runAttempt: hostProof.proof.context?.runAttempt,
+          jobId: hostProof.proof.api?.job?.parsed?.id,
+          candidateSha: hostProof.proof.binding?.candidateSha,
+          harnessSha: hostProof.proof.binding?.harnessSha,
+        }
+      : null,
   };
   if (!options.outputRootExplicit)
     resourceEvidence.blockers.push(
@@ -878,14 +907,9 @@ try {
     resourceEvidence.blockers.push(
       "output filesystem has unknown or insufficient free space",
     );
-  if (
-    !storageSource?.startsWith("/dev/") ||
-    diskRows.length === 0 ||
-    !diskRows.some(([, , , rota]) => rota === "0") ||
-    diskRows.some(([, , , rota]) => rota !== "0")
-  )
+  if (!storageVerification?.verified)
     resourceEvidence.blockers.push(
-      "output filesystem is not verified as backed only by local nonrotational block storage",
+      `output filesystem host proof failed: ${storageVerification?.failures?.join("; ") ?? "proof unavailable"}`,
     );
   resourceEvidence.preflight = resourceEvidence.blockers.length
     ? "blocked"

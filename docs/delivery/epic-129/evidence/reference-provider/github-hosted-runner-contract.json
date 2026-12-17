@@ -1,0 +1,22 @@
+{
+  "schema": "arcshape/reference-host-provider-contract-v1",
+  "provider": "GitHub Actions",
+  "sourceUrl": "https://docs.github.com/en/actions/reference/runners/github-hosted-runners",
+  "retrievedAt": "2026-12-17",
+  "sourceHtmlBytes": 447513,
+  "sourceHtmlSha256": "6edbc2c4bb3b776554f1bcf780fc181c2b047772c41c96d268bb803f9f5fec6e",
+  "excerpt": "For public repositories, jobs using the workflow labels shown in the table below will run with the associated specifications.",
+  "repository": {
+    "id": 1421716074,
+    "fullName": "juangcarmona/arcshape",
+    "visibility": "public"
+  },
+  "runner": {
+    "label": "ubuntu-latest",
+    "operatingSystem": "Linux",
+    "logicalCpus": 4,
+    "memoryLabel": "16 GB",
+    "storageLabel": "14 GB SSD",
+    "architecture": "x64"
+  }
+}

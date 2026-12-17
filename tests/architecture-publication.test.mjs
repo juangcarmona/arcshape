@@ -163,33 +163,37 @@ describe("architecture publication projection", () => {
     ).toThrow(/does not contain exactly one body range/);
   });
 
-  it("loads normalized snapshot ranges in both browsers and rejects missing local ranges without folder requests", async () => {
-    const source = "docs/architecture/README.md";
-    const key = sourceUnitKey(source);
-    const digest = "sha256:test-body";
-    const publication = {
-      nodes: [],
-      units: [{ key, source, digest }],
-      resources: { [key]: `units/${key}.js` },
-    };
-    const snapshot = buildSnapshotHtml({
-      readme: {
-        source,
-        title: "Snapshot\r\n🧭\0 README",
-        description: "Fixture",
-        html: "ignored for publication snapshots",
-      },
-      sections: [],
-      stackName: "Range fixture",
-      publication,
-      publicationUnits: new Map([
-        [key, { key, digest, html: "<p>inside\rA\n🧭\0</p>" }],
-      ]),
-    });
-    const data = readSnapshotData(snapshot);
-    const expectedBody = "<p>inside\nA\n🧭\uFFFD</p>";
+  it.each([
+    { browserName: "Chromium", browserType: chromium },
+    { browserName: "Firefox", browserType: firefox },
+  ])(
+    "loads normalized snapshot ranges in $browserName and rejects missing local ranges without folder requests",
+    async ({ browserType }) => {
+      const source = "docs/architecture/README.md";
+      const key = sourceUnitKey(source);
+      const digest = "sha256:test-body";
+      const publication = {
+        nodes: [],
+        units: [{ key, source, digest }],
+        resources: { [key]: `units/${key}.js` },
+      };
+      const snapshot = buildSnapshotHtml({
+        readme: {
+          source,
+          title: "Snapshot\r\n🧭\0 README",
+          description: "Fixture",
+          html: "ignored for publication snapshots",
+        },
+        sections: [],
+        stackName: "Range fixture",
+        publication,
+        publicationUnits: new Map([
+          [key, { key, digest, html: "<p>inside\rA\n🧭\0</p>" }],
+        ]),
+      });
+      const data = readSnapshotData(snapshot);
+      const expectedBody = "<p>inside\nA\n🧭\uFFFD</p>";
 
-    for (const browserType of [chromium, firefox]) {
       const browser = await browserType.launch({
         headless: true,
         args: browserType === chromium ? ["--no-sandbox"] : [],
@@ -238,8 +242,9 @@ describe("architecture publication projection", () => {
       } finally {
         await browser.close();
       }
-    }
-  }, 30_000);
+    },
+    30_000,
+  );
 
   it("projects only shared-inventory architecture units in the selected graph", () => {
     const projection = projectAllowedArchitectureUnits({

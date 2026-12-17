@@ -22,6 +22,12 @@ import {
   minimumReferenceResourcesVerified,
   requiredQueryIssues,
 } from "./architecture-performance-contract.mjs";
+import {
+  expectedReferenceHostBindings,
+  probeStorage,
+  readProofFileSync,
+  verifyStorageObservation,
+} from "./reference-host-proof.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const packageRoot = join(repositoryRoot, "packages/cli");
@@ -78,6 +84,7 @@ function parseArgs(args) {
         "--build-samples",
         "--seed",
         "--report",
+        "--host-proof",
       ].includes(key)
     )
       throw new Error(`Unknown argument: ${key}`);
@@ -99,6 +106,8 @@ function parseArgs(args) {
       options.seed = value;
     } else if (key === "--report") {
       options.reportPath = resolve(value);
+    } else if (key === "--host-proof") {
+      options.hostProofPath = resolve(value);
     } else {
       if (!/^\d+$/.test(value))
         throw new Error(`${key} must be a nonnegative integer.`);
@@ -255,7 +264,7 @@ function cgroupCpuQuota() {
   }
 }
 
-function hostFacts(workloadPath) {
+function hostFacts(workloadPath, hostProofPath) {
   const facts = {
     hostname: execFileSync("hostname", { encoding: "utf8" }).trim(),
     platform: process.platform,
@@ -277,40 +286,46 @@ function hostFacts(workloadPath) {
   facts.logicalCpus = os.cpus().length;
   facts.totalMemoryBytes = os.totalmem();
   facts.availableMemoryBytes = os.freemem();
+  const observation = probeStorage(workloadPath, "system-temp");
+  let hostProof = null;
+  let hostProofError = null;
   try {
-    const mount = execFileSync(
-      "findmnt",
-      ["-T", workloadPath, "-n", "-o", "SOURCE,FSTYPE,TARGET"],
-      { encoding: "utf8" },
-    ).trim();
-    const [source, filesystem, target] = mount.split(/\s+/);
-    const devices = execFileSync(
-      "lsblk",
-      ["-s", "-n", "-o", "NAME,ROTA,TYPE", source],
-      { encoding: "utf8" },
-    )
-      .trim()
-      .split("\n")
-      .filter(Boolean)
-      .map((line) => {
-        const [name, rota, type] = line.trim().split(/\s+/);
-        return { name, rotational: rota === "1", type };
-      });
-    const disks = devices.filter((device) => device.type === "disk");
-    facts.storage = {
-      mountSource: source,
-      filesystem,
-      mountTarget: target,
-      backingDevices: devices,
-      localSsdVerified:
-        disks.length > 0 && disks.every((device) => !device.rotational),
-    };
+    if (hostProofPath) hostProof = readProofFileSync(hostProofPath);
   } catch (error) {
-    facts.storage = {
-      localSsdVerified: false,
-      verificationError: error.message,
-    };
+    hostProofError = error.message;
   }
+  const storageCheck = verifyStorageObservation(
+    hostProof?.proof ?? null,
+    observation,
+    expectedReferenceHostBindings(),
+  );
+  facts.storage = {
+    mountSource: observation.mountSource,
+    filesystem: observation.filesystem,
+    mountTarget: observation.mountTarget,
+    observation,
+    backingDevices: observation.devices,
+    localSsdVerified: storageCheck.localSsdVerified && !hostProofError,
+    verificationBasis: hostProofError
+      ? "unverified"
+      : storageCheck.verificationBasis,
+    nonrotationalObserved: storageCheck.nonrotationalObserved,
+    verificationFailures: hostProofError
+      ? [...storageCheck.failures, hostProofError]
+      : storageCheck.failures,
+    providerContract: storageCheck.providerContract,
+    referenceHostProof: hostProof
+      ? {
+          sha256: hostProof.sha256,
+          status: hostProof.proof.status,
+          runId: hostProof.proof.context?.runId,
+          runAttempt: hostProof.proof.context?.runAttempt,
+          jobId: hostProof.proof.api?.job?.parsed?.id,
+          candidateSha: hostProof.proof.binding?.candidateSha,
+          harnessSha: hostProof.proof.binding?.harnessSha,
+        }
+      : null,
+  };
   facts.minimumReferenceResourcesVerified =
     minimumReferenceResourcesVerified(facts);
   return facts;
@@ -897,7 +912,7 @@ async function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.help) {
     process.stdout.write(
-      "Usage: node scripts/architecture-performance-qualification.mjs [--profile S|L|S,L|both] [--seed <seed>] [--report <path>] [--diagnostic --warmups N --samples N --build-samples N]\nDefault: both admitted profiles, 5 warmups, 100 spawned samples per query and 10 absent-cache builds. Any reduced or single-profile run requires --diagnostic and is never qualifying. A durable progress report is written under docs/delivery/epic-129/evidence/qualification-runs unless --report is supplied.\n",
+      "Usage: node scripts/architecture-performance-qualification.mjs [--profile S|L|S,L|both] [--seed <seed>] [--report <path>] [--host-proof <path>] [--diagnostic --warmups N --samples N --build-samples N]\nDefault: both admitted profiles, 5 warmups, 100 spawned samples per query and 10 absent-cache builds. Any reduced or single-profile run requires --diagnostic and is never qualifying. A durable progress report is written under docs/delivery/epic-129/evidence/qualification-runs unless --report is supplied.\n",
     );
     return;
   }
@@ -960,7 +975,7 @@ async function main() {
     checkpoint.activePhase = "pack-and-install";
     await persist();
     const installed = await packAndInstall(temporaryRoot);
-    const facts = hostFacts(temporaryRoot);
+    const facts = hostFacts(temporaryRoot, options.hostProofPath);
     checkpoint.package = installed.package;
     checkpoint.environment = facts;
     const profiles = {};
