@@ -20,7 +20,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as yaml from "js-yaml";
 import {
@@ -775,19 +775,143 @@ describe("architecture graph inventory and index", () => {
 
       const originalReadFileSync = fs.readFileSync;
       const originalSourceOpenSync = fs.openSync;
+      const originalSourceCloseSync = fs.closeSync;
+      const originalFstatSync = fs.fstatSync;
+      const originalLstatSync = fs.lstatSync;
       let selectedSourceDescriptor;
       let replacedAfterRead = false;
+      const sourceDescriptors = new Set();
+      const closedSourceDescriptors = new Set();
+      const replacementLedger = {
+        source,
+        replacementAfterRead,
+        mutationCount: 0,
+        descriptorEvents: [],
+        pathChecks: [],
+        read: null,
+        mutations: [],
+      };
+      const jsonStatValue = (value) =>
+        typeof value === "bigint" ? value.toString() : value;
+      const statIdentity = (stat) => ({
+        dev: jsonStatValue(stat.dev),
+        ino: jsonStatValue(stat.ino),
+        size: jsonStatValue(stat.size),
+        mtimeMs: jsonStatValue(stat.mtimeMs),
+        ctimeMs: jsonStatValue(stat.ctimeMs),
+        mtimeNs: stat.mtimeNs?.toString(),
+        ctimeNs: stat.ctimeNs?.toString(),
+      });
+      const captureStatPair = (stat, target) => {
+        const capture = (options) => {
+          try {
+            return statIdentity(stat(target, options));
+          } catch (error) {
+            return { error: error.code || error.message };
+          }
+        };
+        return {
+          numeric: capture({ bigint: false }),
+          bigint: capture({ bigint: true }),
+        };
+      };
+      const captureIdentities = () => ({
+        descriptor: captureStatPair(
+          originalFstatSync,
+          selectedSourceDescriptor,
+        ),
+        source: captureStatPair(originalLstatSync, source),
+        moved: captureStatPair(originalLstatSync, replacementAfterRead),
+      });
+      const recordDescriptorEvent = (event) => {
+        if (replacementLedger.descriptorEvents.length < 24) {
+          replacementLedger.descriptorEvents.push(event);
+        }
+      };
       fs.openSync = (path, ...args) => {
         const descriptor = originalSourceOpenSync(path, ...args);
-        if (path === source) selectedSourceDescriptor = descriptor;
+        const selectedPath = String(path);
+        if (path === source) {
+          const reused = closedSourceDescriptors.has(descriptor);
+          sourceDescriptors.add(descriptor);
+          selectedSourceDescriptor = descriptor;
+          recordDescriptorEvent({
+            event: "open-selected-source",
+            path: selectedPath,
+            descriptor,
+            reused,
+          });
+        } else if (
+          sourceDescriptors.has(descriptor) &&
+          closedSourceDescriptors.has(descriptor)
+        ) {
+          recordDescriptorEvent({
+            event: "open-reused-source-descriptor",
+            path: selectedPath,
+            descriptor,
+          });
+        }
         return descriptor;
+      };
+      fs.closeSync = (descriptor) => {
+        if (sourceDescriptors.has(descriptor)) {
+          recordDescriptorEvent({
+            event: "close",
+            descriptor,
+          });
+          closedSourceDescriptors.add(descriptor);
+        }
+        return originalSourceCloseSync(descriptor);
+      };
+      fs.lstatSync = (path, ...args) => {
+        try {
+          const result = originalLstatSync(path, ...args);
+          const targetPath = resolve(root, String(path));
+          if (
+            replacementLedger.mutationCount > 0 &&
+            (targetPath === source || targetPath === replacementAfterRead)
+          ) {
+            replacementLedger.pathChecks.push({
+              path: targetPath,
+              identity: statIdentity(result),
+            });
+          }
+          return result;
+        } catch (error) {
+          const targetPath = resolve(root, String(path));
+          if (
+            replacementLedger.mutationCount > 0 &&
+            (targetPath === source || targetPath === replacementAfterRead)
+          ) {
+            replacementLedger.pathChecks.push({
+              path: targetPath,
+              error: error.code || error.message,
+            });
+          }
+          throw error;
+        }
       };
       fs.readFileSync = (descriptor, ...args) => {
         const bytes = originalReadFileSync(descriptor, ...args);
         if (descriptor === selectedSourceDescriptor && !replacedAfterRead) {
           replacedAfterRead = true;
+          const beforeMutation = captureIdentities();
           fs.renameSync(source, replacementAfterRead);
+          const afterRename = captureIdentities();
           fs.writeFileSync(source, block("changed after read"));
+          const afterReplacementWrite = captureIdentities();
+          replacementLedger.read = {
+            path: source,
+            descriptor,
+            byteLength: bytes.length,
+            sha256: createHash("sha256").update(bytes).digest("hex"),
+            beforeMutation,
+          };
+          replacementLedger.mutationCount += 1;
+          replacementLedger.mutations.push({
+            afterRename,
+            afterReplacementWrite,
+          });
         }
         return bytes;
       };
@@ -798,15 +922,36 @@ describe("architecture graph inventory and index", () => {
           {},
           { inventoryReadMode: "sync" },
         );
-        expect(replacedAfterRead).toBe(true);
-        expect(selectedSourceDescriptor).toBeTypeOf("number");
-        expect(raced.graph).toBeNull();
-        expect(raced.diagnostics).toEqual([
-          expect.objectContaining({ code: "SOURCE_CHANGED" }),
-        ]);
+        try {
+          expect(replacedAfterRead).toBe(true);
+          expect(selectedSourceDescriptor).toBeTypeOf("number");
+          expect(raced.graph).toBeNull();
+          expect(raced.diagnostics).toEqual([
+            expect.objectContaining({ code: "SOURCE_CHANGED" }),
+          ]);
+        } catch (error) {
+          replacementLedger.failure = {
+            name: error.name,
+            message: String(error.message).slice(0, 2000),
+          };
+          replacementLedger.diagnostics = Array.isArray(raced.diagnostics)
+            ? raced.diagnostics.slice(0, 12).map((diagnostic) => ({
+                code: diagnostic.code,
+                file: diagnostic.file,
+                field: diagnostic.field,
+                message: String(diagnostic.message || "").slice(0, 500),
+              }))
+            : null;
+          console.error(
+            `[sync-inventory-after-read-ledger] ${JSON.stringify(replacementLedger)}`,
+          );
+          throw error;
+        }
       } finally {
         fs.openSync = originalSourceOpenSync;
+        fs.closeSync = originalSourceCloseSync;
         fs.readFileSync = originalReadFileSync;
+        fs.lstatSync = originalLstatSync;
         syncBuiltinESMExports();
       }
     } finally {

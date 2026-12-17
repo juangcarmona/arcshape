@@ -1074,53 +1074,57 @@ describe("native architecture upgrade", () => {
     ).rejects.toMatchObject({ code: "ENOENT" });
   });
 
-  it("keeps ignored, hidden, untracked, dirty, and stale cache files untouched while planning", async () => {
-    const root = await adopter();
-    const tracked = resolve(
-      root,
-      "docs/architecture/01-introduction-and-goals/README.md",
-    );
-    const git = spawnSync("git", ["init", "-q"], { cwd: root });
-    expect(git.status).toBe(0);
-    await writeFile(resolve(root, ".gitignore"), ".ignored.md\n");
-    spawnSync("git", ["add", ".gitignore", "docs/architecture"], {
-      cwd: root,
-    });
-    await writeFile(
-      tracked,
-      `${await readFile(tracked, "utf8")}\nlocal edit\n`,
-    );
-    await writeFile(resolve(root, ".hidden.md"), "untracked hidden source\n");
-    await writeFile(resolve(root, ".ignored.md"), "ignored source\n");
-    await mkdir(resolve(root, ".arcshape/cache"), { recursive: true });
-    await writeFile(
-      resolve(root, ".arcshape/cache/index.json"),
-      "stale cache\n",
-    );
-    const beforeFiles = await fileInventory(root);
-    const beforeGit = spawnSync(
-      "git",
-      ["status", "--short", "--ignored", "--untracked-files=all"],
-      { cwd: root, encoding: "utf8" },
-    ).stdout;
-
-    const planned = await runUpgrade(["--dry-run"], {
-      cwd: root,
-      emit: false,
-    });
-    expect(planned.exitCode).toBe(0);
-    expect(await fileInventory(root)).toEqual(beforeFiles);
-    expect(
-      spawnSync(
+  it(
+    "keeps ignored, hidden, untracked, dirty, and stale cache files untouched while planning",
+    async () => {
+      const root = await adopter();
+      const tracked = resolve(
+        root,
+        "docs/architecture/01-introduction-and-goals/README.md",
+      );
+      const git = spawnSync("git", ["init", "-q"], { cwd: root });
+      expect(git.status).toBe(0);
+      await writeFile(resolve(root, ".gitignore"), ".ignored.md\n");
+      spawnSync("git", ["add", ".gitignore", "docs/architecture"], {
+        cwd: root,
+      });
+      await writeFile(
+        tracked,
+        `${await readFile(tracked, "utf8")}\nlocal edit\n`,
+      );
+      await writeFile(resolve(root, ".hidden.md"), "untracked hidden source\n");
+      await writeFile(resolve(root, ".ignored.md"), "ignored source\n");
+      await mkdir(resolve(root, ".arcshape/cache"), { recursive: true });
+      await writeFile(
+        resolve(root, ".arcshape/cache/index.json"),
+        "stale cache\n",
+      );
+      const beforeFiles = await fileInventory(root);
+      const beforeGit = spawnSync(
         "git",
         ["status", "--short", "--ignored", "--untracked-files=all"],
         { cwd: root, encoding: "utf8" },
-      ).stdout,
-    ).toBe(beforeGit);
-    await expect(
-      readFile(resolve(root, ".arcshape/upgrades")),
-    ).rejects.toMatchObject({ code: "ENOENT" });
-  });
+      ).stdout;
+
+      const planned = await runUpgrade(["--dry-run"], {
+        cwd: root,
+        emit: false,
+      });
+      expect(planned.exitCode).toBe(0);
+      expect(await fileInventory(root)).toEqual(beforeFiles);
+      expect(
+        spawnSync(
+          "git",
+          ["status", "--short", "--ignored", "--untracked-files=all"],
+          { cwd: root, encoding: "utf8" },
+        ).stdout,
+      ).toBe(beforeGit);
+      await expect(
+        readFile(resolve(root, ".arcshape/upgrades")),
+      ).rejects.toMatchObject({ code: "ENOENT" });
+    },
+    process.platform === "win32" ? 20_000 : 5_000,
+  );
 
   it("reports out-of-section-09 ADRs and caps text output at whole UTF-8 lines", async () => {
     const root = await adopter();
