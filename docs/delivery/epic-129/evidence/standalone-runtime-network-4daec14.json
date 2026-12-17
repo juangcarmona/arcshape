@@ -1,0 +1,124 @@
+{
+  "recordType": "bounded-standalone-runtime-network-observation",
+  "status": "executed; one Linux Node 22 run; not a platform-matrix or release qualification",
+  "scope": {
+    "claim": "Across the 11 listed public CLI command process trees, the configured trace observed no AF_INET/AF_INET6 socket creation or use, network syscall, or tracked internet-socket read/write.",
+    "separateSetup": "Offline npm ci was separately traced and exited 0; exact archive extraction exited 0 without strace. Neither is counted among the 11 public runtime commands.",
+    "socketFamilyDisclosure": {
+      "AF_UNIX": "observed outside the IPv4/IPv6 external-network classification; the copied raw traces contain 12 AF_UNIX token occurrences.",
+      "AF_NETLINK": "observed outside the IPv4/IPv6 external-network classification; the copied raw traces contain 165 AF_NETLINK token occurrences."
+    },
+    "limits": [
+      "One Linux x64 host with Node v22.22.1 and strace; no macOS or Windows evidence.",
+      "ProductShape provider and remote services were not configured.",
+      "This is a bounded ordinary local-runtime observation, not a reference-performance/SLO, future-head, full-system-network, or release claim.",
+      "Trace coverage is limited to the configured syscall set and traced process trees; untraced kernel mechanisms are outside scope."
+    ]
+  },
+  "source": {
+    "repository": "juangcarmona/arcshape",
+    "checkout": "/home/juan/.codex/worktrees/arcshape-142-provider-states/arcshape",
+    "commit": "4daec145655f9716f171cc5d279d926b2330fa51",
+    "cliTree": "7e961fc35478d2b65072d1190c45801e53a6f398",
+    "sourceAndCliPorcelainClean": true,
+    "offlineInputBlobs": {
+      "package.json": "4b7bbbe0eac798e13621cac5922383214f3f5144",
+      "package-lock.json": "6c7479632d40ea817c29acc7990cd0fa9855847c",
+      "tests/fixtures/export-compatibility/offline-peer-cache-records.json": "6555082fff6bfc65363a155b74c0c43f8aa066ac"
+    }
+  },
+  "package": {
+    "archivePath": "/home/juan/.cache/arcshape-133-context-root/standalone-network-4daec14/packed/arcshape-cli-0.4.0.tgz",
+    "archiveSha1": "113b0b9574bdacb25ecba518cc9b60f71a0a6e2d",
+    "archiveSha256": "80d7af5b27039da4998e807f562dad3dd797bf2ab5b1768ba2d6d2738d601196",
+    "archiveBytes": 1094246,
+    "npmIntegrity": "sha512-IAq4CP1+ibKwmA5Y8Ltzk2mi4Nf48LW1OT2Lbnnv4Byfkt8q6Q1FI3kXXzk1FqR9tWNawlKrkuhn7Ss8QbB6eg==",
+    "packageFileCount": 413,
+    "unpackedPackageBytes": 4916648,
+    "installedArchiveSourceParityFileCount": 413,
+    "offlineInstall": {
+      "mode": "npm ci --offline using existing global cache and repository-lock-derived closure",
+      "standaloneProductShapeAbsent": true,
+      "exitCode": 0,
+      "timedOut": false,
+      "outputExceeded": false
+    }
+  },
+  "runtime": {
+    "node": "v22.22.1",
+    "platform": "linux",
+    "architecture": "x64",
+    "tracer": "strace; configured process/syscall trace; string payloads omitted",
+    "publicCommands": [
+      {
+        "label": "init-cli-only",
+        "exitCode": 0
+      },
+      {
+        "label": "index",
+        "exitCode": 0
+      },
+      {
+        "label": "native-citation-create",
+        "exitCode": 0
+      },
+      {
+        "label": "artifacts-list",
+        "exitCode": 0
+      },
+      {
+        "label": "artifacts-show",
+        "exitCode": 0
+      },
+      {
+        "label": "decision-context",
+        "exitCode": 0
+      },
+      {
+        "label": "native-citations",
+        "exitCode": 0
+      },
+      {
+        "label": "strict-validation",
+        "exitCode": 0
+      },
+      {
+        "label": "impact",
+        "exitCode": 0
+      },
+      {
+        "label": "snapshot-build",
+        "exitCode": 0
+      },
+      {
+        "label": "upgrade-dry-run",
+        "exitCode": 0
+      }
+    ],
+    "publicCommandCount": 11,
+    "allPublicCommandsSucceeded": true,
+    "networkObservation": {
+      "AF_INETTokenOccurrences": 0,
+      "AF_INET6TokenOccurrences": 0,
+      "AF_UNIXTokenOccurrences": 12,
+      "AF_NETLINKTokenOccurrences": 165,
+      "interpretation": "Token counts are raw-trace disclosure only; AF_UNIX and AF_NETLINK are not classified as IPv4/IPv6 external-network findings."
+    },
+    "authoredFixture": {
+      "authoredInventoryEntries": 41,
+      "preservation": "The baseline inventory was captured after initialization, F-CORE projection, explicit index and citation-marker authoring, then compared after the remaining read-only commands; the declared generated index cache is excluded.",
+      "excludedGeneratedIndexCache": ".arcshape/cache/index-v2.json",
+      "fCoreProjectedFiles": 25,
+      "fixtureLinkRewrites": 47
+    }
+  },
+  "privateArtifacts": {
+    "manifestPath": "/home/juan/.cache/arcshape-133-context-root/receipt-4daec14-bNfeHN/artifact-manifest.json",
+    "manifestSha256": "220cd36661e053beba6390a0c8022c96e3cd57d62f2dfb7026c4468c583306d7",
+    "manifestBytes": 7516,
+    "artifactCount": 45,
+    "artifactBytes": 16400880,
+    "observerPath": "/home/juan/.cache/arcshape-133-context-root/receipt-4daec14-bNfeHN/observer.mjs",
+    "observerSha256": "c9f6b59e469a03ab505a02eaf7ff3ff7e97504c9391128a33c2e3e47fdca8674"
+  }
+}
