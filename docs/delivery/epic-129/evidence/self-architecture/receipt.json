@@ -1,0 +1,498 @@
+{
+  "schema": "arcshape/self-architecture-functional-v1",
+  "sourceCommit": "f13387685ab31d0a88406de13bec310465152001",
+  "cliTree": "f070835c9c681d169c52de3856bfdcf38a8d4dbc",
+  "build": {
+    "sourceRevision": "f13387685ab31d0a88406de13bec310465152001",
+    "publicationSha256": "513a8ad398a56e2ab59c6673e23a85cd70d08fa85d5c1ecaa7d9930a34295a7a",
+    "snapshotPath": "/home/juan/.cache/arcshape-129-dogfood/arcshape-architecture.html",
+    "snapshotBytes": 1878643,
+    "snapshotSha256": "a23c6720aaead7fd25d71fb6299036c85cf015bd7ac3b57734c87279fe0a2a97",
+    "cliArchivePath": "/home/juan/.cache/arcshape-163-combined-checks/guide-current-4e27852/arcshape-cli-0.4.0.tgz",
+    "cliArchiveSha256": "e6d37a121b0d77f09816c9033dfd0b014bb3862f2024c73d05d90c013fafce2c"
+  },
+  "graph": {
+    "nodes": 15,
+    "edgesIncludingDerived": 62,
+    "entryNodes": 7,
+    "entryEdges": 7
+  },
+  "commands": [
+    {
+      "name": "index",
+      "args": ["index"],
+      "exitCode": 0,
+      "elapsedMsIndicative": 1591.58,
+      "stdoutBytes": 119,
+      "stdoutSha256": "4cc391e175551d56a2399b26be789a5907601f1168b2260ff54102f7aa509dbc",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "jsonTopLevelFields": null
+    },
+    {
+      "name": "index-check",
+      "args": ["index", "--check"],
+      "exitCode": 0,
+      "elapsedMsIndicative": 868.33,
+      "stdoutBytes": 28,
+      "stdoutSha256": "64f4e9b8b5f3259c06618bd7d80aa17e3052435bee89167d8d7453d40032c0ba",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "jsonTopLevelFields": null
+    },
+    {
+      "name": "list",
+      "args": ["artifacts", "list", "--format", "json"],
+      "exitCode": 0,
+      "elapsedMsIndicative": 871.13,
+      "stdoutBytes": 6561,
+      "stdoutSha256": "02f292cfcd2d6e57fd948d6807f6620c5aa3d59b2bc5107cd3d39ba039dbdb69",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "jsonTopLevelFields": [
+        "kind",
+        "snapshot",
+        "sourceSnapshotFreshness",
+        "scope",
+        "items",
+        "omissions",
+        "hasMore"
+      ]
+    },
+    {
+      "name": "views",
+      "args": [
+        "artifacts",
+        "list",
+        "--type",
+        "architecture-view",
+        "--format",
+        "json"
+      ],
+      "exitCode": 0,
+      "elapsedMsIndicative": 842.14,
+      "stdoutBytes": 713,
+      "stdoutSha256": "b112e0f3af0222d643c16cc4cabe1c998fb04e203290127f4978f62698cc367a",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "jsonTopLevelFields": [
+        "kind",
+        "snapshot",
+        "sourceSnapshotFreshness",
+        "scope",
+        "items",
+        "omissions",
+        "hasMore"
+      ]
+    },
+    {
+      "name": "show",
+      "args": ["artifacts", "show", "BLK-QUERIES", "--format", "json"],
+      "exitCode": 0,
+      "elapsedMsIndicative": 1068.66,
+      "stdoutBytes": 1304,
+      "stdoutSha256": "c69d70fb3aa267c2810b197636fa24506e200a7c3ba6600a64226735f99f35cf",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "jsonTopLevelFields": [
+        "kind",
+        "snapshot",
+        "sourceSnapshotFreshness",
+        "scope",
+        "items",
+        "omissions"
+      ]
+    },
+    {
+      "name": "graph",
+      "args": [
+        "graph",
+        "--id",
+        "BLK-QUERIES",
+        "--depth",
+        "2",
+        "--format",
+        "json"
+      ],
+      "exitCode": 0,
+      "elapsedMsIndicative": 830.43,
+      "stdoutBytes": 10887,
+      "stdoutSha256": "6d966c06dedead9aea97a728f912b74a1f72fbffdb557d642cc71b45c9a54dd7",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "jsonTopLevelFields": [
+        "kind",
+        "snapshot",
+        "sourceSnapshotFreshness",
+        "scope",
+        "edges",
+        "edgeOmissions",
+        "coverage",
+        "items",
+        "omissions",
+        "hasMore"
+      ]
+    },
+    {
+      "name": "context",
+      "args": [
+        "context",
+        "--id",
+        "BLK-QUERIES",
+        "--purpose",
+        "decision",
+        "--depth",
+        "2",
+        "--max-bytes",
+        "16384",
+        "--format",
+        "json"
+      ],
+      "exitCode": 0,
+      "elapsedMsIndicative": 797.38,
+      "stdoutBytes": 6343,
+      "stdoutSha256": "56984ef94731a547b861b9fd449ba85a99599d9d49d80150d3a9257e4a0aa512",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "jsonTopLevelFields": [
+        "kind",
+        "snapshot",
+        "sourceSnapshotFreshness",
+        "scope",
+        "edges",
+        "edgeOmissions",
+        "coverage",
+        "provider",
+        "productProvider",
+        "items",
+        "omissions",
+        "hasMore"
+      ]
+    },
+    {
+      "name": "impact",
+      "args": [
+        "impact",
+        "--id",
+        "BLK-QUERIES",
+        "--depth",
+        "2",
+        "--max-bytes",
+        "16384",
+        "--format",
+        "json"
+      ],
+      "exitCode": 0,
+      "elapsedMsIndicative": 1027.23,
+      "stdoutBytes": 15738,
+      "stdoutSha256": "ede106f5342fff00eaaa1192cf0d07afcc369a88637a410d67c3895611d6bace",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "jsonTopLevelFields": [
+        "kind",
+        "snapshot",
+        "sourceSnapshotFreshness",
+        "scope",
+        "schema",
+        "assessment",
+        "request",
+        "states",
+        "citations",
+        "changes",
+        "diagnostics",
+        "diagnosticsCount",
+        "diagnosticsOmitted",
+        "coverage",
+        "unresolved",
+        "unresolvedOmitted",
+        "omissions",
+        "hasMore",
+        "cursor",
+        "candidates"
+      ]
+    },
+    {
+      "name": "citations",
+      "args": ["citations", "verify", "--format", "json"],
+      "exitCode": 0,
+      "elapsedMsIndicative": 5410.1,
+      "stdoutBytes": 44569,
+      "stdoutSha256": "0425c3780d48d41b0aa63a2ad5d25c591379f4a2e1f92b379336766f8aa75c59",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "jsonTopLevelFields": [
+        "schema",
+        "source",
+        "coverage",
+        "counts",
+        "citations",
+        "diagnostics",
+        "exitCode"
+      ]
+    },
+    {
+      "name": "validate",
+      "args": ["validate", "--strict", "--citations", "--format", "json"],
+      "exitCode": 0,
+      "elapsedMsIndicative": 13116.94,
+      "stdoutBytes": 105408,
+      "stdoutSha256": "0774177b0ec45c7117f057e394f70c845f9dbe8bff6c5af5fa94ca7ca8d5db7b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "jsonTopLevelFields": [
+        "valid",
+        "docs",
+        "sections",
+        "title",
+        "diagnostics",
+        "productCitations",
+        "schemaVersion",
+        "mode",
+        "checks",
+        "coverage",
+        "diagnosticCounts",
+        "provenance"
+      ]
+    },
+    {
+      "name": "upgrade-dry-run",
+      "args": ["upgrade", "--dry-run", "--format", "json"],
+      "exitCode": 0,
+      "elapsedMsIndicative": 2670.93,
+      "stdoutBytes": 17439,
+      "stdoutSha256": "a6d7b2c74c6484545ef1a9d4a3f4d507996aacc86a6d9f3597e0a52df3381c54",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "jsonTopLevelFields": [
+        "exitCode",
+        "status",
+        "plan",
+        "diagnostics",
+        "summary"
+      ]
+    }
+  ],
+  "browserCapture": {
+    "report": {
+      "localPath": "/home/juan/.cache/arcshape-129-dogfood/captures-f133876/capture-report.json",
+      "sha256": "6010cbf67dd33ce16d127877e47d20394534a42e5ba85fad063e92ff7ab2bb20"
+    },
+    "browsers": [
+      {
+        "engine": "chromium",
+        "version": "156.0.8078.4",
+        "consoleErrors": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "httpErrors": [],
+        "externalRequests": []
+      },
+      {
+        "engine": "firefox",
+        "version": "157.0",
+        "consoleErrors": [],
+        "pageErrors": [],
+        "failedRequests": [],
+        "httpErrors": [],
+        "externalRequests": []
+      }
+    ],
+    "interactionSummary": "BLK-CLI hover and trusted keyboard focus highlight three edges; selected body stays BLK-QUERIES"
+  },
+  "lanChecks": {
+    "version": 1,
+    "createdAt": "2026-12-17T18:28:01.172Z",
+    "sourceRevision": "f13387685ab31d0a88406de13bec310465152001",
+    "viewport": {
+      "width": 1920,
+      "height": 1080,
+      "colorScheme": "dark"
+    },
+    "fragment": "#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark",
+    "browsers": [
+      {
+        "engine": "chromium",
+        "version": "156.0.8078.4",
+        "pages": [
+          {
+            "name": "folder",
+            "url": "http://192.168.0.3:8842/#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark",
+            "status": 200,
+            "actual": {
+              "hash": "#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark",
+              "selectedId": "arcshape:BLK-QUERIES",
+              "bodyText": "Exposes artifacts list, artifacts show, graph, context, and impact. Context reads selected source units within a byte budget. Impact overlays are read-only; they do not promote proposal files.",
+              "sourceHref": "http://192.168.0.3:8842/docs/architecture/05-building-block-view/BLK-QUERIES.md",
+              "sourceLabel": "Open source",
+              "detailText": "ARTIFACT DETAILS\nOverview\nArtifacts\nArchitecture query interface\nArchitecture query interface\n\narcshape:BLK-QUERIES\n\nExposes bounded artifact discovery, graph, context, and impact operations.\n\nClose details\nOpen source\nKind\nbuilding block\nAuthored lifecycle\ncurrent\nSection\n05\nSource\ndocs/architecture/05-building-block-view/BLK-QUERIES.md\nSource digest\nsha256-v1:7cdb783a93\u2026\nAs-of revision\nf13387685ab31d0a88406de13bec310465152001\n\nNative citation pins at this build: current 1. Navigation targets: current 1. Current means the cited bytes matched the recorded pin. This check is not approval and does not assess evidence outside those pins.\n\nEvidence verification for this artifact: not checked as of this publication build. Native citation pins report source-byte agreement separately; they do not verify evidence references.\n\nAuthored and derived relationships\nIncomingcontains \u2192 ArcShape command-line entry point \u00b7 derived\nOutgoingconcerned-by \u2192 Architecture queries report changed source \u00b7 derived\nOutgoingconnections \u2192 CLI query dispatch \u00b7 derived\nOutgoingconnections \u2192 Query source selection \u00b7 derived\nOutgoingimplements-interfaces \u2192 Local architecture query commands \u00b7 authored\nOutgoingincluded-in-view \u2192 Bounded architecture query path \u00b7 derived\nOutgoinginterfaces \u2192 Local architecture query commands \u00b7 derived\nOutgoingpart-of \u2192 ArcShape command-line entry point \u00b7 authored\nIncomingdestination \u2192 CLI query dispatch \u00b7 authored\nIncomingsource \u2192 Query source selection \u00b7 authored\nIncomingimplemented-by \u2192 Local architecture query commands \u00b7 derived\nIncomingowner \u2192 Local architecture query commands \u00b7 authored\nIncomingconcerns \u2192 Architecture queries report changed source \u00b7 authored\nIncomingincludes \u2192 Bounded architecture query path \u00b7 authored\nSource narrative\n\nExposes artifacts list, artifacts show, graph, context, and impact. Context reads selected source units within a byte budget. Impact overlays are read-only; they do not promote proposal files.",
+              "visibleNodeIds": [
+                "arcshape:BLK-QUERIES",
+                "arcshape:VIEW-QUERY-RUNTIME",
+                "arcshape:BLK-CLI",
+                "arcshape:CONN-CLI-QUERY",
+                "arcshape:QSC-SELECTED-ARCHITECTURE",
+                "arcshape:CONN-QUERY-GRAPH",
+                "arcshape:IF-ARCH-QUERIES"
+              ],
+              "visibleEdgeCount": 7,
+              "controls": {
+                "Relationships": "focused",
+                "Labels": "focus",
+                "Relationship source": "authored",
+                "Layout": "neighborhood"
+              }
+            },
+            "errors": {
+              "console": [],
+              "page": [],
+              "failedRequests": [],
+              "http": [],
+              "external": []
+            }
+          },
+          {
+            "name": "snapshot",
+            "url": "http://192.168.0.3:8842/arcshape-architecture.html#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark",
+            "status": 200,
+            "actual": {
+              "hash": "#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark",
+              "selectedId": "arcshape:BLK-QUERIES",
+              "bodyText": "Exposes artifacts list, artifacts show, graph, context, and impact. Context reads selected source units within a byte budget. Impact overlays are read-only; they do not promote proposal files.",
+              "sourceHref": "http://192.168.0.3:8842/docs/architecture/05-building-block-view/BLK-QUERIES.md",
+              "sourceLabel": "Open source",
+              "detailText": "ARTIFACT DETAILS\nOverview\nArtifacts\nArchitecture query interface\nArchitecture query interface\n\narcshape:BLK-QUERIES\n\nExposes bounded artifact discovery, graph, context, and impact operations.\n\nClose details\nOpen source\nKind\nbuilding block\nAuthored lifecycle\ncurrent\nSection\n05\nSource\ndocs/architecture/05-building-block-view/BLK-QUERIES.md\nSource digest\nsha256-v1:7cdb783a93\u2026\nAs-of revision\nf13387685ab31d0a88406de13bec310465152001\n\nNative citation pins at this build: current 1. Navigation targets: current 1. Current means the cited bytes matched the recorded pin. This check is not approval and does not assess evidence outside those pins.\n\nEvidence verification for this artifact: not checked as of this publication build. Native citation pins report source-byte agreement separately; they do not verify evidence references.\n\nAuthored and derived relationships\nIncomingcontains \u2192 ArcShape command-line entry point \u00b7 derived\nOutgoingconcerned-by \u2192 Architecture queries report changed source \u00b7 derived\nOutgoingconnections \u2192 CLI query dispatch \u00b7 derived\nOutgoingconnections \u2192 Query source selection \u00b7 derived\nOutgoingimplements-interfaces \u2192 Local architecture query commands \u00b7 authored\nOutgoingincluded-in-view \u2192 Bounded architecture query path \u00b7 derived\nOutgoinginterfaces \u2192 Local architecture query commands \u00b7 derived\nOutgoingpart-of \u2192 ArcShape command-line entry point \u00b7 authored\nIncomingdestination \u2192 CLI query dispatch \u00b7 authored\nIncomingsource \u2192 Query source selection \u00b7 authored\nIncomingimplemented-by \u2192 Local architecture query commands \u00b7 derived\nIncomingowner \u2192 Local architecture query commands \u00b7 authored\nIncomingconcerns \u2192 Architecture queries report changed source \u00b7 authored\nIncomingincludes \u2192 Bounded architecture query path \u00b7 authored\nSource narrative\n\nExposes artifacts list, artifacts show, graph, context, and impact. Context reads selected source units within a byte budget. Impact overlays are read-only; they do not promote proposal files.",
+              "visibleNodeIds": [
+                "arcshape:BLK-QUERIES",
+                "arcshape:VIEW-QUERY-RUNTIME",
+                "arcshape:BLK-CLI",
+                "arcshape:CONN-CLI-QUERY",
+                "arcshape:QSC-SELECTED-ARCHITECTURE",
+                "arcshape:CONN-QUERY-GRAPH",
+                "arcshape:IF-ARCH-QUERIES"
+              ],
+              "visibleEdgeCount": 7,
+              "controls": {
+                "Relationships": "focused",
+                "Labels": "focus",
+                "Relationship source": "authored",
+                "Layout": "neighborhood"
+              }
+            },
+            "errors": {
+              "console": [],
+              "page": [],
+              "failedRequests": [],
+              "http": [],
+              "external": []
+            }
+          }
+        ]
+      },
+      {
+        "engine": "firefox",
+        "version": "157.0",
+        "pages": [
+          {
+            "name": "folder",
+            "url": "http://192.168.0.3:8842/#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark",
+            "status": 200,
+            "actual": {
+              "hash": "#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark",
+              "selectedId": "arcshape:BLK-QUERIES",
+              "bodyText": "Exposes artifacts list, artifacts show, graph, context, and impact. Context reads selected source units within a byte budget. Impact overlays are read-only; they do not promote proposal files.",
+              "sourceHref": "http://192.168.0.3:8842/docs/architecture/05-building-block-view/BLK-QUERIES.md",
+              "sourceLabel": "Open source",
+              "detailText": "ARTIFACT DETAILS\nOverview\nArtifacts\nArchitecture query interface\nArchitecture query interface\n\narcshape:BLK-QUERIES\n\nExposes bounded artifact discovery, graph, context, and impact operations.\n\nClose details\nOpen source\nKind\nbuilding block\nAuthored lifecycle\ncurrent\nSection\n05\nSource\ndocs/architecture/05-building-block-view/BLK-QUERIES.md\nSource digest\nsha256-v1:7cdb783a93\u2026\nAs-of revision\nf13387685ab31d0a88406de13bec310465152001\n\nNative citation pins at this build: current 1. Navigation targets: current 1. Current means the cited bytes matched the recorded pin. This check is not approval and does not assess evidence outside those pins.\n\nEvidence verification for this artifact: not checked as of this publication build. Native citation pins report source-byte agreement separately; they do not verify evidence references.\n\nAuthored and derived relationships\nIncomingcontains \u2192 ArcShape command-line entry point \u00b7 derived\nOutgoingconcerned-by \u2192 Architecture queries report changed source \u00b7 derived\nOutgoingconnections \u2192 CLI query dispatch \u00b7 derived\nOutgoingconnections \u2192 Query source selection \u00b7 derived\nOutgoingimplements-interfaces \u2192 Local architecture query commands \u00b7 authored\nOutgoingincluded-in-view \u2192 Bounded architecture query path \u00b7 derived\nOutgoinginterfaces \u2192 Local architecture query commands \u00b7 derived\nOutgoingpart-of \u2192 ArcShape command-line entry point \u00b7 authored\nIncomingdestination \u2192 CLI query dispatch \u00b7 authored\nIncomingsource \u2192 Query source selection \u00b7 authored\nIncomingimplemented-by \u2192 Local architecture query commands \u00b7 derived\nIncomingowner \u2192 Local architecture query commands \u00b7 authored\nIncomingconcerns \u2192 Architecture queries report changed source \u00b7 authored\nIncomingincludes \u2192 Bounded architecture query path \u00b7 authored\nSource narrative\n\nExposes artifacts list, artifacts show, graph, context, and impact. Context reads selected source units within a byte budget. Impact overlays are read-only; they do not promote proposal files.",
+              "visibleNodeIds": [
+                "arcshape:BLK-QUERIES",
+                "arcshape:VIEW-QUERY-RUNTIME",
+                "arcshape:BLK-CLI",
+                "arcshape:CONN-CLI-QUERY",
+                "arcshape:QSC-SELECTED-ARCHITECTURE",
+                "arcshape:CONN-QUERY-GRAPH",
+                "arcshape:IF-ARCH-QUERIES"
+              ],
+              "visibleEdgeCount": 7,
+              "controls": {
+                "Relationships": "focused",
+                "Labels": "focus",
+                "Relationship source": "authored",
+                "Layout": "neighborhood"
+              }
+            },
+            "errors": {
+              "console": [],
+              "page": [],
+              "failedRequests": [],
+              "http": [],
+              "external": []
+            }
+          },
+          {
+            "name": "snapshot",
+            "url": "http://192.168.0.3:8842/arcshape-architecture.html#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark",
+            "status": 200,
+            "actual": {
+              "hash": "#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark",
+              "selectedId": "arcshape:BLK-QUERIES",
+              "bodyText": "Exposes artifacts list, artifacts show, graph, context, and impact. Context reads selected source units within a byte budget. Impact overlays are read-only; they do not promote proposal files.",
+              "sourceHref": "http://192.168.0.3:8842/docs/architecture/05-building-block-view/BLK-QUERIES.md",
+              "sourceLabel": "Open source",
+              "detailText": "ARTIFACT DETAILS\nOverview\nArtifacts\nArchitecture query interface\nArchitecture query interface\n\narcshape:BLK-QUERIES\n\nExposes bounded artifact discovery, graph, context, and impact operations.\n\nClose details\nOpen source\nKind\nbuilding block\nAuthored lifecycle\ncurrent\nSection\n05\nSource\ndocs/architecture/05-building-block-view/BLK-QUERIES.md\nSource digest\nsha256-v1:7cdb783a93\u2026\nAs-of revision\nf13387685ab31d0a88406de13bec310465152001\n\nNative citation pins at this build: current 1. Navigation targets: current 1. Current means the cited bytes matched the recorded pin. This check is not approval and does not assess evidence outside those pins.\n\nEvidence verification for this artifact: not checked as of this publication build. Native citation pins report source-byte agreement separately; they do not verify evidence references.\n\nAuthored and derived relationships\nIncomingcontains \u2192 ArcShape command-line entry point \u00b7 derived\nOutgoingconcerned-by \u2192 Architecture queries report changed source \u00b7 derived\nOutgoingconnections \u2192 CLI query dispatch \u00b7 derived\nOutgoingconnections \u2192 Query source selection \u00b7 derived\nOutgoingimplements-interfaces \u2192 Local architecture query commands \u00b7 authored\nOutgoingincluded-in-view \u2192 Bounded architecture query path \u00b7 derived\nOutgoinginterfaces \u2192 Local architecture query commands \u00b7 derived\nOutgoingpart-of \u2192 ArcShape command-line entry point \u00b7 authored\nIncomingdestination \u2192 CLI query dispatch \u00b7 authored\nIncomingsource \u2192 Query source selection \u00b7 authored\nIncomingimplemented-by \u2192 Local architecture query commands \u00b7 derived\nIncomingowner \u2192 Local architecture query commands \u00b7 authored\nIncomingconcerns \u2192 Architecture queries report changed source \u00b7 authored\nIncomingincludes \u2192 Bounded architecture query path \u00b7 authored\nSource narrative\n\nExposes artifacts list, artifacts show, graph, context, and impact. Context reads selected source units within a byte budget. Impact overlays are read-only; they do not promote proposal files.",
+              "visibleNodeIds": [
+                "arcshape:BLK-QUERIES",
+                "arcshape:VIEW-QUERY-RUNTIME",
+                "arcshape:BLK-CLI",
+                "arcshape:CONN-CLI-QUERY",
+                "arcshape:QSC-SELECTED-ARCHITECTURE",
+                "arcshape:CONN-QUERY-GRAPH",
+                "arcshape:IF-ARCH-QUERIES"
+              ],
+              "visibleEdgeCount": 7,
+              "controls": {
+                "Relationships": "focused",
+                "Labels": "focus",
+                "Relationship source": "authored",
+                "Layout": "neighborhood"
+              }
+            },
+            "errors": {
+              "console": [],
+              "page": [],
+              "failedRequests": [],
+              "http": [],
+              "external": []
+            }
+          }
+        ]
+      }
+    ],
+    "failure": null
+  },
+  "screenshots": [
+    {
+      "path": "chromium-desktop.png",
+      "sha256": "46336fe99f2133a99ef990e660229db7133ffcd455cb1828b3fc60b68f109a05"
+    },
+    {
+      "path": "firefox-desktop.png",
+      "sha256": "0786a1002bb0b8540802b005d1fe08a91c3f348a24210fecf78af64e6d8a9a17"
+    }
+  ],
+  "rawEvidence": [
+    {
+      "localPath": "/home/juan/.cache/arcshape-129-dogfood/cli/receipt.json",
+      "sha256": "5c887fa6f9802e1dddbaaef6bb2bab61688b41e30e78f4b17ec3243522b3bf93"
+    },
+    {
+      "localPath": "/home/juan/.cache/arcshape-129-dogfood/package-binding.json",
+      "sha256": "e1f79940c3533166003963fecf0ac754ff2c3b52267fcc8f7fb7ceb75911bef6"
+    }
+  ],
+  "outcomes": {
+    "commandsExitZero": 11,
+    "nativePinsCurrent": 4,
+    "navigationTargetsCurrent": 4,
+    "productPinsCurrent": 36,
+    "contextBytes": 6343,
+    "contextItems": 3,
+    "reviewComplete": false,
+    "humanReview": "unrun",
+    "performanceQualification": false
+  },
+  "limits": [
+    "Functional evidence only; not a latency or comprehension pass.",
+    "Legacy ADR statuses preserved; ADRs remain outside the typed graph.",
+    "Product provider explicitly enabled for this adopter; no typed product references imported.",
+    "Earlier failed setup/citation attempts retained locally; no until-green performance reruns."
+  ]
+}

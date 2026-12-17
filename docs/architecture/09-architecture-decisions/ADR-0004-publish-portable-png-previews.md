@@ -20,7 +20,7 @@ Use portable PNG for new Markdown image/source pairs and retain SVG for vector q
 <!-- pdac:cite id="FR-INTERACTIVE-DIAGRAMS" digest="sha256:c3b23d66ee088a457d58ae8bd22645d99e0f0618ff30fa242bd7ddf700a1f7c7" -->
 
 Record source, vector and image-content hashes inside a standard PNG text chunk. Validate the committed PNG's checksums, dimensions and provenance, not freshly rasterized bytes: system fonts and rasterization can vary across supported operating systems. Reuse Node and the packaged browser rather than adding an image dependency. Keep existing SVG-only bundles valid and require explicit migration of authored image references.
-<!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:8ef95cb49549967275a46362840b5e8b272696b14cabb7c80a321e5b7719ffff" -->
+<!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:f39f88a4dd4df9997e4c8f189dc65eb88bd37f85cf2eafc2f612346d4fbdb33e" -->
 
 ## Alternatives considered
 
