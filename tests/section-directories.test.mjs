@@ -54,6 +54,18 @@ let sectionDirectoryDiagnostic = null;
 afterEach(async () => {
   const diagnostic = sectionDirectoryDiagnostic;
   const cleanupStartedAt = performance.now();
+  if (diagnostic) {
+    diagnostic.failureReport = {
+      test: diagnostic.test,
+      completedPhases: [...diagnostic.completedPhases],
+      phaseAtFailure: diagnostic.phaseAtFailure,
+      phaseElapsedAtFailureMs:
+        diagnostic.phaseElapsedAtFailureMs ??
+        (diagnostic.phaseStartedAt === null
+          ? null
+          : Math.round(cleanupStartedAt - diagnostic.phaseStartedAt)),
+    };
+  }
   let cleanupFailed = false;
   try {
     await Promise.all(
@@ -65,20 +77,11 @@ afterEach(async () => {
     cleanupFailed = true;
     throw error;
   } finally {
-    if (diagnostic?.failed) {
-      console.error(
-        `[section-directory-diagnostic] ${JSON.stringify({
-          test: diagnostic.test,
-          completedPhases: diagnostic.completedPhases,
-          phaseAtFailure: diagnostic.phaseAtFailure,
-          phaseElapsedAtFailureMs:
-            diagnostic.phaseStartedAt === null
-              ? null
-              : Math.round(performance.now() - diagnostic.phaseStartedAt),
-          fixtureCleanupMs: Math.round(performance.now() - cleanupStartedAt),
-          fixtureCleanupFailed: cleanupFailed,
-        })}`,
+    if (diagnostic) {
+      diagnostic.failureReport.fixtureCleanupMs = Math.round(
+        performance.now() - cleanupStartedAt,
       );
+      diagnostic.failureReport.fixtureCleanupFailed = cleanupFailed;
     }
     sectionDirectoryDiagnostic = null;
   }
@@ -1245,17 +1248,27 @@ describe("architecture section directories", () => {
       completedPhases: [],
       phaseAtFailure: null,
       phaseStartedAt: null,
-      failed: false,
+      phaseElapsedAtFailureMs: null,
     };
     sectionDirectoryDiagnostic = diagnostic;
     onTestFailed(() => {
-      diagnostic.failed = true;
+      console.error(
+        `[section-directory-diagnostic] ${JSON.stringify(diagnostic.failureReport)}`,
+      );
     });
     const runPhase = async (name, action) => {
       diagnostic.phaseAtFailure = name;
       diagnostic.phaseStartedAt = performance.now();
       try {
-        return await action();
+        const result = await action();
+        diagnostic.phaseAtFailure = null;
+        diagnostic.phaseElapsedAtFailureMs = null;
+        return result;
+      } catch (error) {
+        diagnostic.phaseElapsedAtFailureMs = Math.round(
+          performance.now() - diagnostic.phaseStartedAt,
+        );
+        throw error;
       } finally {
         diagnostic.completedPhases.push({
           phase: name,
