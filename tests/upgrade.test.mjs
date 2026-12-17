@@ -847,30 +847,7 @@ describe("native architecture upgrade", () => {
     await cp(new URL("../docs/architecture", import.meta.url), architecture, {
       recursive: true,
     });
-    await mkdir(resolve(root, "docs/product"), { recursive: true });
-    await cp(
-      new URL("../docs/product/model", import.meta.url),
-      resolve(root, "docs/product/model"),
-      { recursive: true },
-    );
-    await cp(
-      new URL("../.product", import.meta.url),
-      resolve(root, ".product"),
-      {
-        recursive: true,
-      },
-    );
-    await mkdir(resolve(root, "node_modules/@prodshape"), { recursive: true });
-    await symlink(
-      resolve("node_modules/@prodshape/cli"),
-      resolve(root, "node_modules/@prodshape/cli"),
-      "dir",
-    );
-    await mkdir(resolve(root, ".arcshape"), { recursive: true });
-    await writeFile(
-      resolve(root, ".arcshape/config.yaml"),
-      "schema: arcshape/v1\nproduct-provider:\n  enabled: true\n",
-    );
+    const { productId } = await seedCitationStates(root);
 
     const before = await fileInventory(root);
     const report = await runUpgrade(["--citations", "--format", "json"], {
@@ -890,6 +867,22 @@ describe("native architecture upgrade", () => {
       report.providerValidation?.result?.checks?.productCitations?.coverage
         ?.checked,
     ).toBeGreaterThan(0);
+    const staleConsumer =
+      "docs/architecture/01-introduction-and-goals/product-stale.md";
+    const staleConsumerReport =
+      report.providerValidation?.result?.checks?.productCitations?.coverage?.consumers?.find(
+        ({ consumer }) => consumer === staleConsumer,
+      );
+    expect(staleConsumerReport).toMatchObject({
+      status: "stale",
+      citations: [
+        expect.objectContaining({
+          id: productId,
+          source: staleConsumer,
+          status: "stale",
+        }),
+      ],
+    });
   }, 30_000);
 
   it("retains a recoverable journal when post-validation loses its explicit provider", async () => {
