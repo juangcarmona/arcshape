@@ -2,7 +2,7 @@
 title: Architecture artifacts delivery progress
 epic: 129
 status: partial
-observed-at: 2026-12-17T02:56:30Z
+observed-at: 2026-12-17T03:45:58Z
 ---
 
 # Architecture artifacts delivery
@@ -37,12 +37,10 @@ The Explorer has overview tiles, relationship controls, keyboard/touch navigatio
 and on-demand details. [Earlier readability captures](../issue-140/evidence/graph-readability-808065a/review.json)
 and the [installed 10,000-artifact browser sample](../issue-139/evidence/large-selected-c1fa369/review.json)
 retain their exact source and execution limits. Safari/WebKit is excluded.
-[The current installed candidate](evidence/focused-review-880-cb9/README.md)
-passes standalone recovery, the 19-command guide/provider route and four
-Chromium/Firefox desktop journeys. It preserves current/proposed product pins
-and later user edits. Earlier captures exposed a selected-node visibility bug;
-#154 repairs it and the current installed journeys verify selected nodes remain
-inside their canvas and viewport.
+[Earlier installed-candidate recovery and F-CORE journeys](evidence/focused-review-880-cb9/README.md)
+cover standalone recovery, the 19-command guide/provider route and four
+Chromium/Firefox desktop journeys, including their selected-node visibility
+assertions. These remain fixture-specific evidence.
 
 [#155](https://github.com/juangcarmona/arcshape/pull/155) is merged as `b04f62b`,
 with all 11 required checks and six platform jobs passed. Sol reviewed its
@@ -66,7 +64,7 @@ The historical [full S/L CLI run](evidence/performance-c2e-5e12/README.md)
 **finished and missed all 12 targets**. Raw samples, shared-host overlap and
 bounded-context omissions remain visible. The older partial browser timing
 probe also contains misses and incomplete Firefox interactions; it does not
-qualify the new shell. Query/UI latency and final integration remain open. The [current eight-case HTTP diagnostic](../issue-140/evidence/current-ui-partial-2d007b3/README.md) also failed overall: L Chromium snapshot readiness exceeded its target; several interaction setups were ineligible. A [60-sample private inventory screen](evidence/worker-pass-screen-2d007b3/README.md) retained parity but found workers slower, so no worker backend is proposed.
+qualify the new shell. Query/UI latency and final integration remain open. The [current eight-case HTTP diagnostic](../issue-140/evidence/current-ui-partial-2d007b3/README.md) also failed overall: L Chromium snapshot readiness exceeded its target; several interaction setups were ineligible. A separate [shared snapshot-body diagnostic](../issue-140/evidence/shared-snapshot-d441ec6/README.md) verified all 10,013 L unit bodies and compared three old/new 1440×900 HTTP readiness observations per browser. It is not p95 or full qualification. Its selected-detail screenshot shows the panel open while the selected graph node remains below the viewport; the L ancestor-scroll gap remains open. A [60-sample private inventory screen](evidence/worker-pass-screen-2d007b3/README.md) retained parity but found workers slower, so no worker backend is proposed.
 
 Functional acceptance is #132 **8/8**, #133 **8/9**, #137 **6/7**, #76 **7/8**,
 #139 **7/8**, #140 **6/8**, #141 **6/7**, #142 **1/8**, #143 **6/7** after PR155 merged.
