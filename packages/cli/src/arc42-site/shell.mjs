@@ -1560,9 +1560,18 @@ const script = String.raw`
         var shown = visibleEdges.filter(function (edge) {
           return state.relationships === 'all' || (state.relationships === 'focused' && (edge.from === activeId || edge.to === activeId));
         }).length;
-        mapCount.dataset.visibleRelationships = String(shown);
-        mapCount.dataset.hiddenByDisplay = String(visibleEdges.length - shown);
-        mapCount.textContent = 'Showing ' + matchingVisibleCount + ' of ' + filtered.length + ' matching artifacts · ' + shown + ' relationships shown now (' + visibleEdges.length + ' in this view) · ' + (filtered.length - matchingVisibleCount) + ' matching artifacts and ' + (controlScopedEdges.length - visibleEdges.length) + ' relationships outside this view · ' + (allNodes.length - filtered.length) + ' artifacts and ' + (sourceEdges.length - controlScopedEdges.length) + ' relationships filtered out';
+        var visibleRelationships = String(shown);
+        var hiddenByDisplay = String(visibleEdges.length - shown);
+        var countText = 'Showing ' + matchingVisibleCount + ' of ' + filtered.length + ' matching artifacts · ' + shown + ' relationships shown now (' + visibleEdges.length + ' in this view) · ' + (filtered.length - matchingVisibleCount) + ' matching artifacts and ' + (controlScopedEdges.length - visibleEdges.length) + ' relationships outside this view · ' + (allNodes.length - filtered.length) + ' artifacts and ' + (sourceEdges.length - controlScopedEdges.length) + ' relationships filtered out';
+        if (
+          mapCount.dataset.visibleRelationships === visibleRelationships &&
+          mapCount.dataset.hiddenByDisplay === hiddenByDisplay &&
+          mapCount.textContent === countText
+        )
+          return;
+        mapCount.dataset.visibleRelationships = visibleRelationships;
+        mapCount.dataset.hiddenByDisplay = hiddenByDisplay;
+        mapCount.textContent = countText;
       };
       function preview(id) {
         var focusedNode = doc.activeElement && doc.activeElement.closest ? doc.activeElement.closest('.explorer-node') : null;
