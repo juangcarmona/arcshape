@@ -106,8 +106,8 @@ describe("packed export compatibility", () => {
         const npmCli = process.env.npm_execpath;
         expect(npmCli, "run this test with npm test").toBeTruthy();
 
-        packedFixture.sandbox = await mkdtemp(
-          join(tmpdir(), "arcshape-141-packed-"),
+        packedFixture.sandbox = await realpath(
+          await mkdtemp(join(tmpdir(), "arcshape-141-packed-")),
         );
         temporaryDirectories.push(packedFixture.sandbox);
         const tarballs = join(packedFixture.sandbox, "tarballs");
@@ -1895,6 +1895,447 @@ describe("packed export compatibility", () => {
         expect(await realpath(providerLink)).toBe(providerRootIdentity);
       }),
     packedProviderIntegrationTimeoutMs,
+  );
+
+  it(
+    "keeps custom-root ProductShape pin states aligned across packed validation and snapshot publication",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin } = packedFixture;
+        const root = join(sandbox, "packed-provider-state-transitions");
+        await seedFixture(root, "F-CORE");
+        const galleryPath = join(
+          root,
+          "docs/architecture/08-section-08/diagram-gallery.md",
+        );
+        const galleryMarkdown = await readFile(galleryPath, "utf8");
+        const accessibleGalleryMarkdown = galleryMarkdown.replace(
+          "flowchart LR\n",
+          "flowchart LR\naccTitle: Fixture architecture publication diagram\n",
+        );
+        expect(accessibleGalleryMarkdown).not.toBe(galleryMarkdown);
+        await writeFile(galleryPath, accessibleGalleryMarkdown);
+        await cp(
+          resolve(packageRoot, "../../docs/product/model"),
+          join(root, "custom/product/model"),
+          { recursive: true },
+        );
+        await cp(
+          resolve(packageRoot, "../../.product"),
+          join(root, ".product"),
+          {
+            recursive: true,
+          },
+        );
+        const productConfigPath = join(root, ".product/config.yaml");
+        const productConfig = await readFile(productConfigPath, "utf8");
+        expect(productConfig).toContain("product-root: docs/product");
+        const configuredProduct = productConfig.replace(
+          "product-root: docs/product",
+          "product-root: custom/product",
+        );
+        expect(configuredProduct).not.toBe(productConfig);
+        await writeFile(productConfigPath, configuredProduct);
+
+        const arcshapeConfigPath = join(root, ".arcshape/config.yaml");
+        await writeFile(
+          arcshapeConfigPath,
+          `${await readFile(arcshapeConfigPath, "utf8")}product-provider:\n  enabled: true\n`,
+        );
+        const providerPackageRoot = await realpath(
+          resolve(packageRoot, "../../node_modules/@prodshape/cli"),
+        );
+        const providerPackageBytes = await byteInventory(providerPackageRoot);
+        const providerPackage = JSON.parse(
+          await readFile(join(providerPackageRoot, "package.json"), "utf8"),
+        );
+        expect(providerPackage).toMatchObject({
+          name: "@prodshape/cli",
+          version: "0.26.0",
+        });
+        const providerBin = join(
+          providerPackageRoot,
+          providerPackage.bin.prodshape,
+        );
+        const providerLink = join(root, "node_modules/@prodshape/cli");
+        await mkdir(dirname(providerLink), { recursive: true });
+        await symlink(
+          providerPackageRoot,
+          providerLink,
+          process.platform === "win32" ? "junction" : "dir",
+        );
+        const providerLinkIdentity = await realpath(providerLink);
+        expect(providerLinkIdentity).toBe(providerPackageRoot);
+
+        const productId = "FR-ARC42-DOCUMENTATION";
+        const inspected = await runCommand(
+          process.execPath,
+          [providerBin, "inspect", productId, "--format", "json"],
+          { cwd: root, timeoutMs: 30_000 },
+        );
+        expect(inspected.exitCode, inspected.stderr).toBe(0);
+        const metadata = JSON.parse(inspected.stdout);
+        expect(metadata).toMatchObject({ id: productId, status: "active" });
+        expect(metadata.path).toMatch(/^custom\/product\//);
+        const cited = await runCommand(
+          process.execPath,
+          [providerBin, "cite", "--id", productId, "--digest", metadata.digest],
+          { cwd: root, timeoutMs: 30_000 },
+        );
+        expect(cited.exitCode, cited.stderr).toBe(0);
+
+        const consumerRelative =
+          "docs/architecture/01-section-01/CTX-packed-provider-state.md";
+        const consumerPath = join(root, consumerRelative);
+        const consumer = `---\nid: CTX-PACKED-PROVIDER-STATE\ntype: context-definition\ntitle: Packed provider state\nsummary: Architecture links to the configured custom product root.\narc42-section: "01"\nstatus: current\ncategory: capability\nproduct-ref:\n  provider: productshape\n  id: ${productId}\n---\nArchitecture retains its own decision and links to the product source.\n\n<!-- ${cited.stdout.trim()} -->\n`;
+        await writeFile(consumerPath, consumer);
+        const consumerBytes = await readFile(consumerPath);
+        const configBytes = await readFile(productConfigPath);
+        const publicationPath = join(
+          sandbox,
+          "packed-provider-state-publication.html",
+        );
+
+        const observe = async (label) => {
+          const fixtureBefore = await byteInventory(root, ["node_modules/"]);
+          const validation = await runInstalledCli(
+            `${label} packed provider validation`,
+            publicBin,
+            root,
+            ["validate", "--citations", "--format", "json"],
+          );
+          const build = await runCommand(
+            process.execPath,
+            [
+              publicBin,
+              "site",
+              "build",
+              "--format",
+              "snapshot",
+              "--out",
+              publicationPath,
+              "--diagram-engine",
+              "mermaid",
+              "--include-product",
+            ],
+            { cwd: root, timeoutMs: 60_000 },
+          );
+          expect(build.exitCode, `${label}: ${build.stderr}`).toBe(0);
+          const html = await readFile(publicationPath, "utf8");
+          const match =
+            /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/.exec(
+              html,
+            );
+          expect(match, `${label} snapshot data`).toBeTruthy();
+          await expectByteInventory(root, fixtureBefore, ["node_modules/"]);
+          return {
+            validation,
+            publication: JSON.parse(match[1]).publication.productProvider,
+          };
+        };
+
+        const current = await observe("current");
+        expect(current.validation.exitCode, current.validation.stderr).toBe(0);
+        expect(JSON.parse(current.validation.stdout)).toMatchObject({
+          checks: { productCitations: { status: "verified", required: true } },
+          productCitations: {
+            status: "verified",
+            summary: { total: 1, current: 1, errors: 0 },
+            provider: { availability: "available", packageVersion: "0.26.0" },
+            citations: [
+              expect.objectContaining({ id: productId, status: "current" }),
+            ],
+          },
+        });
+        expect(current.publication).toMatchObject({
+          requested: true,
+          state: "available",
+          packageVersion: "0.26.0",
+          references: [
+            expect.objectContaining({
+              id: `productshape:${productId}`,
+              availability: "available",
+              referenceState: "current",
+              consumers: [
+                expect.objectContaining({
+                  source: consumerRelative,
+                  pinState: "current",
+                }),
+              ],
+            }),
+          ],
+        });
+
+        const productTargetPath = join(root, metadata.path);
+        const editedProductBytes = Buffer.concat([
+          await readFile(productTargetPath),
+          Buffer.from("\nFixture edit makes the existing citation stale.\n"),
+        ]);
+        await writeFile(productTargetPath, editedProductBytes);
+        const stale = await observe("stale");
+        expect(stale.validation.exitCode, stale.validation.stderr).toBe(1);
+        expect(JSON.parse(stale.validation.stdout)).toMatchObject({
+          checks: {
+            productCitations: {
+              status: "unsupported",
+              required: true,
+              diagnostics: expect.arrayContaining([
+                expect.objectContaining({ code: "PRODUCT_BINDING_UNVERIFIED" }),
+              ]),
+            },
+          },
+          productCitations: {
+            status: "stale",
+            summary: { total: 1, current: 0, stale: 1 },
+            provider: { availability: "available", packageVersion: "0.26.0" },
+            citations: expect.arrayContaining([
+              expect.objectContaining({ id: productId, status: "stale" }),
+            ]),
+          },
+        });
+        expect(stale.publication).toMatchObject({
+          requested: true,
+          state: "available",
+          references: [
+            expect.objectContaining({
+              id: `productshape:${productId}`,
+              availability: "available",
+              referenceState: "current",
+              consumers: [
+                expect.objectContaining({
+                  source: consumerRelative,
+                  pinState: "stale",
+                }),
+              ],
+            }),
+          ],
+        });
+
+        await rm(providerLink);
+        const unavailable = await observe("unavailable");
+        expect(
+          unavailable.validation.exitCode,
+          unavailable.validation.stderr,
+        ).toBe(1);
+        expect(JSON.parse(unavailable.validation.stdout)).toMatchObject({
+          checks: {
+            productCitations: { status: "unavailable", required: true },
+          },
+          productCitations: {
+            status: "unavailable",
+            provider: { availability: "absent", cause: "provider-absent" },
+          },
+        });
+        expect(unavailable.publication).toMatchObject({
+          requested: true,
+          state: "absent",
+          references: [
+            expect.objectContaining({
+              id: `productshape:${productId}`,
+              availability: "absent",
+              cause: "provider-absent",
+              consumers: [
+                expect.objectContaining({
+                  source: consumerRelative,
+                  pinState: "unavailable",
+                }),
+              ],
+            }),
+          ],
+        });
+
+        expect(await readFile(productTargetPath)).toEqual(editedProductBytes);
+        expect(await readFile(consumerPath)).toEqual(consumerBytes);
+        expect(await readFile(productConfigPath)).toEqual(configBytes);
+        expect(await realpath(providerPackageRoot)).toBe(providerLinkIdentity);
+        await expectByteInventory(providerPackageRoot, providerPackageBytes);
+      }),
+    packedCitationLifecycleTimeoutMs,
+  );
+
+  it(
+    "publishes a standalone installed artifact without ProductShape",
+    () =>
+      trackFixtureWork(async () => {
+        const { sandbox, publicBin } = packedFixture;
+        const root = join(sandbox, "packed-standalone-authored-artifact");
+        await mkdir(root, { recursive: true });
+        const sentinelPath = join(root, "USER-NOTE.txt");
+        const sentinel = Buffer.from("Initial user-owned sentinel.\n");
+        await writeFile(sentinelPath, sentinel);
+
+        const initialized = await runInstalledCli(
+          "standalone packed initialization",
+          publicBin,
+          root,
+          ["init", "--target", root, "--no-agents", "--yes"],
+        );
+        expect(initialized.exitCode, initialized.stderr).toBe(0);
+        expect(initialized.stdout).toContain("CLI-only setup");
+        expect(await readFile(sentinelPath)).toEqual(sentinel);
+        await expect(
+          lstat(join(root, "node_modules/@prodshape/cli")),
+        ).rejects.toMatchObject({ code: "ENOENT" });
+
+        const source =
+          "docs/architecture/01-introduction-and-goals/CTX-PACKED-STANDALONE.md";
+        const sourcePath = join(root, source);
+        const expectedBody =
+          "Standalone authored body remains readable in both publication formats.";
+        await mkdir(dirname(sourcePath), { recursive: true });
+        await writeFile(
+          sourcePath,
+          `---\nid: CTX-PACKED-STANDALONE\ntype: context-definition\ntitle: Standalone packed context\nsummary: A local authored architecture artifact works without ProductShape.\narc42-section: "01"\nstatus: current\ncategory: purpose\ndefinition: A minimal standalone contract check.\n---\n${expectedBody}\n`,
+        );
+        const authoredInventory = await byteInventory(root);
+        const expectAuthoredTreeUnchanged = async () => {
+          expect(await readFile(sentinelPath)).toEqual(sentinel);
+          await expectByteInventory(root, authoredInventory);
+        };
+
+        const validation = await runInstalledCli(
+          "standalone packed strict validation",
+          publicBin,
+          root,
+          ["validate", "--strict", "--links", "--format", "json"],
+        );
+        expect(validation.exitCode, validation.stderr).toBe(0);
+        expect(JSON.parse(validation.stdout)).toMatchObject({
+          valid: true,
+          checks: {
+            links: { status: "verified" },
+            structure: { status: "verified" },
+          },
+        });
+        await expectAuthoredTreeUnchanged();
+
+        const listed = await runInstalledCli(
+          "standalone packed artifact list",
+          publicBin,
+          root,
+          ["artifacts", "list", "--format", "json"],
+        );
+        expect(listed.exitCode, listed.stderr).toBe(0);
+        expect(JSON.parse(listed.stdout).items).toContainEqual(
+          expect.objectContaining({
+            id: "arcshape:CTX-PACKED-STANDALONE",
+            source,
+            type: "context-definition",
+          }),
+        );
+        await expectAuthoredTreeUnchanged();
+
+        const shown = await runInstalledCli(
+          "standalone packed artifact show",
+          publicBin,
+          root,
+          ["artifacts", "show", "CTX-PACKED-STANDALONE", "--format", "json"],
+        );
+        expect(shown.exitCode, shown.stderr).toBe(0);
+        expect(JSON.parse(shown.stdout).items[0]).toMatchObject({
+          id: "arcshape:CTX-PACKED-STANDALONE",
+          source,
+          type: "context-definition",
+          body: expect.stringContaining(expectedBody),
+        });
+        await expectAuthoredTreeUnchanged();
+
+        const folder = join(sandbox, "packed-standalone-folder");
+        const folderBuild = await runInstalledCli(
+          "standalone packed folder publication",
+          publicBin,
+          root,
+          [
+            "site",
+            "build",
+            "--format",
+            "interactive",
+            "--out",
+            folder,
+            "--diagram-engine",
+            "mermaid",
+          ],
+        );
+        expect(folderBuild.exitCode, folderBuild.stderr).toBe(0);
+        const folderPublication = JSON.parse(
+          await readFile(join(folder, "publication.json"), "utf8"),
+        );
+        const folderNode = folderPublication.nodes.find(
+          ({ id }) => id === "arcshape:CTX-PACKED-STANDALONE",
+        );
+        expect(folderNode).toMatchObject({
+          id: "arcshape:CTX-PACKED-STANDALONE",
+          source,
+        });
+        const folderUnit = folderPublication.units.find(
+          ({ source: unitSource }) => unitSource === source,
+        );
+        expect(folderUnit).toBeDefined();
+        const folderResource = await readFile(
+          join(folder, folderPublication.resources[folderUnit.key]),
+          "utf8",
+        );
+        const folderResourcePrefix = `window.arcshapePublicationUnits.register(${JSON.stringify(folderUnit.key)},`;
+        expect(folderResource.startsWith(folderResourcePrefix)).toBe(true);
+        expect(folderResource.endsWith(");\n")).toBe(true);
+        const folderBody = JSON.parse(
+          folderResource.slice(folderResourcePrefix.length, -3),
+        ).html;
+        expect(folderBody).toContain(expectedBody);
+        await expectAuthoredTreeUnchanged();
+
+        const snapshotPath = join(sandbox, "packed-standalone-snapshot.html");
+        const snapshotBuild = await runInstalledCli(
+          "standalone packed snapshot publication",
+          publicBin,
+          root,
+          [
+            "site",
+            "build",
+            "--format",
+            "snapshot",
+            "--out",
+            snapshotPath,
+            "--diagram-engine",
+            "mermaid",
+          ],
+        );
+        expect(snapshotBuild.exitCode, snapshotBuild.stderr).toBe(0);
+        const snapshotHtml = await readFile(snapshotPath, "utf8");
+        const snapshotData = JSON.parse(
+          snapshotHtml.match(
+            /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
+          )[1],
+        );
+        const snapshotNode = snapshotData.publication.nodes.find(
+          ({ id }) => id === "arcshape:CTX-PACKED-STANDALONE",
+        );
+        expect(snapshotNode).toMatchObject({
+          id: "arcshape:CTX-PACKED-STANDALONE",
+          source,
+          sourceDigest: folderNode.sourceDigest,
+        });
+        const snapshotUnit = snapshotData.publication.units.find(
+          ({ source: unitSource }) => unitSource === source,
+        );
+        expect(snapshotUnit).toMatchObject({
+          key: folderUnit.key,
+          digest: folderUnit.digest,
+        });
+        const snapshotBodyStore =
+          /<noscript id="arcshape-snapshot-unit-bodies">([\s\S]*?)<\/noscript>/.exec(
+            snapshotHtml,
+          )?.[1];
+        const snapshotRange = snapshotData.units[snapshotUnit.key];
+        expect(snapshotBodyStore).toBeTruthy();
+        expect(snapshotRange).toBeDefined();
+        expect(
+          snapshotBodyStore.slice(snapshotRange.start, snapshotRange.end),
+        ).toBe(folderBody);
+        expect(folderBody).toContain(expectedBody);
+        await expectAuthoredTreeUnchanged();
+      }),
+    packedCitationLifecycleTimeoutMs,
   );
 
   it(
