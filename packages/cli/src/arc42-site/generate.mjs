@@ -912,7 +912,7 @@ async function main(attempt = 0) {
       )
     : 0;
   const noScriptIndexBytes = [
-    ...html.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g),
+    ...html.matchAll(/<noscript\b[^>]*>([\s\S]*?)<\/noscript>/g),
   ].reduce((total, match) => total + Buffer.byteLength(match[1], "utf8"), 0);
   const fallbackPages = [...generatedFiles.entries()].filter(([path]) =>
     path.startsWith("fallback/units/"),

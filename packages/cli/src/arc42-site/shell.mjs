@@ -675,6 +675,9 @@ const script = String.raw`
   var UNIT_DATA = DATA.units || {};
   var UNIT_RECORDS = {};
   var UNIT_PENDING = {};
+  var snapshotUnitText = null;
+  var snapshotUnitBodyStore = doc.getElementById('arcshape-snapshot-unit-bodies');
+  var manifestUnitByKey = PUBLICATION_INDEX.unitByKey;
   function isAllowedUnit(key) {
     return !!(PUBLICATION && Object.prototype.hasOwnProperty.call(PUBLICATION.resources || {}, key));
   }
@@ -689,10 +692,29 @@ const script = String.raw`
   function loadUnit(key) {
     if (!isAllowedUnit(key)) return Promise.reject(new Error('This source unit is not published.'));
     if (UNIT_RECORDS[key]) return Promise.resolve(UNIT_RECORDS[key]);
-    if (UNIT_DATA[key] && typeof UNIT_DATA[key].html === 'string') {
-      UNIT_RECORDS[key] = UNIT_DATA[key];
+    if (Object.prototype.hasOwnProperty.call(UNIT_DATA, key)) {
+      var snapshotRange = UNIT_DATA[key];
+      var manifestUnit = manifestUnitByKey.get(key);
+      if (!snapshotRange || snapshotRange.key !== key || !manifestUnit ||
+          snapshotRange.digest !== manifestUnit.digest ||
+          !Number.isSafeInteger(snapshotRange.start) ||
+          !Number.isSafeInteger(snapshotRange.end) ||
+          snapshotRange.start < 0 || snapshotRange.end < snapshotRange.start ||
+          !snapshotUnitBodyStore) {
+        return Promise.reject(new Error('The local snapshot source range is invalid.'));
+      }
+      if (snapshotUnitText === null) snapshotUnitText = snapshotUnitBodyStore.textContent || '';
+      if (snapshotRange.end > snapshotUnitText.length)
+        return Promise.reject(new Error('The local snapshot source range is invalid.'));
+      UNIT_RECORDS[key] = {
+        key: key,
+        digest: snapshotRange.digest,
+        html: snapshotUnitText.slice(snapshotRange.start, snapshotRange.end)
+      };
       return Promise.resolve(UNIT_RECORDS[key]);
     }
+    if (snapshotUnitBodyStore)
+      return Promise.reject(new Error('The local snapshot source range is missing.'));
     if (UNIT_PENDING[key]) return UNIT_PENDING[key].promise;
     var resource = (PUBLICATION.resources || {})[key];
     if (typeof resource !== 'string' || resource !== 'units/' + key + '.js')
@@ -1935,6 +1957,59 @@ function stableJson(value) {
   return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
+function buildSnapshotUnitBodyStore(content, publicationUnits) {
+  const expectedUnitKeys = new Set(publicationUnits.keys());
+  const rangedUnitKeys = new Set();
+  const ranges = {};
+  const chunks = [];
+  let textOffset = 0;
+  const append = (value) => {
+    // HTML input preprocessing changes CRLF, lone CR, and NUL before the
+    // scripting-enabled noscript text is exposed through textContent.
+    const normalized = String(value)
+      .replace(/\r\n?/g, "\n")
+      .replace(/\0/g, "\uFFFD");
+    chunks.push(normalized);
+    textOffset += normalized.length;
+  };
+  const placeholderPattern = /<!--arcshape-unit-body:([a-f0-9]{24})-->/g;
+  let cursor = 0;
+  let match;
+  while ((match = placeholderPattern.exec(content)) !== null) {
+    append(content.slice(cursor, match.index));
+    const key = match[1];
+    const unit = publicationUnits.get(key);
+    if (!unit || !expectedUnitKeys.has(key))
+      throw new Error(
+        `Snapshot fallback references missing publication unit '${key}'.`,
+      );
+    if (!rangedUnitKeys.has(key)) {
+      rangedUnitKeys.add(key);
+      append(`<div id="static-unit-${key}">`);
+      const start = textOffset;
+      append(unit.html);
+      const end = textOffset;
+      append("</div>");
+      ranges[key] = { key, digest: unit.digest, start, end };
+    } else {
+      append(`<p><a href="#static-unit-${key}">Read this source body</a></p>`);
+    }
+    cursor = match.index + match[0].length;
+  }
+  append(content.slice(cursor));
+  if (
+    rangedUnitKeys.size !== expectedUnitKeys.size ||
+    [...expectedUnitKeys].some((key) => !rangedUnitKeys.has(key))
+  )
+    throw new Error(
+      "Snapshot fallback does not contain exactly one body range for every publication unit.",
+    );
+  const html = chunks.join("");
+  if (textOffset !== html.length)
+    throw new Error("Snapshot fallback unit range offsets are inconsistent.");
+  return { html, ranges };
+}
+
 /**
  * @param {object} input
  * @param {{title: string, description: string, html: string}} input.readme
@@ -2051,33 +2126,42 @@ export function buildSnapshotHtml({
       code: SECTION_CODES[Number(s.number) - 1] || "SEC",
     })),
     publication,
-    units: interactive
-      ? {}
-      : Object.fromEntries(
-          [...publicationUnits.entries()].map(([key, unit]) => [
-            key,
-            {
+    units:
+      interactive || publication
+        ? {}
+        : Object.fromEntries(
+            [...publicationUnits.entries()].map(([key, unit]) => [
               key,
-              html: unit.html,
-              digest: unit.digest,
-            },
-          ]),
-        ),
+              {
+                key,
+                html: unit.html,
+                digest: unit.digest,
+              },
+            ]),
+          ),
   };
 
+  const unitBodyPlaceholder = (key) => `<!--arcshape-unit-body:${esc(key)}-->`;
   const staticDocumentFallback = [readme, ...preparedSections]
     .map((document, i) => {
-      if (!interactive)
-        return `<article id="static-${i}"><h1>${esc(document.title)}</h1>${document.html}${(
+      if (!interactive) {
+        const documentBody = publication
+          ? unitBodyPlaceholder(sourceUnitKey(document.source ?? ""))
+          : document.html;
+        return `<article id="static-${i}"><h1>${esc(document.title)}</h1>${documentBody}${(
           document.supporting ?? []
         )
           .map((supporting) => {
             const artifact = typedSourceByPath.get(supporting.source);
+            const supportingBody = publication
+              ? unitBodyPlaceholder(sourceUnitKey(supporting.source ?? ""))
+              : supporting.html;
             return artifact
               ? `<section><h2><a href="#static-artifact-${esc(artifact.localId)}">${esc(supporting.title)}</a></h2><p>Open the architecture artifact detail below.</p></section>`
-              : `<section><h2>${esc(supporting.title)}</h2>${supporting.html}</section>`;
+              : `<section><h2>${esc(supporting.title)}</h2>${supportingBody}</section>`;
           })
           .join("")}</article>`;
+      }
       const key = sourceUnitKey(document.source ?? "");
       const href = fallbackUnitHref(key);
       const supporting = (document.supporting ?? [])
@@ -2112,10 +2196,32 @@ export function buildSnapshotHtml({
           .join("")}</ol></nav>${publication.nodes
           .map((node) => {
             const unit = publicationUnits.get(node.unitKey);
-            return `<article id="static-artifact-${esc(node.localId)}"><h1>${esc(node.title)}</h1><p>${esc(node.summary || "")}</p>${unit?.html || "<p>Source body is unavailable in this publication.</p>"}<p><a href="#">Back to architecture documents</a></p></article>`;
+            const body =
+              unit && node.unitKey
+                ? unitBodyPlaceholder(node.unitKey)
+                : "<p>Source body is unavailable in this publication.</p>";
+            return `<article id="static-artifact-${esc(node.localId)}"><h1>${esc(node.title)}</h1><p>${esc(node.summary || "")}</p>${body}<p><a href="#">Back to architecture documents</a></p></article>`;
           })
           .join("")}`
     : "";
+
+  const snapshotUnitRanges = {};
+  let staticUnitBodyStore = "";
+  if (publication && !interactive) {
+    const rawStaticUnitBodyStore = [
+      "<style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe{display:none!important}</style>",
+      `<nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>`,
+      staticDocumentFallback,
+      staticArtifactFallback,
+    ].join("");
+    const bodyStore = buildSnapshotUnitBodyStore(
+      rawStaticUnitBodyStore,
+      publicationUnits,
+    );
+    staticUnitBodyStore = bodyStore.html;
+    Object.assign(snapshotUnitRanges, bodyStore.ranges);
+    data.units = snapshotUnitRanges;
+  }
 
   const lines = [
     "<!DOCTYPE html>",
@@ -2164,10 +2270,14 @@ export function buildSnapshotHtml({
     '<button type="button" id="nav-backdrop" aria-label="Close navigation" hidden></button>',
     '<main id="main">',
     '  <div id="content"></div>',
-    `<noscript><style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe{display:none!important}</style><nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>${staticDocumentFallback}</noscript>`,
-    staticArtifactFallback
-      ? `<noscript>${staticArtifactFallback}</noscript>`
-      : "",
+    publication && !interactive
+      ? `<noscript id="arcshape-snapshot-unit-bodies">${staticUnitBodyStore}</noscript>`
+      : `<noscript><style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe{display:none!important}</style><nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>${staticDocumentFallback}</noscript>`,
+    publication && !interactive
+      ? ""
+      : staticArtifactFallback
+        ? `<noscript>${staticArtifactFallback}</noscript>`
+        : "",
     "</main>",
     "</div>",
     '<div class="dlg" id="find" role="dialog" aria-modal="true" aria-labelledby="find-title" hidden>',

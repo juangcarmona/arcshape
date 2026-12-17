@@ -30,6 +30,7 @@ import {
   projectAllowedArchitectureUnits,
   sourceUnitKey,
 } from "../packages/cli/src/arc42-site/publication.mjs";
+import { buildSnapshotHtml } from "../packages/cli/src/arc42-site/shell.mjs";
 import { verifyArchitectureCitations } from "../packages/cli/src/architecture-artifacts/citations/verify.mjs";
 import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-artifacts/citations/digest-v1.mjs";
 
@@ -103,6 +104,143 @@ afterEach(async () => {
 });
 
 describe("architecture publication projection", () => {
+  it("maps snapshot units to normalized UTF-16 ranges in the shared no-script fallback", () => {
+    const source = "docs/architecture/README.md";
+    const key = sourceUnitKey(source);
+    const digest = "sha256:test-body";
+    const publication = {
+      nodes: [],
+      units: [{ key, source, digest }],
+      resources: { [key]: `units/${key}.js` },
+    };
+    const snapshot = buildSnapshotHtml({
+      readme: {
+        source,
+        title: "Snapshot README",
+        description: "Fixture",
+        html: "ignored for publication snapshots",
+      },
+      sections: [],
+      stackName: "Range fixture",
+      publication,
+      publicationUnits: new Map([
+        [key, { key, digest, html: "<p>A\r\n🧭\0</p>" }],
+      ]),
+    });
+    const data = readSnapshotData(snapshot);
+    const bodyStore =
+      /<noscript id="arcshape-snapshot-unit-bodies">([\s\S]*?)<\/noscript>/.exec(
+        snapshot,
+      )?.[1];
+    expect(bodyStore).toBeDefined();
+    expect(data.units).toEqual({
+      [key]: {
+        key,
+        digest,
+        start: expect.any(Number),
+        end: expect.any(Number),
+      },
+    });
+    const range = data.units[key];
+    expect(bodyStore.slice(range.start, range.end)).toBe("<p>A\n🧭\uFFFD</p>");
+    expect(range.end - range.start).toBe("<p>A\n🧭\uFFFD</p>".length);
+    expect(snapshot).not.toContain('"html":"<p>A');
+
+    expect(() =>
+      buildSnapshotHtml({
+        readme: { source, title: "Snapshot README", description: "", html: "" },
+        sections: [],
+        stackName: "Incomplete range fixture",
+        publication,
+        publicationUnits: new Map([
+          [key, { key, digest, html: "<p>body</p>" }],
+          [
+            "000000000000000000000000",
+            { key: "000000000000000000000000", digest, html: "<p>missing</p>" },
+          ],
+        ]),
+      }),
+    ).toThrow(/does not contain exactly one body range/);
+  });
+
+  it("loads normalized snapshot ranges in both browsers and rejects missing local ranges without folder requests", async () => {
+    const source = "docs/architecture/README.md";
+    const key = sourceUnitKey(source);
+    const digest = "sha256:test-body";
+    const publication = {
+      nodes: [],
+      units: [{ key, source, digest }],
+      resources: { [key]: `units/${key}.js` },
+    };
+    const snapshot = buildSnapshotHtml({
+      readme: {
+        source,
+        title: "Snapshot\r\n🧭\0 README",
+        description: "Fixture",
+        html: "ignored for publication snapshots",
+      },
+      sections: [],
+      stackName: "Range fixture",
+      publication,
+      publicationUnits: new Map([
+        [key, { key, digest, html: "<p>inside\rA\n🧭\0</p>" }],
+      ]),
+    });
+    const data = readSnapshotData(snapshot);
+    const expectedBody = "<p>inside\nA\n🧭\uFFFD</p>";
+
+    for (const browserType of [chromium, firefox]) {
+      const browser = await browserType.launch({
+        headless: true,
+        args: browserType === chromium ? ["--no-sandbox"] : [],
+      });
+      try {
+        const page = await browser.newPage();
+        await page.setContent(snapshot);
+        const loadedBody = await page.evaluate(async (unitKey) => {
+          const unit = await window.arcshapePublication.loadUnit(unitKey);
+          return unit.html;
+        }, key);
+        expect(loadedBody).toBe(expectedBody);
+
+        for (const units of [
+          {
+            ...data.units,
+            [key]: { ...data.units[key], start: -1 },
+          },
+          {},
+        ]) {
+          const alteredData = { ...data, units };
+          const alteredSnapshot = snapshot.replace(
+            /<script id="arc42-data" type="application\/json">[\s\S]*?<\/script>/,
+            `<script id="arc42-data" type="application/json">${JSON.stringify(alteredData).replace(/</g, "\\u003c")}</script>`,
+          );
+          const badPage = await browser.newPage();
+          const unitRequests = [];
+          badPage.on("request", (request) => {
+            if (request.url().includes(`/units/${key}.js`))
+              unitRequests.push(request.url());
+          });
+          await badPage.setContent(alteredSnapshot);
+          const error = await badPage.evaluate(async (unitKey) => {
+            try {
+              await window.arcshapePublication.loadUnit(unitKey);
+              return null;
+            } catch (caught) {
+              return caught.message;
+            }
+          }, key);
+          expect(error).toMatch(/local snapshot source range/);
+          expect(unitRequests).toEqual([]);
+          await badPage.close();
+        }
+        await page.close();
+      } finally {
+        await browser.close();
+      }
+    }
+  }, 30_000);
+
   it("projects only shared-inventory architecture units in the selected graph", () => {
     const projection = projectAllowedArchitectureUnits({
       inventory: [
@@ -487,7 +625,11 @@ describe("generated publication contract", () => {
       digest: sectionUnit.digest,
     });
     const folderBody = await readPublishedUnitBody(folder, sectionUnit.key);
-    const snapshotBody = snapshotData.units[sectionUnit.key]?.html;
+    const snapshotBody = readSnapshotUnitBody(
+      snapshotHtml,
+      snapshotData,
+      sectionUnit.key,
+    );
     for (const body of [folderBody, snapshotBody]) {
       expect(body).toContain(
         "This legacy route marker keeps the authored section searchable.",
@@ -513,7 +655,9 @@ describe("generated publication contract", () => {
     );
     expect(artifactUnit).toBeDefined();
     const artifactBody = await readPublishedUnitBody(folder, artifactUnit.key);
-    expect(snapshotData.units[artifactUnit.key]?.html).toBe(artifactBody);
+    expect(
+      readSnapshotUnitBody(snapshotHtml, snapshotData, artifactUnit.key),
+    ).toBe(artifactBody);
     for (const publication of [folderManifest, snapshotData.publication]) {
       expect(publication.nodes).toHaveLength(1);
       expect(publication.nodes[0]).toMatchObject(expectedArtifact);
@@ -1937,7 +2081,7 @@ describe("generated publication contract", () => {
     ).toBe(1);
     const allFiles = await generatedFileContents(output);
     const snapshotFallbacks = [snapshotHtml].map((html) =>
-      [...html.matchAll(/<noscript>([\s\S]*?)<\/noscript>/g)]
+      [...html.matchAll(/<noscript\b[^>]*>([\s\S]*?)<\/noscript>/g)]
         .map((match) => match[1])
         .join("\n"),
     );
@@ -2740,6 +2884,25 @@ function readSnapshotData(html) {
   return JSON.parse(match[1]);
 }
 
+function readSnapshotUnitBody(html, data, key) {
+  const range = data.units?.[key];
+  const bodyStore =
+    /<noscript id="arcshape-snapshot-unit-bodies">([\s\S]*?)<\/noscript>/.exec(
+      html,
+    )?.[1];
+  if (
+    !range ||
+    !bodyStore ||
+    !Number.isSafeInteger(range.start) ||
+    !Number.isSafeInteger(range.end) ||
+    range.start < 0 ||
+    range.end < range.start ||
+    range.end > bodyStore.length
+  )
+    throw new Error(`Generated snapshot unit range ${key} is invalid.`);
+  return bodyStore.slice(range.start, range.end);
+}
+
 function readSnapshotPublication(html) {
   return readSnapshotData(html).publication;
 }
@@ -2836,9 +2999,10 @@ async function verifyLegacyDiagramJourney(
     const sectionLink = page.locator('#arc42-nav a[data-route="#/section/01"]');
     await playwrightExpect(sectionLink).toBeVisible();
     await sectionLink.click();
-    await playwrightExpect(page.locator("#content .doc-title")).toHaveText(
-      "Section 01",
-    );
+    await playwrightExpect(
+      page.locator("#content .doc-title"),
+      `section route in ${entry.name}`,
+    ).toHaveText("Section 01");
     const sectionBody = page.locator("#content article.doc > .doc-body");
     await playwrightExpect(sectionBody).toContainText(
       "This legacy route marker keeps the authored section searchable.",
