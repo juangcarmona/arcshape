@@ -1,0 +1,47 @@
+{
+  "implementation": "b2d1232d6e4333943139d94eb06ee6f64e1a267f",
+  "sourceSha256": "48b66f46e46e8d8f31f57e5a58f8b2dfc22b22d9f4a50eaea0ecadfc182198c0",
+  "testSha256": "d374fc6ba5d8a708109c6126cac52e1ad520223e48d2ef92b72c02b319e25b97",
+  "fixture": "Small generated functional extension of admitted F-CORE canonical examples: 12 sections, 325 artifacts, 19 kinds/card. Not an S/L or performance fixture.",
+  "finalSourceRun": {
+    "case": "keeps a selected node visible through the tall desktop overview",
+    "result": "1 passed, 19 skipped; 10.45s",
+    "scope": "Chromium 156.0.8078.4 and Firefox 157.0 at 1440x900; trusted Tab and ArrowRight focus-visible reveal, normal visible-node click, loaded selected detail, one roving tabindex, toolbar/filter redraw without route-scroll yank.",
+    "rawLog": "/home/juan/.cache/arcshape-133-context-root/ancestor-scroll-140/dense-gated.log",
+    "rawLogSha256": "2a677787704737e4d5724cd2ddabe46aa83785991da57f9d6fad5f26962841ac"
+  },
+  "browserObservations": [
+    {
+      "browser": "Chromium 156.0.8078.4",
+      "selectedNode": "arcshape:BLK-reservation",
+      "visibleRect": { "top": 232.5625, "bottom": 790.5625 },
+      "nodeRect": { "top": 478.8125, "bottom": 543.3125 },
+      "detailLoaded": true,
+      "screenshot": "/home/juan/.cache/arcshape-133-context-root/ancestor-scroll-140/dense-gated/chromium-selected.png",
+      "screenshotSha256": "f4f707f8a6ed69989d87551ab27fa893cde3cc566e6a7639a758ee58838c24e8"
+    },
+    {
+      "browser": "Firefox 157.0",
+      "selectedNode": "arcshape:BLK-reservation",
+      "visibleRect": { "top": 476.0167, "bottom": 900 },
+      "nodeRect": { "top": 722.1333, "bottom": 788.9 },
+      "detailLoaded": true,
+      "screenshot": "/home/juan/.cache/arcshape-133-context-root/ancestor-scroll-140/dense-gated/firefox-selected.png",
+      "screenshotSha256": "fda76b6059eed719089cead906ae95120fd18f219d5220ea54bd8c7f2dc666cd"
+    }
+  ],
+  "regressionEvidence": {
+    "preFixCommit": "a51160a32bb29a2db3f9e0dda17f2c208de0a00b",
+    "observed": "Chromium selected-node bottom y=1074.3125 exceeded the 900px viewport in the dense fixture.",
+    "rawLog": "/home/juan/.cache/arcshape-133-context-root/ancestor-scroll-140/dense-prefix-failure.log",
+    "rawLogSha256": "181e1c7e9670e9aa2b6c47099fee89cd751540b727e2f349335ffce0555d7913"
+  },
+  "broaderExistingCase": {
+    "case": "matches the admitted F-CORE graph and excludes consumer bodies in both build modes",
+    "result": "8 browser/build journeys passed; 92.07s",
+    "binding": "This run used the implementation immediately before the final one-line :focus-visible gate. The final gate is covered by the dense case above; the broader case is not represented as testing that exact source.",
+    "rawLog": "/home/juan/.cache/arcshape-133-context-root/ancestor-scroll-140/fcore-matrix.log",
+    "rawLogSha256": "760c7b1527a41a56b8c2c27dacf612b6d49f6887ef99310b5456b975eba58152"
+  },
+  "limits": "Functional evidence only; no UI timing or SLO claim. Root full CI will exercise the combined head."
+}
