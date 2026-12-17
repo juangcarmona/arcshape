@@ -47,8 +47,8 @@ inside their canvas and viewport.
 [#155](https://github.com/juangcarmona/arcshape/pull/155) is merged as `b04f62b`,
 with all 11 required checks and six platform jobs passed. Sol reviewed its
 index scheduling, Explorer lookup reuse, short adopter guide and optional-proposal
-JSON repair. Reviewed and merged trees match. Post-merge platform jobs are
-running separately; publisher job154000086599 is skipped. No implementation PR
+JSON repair. Reviewed and merged trees match. [Post-merge platform CI](https://github.com/juangcarmona/arcshape/actions/runs/49962223390)
+also passed all six OS/Node jobs; publisher job154000086599 is skipped. No implementation PR
 is open at this checkpoint; stable #146 remains held.
 
 The Explorer includes relationship-family/source controls and neighborhood/grid
@@ -66,10 +66,10 @@ The historical [full S/L CLI run](evidence/performance-c2e-5e12/README.md)
 **finished and missed all 12 targets**. Raw samples, shared-host overlap and
 bounded-context omissions remain visible. The older partial browser timing
 probe also contains misses and incomplete Firefox interactions; it does not
-qualify the new shell. Query/UI latency and final integration remain open.
+qualify the new shell. Query/UI latency and final integration remain open. The [current eight-case HTTP diagnostic](../issue-140/evidence/current-ui-partial-2d007b3/README.md) also failed overall: L Chromium snapshot readiness exceeded its target; several interaction setups were ineligible. A [60-sample private inventory screen](evidence/worker-pass-screen-2d007b3/README.md) retained parity but found workers slower, so no worker backend is proposed.
 
 Functional acceptance is #132 **8/8**, #133 **8/9**, #137 **6/7**, #76 **7/8**,
-#139 **7/8**, #140 **6/8**, #141 **6/7**, #142 **1/8**, #143 **6/7** after PR155 merges.
+#139 **7/8**, #140 **6/8**, #141 **6/7**, #142 **1/8**, #143 **6/7** after PR155 merged.
 The [21-row accounting report](qualification-accounting.md) separates actual
 results, partial observations and outstanding evidence without inventing
 a larger cross-product test matrix. Its public #142 checkpoint completes AC4 reporting only.

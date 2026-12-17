@@ -48,6 +48,8 @@ The unchanged shell also has source-build [F-CORE eight-journey and mobile cover
 
 The earlier partial UI probe used the older8172 archive and failed several Chromium targets; Firefox interaction setup timed out and snapshot HTTP was readiness-only. Its raw private receipt remains `/home/juan/.cache/arcshape-133-context-root/ui-performance-c2e-fpKrr5/ui-performance.json`, SHA-256 `2e95e0bb5a53fc2f7783de10261211c56e22dcd7f732547e60e7336ec0a1bdc3`. It does not qualify the new shell or satisfy missing current rows.
 
+The [current eight-case HTTP diagnostic](../issue-140/evidence/current-ui-partial-2d007b3/README.md) retains its failed L Chromium snapshot readiness and ineligible setups. It covers 1440×900 HTTP only, leaving the declared 1440 file and 1920 static rows incomplete. The [private worker screen](evidence/worker-pass-screen-2d007b3/README.md) rejected workers after 60 parity-preserving but slower complete-pass samples; it is not a query qualification.
+
 ## Distribution and optional provider
 
 | Required row   | Status   | Actual result or outstanding evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -64,7 +66,7 @@ Existing graph/query/proposal/upgrade suites and source-bound receipts cover ord
 
 - Source review: Sol READY at exact `2d007b3`, subject to required CI.
 - Packed install and functional replay: executed as bounded above.
-- CI: all 11 required checks and the six runtime jobs pass at the reviewed head. CodeQL, product, conventions and E2E also pass. Post-merge workflows are running separately.
+- CI: all 11 required checks and the six runtime jobs pass at the reviewed head. CodeQL, product, conventions and E2E also pass. [Post-merge platform CI](https://github.com/juangcarmona/arcshape/actions/runs/49962223390) also passed all six OS/Node jobs at merged b04f62b.
 - Merge: PR155 merged as `b04f62b0b8d7f4fd5091c0cd9751e0c2c72c1def`; reviewed/merged tree `9e2ab6a9566739602239473b184fa78ff31ffac5` matches. Earlier PR151–154 are merged.
 - Publication: stable Version Packages #146 held; current publisher job154000086599 skipped. No npm release of this candidate.
 - Humans: **0/6** real sessions; the five-task protocol is prepared. Technical/non-technical reader sessions and any correction/retest remain unrun and block claims requiring that gate.
