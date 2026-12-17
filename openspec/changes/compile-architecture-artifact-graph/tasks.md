@@ -45,7 +45,7 @@
 
 - [x] 4.13 Use the existing complete synchronous inventory readers only at the standalone CLI index boundary, retaining every inventory pass, byte/hash/path check, retry and public async/custom-loader behavior. Verify nonempty public index output and actual CLI build/check parity, including a later authored edit. Sol reviewed `cc1b484`; 54 graph tests and five spawned CLI operations passed, with identical async/CLI cache bytes. S/L latency qualification remains separate under task 6.4.
 
-- [ ] 4.14 Run the isolated complete inventory-pass feasibility screen from Decision 9 at pinned `2d007b3` (or its verified identical-tree merge) and exact owned S/L inputs. Record stable inventory/capture/diagnostic parity, ordinary source-change and unsupported/protocol-failure dispositions, startup-inclusive pass wall time, CPU, whole-process peak RSS and retained bytes. Obtain Sol/Terra review before proposing a query backend; do not claim query latency or qualification.
+- [x] 4.14 Run the isolated complete inventory-pass feasibility screen from Decision 9 at pinned `2d007b3` (or its verified identical-tree merge) and exact owned S/L inputs. Record stable inventory/capture/diagnostic parity, ordinary source-change and unsupported/protocol-failure dispositions, startup-inclusive pass wall time, CPU, whole-process peak RSS and retained bytes. The [60-sample screen](../../../docs/delivery/epic-129/evidence/worker-pass-screen-2d007b3/README.md) preserved parity but workers were slower and used more CPU/memory, so stop without proposing a production query backend. This does not establish query latency or qualification.
 
 ## 5. Add guarded virtual proposals
 

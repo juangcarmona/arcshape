@@ -1,0 +1,25 @@
+{
+  "source": "2d007b3a4b1e7d52c8666ff0b171f5c67ddeed91",
+  "wholeTree": "9e2ab6a9566739602239473b184fa78ff31ffac5",
+  "shellSha256": "38f8ea35cb60c4209bd503f4dfc043c85d23b3732692bf35b2cd1635a41ae5e7",
+  "case": "Existing L self-contained snapshot, Chromium 156.0.8078.4, 1440x900; one externally profiled navigation, no rebuild.",
+  "htmlBytes": 176920221,
+  "traceDurationSumsMs": {
+    "ParseHTML": 3421.6149999999993,
+    "EvaluateScript": 666.464,
+    "Layout": 198.10899999999998,
+    "UpdateLayoutTree": 176.294
+  },
+  "overlap": "EvaluateScript 666.464 ms is nested within the ParseHTML intervals. These trace sums are not additive or exclusive CPU times.",
+  "receipts": [
+    {
+      "path": "/home/juan/.cache/arcshape-133-context-root/ui-performance-cdpprof-l-snapshot/l-snapshot.timeline.json",
+      "sha256": "f17a5bc289ffbaa7424f3674fb9a1d48137b2ba5487fe708ba64a4cda7b701c2"
+    },
+    {
+      "path": "/home/juan/.cache/arcshape-133-context-root/ui-performance-cdpprof-l-snapshot/l-snapshot.cpuprofile",
+      "sha256": "d2308982f93eb0a1413564eb4263241a42e4f5fe45594154540f94cf6e4ad2cd"
+    }
+  ],
+  "interpretation": "Large HTML input and duplicated body representations justify the bounded shared-body implementation. This profile does not establish a performance improvement or qualification."
+}

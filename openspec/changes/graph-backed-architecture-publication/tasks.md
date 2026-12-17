@@ -30,6 +30,7 @@
 
 - [ ] 3.1 Implement metadata-first folder body resources with a fixed generated registry, safe script/JSON encoding and source allowlist; document the transport and verify no full body corpus loads before selection and no unknown path can be requested.
 - [x] 3.2 Adapt narrative and artifact detail routes to the same unit resources and add readable self-contained artifact/list/detail fallback; verify existing reader/search/source/diagram routes and readable compatibility/no-script behavior, and report every complete generated body representation and its bytes.
+- [ ] 3.4 Share the self-contained snapshot's rendered body corpus with its readable no-script fallback through parser-normalized UTF-16 unit ranges; preserve allowlisting, digests, static anchors, loader errors, folder output and search. Verify unique complete unit coverage, exact selected bodies, invalid metadata, no-script reading and actual Chromium/Firefox file/HTTP flows; record complete byte accounting and affected before/after observations without claiming full qualification.
 - [ ] 3.3 Add qualified-ID routing and allowlisted unit resolution under file and non-root static hosting; verify unchanged identity after source moves, encoded IDs, missing routes, traversal-like fragments, resource failure/retry and Back/Forward compatibility.
 
 ## 4. Qualify observation and publication safety

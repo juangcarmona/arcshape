@@ -1,0 +1,7189 @@
+{
+  "qualification": {
+    "kind": "explicitly-partial-ordinary-ui-diagnostic",
+    "scope": "S/L x Chromium/Firefox x 1440x900 x interactive-folder-HTTP/self-contained-snapshot-HTTP",
+    "casesPlanned": 8,
+    "casesRun": 8,
+    "metrics": [
+      "hover",
+      "focus",
+      "detail"
+    ],
+    "warmupsPerMetric": 5,
+    "samplesPerMetric": 100,
+    "excluded": [
+      "1920x1080",
+      "file transports",
+      "Safari/WebKit",
+      "full matrix",
+      "SLO or product performance claim"
+    ]
+  },
+  "capturedAt": "2026-12-17T03:02:07.299Z",
+  "status": "failed",
+  "archive": {
+    "path": "/home/juan/.cache/arcshape-133-context-root/packed-8801437/arcshape-cli-0.4.0.tgz",
+    "sha256": "cb9d2c18c6e04cdc08ee480f6c8dd58f76183bb0e1546e552d0528ceef85e13b",
+    "packageVersion": "0.4.0",
+    "summaryVersion": "0.4.0",
+    "installedPackageManifestSha256": "d0f3eb3b7ff47951e4e7f5a9a2d44c6775d776e37880a2f5cd9aead8d6cb558a",
+    "bindingPath": "/home/juan/.cache/arcshape-133-context-root/packed-8801437/installed-binding.json",
+    "bindingSha256": "7f4dfc976ceb35735b879e507dd1051a6d12dab85a9f0b58e45c12bb6748f55c",
+    "payloadRoot": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload",
+    "bindingFileCount": 413,
+    "shellSha256": "38f8ea35cb60c4209bd503f4dfc043c85d23b3732692bf35b2cd1635a41ae5e7"
+  },
+  "source": {
+    "root": "/home/juan/.codex/worktrees/arcshape-129-index-adoption/arcshape",
+    "revision": "2d007b3a4b1e7d52c8666ff0b171f5c67ddeed91",
+    "tree": "9e2ab6a9566739602239473b184fa78ff31ffac5",
+    "seedGeneratorPath": "/home/juan/.codex/worktrees/arcshape-129-index-adoption/arcshape/scripts/architecture-performance-seed.mjs",
+    "seedGeneratorSha256": "86ad13598723dd1f8379c167163fbab1e3379f81a19410f2e0ff163e1353c49e",
+    "checkoutClean": true
+  },
+  "host": {
+    "platform": "linux",
+    "release": "7.0.0-38-generic",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i9-10900X CPU @ 3.70GHz",
+    "logicalCpus": 20,
+    "totalMemoryBytes": 132340465664,
+    "node": "v22.22.1"
+  },
+  "guideSummarySha256": "2586ddf830c5afa670862eb7f73cd825254239f04957f0b2888af2ad52eae644",
+  "fixtureSummarySha256": "cc23826aa305e50ad757494644fcf7de53730fd855073965d2d62f6aaa6b0ab0",
+  "rawReceipt": {
+    "path": "/home/juan/.cache/arcshape-133-context-root/ui-performance-c3-partial-dZAH1x/ui-performance.json",
+    "sha256": "1ace9079677a6374b64a7eb6a35b085d633d6a5fc3410b3150aeee96bf87e179",
+    "bytes": 7941195
+  },
+  "probe": {
+    "path": "/home/juan/.cache/arcshape-133-context-root/ui-performance-c3-partial.mjs",
+    "sha256": "f58e2cd897bb7a96544609f560910eaf0725f97c638486561c935e0ca5a9035f"
+  },
+  "readiness": [
+    {
+      "profile": "S",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "milliseconds": 237.19999980926514,
+      "observation": "single in-page navigation-start-to-rendered-workspace-and-node-plus-two-animation-frames; not a p95 qualification",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "milliseconds": 569.8000001907349,
+      "observation": "single in-page navigation-start-to-rendered-workspace-and-node-plus-two-animation-frames; not a p95 qualification",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "milliseconds": 291,
+      "observation": "single in-page navigation-start-to-rendered-workspace-and-node-plus-two-animation-frames; not a p95 qualification",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "milliseconds": 392,
+      "observation": "single in-page navigation-start-to-rendered-workspace-and-node-plus-two-animation-frames; not a p95 qualification",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "milliseconds": 1363.8000001907349,
+      "observation": "single in-page navigation-start-to-rendered-workspace-and-node-plus-two-animation-frames; not a p95 qualification",
+      "targetMs": 3000,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "milliseconds": 4341,
+      "observation": "single in-page navigation-start-to-rendered-workspace-and-node-plus-two-animation-frames; not a p95 qualification",
+      "targetMs": 3000,
+      "status": "failed"
+    },
+    {
+      "profile": "L",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "milliseconds": 1206,
+      "observation": "single in-page navigation-start-to-rendered-workspace-and-node-plus-two-animation-frames; not a p95 qualification",
+      "targetMs": 3000,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "milliseconds": 1979,
+      "observation": "single in-page navigation-start-to-rendered-workspace-and-node-plus-two-animation-frames; not a p95 qualification",
+      "targetMs": 3000,
+      "status": "pass"
+    }
+  ],
+  "interactions": [
+    {
+      "profile": "S",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "readinessStatus": "pass",
+      "status": "ineligible",
+      "targetId": "arcshape:A14-CROSSCUTTING-CONCEPT-000014",
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null,
+      "warmups": [
+        {
+          "status": "ineligible",
+          "reason": "Playwright trial changed page scroll",
+          "milliseconds": null,
+          "eventTrusted": null,
+          "sampleValid": null,
+          "graphValidAfter": null
+        }
+      ],
+      "samples": [],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "S",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "readinessStatus": "pass",
+      "status": "failed",
+      "targetId": "arcshape:A14-BUILDING-BLOCK-000007",
+      "medianMs": 68.09999942779541,
+      "p95Ms": 101.10000038146973,
+      "maxMs": 111.10000038146973,
+      "warmups": [
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 89.69999980926514,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 59.20000076293945,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 54.5,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 36.5,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 65.80000019073486,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        }
+      ],
+      "samples": [
+        [
+          60,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          36.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          74.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          93.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          56.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          106.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          84.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          85.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          88.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          42.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          57.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          58.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          66.59999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          61.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          43.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          86.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          78.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          64.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          54.29999923706055,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          38,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          62.70000076293945,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          83.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          76.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          88.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          93.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          92.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          59.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          104.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          67.29999923706055,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          85.70000076293945,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          36.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          68.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          95,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          98,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          35.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          76.09999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          74.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          67.20000076293945,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          57,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          83.29999923706055,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          58.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          86.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          91.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          88.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          57.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          57,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          82.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          46.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          68.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          107.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          67.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          56,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          81.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          56.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          60.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          56.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          71.70000076293945,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          62.79999923706055,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          82.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          74,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          54.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          101.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          68.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          65.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          73.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          67.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          53.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          54,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          65.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          65.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          93.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          83.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          111.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          75.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          54.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          102.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          88.59999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          84.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          54.20000076293945,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          100.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          74.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          90.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          53.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          54.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          69,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          58.20000076293945,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          29.899999618530273,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          73.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          69.09999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          47.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          66.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          55.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          68.09999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          59.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          79.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          40.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          77.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          70.59999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ]
+      ],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "S",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "readinessStatus": "pass",
+      "status": "failed",
+      "targetId": "arcshape:A14-DEPLOYMENT-000944",
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null,
+      "warmups": [
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 65.5,
+          "eventTrusted": true,
+          "sampleValid": false,
+          "graphValidAfter": true
+        }
+      ],
+      "samples": [],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "S",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "readinessStatus": "pass",
+      "status": "ineligible",
+      "targetId": "arcshape:A14-CROSSCUTTING-CONCEPT-000014",
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null,
+      "warmups": [
+        {
+          "status": "ineligible",
+          "reason": "Playwright trial changed page scroll",
+          "milliseconds": null,
+          "eventTrusted": null,
+          "sampleValid": null,
+          "graphValidAfter": null
+        }
+      ],
+      "samples": [],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "S",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "readinessStatus": "pass",
+      "status": "pass",
+      "targetId": "arcshape:A14-BUILDING-BLOCK-000007",
+      "medianMs": 70.90000057220459,
+      "p95Ms": 97.90000057220459,
+      "maxMs": 114.80000019073486,
+      "warmups": [
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 83.70000076293945,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 76.30000019073486,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 52.80000019073486,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 62.30000019073486,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 72.69999980926514,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        }
+      ],
+      "samples": [
+        [
+          74.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          70.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          114.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          72,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          97.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          71.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          90.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          95.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          110.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          96.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          97.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          85.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          80.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          66.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          69.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          79,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          51.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          77.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          75.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          85.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          114,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          85.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          63.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          96.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          65.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          72.09999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          63.09999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          69.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          66.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          55.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          71.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          43.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          71.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          89.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          94.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          70.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          68.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          68.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          70.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          71.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          58.59999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          38.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          76.29999923706055,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          54.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          82.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          71.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          87.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          57.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          97.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          64.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          72.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          64.70000076293945,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          55.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          70.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          77.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          79.29999923706055,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          68.20000076293945,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          104.09999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          73.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          75.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          70.70000076293945,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          63.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          46.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          76.59999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          63.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          46.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          89.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          83.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          35,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          63.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          79.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          38.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          81.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          63.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          99.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          79.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          90.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          62.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          81.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          62,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          55.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          69.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          66.29999923706055,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          82.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          62.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          52.59999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          54.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          57.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          55.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          59,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          38.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          63.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          73.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          56.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          76,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          52.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          74.29999923706055,
+          "measured",
+          true,
+          true,
+          true
+        ]
+      ],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "S",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "readinessStatus": "pass",
+      "status": "failed",
+      "targetId": "arcshape:A14-DEPLOYMENT-000944",
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null,
+      "warmups": [
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 66.59999942779541,
+          "eventTrusted": true,
+          "sampleValid": false,
+          "graphValidAfter": true
+        }
+      ],
+      "samples": [],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "S",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "readinessStatus": "pass",
+      "status": "pass",
+      "targetId": "arcshape:A14-ARCHITECTURE-VIEW-000002",
+      "medianMs": 33,
+      "p95Ms": 50,
+      "maxMs": 51,
+      "warmups": [
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 34,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 33,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 32,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 33,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 32,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        }
+      ],
+      "samples": [
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          48,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          48,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          48,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          51,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          51,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ]
+      ],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "S",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "readinessStatus": "pass",
+      "status": "ineligible",
+      "targetId": null,
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null,
+      "warmups": [],
+      "samples": [],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "S",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "readinessStatus": "pass",
+      "status": "ineligible",
+      "targetId": null,
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null,
+      "warmups": [],
+      "samples": [],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "S",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "readinessStatus": "pass",
+      "status": "pass",
+      "targetId": "arcshape:A14-ARCHITECTURE-VIEW-000002",
+      "medianMs": 33,
+      "p95Ms": 50,
+      "maxMs": 50,
+      "warmups": [
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 49,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 33,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 31,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 32,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 49,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        }
+      ],
+      "samples": [
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          48,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          48,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          48,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          35,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ]
+      ],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "S",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "readinessStatus": "pass",
+      "status": "ineligible",
+      "targetId": null,
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null,
+      "warmups": [],
+      "samples": [],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "S",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "readinessStatus": "pass",
+      "status": "ineligible",
+      "targetId": null,
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null,
+      "warmups": [],
+      "samples": [],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "L",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "readinessStatus": "pass",
+      "status": "ineligible",
+      "targetId": "arcshape:A14-CONNECTION-001054",
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null,
+      "warmups": [
+        {
+          "status": "ineligible",
+          "reason": "Playwright trial changed page scroll",
+          "milliseconds": null,
+          "eventTrusted": null,
+          "sampleValid": null,
+          "graphValidAfter": null
+        }
+      ],
+      "samples": [],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "L",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "readinessStatus": "pass",
+      "status": "pass",
+      "targetId": "arcshape:A14-PARTICIPANT-000025",
+      "medianMs": 52.10000038146973,
+      "p95Ms": 68.60000038146973,
+      "maxMs": 80,
+      "warmups": [
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 38,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 49.29999923706055,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 59.5,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 48.5,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 45.30000019073486,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        }
+      ],
+      "samples": [
+        [
+          33.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          60.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          45.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          47.70000076293945,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          45,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          35.09999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          51,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          46.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          63.70000076293945,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          51.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          75,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          56.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          68.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          54.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          48.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          46.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          52.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33.79999923706055,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          54.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          56.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          37.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          62.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          41,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          47.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          35.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          35.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          74.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          51.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          60.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          43.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          41.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          48.09999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          36.09999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          37.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          42.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          43.09999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          54.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          35.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          56.09999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          39.59999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          47.29999923706055,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          57.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          70.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          58,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          58.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          51.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          51,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          46.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          59.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          55.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          35.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          44,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          55.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          35.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          59.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          62.09999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          52.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          53.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          60.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          37.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          62,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          62.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          52.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          61.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          60.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          53.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          75.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          52,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          37.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          56.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          61.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          56.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          60.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          54.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          56.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          64.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          61.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          67.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          52.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          60.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          52.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          41.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          61.59999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          80,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          56.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          51.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          38.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          61.79999923706055,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          52,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          58.59999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          55,
+          "measured",
+          true,
+          true,
+          true
+        ]
+      ],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "L",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "readinessStatus": "pass",
+      "status": "failed",
+      "targetId": "arcshape:A14-CONNECTION-001073",
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null,
+      "warmups": [
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 115.69999980926514,
+          "eventTrusted": true,
+          "sampleValid": false,
+          "graphValidAfter": true
+        }
+      ],
+      "samples": [],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "L",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "readinessStatus": "failed",
+      "status": "ineligible",
+      "targetId": "arcshape:A14-CONNECTION-001054",
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null,
+      "warmups": [
+        {
+          "status": "ineligible",
+          "reason": "Playwright trial changed page scroll",
+          "milliseconds": null,
+          "eventTrusted": null,
+          "sampleValid": null,
+          "graphValidAfter": null
+        }
+      ],
+      "samples": [],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "L",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "readinessStatus": "failed",
+      "status": "failed",
+      "targetId": "arcshape:A14-PARTICIPANT-000025",
+      "medianMs": 48.30000019073486,
+      "p95Ms": 67.39999961853027,
+      "maxMs": 77.5,
+      "warmups": [
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 66.39999961853027,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 51.69999980926514,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 66.80000019073486,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 51,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 77.5,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        }
+      ],
+      "samples": [
+        [
+          56.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          63.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          58.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          43,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          60.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          55.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          37.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          48.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          67.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          51.79999923706055,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          48.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          48,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          73,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          52.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          42.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          36,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          57.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          63.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          54.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          46.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          36.09999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          37.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          46.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          55.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          38.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          54.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          35,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          45.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          47.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          39.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          55.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          56.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          47.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          59.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          60.20000076293945,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          39.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          38.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          44.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          56.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          53.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          53.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          52.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          56.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          36.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          55.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          43.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49.20000076293945,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          60.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          57.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          69.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          37.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          46.59999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          47,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          45.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          55.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          48.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          54.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          53.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          55.59999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          57.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          45.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          55.09999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          52.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          35.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          54.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          73.39999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          77.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          39.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          42.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          46.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          56.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          52.89999961853027,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          39.09999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33.5,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          40.19999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          70.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          45.10000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          36.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          36.90000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          51.70000076293945,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          39.29999923706055,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          59.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          52.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          45.30000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          43,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          39.59999942779541,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          41.60000038146973,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50.40000057220459,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          36.29999923706055,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          61.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49.69999980926514,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          40.80000019073486,
+          "measured",
+          true,
+          true,
+          true
+        ]
+      ],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "L",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "readinessStatus": "failed",
+      "status": "failed",
+      "targetId": "arcshape:A14-CONNECTION-001073",
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null,
+      "warmups": [
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 111.80000019073486,
+          "eventTrusted": true,
+          "sampleValid": false,
+          "graphValidAfter": true
+        }
+      ],
+      "samples": [],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "L",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "readinessStatus": "pass",
+      "status": "pass",
+      "targetId": "arcshape:A14-ARCHITECTURE-DECISION-000015",
+      "medianMs": 33,
+      "p95Ms": 50,
+      "maxMs": 52,
+      "warmups": [
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 50,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 33,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 33,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 32,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 52,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        }
+      ],
+      "samples": [
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          47,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          48,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          52,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ]
+      ],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "L",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "readinessStatus": "pass",
+      "status": "ineligible",
+      "targetId": null,
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null,
+      "warmups": [],
+      "samples": [],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "L",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "readinessStatus": "pass",
+      "status": "ineligible",
+      "targetId": null,
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null,
+      "warmups": [],
+      "samples": [],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "L",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "metric": "hover",
+      "targetMs": 100,
+      "readinessStatus": "pass",
+      "status": "pass",
+      "targetId": "arcshape:A14-ARCHITECTURE-DECISION-000015",
+      "medianMs": 33,
+      "p95Ms": 50,
+      "maxMs": 51,
+      "warmups": [
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 50,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 49,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 32,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 33,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        },
+        {
+          "status": "measured",
+          "reason": null,
+          "milliseconds": 33,
+          "eventTrusted": true,
+          "sampleValid": true,
+          "graphValidAfter": true
+        }
+      ],
+      "samples": [
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          51,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          48,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          31,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          48,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          50,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          49,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          33,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          32,
+          "measured",
+          true,
+          true,
+          true
+        ],
+        [
+          34,
+          "measured",
+          true,
+          true,
+          true
+        ]
+      ],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "L",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "metric": "focus",
+      "targetMs": 100,
+      "readinessStatus": "pass",
+      "status": "ineligible",
+      "targetId": null,
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null,
+      "warmups": [],
+      "samples": [],
+      "setup": null,
+      "error": null
+    },
+    {
+      "profile": "L",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "metric": "detail",
+      "targetMs": 150,
+      "readinessStatus": "pass",
+      "status": "ineligible",
+      "targetId": null,
+      "medianMs": null,
+      "p95Ms": null,
+      "maxMs": null,
+      "warmups": [],
+      "samples": [],
+      "setup": null,
+      "error": null
+    }
+  ],
+  "transports": [
+    {
+      "profile": "S",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "status": "failed",
+      "health": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "requestFailures": [],
+        "httpFailures": [],
+        "externalRequests": []
+      },
+      "totalRequests": 3,
+      "bodyRequests": 2,
+      "metricSetupStatus": {
+        "hover": {
+          "status": null,
+          "reason": "metric status ineligible"
+        },
+        "focus": {
+          "status": null,
+          "reason": "metric status failed"
+        },
+        "detail": {
+          "status": null,
+          "reason": "metric status failed"
+        }
+      }
+    },
+    {
+      "profile": "S",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "status": "failed",
+      "health": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "requestFailures": [],
+        "httpFailures": [],
+        "externalRequests": []
+      },
+      "totalRequests": 1,
+      "bodyRequests": 0,
+      "metricSetupStatus": {
+        "hover": {
+          "status": null,
+          "reason": "metric status ineligible"
+        },
+        "detail": {
+          "status": null,
+          "reason": "metric status failed"
+        }
+      }
+    },
+    {
+      "profile": "S",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "status": "ineligible",
+      "health": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "requestFailures": [],
+        "httpFailures": [],
+        "externalRequests": []
+      },
+      "totalRequests": 2,
+      "bodyRequests": 1,
+      "metricSetupStatus": {
+        "focus": {
+          "status": null,
+          "reason": "normal Layout-combobox Tab did not focus a graph node with the expected computed focus stroke"
+        },
+        "detail": {
+          "status": null,
+          "reason": "no click target preserved 120/300 cap and passed viewport hit-test/trial"
+        }
+      }
+    },
+    {
+      "profile": "S",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "status": "ineligible",
+      "health": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "requestFailures": [],
+        "httpFailures": [],
+        "externalRequests": []
+      },
+      "totalRequests": 1,
+      "bodyRequests": 0,
+      "metricSetupStatus": {
+        "focus": {
+          "status": null,
+          "reason": "normal Layout-combobox Tab did not focus a graph node with the expected computed focus stroke"
+        },
+        "detail": {
+          "status": null,
+          "reason": "no click target preserved 120/300 cap and passed viewport hit-test/trial"
+        }
+      }
+    },
+    {
+      "profile": "L",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "status": "failed",
+      "health": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "requestFailures": [],
+        "httpFailures": [],
+        "externalRequests": []
+      },
+      "totalRequests": 3,
+      "bodyRequests": 2,
+      "metricSetupStatus": {
+        "hover": {
+          "status": null,
+          "reason": "metric status ineligible"
+        },
+        "detail": {
+          "status": null,
+          "reason": "metric status failed"
+        }
+      }
+    },
+    {
+      "profile": "L",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "status": "failed",
+      "health": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "requestFailures": [],
+        "httpFailures": [],
+        "externalRequests": []
+      },
+      "totalRequests": 1,
+      "bodyRequests": 0,
+      "metricSetupStatus": {
+        "hover": {
+          "status": null,
+          "reason": "metric status ineligible"
+        },
+        "focus": {
+          "status": null,
+          "reason": "metric status failed"
+        },
+        "detail": {
+          "status": null,
+          "reason": "metric status failed"
+        }
+      }
+    },
+    {
+      "profile": "L",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "interactive-folder-http",
+      "status": "ineligible",
+      "health": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "requestFailures": [],
+        "httpFailures": [],
+        "externalRequests": []
+      },
+      "totalRequests": 2,
+      "bodyRequests": 1,
+      "metricSetupStatus": {
+        "focus": {
+          "status": null,
+          "reason": "normal Layout-combobox Tab did not focus a graph node with the expected computed focus stroke"
+        },
+        "detail": {
+          "status": null,
+          "reason": "no click target preserved 120/300 cap and passed viewport hit-test/trial"
+        }
+      }
+    },
+    {
+      "profile": "L",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "self-contained-snapshot-http",
+      "status": "ineligible",
+      "health": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "requestFailures": [],
+        "httpFailures": [],
+        "externalRequests": []
+      },
+      "totalRequests": 1,
+      "bodyRequests": 0,
+      "metricSetupStatus": {
+        "focus": {
+          "status": null,
+          "reason": "normal Layout-combobox Tab did not focus a graph node with the expected computed focus stroke"
+        },
+        "detail": {
+          "status": null,
+          "reason": "no click target preserved 120/300 cap and passed viewport hit-test/trial"
+        }
+      }
+    }
+  ],
+  "limits": [
+    "Partial eight-case 1440x900 HTTP diagnostic; 1920 and file rows unrun.",
+    "Single readiness observation per case, not p95.",
+    "Ineligible/invalid setup does not establish a product latency failure or pass.",
+    "Detail clicks selected correct source, but geometry predicate blocked all measured detail samples.",
+    "Original raw geometry, cap IDs, warmups, network receipts and screenshots retained privately.",
+    "No performance qualification or actual reader acceptance."
+  ],
+  "sampleColumns": [
+    "milliseconds",
+    "status",
+    "sampleValid",
+    "eventTrusted",
+    "graphValidAfter"
+  ],
+  "cache": {
+    "staticHttp": "Cache-Control: no-store",
+    "browserContext": "fresh per transport/viewport/profile",
+    "interactions": "five warmups precede 100 samples",
+    "operatingSystemPageCache": "not controlled; this diagnostic uses warmed repeated selection, not cold load"
+  },
+  "seed": {
+    "S": {
+      "seed": "arcshape-a14-perf-seed-v1",
+      "generatorVersion": "1.2.0",
+      "manifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+      "inventorySha256": "4b95d27da3b9ef87d30213ea6634d2f3374e6048fff05e7ba48c0e2ebdacc2dd",
+      "artifactCount": 1000,
+      "authoredRelationshipCount": 5000,
+      "consumerDocumentCount": 200,
+      "authoredUtf8Bytes": 7564087,
+      "snapshotSha256": "9066f9e7eee5ca6ca5832c4402d9ae9df3a62bc3e666e422a39e9d8d06371e02",
+      "candidateCentersFor120x300": 111,
+      "readerScaffold": {
+        "kind": "synthetic-reader-scaffold",
+        "files": [
+          {
+            "path": "docs/architecture/README.md",
+            "bytes": 132,
+            "sha256": "78ccaa37b13417b9f6381a18651d88effb07bd49b98a648282e50578c1ab1494"
+          },
+          {
+            "path": "docs/architecture/01-introduction-and-goals/README.md",
+            "bytes": 100,
+            "sha256": "6743736cd7af717a13f3a975d47cf27728069f730db6945572b07574e9c5972a"
+          },
+          {
+            "path": "docs/architecture/02-constraints/README.md",
+            "bytes": 100,
+            "sha256": "9580af5b4787a95cd9b25b694cbfa37ab92654e594b3792f67d3f076119f77b1"
+          },
+          {
+            "path": "docs/architecture/03-context-and-scope/README.md",
+            "bytes": 100,
+            "sha256": "4a41ef3399166304757bce26ac29e164b0335a025ef77bf94ee39bffbe794c5e"
+          },
+          {
+            "path": "docs/architecture/04-solution-strategy/README.md",
+            "bytes": 100,
+            "sha256": "ec8468c35eaea3b533bb5615a10053374a1e04d6400f960a66aaf9d088d21bd2"
+          },
+          {
+            "path": "docs/architecture/05-building-block-view/README.md",
+            "bytes": 100,
+            "sha256": "ff56f52cbd64a74ed3e5586b111bbcb74c361aade3f62729c01d69dca75e0e75"
+          },
+          {
+            "path": "docs/architecture/06-runtime-view/README.md",
+            "bytes": 100,
+            "sha256": "ff59951111c0bae5dd912a13eda8d539925b037478f89791a4e75e89f1a694c7"
+          },
+          {
+            "path": "docs/architecture/07-deployment-view/README.md",
+            "bytes": 100,
+            "sha256": "95d55545f569b197680d962143c8b14e6ab7db1415176f8f9c21d090875b44a0"
+          },
+          {
+            "path": "docs/architecture/08-crosscutting-concepts/README.md",
+            "bytes": 100,
+            "sha256": "115d7fa34a413819f657771b99d89e7023aef3ccca45d7178b09cbc75a07d759"
+          },
+          {
+            "path": "docs/architecture/09-architecture-decisions/README.md",
+            "bytes": 100,
+            "sha256": "3983d2c3238f43a83995ee3492e760dcb3dfdda8eb274026078ce5c83e1b8162"
+          },
+          {
+            "path": "docs/architecture/10-quality-requirements/README.md",
+            "bytes": 100,
+            "sha256": "5278f694320718050bb214cc4788c21a664aa3c776d3b53a5f3f2cd1f086bafe"
+          },
+          {
+            "path": "docs/architecture/11-risks-and-technical-debt/README.md",
+            "bytes": 100,
+            "sha256": "e68ba1ea49e848de993565f9ad97bf70b44fa0167bf8ae8a174b1f2f83bcf062"
+          },
+          {
+            "path": "docs/architecture/12-glossary/README.md",
+            "bytes": 100,
+            "sha256": "bfa2ef9b051491dfe3899fe14e0e0f967a22d7fadf092828b8a4b8291f437cc4"
+          },
+          {
+            "path": ".arcshape/config.yaml",
+            "bytes": 97,
+            "sha256": "4c66de43c25d94530331434225773ddf4e9936241b22b70c20b11c5b9504b9d7"
+          }
+        ],
+        "sha256": "403b19534a4f1c7cd20cc2f991f22179ab42f4c0da8dd67e121bb429c45e14a3"
+      },
+      "edgeInventory": {
+        "authored": 5000,
+        "derived": 5000,
+        "total": 10000
+      },
+      "canonicalFilesRecordCount": 1202,
+      "canonicalFilesCanonicalJsonSha256": "992e7332845d7ef4888d3588ada2927eb19445501b2dafeaa9d597c8da4adb30"
+    },
+    "L": {
+      "seed": "arcshape-a14-perf-seed-v1",
+      "generatorVersion": "1.2.0",
+      "manifestSha256": "e38899b3e9cd97d49a2c7d754c0082d82224d2343ff94acd5ec33748c1764447",
+      "inventorySha256": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46",
+      "artifactCount": 10000,
+      "authoredRelationshipCount": 50000,
+      "consumerDocumentCount": 2000,
+      "authoredUtf8Bytes": 64536604,
+      "snapshotSha256": "641e7a60d8f97e483cbaac70a56de3833bb969a48b3482c38c20e41ef54a460d",
+      "candidateCentersFor120x300": 649,
+      "readerScaffold": {
+        "kind": "synthetic-reader-scaffold",
+        "files": [
+          {
+            "path": "docs/architecture/README.md",
+            "bytes": 132,
+            "sha256": "78ccaa37b13417b9f6381a18651d88effb07bd49b98a648282e50578c1ab1494"
+          },
+          {
+            "path": "docs/architecture/01-introduction-and-goals/README.md",
+            "bytes": 100,
+            "sha256": "6743736cd7af717a13f3a975d47cf27728069f730db6945572b07574e9c5972a"
+          },
+          {
+            "path": "docs/architecture/02-constraints/README.md",
+            "bytes": 100,
+            "sha256": "9580af5b4787a95cd9b25b694cbfa37ab92654e594b3792f67d3f076119f77b1"
+          },
+          {
+            "path": "docs/architecture/03-context-and-scope/README.md",
+            "bytes": 100,
+            "sha256": "4a41ef3399166304757bce26ac29e164b0335a025ef77bf94ee39bffbe794c5e"
+          },
+          {
+            "path": "docs/architecture/04-solution-strategy/README.md",
+            "bytes": 100,
+            "sha256": "ec8468c35eaea3b533bb5615a10053374a1e04d6400f960a66aaf9d088d21bd2"
+          },
+          {
+            "path": "docs/architecture/05-building-block-view/README.md",
+            "bytes": 100,
+            "sha256": "ff56f52cbd64a74ed3e5586b111bbcb74c361aade3f62729c01d69dca75e0e75"
+          },
+          {
+            "path": "docs/architecture/06-runtime-view/README.md",
+            "bytes": 100,
+            "sha256": "ff59951111c0bae5dd912a13eda8d539925b037478f89791a4e75e89f1a694c7"
+          },
+          {
+            "path": "docs/architecture/07-deployment-view/README.md",
+            "bytes": 100,
+            "sha256": "95d55545f569b197680d962143c8b14e6ab7db1415176f8f9c21d090875b44a0"
+          },
+          {
+            "path": "docs/architecture/08-crosscutting-concepts/README.md",
+            "bytes": 100,
+            "sha256": "115d7fa34a413819f657771b99d89e7023aef3ccca45d7178b09cbc75a07d759"
+          },
+          {
+            "path": "docs/architecture/09-architecture-decisions/README.md",
+            "bytes": 100,
+            "sha256": "3983d2c3238f43a83995ee3492e760dcb3dfdda8eb274026078ce5c83e1b8162"
+          },
+          {
+            "path": "docs/architecture/10-quality-requirements/README.md",
+            "bytes": 100,
+            "sha256": "5278f694320718050bb214cc4788c21a664aa3c776d3b53a5f3f2cd1f086bafe"
+          },
+          {
+            "path": "docs/architecture/11-risks-and-technical-debt/README.md",
+            "bytes": 100,
+            "sha256": "e68ba1ea49e848de993565f9ad97bf70b44fa0167bf8ae8a174b1f2f83bcf062"
+          },
+          {
+            "path": "docs/architecture/12-glossary/README.md",
+            "bytes": 100,
+            "sha256": "bfa2ef9b051491dfe3899fe14e0e0f967a22d7fadf092828b8a4b8291f437cc4"
+          },
+          {
+            "path": ".arcshape/config.yaml",
+            "bytes": 97,
+            "sha256": "4c66de43c25d94530331434225773ddf4e9936241b22b70c20b11c5b9504b9d7"
+          }
+        ],
+        "sha256": "403b19534a4f1c7cd20cc2f991f22179ab42f4c0da8dd67e121bb429c45e14a3"
+      },
+      "edgeInventory": {
+        "authored": 50000,
+        "derived": 50000,
+        "total": 100000
+      },
+      "canonicalFilesRecordCount": 12002,
+      "canonicalFilesCanonicalJsonSha256": "07e80ef4f065fc0d91d16d7c101455532785f8390afb97440afe40b9c386da4d"
+    }
+  },
+  "interpretation": {
+    "largeChromiumSnapshotFocus": {
+      "warmups": 5,
+      "samples": 100,
+      "allSamplesValid": true,
+      "p95Ms": 67.39999961853027,
+      "metricStatus": "failed",
+      "reason": "Parent readiness exceeded 3000 ms; the focus samples themselves were valid and below 100 ms."
+    }
+  }
+}
