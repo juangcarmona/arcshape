@@ -1429,6 +1429,7 @@ describe("architecture graph inventory and index", () => {
       );
       const built = await runArchitectureIndex([], { root });
       expect(built.exitCode).toBe(0);
+      expect(built.graph?.nodes.map(({ id }) => id)).toContain("arcshape:a");
       expect(built.path).toBe(join(root, ".arcshape/cache/index-v2.json"));
       expect(
         await readFile(join(root, ".arcshape/cache/.gitignore"), "utf8"),

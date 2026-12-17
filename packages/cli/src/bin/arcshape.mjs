@@ -79,9 +79,9 @@ if (command === "--version" || command === "-v") {
   }
 } else if (command === "index") {
   try {
-    const { runArchitectureIndex } =
-      await import("../architecture-artifacts/graph.mjs");
-    const result = await runArchitectureIndex(args);
+    const { runArchitectureIndexForCLI } =
+      await import("../architecture-artifacts/graph-core.mjs");
+    const result = await runArchitectureIndexForCLI(args);
     if (result.status)
       process.stdout.write(`Architecture index: ${result.status}\n`);
     else if (result.path)
