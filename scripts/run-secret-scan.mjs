@@ -15,6 +15,7 @@ const scannerImage = "ghcr.io/trufflesecurity/trufflehog:3.99.2";
 const introductionCommit = "273b3c42bcaf311724371f70a5d2d06dad51fae5";
 const protocolReceiptCommit = "bac062b169fd5d62c254583c9140320181a20838";
 const browserQualificationCommit = "73bd3f10ad50f0920822e18d6d2b7b228aa488da";
+const browserOutcomeCommit = "c5161e8edd8580a3207d0cf4bc65b385562ee1fe";
 const packageCommit = "c1fa369a101bf5e801c19d2078d8936e0e0755c4";
 const packageSourcePath =
   "packages/cli/assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-16-use-the-technical-context-to-describe-protocols-or-channels.md";
@@ -24,6 +25,8 @@ const protocolReceiptPath =
   "docs/delivery/epic-129/evidence/standalone-runtime-network-97827b8.json";
 const browserQualificationPath =
   "docs/delivery/epic-129/evidence/browser-7049210/outcome.json";
+const browserOutcomePath =
+  "docs/delivery/epic-129/evidence/browser-82454ac7/outcome.json";
 
 const reviewedFindings = [
   {
@@ -228,6 +231,20 @@ export function loadReviewedFindingTuples(repositoryRoot, range) {
     );
   }
 
+  assertReviewedFile(repositoryRoot, browserOutcomePath, browserOutcomeCommit);
+  const browserOutcomeBytes = gitBytes(
+    repositoryRoot,
+    browserOutcomeCommit,
+    browserOutcomePath,
+  );
+  const browserOutcome = JSON.parse(browserOutcomeBytes.toString("utf8"));
+  const outcomeProtocolDigest = browserOutcome?.protocolSha256;
+  if (!/^[a-f0-9]{64}$/.test(outcomeProtocolDigest ?? "")) {
+    throw new Error(
+      "Reviewed browser outcome has no canonical protocol digest",
+    );
+  }
+
   const expected = [
     ...packageFindings,
     {
@@ -242,6 +259,12 @@ export function loadReviewedFindingTuples(repositoryRoot, range) {
       line: 33,
       commit: browserQualificationCommit,
       raw: qualificationProtocolDigest,
+    },
+    {
+      file: browserOutcomePath,
+      line: 13,
+      commit: browserOutcomeCommit,
+      raw: outcomeProtocolDigest,
     },
   ];
   const scannedCommits = commitsInRange(repositoryRoot, range);

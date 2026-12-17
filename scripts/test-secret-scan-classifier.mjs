@@ -52,7 +52,7 @@ function evaluate(findings, exitCode, range) {
 }
 
 const reviewedRows = tuples.map(findingFor);
-assert.equal(tuples.length, 4);
+assert.equal(tuples.length, 5);
 assert.equal(
   tuples.find(
     (tuple) =>
@@ -61,10 +61,18 @@ assert.equal(
   )?.line,
   30,
 );
+assert.equal(
+  tuples.find(
+    (tuple) =>
+      tuple.file ===
+      "docs/delivery/epic-129/evidence/browser-82454ac7/outcome.json",
+  )?.line,
+  13,
+);
 assert.deepEqual(evaluate([], 0), { accepted: true, findingCount: 0 });
 assert.deepEqual(evaluate(reviewedRows, 183), {
   accepted: true,
-  findingCount: 4,
+  findingCount: 5,
 });
 
 const commitParent = (commit) =>
@@ -85,6 +93,11 @@ const qualificationRange = {
   base: commitParent(qualificationCommit),
   head: qualificationCommit,
 };
+const browserOutcomeCommit = "c5161e8edd8580a3207d0cf4bc65b385562ee1fe";
+const browserOutcomeRange = {
+  base: commitParent(browserOutcomeCommit),
+  head: browserOutcomeCommit,
+};
 const oldRows = reviewedRows.filter(
   (row) =>
     row.SourceMetadata.Data.Git.commit ===
@@ -98,14 +111,23 @@ const protocolRows = reviewedRows.filter(
 const qualificationRows = reviewedRows.filter(
   (row) => row.SourceMetadata.Data.Git.commit === qualificationCommit,
 );
+const browserOutcomeRows = reviewedRows.filter(
+  (row) => row.SourceMetadata.Data.Git.commit === browserOutcomeCommit,
+);
 assert.equal(oldRows.length, 2);
 assert.equal(protocolRows.length, 1);
 assert.equal(qualificationRows.length, 1);
+assert.equal(browserOutcomeRows.length, 1);
 assert.equal(
   qualificationRows[0].SourceMetadata.Data.Git.file,
   "docs/delivery/epic-129/evidence/browser-7049210/outcome.json",
 );
 assert.equal(qualificationRows[0].SourceMetadata.Data.Git.line, 33);
+assert.equal(
+  browserOutcomeRows[0].SourceMetadata.Data.Git.file,
+  "docs/delivery/epic-129/evidence/browser-82454ac7/outcome.json",
+);
+assert.equal(browserOutcomeRows[0].SourceMetadata.Data.Git.line, 13);
 assert.deepEqual(evaluate(oldRows, 183, oldRange), {
   accepted: true,
   findingCount: 2,
@@ -118,14 +140,28 @@ assert.deepEqual(evaluate(qualificationRows, 183, qualificationRange), {
   accepted: true,
   findingCount: 1,
 });
+assert.deepEqual(evaluate(browserOutcomeRows, 183, browserOutcomeRange), {
+  accepted: true,
+  findingCount: 1,
+});
 assert.equal(evaluate(reviewedRows, 183, oldRange).accepted, false);
 assert.equal(evaluate(oldRows, 183, protocolRange).accepted, false);
 assert.equal(evaluate(qualificationRows, 183, protocolRange).accepted, false);
+assert.equal(
+  evaluate(browserOutcomeRows, 183, qualificationRange).accepted,
+  false,
+);
 assert.equal(evaluate([], 183, { base: "HEAD", head: "HEAD" }).accepted, false);
 assert.equal(evaluate(oldRows, 183).accepted, false);
 assert.equal(
   evaluate(
-    [reviewedRows[0], reviewedRows[0], reviewedRows[2], reviewedRows[3]],
+    [
+      reviewedRows[0],
+      reviewedRows[1],
+      reviewedRows[2],
+      reviewedRows[2],
+      reviewedRows[4],
+    ],
     183,
   ).accepted,
   false,
