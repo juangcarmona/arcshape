@@ -2,10 +2,10 @@
 title: Architecture candidate qualification accounting
 epic: 129
 issue: 142
-source: 8a508d2f7e9546f5f0d3aef1c989081570e8b861
-candidate: 8a508d2f7e9546f5f0d3aef1c989081570e8b861
+source: 82454ac7f25d7521e1bbffc643a3c6a794223789
+candidate: a6d83468caced3b1c327d7bcd4075e186bd53ed0
 status: incomplete-qualification
-observed-at: 2026-12-17T19:28:00Z
+observed-at: 2026-12-17T21:15:00Z
 ---
 
 # Candidate evidence and outstanding rows
@@ -13,6 +13,16 @@ observed-at: 2026-12-17T19:28:00Z
 This accounts for the 19 required rows in the [qualification design](../../../openspec/changes/architecture-final-qualification/design.md), plus excluded Safari and macOS. The owner's 2026-12-17 scope decision takes precedence over the earlier 21-row plan: RT-M22 and RT-M24 are not applicable, not passed or failed. Their historical results and runner-capacity failures remain recorded below and in linked receipts; they are not current qualification evidence. An executed row records its stated observations; it does not qualify adjacent workloads or authorize publication.
 
 ## Current source and qualification status
+
+[PR #165](https://github.com/juangcarmona/arcshape/pull/165) merged at `1d935616416d66a8f52a8c48a8425b9a51f6a702` after all nine required checks passed on its reviewed head. Its separate post-merge Windows22 job failed OpenSSL lookup during packed-fixture setup; the cause remains unestablished. Fourteen implementation PRs are merged, eight children are closed and #166 is the sole implementation PR.
+
+The full [browser run50148627568](https://github.com/juangcarmona/arcshape/actions/runs/50148627568) on `82454ac7` failed qualification. All 16 cases ran; readiness passed16/16. Interaction metrics were15 pass/29 failed/4 ineligible:25 complete p95 misses and four incomplete L Chromium first-focus-warmup timeouts. Each timeout observed the correct trusted input, destination focus, visibility/hit-test and3px stroke, but no destination preview class at timeout. Four subsequent detail metrics were ineligible. All caps remained120 nodes/300 edges; health arrays were empty. The [retained receipt](evidence/browser-82454ac7/README.md) records identities and evidence limits. This is no causal comparison with the earlier hosted run.
+
+PR #166 head `a6d8346` changes only query tests relative to82454ac7; its CLI tree and browser runner bytes match that qualification source. [CI50154140777](https://github.com/juangcarmona/arcshape/actions/runs/50154140777) passed Linux22/24 and Windows22, but Windows24 timed out in two other five-second functional query fixtures (703 passed/2 timed out/14 skipped); its packed suite passed23 tests. Those timeouts establish neither a product assertion failure nor their cause. The next candidate is being corrected and has no current qualification pass.
+
+The owner's [visual feedback and prepared walkthroughs](owner-review.md) remain separate: appearance received positive feedback, with explicit instruction that the work is unfinished. Technical and non-technical outcomes remain unrun; the review-policy Product Change is draft and the six-reader baseline remains0/6. Stable #146 stays held. Safari/macOS remain excluded.
+
+### Earlier qualification source: 8a508d2
 
 [PR #164](https://github.com/juangcarmona/arcshape/pull/164) merged as `8a508d2f7e9546f5f0d3aef1c989081570e8b861`, with tree `89fc417705a1be13b57364e1711e1750c64ea7dc` and unchanged CLI tree `f070835c9c681d169c52de3856bfdcf38a8d4dbc`. Sol reviewed the final source; all nine required checks passed on head `fd4559d7294d53b65344f5381364f23ac9e580b8` in [pre-merge CI 50111867430](https://github.com/juangcarmona/arcshape/actions/runs/50111867430) and its companion security workflows. Tested and merged trees match. Separate [post-merge CI 50117386703](https://github.com/juangcarmona/arcshape/actions/runs/50117386703) passed Ubuntu Node 22/24 and Windows Node 24, but Windows Node 22 failed two 5 s guards in `section-directories.test.mjs`: the canonical typed-supporting-artifact case and the custom-root/lifecycle case. Its packed suite passed all 23 tests; the remaining suite passed 698 tests, timed out in two and skipped 14. The logs do not establish a production assertion failure or the timeout cause.
 
@@ -105,7 +115,7 @@ Same-size timestamp-restored edits, source races, oversized context, stale/unava
 
 - Review: Sol reviewed the PR #162 source and the PR #163 relation-count implementation. Event-handoff functional cases pass in Chromium and Firefox, while its later R3 subset missed all interaction targets. PR #163 CI corrections and the complete final qualification remain separate.
 - CI: The latest merged and pending-PR results are recorded at the top of this document. The historical PR #161 final pre-merge run passed all six required platform jobs and the tested/merged trees match; separate post-merge run [50047753840](https://github.com/juangcarmona/arcshape/actions/runs/50047753840) passed all six required Quality jobs on `c545c2c`. The earlier `a6f500c` Windows timeout and macOS Node 24 retry failure remain preserved as historical attempts; see [final platform receipts](evidence/hosted-cfbd39c/platform-receipts.json) and the [failed macOS retry](evidence/hosted-cfbd39c/macos-node24-attempt3-failed-receipt.json). Qualification, publication and human acceptance remain separate gates.
-- Merge: eleven implementation PRs, #151–162 with #157 excluded, are merged; eight of the fifteen epic implementation issues are closed. PR #163 remains draft.
+- Merge: fourteen implementation PRs are merged; eight of the fifteen epic implementation issues are closed. PR #166 is the sole implementation PR; its exact-head CI and final qualification remain incomplete.
 - Publication: stable Version Packages #146 remains held without auto-merge. No stable npm release of this candidate.
 - Humans: **0/6** real sessions; the five-task protocol is prepared. No human comprehension pass is claimed.
 

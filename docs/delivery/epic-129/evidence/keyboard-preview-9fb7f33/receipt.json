@@ -1,0 +1,34 @@
+{
+  "scope": "Local functional regression; calibrated F-CORE folder-static canvas, 15 nodes, temporary 300px maximum height restored before remaining journeys.",
+  "baseCommit": "a6d83468caced3b1c327d7bcd4075e186bd53ed0",
+  "shellSha256": "9fb7f332189fabdfb6a4f69aa9504a16fcb0087fdd5d15ed20b070fc0ffd54fb",
+  "testSha256": "043b38c74349d65682a9de561a76b00629135ce4962771febe190acb428edecb",
+  "oldShellSha256": "484c3ce5b066c0a0136ca98ffbe2230635a7631eac2b97c2e6a9af7bb865a54b",
+  "environment": {
+    "node": "22.22.1",
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0",
+    "dependencies": "Reused matching local dependency tree; not a fresh installation or reference-host qualification."
+  },
+  "result": {
+    "candidatePassed": 2,
+    "candidateSkipped": 21,
+    "wallSeconds": 106.87,
+    "oldSourceFailedAtIntendedAssertion": 2
+  },
+  "screenshotTiming": "Same candidate shell, before final scroll-diagnostic-only test revisions; not captured by the frozen final run.",
+  "limitations": [
+    "Not the real ArcShape architecture case or human acceptance.",
+    "Not a 120-node/300-edge R3 performance run.",
+    "Does not establish the cause of every timeout in hosted run 50148627568.",
+    "Earlier fixture setup failures remain in the private evidence directory and are described in report.md; they are not passing evidence."
+  ],
+  "files": {
+    "final-candidate.log": "cfff4aa60cda5fc4044311e79639594d8efa6274ac2e51d371f7d2ade0c35fcc",
+    "old-source.log": "303ad6a16b72aa02d06a64f3db58a48b86ff4d955b60a1a50aea2617c3dcb78d",
+    "source-restoration.log": "94371e3eda405a61a75c364e6d8d53cbd1e5e2496460d0a8f0195bc7913da9fb",
+    "report.md": "9b129816c54ca9c1f72daf212b2dfd88592156551c63d9b3d94dcf7b22752dfe",
+    "arcshape-140-folder-static-chromium-keyboard-priority.png": "a73c29735f570fbd24eb22e73f1a8f4e2adcbecb3f58c4c6dec5d4c3a8c0f2ae",
+    "arcshape-140-folder-static-firefox-keyboard-priority.png": "1db3fda632ebf9a6e1d873b271ec0b0de5e857a355a23ed2767a722bb21e0c65"
+  }
+}

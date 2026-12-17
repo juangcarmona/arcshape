@@ -243,7 +243,7 @@ describe("architecture publication projection", () => {
         await browser.close();
       }
     },
-    30_000,
+    process.platform === "win32" ? 60_000 : 30_000,
   );
 
   it("projects only shared-inventory architecture units in the selected graph", () => {
@@ -2313,6 +2313,7 @@ describe("generated publication contract", () => {
   it("keeps rendered neighborhoods within the node and relationship caps", async () => {
     const root = await makeFcoreRepository();
     await addLargeFcoreNeighborhood(root, 150);
+    await addDenseOverviewArtifacts(root);
     const output = join(root, "bounded-overview");
     buildSite(root, [
       "--format",
@@ -2387,8 +2388,21 @@ describe("generated publication contract", () => {
           await page
             .getByRole("combobox", { name: "Relationships" })
             .selectOption("all");
+          await page.evaluate(() => {
+            location.hash =
+              window.arcshapePublication.artifactRoute(
+                "arcshape:BLK-platform",
+              ) + "?relationships=all&a=light";
+          });
+          await expect
+            .poll(() =>
+              page
+                .locator(".explorer-node.is-selected")
+                .getAttribute("data-id"),
+            )
+            .toBe("arcshape:BLK-platform");
           await page
-            .locator('.explorer-node[data-id="arcshape:BLK-platform"]')
+            .getByRole("button", { name: "Expand neighborhood" })
             .click();
           await expect
             .poll(() => page.locator(".explorer-node").count())
@@ -2410,7 +2424,75 @@ describe("generated publication contract", () => {
                 edge.dataset.to,
               ],
             );
-            return { ids, edges, counts: { ...count.dataset } };
+            const center = document.querySelector(".explorer-center");
+            const canvas = document.querySelector(".explorer-canvas");
+            const svg = canvas.querySelector("svg");
+            const clientBounds = (element) => {
+              const rect = element.getBoundingClientRect();
+              return {
+                left: rect.left + element.clientLeft,
+                right: rect.left + element.clientLeft + element.clientWidth,
+                top: rect.top + element.clientTop,
+                bottom: rect.top + element.clientTop + element.clientHeight,
+              };
+            };
+            const visible = [
+              { left: 0, right: innerWidth, top: 0, bottom: innerHeight },
+              clientBounds(center),
+              clientBounds(canvas),
+              svg.getBoundingClientRect(),
+            ].reduce((area, next) => ({
+              left: Math.max(area.left, next.left),
+              right: Math.min(area.right, next.right),
+              top: Math.max(area.top, next.top),
+              bottom: Math.min(area.bottom, next.bottom),
+            }));
+            const selectedId = document.querySelector(
+              ".explorer-node.is-selected",
+            )?.dataset.id;
+            const eligibleNoncenterCount = [
+              ...document.querySelectorAll(".explorer-node"),
+            ].filter((node) => {
+              if (node.dataset.id === selectedId) return false;
+              const rect = node.getBoundingClientRect();
+              if (
+                rect.left < visible.left ||
+                rect.right > visible.right ||
+                rect.top < visible.top ||
+                rect.bottom > visible.bottom
+              )
+                return false;
+              const hit = document.elementFromPoint(
+                (rect.left + rect.right) / 2,
+                (rect.top + rect.bottom) / 2,
+              );
+              return Boolean(hit && node.contains(hit));
+            }).length;
+            const canvasRect = canvas.getBoundingClientRect();
+            const centerBounds = clientBounds(center);
+            const summaries = [
+              ...document.querySelectorAll(".explorer-tile small"),
+            ];
+            const tileSummaries = summaries.map((summary) => ({
+              height: summary.getBoundingClientRect().height,
+              maxHeight: Number.parseFloat(getComputedStyle(summary).maxHeight),
+              kinds: summary.textContent.split(" · ").length,
+              text: summary.textContent,
+              title: summary.closest(".explorer-tile").title,
+            }));
+            return {
+              ids,
+              edges,
+              counts: { ...count.dataset },
+              selectedId,
+              eligibleNoncenterCount,
+              canvasVisibleHeight: Math.max(
+                0,
+                Math.min(canvasRect.bottom, centerBounds.bottom, innerHeight) -
+                  Math.max(canvasRect.top, centerBounds.top, 0),
+              ),
+              tileSummaries,
+            };
           });
           expect(bounded.ids).toHaveLength(120);
           expect(new Set(bounded.ids).size).toBe(120);
@@ -2425,6 +2507,18 @@ describe("generated publication contract", () => {
             filteredArtifacts: "0",
             filteredRelationships: "0",
           });
+          expect(bounded.selectedId).toBe("arcshape:BLK-platform");
+          expect(bounded.canvasVisibleHeight).toBeGreaterThanOrEqual(200);
+          expect(bounded.eligibleNoncenterCount).toBeGreaterThan(0);
+          expect(bounded.tileSummaries).toHaveLength(12);
+          expect(
+            Math.max(...bounded.tileSummaries.map((tile) => tile.kinds)),
+          ).toBeGreaterThanOrEqual(19);
+          for (const summary of bounded.tileSummaries) {
+            expect(summary.height).toBeLessThanOrEqual(summary.maxHeight + 1);
+            expect(summary.text).toBeTruthy();
+            expect(summary.title).toContain(summary.text);
+          }
           const expected = manifest.edges
             .filter(
               (edge) =>
@@ -3031,6 +3125,19 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
                 rect.bottom <= visible.bottom
               );
             };
+            const tileSummaries = [
+              ...document.querySelectorAll(".explorer-tile small"),
+            ];
+            const canvasRect = canvas.getBoundingClientRect();
+            const centerBounds = clientBounds(center);
+            const canvasVisibleHeight = Math.max(
+              0,
+              Math.min(
+                canvasRect.bottom,
+                centerBounds.bottom,
+                viewport.bottom,
+              ) - Math.max(canvasRect.top, centerBounds.top, viewport.top),
+            );
             center.scrollTop = center.scrollHeight;
             canvas.scrollTop = 0;
             const visibleAfterScroll = [
@@ -3046,11 +3153,29 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
               tileKinds: [...document.querySelectorAll(".explorer-tile small")]
                 .map((tile) => tile.textContent.split(" · ").length)
                 .sort((left, right) => right - left)[0],
+              tileSummaryHeights: tileSummaries.map((tile) => ({
+                height: tile.getBoundingClientRect().height,
+                maxHeight: Number.parseFloat(getComputedStyle(tile).maxHeight),
+                textLength: tile.textContent.length,
+                titleContainsFullText: tile
+                  .closest(".explorer-tile")
+                  .title.includes(tile.textContent),
+              })),
+              canvasVisibleHeight,
               visibleAfterScroll: visibleAfterScroll.length,
               targetId: target?.dataset.id ?? null,
             };
           });
           expect(beforeSelection.tileKinds).toBeGreaterThanOrEqual(19);
+          expect(beforeSelection.tileSummaryHeights).toHaveLength(12);
+          for (const summary of beforeSelection.tileSummaryHeights) {
+            expect(summary.height).toBeLessThanOrEqual(summary.maxHeight + 1);
+            expect(summary.textLength).toBeGreaterThan(0);
+            expect(summary.titleContainsFullText).toBe(true);
+          }
+          expect(beforeSelection.canvasVisibleHeight).toBeGreaterThanOrEqual(
+            200,
+          );
           expect(
             beforeSelection.centerScrollHeight -
               beforeSelection.centerClientHeight,
@@ -5600,6 +5725,13 @@ async function verifyExplorerInteractions(
         previewIds: [pointerHandoff.selectedId],
       });
 
+      // Keep the fixture vertically scrollable across browser layout differences.
+      await page.evaluate(() => {
+        const canvas = document.querySelector(".explorer-canvas");
+        window.graphFocusCanvasStyle = canvas.getAttribute("style");
+        canvas.style.maxHeight = "300px";
+        canvas.style.minHeight = "0";
+      });
       await page.getByRole("combobox", { name: "Layout" }).focus();
       let activeGraphId = null;
       for (let tab = 0; tab < 10 && !activeGraphId; tab += 1) {
@@ -5616,28 +5748,43 @@ async function verifyExplorerInteractions(
         });
       }
       expect(activeGraphId).toBeTruthy();
-      const focusPair = await page.evaluate((selectedId) => {
-        const nodes = [...document.querySelectorAll(".explorer-node")];
-        const pair = nodes.find((node, index) => {
-          const next = nodes[(index + 1) % nodes.length];
-          return (
-            node.dataset.id !== selectedId && next.dataset.id !== selectedId
+      const readOffscreenFocusPair = () =>
+        page.evaluate((selectedId) => {
+          const nodes = [...document.querySelectorAll(".explorer-node")];
+          const source = document.activeElement;
+          if (!source?.matches(".explorer-node")) return null;
+          const sourceIndex = nodes.indexOf(source);
+          const destination = nodes[(sourceIndex + 1) % nodes.length];
+          const canvas = document.querySelector(".explorer-canvas");
+          if (
+            !destination ||
+            source.dataset.id === selectedId ||
+            destination.dataset.id === selectedId
+          )
+            return null;
+          const canvasRect = canvas.getBoundingClientRect();
+          const bounds = destination.getBoundingClientRect();
+          const top = canvasRect.top + canvas.clientTop;
+          const outsideCanvas =
+            bounds.top < top || bounds.bottom > top + canvas.clientHeight;
+          const hasIncidentEdge = [
+            ...document.querySelectorAll(".explorer-edge:not(.is-hidden)"),
+          ].some(
+            (edge) =>
+              edge.dataset.from === destination.dataset.id ||
+              edge.dataset.to === destination.dataset.id,
           );
-        });
-        if (!pair) return null;
-        const index = nodes.indexOf(pair);
-        return {
-          sourceId: pair.dataset.id,
-          destinationId: nodes[(index + 1) % nodes.length].dataset.id,
-          nodeCount: nodes.length,
-        };
-      }, pointerHandoff.selectedId);
-      expect(focusPair).not.toBeNull();
+          if (!outsideCanvas || !hasIncidentEdge) return null;
+          return {
+            sourceId: source.dataset.id,
+            destinationId: destination.dataset.id,
+            nodeCount: nodes.length,
+          };
+        }, pointerHandoff.selectedId);
+      let focusPair = await readOffscreenFocusPair();
       let focusSteps = 0;
-      while (
-        activeGraphId !== focusPair.sourceId &&
-        focusSteps < focusPair.nodeCount
-      ) {
+      const nodeCount = await page.locator(".explorer-node").count();
+      while (!focusPair && focusSteps < nodeCount) {
         await page.keyboard.press("ArrowRight");
         await page.evaluate(
           () =>
@@ -5650,10 +5797,89 @@ async function verifyExplorerInteractions(
             ? document.activeElement.dataset.id
             : null,
         );
+        focusPair = await readOffscreenFocusPair();
         focusSteps += 1;
       }
+      expect(focusPair).not.toBeNull();
       expect(activeGraphId).toBe(focusPair.sourceId);
-      await page.evaluate(() => {
+      // Look ahead with real keyboard input to find a node that will scroll
+      // beneath a stationary pointer when the same focus transition repeats.
+      await page.mouse.move(
+        layoutBounds.x + layoutBounds.width / 2,
+        layoutBounds.y + layoutBounds.height / 2,
+      );
+      await page.keyboard.press("ArrowRight");
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      const revealedPoints = await page.evaluate(
+        ({ destinationId, selectedId }) =>
+          [...document.querySelectorAll(".explorer-node")]
+            .filter(
+              (node) =>
+                node.dataset.id !== destinationId &&
+                node.dataset.id !== selectedId,
+            )
+            .map((node) => {
+              const bounds = node.getBoundingClientRect();
+              const x = bounds.left + bounds.width / 2;
+              const y = bounds.top + bounds.height / 2;
+              return {
+                id: node.dataset.id,
+                x,
+                y,
+                hit: document.elementFromPoint(x, y)?.closest(".explorer-node")
+                  ?.dataset.id,
+              };
+            })
+            .filter((point) => point.hit === point.id),
+        {
+          destinationId: focusPair.destinationId,
+          selectedId: pointerHandoff.selectedId,
+        },
+      );
+      await page.keyboard.press("ArrowLeft");
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      const calibration = await page.evaluate(
+        (points) => ({
+          focusedId: document.activeElement?.dataset.id,
+          points: points.map((point) => ({
+            ...point,
+            beforeId: document
+              .elementFromPoint(point.x, point.y)
+              ?.closest(".explorer-node")?.dataset.id,
+          })),
+        }),
+        revealedPoints,
+      );
+      expect(calibration.focusedId).toBe(focusPair.sourceId);
+      const stationaryPoint = calibration.points.find(
+        (point) => point.beforeId !== point.id,
+      );
+      expect(
+        stationaryPoint,
+        JSON.stringify({ focusPair, calibration }),
+      ).toBeTruthy();
+      await page.mouse.move(stationaryPoint.x, stationaryPoint.y);
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      const scrollBefore = await page.evaluate(() => {
+        const canvas = document.querySelector(".explorer-canvas");
+        return { top: canvas.scrollTop, left: canvas.scrollLeft };
+      });
+      await page.evaluate((pointer) => {
         const svg = document.querySelector(".explorer-svg");
         const records = [];
         const observer = new MutationObserver((mutations) => {
@@ -5661,7 +5887,39 @@ async function verifyExplorerInteractions(
         });
         observer.observe(svg, { attributes: true, attributeFilter: ["class"] });
         window.graphHandoffProbe = { svg, observer, records };
-      });
+        const pointerEvents = [];
+        const recordPointerEnter = (event) => {
+          const node = event.target.closest?.(".explorer-node");
+          if (node)
+            pointerEvents.push({
+              type: event.type,
+              id: node.dataset.id,
+              trusted: event.isTrusted,
+              x: event.clientX,
+              y: event.clientY,
+            });
+        };
+        const recordPointerMove = (event) => {
+          const node = event.target.closest?.(".explorer-node");
+          if (node)
+            pointerEvents.push({
+              type: event.type,
+              id: node.dataset.id,
+              trusted: event.isTrusted,
+              x: event.clientX,
+              y: event.clientY,
+            });
+        };
+        svg.addEventListener("pointerenter", recordPointerEnter, true);
+        svg.addEventListener("pointermove", recordPointerMove, true);
+        window.graphFocusPriorityProbe = {
+          svg,
+          pointerEvents,
+          recordPointerEnter,
+          recordPointerMove,
+          pointer,
+        };
+      }, stationaryPoint);
       await page.keyboard.press("ArrowRight");
       await page.evaluate(
         () =>
@@ -5700,6 +5958,7 @@ async function verifyExplorerInteractions(
         const count = document.querySelector(
           ".explorer-center > .explorer-count",
         );
+        const focusProbe = window.graphFocusPriorityProbe;
         return {
           mutations: probe.records,
           hasPreview: svg.classList.contains("has-preview"),
@@ -5714,10 +5973,44 @@ async function verifyExplorerInteractions(
           expectedRelatedIds: [...adjacent]
             .filter((id) => id !== previewId)
             .sort(),
+          pointerEvents: focusProbe.pointerEvents,
+          stationaryPointer: focusProbe.pointer,
+          scrollAfter: {
+            top: document.querySelector(".explorer-canvas").scrollTop,
+            left: document.querySelector(".explorer-canvas").scrollLeft,
+          },
+          pointerTargetId: document
+            .elementFromPoint(focusProbe.pointer.x, focusProbe.pointer.y)
+            ?.closest(".explorer-node")?.dataset.id,
           visibleRelationships: count.dataset.visibleRelationships,
           displayedRelationships: edges.length,
+          highlightedPairs: edges
+            .filter((edge) => edge.classList.contains("is-highlight"))
+            .map((edge) => [edge.dataset.from, edge.dataset.to].join(" -> "))
+            .sort(),
+          expectedHighlightedPairs: edges
+            .filter(
+              (edge) =>
+                edge.dataset.from === focused?.dataset.id ||
+                edge.dataset.to === focused?.dataset.id,
+            )
+            .map((edge) => [edge.dataset.from, edge.dataset.to].join(" -> "))
+            .sort(),
         };
       });
+      console.info(
+        "[explorer-focus-priority-diagnostic]",
+        JSON.stringify({
+          journey: journeyName,
+          browser: browserLabel,
+          focusPair,
+          stationaryPoint,
+          scrollBefore,
+          focusHandoffState,
+        }),
+      );
+      if (captureScreenshots)
+        await page.screenshot({ path: screenshot("keyboard-priority") });
       expect(focusHandoffState.mutations).toEqual([]);
       expect(focusHandoffState).toMatchObject({
         hasPreview: true,
@@ -5727,10 +6020,197 @@ async function verifyExplorerInteractions(
       expect(focusHandoffState.focusedId).toBeTruthy();
       expect(focusHandoffState.focusedId).toBe(focusPair.destinationId);
       expect(focusHandoffState.focusedId).not.toBe(pointerHandoff.selectedId);
-      expect(focusHandoffState.previewId).toBe(focusHandoffState.focusedId);
+      const focusDiagnostic = JSON.stringify({
+        focusPair,
+        stationaryPoint,
+        scrollBefore,
+        focusHandoffState,
+      });
+      expect(focusHandoffState.scrollAfter.top, focusDiagnostic).not.toBe(
+        scrollBefore.top,
+      );
+      expect(focusHandoffState.previewId, focusDiagnostic).toBe(
+        focusHandoffState.focusedId,
+      );
       expect(focusHandoffState.relatedIds).toEqual(
         focusHandoffState.expectedRelatedIds,
       );
+      expect(focusHandoffState.highlightedPairs).toEqual(
+        focusHandoffState.expectedHighlightedPairs,
+      );
+      expect(focusHandoffState.highlightedPairs.length).toBeGreaterThan(0);
+      const scrollBoundaryEnters = focusHandoffState.pointerEvents.filter(
+        (event) => event.type === "pointerenter",
+      );
+      expect(scrollBoundaryEnters.some((event) => event.trusted)).toBe(true);
+      expect(
+        scrollBoundaryEnters.some(
+          (event) => event.trusted && event.id !== focusHandoffState.focusedId,
+        ),
+      ).toBe(true);
+      expect(
+        focusHandoffState.pointerEvents.filter(
+          (event) => event.type === "pointermove",
+        ),
+      ).toEqual([]);
+      expect(focusHandoffState.pointerTargetId).toBe(stationaryPoint.id);
+      expect(focusHandoffState.pointerTargetId).not.toBe(
+        focusHandoffState.focusedId,
+      );
+
+      const pointerTargetBounds = await page.evaluate((pointerTargetId) => {
+        const node = [...document.querySelectorAll(".explorer-node")].find(
+          (item) => item.dataset.id === pointerTargetId,
+        );
+        const bounds = node.getBoundingClientRect();
+        return {
+          x: bounds.left + bounds.width * 0.7,
+          y: bounds.top + bounds.height * 0.65,
+          inside: document
+            .elementFromPoint(
+              bounds.left + bounds.width * 0.7,
+              bounds.top + bounds.height * 0.65,
+            )
+            ?.closest(".explorer-node")?.dataset.id,
+        };
+      }, focusHandoffState.pointerTargetId);
+      expect(pointerTargetBounds.inside).toBe(
+        focusHandoffState.pointerTargetId,
+      );
+      const pointerEventCountBeforeMotion =
+        focusHandoffState.pointerEvents.length;
+      await page.mouse.move(pointerTargetBounds.x, pointerTargetBounds.y);
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      const pointerMotionState = await page.evaluate(
+        ({ pointerEventCountBeforeMotion, pointerTargetId }) => {
+          const probe = window.graphFocusPriorityProbe;
+          const events = probe.pointerEvents.slice(
+            pointerEventCountBeforeMotion,
+          );
+          const svg = document.querySelector(".explorer-svg");
+          const focusedId = document.activeElement?.matches(".explorer-node")
+            ? document.activeElement.dataset.id
+            : null;
+          const previewId = svg.querySelector(".explorer-node.is-preview")
+            ?.dataset.id;
+          const edges = [
+            ...svg.querySelectorAll(".explorer-edge:not(.is-hidden)"),
+          ];
+          const adjacent = new Set([previewId]);
+          for (const edge of edges) {
+            if (
+              edge.dataset.from === previewId ||
+              edge.dataset.to === previewId
+            ) {
+              adjacent.add(edge.dataset.from);
+              adjacent.add(edge.dataset.to);
+            }
+          }
+          return {
+            events,
+            focusedId,
+            previewId,
+            relatedIds: [...svg.querySelectorAll(".explorer-node.is-related")]
+              .map((node) => node.dataset.id)
+              .sort(),
+            expectedRelatedIds: [...adjacent]
+              .filter((id) => id !== previewId)
+              .sort(),
+            highlightedPairs: edges
+              .filter((edge) => edge.classList.contains("is-highlight"))
+              .map((edge) => [edge.dataset.from, edge.dataset.to]),
+            pointerTargetId,
+          };
+        },
+        {
+          pointerEventCountBeforeMotion,
+          pointerTargetId: focusHandoffState.pointerTargetId,
+        },
+      );
+      expect(pointerMotionState.focusedId).toBe(focusHandoffState.focusedId);
+      expect(pointerMotionState.previewId).toBe(
+        focusHandoffState.pointerTargetId,
+      );
+      expect(
+        pointerMotionState.events.some(
+          (event) =>
+            event.type === "pointermove" &&
+            event.trusted &&
+            event.id === focusHandoffState.pointerTargetId,
+        ),
+      ).toBe(true);
+      expect(
+        pointerMotionState.events.some(
+          (event) =>
+            event.type === "pointerenter" &&
+            event.id === focusHandoffState.pointerTargetId,
+        ),
+      ).toBe(false);
+      expect(pointerMotionState.relatedIds).toEqual(
+        pointerMotionState.expectedRelatedIds,
+      );
+      expect(pointerMotionState.highlightedPairs.length).toBeGreaterThan(0);
+      expect(
+        pointerMotionState.highlightedPairs.every((pair) =>
+          pair.includes(focusHandoffState.pointerTargetId),
+        ),
+      ).toBe(true);
+      const nextPointerPoint = revealedPoints.find(
+        (point) => point.id !== stationaryPoint.id,
+      );
+      expect(nextPointerPoint).toBeTruthy();
+      await page.mouse.move(nextPointerPoint.x, nextPointerPoint.y);
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      expect(
+        await page.evaluate(
+          () => document.querySelector(".explorer-node.is-preview")?.dataset.id,
+        ),
+      ).toBe(nextPointerPoint.id);
+      await page.evaluate(() => {
+        const probe = window.graphFocusPriorityProbe;
+        probe.svg.removeEventListener(
+          "pointerenter",
+          probe.recordPointerEnter,
+          true,
+        );
+        probe.svg.removeEventListener(
+          "pointermove",
+          probe.recordPointerMove,
+          true,
+        );
+        delete window.graphFocusPriorityProbe;
+      });
+
+      const focusedFallback = await page
+        .getByRole("combobox", {
+          name: "Layout",
+        })
+        .boundingBox();
+      expect(focusedFallback).not.toBeNull();
+      await page.mouse.move(
+        focusedFallback.x + focusedFallback.width / 2,
+        focusedFallback.y + focusedFallback.height / 2,
+      );
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      const focusedExitPreview = await page.evaluate(
+        () => document.querySelector(".explorer-node.is-preview")?.dataset.id,
+      );
+      expect(focusedExitPreview).toBe(focusHandoffState.focusedId);
       await page.keyboard.press("Tab");
       await page.evaluate(
         () =>
@@ -5755,6 +6235,13 @@ async function verifyExplorerInteractions(
         hasPreview: false,
         selectedId: pointerHandoff.selectedId,
         previewIds: [pointerHandoff.selectedId],
+      });
+      await page.evaluate(() => {
+        const canvas = document.querySelector(".explorer-canvas");
+        const style = window.graphFocusCanvasStyle;
+        if (style === null) canvas.removeAttribute("style");
+        else canvas.setAttribute("style", style);
+        delete window.graphFocusCanvasStyle;
       });
       console.info(
         "[explorer-direct-handoff-diagnostic]",

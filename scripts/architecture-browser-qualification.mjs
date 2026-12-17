@@ -1649,6 +1649,7 @@ try {
           let timeout;
           let frame = 0;
           let settled = false;
+          let observedArrowRight = null;
           const finish = (result) => {
             if (settled) return;
             settled = true;
@@ -1659,6 +1660,15 @@ try {
           };
           const onEvent = (event) => {
             const node = event.target.closest?.(".explorer-node");
+            if (
+              metric === "focus" &&
+              event.key === "ArrowRight" &&
+              observedArrowRight === null
+            )
+              observedArrowRight = {
+                trusted: event.isTrusted,
+                sourceNodeId: node?.dataset.id ?? null,
+              };
             if (
               metric === "focus"
                 ? event.key !== "ArrowRight" || node?.dataset.id !== sourceId
@@ -1789,19 +1799,167 @@ try {
             frame = requestAnimationFrame(ready);
           };
           document.addEventListener(eventName, onEvent, true);
-          timeout = setTimeout(
-            () =>
-              finish({
-                status: "timeout",
-                milliseconds: null,
-                event: eventName,
-                input:
-                  metric === "focus"
-                    ? "trusted-ArrowRight-from-tab-reached-node"
-                    : `${eventName}-to-render`,
-              }),
-            5000,
-          );
+          timeout = setTimeout(() => {
+            let timeoutObservation;
+            if (metric === "focus") {
+              const current = [
+                ...document.querySelectorAll(".explorer-node"),
+              ].find((item) => item.dataset.id === targetId);
+              const active = document.activeElement;
+              const activeIsExplorerNode = Boolean(
+                active?.matches(".explorer-node"),
+              );
+              const activeNodeId = active?.dataset?.id ?? null;
+              const previewClassPresent = Boolean(
+                current?.classList.contains("is-preview"),
+              );
+              const activeRect = active?.querySelector("rect") ?? null;
+              const strokeWidth = activeRect
+                ? getComputedStyle(activeRect).strokeWidth
+                : null;
+              const nodeRect = current?.getBoundingClientRect() ?? null;
+              const svgRect =
+                current?.closest("svg")?.getBoundingClientRect() ?? null;
+              const clientBounds = (element) => {
+                if (!element) return null;
+                const rect = element.getBoundingClientRect();
+                return {
+                  left: rect.left + element.clientLeft,
+                  top: rect.top + element.clientTop,
+                  right: rect.left + element.clientLeft + element.clientWidth,
+                  bottom: rect.top + element.clientTop + element.clientHeight,
+                };
+              };
+              const canvasBounds = clientBounds(
+                current?.closest(".explorer-canvas"),
+              );
+              const centerBounds = clientBounds(
+                current?.closest(".explorer-center"),
+              );
+              const visibleBounds =
+                nodeRect && svgRect && canvasBounds && centerBounds
+                  ? {
+                      left: Math.max(
+                        0,
+                        svgRect.left,
+                        canvasBounds.left,
+                        centerBounds.left,
+                      ),
+                      top: Math.max(
+                        0,
+                        svgRect.top,
+                        canvasBounds.top,
+                        centerBounds.top,
+                      ),
+                      right: Math.min(
+                        innerWidth,
+                        svgRect.right,
+                        canvasBounds.right,
+                        centerBounds.right,
+                      ),
+                      bottom: Math.min(
+                        innerHeight,
+                        svgRect.bottom,
+                        canvasBounds.bottom,
+                        centerBounds.bottom,
+                      ),
+                    }
+                  : null;
+              const fullyContained = Boolean(
+                nodeRect &&
+                visibleBounds &&
+                nodeRect.left >= visibleBounds.left &&
+                nodeRect.top >= visibleBounds.top &&
+                nodeRect.right <= visibleBounds.right &&
+                nodeRect.bottom <= visibleBounds.bottom,
+              );
+              const hitTestPoint = nodeRect
+                ? {
+                    x: (nodeRect.left + nodeRect.right) / 2,
+                    y: (nodeRect.top + nodeRect.bottom) / 2,
+                  }
+                : null;
+              const hit =
+                fullyContained && hitTestPoint
+                  ? document.elementFromPoint(hitTestPoint.x, hitTestPoint.y)
+                  : null;
+              const hitNode = hit?.closest?.(".explorer-node") ?? null;
+              const hitTestWithinTarget = Boolean(
+                hit && current?.contains(hit),
+              );
+              const visibilityHitTest = {
+                targetFound: Boolean(current),
+                viewportBounds: {
+                  left: 0,
+                  top: 0,
+                  right: innerWidth,
+                  bottom: innerHeight,
+                },
+                nodeRect: nodeRect
+                  ? {
+                      left: nodeRect.left,
+                      top: nodeRect.top,
+                      right: nodeRect.right,
+                      bottom: nodeRect.bottom,
+                    }
+                  : null,
+                svgRect: svgRect
+                  ? {
+                      left: svgRect.left,
+                      top: svgRect.top,
+                      right: svgRect.right,
+                      bottom: svgRect.bottom,
+                    }
+                  : null,
+                canvasBounds,
+                centerBounds,
+                visibleBounds,
+                fullyContained,
+                hitTestPoint,
+                hitNodeId: hitNode?.dataset?.id ?? null,
+                hitTestWithinTarget,
+              };
+              timeoutObservation = {
+                observationMoment: "timeout-callback",
+                inputEvent: {
+                  observed: observedArrowRight !== null,
+                  trusted: observedArrowRight?.trusted ?? null,
+                  key: "ArrowRight",
+                  sourceNodeId: observedArrowRight?.sourceNodeId ?? null,
+                  expectedSourceId: sourceId,
+                  sourceMatched: observedArrowRight?.sourceNodeId === sourceId,
+                },
+                completion: {
+                  observationMoment: "timeout-callback",
+                  expectedTargetId: targetId,
+                  activeNodeId,
+                  activeIsExplorerNode,
+                  previewClassPresent,
+                  strokeWidth,
+                  visibilityHitTest,
+                  completionSatisfied: Boolean(
+                    activeIsExplorerNode &&
+                    activeNodeId === targetId &&
+                    previewClassPresent &&
+                    activeRect &&
+                    strokeWidth === "3px" &&
+                    fullyContained &&
+                    hitTestWithinTarget,
+                  ),
+                },
+              };
+            }
+            finish({
+              status: "timeout",
+              milliseconds: null,
+              event: eventName,
+              input:
+                metric === "focus"
+                  ? "trusted-ArrowRight-from-tab-reached-node"
+                  : `${eventName}-to-render`,
+              ...(timeoutObservation ? { timeoutObservation } : {}),
+            });
+          }, 5000);
           window.__arcshapeCancelUiSample = (reason) =>
             finish({
               status: "failed",

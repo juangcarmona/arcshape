@@ -1,0 +1,652 @@
+{
+  "kind": "owned-browser-diagnostic-function-check",
+  "head": "32cd03f933412ae19867d7bf6cd727bfda97640e",
+  "runnerSha256": "ca93c4555f67f5326511fba6964343c8479013b133ac3884f5c936a68307b6bc",
+  "measureSha256": "f3f5337fee1fd89c05956a96be33d2966f5d17a20abef6d96282794211b97fe6",
+  "source": "verbatim measure() extracted without executing runner top-level",
+  "readerSource": "f13387685ab31d0a88406de13bec310465152001",
+  "runs": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "name": "measured",
+      "sourceId": "arcshape:BLK-QUERIES",
+      "declaredSource": "arcshape:BLK-QUERIES",
+      "targetId": "arcshape:VIEW-QUERY-RUNTIME",
+      "actualNext": "arcshape:VIEW-QUERY-RUNTIME",
+      "result": {
+        "status": "measured",
+        "milliseconds": 34.39999961853027,
+        "event": "keydown",
+        "input": "trusted-ArrowRight-from-tab-reached-node",
+        "eventTrusted": true
+      },
+      "independent": {
+        "activeId": "arcshape:VIEW-QUERY-RUNTIME",
+        "preview": true,
+        "stroke": "3px",
+        "found": true,
+        "rect": {
+          "left": 449.8999938964844,
+          "top": 602.3143310546875,
+          "right": 661.17138671875,
+          "bottom": 701.0606689453125
+        },
+        "hit": true
+      },
+      "errors": [],
+      "status": "pass"
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "name": "no-input",
+      "sourceId": "arcshape:BLK-QUERIES",
+      "declaredSource": "arcshape:BLK-QUERIES",
+      "targetId": "arcshape:VIEW-QUERY-RUNTIME",
+      "actualNext": "arcshape:VIEW-QUERY-RUNTIME",
+      "result": {
+        "status": "timeout",
+        "milliseconds": null,
+        "event": "keydown",
+        "input": "trusted-ArrowRight-from-tab-reached-node",
+        "timeoutObservation": {
+          "observationMoment": "timeout-callback",
+          "inputEvent": {
+            "observed": false,
+            "trusted": null,
+            "key": "ArrowRight",
+            "sourceNodeId": null,
+            "expectedSourceId": "arcshape:BLK-QUERIES",
+            "sourceMatched": false
+          },
+          "completion": {
+            "observationMoment": "timeout-callback",
+            "expectedTargetId": "arcshape:VIEW-QUERY-RUNTIME",
+            "activeNodeId": "arcshape:BLK-QUERIES",
+            "activeIsExplorerNode": true,
+            "previewClassPresent": false,
+            "strokeWidth": "3px",
+            "visibilityHitTest": {
+              "targetFound": true,
+              "viewportBounds": {
+                "left": 0,
+                "top": 0,
+                "right": 1920,
+                "bottom": 1080
+              },
+              "nodeRect": {
+                "left": 449.8999938964844,
+                "top": 602.3143310546875,
+                "right": 661.17138671875,
+                "bottom": 701.0606689453125
+              },
+              "svgRect": {
+                "left": 257,
+                "top": 315.046875,
+                "right": 1543,
+                "bottom": 988.328125
+              },
+              "canvasBounds": {
+                "left": 257,
+                "top": 315.046875,
+                "right": 1543,
+                "bottom": 988.046875
+              },
+              "centerBounds": {
+                "left": 240,
+                "top": 53,
+                "right": 1560,
+                "bottom": 1080
+              },
+              "visibleBounds": {
+                "left": 257,
+                "top": 315.046875,
+                "right": 1543,
+                "bottom": 988.046875
+              },
+              "fullyContained": true,
+              "hitTestPoint": {
+                "x": 555.5356903076172,
+                "y": 651.6875
+              },
+              "hitNodeId": "arcshape:VIEW-QUERY-RUNTIME",
+              "hitTestWithinTarget": true
+            },
+            "completionSatisfied": false
+          }
+        }
+      },
+      "independent": {
+        "activeId": "arcshape:BLK-QUERIES",
+        "preview": false,
+        "stroke": "3px",
+        "found": true,
+        "rect": {
+          "left": 449.8999938964844,
+          "top": 602.3143310546875,
+          "right": 661.17138671875,
+          "bottom": 701.0606689453125
+        },
+        "hit": true
+      },
+      "errors": [],
+      "status": "pass"
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "name": "matched-input-incomplete",
+      "sourceId": "arcshape:BLK-QUERIES",
+      "declaredSource": "arcshape:BLK-QUERIES",
+      "targetId": "arcshape:BLK-CLI",
+      "actualNext": "arcshape:VIEW-QUERY-RUNTIME",
+      "result": {
+        "status": "timeout",
+        "milliseconds": null,
+        "event": "keydown",
+        "input": "trusted-ArrowRight-from-tab-reached-node",
+        "timeoutObservation": {
+          "observationMoment": "timeout-callback",
+          "inputEvent": {
+            "observed": true,
+            "trusted": true,
+            "key": "ArrowRight",
+            "sourceNodeId": "arcshape:BLK-QUERIES",
+            "expectedSourceId": "arcshape:BLK-QUERIES",
+            "sourceMatched": true
+          },
+          "completion": {
+            "observationMoment": "timeout-callback",
+            "expectedTargetId": "arcshape:BLK-CLI",
+            "activeNodeId": "arcshape:VIEW-QUERY-RUNTIME",
+            "activeIsExplorerNode": true,
+            "previewClassPresent": false,
+            "strokeWidth": "3px",
+            "visibilityHitTest": {
+              "targetFound": true,
+              "viewportBounds": {
+                "left": 0,
+                "top": 0,
+                "right": 1920,
+                "bottom": 1080
+              },
+              "nodeRect": {
+                "left": 1138.82861328125,
+                "top": 602.3143310546875,
+                "right": 1354.857177734375,
+                "bottom": 701.0606689453125
+              },
+              "svgRect": {
+                "left": 257,
+                "top": 315.046875,
+                "right": 1543,
+                "bottom": 988.328125
+              },
+              "canvasBounds": {
+                "left": 257,
+                "top": 315.046875,
+                "right": 1543,
+                "bottom": 988.046875
+              },
+              "centerBounds": {
+                "left": 240,
+                "top": 53,
+                "right": 1560,
+                "bottom": 1080
+              },
+              "visibleBounds": {
+                "left": 257,
+                "top": 315.046875,
+                "right": 1543,
+                "bottom": 988.046875
+              },
+              "fullyContained": true,
+              "hitTestPoint": {
+                "x": 1246.8428955078125,
+                "y": 651.6875
+              },
+              "hitNodeId": "arcshape:BLK-CLI",
+              "hitTestWithinTarget": true
+            },
+            "completionSatisfied": false
+          }
+        }
+      },
+      "independent": {
+        "activeId": "arcshape:VIEW-QUERY-RUNTIME",
+        "preview": false,
+        "stroke": "3px",
+        "found": true,
+        "rect": {
+          "left": 1138.82861328125,
+          "top": 602.3143310546875,
+          "right": 1354.857177734375,
+          "bottom": 701.0606689453125
+        },
+        "hit": true
+      },
+      "errors": [],
+      "status": "pass"
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "name": "wrong-input-source",
+      "sourceId": "arcshape:BLK-QUERIES",
+      "declaredSource": "arcshape:BLK-CLI",
+      "targetId": "arcshape:VIEW-QUERY-RUNTIME",
+      "actualNext": "arcshape:VIEW-QUERY-RUNTIME",
+      "result": {
+        "status": "timeout",
+        "milliseconds": null,
+        "event": "keydown",
+        "input": "trusted-ArrowRight-from-tab-reached-node",
+        "timeoutObservation": {
+          "observationMoment": "timeout-callback",
+          "inputEvent": {
+            "observed": true,
+            "trusted": true,
+            "key": "ArrowRight",
+            "sourceNodeId": "arcshape:BLK-QUERIES",
+            "expectedSourceId": "arcshape:BLK-CLI",
+            "sourceMatched": false
+          },
+          "completion": {
+            "observationMoment": "timeout-callback",
+            "expectedTargetId": "arcshape:VIEW-QUERY-RUNTIME",
+            "activeNodeId": "arcshape:VIEW-QUERY-RUNTIME",
+            "activeIsExplorerNode": true,
+            "previewClassPresent": true,
+            "strokeWidth": "3px",
+            "visibilityHitTest": {
+              "targetFound": true,
+              "viewportBounds": {
+                "left": 0,
+                "top": 0,
+                "right": 1920,
+                "bottom": 1080
+              },
+              "nodeRect": {
+                "left": 449.8999938964844,
+                "top": 602.3143310546875,
+                "right": 661.17138671875,
+                "bottom": 701.0606689453125
+              },
+              "svgRect": {
+                "left": 257,
+                "top": 315.046875,
+                "right": 1543,
+                "bottom": 988.328125
+              },
+              "canvasBounds": {
+                "left": 257,
+                "top": 315.046875,
+                "right": 1543,
+                "bottom": 988.046875
+              },
+              "centerBounds": {
+                "left": 240,
+                "top": 53,
+                "right": 1560,
+                "bottom": 1080
+              },
+              "visibleBounds": {
+                "left": 257,
+                "top": 315.046875,
+                "right": 1543,
+                "bottom": 988.046875
+              },
+              "fullyContained": true,
+              "hitTestPoint": {
+                "x": 555.5356903076172,
+                "y": 651.6875
+              },
+              "hitNodeId": "arcshape:VIEW-QUERY-RUNTIME",
+              "hitTestWithinTarget": true
+            },
+            "completionSatisfied": true
+          }
+        }
+      },
+      "independent": {
+        "activeId": "arcshape:VIEW-QUERY-RUNTIME",
+        "preview": true,
+        "stroke": "3px",
+        "found": true,
+        "rect": {
+          "left": 449.8999938964844,
+          "top": 602.3143310546875,
+          "right": 661.17138671875,
+          "bottom": 701.0606689453125
+        },
+        "hit": true
+      },
+      "errors": [],
+      "status": "pass"
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "name": "measured",
+      "sourceId": "arcshape:BLK-QUERIES",
+      "declaredSource": "arcshape:BLK-QUERIES",
+      "targetId": "arcshape:VIEW-QUERY-RUNTIME",
+      "actualNext": "arcshape:VIEW-QUERY-RUNTIME",
+      "result": {
+        "status": "measured",
+        "milliseconds": 40,
+        "event": "keydown",
+        "input": "trusted-ArrowRight-from-tab-reached-node",
+        "eventTrusted": true
+      },
+      "independent": {
+        "activeId": "arcshape:VIEW-QUERY-RUNTIME",
+        "preview": true,
+        "stroke": "3px",
+        "found": true,
+        "rect": {
+          "left": 448.16668701171875,
+          "top": 600.63330078125,
+          "right": 662.9000091552734,
+          "bottom": 702.8499755859375
+        },
+        "hit": true
+      },
+      "errors": [],
+      "status": "pass"
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "name": "no-input",
+      "sourceId": "arcshape:BLK-QUERIES",
+      "declaredSource": "arcshape:BLK-QUERIES",
+      "targetId": "arcshape:VIEW-QUERY-RUNTIME",
+      "actualNext": "arcshape:VIEW-QUERY-RUNTIME",
+      "result": {
+        "status": "timeout",
+        "milliseconds": null,
+        "event": "keydown",
+        "input": "trusted-ArrowRight-from-tab-reached-node",
+        "timeoutObservation": {
+          "observationMoment": "timeout-callback",
+          "inputEvent": {
+            "observed": false,
+            "trusted": null,
+            "key": "ArrowRight",
+            "sourceNodeId": null,
+            "expectedSourceId": "arcshape:BLK-QUERIES",
+            "sourceMatched": false
+          },
+          "completion": {
+            "observationMoment": "timeout-callback",
+            "expectedTargetId": "arcshape:VIEW-QUERY-RUNTIME",
+            "activeNodeId": "arcshape:BLK-QUERIES",
+            "activeIsExplorerNode": true,
+            "previewClassPresent": false,
+            "strokeWidth": "3px",
+            "visibilityHitTest": {
+              "targetFound": true,
+              "viewportBounds": {
+                "left": 0,
+                "top": 0,
+                "right": 1920,
+                "bottom": 1080
+              },
+              "nodeRect": {
+                "left": 448.75,
+                "top": 601.2166748046875,
+                "right": 662.3333282470703,
+                "bottom": 702.2666778564453
+              },
+              "svgRect": {
+                "left": 257,
+                "top": 315.183349609375,
+                "right": 1543,
+                "bottom": 988.300048828125
+              },
+              "canvasBounds": {
+                "left": 257,
+                "top": 315.183349609375,
+                "right": 1543,
+                "bottom": 988.183349609375
+              },
+              "centerBounds": {
+                "left": 240,
+                "top": 53,
+                "right": 1560,
+                "bottom": 1080
+              },
+              "visibleBounds": {
+                "left": 257,
+                "top": 315.183349609375,
+                "right": 1543,
+                "bottom": 988.183349609375
+              },
+              "fullyContained": true,
+              "hitTestPoint": {
+                "x": 555.5416641235352,
+                "y": 651.7416763305664
+              },
+              "hitNodeId": "arcshape:VIEW-QUERY-RUNTIME",
+              "hitTestWithinTarget": true
+            },
+            "completionSatisfied": false
+          }
+        }
+      },
+      "independent": {
+        "activeId": "arcshape:BLK-QUERIES",
+        "preview": false,
+        "stroke": "3px",
+        "found": true,
+        "rect": {
+          "left": 448.75,
+          "top": 601.2166748046875,
+          "right": 662.3333282470703,
+          "bottom": 702.2666778564453
+        },
+        "hit": true
+      },
+      "errors": [],
+      "status": "pass"
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "name": "matched-input-incomplete",
+      "sourceId": "arcshape:BLK-QUERIES",
+      "declaredSource": "arcshape:BLK-QUERIES",
+      "targetId": "arcshape:BLK-CLI",
+      "actualNext": "arcshape:VIEW-QUERY-RUNTIME",
+      "result": {
+        "status": "timeout",
+        "milliseconds": null,
+        "event": "keydown",
+        "input": "trusted-ArrowRight-from-tab-reached-node",
+        "timeoutObservation": {
+          "observationMoment": "timeout-callback",
+          "inputEvent": {
+            "observed": true,
+            "trusted": true,
+            "key": "ArrowRight",
+            "sourceNodeId": "arcshape:BLK-QUERIES",
+            "expectedSourceId": "arcshape:BLK-QUERIES",
+            "sourceMatched": true
+          },
+          "completion": {
+            "observationMoment": "timeout-callback",
+            "expectedTargetId": "arcshape:BLK-CLI",
+            "activeNodeId": "arcshape:VIEW-QUERY-RUNTIME",
+            "activeIsExplorerNode": true,
+            "previewClassPresent": false,
+            "strokeWidth": "3px",
+            "visibilityHitTest": {
+              "targetFound": true,
+              "viewportBounds": {
+                "left": 0,
+                "top": 0,
+                "right": 1920,
+                "bottom": 1080
+              },
+              "nodeRect": {
+                "left": 1137.6666259765625,
+                "top": 601.2166748046875,
+                "right": 1356.0666198730469,
+                "bottom": 702.2666778564453
+              },
+              "svgRect": {
+                "left": 257,
+                "top": 315.183349609375,
+                "right": 1543,
+                "bottom": 988.300048828125
+              },
+              "canvasBounds": {
+                "left": 257,
+                "top": 315.183349609375,
+                "right": 1543,
+                "bottom": 988.183349609375
+              },
+              "centerBounds": {
+                "left": 240,
+                "top": 53,
+                "right": 1560,
+                "bottom": 1080
+              },
+              "visibleBounds": {
+                "left": 257,
+                "top": 315.183349609375,
+                "right": 1543,
+                "bottom": 988.183349609375
+              },
+              "fullyContained": true,
+              "hitTestPoint": {
+                "x": 1246.8666229248047,
+                "y": 651.7416763305664
+              },
+              "hitNodeId": "arcshape:BLK-CLI",
+              "hitTestWithinTarget": true
+            },
+            "completionSatisfied": false
+          }
+        }
+      },
+      "independent": {
+        "activeId": "arcshape:VIEW-QUERY-RUNTIME",
+        "preview": false,
+        "stroke": "3px",
+        "found": true,
+        "rect": {
+          "left": 1137.6666259765625,
+          "top": 601.2166748046875,
+          "right": 1356.0666198730469,
+          "bottom": 702.2666778564453
+        },
+        "hit": true
+      },
+      "errors": [],
+      "status": "pass"
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "name": "wrong-input-source",
+      "sourceId": "arcshape:BLK-QUERIES",
+      "declaredSource": "arcshape:BLK-CLI",
+      "targetId": "arcshape:VIEW-QUERY-RUNTIME",
+      "actualNext": "arcshape:VIEW-QUERY-RUNTIME",
+      "result": {
+        "status": "timeout",
+        "milliseconds": null,
+        "event": "keydown",
+        "input": "trusted-ArrowRight-from-tab-reached-node",
+        "timeoutObservation": {
+          "observationMoment": "timeout-callback",
+          "inputEvent": {
+            "observed": true,
+            "trusted": true,
+            "key": "ArrowRight",
+            "sourceNodeId": "arcshape:BLK-QUERIES",
+            "expectedSourceId": "arcshape:BLK-CLI",
+            "sourceMatched": false
+          },
+          "completion": {
+            "observationMoment": "timeout-callback",
+            "expectedTargetId": "arcshape:VIEW-QUERY-RUNTIME",
+            "activeNodeId": "arcshape:VIEW-QUERY-RUNTIME",
+            "activeIsExplorerNode": true,
+            "previewClassPresent": true,
+            "strokeWidth": "3px",
+            "visibilityHitTest": {
+              "targetFound": true,
+              "viewportBounds": {
+                "left": 0,
+                "top": 0,
+                "right": 1920,
+                "bottom": 1080
+              },
+              "nodeRect": {
+                "left": 448.16668701171875,
+                "top": 600.63330078125,
+                "right": 662.9000091552734,
+                "bottom": 702.8499755859375
+              },
+              "svgRect": {
+                "left": 257,
+                "top": 315.183349609375,
+                "right": 1543,
+                "bottom": 988.300048828125
+              },
+              "canvasBounds": {
+                "left": 257,
+                "top": 315.183349609375,
+                "right": 1543,
+                "bottom": 988.183349609375
+              },
+              "centerBounds": {
+                "left": 240,
+                "top": 53,
+                "right": 1560,
+                "bottom": 1080
+              },
+              "visibleBounds": {
+                "left": 257,
+                "top": 315.183349609375,
+                "right": 1543,
+                "bottom": 988.183349609375
+              },
+              "fullyContained": true,
+              "hitTestPoint": {
+                "x": 555.5333480834961,
+                "y": 651.7416381835938
+              },
+              "hitNodeId": "arcshape:VIEW-QUERY-RUNTIME",
+              "hitTestWithinTarget": true
+            },
+            "completionSatisfied": true
+          }
+        }
+      },
+      "independent": {
+        "activeId": "arcshape:VIEW-QUERY-RUNTIME",
+        "preview": true,
+        "stroke": "3px",
+        "found": true,
+        "rect": {
+          "left": 448.16668701171875,
+          "top": 600.63330078125,
+          "right": 662.9000091552734,
+          "bottom": 702.8499755859375
+        },
+        "hit": true
+      },
+      "errors": [],
+      "status": "pass"
+    }
+  ],
+  "limits": [
+    "Function correctness on the retained real seven-node reader, not the 120/300 performance workload.",
+    "Actual five-second timeouts retained; no latency threshold or qualification claim."
+  ]
+}

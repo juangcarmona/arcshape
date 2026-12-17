@@ -1,0 +1,1397 @@
+{
+  "schema": "arcshape/retained-browser-outcome-v1",
+  "runId": 50148627568,
+  "runAttempt": 1,
+  "jobId": 154639974353,
+  "artifactId": 17164706470,
+  "artifactSha256": "f8e7881439867ff8bf52ee4c66fc77268de04a0aae01b8ee0a051ad60040f80b",
+  "rawSha256": "711e8ba0f276543c85216f18a397c95d9ac185f5b9d7b949310fe1f468034c21",
+  "sourceRevision": "82454ac7f25d7521e1bbffc643a3c6a794223789",
+  "cliTree": "adbc708ea48d6791b9582fa3dbdcb48c6eb99f91",
+  "shellSha256": "484c3ce5b066c0a0136ca98ffbe2230635a7631eac2b97c2e6a9af7bb865a54b",
+  "runnerSha256": "ca93c4555f67f5326511fba6964343c8479013b133ac3884f5c936a68307b6bc",
+  "protocolSha256": "aa82ceda95423ee6f932718693ccc4a825e8d1cec2edaca542b8d8f9412430f2",
+  "status": "failed-or-incomplete",
+  "cases": {
+    "failed": 15,
+    "pass": 1
+  },
+  "interactions": {
+    "failed": 29,
+    "pass": 15,
+    "ineligible": 4
+  },
+  "unrunCases": [],
+  "readinessRecords": [
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 216.59999999997672,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 232.89999999999418,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 343,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 303,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 390.70000000006985,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 410.5,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 415,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 412,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 1500,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 1052.5,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 3000,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 1195.1000000000931,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 3000,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 1211,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 3000,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 1244,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 3000,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 1844,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 3000,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "browserVersion": "156.0.8078.4",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 2144.399999999907,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 3000,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "transport": "offline-file",
+      "milliseconds": 1632,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 3000,
+      "status": "pass"
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "browserVersion": "157.0",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "transport": "non-root-static-http",
+      "milliseconds": 1759,
+      "observation": "one navigation-start to workspace, graph node, center canvas, and Layout control attached, settled through two animation frames; readiness is one observation per case, not a p95",
+      "targetMs": 3000,
+      "status": "pass"
+    }
+  ],
+  "interactionsMeasured": 4000,
+  "measuredWarmups": 200,
+  "rows": [
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "metric": "hover",
+      "status": "failed",
+      "p95Ms": 110.80000000001746,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "metric": "focus",
+      "status": "pass",
+      "p95Ms": 70.60000000000582,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "metric": "detail",
+      "status": "pass",
+      "p95Ms": 117.5,
+      "targetMs": 150,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "status": "failed",
+      "p95Ms": 129.90000000002328,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "status": "failed",
+      "p95Ms": 102.69999999995343,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "status": "failed",
+      "p95Ms": 160.5,
+      "targetMs": 150,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "metric": "hover",
+      "status": "failed",
+      "p95Ms": 129,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "metric": "focus",
+      "status": "pass",
+      "p95Ms": 98,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "metric": "detail",
+      "status": "failed",
+      "p95Ms": 233,
+      "targetMs": 150,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "status": "failed",
+      "p95Ms": 277,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "status": "failed",
+      "p95Ms": 241,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "status": "failed",
+      "p95Ms": 368,
+      "targetMs": 150,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "metric": "hover",
+      "status": "pass",
+      "p95Ms": 83.40000000002328,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "metric": "focus",
+      "status": "pass",
+      "p95Ms": 70.70000000006985,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "metric": "detail",
+      "status": "pass",
+      "p95Ms": 122.19999999995343,
+      "targetMs": 150,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "status": "failed",
+      "p95Ms": 131.29999999993015,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "status": "failed",
+      "p95Ms": 106,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "status": "failed",
+      "p95Ms": 157.29999999993015,
+      "targetMs": 150,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "metric": "hover",
+      "status": "failed",
+      "p95Ms": 127,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "metric": "focus",
+      "status": "pass",
+      "p95Ms": 100,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "metric": "detail",
+      "status": "failed",
+      "p95Ms": 235,
+      "targetMs": 150,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "status": "failed",
+      "p95Ms": 278,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "status": "failed",
+      "p95Ms": 232,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "S",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "status": "failed",
+      "p95Ms": 364,
+      "targetMs": 150,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "metric": "hover",
+      "status": "pass",
+      "p95Ms": 48.199999999953434,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "metric": "focus",
+      "status": "failed",
+      "p95Ms": null,
+      "targetMs": 100,
+      "measuredSamples": 0,
+      "warmupStatuses": {
+        "timeout": 1,
+        "unrun": 4
+      },
+      "sampleStatuses": {
+        "unrun": 100
+      },
+      "timeouts": [
+        {
+          "observationMoment": "timeout-callback",
+          "inputEvent": {
+            "observed": true,
+            "trusted": true,
+            "key": "ArrowRight",
+            "sourceNodeId": "arcshape:A14-PARTICIPANT-000025",
+            "expectedSourceId": "arcshape:A14-PARTICIPANT-000025",
+            "sourceMatched": true
+          },
+          "completion": {
+            "observationMoment": "timeout-callback",
+            "expectedTargetId": "arcshape:A14-SOLUTION-APPROACH-000024",
+            "activeNodeId": "arcshape:A14-SOLUTION-APPROACH-000024",
+            "activeIsExplorerNode": true,
+            "previewClassPresent": false,
+            "strokeWidth": "3px",
+            "visibilityHitTest": {
+              "targetFound": true,
+              "viewportBounds": {
+                "left": 0,
+                "top": 0,
+                "right": 1440,
+                "bottom": 900
+              },
+              "nodeRect": {
+                "left": 443,
+                "top": 678.765625,
+                "right": 581,
+                "bottom": 743.265625
+              },
+              "svgRect": {
+                "left": 257,
+                "top": -9640.484375,
+                "right": 1097,
+                "bottom": 973.515625
+              },
+              "canvasBounds": {
+                "left": 257,
+                "top": 415.515625,
+                "right": 1063,
+                "bottom": 973.515625
+              },
+              "centerBounds": {
+                "left": 240,
+                "top": 53,
+                "right": 1080,
+                "bottom": 900
+              },
+              "visibleBounds": {
+                "left": 257,
+                "top": 415.515625,
+                "right": 1063,
+                "bottom": 900
+              },
+              "fullyContained": true,
+              "hitTestPoint": {
+                "x": 512,
+                "y": 711.015625
+              },
+              "hitNodeId": "arcshape:A14-SOLUTION-APPROACH-000024",
+              "hitTestWithinTarget": true
+            },
+            "completionSatisfied": false
+          }
+        }
+      ]
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "metric": "detail",
+      "status": "ineligible",
+      "p95Ms": null,
+      "targetMs": 150,
+      "measuredSamples": 0,
+      "warmupStatuses": {},
+      "sampleStatuses": {},
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "status": "pass",
+      "p95Ms": 81.19999999995343,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "status": "failed",
+      "p95Ms": null,
+      "targetMs": 100,
+      "measuredSamples": 0,
+      "warmupStatuses": {
+        "timeout": 1,
+        "unrun": 4
+      },
+      "sampleStatuses": {
+        "unrun": 100
+      },
+      "timeouts": [
+        {
+          "observationMoment": "timeout-callback",
+          "inputEvent": {
+            "observed": true,
+            "trusted": true,
+            "key": "ArrowRight",
+            "sourceNodeId": "arcshape:A14-PARTICIPANT-000025",
+            "expectedSourceId": "arcshape:A14-PARTICIPANT-000025",
+            "sourceMatched": true
+          },
+          "completion": {
+            "observationMoment": "timeout-callback",
+            "expectedTargetId": "arcshape:A14-SOLUTION-APPROACH-000024",
+            "activeNodeId": "arcshape:A14-SOLUTION-APPROACH-000024",
+            "activeIsExplorerNode": true,
+            "previewClassPresent": false,
+            "strokeWidth": "3px",
+            "visibilityHitTest": {
+              "targetFound": true,
+              "viewportBounds": {
+                "left": 0,
+                "top": 0,
+                "right": 1920,
+                "bottom": 1080
+              },
+              "nodeRect": {
+                "left": 541.7574462890625,
+                "top": 652.783203125,
+                "right": 753.0286865234375,
+                "bottom": 751.529296875
+              },
+              "svgRect": {
+                "left": 257,
+                "top": -15145.484375,
+                "right": 1543,
+                "bottom": 1104.03125
+              },
+              "canvasBounds": {
+                "left": 257,
+                "top": 415.515625,
+                "right": 1543,
+                "bottom": 988.515625
+              },
+              "centerBounds": {
+                "left": 240,
+                "top": 53,
+                "right": 1560,
+                "bottom": 1080
+              },
+              "visibleBounds": {
+                "left": 257,
+                "top": 415.515625,
+                "right": 1543,
+                "bottom": 988.515625
+              },
+              "fullyContained": true,
+              "hitTestPoint": {
+                "x": 647.39306640625,
+                "y": 702.15625
+              },
+              "hitNodeId": "arcshape:A14-SOLUTION-APPROACH-000024",
+              "hitTestWithinTarget": true
+            },
+            "completionSatisfied": false
+          }
+        }
+      ]
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "status": "ineligible",
+      "p95Ms": null,
+      "targetMs": 150,
+      "measuredSamples": 0,
+      "warmupStatuses": {},
+      "sampleStatuses": {},
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "metric": "hover",
+      "status": "pass",
+      "p95Ms": 81,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "metric": "focus",
+      "status": "pass",
+      "p95Ms": 53,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "metric": "detail",
+      "status": "failed",
+      "p95Ms": 171,
+      "targetMs": 150,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "status": "failed",
+      "p95Ms": 208,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "status": "failed",
+      "p95Ms": 169,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "folder",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "status": "failed",
+      "p95Ms": 325,
+      "targetMs": 150,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "metric": "hover",
+      "status": "pass",
+      "p95Ms": 48.199999999953434,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "metric": "focus",
+      "status": "failed",
+      "p95Ms": null,
+      "targetMs": 100,
+      "measuredSamples": 0,
+      "warmupStatuses": {
+        "timeout": 1,
+        "unrun": 4
+      },
+      "sampleStatuses": {
+        "unrun": 100
+      },
+      "timeouts": [
+        {
+          "observationMoment": "timeout-callback",
+          "inputEvent": {
+            "observed": true,
+            "trusted": true,
+            "key": "ArrowRight",
+            "sourceNodeId": "arcshape:A14-PARTICIPANT-000025",
+            "expectedSourceId": "arcshape:A14-PARTICIPANT-000025",
+            "sourceMatched": true
+          },
+          "completion": {
+            "observationMoment": "timeout-callback",
+            "expectedTargetId": "arcshape:A14-SOLUTION-APPROACH-000024",
+            "activeNodeId": "arcshape:A14-SOLUTION-APPROACH-000024",
+            "activeIsExplorerNode": true,
+            "previewClassPresent": false,
+            "strokeWidth": "3px",
+            "visibilityHitTest": {
+              "targetFound": true,
+              "viewportBounds": {
+                "left": 0,
+                "top": 0,
+                "right": 1440,
+                "bottom": 900
+              },
+              "nodeRect": {
+                "left": 443,
+                "top": 678.765625,
+                "right": 581,
+                "bottom": 743.265625
+              },
+              "svgRect": {
+                "left": 257,
+                "top": -9640.484375,
+                "right": 1097,
+                "bottom": 973.515625
+              },
+              "canvasBounds": {
+                "left": 257,
+                "top": 415.515625,
+                "right": 1063,
+                "bottom": 973.515625
+              },
+              "centerBounds": {
+                "left": 240,
+                "top": 53,
+                "right": 1080,
+                "bottom": 900
+              },
+              "visibleBounds": {
+                "left": 257,
+                "top": 415.515625,
+                "right": 1063,
+                "bottom": 900
+              },
+              "fullyContained": true,
+              "hitTestPoint": {
+                "x": 512,
+                "y": 711.015625
+              },
+              "hitNodeId": "arcshape:A14-SOLUTION-APPROACH-000024",
+              "hitTestWithinTarget": true
+            },
+            "completionSatisfied": false
+          }
+        }
+      ]
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "offline-file",
+      "metric": "detail",
+      "status": "ineligible",
+      "p95Ms": null,
+      "targetMs": 150,
+      "measuredSamples": 0,
+      "warmupStatuses": {},
+      "sampleStatuses": {},
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "status": "pass",
+      "p95Ms": 81.29999999981374,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "status": "failed",
+      "p95Ms": null,
+      "targetMs": 100,
+      "measuredSamples": 0,
+      "warmupStatuses": {
+        "timeout": 1,
+        "unrun": 4
+      },
+      "sampleStatuses": {
+        "unrun": 100
+      },
+      "timeouts": [
+        {
+          "observationMoment": "timeout-callback",
+          "inputEvent": {
+            "observed": true,
+            "trusted": true,
+            "key": "ArrowRight",
+            "sourceNodeId": "arcshape:A14-PARTICIPANT-000025",
+            "expectedSourceId": "arcshape:A14-PARTICIPANT-000025",
+            "sourceMatched": true
+          },
+          "completion": {
+            "observationMoment": "timeout-callback",
+            "expectedTargetId": "arcshape:A14-SOLUTION-APPROACH-000024",
+            "activeNodeId": "arcshape:A14-SOLUTION-APPROACH-000024",
+            "activeIsExplorerNode": true,
+            "previewClassPresent": false,
+            "strokeWidth": "3px",
+            "visibilityHitTest": {
+              "targetFound": true,
+              "viewportBounds": {
+                "left": 0,
+                "top": 0,
+                "right": 1920,
+                "bottom": 1080
+              },
+              "nodeRect": {
+                "left": 541.7574462890625,
+                "top": 652.783203125,
+                "right": 753.0286865234375,
+                "bottom": 751.529296875
+              },
+              "svgRect": {
+                "left": 257,
+                "top": -15145.484375,
+                "right": 1543,
+                "bottom": 1104.03125
+              },
+              "canvasBounds": {
+                "left": 257,
+                "top": 415.515625,
+                "right": 1543,
+                "bottom": 988.515625
+              },
+              "centerBounds": {
+                "left": 240,
+                "top": 53,
+                "right": 1560,
+                "bottom": 1080
+              },
+              "visibleBounds": {
+                "left": 257,
+                "top": 415.515625,
+                "right": 1543,
+                "bottom": 988.515625
+              },
+              "fullyContained": true,
+              "hitTestPoint": {
+                "x": 647.39306640625,
+                "y": 702.15625
+              },
+              "hitNodeId": "arcshape:A14-SOLUTION-APPROACH-000024",
+              "hitTestWithinTarget": true
+            },
+            "completionSatisfied": false
+          }
+        }
+      ]
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "chromium",
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "status": "ineligible",
+      "p95Ms": null,
+      "targetMs": 150,
+      "measuredSamples": 0,
+      "warmupStatuses": {},
+      "sampleStatuses": {},
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "metric": "hover",
+      "status": "pass",
+      "p95Ms": 79,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "metric": "focus",
+      "status": "pass",
+      "p95Ms": 54,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "offline-file",
+      "metric": "detail",
+      "status": "failed",
+      "p95Ms": 175,
+      "targetMs": 150,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "metric": "hover",
+      "status": "failed",
+      "p95Ms": 210,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "metric": "focus",
+      "status": "failed",
+      "p95Ms": 168,
+      "targetMs": 100,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    },
+    {
+      "profile": "L",
+      "mode": "snapshot",
+      "browser": "firefox",
+      "transport": "non-root-static-http",
+      "metric": "detail",
+      "status": "failed",
+      "p95Ms": 317,
+      "targetMs": 150,
+      "measuredSamples": 100,
+      "warmupStatuses": {
+        "measured": 5
+      },
+      "sampleStatuses": {
+        "measured": 100
+      },
+      "timeouts": []
+    }
+  ],
+  "limits": [
+    "No causal before/after claim across different hosted runs.",
+    "Four focus timeouts are incomplete measurements; no focus p95 is assigned.",
+    "Four following detail interactions remain ineligible.",
+    "No product or human acceptance; raw source identity remains82454ac7."
+  ]
+}
