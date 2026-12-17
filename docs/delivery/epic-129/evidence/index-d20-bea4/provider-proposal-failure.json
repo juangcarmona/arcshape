@@ -1,0 +1,467 @@
+{
+  "message": "guide strict proposal ProductShape validation: unexpected exit 2",
+  "commands": [
+    {
+      "label": "guide version",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "--version"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 6,
+      "stdoutCapturedBytes": 6,
+      "stdoutSha256": "40b8eb4000a913a7791090535f291d3d369874162a89ef3c9e3d4e887a1b9e79",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "fixture initialize CLI-only project",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "init",
+        "--no-agents",
+        "--yes"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 1645,
+      "stdoutCapturedBytes": 1645,
+      "stdoutSha256": "df35b57e83c16c18d1c6545fd7068ce97af375954f32de0e9886b1649f37670a",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "fixture seed managed Codex and Claude capabilities",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "agents",
+        "install",
+        "--providers",
+        "codex,claude",
+        "--yes"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 59950,
+      "stdoutCapturedBytes": 59950,
+      "stdoutSha256": "a8f47938b68f26688b0ad7aafd8990a5b2f39f0fb91beb2385fd9add73aae36b",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "guide agents update dry run",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "agents",
+        "update",
+        "--providers",
+        "codex,claude",
+        "--dry-run"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 59938,
+      "stdoutCapturedBytes": 59938,
+      "stdoutSha256": "e6c0dd4f64f9f88f254058cc7c241ade4e9082921d1ef527e15959f25af03fc0",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "guide agents update apply with local edit",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "agents",
+        "update",
+        "--providers",
+        "codex,claude",
+        "--yes"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 59976,
+      "stdoutCapturedBytes": 59976,
+      "stdoutSha256": "dd0e71a4f301952d7a694fcbed649a6a47cb597727388ff0688672fa32200964",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "guide upgrade JSON dry run",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "upgrade",
+        "--dry-run",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 6153,
+      "stdoutCapturedBytes": 6153,
+      "stdoutSha256": "5adf669e77ff60e811b2ad11101fa34ec6299b77b5bcbe6980295eac82e2752f",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "guide upgrade apply",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "upgrade",
+        "--apply",
+        "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/upgrade-plan.json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 165,
+      "stdoutCapturedBytes": 165,
+      "stdoutSha256": "7bc8c2e7f0ae7b441269312a71129342eb3c979b792def937143c3c20025a9f7",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "guide upgrade repeated apply",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "upgrade",
+        "--apply",
+        "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/upgrade-plan.json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 173,
+      "stdoutCapturedBytes": 173,
+      "stdoutSha256": "1a4526baef8361e75afca8270a12b57ae3474c037666c0aa83f8e77493431cf5",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "guide upgrade rollback",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "upgrade",
+        "--rollback",
+        "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/upgrade-plan.json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 169,
+      "stdoutCapturedBytes": 169,
+      "stdoutSha256": "91ade4733762e16c47c3082dcbb49ecccb757e9cf1eb2dd7fe934df0f1dc4ed2",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "guide strict native validation",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "validate",
+        "--strict",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 4170,
+      "stdoutCapturedBytes": 4170,
+      "stdoutSha256": "a593ac53b126b52b0aaac528541bb43bf9c32e47b29b84cb32ab590d9b052271",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "guide native citation verification text",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "citations",
+        "verify",
+        "--format",
+        "text"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 123,
+      "stdoutCapturedBytes": 123,
+      "stdoutSha256": "094f9f49defeb9d08ce7a04a6371e5ce515ed12b577703bd4bab00e64b8eba7f",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "guide interactive reader build",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "site",
+        "build",
+        "--format",
+        "interactive"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/standalone-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 458,
+      "stdoutCapturedBytes": 458,
+      "stdoutSha256": "a51be3d507aa39bc38748aa2b3e664a11e95df408998a56569b0db609b97e4cb",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "fixture initialize optional-provider project",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "init",
+        "--no-agents",
+        "--yes"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/optional-provider-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 1645,
+      "stdoutCapturedBytes": 1645,
+      "stdoutSha256": "df35b57e83c16c18d1c6545fd7068ce97af375954f32de0e9886b1649f37670a",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "fixture public ProductShape inspect",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.codex/worktrees/arcshape-129-candidate/arcshape/node_modules/@prodshape/cli/dist/bin.js",
+        "inspect",
+        "FR-ARC42-DOCUMENTATION",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/optional-provider-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 876,
+      "stdoutCapturedBytes": 876,
+      "stdoutSha256": "3a949b3dcf051feea446b5432bdcea07ac89584d347685c6903325dbdd858c82",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "fixture public ProductShape cite",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.codex/worktrees/arcshape-129-candidate/arcshape/node_modules/@prodshape/cli/dist/bin.js",
+        "cite",
+        "--id",
+        "FR-ARC42-DOCUMENTATION",
+        "--digest",
+        "sha256:e798d7d5658d930d99cc1d45bfa57631503a784e31f5d02448fdd092d73f37d7"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/optional-provider-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 119,
+      "stdoutCapturedBytes": 119,
+      "stdoutSha256": "11232d41784c1d4adf458b6a7377b975c18f5900a7b9568ed306aea5639a53e3",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "guide optional strict ProductShape validation",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "validate",
+        "--strict",
+        "--citations",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/optional-provider-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 11766,
+      "stdoutCapturedBytes": 11766,
+      "stdoutSha256": "409c687636fe158bd37b8daa4afe2458afb87a3be3f22aa46126cbed2f66701c",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "guide proposal graph before validation",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "graph",
+        "--bulk",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/optional-provider-adopter",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 1080,
+      "stdoutCapturedBytes": 1080,
+      "stdoutSha256": "0c6c910822fa3ef3dd1e7b6ced568fc51123ec293ad56e08ed5dc1e1a38d0c88",
+      "stderrBytes": 0,
+      "stderrCapturedBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ]
+    },
+    {
+      "label": "guide strict proposal ProductShape validation",
+      "executable": "npm",
+      "args": [
+        "exec",
+        "--offline",
+        "--",
+        "arcshape",
+        "validate",
+        "--strict",
+        "--proposal",
+        "docs/proposals",
+        "--citations",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/guide-replay-xdHI1j/optional-provider-adopter",
+      "exitCode": 2,
+      "signal": null,
+      "stdoutBytes": 0,
+      "stdoutCapturedBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 282,
+      "stderrCapturedBytes": 282,
+      "stderrSha256": "9da4bb91ed44824e6bfe830d21e3c2bca4bd040b439d4008e835ca267330457e",
+      "acceptedExitCodes": [
+        0
+      ]
+    }
+  ]
+}

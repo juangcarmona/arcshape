@@ -73,7 +73,8 @@ receipt. The five adopter fixtures share one verified installed payload; this
 is not five independent package installations. Actual journals and preimages
 remain in the owned fixture paths recorded by the receipt.
 
-The optional ProductShape proposal replay found a circular JSON report and is
+The [optional ProductShape proposal replay](provider-proposal-failure.json) found
+a [circular JSON report](provider-proposal-failure.stderr) and is
 not a pass for this archive. Its repair and a new exact-package replay are
 required before admitting the complete adopter route. Real readers remain 0/6;
 stable publication remains held.

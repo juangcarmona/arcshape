@@ -25,6 +25,7 @@
 
 - [ ] 3.7 Replay the expanded metadata-first index/discovery/show/decision-context/impact/proposal route from the exact package containing the updated guide. Preserve bounded-output and incomplete-review states; exercise the optional-product variant only when permission and provider are present.
 - [ ] 3.8 Replay documented recovery on that package after real prepared/published child interruptions, a stale authored-source plan and a conflicting later config edit. Retain the actual journal, preimages, command logs and authored inventories; keep source review, functional evidence and final qualification distinct.
+- [x] 3.9 Preserve JSON output for combined proposal/ProductShape citation validation, including current and proposed consumer coverage. The exact installed guide exposed a self-referencing report. Sol reviewed `b67fc7d`; a public-provider regression failed before the repair, then passed, and the integrated citation suite passes 39/39. The exact repaired-package adopter replay remains task 3.7.
 
 <!-- pdac:cite id="FR-ONBOARD-REPOSITORY" digest="sha256:ad28a7a6a80b8c334af9daa92a36c929b812c654611bebe10aac9b487072ef98" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-UPGRADE" digest="sha256:8ff5c4d3e4b5392da22870524251eee992b9cd220e046c7c936577d916f8501e" -->

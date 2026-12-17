@@ -1,0 +1,5 @@
+arcshape validate: Converting circular structure to JSON
+    --> starting at object with constructor 'Object'
+    |     property 'proposalConsumers' -> object with constructor 'Array'
+    |     index 0 -> object with constructor 'Object'
+    --- property 'result' closes the circle
