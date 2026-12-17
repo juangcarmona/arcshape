@@ -18,7 +18,7 @@ The seed change supplies deterministic, schema-valid S/L workloads and manifests
 
 **Goals:** Preserve one complete, executable record of final #142 qualification rows, provenance, workloads, and evidence requirements. Each executed row must identify the exact feature-complete candidate and its environment; planned rows remain pending until actually run.
 
-**Non-Goals:** Implement architecture graph/index/browser/provider behavior, change product targets, claim performance from seed generation, or claim comprehension from automation or fewer than six real sessions. Safari/WebKit is outside the required browser matrix.
+**Non-Goals:** Implement architecture graph/index/browser/provider behavior, change product targets, claim performance from seed generation, or claim comprehension from automation or fewer than six real sessions. Safari/WebKit and macOS are outside the required browser and CI matrices.
 
 ## Decisions
 
@@ -38,48 +38,50 @@ The #133 query implementation owns additive actual traversal metrics before filt
 
 ### Platform and security matrix
 
+On 2026-12-17, the owner removed macOS from required CI and final qualification scope because hosted macOS runner capacity is not worth pursuing. This scope decision takes precedence over the earlier RT-M22/M24 plan. Those rows are `not applicable`, not passed or failed; retained macOS observations remain historical. Linux and Windows Node 22/24, the separate security row, and all other qualification targets remain unchanged.
+
 The repository CI workflow declares the following quality rows; declarations do not prove execution. The security workflow's Node 22.23.3 row remains separate.
 
-| Row | Runner | Node | Evidence to record |
-| --- | --- | --- | --- |
-| RT-L22 | `ubuntu-latest` | 22 | resolved image/kernel, exact Node, tests/build, full candidate commit |
-| RT-L24 | `ubuntu-latest` | 24 | resolved image/kernel, exact Node, tests/build, full candidate commit |
-| RT-W22 | `windows-latest` | 22 | resolved image/build, exact Node, tests/build, full candidate commit |
-| RT-W24 | `windows-latest` | 24 | resolved image/build, exact Node, tests/build, full candidate commit |
-| RT-M22 | `macos-latest` (ARM64 target) | 22 | resolved image/build and architecture, exact Node, tests/build, full candidate commit |
-| RT-M24 | `macos-latest` (ARM64 target) | 24 | resolved image/build and architecture, exact Node, tests/build, full candidate commit |
-| RT-SEC22 | security workflow runner | 22.23.3 | exact image, audit/SBOM/security result, full candidate commit |
+| Row      | Runner                                 | Node    | Evidence to record                                                                                                       |
+| -------- | -------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
+| RT-L22   | `ubuntu-latest`                        | 22      | resolved image/kernel, exact Node, tests/build, full candidate commit                                                    |
+| RT-L24   | `ubuntu-latest`                        | 24      | resolved image/kernel, exact Node, tests/build, full candidate commit                                                    |
+| RT-W22   | `windows-latest`                       | 22      | resolved image/build, exact Node, tests/build, full candidate commit                                                     |
+| RT-W24   | `windows-latest`                       | 24      | resolved image/build, exact Node, tests/build, full candidate commit                                                     |
+| RT-M22   | Not applicable by owner scope decision | —       | macOS is excluded from the required CI and final qualification matrices; historical observations are retained separately |
+| RT-M24   | Not applicable by owner scope decision | —       | macOS is excluded from the required CI and final qualification matrices; historical observations are retained separately |
+| RT-SEC22 | security workflow runner               | 22.23.3 | exact image, audit/SBOM/security result, full candidate commit                                                           |
 
-The temporary `macos-26-intel` fallback on candidate `cf93aa1c8eac7bb3da942d270bc7701e8abb6b22` is retained as a failed historical observation, not RT-M22/M24 evidence: Node 22 passed 673/694 tests and Node 24 passed 666/694, with timeouts dominating. It does not change the ARM64 qualification target or justify changing runtime limits.
+The temporary `macos-26-intel` fallback on candidate `cf93aa1c8eac7bb3da942d270bc7701e8abb6b22` is retained as a failed historical observation, not RT-M22/M24 evidence: Node 22 passed 673/694 tests and Node 24 passed 666/694, with timeouts dominating. Neither that fallback nor earlier ARM64 observations are part of the current required matrix or justify changing runtime limits.
 
 ### Performance and browser matrix
 
 The reference host must be Linux x86_64 with at least four available logical CPUs, at least 8 GiB RAM, local SSD storage, and Node 22.x. Verify and record host/image and resources; no host is accepted by assumption.
 
-| Row | Workload/environment | Required evidence |
-| --- | --- | --- |
-| PERF-REF | Linux x86_64; >=4 available logical CPUs; >=8 GiB RAM; local SSD; Node 22.x | named host/image; verified resources; exact OS/Node; S/L manifest hashes; all raw samples; cache/freshness/source/output bytes; median/p95/max |
-| WEB-CHROMIUM-INTERACTIVE-1440-FILE | Chromium; interactive folder; 1440x900; offline local `file://` | exact browser/build; source snapshot; readiness and 100 warm interaction samples; output/accessibility errors |
-| WEB-CHROMIUM-INTERACTIVE-1920-STATIC | Chromium; interactive folder; 1920x1080; static hosting below a non-root base path | exact browser/build/base path; readiness and interaction samples |
-| WEB-CHROMIUM-SNAPSHOT-1440-FILE | Chromium; single-file snapshot list and detail; 1440x900; offline local `file://` | exact browser/build; snapshot identity; list/detail readability and accessibility errors |
-| WEB-CHROMIUM-SNAPSHOT-1920-STATIC | Chromium; single-file snapshot list and detail; 1920x1080; static hosting below a non-root base path | exact browser/build/base path; snapshot identity; list/detail readability and accessibility errors |
-| WEB-FIREFOX-INTERACTIVE-1440-FILE | Firefox; interactive folder; 1440x900; offline local `file://` | exact browser/build; source snapshot; readiness and 100 warm interaction samples; output/accessibility errors |
-| WEB-FIREFOX-INTERACTIVE-1920-STATIC | Firefox; interactive folder; 1920x1080; static hosting below a non-root base path | exact browser/build/base path; readiness and interaction samples |
-| WEB-FIREFOX-SNAPSHOT-1440-FILE | Firefox; single-file snapshot list and detail; 1440x900; offline local `file://` | exact browser/build; snapshot identity; list/detail readability and accessibility errors |
-| WEB-FIREFOX-SNAPSHOT-1920-STATIC | Firefox; single-file snapshot list and detail; 1920x1080; static hosting below a non-root base path | exact browser/build/base path; snapshot identity; list/detail readability and accessibility errors |
-| WEB-SAFARI | Safari/WebKit | excluded by accepted scope; not applicable |
+| Row                                  | Workload/environment                                                                                 | Required evidence                                                                                                                              |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| PERF-REF                             | Linux x86_64; >=4 available logical CPUs; >=8 GiB RAM; local SSD; Node 22.x                          | named host/image; verified resources; exact OS/Node; S/L manifest hashes; all raw samples; cache/freshness/source/output bytes; median/p95/max |
+| WEB-CHROMIUM-INTERACTIVE-1440-FILE   | Chromium; interactive folder; 1440x900; offline local `file://`                                      | exact browser/build; source snapshot; readiness and 100 warm interaction samples; output/accessibility errors                                  |
+| WEB-CHROMIUM-INTERACTIVE-1920-STATIC | Chromium; interactive folder; 1920x1080; static hosting below a non-root base path                   | exact browser/build/base path; readiness and interaction samples                                                                               |
+| WEB-CHROMIUM-SNAPSHOT-1440-FILE      | Chromium; single-file snapshot list and detail; 1440x900; offline local `file://`                    | exact browser/build; snapshot identity; list/detail readability and accessibility errors                                                       |
+| WEB-CHROMIUM-SNAPSHOT-1920-STATIC    | Chromium; single-file snapshot list and detail; 1920x1080; static hosting below a non-root base path | exact browser/build/base path; snapshot identity; list/detail readability and accessibility errors                                             |
+| WEB-FIREFOX-INTERACTIVE-1440-FILE    | Firefox; interactive folder; 1440x900; offline local `file://`                                       | exact browser/build; source snapshot; readiness and 100 warm interaction samples; output/accessibility errors                                  |
+| WEB-FIREFOX-INTERACTIVE-1920-STATIC  | Firefox; interactive folder; 1920x1080; static hosting below a non-root base path                    | exact browser/build/base path; readiness and interaction samples                                                                               |
+| WEB-FIREFOX-SNAPSHOT-1440-FILE       | Firefox; single-file snapshot list and detail; 1440x900; offline local `file://`                     | exact browser/build; snapshot identity; list/detail readability and accessibility errors                                                       |
+| WEB-FIREFOX-SNAPSHOT-1920-STATIC     | Firefox; single-file snapshot list and detail; 1920x1080; static hosting below a non-root base path  | exact browser/build/base path; snapshot identity; list/detail readability and accessibility errors                                             |
+| WEB-SAFARI                           | Safari/WebKit                                                                                        | excluded by accepted scope; not applicable                                                                                                     |
 
 Interactive-folder and snapshot behavior are distinct output modes, and local-file and static-hosting results remain separate. Use five warmups followed by 100 warm interactions on a graph capped at 120 nodes and 300 edges. Record hover/focus, detail, and readiness separately.
 
 ### Distribution, provider, and safety matrix
 
-| Row | Case | Required evidence |
-| --- | --- | --- |
-| PKG-STANDALONE | Clean packed install without ProductShape present in resolution | archive/package identity, installed tree, author/query/citation/validation/impact/build/upgrade outcomes, provider absence assertion, scoped network log |
-| PS-0260 | ProductShape 0.26.0 integrated provider; non-default configured product root | exact package and root, authority/current/stale output, CLI and Explorer result |
-| PS-ABSENT | ProductShape absent and no required provider check requested | normal standalone behavior; absence alone is not unavailable-provider failure |
-| PS-UNAVAILABLE | A required provider check is explicitly requested but its provider is unavailable | explicit unavailable diagnostic, unchanged sources, blocked status; no silent fallback claim |
-| PS-UNSUPPORTED | Unsupported provider version | explicit unsupported result, no mutation |
+| Row            | Case                                                                              | Required evidence                                                                                                                                        |
+| -------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PKG-STANDALONE | Clean packed install without ProductShape present in resolution                   | archive/package identity, installed tree, author/query/citation/validation/impact/build/upgrade outcomes, provider absence assertion, scoped network log |
+| PS-0260        | ProductShape 0.26.0 integrated provider; non-default configured product root      | exact package and root, authority/current/stale output, CLI and Explorer result                                                                          |
+| PS-ABSENT      | ProductShape absent and no required provider check requested                      | normal standalone behavior; absence alone is not unavailable-provider failure                                                                            |
+| PS-UNAVAILABLE | A required provider check is explicitly requested but its provider is unavailable | explicit unavailable diagnostic, unchanged sources, blocked status; no silent fallback claim                                                             |
+| PS-UNSUPPORTED | Unsupported provider version                                                      | explicit unsupported result, no mutation                                                                                                                 |
 
 Standalone runtime must not auto-install dependencies or make external runtime/provider calls. Explicit publication or provider operations retain their declared separate network scope. The required provider execution uses the actual configured non-default root; absence is a normal standalone state unless a required provider check is requested.
 
