@@ -46,8 +46,12 @@ with non-empty detail content, but both the selected graph node and source
 narrative body remain below the viewport; the L ancestor-scroll gap remains
 open. Screenshot is not selected-node or narrative visibility evidence.
 
-Raw private JSON: `/home/juan/.cache/arcshape-133-context-root/ui-performance-c3-d441ec6-comparison.json`,
+Annotated private JSON: `/home/juan/.cache/arcshape-133-context-root/ui-performance-c3-d441ec6-comparison.json`,
 SHA-256 `d86cc16053ce8e379b8943daf0ca3d9091893c7b8d36eada4a1ecb432d1d660b`.
+The original run JSON was restored byte-for-byte after metadata annotation at
+`/home/juan/.cache/arcshape-133-context-root/ui-performance-c3-d441ec6-comparison.original.json`;
+its SHA-256 matches the independently recorded pre-annotation value
+`27ca9a089cbc1442805e39375ead53a9c158a1a0b8f5d39a522b9490a0a65ca8`.
 Run log, script, screenshot and focused test log paths and SHA-256 values are in
 [comparison.json](comparison.json). The focused source test log records 4 passed,
 15 filtered; it is not packed qualification. No screenshot or HTML binary is
