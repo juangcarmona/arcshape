@@ -591,8 +591,16 @@ async function runValidateAttempt(args, runtime, attempt) {
         })),
       },
     );
-    if (productCitations && proposalRequested)
-      productCitations.proposalConsumers = proposalProductReports;
+    if (productCitations && proposalRequested) {
+      // The first consumer result also supplies the report-level summary.
+      // Clone nested consumer records before attaching them to avoid a cycle.
+      productCitations = {
+        ...productCitations,
+        proposalConsumers: proposalProductReports.map(
+          ({ consumer, result }) => ({ consumer, result: { ...result } }),
+        ),
+      };
+    }
   } else {
     checks.productCitations = check(
       "not-requested",
