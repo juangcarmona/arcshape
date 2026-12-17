@@ -671,6 +671,12 @@ describe("generated publication contract", () => {
     expect(snapshotData.publication.nodes[0]).toMatchObject({
       sourceDigest: folderManifest.nodes[0].sourceDigest,
     });
+    expect(artifactUnit.sourceLink).toBeNull();
+    expect(
+      snapshotData.publication.units.find(
+        (unit) => unit.source === expectedArtifact.source,
+      ).sourceLink,
+    ).toBeNull();
 
     const server = await servePublicationRoutes(folder, snapshot);
     try {
@@ -718,6 +724,82 @@ describe("generated publication contract", () => {
     } finally {
       await server.close();
     }
+  }, 120_000);
+
+  it("publishes encoded repository source links for artifact details in both build modes", async () => {
+    const root = await createCanonicalTempDirectory(
+      "arcshape-140-source-links-",
+    );
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Source links");
+    const gitInit = spawnSync("git", ["init", "-q"], {
+      cwd: root,
+      encoding: "utf8",
+    });
+    expect(gitInit.status, gitInit.stderr).toBe(0);
+    const gitRemote = spawnSync(
+      "git",
+      ["remote", "add", "origin", "https://github.com/example/arcshape.git"],
+      { cwd: root, encoding: "utf8" },
+    );
+    expect(gitRemote.status, gitRemote.stderr).toBe(0);
+
+    const artifactPath = join(
+      root,
+      "docs/architecture/01-section-01/BLK-source links.md",
+    );
+    await writeFile(
+      artifactPath,
+      '---\nid: BLK-SOURCE-LINKS\ntype: building-block\ntitle: Source link fixture\nsummary: Verifies the authored repository source URL.\narc42-section: "01"\nstatus: current\nschema: arcshape/v1\nresponsibility: Keeps the source destination bound to its repository and ref.\n---\n\n# Source link fixture\n',
+    );
+
+    const folder = join(root, "published-folder");
+    const snapshot = join(root, "published-snapshot.html");
+    const sourceRef = "feature/reader source links";
+    buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      folder,
+      "--source-ref",
+      sourceRef,
+    ]);
+    buildSite(root, [
+      "--format",
+      "snapshot",
+      "--out",
+      snapshot,
+      "--source-ref",
+      sourceRef,
+    ]);
+
+    const sourcePath = "docs/architecture/01-section-01/BLK-source links.md";
+    const expectedSourceLink =
+      "https://github.com/example/arcshape/blob/feature%2Freader%20source%20links/docs/architecture/01-section-01/BLK-source%20links.md";
+    const folderManifest = JSON.parse(
+      await readFile(join(folder, "publication.json"), "utf8"),
+    );
+    const folderUnit = folderManifest.units.find(
+      (unit) => unit.source === sourcePath,
+    );
+    expect(folderUnit).toMatchObject({
+      key: expect.any(String),
+      sourceLink: expectedSourceLink,
+    });
+
+    const snapshotData = readSnapshotData(await readFile(snapshot, "utf8"));
+    const snapshotUnit = snapshotData.publication.units.find(
+      (unit) => unit.source === sourcePath,
+    );
+    expect(snapshotUnit).toMatchObject({
+      key: folderUnit.key,
+      sourceLink: expectedSourceLink,
+    });
+    // The old repository-relative value resolved below the generated output
+    // directory, where the authored docs file does not exist.
+    expect(folderUnit.sourceLink).not.toBe(sourcePath);
+    expect(await exists(join(folder, sourcePath))).toBe(false);
+    expect(new URL(folderUnit.sourceLink).origin).toBe("https://github.com");
   }, 120_000);
 
   it("records explicit body-free ProductShape observations and exact consumer pins", async () => {
@@ -3520,6 +3602,11 @@ async function verifyLegacyDiagramJourney(
     await playwrightExpect(artifactBody).toContainText(
       "This body belongs to the architecture source.",
     );
+    await playwrightExpect(
+      page.locator(".explorer-detail .explorer-actions a").filter({
+        hasText: "Open source",
+      }),
+    ).toHaveCount(0);
     expect(await artifactBody.evaluate((body) => body.innerHTML)).toBe(
       expectedArtifactBody,
     );

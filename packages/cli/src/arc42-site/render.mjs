@@ -394,7 +394,7 @@ function createMarked(
   return { marked, count: () => mermaidCount, nativeCount: () => nativeCount };
 }
 
-function githubSourceFileLink(sourceContext, sourceFile) {
+export function githubSourceFileLink(sourceContext, sourceFile) {
   if (!sourceContext || !sourceFile) return undefined;
   const absolutePath = resolve(sourceContext.root, ...sourceFile.split("/"));
   const relativePath = relative(sourceContext.root, absolutePath);
