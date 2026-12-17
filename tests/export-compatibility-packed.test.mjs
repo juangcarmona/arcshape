@@ -227,6 +227,70 @@ describe("packed export compatibility", () => {
         const { sandbox, publicBin, packageDirectory } = packedFixture;
         const root = join(sandbox, `packed-upgrade-${phase}`);
         await seedFixture(root, "F-CORE");
+        const git = (args) =>
+          execFileSync("git", args, {
+            cwd: root,
+            env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" },
+            stdio: ["ignore", "pipe", "pipe"],
+          });
+        const localTrackedPath = join(root, "local-adopter-notes.md");
+        const localTrackedBefore = Buffer.from(
+          "This note belongs to the adopter.\n",
+        );
+        const localTrackedDirty = Buffer.from(
+          "This note has an unsaved adopter edit.\n",
+        );
+        const localUntrackedPath = join(root, "local-untracked-note.md");
+        const localUntrackedBytes = Buffer.from(
+          "Untracked adopter note remains untouched.\n",
+        );
+        const localIgnoredPath = join(root, "local-ignored-note.md");
+        const localIgnoredBytes = Buffer.from(
+          "Ignored adopter note remains untouched.\n",
+        );
+        await writeFile(localTrackedPath, localTrackedBefore);
+        git(["init", "--quiet"]);
+        disableAutomaticGitMaintenance(git);
+        git(["config", "user.name", "ArcShape Test"]);
+        git(["config", "user.email", "test@example.invalid"]);
+        git(["add", "--all"]);
+        git(["commit", "--quiet", "-m", "seed dirty adopter fixture"]);
+        await writeFile(localTrackedPath, localTrackedDirty);
+        await writeFile(localUntrackedPath, localUntrackedBytes);
+        const excludePath = join(root, ".git/info/exclude");
+        const excludeBefore = await readFile(excludePath);
+        const excludeAfter = Buffer.concat([
+          excludeBefore,
+          Buffer.from("\n/local-ignored-note.md\n"),
+        ]);
+        await writeFile(excludePath, excludeAfter);
+        await writeFile(localIgnoredPath, localIgnoredBytes);
+        const gitHeadBefore = git(["rev-parse", "HEAD"]).toString().trim();
+        const gitIndexBefore = await readFile(join(root, ".git/index"));
+        const assertDirtyGitPreserved = async () => {
+          const status = git([
+            "status",
+            "--porcelain=v1",
+            "--untracked-files=all",
+            "--ignored=matching",
+          ]).toString();
+          expect(status).toContain(" M local-adopter-notes.md");
+          expect(status).toContain("?? local-untracked-note.md");
+          expect(status).toContain("!! local-ignored-note.md");
+          expect(git(["rev-parse", "HEAD"]).toString().trim()).toBe(
+            gitHeadBefore,
+          );
+          expect(await readFile(join(root, ".git/index"))).toEqual(
+            gitIndexBefore,
+          );
+          expect(await readFile(excludePath)).toEqual(excludeAfter);
+          expect(await readFile(localTrackedPath)).toEqual(localTrackedDirty);
+          expect(await readFile(localUntrackedPath)).toEqual(
+            localUntrackedBytes,
+          );
+          expect(await readFile(localIgnoredPath)).toEqual(localIgnoredBytes);
+        };
+        await assertDirtyGitPreserved();
         const configPath = join(root, ".arcshape/config.yaml");
         await writeFile(configPath, "schema: arcshape/v1\n# local profile\n");
         const originalConfig = await readFile(configPath);
@@ -259,10 +323,12 @@ describe("packed export compatibility", () => {
           "node_modules/",
           ".arcshape/upgrades/",
           ".arcshape/config.yaml",
+          ".git/",
         ]);
         const completeBefore = await byteInventory(root, [
           "node_modules/",
           ".arcshape/upgrades/",
+          ".git/",
         ]);
         const packageBefore = await byteInventory(packageDirectory);
         const instrumentation = await writeUpgradeCheckpointInstrumentation(
@@ -278,6 +344,7 @@ describe("packed export compatibility", () => {
         );
         const checkpoint = await waitForUpgradeCheckpoint(apply, phase);
         expect(checkpoint).toEqual({ type: "upgrade-checkpoint", phase });
+        await assertDirtyGitPreserved();
         process.stdout.write(
           `${JSON.stringify({
             event: "packed-upgrade-interruption-checkpoint",
@@ -334,7 +401,9 @@ describe("packed export compatibility", () => {
           "node_modules/",
           ".arcshape/upgrades/",
           ".arcshape/config.yaml",
+          ".git/",
         ]);
+        await assertDirtyGitPreserved();
         if (phase === "prepared")
           expect(await readFile(configPath)).toEqual(originalConfig);
         else
@@ -353,7 +422,9 @@ describe("packed export compatibility", () => {
           "node_modules/",
           ".arcshape/upgrades/",
           ".arcshape/config.yaml",
+          ".git/",
         ]);
+        await assertDirtyGitPreserved();
 
         const reapplied = await runInstalledCli(
           `plain installed CLI reapply after ${phase}`,
@@ -369,7 +440,9 @@ describe("packed export compatibility", () => {
           "node_modules/",
           ".arcshape/upgrades/",
           ".arcshape/config.yaml",
+          ".git/",
         ]);
+        await assertDirtyGitPreserved();
 
         const rolledBack = await runInstalledCli(
           `plain installed CLI rollback after ${phase}`,
@@ -385,7 +458,9 @@ describe("packed export compatibility", () => {
         await expectByteInventory(root, completeBefore, [
           "node_modules/",
           ".arcshape/upgrades/",
+          ".git/",
         ]);
+        await assertDirtyGitPreserved();
         await expectByteInventory(packageDirectory, packageBefore);
       }),
     packedUpgradeInterruptionTimeoutMs,
