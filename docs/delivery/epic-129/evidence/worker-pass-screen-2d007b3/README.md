@@ -15,10 +15,10 @@ dependencies and complete fixture manifests matched before and after the run.
 Root independently compared all 60 raw samples and recalculated the medians.
 
 | L, three samples per cell | Existing lineage | Serial complete read | Four workers |
-| --- | ---: | ---: | ---: |
-| Child wall, capture off | 1,934 ms | 2,410 ms | 2,195 ms |
-| Child wall, capture on | 2,155 ms | 2,706 ms | 2,500 ms |
-| Peak RSS, capture on | 205,588 KiB | 206,912 KiB | 283,576 KiB |
+| ------------------------- | ---------------: | -------------------: | -----------: |
+| Child wall, capture off   |         1,934 ms |             2,410 ms |     2,195 ms |
+| Child wall, capture on    |         2,155 ms |             2,706 ms |     2,500 ms |
+| Peak RSS, capture on      |      205,588 KiB |          206,912 KiB |  283,576 KiB |
 
 One and two workers were also slower. Ordinary owned-fixture checks covered
 injected reader-change retry/capture discard, stable-alias fallback and a

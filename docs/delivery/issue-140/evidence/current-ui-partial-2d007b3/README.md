@@ -21,17 +21,17 @@ health. Its pinned private original retains full geometry, graph identities,
 network observations and screenshots. This was the reviewed, frozen probe's
 first and only execution. No result or threshold was changed afterward.
 
-| Observation | Result |
-| --- | --- |
-| Readiness, S, both engines and outputs | Four single observations passed 1,500 ms. |
-| Readiness, L folder | Chromium 1,364 ms; Firefox 1,206 ms; both below 3,000 ms. |
-| Readiness, L snapshot | Chromium 4,341 ms failed 3,000 ms; Firefox 1,979 ms passed. |
-| Firefox hover | All four eligible 5-warmup/100-sample cases passed, p95 50 ms. |
-| Chromium focus | S snapshot and L folder passed; S folder p95 101.1 ms failed 100 ms. L snapshot recorded 100 valid focus samples, p95 67.4 ms; its aggregate status failed because initial readiness exceeded 3,000 ms. |
-| Chromium hover | Ineligible: the normal hover trial scrolled the inner canvas. |
-| Firefox focus | Ineligible: ordinary Tab did not produce the probe's required focus stroke. |
-| Detail | No measured samples. Chromium selected the intended detail, but post-selection geometry failed the probe predicate. Firefox setup found no eligible cap-preserving click target. |
-| Browser health | All eight cases had empty console, page, request, HTTP and external-request error lists. |
+| Observation                            | Result                                                                                                                                                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Readiness, S, both engines and outputs | Four single observations passed 1,500 ms.                                                                                                                                                               |
+| Readiness, L folder                    | Chromium 1,364 ms; Firefox 1,206 ms; both below 3,000 ms.                                                                                                                                               |
+| Readiness, L snapshot                  | Chromium 4,341 ms failed 3,000 ms; Firefox 1,979 ms passed.                                                                                                                                             |
+| Firefox hover                          | All four eligible 5-warmup/100-sample cases passed, p95 50 ms.                                                                                                                                          |
+| Chromium focus                         | S snapshot and L folder passed; S folder p95 101.1 ms failed 100 ms. L snapshot recorded 100 valid focus samples, p95 67.4 ms; its aggregate status failed because initial readiness exceeded 3,000 ms. |
+| Chromium hover                         | Ineligible: the normal hover trial scrolled the inner canvas.                                                                                                                                           |
+| Firefox focus                          | Ineligible: ordinary Tab did not produce the probe's required focus stroke.                                                                                                                             |
+| Detail                                 | No measured samples. Chromium selected the intended detail, but post-selection geometry failed the probe predicate. Firefox setup found no eligible cap-preserving click target.                        |
+| Browser health                         | All eight cases had empty console, page, request, HTTP and external-request error lists.                                                                                                                |
 
 These are eight **partial 1440×900 HTTP diagnostics**, not the complete browser
 matrix. Readiness is one observation per case, not p95. Ineligible interaction

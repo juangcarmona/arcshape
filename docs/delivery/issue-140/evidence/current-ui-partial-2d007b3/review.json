@@ -4,11 +4,7 @@
     "scope": "S/L x Chromium/Firefox x 1440x900 x interactive-folder-HTTP/self-contained-snapshot-HTTP",
     "casesPlanned": 8,
     "casesRun": 8,
-    "metrics": [
-      "hover",
-      "focus",
-      "detail"
-    ],
+    "metrics": ["hover", "focus", "detail"],
     "warmupsPerMetric": 5,
     "samplesPerMetric": 100,
     "excluded": [
@@ -267,706 +263,106 @@
         }
       ],
       "samples": [
-        [
-          60,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          36.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          74.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          93.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          56.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          106.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          84.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          85.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          88.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          42.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          57.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          58.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          66.59999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          61.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          43.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          86.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          78.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          64.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          54.29999923706055,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          38,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          62.70000076293945,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          83.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          76.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          88.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          93.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          92.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          59.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          104.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          67.29999923706055,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          85.70000076293945,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          36.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          68.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          95,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          98,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          35.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          76.09999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          74.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          67.20000076293945,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          57,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          83.29999923706055,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          58.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          86.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          91.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          88.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          57.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          57,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          82.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          46.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          68.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          107.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          67.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          56,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          81.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          56.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          60.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          56.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          71.70000076293945,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          62.79999923706055,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          82.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          74,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          54.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          101.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          68.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          65.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          73.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          67.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          53.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          54,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          65.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          65.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          93.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          83.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          111.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          75.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          54.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          102.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          88.59999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          84.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          54.20000076293945,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          100.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          74.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          90.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          53.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          54.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          69,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          58.20000076293945,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          29.899999618530273,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          73.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          69.09999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          47.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          66.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          55.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          68.09999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          59.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          79.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          40.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          77.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          70.59999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ]
+        [60, "measured", true, true, true],
+        [36.10000038146973, "measured", true, true, true],
+        [34.69999980926514, "measured", true, true, true],
+        [74.80000019073486, "measured", true, true, true],
+        [93.30000019073486, "measured", true, true, true],
+        [56.39999961853027, "measured", true, true, true],
+        [106.5, "measured", true, true, true],
+        [84.19999980926514, "measured", true, true, true],
+        [85.39999961853027, "measured", true, true, true],
+        [88.30000019073486, "measured", true, true, true],
+        [42.30000019073486, "measured", true, true, true],
+        [57.80000019073486, "measured", true, true, true],
+        [58.80000019073486, "measured", true, true, true],
+        [66.59999942779541, "measured", true, true, true],
+        [61.39999961853027, "measured", true, true, true],
+        [43.39999961853027, "measured", true, true, true],
+        [86.19999980926514, "measured", true, true, true],
+        [78.80000019073486, "measured", true, true, true],
+        [64.10000038146973, "measured", true, true, true],
+        [54.29999923706055, "measured", true, true, true],
+        [38, "measured", true, true, true],
+        [62.70000076293945, "measured", true, true, true],
+        [83.80000019073486, "measured", true, true, true],
+        [76.80000019073486, "measured", true, true, true],
+        [88.60000038146973, "measured", true, true, true],
+        [93.5, "measured", true, true, true],
+        [92.10000038146973, "measured", true, true, true],
+        [59.19999980926514, "measured", true, true, true],
+        [104.40000057220459, "measured", true, true, true],
+        [67.29999923706055, "measured", true, true, true],
+        [85.70000076293945, "measured", true, true, true],
+        [36.19999980926514, "measured", true, true, true],
+        [68.5, "measured", true, true, true],
+        [95, "measured", true, true, true],
+        [98, "measured", true, true, true],
+        [35.80000019073486, "measured", true, true, true],
+        [76.09999942779541, "measured", true, true, true],
+        [74.5, "measured", true, true, true],
+        [67.20000076293945, "measured", true, true, true],
+        [57, "measured", true, true, true],
+        [83.29999923706055, "measured", true, true, true],
+        [58.5, "measured", true, true, true],
+        [86.80000019073486, "measured", true, true, true],
+        [91.30000019073486, "measured", true, true, true],
+        [88.5, "measured", true, true, true],
+        [57.5, "measured", true, true, true],
+        [57, "measured", true, true, true],
+        [82.5, "measured", true, true, true],
+        [46.89999961853027, "measured", true, true, true],
+        [68.69999980926514, "measured", true, true, true],
+        [107.60000038146973, "measured", true, true, true],
+        [67.40000057220459, "measured", true, true, true],
+        [56, "measured", true, true, true],
+        [81.60000038146973, "measured", true, true, true],
+        [56.19999980926514, "measured", true, true, true],
+        [34.5, "measured", true, true, true],
+        [60.5, "measured", true, true, true],
+        [56.90000057220459, "measured", true, true, true],
+        [71.70000076293945, "measured", true, true, true],
+        [62.79999923706055, "measured", true, true, true],
+        [82.30000019073486, "measured", true, true, true],
+        [74, "measured", true, true, true],
+        [54.40000057220459, "measured", true, true, true],
+        [101.10000038146973, "measured", true, true, true],
+        [68.19999980926514, "measured", true, true, true],
+        [65.80000019073486, "measured", true, true, true],
+        [73.39999961853027, "measured", true, true, true],
+        [67.80000019073486, "measured", true, true, true],
+        [53.30000019073486, "measured", true, true, true],
+        [54, "measured", true, true, true],
+        [65.30000019073486, "measured", true, true, true],
+        [65.5, "measured", true, true, true],
+        [93.90000057220459, "measured", true, true, true],
+        [83.39999961853027, "measured", true, true, true],
+        [111.10000038146973, "measured", true, true, true],
+        [75.69999980926514, "measured", true, true, true],
+        [54.80000019073486, "measured", true, true, true],
+        [102.69999980926514, "measured", true, true, true],
+        [88.59999942779541, "measured", true, true, true],
+        [84.80000019073486, "measured", true, true, true],
+        [54.20000076293945, "measured", true, true, true],
+        [100.40000057220459, "measured", true, true, true],
+        [74.80000019073486, "measured", true, true, true],
+        [90.90000057220459, "measured", true, true, true],
+        [53.89999961853027, "measured", true, true, true],
+        [54.5, "measured", true, true, true],
+        [69, "measured", true, true, true],
+        [58.20000076293945, "measured", true, true, true],
+        [29.899999618530273, "measured", true, true, true],
+        [73.90000057220459, "measured", true, true, true],
+        [69.09999942779541, "measured", true, true, true],
+        [47.39999961853027, "measured", true, true, true],
+        [66.19999980926514, "measured", true, true, true],
+        [55.5, "measured", true, true, true],
+        [68.09999942779541, "measured", true, true, true],
+        [59.19999980926514, "measured", true, true, true],
+        [79.90000057220459, "measured", true, true, true],
+        [40.30000019073486, "measured", true, true, true],
+        [77.60000038146973, "measured", true, true, true],
+        [70.59999942779541, "measured", true, true, true]
       ],
       "setup": null,
       "error": null
@@ -1093,706 +489,106 @@
         }
       ],
       "samples": [
-        [
-          74.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          70.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          114.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          72,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          97.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          71.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          90.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          95.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          110.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          96.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          97.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          85.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          80.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          66.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          69.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          79,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          51.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          77.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          75.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          85.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          114,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          85.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          63.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          96.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          65.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          72.09999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          63.09999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          69.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          66.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          55.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          71.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          43.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          71.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          89.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          94.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          70.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          68.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          68.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          70.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          71.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          58.59999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          38.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          76.29999923706055,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          54.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          82.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          71.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          87.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          57.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          97.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          64.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          72.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          64.70000076293945,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          55.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          70.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          77.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          79.29999923706055,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          68.20000076293945,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          104.09999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          73.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          75.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          70.70000076293945,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          63.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          46.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          76.59999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          63.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          46.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          89.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          83.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          35,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          63.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          79.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          38.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          81.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          63.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          99.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          79.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          90.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          62.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          81.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          62,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          55.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          69.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          66.29999923706055,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          82.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          62.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          52.59999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          54.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          57.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          55.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          59,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          38.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          63.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          73.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          56.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          76,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          52.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          74.29999923706055,
-          "measured",
-          true,
-          true,
-          true
-        ]
+        [74.69999980926514, "measured", true, true, true],
+        [70.10000038146973, "measured", true, true, true],
+        [114.80000019073486, "measured", true, true, true],
+        [72, "measured", true, true, true],
+        [97.80000019073486, "measured", true, true, true],
+        [71.30000019073486, "measured", true, true, true],
+        [90.5, "measured", true, true, true],
+        [95.69999980926514, "measured", true, true, true],
+        [110.39999961853027, "measured", true, true, true],
+        [96.30000019073486, "measured", true, true, true],
+        [97.89999961853027, "measured", true, true, true],
+        [85.40000057220459, "measured", true, true, true],
+        [80.80000019073486, "measured", true, true, true],
+        [66.19999980926514, "measured", true, true, true],
+        [69.5, "measured", true, true, true],
+        [79, "measured", true, true, true],
+        [51.19999980926514, "measured", true, true, true],
+        [77.69999980926514, "measured", true, true, true],
+        [75.30000019073486, "measured", true, true, true],
+        [85.69999980926514, "measured", true, true, true],
+        [114, "measured", true, true, true],
+        [85.10000038146973, "measured", true, true, true],
+        [63.39999961853027, "measured", true, true, true],
+        [96.89999961853027, "measured", true, true, true],
+        [65.10000038146973, "measured", true, true, true],
+        [72.09999942779541, "measured", true, true, true],
+        [63.09999942779541, "measured", true, true, true],
+        [69.19999980926514, "measured", true, true, true],
+        [66.39999961853027, "measured", true, true, true],
+        [55.60000038146973, "measured", true, true, true],
+        [71.90000057220459, "measured", true, true, true],
+        [43.89999961853027, "measured", true, true, true],
+        [71.80000019073486, "measured", true, true, true],
+        [89.30000019073486, "measured", true, true, true],
+        [94.5, "measured", true, true, true],
+        [70.90000057220459, "measured", true, true, true],
+        [68.80000019073486, "measured", true, true, true],
+        [68.89999961853027, "measured", true, true, true],
+        [70.90000057220459, "measured", true, true, true],
+        [71.80000019073486, "measured", true, true, true],
+        [58.59999942779541, "measured", true, true, true],
+        [38.39999961853027, "measured", true, true, true],
+        [76.29999923706055, "measured", true, true, true],
+        [54.19999980926514, "measured", true, true, true],
+        [82.10000038146973, "measured", true, true, true],
+        [71.89999961853027, "measured", true, true, true],
+        [87.80000019073486, "measured", true, true, true],
+        [57.5, "measured", true, true, true],
+        [97.90000057220459, "measured", true, true, true],
+        [64.30000019073486, "measured", true, true, true],
+        [72.10000038146973, "measured", true, true, true],
+        [64.70000076293945, "measured", true, true, true],
+        [34.39999961853027, "measured", true, true, true],
+        [55.69999980926514, "measured", true, true, true],
+        [70.30000019073486, "measured", true, true, true],
+        [77.80000019073486, "measured", true, true, true],
+        [79.29999923706055, "measured", true, true, true],
+        [68.20000076293945, "measured", true, true, true],
+        [104.09999942779541, "measured", true, true, true],
+        [73.60000038146973, "measured", true, true, true],
+        [75.19999980926514, "measured", true, true, true],
+        [70.70000076293945, "measured", true, true, true],
+        [63.90000057220459, "measured", true, true, true],
+        [46.69999980926514, "measured", true, true, true],
+        [76.59999942779541, "measured", true, true, true],
+        [63.60000038146973, "measured", true, true, true],
+        [46.89999961853027, "measured", true, true, true],
+        [89.80000019073486, "measured", true, true, true],
+        [83.30000019073486, "measured", true, true, true],
+        [35, "measured", true, true, true],
+        [63.30000019073486, "measured", true, true, true],
+        [79.39999961853027, "measured", true, true, true],
+        [38.10000038146973, "measured", true, true, true],
+        [81.10000038146973, "measured", true, true, true],
+        [63.90000057220459, "measured", true, true, true],
+        [99.80000019073486, "measured", true, true, true],
+        [79.40000057220459, "measured", true, true, true],
+        [90.30000019073486, "measured", true, true, true],
+        [33.5, "measured", true, true, true],
+        [62.30000019073486, "measured", true, true, true],
+        [81.5, "measured", true, true, true],
+        [62, "measured", true, true, true],
+        [55.90000057220459, "measured", true, true, true],
+        [69.80000019073486, "measured", true, true, true],
+        [66.29999923706055, "measured", true, true, true],
+        [82.40000057220459, "measured", true, true, true],
+        [62.10000038146973, "measured", true, true, true],
+        [52.59999942779541, "measured", true, true, true],
+        [54.19999980926514, "measured", true, true, true],
+        [33.39999961853027, "measured", true, true, true],
+        [57.80000019073486, "measured", true, true, true],
+        [55.39999961853027, "measured", true, true, true],
+        [59, "measured", true, true, true],
+        [38.89999961853027, "measured", true, true, true],
+        [63.19999980926514, "measured", true, true, true],
+        [73.40000057220459, "measured", true, true, true],
+        [56.60000038146973, "measured", true, true, true],
+        [76, "measured", true, true, true],
+        [52.10000038146973, "measured", true, true, true],
+        [74.29999923706055, "measured", true, true, true]
       ],
       "setup": null,
       "error": null
@@ -1888,706 +684,106 @@
         }
       ],
       "samples": [
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          48,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          48,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          48,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          51,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          51,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ]
+        [34, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [48, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [48, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [48, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [51, "measured", true, true, true],
+        [51, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true]
       ],
       "setup": null,
       "error": null
@@ -2696,706 +892,106 @@
         }
       ],
       "samples": [
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          48,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          48,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          48,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          35,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ]
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [48, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [48, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [48, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [35, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true]
       ],
       "setup": null,
       "error": null
@@ -3535,706 +1131,106 @@
         }
       ],
       "samples": [
-        [
-          33.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          60.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          45.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          47.70000076293945,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          45,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          35.09999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          51,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          46.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          63.70000076293945,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          51.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          75,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          56.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          68.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          54.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          48.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          46.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          52.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33.79999923706055,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          54.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          56.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          37.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          62.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          41,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          47.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          35.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          35.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          74.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          51.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          60.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          43.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          41.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          48.09999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          36.09999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          37.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          42.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          43.09999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          54.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          35.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          56.09999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          39.59999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          47.29999923706055,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          57.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          70.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          58,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          58.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          51.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          51,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          46.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          59.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          55.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          35.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          44,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          55.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          35.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          59.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          62.09999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          52.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          53.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          60.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          37.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          62,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          62.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          52.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          61.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          60.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          53.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          75.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          52,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          37.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          56.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          61.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          56.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          60.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          54.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          56.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          64.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          61.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          67.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          52.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          60.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          52.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          41.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          61.59999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          80,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          56.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          51.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          38.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          61.79999923706055,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          52,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          58.59999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          55,
-          "measured",
-          true,
-          true,
-          true
-        ]
+        [33.89999961853027, "measured", true, true, true],
+        [60.69999980926514, "measured", true, true, true],
+        [45.90000057220459, "measured", true, true, true],
+        [47.70000076293945, "measured", true, true, true],
+        [45, "measured", true, true, true],
+        [35.09999942779541, "measured", true, true, true],
+        [51, "measured", true, true, true],
+        [46.39999961853027, "measured", true, true, true],
+        [63.70000076293945, "measured", true, true, true],
+        [51.69999980926514, "measured", true, true, true],
+        [75, "measured", true, true, true],
+        [56.19999980926514, "measured", true, true, true],
+        [68.60000038146973, "measured", true, true, true],
+        [54.5, "measured", true, true, true],
+        [48.69999980926514, "measured", true, true, true],
+        [46.60000038146973, "measured", true, true, true],
+        [52.10000038146973, "measured", true, true, true],
+        [33.79999923706055, "measured", true, true, true],
+        [54.39999961853027, "measured", true, true, true],
+        [56.19999980926514, "measured", true, true, true],
+        [37.39999961853027, "measured", true, true, true],
+        [62.30000019073486, "measured", true, true, true],
+        [41, "measured", true, true, true],
+        [47.89999961853027, "measured", true, true, true],
+        [35.89999961853027, "measured", true, true, true],
+        [35.69999980926514, "measured", true, true, true],
+        [74.89999961853027, "measured", true, true, true],
+        [51.5, "measured", true, true, true],
+        [60.80000019073486, "measured", true, true, true],
+        [34.39999961853027, "measured", true, true, true],
+        [43.89999961853027, "measured", true, true, true],
+        [41.69999980926514, "measured", true, true, true],
+        [48.09999942779541, "measured", true, true, true],
+        [36.09999942779541, "measured", true, true, true],
+        [37.39999961853027, "measured", true, true, true],
+        [42.39999961853027, "measured", true, true, true],
+        [43.09999942779541, "measured", true, true, true],
+        [33.69999980926514, "measured", true, true, true],
+        [54.5, "measured", true, true, true],
+        [35.40000057220459, "measured", true, true, true],
+        [50.90000057220459, "measured", true, true, true],
+        [56.09999942779541, "measured", true, true, true],
+        [39.59999942779541, "measured", true, true, true],
+        [34.60000038146973, "measured", true, true, true],
+        [47.29999923706055, "measured", true, true, true],
+        [57.60000038146973, "measured", true, true, true],
+        [70.19999980926514, "measured", true, true, true],
+        [58, "measured", true, true, true],
+        [58.30000019073486, "measured", true, true, true],
+        [51.39999961853027, "measured", true, true, true],
+        [51, "measured", true, true, true],
+        [46.89999961853027, "measured", true, true, true],
+        [34.69999980926514, "measured", true, true, true],
+        [59.80000019073486, "measured", true, true, true],
+        [55.39999961853027, "measured", true, true, true],
+        [35.80000019073486, "measured", true, true, true],
+        [44, "measured", true, true, true],
+        [55.5, "measured", true, true, true],
+        [35.90000057220459, "measured", true, true, true],
+        [59.40000057220459, "measured", true, true, true],
+        [62.09999942779541, "measured", true, true, true],
+        [52.5, "measured", true, true, true],
+        [53.69999980926514, "measured", true, true, true],
+        [50.5, "measured", true, true, true],
+        [60.80000019073486, "measured", true, true, true],
+        [37.10000038146973, "measured", true, true, true],
+        [62, "measured", true, true, true],
+        [50.19999980926514, "measured", true, true, true],
+        [62.19999980926514, "measured", true, true, true],
+        [52.5, "measured", true, true, true],
+        [61.69999980926514, "measured", true, true, true],
+        [60.90000057220459, "measured", true, true, true],
+        [53.90000057220459, "measured", true, true, true],
+        [75.69999980926514, "measured", true, true, true],
+        [52, "measured", true, true, true],
+        [37.5, "measured", true, true, true],
+        [56.89999961853027, "measured", true, true, true],
+        [61.5, "measured", true, true, true],
+        [56.5, "measured", true, true, true],
+        [60.19999980926514, "measured", true, true, true],
+        [54.89999961853027, "measured", true, true, true],
+        [56.69999980926514, "measured", true, true, true],
+        [33.89999961853027, "measured", true, true, true],
+        [64.80000019073486, "measured", true, true, true],
+        [61.80000019073486, "measured", true, true, true],
+        [67.60000038146973, "measured", true, true, true],
+        [52.60000038146973, "measured", true, true, true],
+        [60.39999961853027, "measured", true, true, true],
+        [52.19999980926514, "measured", true, true, true],
+        [34.69999980926514, "measured", true, true, true],
+        [41.69999980926514, "measured", true, true, true],
+        [61.59999942779541, "measured", true, true, true],
+        [80, "measured", true, true, true],
+        [56.19999980926514, "measured", true, true, true],
+        [51.60000038146973, "measured", true, true, true],
+        [38.69999980926514, "measured", true, true, true],
+        [61.79999923706055, "measured", true, true, true],
+        [52, "measured", true, true, true],
+        [58.59999942779541, "measured", true, true, true],
+        [55, "measured", true, true, true]
       ],
       "setup": null,
       "error": null
@@ -4361,706 +1357,106 @@
         }
       ],
       "samples": [
-        [
-          56.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          63.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          58.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          43,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          60.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          55.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          37.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          48.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          67.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          51.79999923706055,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          48.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          48,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          73,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          52.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          42.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          36,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          57.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          63.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          54.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          46.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          36.09999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          37.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          46.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          55.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          38.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          54.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          35,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          45.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          47.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          39.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          55.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          56.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          47.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          59.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          60.20000076293945,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          39.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          38.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          44.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          56.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          53.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          53.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          52.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          56.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          36.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          55.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          43.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49.20000076293945,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          60.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          57.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          69.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          37.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          46.59999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          47,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          45.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          55.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          48.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          54.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          53.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          55.59999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          57.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          45.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          55.09999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          52.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          35.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          54.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          73.39999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          77.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          39.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          42.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          46.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          56.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          52.89999961853027,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          39.09999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33.5,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          40.19999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          70.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          45.10000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          36.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          36.90000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          51.70000076293945,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          39.29999923706055,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          59.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          52.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          45.30000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          43,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          39.59999942779541,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          41.60000038146973,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50.40000057220459,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          36.29999923706055,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          61.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49.69999980926514,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          40.80000019073486,
-          "measured",
-          true,
-          true,
-          true
-        ]
+        [56.60000038146973, "measured", true, true, true],
+        [63.19999980926514, "measured", true, true, true],
+        [58.80000019073486, "measured", true, true, true],
+        [43, "measured", true, true, true],
+        [60.80000019073486, "measured", true, true, true],
+        [55.80000019073486, "measured", true, true, true],
+        [37.80000019073486, "measured", true, true, true],
+        [48.30000019073486, "measured", true, true, true],
+        [67.39999961853027, "measured", true, true, true],
+        [51.79999923706055, "measured", true, true, true],
+        [48.30000019073486, "measured", true, true, true],
+        [48, "measured", true, true, true],
+        [73, "measured", true, true, true],
+        [52.60000038146973, "measured", true, true, true],
+        [42.80000019073486, "measured", true, true, true],
+        [36, "measured", true, true, true],
+        [57.80000019073486, "measured", true, true, true],
+        [63.19999980926514, "measured", true, true, true],
+        [54.40000057220459, "measured", true, true, true],
+        [46.40000057220459, "measured", true, true, true],
+        [36.09999942779541, "measured", true, true, true],
+        [37.19999980926514, "measured", true, true, true],
+        [46.5, "measured", true, true, true],
+        [34.10000038146973, "measured", true, true, true],
+        [55.30000019073486, "measured", true, true, true],
+        [38.60000038146973, "measured", true, true, true],
+        [54.80000019073486, "measured", true, true, true],
+        [35, "measured", true, true, true],
+        [45.19999980926514, "measured", true, true, true],
+        [47.40000057220459, "measured", true, true, true],
+        [39.69999980926514, "measured", true, true, true],
+        [49.80000019073486, "measured", true, true, true],
+        [55.69999980926514, "measured", true, true, true],
+        [56.69999980926514, "measured", true, true, true],
+        [47.80000019073486, "measured", true, true, true],
+        [59.40000057220459, "measured", true, true, true],
+        [60.20000076293945, "measured", true, true, true],
+        [39.19999980926514, "measured", true, true, true],
+        [38.30000019073486, "measured", true, true, true],
+        [44.60000038146973, "measured", true, true, true],
+        [56.69999980926514, "measured", true, true, true],
+        [53.60000038146973, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [53.39999961853027, "measured", true, true, true],
+        [52.69999980926514, "measured", true, true, true],
+        [56.5, "measured", true, true, true],
+        [33.89999961853027, "measured", true, true, true],
+        [36.90000057220459, "measured", true, true, true],
+        [55.39999961853027, "measured", true, true, true],
+        [43.5, "measured", true, true, true],
+        [49.20000076293945, "measured", true, true, true],
+        [60.39999961853027, "measured", true, true, true],
+        [57.60000038146973, "measured", true, true, true],
+        [69.90000057220459, "measured", true, true, true],
+        [31.5, "measured", true, true, true],
+        [37.30000019073486, "measured", true, true, true],
+        [46.59999942779541, "measured", true, true, true],
+        [47, "measured", true, true, true],
+        [45.89999961853027, "measured", true, true, true],
+        [55.40000057220459, "measured", true, true, true],
+        [48.30000019073486, "measured", true, true, true],
+        [54.10000038146973, "measured", true, true, true],
+        [53.89999961853027, "measured", true, true, true],
+        [55.59999942779541, "measured", true, true, true],
+        [49.30000019073486, "measured", true, true, true],
+        [57.40000057220459, "measured", true, true, true],
+        [45.10000038146973, "measured", true, true, true],
+        [55.09999942779541, "measured", true, true, true],
+        [52.80000019073486, "measured", true, true, true],
+        [35.69999980926514, "measured", true, true, true],
+        [54.19999980926514, "measured", true, true, true],
+        [73.39999961853027, "measured", true, true, true],
+        [77.5, "measured", true, true, true],
+        [39.30000019073486, "measured", true, true, true],
+        [42.60000038146973, "measured", true, true, true],
+        [46.30000019073486, "measured", true, true, true],
+        [56.69999980926514, "measured", true, true, true],
+        [34.30000019073486, "measured", true, true, true],
+        [52.89999961853027, "measured", true, true, true],
+        [39.09999942779541, "measured", true, true, true],
+        [33.5, "measured", true, true, true],
+        [40.19999980926514, "measured", true, true, true],
+        [70.30000019073486, "measured", true, true, true],
+        [45.10000038146973, "measured", true, true, true],
+        [36.60000038146973, "measured", true, true, true],
+        [36.90000057220459, "measured", true, true, true],
+        [51.70000076293945, "measured", true, true, true],
+        [39.29999923706055, "measured", true, true, true],
+        [59.40000057220459, "measured", true, true, true],
+        [52.80000019073486, "measured", true, true, true],
+        [45.30000019073486, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [43, "measured", true, true, true],
+        [39.59999942779541, "measured", true, true, true],
+        [41.60000038146973, "measured", true, true, true],
+        [50.40000057220459, "measured", true, true, true],
+        [36.29999923706055, "measured", true, true, true],
+        [61.69999980926514, "measured", true, true, true],
+        [49.69999980926514, "measured", true, true, true],
+        [40.80000019073486, "measured", true, true, true]
       ],
       "setup": null,
       "error": null
@@ -5156,706 +1552,106 @@
         }
       ],
       "samples": [
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          47,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          48,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          52,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ]
+        [49, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [47, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [48, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [52, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [34, "measured", true, true, true]
       ],
       "setup": null,
       "error": null
@@ -5964,706 +1760,106 @@
         }
       ],
       "samples": [
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          51,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          48,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          31,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          48,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          50,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          49,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          33,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          32,
-          "measured",
-          true,
-          true,
-          true
-        ],
-        [
-          34,
-          "measured",
-          true,
-          true,
-          true
-        ]
+        [34, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [51, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [48, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [34, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [31, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [48, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [50, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [49, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [33, "measured", true, true, true],
+        [32, "measured", true, true, true],
+        [34, "measured", true, true, true]
       ],
       "setup": null,
       "error": null
