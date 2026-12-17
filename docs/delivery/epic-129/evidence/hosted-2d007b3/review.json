@@ -1,0 +1,194 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "reviewedHead": "2d007b3a4b1e7d52c8666ff0b171f5c67ddeed91",
+  "pullRequest": 155,
+  "merge": "b04f62b0b8d7f4fd5091c0cd9751e0c2c72c1def",
+  "reviewedAndMergedTree": "9e2ab6a9566739602239473b184fa78ff31ffac5",
+  "checkoutTreeBinding": {
+    "sha": "ebfb2627e44ee9377ea6fff38c4e299911f38bfa",
+    "tree": "9e2ab6a9566739602239473b184fa78ff31ffac5"
+  },
+  "ci": "https://github.com/juangcarmona/arcshape/actions/runs/49958805249",
+  "runtime": [
+    {
+      "row": "RT-L22",
+      "job": 153988627190,
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49958805249/job/153988627190",
+      "state": "success",
+      "operatingSystem": ["Ubuntu", "26.04.1", "LTS"],
+      "runnerImage": [
+        "Image: ubuntu-26.04",
+        "Version: 20261129.15.1",
+        "Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md",
+        "Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15"
+      ],
+      "node": "v22.23.5",
+      "npm": "10.9.9",
+      "checkout": "ebfb2627e44ee9377ea6fff38c4e299911f38bfa",
+      "testSummaries": [
+        " Test Files  62 passed (62)",
+        "      Tests  724 passed (724)",
+        "   Duration  460.60s (transform 2.44s, setup 0ms, import 15.29s, tests 887.71s, environment 6ms)"
+      ],
+      "build": "success",
+      "kernelOrBuildCaveat": "Runner image/OS metadata is retained; no additional uname probe was added to the hosted job."
+    },
+    {
+      "row": "RT-L24",
+      "job": 153988626712,
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49958805249/job/153988626712",
+      "state": "success",
+      "operatingSystem": ["Ubuntu", "26.04.1", "LTS"],
+      "runnerImage": [
+        "Image: ubuntu-26.04",
+        "Version: 20261129.15.1",
+        "Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md",
+        "Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15"
+      ],
+      "node": "v24.22.3",
+      "npm": "11.19.1",
+      "checkout": "ebfb2627e44ee9377ea6fff38c4e299911f38bfa",
+      "testSummaries": [
+        " Test Files  62 passed (62)",
+        "      Tests  724 passed (724)",
+        "   Duration  580.20s (transform 2.49s, setup 0ms, import 17.75s, tests 1119.44s, environment 9ms)"
+      ],
+      "build": "success",
+      "kernelOrBuildCaveat": "Runner image/OS metadata is retained; no additional uname probe was added to the hosted job."
+    },
+    {
+      "row": "RT-W22",
+      "job": 153988627249,
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49958805249/job/153988627249",
+      "state": "success",
+      "operatingSystem": [
+        "Microsoft Windows Server 2025",
+        "10.0.26100",
+        "Datacenter"
+      ],
+      "runnerImage": [
+        "Image: windows-2025-vs2026",
+        "Version: 20261213.340.1",
+        "Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261213.340/images/windows/Windows2025-VS2026-Readme.md",
+        "Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261213.340"
+      ],
+      "node": "v22.24.0",
+      "npm": "10.9.9",
+      "checkout": "ebfb2627e44ee9377ea6fff38c4e299911f38bfa",
+      "testSummaries": [
+        " Test Files  2 passed (2)",
+        "      Tests  7 passed | 120 skipped (127)",
+        "   Duration  5.44s (transform 372ms, setup 0ms, import 624ms, tests 4.51s, environment 0ms)",
+        " Test Files  1 passed (1)",
+        "      Tests  19 passed (19)",
+        "   Duration  643.11s (transform 80ms, setup 0ms, import 108ms, tests 642.84s, environment 0ms)",
+        " Test Files  59 passed | 2 skipped (61)",
+        "      Tests  691 passed | 14 skipped (705)",
+        "   Duration  668.26s (transform 3.79s, setup 0ms, import 23.45s, tests 1280.48s, environment 8ms)"
+      ],
+      "build": "success",
+      "kernelOrBuildCaveat": "Runner image/OS metadata is retained; no additional uname probe was added to the hosted job."
+    },
+    {
+      "row": "RT-W24",
+      "job": 153988627164,
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49958805249/job/153988627164",
+      "state": "success",
+      "operatingSystem": [
+        "Microsoft Windows Server 2025",
+        "10.0.26100",
+        "Datacenter"
+      ],
+      "runnerImage": [
+        "Image: windows-2025-vs2026",
+        "Version: 20261207.335.1",
+        "Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261207.335/images/windows/Windows2025-VS2026-Readme.md",
+        "Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261207.335"
+      ],
+      "node": "v24.23.0",
+      "npm": "11.21.3",
+      "checkout": "ebfb2627e44ee9377ea6fff38c4e299911f38bfa",
+      "testSummaries": [
+        " Test Files  2 passed (2)",
+        "      Tests  7 passed | 120 skipped (127)",
+        "   Duration  7.22s (transform 490ms, setup 0ms, import 752ms, tests 6.16s, environment 0ms)",
+        " Test Files  1 passed (1)",
+        "      Tests  19 passed (19)",
+        "   Duration  536.37s (transform 60ms, setup 0ms, import 87ms, tests 536.14s, environment 0ms)",
+        " Test Files  59 passed | 2 skipped (61)",
+        "      Tests  691 passed | 14 skipped (705)",
+        "   Duration  537.36s (transform 2.76s, setup 0ms, import 16.90s, tests 1031.35s, environment 6ms)"
+      ],
+      "build": "success",
+      "kernelOrBuildCaveat": "Runner image/OS metadata is retained; no additional uname probe was added to the hosted job."
+    },
+    {
+      "row": "RT-M22",
+      "job": 153988627218,
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49958805249/job/153988627218",
+      "state": "success",
+      "operatingSystem": ["macOS", "26.7.3", "25G342"],
+      "runnerImage": [
+        "Image: macos-26-arm64",
+        "Version: 20261215.0569.1",
+        "Included Software: https://github.com/actions/runner-images/blob/macos-26-arm64/20261215.0569/images/macos/macos-26-arm64-Readme.md",
+        "Image Release: https://github.com/actions/runner-images/releases/tag/macos-26-arm64%2F20261215.0569"
+      ],
+      "node": "v22.24.0",
+      "npm": "10.9.9",
+      "checkout": "ebfb2627e44ee9377ea6fff38c4e299911f38bfa",
+      "testSummaries": [
+        " Test Files  62 passed (62)",
+        "      Tests  724 passed (724)",
+        "   Duration  807.03s (transform 4.23s, setup 0ms, import 23.03s, tests 1563.52s, environment 8ms)"
+      ],
+      "build": "success",
+      "kernelOrBuildCaveat": "Runner image/OS metadata is retained; no additional uname probe was added to the hosted job."
+    },
+    {
+      "row": "RT-M24",
+      "job": 153988627271,
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/49958805249/job/153988627271",
+      "state": "success",
+      "operatingSystem": ["macOS", "26.7.3", "25G342"],
+      "runnerImage": [
+        "Image: macos-26-arm64",
+        "Version: 20261215.0569.1",
+        "Included Software: https://github.com/actions/runner-images/blob/macos-26-arm64/20261215.0569/images/macos/macos-26-arm64-Readme.md",
+        "Image Release: https://github.com/actions/runner-images/releases/tag/macos-26-arm64%2F20261215.0569"
+      ],
+      "node": "v24.24.0",
+      "npm": "11.21.3",
+      "checkout": "ebfb2627e44ee9377ea6fff38c4e299911f38bfa",
+      "testSummaries": [
+        " Test Files  62 passed (62)",
+        "      Tests  724 passed (724)",
+        "   Duration  756.04s (transform 3.81s, setup 0ms, import 23.98s, tests 1470.11s, environment 9ms)"
+      ],
+      "build": "success",
+      "kernelOrBuildCaveat": "Runner image/OS metadata is retained; no additional uname probe was added to the hosted job."
+    }
+  ],
+  "security": {
+    "run": 49958805270,
+    "node": "22.23.3",
+    "npm": "10.9.9",
+    "image": "ubuntu-26.04",
+    "imageVersion": "20261129.15.1",
+    "auditJob": 153988627266,
+    "secretsJob": 153988627310,
+    "sbomLicenseJob": 153988626915,
+    "outcome": "success"
+  },
+  "limits": "Current PR-source CI and immutable tree binding only. This is separate from pending post-merge workflows, installed-candidate matrix, performance, real readers and stable publication. Seven early Windows regressions repeat cases;14 ordinary skips remain declared.",
+  "publication": {
+    "releaseRun": 49962223291,
+    "publisherJob": 154000086599,
+    "publisherOutcome": "skipped",
+    "versionPackagesPR": 146,
+    "held": true
+  }
+}

@@ -97,7 +97,7 @@ Build the derived index from an absent cache in ten independent runs, recording 
 
 ### Initial execution status
 
-Every execution row in this matrix is `planned`/unrun at handoff. No platform, performance, browser, provider, packed-install, safety, network-scope, or human-reader result is asserted here. Final qualification requires the complete matrix to be accounted for; an omitted, blocked, failed, or unrun required row cannot be reported as qualification success.
+Every execution row was `planned`/unrun at the original planning handoff. The current [candidate accounting report](../../../docs/delivery/epic-129/qualification-accounting.md) records later evidence and explicit outstanding rows, preserving source/package boundaries. This design itself asserts no execution result. Final qualification requires the complete matrix to be accounted for; an omitted, blocked, failed, or unrun required row cannot be reported as qualification success.
 
 ## Risks / Trade-offs
 

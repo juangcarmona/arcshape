@@ -2,15 +2,18 @@
 title: Architecture artifacts delivery progress
 epic: 129
 status: partial
+observed-at: 2026-12-17T02:56:30Z
 ---
 
 # Architecture artifacts delivery
 
-**Six of fifteen children are closed:** #130, #131, #134, #135, #136 and #138.
+**Seven of fifteen children are closed:** #130, #131, #132, #134, #135, #136 and #138.
 [PR #151](https://github.com/juangcarmona/arcshape/pull/151),
 [#152](https://github.com/juangcarmona/arcshape/pull/152) and
 [#153](https://github.com/juangcarmona/arcshape/pull/153) merged as `99f4dad`,
 `b4b03b8` and `e7e88a7`; their merge trees equal their reviewed heads.
+[#154](https://github.com/juangcarmona/arcshape/pull/154) is also merged as
+`4213c4f`, with all required checks and six post-merge platform jobs passed.
 #148–#150 are superseded. Version Packages #146 remains held.
 
 The merged implementation provides granular arc42 artifacts, typed relations,
@@ -34,20 +37,42 @@ The Explorer has overview tiles, relationship controls, keyboard/touch navigatio
 and on-demand details. [Earlier readability captures](../issue-140/evidence/graph-readability-808065a/review.json)
 and the [installed 10,000-artifact browser sample](../issue-139/evidence/large-selected-c1fa369/review.json)
 retain their exact source and execution limits. Safari/WebKit is excluded.
-[The newer exact-package guide replay](evidence/packed-5e12-guide/README.md)
-passes standalone, dirty flat upgrade, optional public-provider and focused
-Chromium/Firefox commands, but its captures exposed a selected-node visibility
-bug. The repair belongs to this follow-up, along with removal of repeated
-relation-metadata work from queries; neither inherits timing qualification from
-that older package.
+[The current installed candidate](evidence/focused-review-880-cb9/README.md)
+passes standalone recovery, the 19-command guide/provider route and four
+Chromium/Firefox desktop journeys. It preserves current/proposed product pins
+and later user edits. Earlier captures exposed a selected-node visibility bug;
+#154 repairs it and the current installed journeys verify selected nodes remain
+inside their canvas and viewport.
 
-Functional acceptance includes #132 7/8, #133 8/9, #137 6/7, #76 7/8,
-#139 7/8, #140 6/8 and #141 6/7. The final cross-feature qualification remains
-open. At this checkpoint, the full frozen S/L CLI measurement is still running:
-all nine completed required query rows miss their latency targets. S p95 spans
-1.05–1.32 seconds; the completed required L rows span 6.52–6.78 seconds. These
-shared-host observations are failures to meet the targets, not a speed claim.
-The remaining samples, browser timings and final candidate evidence stay open.
+[#155](https://github.com/juangcarmona/arcshape/pull/155) is merged as `b04f62b`,
+with all 11 required checks and six platform jobs passed. Sol reviewed its
+index scheduling, Explorer lookup reuse, short adopter guide and optional-proposal
+JSON repair. Reviewed and merged trees match. Post-merge platform jobs are
+running separately; publisher job154000086599 is skipped. No implementation PR
+is open at this checkpoint; stable #146 remains held.
+
+The Explorer includes relationship-family/source controls and neighborhood/grid
+layouts. The [current composition capture](evidence/focused-review-880-cb9/chromium-fcore-toolbar-authored-composition-1920x1080.png)
+shows the filtered graph.
+
+Index construction p95 is **S1.76s/L10.46s**, below **3s/15s**.
+The [measurement](evidence/index-d20-bea4/README.md) applies to the
+[unchanged loaded index component](evidence/focused-review-880-cb9/index-component-binding.json),
+not a fresh whole-package protocol. This completes #132 AC7 after reviewed integration, required CI and merge;
+#132 is closed. Current installed recovery/adoption receipts also complete
+#143 AC4/5. These results do not qualify the remaining release criterion.
+
+The historical [full S/L CLI run](evidence/performance-c2e-5e12/README.md)
+**finished and missed all 12 targets**. Raw samples, shared-host overlap and
+bounded-context omissions remain visible. The older partial browser timing
+probe also contains misses and incomplete Firefox interactions; it does not
+qualify the new shell. Query/UI latency and final integration remain open.
+
+Functional acceptance is #132 **8/8**, #133 **8/9**, #137 **6/7**, #76 **7/8**,
+#139 **7/8**, #140 **6/8**, #141 **6/7**, #142 **1/8**, #143 **6/7** after PR155 merges.
+The [21-row accounting report](qualification-accounting.md) separates actual
+results, partial observations and outstanding evidence without inventing
+a larger cross-product test matrix. Its public #142 checkpoint completes AC4 reporting only.
 
 Real reader sessions remain **0/6** and gate stable publication. Source review,
 functional tests, CI, merge, qualification and release are separate states.
