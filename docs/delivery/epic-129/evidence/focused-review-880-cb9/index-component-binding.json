@@ -1,0 +1,143 @@
+{
+  "status": "all-loaded-file-bytes-identical-to-measured-package-installation",
+  "measuredArchive": "bea4a26a1533d913ddab54bfff1579306cfa1f92590ad1db890330f2f4fc4b3a",
+  "currentArchive": "cb9d2c18c6e04cdc08ee480f6c8dd58f76183bb0e1546e552d0528ceef85e13b",
+  "method": "Actual current installed index on retained canonical S fixture, Node loader delegates unchanged nextLoad and records URLs; no timing claim. Every loaded file compared byte for byte with measured installation, including external dependencies. Changed shell/validation modules were not loaded.",
+  "node": "v22.22.1",
+  "loaderSha256": "4045731cb7a0ad61432d5e919392d6840cbc8db56ad829281ceb1361daafd505",
+  "traceSha256": "5976f85fab4997fb6dd71cf989ea82c4b21dd9a8afccfb519ec58782a0aeb076",
+  "files": [
+    {
+      "path": "@arcshape/cli/src/bin/arcshape.mjs",
+      "sha256": "1874d64688cf3857b9e1d10d0b9cba53c337608101eff7d406479a25b89067f9"
+    },
+    {
+      "path": "@arcshape/cli/src/architecture-artifacts/graph-core.mjs",
+      "sha256": "4cbb878a2fff338cd0467c5a7cd79a5a4088ed124b268221b32c264840b7fe60"
+    },
+    {
+      "path": "@arcshape/cli/src/architecture-artifacts/index.mjs",
+      "sha256": "36e47c1bb7263c73f604ba98eff2ab7554fa359a3312868a4875ea6767d005da"
+    },
+    {
+      "path": "@arcshape/cli/src/architecture-artifacts/citations/digest-v1.mjs",
+      "sha256": "ff65374b727ffe8776707c42b2b83715b0a446aa2e52e1e72fc269dc4330ab9f"
+    },
+    {
+      "path": "@arcshape/cli/src/architecture-artifacts/source-exclusions.mjs",
+      "sha256": "1091b9ae3c782af42f75af8c9717e5cd8dc50266cfbab7f62534463a1650a6a0"
+    },
+    {
+      "path": "@arcshape/cli/src/architecture-artifacts/verified-source-capture.mjs",
+      "sha256": "b73856a1cf23cd621e5a723346e61be28a063d14008f04acfd70367ed734cf38"
+    },
+    {
+      "path": "js-yaml/dist/js-yaml.mjs",
+      "sha256": "2ed2785988d4737fa33bcf4330be3a7b88d0da7b1fd534e9811cc48313ba0f6e"
+    },
+    {
+      "path": "@arcshape/cli/src/architecture-artifacts/evidence/digest.mjs",
+      "sha256": "fa4455f55a2335d6d5c90bcfa49968543a031cd77698ec106fb721ca6755b07e"
+    },
+    {
+      "path": "@arcshape/cli/src/architecture-artifacts/registry.mjs",
+      "sha256": "aeac19bc3d4206439a58938973899c61b7e1c2c098900b8569e434fcdb1b4bcc"
+    },
+    {
+      "path": "ignore/index.js",
+      "sha256": "7f3345bf31f8a3b24cd28b0e63415c759c95b56af409d4fac877b0942ef47662"
+    },
+    {
+      "path": "@arcshape/cli/src/architecture-artifacts/citations/parser.mjs",
+      "sha256": "efa60b8df2439c92e55d297f89ec5173fa29ba7f9c16272a7ecd761d3fffbc32"
+    },
+    {
+      "path": "marked/lib/marked.esm.js",
+      "sha256": "29e25cdf1a06075c90e9885af06ddd23fb22a5424ed23a61dda986c73a8af641"
+    },
+    {
+      "path": "parse5/dist/index.js",
+      "sha256": "b825162aced2e79be8d68d45efb1f89ec34ed4189467195a071a0d7b694a19d4"
+    },
+    {
+      "path": "parse5/dist/parser/index.js",
+      "sha256": "23eb8e0f6b45abc36132c08f067899e0e615acbe9069762ba7780a66db78e65d"
+    },
+    {
+      "path": "parse5/dist/tree-adapters/default.js",
+      "sha256": "14b6408b0abb1c041e645644f977db34da280239be8a59a2eb3c9e282e89b7c4"
+    },
+    {
+      "path": "parse5/dist/serializer/index.js",
+      "sha256": "bb11a62d05d463bf756814d89227ea889733d3808fe7ebe27cb4f607ed85a4c7"
+    },
+    {
+      "path": "parse5/dist/common/error-codes.js",
+      "sha256": "b38ae5ac4f2a31ce2e1cfeca35cf7b89cc66736cd5be068cc433a3ccaca78be2"
+    },
+    {
+      "path": "parse5/dist/common/foreign-content.js",
+      "sha256": "129a84a9d04b6050b6896de45a70e1ee468434e19bdd6486e3aef3405d137cac"
+    },
+    {
+      "path": "parse5/dist/common/html.js",
+      "sha256": "e6cf93f387be70ddcd4f2bec67fbeb53161094f6306d834de461ec888a9dab76"
+    },
+    {
+      "path": "parse5/dist/common/token.js",
+      "sha256": "52dac9efba3a637771818d633a5cf1df30c7913d05ff23235150c88319ea035a"
+    },
+    {
+      "path": "parse5/dist/tokenizer/index.js",
+      "sha256": "810ebc73056d41c9ed5e4718d0973b87bc90306ca010d0c8533ed81669f58a58"
+    },
+    {
+      "path": "parse5/dist/parser/open-element-stack.js",
+      "sha256": "fe4b609a572c9aa06fbd45ac53632b3ad565168903f4126a6f98d5a9d1f42999"
+    },
+    {
+      "path": "parse5/dist/parser/formatting-element-list.js",
+      "sha256": "a6e04b000b228a0bf7eba4e5462b343ec1e13dbfbe40bce913ade646bbde4461"
+    },
+    {
+      "path": "parse5/dist/common/doctype.js",
+      "sha256": "855d8cd764782cdc73003a9847d03ed261c5158f6a6901e563ccd4d3b92c8b16"
+    },
+    {
+      "path": "parse5/dist/common/unicode.js",
+      "sha256": "69a0a52be895d2bcf88850beead4a098c5305c0b5669d1e8a0fe26f621ea25c6"
+    },
+    {
+      "path": "entities/dist/escape.js",
+      "sha256": "880426162e6e6a1c65cb67cca4824c529c37192b51b0571927a81d33074f7302"
+    },
+    {
+      "path": "parse5/dist/tokenizer/preprocessor.js",
+      "sha256": "12199175a31eb461dcecefa10ce2536c69ab92cdd2a1f67da3ea20b214599ac1"
+    },
+    {
+      "path": "entities/dist/decode.js",
+      "sha256": "6ce0048039ae0f9dab6e21dd1309661bcfe7e3beabfab1f15cdd61adb91e20b7"
+    },
+    {
+      "path": "entities/dist/decode-codepoint.js",
+      "sha256": "dddf76e72987697316e647f046b2755dafe16308fe83159969b3155e0ebf3beb"
+    },
+    {
+      "path": "entities/dist/generated/decode-data-html.js",
+      "sha256": "1ff1226550125bb8976dd032b2dcfc37ba311863dbf9ae69b4b16922f5a38ead"
+    },
+    {
+      "path": "entities/dist/generated/decode-data-xml.js",
+      "sha256": "e549a5fd573d540a4652c81fab6655f3418c34c1613a30ed245ca017d9a5b730"
+    },
+    {
+      "path": "entities/dist/internal/bin-trie-flags.js",
+      "sha256": "8bb285f9ab41b9fd2525c83902c99b36e7c36da7cb7fa3be574d68f328183de5"
+    },
+    {
+      "path": "entities/dist/internal/decode-shared.js",
+      "sha256": "cd26388e8ec3fdc2c4b212883e9ae460a4fe6dd37d80d0dacffd6b0087171b6b"
+    }
+  ]
+}

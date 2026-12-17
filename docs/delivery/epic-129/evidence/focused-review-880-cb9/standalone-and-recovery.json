@@ -1,0 +1,1131 @@
+{
+  "guideSource": {
+    "commit": "fc555a97b7cfe625c7a09a4d9c7cc78ea787c993",
+    "package": "packages/cli/ADOPTION.md"
+  },
+  "archive": {
+    "path": "/home/juan/.cache/arcshape-133-context-root/packed-8801437/arcshape-cli-0.4.0.tgz",
+    "sha256": "cb9d2c18c6e04cdc08ee480f6c8dd58f76183bb0e1546e552d0528ceef85e13b",
+    "version": "0.4.0"
+  },
+  "installation": {
+    "sharedPayload": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules",
+    "isolatedAdopterRoots": 5,
+    "reusedPreviouslyInstalledPayload": false,
+    "scope": "Shared immutable package installation; not five independent installation checks"
+  },
+  "scope": "completed private functional replay only; broader qualification remains open",
+  "runRoot": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS",
+  "logRoot": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/logs",
+  "commands": [
+    {
+      "label": "install exact packed CLI once for isolated adopter fixtures",
+      "executable": "npm",
+      "args": [
+        "install",
+        "--offline",
+        "--ignore-scripts",
+        "--no-audit",
+        "--no-fund",
+        "--save-dev",
+        "/home/juan/.cache/arcshape-133-context-root/packed-8801437/arcshape-cli-0.4.0.tgz"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 26,
+      "stdoutSha256": "e3183ee788bea2fbd4b5f18d27f36d84a02f8011e453fb5002c3b3374af80ab1",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "ac5-route initialize",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "init",
+        "--no-agents",
+        "--yes"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac5-route",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 1645,
+      "stdoutSha256": "df35b57e83c16c18d1c6545fd7068ce97af375954f32de0e9886b1649f37670a",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "Owned F-CORE reader placement",
+      "scope": "Shipped synthetic artifacts placed in initialized matching arc42 sections; relative Markdown links adjusted to those placements. Metadata is unchanged. The prior neutral-folder probe failed the supported reader layout, not the proposal graph.",
+      "placements": [
+        {
+          "source": "ADR-0000.md",
+          "sourceSha256": "95303f32797ecfa7986c9c4fa1fb6d7914565f7f87997f6283801ba87b8b3884",
+          "path": "docs/architecture/09-architecture-decisions/f-core/ADR-0000.md",
+          "placedSha256": "a56626a4b57d9aff93e77bddb347e0b8e167be0b8e1d51253d8dc6e981c0b051"
+        },
+        {
+          "source": "ADR-0001.md",
+          "sourceSha256": "81148bd44b9ab53595adc78c6d232721e2bb14565b578280e5ee714106b4fd31",
+          "path": "docs/architecture/09-architecture-decisions/f-core/ADR-0001.md",
+          "placedSha256": "c03528ae35c1f7ce9e86439921603b4a31c67f53ef1c9e9ac6c0eadfa068c278"
+        },
+        {
+          "source": "ADR-0002.md",
+          "sourceSha256": "2c06429887e84f1e0a86cef5150a91eb370f6dfe0aac53e79659802f5e319103",
+          "path": "docs/architecture/09-architecture-decisions/f-core/ADR-0002.md",
+          "placedSha256": "9c38b8a6f0b0abd38b074ef9e9a6131191e13507f69ead533e3d66010c8b81da"
+        },
+        {
+          "source": "BLK-platform.md",
+          "sourceSha256": "e8ecdc31000bc46b27920770ea88e41a55160f84f977c0049cd7f88208632604",
+          "path": "docs/architecture/05-building-block-view/f-core/BLK-platform.md",
+          "placedSha256": "e8ecdc31000bc46b27920770ea88e41a55160f84f977c0049cd7f88208632604"
+        },
+        {
+          "source": "BLK-reservation.md",
+          "sourceSha256": "24c053dca19d3b5fe8b019db6bbba9b3fbb1ca13524c689e6324022339b7b11f",
+          "path": "docs/architecture/05-building-block-view/f-core/BLK-reservation.md",
+          "placedSha256": "3f60d5fe390f7951c94d5496fd9f03f40dd4985ddf05bb87d870b5368622c5e3"
+        },
+        {
+          "source": "CONCEPT-analytics.md",
+          "sourceSha256": "841c11a2c4e8842aa184d280055d9c64cb4910bda1684b50976e975f14778c44",
+          "path": "docs/architecture/08-crosscutting-concepts/f-core/CONCEPT-analytics.md",
+          "placedSha256": "23dfa63feba6bd46929e6ce40741b958fa434b238e7f7ec7ec8e59e887b151d2"
+        },
+        {
+          "source": "CONCEPT-idempotency.md",
+          "sourceSha256": "a35fb5e2184c9a5a5188f132c184b1cb5bcd86549806266b102f1978aabc4e49",
+          "path": "docs/architecture/08-crosscutting-concepts/f-core/CONCEPT-idempotency.md",
+          "placedSha256": "578bf1421f3a3cfb3b8e1aa893c7a64c6273167ebcb98a6388c4aa4dd2b88ff4"
+        },
+        {
+          "source": "CONN-reservation.md",
+          "sourceSha256": "6700f609120d9147645810ba5a9e9f731046131ad540b3a5039e4722c2e2cf00",
+          "path": "docs/architecture/05-building-block-view/f-core/CONN-reservation.md",
+          "placedSha256": "6700f609120d9147645810ba5a9e9f731046131ad540b3a5039e4722c2e2cf00"
+        },
+        {
+          "source": "CONSTRAINT-idempotency.md",
+          "sourceSha256": "07b87d56685084ed5ffa7e3046fa45258d5b2606258d05e3ec65c90839bae5b5",
+          "path": "docs/architecture/02-constraints/f-core/CONSTRAINT-idempotency.md",
+          "placedSha256": "2729e0a3114bb54ab62c949092547f1179ebc4c0e900e562b079502ef8a83441"
+        },
+        {
+          "source": "CTX-reservation.md",
+          "sourceSha256": "9a02c3ee4ee6055a9fc48c0c64ce823e29f197e67c66c89741dce530d7d5f481",
+          "path": "docs/architecture/01-introduction-and-goals/f-core/CTX-reservation.md",
+          "placedSha256": "bf4a4bca622b37415c20be8611e9734994848cc54c36503c537074467a59398c"
+        },
+        {
+          "source": "DEBT-retry-window.md",
+          "sourceSha256": "7a56840b49e334f6610293e784b438dab7156425570d6ae3f48524d7f6f80549",
+          "path": "docs/architecture/11-risks-and-technical-debt/f-core/DEBT-retry-window.md",
+          "placedSha256": "7e2c7c88836c8c2bb59d53a3fa72a8a83825c72597688657be9dc44b7741f785"
+        },
+        {
+          "source": "DEP-reservation.md",
+          "sourceSha256": "8c1d3c74da0594e8497f44dbd399f7c3b4696a2e32088f02ba80fcbd07e43fc0",
+          "path": "docs/architecture/07-deployment-view/f-core/DEP-reservation.md",
+          "placedSha256": "da693f1cfd87aa5e9bae07adf43f3581dba88c707ea4558af43b4893c91da175"
+        },
+        {
+          "source": "ENV-production.md",
+          "sourceSha256": "316d3f8d0429aa4d1f19234de3766179907a3a45094005ea610c04233efd2825",
+          "path": "docs/architecture/07-deployment-view/f-core/ENV-production.md",
+          "placedSha256": "316d3f8d0429aa4d1f19234de3766179907a3a45094005ea610c04233efd2825"
+        },
+        {
+          "source": "IF-RESERVE.md",
+          "sourceSha256": "919b71141905dc6daf7b2cd45e4a2b9098da22020bc93397f77d3ee8f3b5347e",
+          "path": "docs/architecture/05-building-block-view/f-core/IF-RESERVE.md",
+          "placedSha256": "2e71ec438c915c2b55cc51a0e9fb2d0a79ca120d154869b068948ada8354f3d7"
+        },
+        {
+          "source": "NODE-app.md",
+          "sourceSha256": "bcdf4e37510edbfa078964634e1ab9dc264a1dac72881f3a6dddd2b12f1cb230",
+          "path": "docs/architecture/07-deployment-view/f-core/NODE-app.md",
+          "placedSha256": "bcdf4e37510edbfa078964634e1ab9dc264a1dac72881f3a6dddd2b12f1cb230"
+        },
+        {
+          "source": "PTN-client.md",
+          "sourceSha256": "86d5a1d7499157be3655ad7755a1179d6ce3b24e9976a1b32522b25af7bf1f96",
+          "path": "docs/architecture/05-building-block-view/f-core/PTN-client.md",
+          "placedSha256": "86d5a1d7499157be3655ad7755a1179d6ce3b24e9976a1b32522b25af7bf1f96"
+        },
+        {
+          "source": "QSC-reservation.md",
+          "sourceSha256": "a2d853eeb53223ac68dd4197bf8494a4a73e9d75b5c31b3211e01eb7b11a7a3e",
+          "path": "docs/architecture/10-quality-requirements/f-core/QSC-reservation.md",
+          "placedSha256": "8d6074b156b235fd653d04ae931b1123a129cd0ca6f6c694bdcf7fed3025708e"
+        },
+        {
+          "source": "RISK-reservation.md",
+          "sourceSha256": "62660afda4e6ce659ab2049de1fd97a4d7c8cc577be6036b1dbf4cffe9102dc3",
+          "path": "docs/architecture/11-risks-and-technical-debt/f-core/RISK-reservation.md",
+          "placedSha256": "292cca1306b691a21b89e797f2bb5d5dc6524b257ccc4896b4ce8c0e95beb4ff"
+        },
+        {
+          "source": "RUN-retry.md",
+          "sourceSha256": "fe8579ae814227a9393a962b4b9848176b2e92a9a0070fe675a3a45f67473118",
+          "path": "docs/architecture/06-runtime-view/f-core/RUN-retry.md",
+          "placedSha256": "77b0c7dfd03fe29a10a7da1da6b5f4dc38a1341716815948ae8ed1c0fe41814a"
+        },
+        {
+          "source": "SOL-idempotency.md",
+          "sourceSha256": "2b394960c1cfdd32ad41087bfc9720c94e0b66a767c3830189652ac4079efe83",
+          "path": "docs/architecture/04-solution-strategy/f-core/SOL-idempotency.md",
+          "placedSha256": "9dd9d095c44cad832fd7f3b68ca039728574cf21bced78a386c753e1fb64229b"
+        },
+        {
+          "source": "STK-household.md",
+          "sourceSha256": "70168e84c52015eb0337954df42854e5b8d140f7aef335721ec540ffe4af01fa",
+          "path": "docs/architecture/01-introduction-and-goals/f-core/STK-household.md",
+          "placedSha256": "81f57612063f22b8bb27618b67b18db61c2c4629db7b78e1b3840851161aeb26"
+        },
+        {
+          "source": "TERM-idempotency.md",
+          "sourceSha256": "7674c8b39ea0b301b35611cdc63be40890db60fc9fc15dad6cc9e8f4f4941df5",
+          "path": "docs/architecture/12-glossary/f-core/TERM-idempotency.md",
+          "placedSha256": "6a8a938219490e611e8626bd998f1b87b761d747664f35854110589625f2327a"
+        },
+        {
+          "source": "VIEW-deployment.md",
+          "sourceSha256": "6098d5f6cd9b807115273388cf133147f1309aa135737fec2d2a32e7df3bc4fa",
+          "path": "docs/architecture/07-deployment-view/f-core/VIEW-deployment.md",
+          "placedSha256": "6098d5f6cd9b807115273388cf133147f1309aa135737fec2d2a32e7df3bc4fa"
+        },
+        {
+          "source": "VIEW-runtime.md",
+          "sourceSha256": "2dc047cd803e2023965ef23b709a747b6320f9cade1ac7adcc42ee0b8f210001",
+          "path": "docs/architecture/06-runtime-view/f-core/VIEW-runtime.md",
+          "placedSha256": "8915dc67340d0e21ac1c342acbfa912d910951d43412cad66a338e674cadf355"
+        },
+        {
+          "source": "VIEW-structure.md",
+          "sourceSha256": "5423c8aa90f6688ad5cf17c57226f658427eeaa6c6d7022c24546473e2a4c9c3",
+          "path": "docs/architecture/05-building-block-view/f-core/VIEW-structure.md",
+          "placedSha256": "5423c8aa90f6688ad5cf17c57226f658427eeaa6c6d7022c24546473e2a4c9c3"
+        }
+      ]
+    },
+    {
+      "label": "AC5 build native index",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "index"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac5-route",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 134,
+      "stdoutSha256": "5a0e8ea5d5a63d525f7bc1462c6d3fdca2dc01b231ee671bca3af8270fb7eaac",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "AC5 discover decisions",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "artifacts",
+        "list",
+        "--type",
+        "architecture-decision",
+        "--status",
+        "current",
+        "--limit",
+        "20",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac5-route",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 748,
+      "stdoutSha256": "fdab647173e0b08f266923de4cf7e992e587d3528923b653b72ff2d3a116ad18",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "AC5 show selected ADR",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "artifacts",
+        "show",
+        "ADR-0002",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac5-route",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 1485,
+      "stdoutSha256": "f27d80e4909d9b907867ba23d6fe177c6f963ce2b2ab25db20a2a46347002d5f",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "AC5 bounded decision context",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "context",
+        "--id",
+        "ADR-0002",
+        "--purpose",
+        "decision",
+        "--depth",
+        "1",
+        "--max-bytes",
+        "16384",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac5-route",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 15108,
+      "stdoutSha256": "e0db96fef4dfce62624f830ebd9d9b120470cca34f2f970d5830f39b0c868651",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "AC5 bounded context coverage observation",
+      "bytes": 15108,
+      "reviewComplete": false,
+      "coverage": {
+        "reviewComplete": false,
+        "unknownApplicability": [
+          {
+            "id": "arcshape:CONCEPT-analytics",
+            "type": "crosscutting-concept",
+            "source": "docs/architecture/08-crosscutting-concepts/f-core/CONCEPT-analytics.md"
+          }
+        ],
+        "unknownApplicabilityCount": 1,
+        "unknownApplicabilityOmitted": 0,
+        "unclassifiedSources": [
+          {
+            "path": "docs/architecture/02-constraints/README.md",
+            "section": "02"
+          },
+          {
+            "path": "docs/architecture/04-solution-strategy/README.md",
+            "section": "04"
+          },
+          {
+            "path": "docs/architecture/08-crosscutting-concepts/README.md",
+            "section": "08"
+          },
+          {
+            "path": "docs/architecture/09-architecture-decisions/README.md",
+            "section": "09"
+          },
+          {
+            "path": "docs/architecture/10-quality-requirements/README.md",
+            "section": "10"
+          },
+          {
+            "path": "docs/architecture/11-risks-and-technical-debt/README.md",
+            "section": "11"
+          }
+        ],
+        "unclassifiedSourcesCount": 6,
+        "unclassifiedSourcesOmitted": 0,
+        "filteredRequired": [],
+        "filteredRequiredCount": 0,
+        "filteredRequiredOmitted": 0,
+        "acknowledgements": [],
+        "traversal": {
+          "distinctVisitedIdentities": 11,
+          "maximumDiscoveredDepth": 3
+        },
+        "compactGlobalSelectedCount": 0,
+        "excludedNonCurrent": 2,
+        "omittedEdges": 0
+      }
+    },
+    {
+      "label": "AC5 bounded impact",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "impact",
+        "--id",
+        "ADR-0002",
+        "--direction",
+        "both",
+        "--depth",
+        "1",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac5-route",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 6325,
+      "stdoutSha256": "6c7aeb9102d29f7fefa91831ffddc65a38297d9c4d1431f2b1e97b1d20f5673f",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "AC5 bounded impact coverage observation",
+      "reviewComplete": false,
+      "coverage": {
+        "omittedCandidates": 0,
+        "expandedIdentityCount": 1,
+        "expansionWorkCount": 1,
+        "expansionLimit": 500,
+        "expansionWorkLimit": 1500,
+        "candidateAdmission": {
+          "distinctQualifiedIds": 4,
+          "limit": 500,
+          "truncated": false,
+          "omittedCount": 0,
+          "omittedCountLowerBound": 0
+        },
+        "traversalLimitReached": false,
+        "reviewComplete": false,
+        "omittedChanges": 0
+      }
+    },
+    {
+      "label": "AC5 strict proposal overlay",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "validate",
+        "--strict",
+        "--proposal",
+        "docs/proposals",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac5-route",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 12275,
+      "stdoutSha256": "85fb7d7a69e2862b05cf553734cfdead12ab879494ca9a9174f9c1baafbc3a1c",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "AC5 strict native validation",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "validate",
+        "--strict",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac5-route",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 8003,
+      "stdoutSha256": "212feaacc7976e77f72ff83e5501fa2a663bbd632d13e94dc539cc81d36b9f87",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "checkpoint-prepared initialize",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "init",
+        "--no-agents",
+        "--yes"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-prepared",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 1645,
+      "stdoutSha256": "df35b57e83c16c18d1c6545fd7068ce97af375954f32de0e9886b1649f37670a",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "checkpoint-prepared upgrade plan",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "upgrade",
+        "--dry-run",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-prepared",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 5889,
+      "stdoutSha256": "d5ed0cc16b77c8265c1f6f941074a85586f19659d3762d1250ecb1cbc9a346c4",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "checkpoint-prepared instrumented installed-module interruption",
+      "phase": "prepared",
+      "checkpointReached": true,
+      "childExitCode": null,
+      "childSignal": "SIGKILL",
+      "checkpointStdoutBytes": 20,
+      "checkpointStdoutSha256": "f3f82d853f2afef479b76d58f5ea0cd0fe4fbe3db9a2107e6605637054483640",
+      "checkpointStderrBytes": 0,
+      "journalManifestSha256": "479332b47e99665d634ef3f276d97ba50aade06bb6b3b506d690b1639f08e5de",
+      "ownerRecordSha256": "f6618fcfd741d9ba7d0850c93c5bbc1a88c2d2baafd5b20991115c79e465f711",
+      "preimageSha256": "b2a68c18b5b6cba5170f1806da3fd4867861dc6314c812c87660b68d98c2785b",
+      "targetSha256": null,
+      "planId": "ee5234a66f1c7b5cf8ca36e0d1bce8112eb15d63c3705b77ed29b4debf3510e6"
+    },
+    {
+      "label": "checkpoint-prepared plain CLI resume",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "upgrade",
+        "--apply",
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-prepared-plan.json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-prepared",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 165,
+      "stdoutSha256": "2c3219a36188d37eefbf469c64bafb795808ee4ffc27369c92e234a5d65fc923",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "checkpoint-prepared plain CLI reapply",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "upgrade",
+        "--apply",
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-prepared-plan.json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-prepared",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 173,
+      "stdoutSha256": "76fb0f0bb82c741abdfba93f8deb037df64dcc87d4c32117b8b80b667f417d78",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "checkpoint-prepared plain CLI rollback",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "upgrade",
+        "--rollback",
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-prepared-plan.json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-prepared",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 169,
+      "stdoutSha256": "9fcbf995ac7d5199d5dda3f1fbd2a0c10075f45d7994106211c3b10afcbcdb9e",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "checkpoint-prepared post-recovery strict validation",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "validate",
+        "--strict",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-prepared",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 4173,
+      "stdoutSha256": "279040e47240daa871ce2612e835b6ef6bf6d31c654aa29578a3022f31f771ee",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "checkpoint-published initialize",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "init",
+        "--no-agents",
+        "--yes"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-published",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 1645,
+      "stdoutSha256": "df35b57e83c16c18d1c6545fd7068ce97af375954f32de0e9886b1649f37670a",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "checkpoint-published upgrade plan",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "upgrade",
+        "--dry-run",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-published",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 5890,
+      "stdoutSha256": "014bf9b73e7b6ede5b9857cea403749a4a33ace6590571d5805516e2ed4db4d4",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "checkpoint-published instrumented installed-module interruption",
+      "phase": "published",
+      "checkpointReached": true,
+      "childExitCode": null,
+      "childSignal": "SIGKILL",
+      "checkpointStdoutBytes": 21,
+      "checkpointStdoutSha256": "6c15031872dfee3f8500df85c14eeed3bbce086405da0527f877d40e0442cf81",
+      "checkpointStderrBytes": 0,
+      "journalManifestSha256": "a02f6f4d81e542f87692b1cdd423109eda4e1f85880dd297b92cf1b51b279ece",
+      "ownerRecordSha256": "a64932fff135fb6fd7466cf5101f07ac89001e5f6ab1f53182cbef099cfffd8a",
+      "preimageSha256": "b2a68c18b5b6cba5170f1806da3fd4867861dc6314c812c87660b68d98c2785b",
+      "targetSha256": "32b92788ffb3db3ccfb9c5769c25e3d7b89a94105cbdb5dfa1788a04e2e5f4e5",
+      "planId": "603830060236b7c3664c032f1d800bcff23b319c06deb3079cc5a74030f80eee"
+    },
+    {
+      "label": "checkpoint-published plain CLI resume",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "upgrade",
+        "--apply",
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-published-plan.json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-published",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 165,
+      "stdoutSha256": "831499b1eebfa2bb46a728b1399810dfe973cc496b8a7a0f87f633bcb534ebbd",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "checkpoint-published plain CLI reapply",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "upgrade",
+        "--apply",
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-published-plan.json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-published",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 173,
+      "stdoutSha256": "0d9f86d670a23d3cc15e407fd531093307fc77c43ea5b126d0ad67f3d601acc9",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "checkpoint-published plain CLI rollback",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "upgrade",
+        "--rollback",
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-published-plan.json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-published",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 169,
+      "stdoutSha256": "31e82a45d7a3aa05898cfa9e22e7f0a12e20405fdf92015dbb80d49620c8ca50",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "checkpoint-published post-recovery strict validation",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "validate",
+        "--strict",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/checkpoint-published",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 4174,
+      "stdoutSha256": "b87f74e2e155456467588c098a476a56f57ae19476b434d06c7b7107744bb505",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "ac4-stale-plan initialize",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "init",
+        "--no-agents",
+        "--yes"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac4-stale-plan",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 1645,
+      "stdoutSha256": "df35b57e83c16c18d1c6545fd7068ce97af375954f32de0e9886b1649f37670a",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "ac4-stale-plan upgrade plan",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "upgrade",
+        "--dry-run",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac4-stale-plan",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 5884,
+      "stdoutSha256": "cfb6b413f9601fac50ebaada1f05c5046204a673150797987b5d32ba360e1499",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "AC4 stale source plan refusal",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "upgrade",
+        "--apply",
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac4-stale-plan-plan.json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac4-stale-plan",
+      "exitCode": 1,
+      "signal": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 181,
+      "stderrSha256": "c8ed01b76333e07f8626b0033df653aacbe254325827a0f2d8be460e540a9d8d",
+      "acceptedExitCodes": [
+        1
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "ac4-rollback-edit initialize",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "init",
+        "--no-agents",
+        "--yes"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac4-rollback-edit",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 1645,
+      "stdoutSha256": "df35b57e83c16c18d1c6545fd7068ce97af375954f32de0e9886b1649f37670a",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "ac4-rollback-edit upgrade plan",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "upgrade",
+        "--dry-run",
+        "--format",
+        "json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac4-rollback-edit",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 5887,
+      "stdoutSha256": "99b65bae99e5769eab2a87ba2c5cb020d00881377d10f0c038fc41b4423c09db",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "AC4 apply before rollback edit",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "upgrade",
+        "--apply",
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac4-rollback-edit-plan.json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac4-rollback-edit",
+      "exitCode": 0,
+      "signal": null,
+      "stdoutBytes": 165,
+      "stdoutSha256": "b039c19da43a84099d01df24bbb2fbd1984af4116935de4815542de7306baab1",
+      "stderrBytes": 0,
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "acceptedExitCodes": [
+        0
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    },
+    {
+      "label": "AC4 preserve later config edit",
+      "executable": "/usr/bin/node",
+      "args": [
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/shared-installed-payload/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+        "upgrade",
+        "--rollback",
+        "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac4-rollback-edit-plan.json"
+      ],
+      "cwd": "/home/juan/.cache/arcshape-133-context-root/ac4-ac5-replay-OrmfGS/ac4-rollback-edit",
+      "exitCode": 1,
+      "signal": null,
+      "stdoutBytes": 0,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrBytes": 215,
+      "stderrSha256": "08426a347c3c42a878b72ebccfa1bd362cdb89aecde33c4e87a024e1335ddf40",
+      "acceptedExitCodes": [
+        1
+      ],
+      "timedOut": false,
+      "outputExceeded": false
+    }
+  ],
+  "authoredInventoryExample": [
+    [
+      "docs/architecture/01-introduction-and-goals/f-core/CTX-reservation.md",
+      "bf4a4bca622b37415c20be8611e9734994848cc54c36503c537074467a59398c",
+      1034
+    ],
+    [
+      "docs/architecture/01-introduction-and-goals/f-core/STK-household.md",
+      "81f57612063f22b8bb27618b67b18db61c2c4629db7b78e1b3840851161aeb26",
+      777
+    ],
+    [
+      "docs/architecture/01-introduction-and-goals/README.md",
+      "a1e6b8222266351bbbcf66385a7b8a9eb9a419f9eab57dedc5586af4fade4ff5",
+      215
+    ],
+    [
+      "docs/architecture/02-constraints/f-core/CONSTRAINT-idempotency.md",
+      "2729e0a3114bb54ab62c949092547f1179ebc4c0e900e562b079502ef8a83441",
+      960
+    ],
+    [
+      "docs/architecture/02-constraints/README.md",
+      "090ca5a55fa71e40d3838061afa729158c160902d5662ad4a9648811a581ab4f",
+      260
+    ],
+    [
+      "docs/architecture/03-context-and-scope/README.md",
+      "84a0e1d564c2cf62c829f3ee31c460f1777e471f2e6496b4d4e4b40b765b8d00",
+      208
+    ],
+    [
+      "docs/architecture/04-solution-strategy/f-core/SOL-idempotency.md",
+      "9dd9d095c44cad832fd7f3b68ca039728574cf21bced78a386c753e1fb64229b",
+      1029
+    ],
+    [
+      "docs/architecture/04-solution-strategy/README.md",
+      "7c3106b7be0824b9c5fc07c6f3ee2497b17f154902161e8f4c364601d67fb809",
+      233
+    ],
+    [
+      "docs/architecture/05-building-block-view/f-core/BLK-platform.md",
+      "e8ecdc31000bc46b27920770ea88e41a55160f84f977c0049cd7f88208632604",
+      846
+    ],
+    [
+      "docs/architecture/05-building-block-view/f-core/BLK-reservation.md",
+      "3f60d5fe390f7951c94d5496fd9f03f40dd4985ddf05bb87d870b5368622c5e3",
+      1229
+    ],
+    [
+      "docs/architecture/05-building-block-view/f-core/CONN-reservation.md",
+      "6700f609120d9147645810ba5a9e9f731046131ad540b3a5039e4722c2e2cf00",
+      980
+    ],
+    [
+      "docs/architecture/05-building-block-view/f-core/IF-RESERVE.md",
+      "2e71ec438c915c2b55cc51a0e9fb2d0a79ca120d154869b068948ada8354f3d7",
+      1337
+    ],
+    [
+      "docs/architecture/05-building-block-view/f-core/PTN-client.md",
+      "86d5a1d7499157be3655ad7755a1179d6ce3b24e9976a1b32522b25af7bf1f96",
+      823
+    ],
+    [
+      "docs/architecture/05-building-block-view/f-core/VIEW-structure.md",
+      "5423c8aa90f6688ad5cf17c57226f658427eeaa6c6d7022c24546473e2a4c9c3",
+      926
+    ],
+    [
+      "docs/architecture/05-building-block-view/README.md",
+      "f0467241fe790cf7047cbd2596f2e7b03d50e953a5b89c60fe42afb7f1e8d0bd",
+      204
+    ],
+    [
+      "docs/architecture/06-runtime-view/f-core/RUN-retry.md",
+      "77b0c7dfd03fe29a10a7da1da6b5f4dc38a1341716815948ae8ed1c0fe41814a",
+      1395
+    ],
+    [
+      "docs/architecture/06-runtime-view/f-core/VIEW-runtime.md",
+      "8915dc67340d0e21ac1c342acbfa912d910951d43412cad66a338e674cadf355",
+      913
+    ],
+    [
+      "docs/architecture/06-runtime-view/README.md",
+      "cfe3d50fa16a4e051e42d9bf0ea3309661b3d6b1360e8fbdbd8ab31583f2abb5",
+      171
+    ],
+    [
+      "docs/architecture/07-deployment-view/f-core/DEP-reservation.md",
+      "da693f1cfd87aa5e9bae07adf43f3581dba88c707ea4558af43b4893c91da175",
+      879
+    ],
+    [
+      "docs/architecture/07-deployment-view/f-core/ENV-production.md",
+      "316d3f8d0429aa4d1f19234de3766179907a3a45094005ea610c04233efd2825",
+      821
+    ],
+    [
+      "docs/architecture/07-deployment-view/f-core/NODE-app.md",
+      "bcdf4e37510edbfa078964634e1ab9dc264a1dac72881f3a6dddd2b12f1cb230",
+      771
+    ],
+    [
+      "docs/architecture/07-deployment-view/f-core/VIEW-deployment.md",
+      "6098d5f6cd9b807115273388cf133147f1309aa135737fec2d2a32e7df3bc4fa",
+      873
+    ],
+    [
+      "docs/architecture/07-deployment-view/README.md",
+      "e298e1041525ef620e59806960fd178a3df567b573e37f788838ad1922ffe0c5",
+      192
+    ],
+    [
+      "docs/architecture/08-crosscutting-concepts/f-core/CONCEPT-analytics.md",
+      "23dfa63feba6bd46929e6ce40741b958fa434b238e7f7ec7ec8e59e887b151d2",
+      931
+    ],
+    [
+      "docs/architecture/08-crosscutting-concepts/f-core/CONCEPT-idempotency.md",
+      "578bf1421f3a3cfb3b8e1aa893c7a64c6273167ebcb98a6388c4aa4dd2b88ff4",
+      1124
+    ],
+    [
+      "docs/architecture/08-crosscutting-concepts/README.md",
+      "0902b2a4efae958fa262ff8dfcea9fc6ecf58ab21cfeb058936af946f95015be",
+      232
+    ],
+    [
+      "docs/architecture/09-architecture-decisions/f-core/ADR-0000.md",
+      "a56626a4b57d9aff93e77bddb347e0b8e167be0b8e1d51253d8dc6e981c0b051",
+      967
+    ],
+    [
+      "docs/architecture/09-architecture-decisions/f-core/ADR-0001.md",
+      "c03528ae35c1f7ce9e86439921603b4a31c67f53ef1c9e9ac6c0eadfa068c278",
+      1214
+    ],
+    [
+      "docs/architecture/09-architecture-decisions/f-core/ADR-0002.md",
+      "9c38b8a6f0b0abd38b074ef9e9a6131191e13507f69ead533e3d66010c8b81da",
+      1153
+    ],
+    [
+      "docs/architecture/09-architecture-decisions/README.md",
+      "ddbfd814ac12d85300ba73ef6b365496ddc18da7be7f1bb725835889dbf85376",
+      563
+    ],
+    [
+      "docs/architecture/10-quality-requirements/f-core/QSC-reservation.md",
+      "8d6074b156b235fd653d04ae931b1123a129cd0ca6f6c694bdcf7fed3025708e",
+      1344
+    ],
+    [
+      "docs/architecture/10-quality-requirements/README.md",
+      "cd893d1df129415d0204f2795d95005dafb47e4a0d5cddb1da2405dde7a35d42",
+      194
+    ],
+    [
+      "docs/architecture/11-risks-and-technical-debt/f-core/DEBT-retry-window.md",
+      "7e2c7c88836c8c2bb59d53a3fa72a8a83825c72597688657be9dc44b7741f785",
+      1092
+    ],
+    [
+      "docs/architecture/11-risks-and-technical-debt/f-core/RISK-reservation.md",
+      "292cca1306b691a21b89e797f2bb5d5dc6524b257ccc4896b4ce8c0e95beb4ff",
+      1263
+    ],
+    [
+      "docs/architecture/11-risks-and-technical-debt/README.md",
+      "f5b355a9cd55ea488316ba5081cc729239c200f205c6dcd2cfedcf1d22ac2141",
+      192
+    ],
+    [
+      "docs/architecture/12-glossary/f-core/TERM-idempotency.md",
+      "6a8a938219490e611e8626bd998f1b87b761d747664f35854110589625f2327a",
+      953
+    ],
+    [
+      "docs/architecture/12-glossary/README.md",
+      "5b6eca22000f17235f0c5a4b802226f7a50b44b03acff3f1498e7d34bbaca202",
+      182
+    ],
+    [
+      "docs/architecture/README.md",
+      "d91ef81a0cd5f7b8219538a91625c4ba96c8a4183cce70a55906a8ce9fef687d",
+      1231
+    ]
+  ],
+  "pending": [
+    "The optional ProductShape proposal route with explicit --citations remains unperformed for this archive.",
+    "This replay does not establish platform, performance, human-study, or release eligibility."
+  ]
+}

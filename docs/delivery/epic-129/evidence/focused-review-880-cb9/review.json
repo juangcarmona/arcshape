@@ -1,0 +1,38 @@
+{
+  "source": "8801437c30d0234dd093615cd416d3d4f4e25b12",
+  "cliTree": "fb0f61d98301f54a1c4d1086a66cd3593e8967b5",
+  "archiveSha256": "cb9d2c18c6e04cdc08ee480f6c8dd58f76183bb0e1546e552d0528ceef85e13b",
+  "checks": {
+    "integratedCitationTests": {
+      "passed": 39,
+      "seconds": 34.28,
+      "rawLogSha256": "25826587a8a6cc752ca8b51ec838d0d0a8e0869d8f3b4e40af73ab2269e81027"
+    },
+    "repository": [
+      "format",
+      "lint",
+      "typecheck",
+      "build",
+      "schema generation",
+      "commitlint",
+      "branch naming"
+    ],
+    "strictOpenSpecChanges": [
+      "compile-architecture-artifact-graph",
+      "desktop-architecture-explorer",
+      "qualified-architecture-adoption-rollout"
+    ],
+    "currentOpenSpecCitations": {
+      "documents": 66,
+      "current": 627,
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "review": "Sol READY at8801437 for reviewed source, installed files, index component binding, recovery and current/proposed provider results; final browser/docs and required CI remain distinct.",
+  "probeCorrections": {
+    "previousProviderRun": "MjU0Hn had actual valid JSON/current pins but a private oracle expected native coverage.checked instead of citationCount; untouched raw logs remain retained. Only the oracle field changed before the full19-command successful rerun.",
+    "recoveryPendingField": "The standalone-only receipt lists optional provider replay as unperformed by that run. The separate guide-and-provider receipt discharges it for this exact archive."
+  },
+  "limits": "Index construction evidence belongs to unchanged loaded component measured in bea4. No fresh whole-package p95, query/UI SLO, platform acceptance, full qualification or real-reader outcome is claimed. Stable release remains held; readers0/6."
+}
