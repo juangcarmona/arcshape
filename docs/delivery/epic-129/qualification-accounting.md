@@ -4,7 +4,7 @@ epic: 129
 issue: 142
 source: 63710423ca8ee55f8ccc1443bdbc4af202f42e6d
 status: incomplete-qualification
-observed-at: 2026-12-17T08:42:13Z
+observed-at: 2026-12-17T08:59:56Z
 ---
 
 # Candidate evidence and outstanding rows
@@ -17,7 +17,7 @@ Earlier [installed-cohort observations](evidence/focused-review-880-cb9/README.m
 
 ## Hosted runtime
 
-[PR #160 pre-merge CI](https://github.com/juangcarmona/arcshape/actions/runs/50003608189) passed all six required platform jobs. [PR #159 post-merge CI](https://github.com/juangcarmona/arcshape/actions/runs/50003153271) also passed all six jobs. The [PR #160 post-merge run](https://github.com/juangcarmona/arcshape/actions/runs/50008615524) finished with four of six platform jobs passing. Windows Node 24 exceeded the existing offline-install setup limit before packed cases ran; macOS Node 24 passed all 731 tests but exceeded the existing 10 s native-diagram teardown hook limit. These failures remain unresolved and do not replace the six passing pre-merge results. The earlier [CI 49976465206](https://github.com/juangcarmona/arcshape/actions/runs/49976465206) remains the PR #156 baseline, not the latest source. Seven early Windows regressions repeat cases. Exact earlier OS/image/Node/npm versions remain in the linked receipts; Linux kernel versions were not separately collected.
+[PR #160 pre-merge CI](https://github.com/juangcarmona/arcshape/actions/runs/50003608189) passed all six required platform jobs. [PR #159 post-merge CI](https://github.com/juangcarmona/arcshape/actions/runs/50003153271) also passed all six jobs. The [PR #160 post-merge run](https://github.com/juangcarmona/arcshape/actions/runs/50008615524) finished with four of six platform jobs passing. Windows Node 24 exceeded the existing offline-install setup limit before packed cases ran; macOS Node 24 passed all 731 tests but exceeded the existing 10 s native-diagram teardown hook limit. These failures remain unresolved and do not replace the six passing pre-merge results. [PR #161 initial Windows Node 24 job](https://github.com/juangcarmona/arcshape/actions/runs/50013612538/job/154169118659) repeated the 300 s offline-install failure on the same recorded image/Node/npm versions; its Linux jobs passed. The Windows packed-test step now uses the runner-provided temporary directory and records its effective path. This tests a storage-location hypothesis with the same installation budget and assertions; no improvement or root cause is established before the next hosted run. The earlier [CI 49976465206](https://github.com/juangcarmona/arcshape/actions/runs/49976465206) remains the PR #156 baseline, not the latest source. Seven early Windows regressions repeat cases. Exact earlier OS/image/Node/npm versions remain in the linked receipts; Linux kernel versions were not separately collected.
 
 | Required row | Status   | Actual result                                                                                                                                                                                                                                                                                       |
 | ------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
