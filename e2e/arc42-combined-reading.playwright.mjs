@@ -448,6 +448,33 @@ test("narrow mixed reading retains diagram, definition and focus controls", asyn
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(390);
     await panel.scrollIntoViewIfNeeded();
+    // Visible DOM text may still be covered by a sticky canvas. Verify actual
+    // hit-testing after scrolling both the selected title and its source text.
+    for (const target of [
+      panel.getByRole("heading", {
+        name: "Architecture query module",
+        exact: true,
+      }),
+      panel.locator(".native-entity-body p").first(),
+    ]) {
+      await target.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() =>
+          target.evaluate((element) => {
+            const box = element.getBoundingClientRect();
+            return element.contains(
+              document.elementFromPoint(
+                box.x + box.width / 2,
+                box.y + box.height / 2,
+              ),
+            );
+          }),
+        )
+        .toBe(true);
+    }
+    await panel
+      .locator("label")
+      .evaluate((element) => element.scrollIntoView({ block: "start" }));
     await capture(page, `formal-${browserName}-390-entity`);
     await figure
       .getByRole("button", { name: "Focus diagram", exact: true })

@@ -384,6 +384,7 @@ export const nativeReaderStyle =
 @container (min-width:760px) {
   .native-workspace-body { grid-template-columns:minmax(0,1.8fr) minmax(15rem,.85fr); }
   .native-workspace .native-inspector { border-top:0; border-left:1px solid var(--line,#dce3ed); }
+  .native-workspace:not(:modal) .uml-viewport { position:sticky; top:.5rem; align-self:start; }
 }
 @media (min-width:900px) {
   .native-workspace:modal .native-workspace-body { grid-template-columns:minmax(0,1.8fr) minmax(17rem,.75fr); }
@@ -396,7 +397,7 @@ export const nativeReaderStyle =
   .native-workspace button,.native-inspector select,.native-inspector summary,.native-workspace .native-open { min-height:44px; }
 }
 .uml-viewport { min-width:0; padding:.5rem; color:var(--text,#17243a); }
-.native-workspace:not(:modal) .uml-viewport { position:sticky; top:.5rem; align-self:start; background:var(--panel,#fff); }
+.native-workspace:not(:modal) .uml-viewport { background:var(--panel,#fff); }
 .uml-diagram .native-inspector select { min-width:0; width:100%; max-width:100%; }
 .uml-controls { display:flex; flex-wrap:wrap; gap:.3rem; justify-content:flex-end; }
 .uml-canvas { display:block; width:100%; height:clamp(280px,38vw,540px); }
