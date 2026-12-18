@@ -1,4 +1,11 @@
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import {
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -10,6 +17,7 @@ import {
   createSupplementalQualificationReport,
   queryRows,
   supplementalCacheRoot,
+  trackedTreeInventory,
   writeQualificationProgress,
 } from "../scripts/architecture-performance-qualification.mjs";
 
@@ -122,6 +130,26 @@ describe("architecture performance query row factory", () => {
         home,
       }),
     ).toBe(join(home, ".cache", "arcshape-142-supplemental-observations"));
+  });
+
+  it("inventories regular file bytes and a symlink's literal target", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "arcshape-a142-inventory-"));
+    const target = "target.txt";
+    const link = "alias.txt";
+    const contents = "regular source contents";
+    try {
+      await writeFile(join(directory, target), contents);
+      await symlink(target, join(directory, link), "file");
+
+      const inventory = await trackedTreeInventory(directory, [target, link]);
+
+      expect(inventory.fileCount).toBe(2);
+      expect(inventory.totalBytes).toBe(
+        Buffer.byteLength(contents) + Buffer.byteLength(target),
+      );
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
   });
 
   it("routes authored edges to decision rows and inverse edges to graph rows", () => {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { createHash, randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { constants as fsConstants, readFileSync } from "node:fs";
 import {
   mkdtemp,
   mkdir,
@@ -891,20 +891,20 @@ async function packAndInstall(temporaryRoot) {
   };
 }
 
-async function trackedTreeInventory(root, paths) {
+export async function trackedTreeInventory(root, paths) {
   const rows = [];
   let totalBytes = 0;
   for (const path of paths) {
     const absolute = join(root, path);
-    const info = await lstat(absolute);
+    const info = await lstat(absolute, { bigint: true });
     const isSymlink = info.isSymbolicLink();
     const bytes = isSymlink
-      ? Buffer.from(await readlink(absolute), "utf8")
-      : await readFile(absolute);
+      ? await readStableInventorySymlink(absolute, info)
+      : await readStableInventoryFile(absolute, info);
     const digest = sha256(bytes);
     totalBytes += bytes.byteLength;
     rows.push(
-      `${path}\0${isSymlink ? "symlink" : "file"}\0${info.mode & 0o777}\0${bytes.byteLength}\0${digest}\n`,
+      `${path}\0${isSymlink ? "symlink" : "file"}\0${info.mode & 0o777n}\0${bytes.byteLength}\0${digest}\n`,
     );
   }
   return {
@@ -912,6 +912,55 @@ async function trackedTreeInventory(root, paths) {
     totalBytes,
     sha256: sha256(Buffer.from(rows.join(""))),
   };
+}
+
+async function readStableInventoryFile(path, pathInfo) {
+  const flags =
+    fsConstants.O_RDONLY |
+    (fsConstants.O_NOFOLLOW ?? 0) |
+    (fsConstants.O_NONBLOCK ?? 0);
+  const handle = await open(path, flags);
+  try {
+    const openedBefore = await handle.stat({ bigint: true });
+    assertStableInventoryObject(path, pathInfo, openedBefore, "file");
+    const pathBeforeRead = await lstat(path, { bigint: true });
+    assertStableInventoryObject(path, pathInfo, pathBeforeRead, "file");
+
+    const bytes = await handle.readFile();
+
+    const openedAfter = await handle.stat({ bigint: true });
+    const pathAfterRead = await lstat(path, { bigint: true });
+    assertStableInventoryObject(path, openedBefore, openedAfter, "file");
+    assertStableInventoryObject(path, openedBefore, pathAfterRead, "file");
+    if (BigInt(bytes.byteLength) !== openedAfter.size)
+      throw new Error(`File changed while inventorying '${path}'.`);
+    return bytes;
+  } finally {
+    await handle.close();
+  }
+}
+
+async function readStableInventorySymlink(path, pathInfo) {
+  const target = Buffer.from(await readlink(path), "utf8");
+  const pathAfterRead = await lstat(path, { bigint: true });
+  assertStableInventoryObject(path, pathInfo, pathAfterRead, "symlink");
+  return target;
+}
+
+function assertStableInventoryObject(path, expected, actual, kind) {
+  const expectedKind =
+    kind === "symlink" ? expected.isSymbolicLink() : expected.isFile();
+  const actualKind =
+    kind === "symlink" ? actual.isSymbolicLink() : actual.isFile();
+  const sameIdentity =
+    expected.dev === actual.dev && expected.ino === actual.ino;
+  const sameVersion =
+    expected.mode === actual.mode &&
+    expected.size === actual.size &&
+    expected.mtimeNs === actual.mtimeNs &&
+    expected.ctimeNs === actual.ctimeNs;
+  if (!expectedKind || !actualKind || !sameIdentity || !sameVersion)
+    throw new Error(`File changed while inventorying '${path}'.`);
 }
 
 async function verifyDeclaredSeedEdit(
