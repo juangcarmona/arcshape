@@ -4705,6 +4705,9 @@ describe("generated publication contract", () => {
           await playwrightExpect(
             page.locator(".explorer-center > .explorer-count"),
           ).toHaveAttribute("data-shown-artifacts", "7");
+          await playwrightExpect(
+            page.locator(".explorer-center > .explorer-count"),
+          ).not.toContainText("Published tuples");
           await page.getByRole("button", { name: "Fit visible graph" }).click();
           if (screenshotDirectory)
             await page.screenshot({
@@ -4870,7 +4873,7 @@ describe("generated publication contract", () => {
           ]);
           await playwrightExpect(
             page.locator(".explorer-center > .explorer-count"),
-          ).toHaveAttribute("data-declared-relationships", "2");
+          ).toHaveAttribute("data-published-relationships", "2");
           await playwrightExpect(
             page.locator(".explorer-center > .explorer-count"),
           ).toHaveAttribute("data-shown-relationships", "2");
@@ -4932,7 +4935,7 @@ describe("generated publication contract", () => {
             ".explorer-center > .explorer-count",
           );
           await playwrightExpect(relationshipCounts).toHaveAttribute(
-            "data-declared-relationships",
+            "data-published-relationships",
             "3",
           );
           await playwrightExpect(relationshipCounts).toHaveAttribute(

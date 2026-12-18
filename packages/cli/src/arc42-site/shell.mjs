@@ -2150,7 +2150,7 @@ const script = String.raw`
           var notPublishedCount = declaredMembership.length - memberNodes.length;
           var filteredCount = memberNodes.length - filtered.length;
           var cappedCount = filtered.length - visible.length;
-          var declaredRelationships = String(sourceEdges.length);
+          var publishedRelationships = String(sourceEdges.length);
           var filteredRelationships = String(sourceEdges.length - scopedEdges.length);
           var offViewRelationships = String(scopedEdges.length - candidateEdges.length);
           var cappedRelationships = String(candidateEdges.length - visibleEdges.length);
@@ -2160,14 +2160,17 @@ const script = String.raw`
           var filteredArtifacts = String(filteredCount);
           var cappedArtifacts = String(cappedCount);
           var shownArtifacts = String(visible.length);
-          var countText = 'Declared ' + declaredArtifacts + ' · not published ' + notPublishedArtifacts + ' · filtered ' + filteredArtifacts + ' · capped ' + cappedArtifacts + ' · shown ' + shownArtifacts + '. Relationships in selected perspective: ' + declaredRelationships + ' declared · ' + filteredRelationships + ' filtered · ' + offViewRelationships + ' outside shown members · ' + cappedRelationships + ' capped · ' + shownRelationships + ' shown. Source body availability is reported separately.';
+          var relationshipCountText = state.relationLens === 'none'
+            ? ''
+            : ' Published tuples in selected perspective: ' + publishedRelationships + ' · ' + filteredRelationships + ' filtered · ' + offViewRelationships + ' outside shown members · ' + cappedRelationships + ' capped · ' + shownRelationships + ' shown.';
+          var countText = 'Declared ' + declaredArtifacts + ' · not published ' + notPublishedArtifacts + ' · filtered ' + filteredArtifacts + ' · capped ' + cappedArtifacts + ' · shown ' + shownArtifacts + '.' + relationshipCountText + ' Source body availability is reported separately.';
           if (
             mapCount.dataset.declaredArtifacts === declaredArtifacts &&
             mapCount.dataset.notPublishedArtifacts === notPublishedArtifacts &&
             mapCount.dataset.filteredArtifacts === filteredArtifacts &&
             mapCount.dataset.cappedArtifacts === cappedArtifacts &&
             mapCount.dataset.shownArtifacts === shownArtifacts &&
-            mapCount.dataset.declaredRelationships === declaredRelationships &&
+            mapCount.dataset.publishedRelationships === publishedRelationships &&
             mapCount.dataset.filteredRelationships === filteredRelationships &&
             mapCount.dataset.offViewRelationships === offViewRelationships &&
             mapCount.dataset.cappedRelationships === cappedRelationships &&
@@ -2180,7 +2183,7 @@ const script = String.raw`
           mapCount.dataset.filteredArtifacts = filteredArtifacts;
           mapCount.dataset.cappedArtifacts = cappedArtifacts;
           mapCount.dataset.shownArtifacts = shownArtifacts;
-          mapCount.dataset.declaredRelationships = declaredRelationships;
+          mapCount.dataset.publishedRelationships = publishedRelationships;
           mapCount.dataset.filteredRelationships = filteredRelationships;
           mapCount.dataset.offViewRelationships = offViewRelationships;
           mapCount.dataset.cappedRelationships = cappedRelationships;

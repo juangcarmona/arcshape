@@ -258,7 +258,7 @@ The Explorer MUST keep an authored view’s exact membership separate from metad
 #### Scenario: Authored relationship perspectives stay within membership
 
 - **WHEN** a reader selects containment or connection endpoints for an authored view
-- **THEN** only published containment (`part-of`/`contains`) or connection endpoint (`source`, `destination`, `source.interface`, `destination.interface`) tuples with both endpoints already in the member set are shown regardless of metadata-map display settings; direction and source/field/line provenance remain available, visible relationship counts distinguish declared, filtered, off-view and capped tuples, and no endpoint is added to membership
+- **THEN** only published containment (`part-of`/`contains`) or connection endpoint (`source`, `destination`, `source.interface`, `destination.interface`) tuples with both endpoints already in the member set are shown regardless of metadata-map display settings; direction and source/field/line provenance remain available, visible relationship counts distinguish published, filtered, off-view and capped tuples, and no endpoint is added to membership
 
 #### Scenario: Membership omissions are accounted for
 
