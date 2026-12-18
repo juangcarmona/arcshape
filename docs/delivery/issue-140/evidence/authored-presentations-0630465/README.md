@@ -6,8 +6,8 @@ It uses the actual `docs/architecture` publication, including current
 The focused test source is SHA-256
 `304272007f863bf2973b9795ad89f4bed5fe323ec8652d81785531b866560a07`.
 
-The interactive build produced 12 sections, 34 units and 1,391,590 source-body
-bytes. `build-stdout.log` is the unmodified build output. The publication
+The interactive build produced 12 sections, 34 units and 1,391,590 rendered source-unit HTML
+bytes. These are generated HTML bytes, rather than canonical Markdown bytes. `build-stdout.log` is the unmodified build output. The publication
 manifest SHA-256 is `091311c3a4792bf1867f17886c44ad47d01d04b3e1bb13cd6145486300836383`;
 the generated `index.html` SHA-256 is
 `499eb5d2bacc4f342e2cce8c34669058f129a2559c02eaf3ef927840e39443a5`.
@@ -26,6 +26,12 @@ report's `bodyRequestsAfterSwitches: 2` is sampled after the later intentional
 selection; the request URLs and per-snapshot counts show one load through the
 perspective switches and the second load only for `IF-ARCH-QUERIES`. This
 interpretation is recorded here without rewriting the captured report.
+
+The final multi-view capture is attempt 4. Earlier private helper attempts 1 and 2
+failed on an observer ReferenceError and a tuple-oracle mismatch; attempt 3 passed.
+The first readable-Columns helper attempt also failed before the retained attempt 2.
+Those earlier logs remain in the private capture directory; they are not passing
+evidence or product failures.
 
 The full-fit Columns screenshots show the fit-all framing, not a text-size
 claim. `readable-columns.json` records a second real-doc capture before fit-all:
