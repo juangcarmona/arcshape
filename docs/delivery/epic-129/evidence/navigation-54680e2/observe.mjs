@@ -22,7 +22,7 @@ for (const [name, engine, viewport] of [['chromium', chromium, { width: 1920, he
       scope: document.querySelector('[aria-label="Map scope"]').value,
       selected: document.querySelector('.detail-id')?.textContent,
       ids: [...document.querySelectorAll('.explorer-node')].map(n => n.dataset.id).sort(),
-      positions: [...document.querySelectorAll('.explorer-node')].map(n => ({id:n.dataset.id,transform:n.getAttribute('transform')})).sort((a,b)=>a.id.localeCompare(b.id)),
+      positions: [...document.querySelectorAll('.explorer-node')].map(n => { const r=n.querySelector('rect').getBBox(); if (![r.x,r.y,r.width,r.height].every(Number.isFinite)||r.width<=0||r.height<=0) throw Error('Invalid card geometry '+n.dataset.id); return {id:n.dataset.id,x:r.x,y:r.y,width:r.width,height:r.height}; }).sort((a,b)=>a.id.localeCompare(b.id)),
       fitSelectionDisabled: document.querySelector('[aria-label="Fit selection"]').disabled,
       selectedNodes: [...document.querySelectorAll('.explorer-node.is-selected')].map(n => n.dataset.id),
       previews: [...document.querySelectorAll('.explorer-node.is-preview')].map(n => n.dataset.id),

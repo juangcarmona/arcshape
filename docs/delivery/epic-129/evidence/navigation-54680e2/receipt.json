@@ -1,6 +1,6 @@
 {
   "kind": "local native real-case functional observation; not human or performance qualification",
-  "observedAt": "2026-12-18T02:26:08.031Z",
+  "observedAt": "2026-12-18T02:32:48.068Z",
   "build": {
     "observedAt": "2026-12-18T02:25:56.435039+00:00",
     "head": "54680e257e033ae26a6ca8999aadedb1917498f9",
@@ -38,43 +38,73 @@
         "positions": [
           {
             "id": "arcshape:BLK-CLI",
-            "transform": null
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-GRAPH",
-            "transform": null
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-CLI-QUERY",
-            "transform": null
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-QUERY-GRAPH",
-            "transform": null
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CTX-ARCSHAPE",
-            "transform": null
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:IF-ARCH-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
-            "transform": null
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:RISK-SOURCE-DRIFT",
-            "transform": null
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:RUN-SELECT-ARCHITECTURE",
-            "transform": null
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
           }
         ],
         "fitSelectionDisabled": false,
@@ -124,43 +154,73 @@
         "positions": [
           {
             "id": "arcshape:BLK-CLI",
-            "transform": null
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-GRAPH",
-            "transform": null
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-CLI-QUERY",
-            "transform": null
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-QUERY-GRAPH",
-            "transform": null
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CTX-ARCSHAPE",
-            "transform": null
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:IF-ARCH-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
-            "transform": null
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:RISK-SOURCE-DRIFT",
-            "transform": null
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:RUN-SELECT-ARCHITECTURE",
-            "transform": null
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
           }
         ],
         "fitSelectionDisabled": false,
@@ -210,43 +270,73 @@
         "positions": [
           {
             "id": "arcshape:BLK-CLI",
-            "transform": null
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-GRAPH",
-            "transform": null
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-CLI-QUERY",
-            "transform": null
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-QUERY-GRAPH",
-            "transform": null
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CTX-ARCSHAPE",
-            "transform": null
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:IF-ARCH-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
-            "transform": null
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:RISK-SOURCE-DRIFT",
-            "transform": null
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:RUN-SELECT-ARCHITECTURE",
-            "transform": null
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
           }
         ],
         "fitSelectionDisabled": false,
@@ -294,43 +384,73 @@
         "positions": [
           {
             "id": "arcshape:BLK-CLI",
-            "transform": null
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-GRAPH",
-            "transform": null
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-CLI-QUERY",
-            "transform": null
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-QUERY-GRAPH",
-            "transform": null
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CTX-ARCSHAPE",
-            "transform": null
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:IF-ARCH-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
-            "transform": null
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:RISK-SOURCE-DRIFT",
-            "transform": null
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:RUN-SELECT-ARCHITECTURE",
-            "transform": null
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
           }
         ],
         "fitSelectionDisabled": false,
@@ -380,43 +500,73 @@
         "positions": [
           {
             "id": "arcshape:BLK-CLI",
-            "transform": null
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-GRAPH",
-            "transform": null
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-CLI-QUERY",
-            "transform": null
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-QUERY-GRAPH",
-            "transform": null
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CTX-ARCSHAPE",
-            "transform": null
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:IF-ARCH-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
-            "transform": null
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:RISK-SOURCE-DRIFT",
-            "transform": null
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:RUN-SELECT-ARCHITECTURE",
-            "transform": null
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
           }
         ],
         "fitSelectionDisabled": true,
@@ -446,11 +596,11 @@
       "errors": [],
       "images": [
         {
-          "path": "/home/juan/.cache/arcshape-140-authored-views-root/54680e2/chromium-1920-authored-overview.png",
+          "path": "/home/juan/.cache/arcshape-140-authored-views-root/54680e2-geometry/chromium-1920-authored-overview.png",
           "sha256": "c05db69eaa16b98358775328e08f3b71778f55bbc9b0baeb08bd35593dd4842a"
         },
         {
-          "path": "/home/juan/.cache/arcshape-140-authored-views-root/54680e2/chromium-1920-authored-purpose.png",
+          "path": "/home/juan/.cache/arcshape-140-authored-views-root/54680e2-geometry/chromium-1920-authored-purpose.png",
           "sha256": "6cca0ffe803ec26ad6819c614d6463e2fc1a610e357a6ec509c386e41169871a"
         }
       ],
@@ -482,43 +632,73 @@
         "positions": [
           {
             "id": "arcshape:BLK-CLI",
-            "transform": null
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-GRAPH",
-            "transform": null
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-CLI-QUERY",
-            "transform": null
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-QUERY-GRAPH",
-            "transform": null
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CTX-ARCSHAPE",
-            "transform": null
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:IF-ARCH-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
-            "transform": null
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:RISK-SOURCE-DRIFT",
-            "transform": null
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:RUN-SELECT-ARCHITECTURE",
-            "transform": null
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
           }
         ],
         "fitSelectionDisabled": false,
@@ -568,43 +748,73 @@
         "positions": [
           {
             "id": "arcshape:BLK-CLI",
-            "transform": null
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-GRAPH",
-            "transform": null
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-CLI-QUERY",
-            "transform": null
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-QUERY-GRAPH",
-            "transform": null
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CTX-ARCSHAPE",
-            "transform": null
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:IF-ARCH-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
-            "transform": null
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:RISK-SOURCE-DRIFT",
-            "transform": null
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:RUN-SELECT-ARCHITECTURE",
-            "transform": null
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
           }
         ],
         "fitSelectionDisabled": false,
@@ -654,43 +864,73 @@
         "positions": [
           {
             "id": "arcshape:BLK-CLI",
-            "transform": null
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-GRAPH",
-            "transform": null
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-CLI-QUERY",
-            "transform": null
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-QUERY-GRAPH",
-            "transform": null
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CTX-ARCSHAPE",
-            "transform": null
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:IF-ARCH-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
-            "transform": null
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:RISK-SOURCE-DRIFT",
-            "transform": null
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:RUN-SELECT-ARCHITECTURE",
-            "transform": null
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
           }
         ],
         "fitSelectionDisabled": false,
@@ -738,43 +978,73 @@
         "positions": [
           {
             "id": "arcshape:BLK-CLI",
-            "transform": null
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-GRAPH",
-            "transform": null
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-CLI-QUERY",
-            "transform": null
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-QUERY-GRAPH",
-            "transform": null
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CTX-ARCSHAPE",
-            "transform": null
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:IF-ARCH-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
-            "transform": null
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:RISK-SOURCE-DRIFT",
-            "transform": null
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:RUN-SELECT-ARCHITECTURE",
-            "transform": null
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
           }
         ],
         "fitSelectionDisabled": false,
@@ -824,43 +1094,73 @@
         "positions": [
           {
             "id": "arcshape:BLK-CLI",
-            "transform": null
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-GRAPH",
-            "transform": null
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:BLK-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-CLI-QUERY",
-            "transform": null
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CONN-QUERY-GRAPH",
-            "transform": null
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
           },
           {
             "id": "arcshape:CTX-ARCSHAPE",
-            "transform": null
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:IF-ARCH-QUERIES",
-            "transform": null
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
-            "transform": null
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
           },
           {
             "id": "arcshape:RISK-SOURCE-DRIFT",
-            "transform": null
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
           },
           {
             "id": "arcshape:RUN-SELECT-ARCHITECTURE",
-            "transform": null
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
           }
         ],
         "fitSelectionDisabled": true,
@@ -890,11 +1190,11 @@
       "errors": [],
       "images": [
         {
-          "path": "/home/juan/.cache/arcshape-140-authored-views-root/54680e2/firefox-1440-authored-overview.png",
+          "path": "/home/juan/.cache/arcshape-140-authored-views-root/54680e2-geometry/firefox-1440-authored-overview.png",
           "sha256": "3289db9d2a3010411c6b5a34a851629f84de12fe06d8bfdbaa30b63f96afc3fa"
         },
         {
-          "path": "/home/juan/.cache/arcshape-140-authored-views-root/54680e2/firefox-1440-authored-purpose.png",
+          "path": "/home/juan/.cache/arcshape-140-authored-views-root/54680e2-geometry/firefox-1440-authored-purpose.png",
           "sha256": "2ecdfd838841de0984595e6597bb2603a6b7af584e5d58ef783f5882d4e4c8a5"
         }
       ],
