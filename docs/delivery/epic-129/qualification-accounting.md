@@ -2,10 +2,10 @@
 title: Architecture candidate qualification accounting
 epic: 129
 issue: 142
-source: 976093e5803ad1c61f692e751ffa95c43b2a12bc
-candidate: 976093e5803ad1c61f692e751ffa95c43b2a12bc
+source: 930e9b6de4147b92ce31d50220d3c78a5fa8685e
+candidate: 930e9b6de4147b92ce31d50220d3c78a5fa8685e
 status: incomplete-qualification
-observed-at: 2026-12-18T05:13:45.111923+00:00
+observed-at: 2026-12-18T05:40:10.740757+00:00
 ---
 
 # Candidate evidence and outstanding rows
@@ -18,9 +18,11 @@ Remote state was checked against `juangcarmona/arcshape` (repository ID `1421716
 
 The preceding [PR #171 post-merge run](https://github.com/juangcarmona/arcshape/actions/runs/50224134600) passed all 18 non-skipped checks at `1a6f29d22c56204994c01dc7080ce18a660f6f09`. The source-bound deployed Chromium/Firefox real-case receipt is `/home/juan/.cache/arcshape-171-deployed-1a6/receipt.json` (SHA-256 `0040987aaf1106ac4aaf7ed4e4a4ce4c9e3db861ccead7b7db7ae4c7bddbaa61`). That observation does not qualify the next UI candidate.
 
-The local composed candidate `976093e5803ad1c61f692e751ffa95c43b2a12bc` includes merged main with the exact tree already reviewed at `b398cce9e4ed4d72b60db8025d66dec23716bbde`. CLI runtime tree `e5a6a8e73d6ecf726cfb49f2bab16890138be3a9` equals measured packed source `532b14d`. The candidate adds authored-view presentations and relationship perspectives with stable camera, selection and preview behavior. The [current A12 task map](../issue-140/current-a12-task-evidence.md) records bounded implementation-to-evidence admissions. Its final camera test passed one focused case across Chromium/Firefox and both requested viewport sizes; the private log is `/home/juan/.cache/arcshape-140-acceptance-notes/camera-final.log` (SHA-256 `27d52bdf727d773d21f4645335b46d63ccd0d7a467cbf5dc7ff6396c204c0844`). Current-head hosted CI and remote delivery of this composition remain unrun.
+The current composition includes PR #173 candidate `0c7e457e5f3c34d5ed0397272a799f51dd8f7fe7`, the canonical publication-spec sync and the reviewed edge-title oracle correction. CLI runtime tree `e5a6a8e73d6ecf726cfb49f2bab16890138be3a9` equals measured packed source `532b14d`. The candidate adds authored-view presentations and relationship perspectives with stable camera, selection and preview behavior. The [current A12 task map](../issue-140/current-a12-task-evidence.md) records bounded implementation-to-evidence admissions. Its final camera test passed one focused case across Chromium/Firefox and both requested viewport sizes; the private log is `/home/juan/.cache/arcshape-140-acceptance-notes/camera-final.log` (SHA-256 `27d52bdf727d773d21f4645335b46d63ccd0d7a467cbf5dc7ff6396c204c0844`).
 
-The additional [authored-cap regression](../issue-140/evidence/authored-cap-d75f9eb/README.md) passes in both engines: 304 endpoint tuples yield 300 shown/four capped, then 152 interface tuples after filtering with no cap omission or body requests. The integrated standalone guidance contract and its bounded observed authority check are locally complete; remote delivery remains separate. Current native validation passes for both active changes and the synchronized guidance spec; all 63 current OpenSpec documents are classified and all 610 product citations are current.
+[The first hosted PR #173 run](https://github.com/juangcarmona/arcshape/actions/runs/50230846195) failed all four quality jobs. Each Linux job reports three obsolete edge-title oracle failures and 761 passes. The [correction receipt](../issue-173/edge-provenance-oracles/README.md) retains the failed-run identities and passing corrected F-CORE/compact-path logs. Fresh complete CI remains pending; these failures are preserved rather than waived.
+
+The additional [authored-cap regression](../issue-140/evidence/authored-cap-d75f9eb/README.md) passes in both engines: 304 endpoint tuples yield 300 shown/four capped, then 152 interface tuples after filtering with no cap omission or body requests. The integrated standalone guidance contract and its bounded observed authority check are locally complete; remote delivery remains separate. Current native validation covers both active changes and the synchronized guidance/publication specs; all 64 current OpenSpec documents are classified and all 625 product citations are current. Publication task 5.3 is synchronized; task 5.2 still awaits successful current-head CI and final reconciliation. The broader strict run retains the pre-existing diagram-spec long-requirement warnings, separately from the passing configured validation.
 
 The checkpoint paragraphs that follow preserve earlier source-specific results and counts; the current counts and delivery state are stated above and under “Remaining qualification and delivery states.” Historical failures and their raw receipts remain intact.
 
