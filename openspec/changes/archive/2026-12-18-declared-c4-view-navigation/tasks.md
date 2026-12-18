@@ -27,8 +27,8 @@
 ## 3. Continuous and review evidence
 
 - [x] 3.1 Wire the real walkthrough into existing assurance for Chromium/Firefox; verify no skipped required engine or incorrect successful aggregate and retain the generated source-bound captures.
-- [ ] 3.2 Run affected checks, product citations and strict OpenSpec validation; independently review the final combined source and record actual results and limits.
-- [ ] 3.3 Capture and present the committed navigation journey with exact source/build/browser identity; keep CI/merge/site deployment and package-release states separate.
+- [x] 3.2 Run affected checks, product citations and strict OpenSpec validation; independently review the final combined source and record actual results and limits.
+- [x] 3.3 Capture and present the committed navigation journey with exact source/build/browser identity; keep CI/merge/site deployment and package-release states separate.
 
 ## Workflow follow-up
 

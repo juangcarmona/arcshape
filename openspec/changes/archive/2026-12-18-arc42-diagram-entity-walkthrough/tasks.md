@@ -24,10 +24,12 @@
 
 ## 3. Reviewable evidence
 
-- [ ] 3.1 Run affected graph/schema/publication/browser checks and OpenSpec/product citation verification; retain exact results and independently review the combined diff.
+- [x] 3.1 Run affected graph/schema/publication/browser checks and OpenSpec/product citation verification; retain exact results and independently review the combined diff.
 - [x] 3.2 Capture the actual section -> entity -> scoped Explorer -> return at both desktop sizes in Chromium/Firefox; present screenshots before any expansion.
 
 ## Workflow follow-up
 
 - Keep full #174/#175/#176 acceptance and existing latency/release gates separate from this first slice.
 - Sync/archive only after the actual implemented scope is reviewed and verified; no further profiles or diagram families before the owner sees the captures.
+
+CI reconciliation: corrected head f17f87975f1d4ed145ff48336e173129fbce9f86 passed all nine required and fourteen non-skipped checks. PR177 merged at 82928798dea1b83f59637e5520094ba4a0d4b30f. Commit-message corrections preserve the captured source/evidence trees; original captured commits remain reachable through docs/175-captured-source. No package release follows.

@@ -150,3 +150,37 @@ Standalone builds MUST need no provider invocation. Explicit product references 
 #### Scenario: Product observation failure
 - **WHEN** an explicitly requested provider is absent, unsupported or unavailable
 - **THEN** the published status records the real outcome and original diagnostics without substituting copied intent or a verified label
+
+### Requirement: Preserve diagram origin through contextual exploration
+
+A bound figure SHALL open its authored-view Explorer scope. Return and history SHALL restore its originating diagram and selection.
+
+<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
+
+#### Scenario: Real section to scoped Explorer and back
+
+- **WHEN** a reader opens BLK-CLI from the bound section05 container diagram and then returns
+- **THEN** the Explorer uses VIEW-CLI-CONTAINERS and the original figure is selected and reachable again
+
+#### Scenario: Static base and local folder
+
+- **WHEN** the same journey runs under a non-root static base or local folder URL
+- **THEN** navigation uses only the generated local allowed resources without an external runtime or provider request
+
+### Requirement: Published view profiles remain body-free and lifecycle-safe
+
+Publication SHALL project declared profile references from the shared graph without preloading their bodies. Unpublished ancestors or related views SHALL remain explicitly unavailable and SHALL NOT widen scope.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
+
+#### Scenario: Profile projection parity
+
+- **WHEN** the same source graph is queried and published
+- **THEN** profile scope, parent, related IDs and authored provenance agree while profile metadata contains no narrative body corpus
+
+#### Scenario: Hidden navigation target
+
+- **WHEN** a valid parent or related view is outside the publication's lifecycle selection
+- **THEN** navigation exposes its unavailable state without fetching excluded units, silently skipping levels or replacing the selected view with the global graph

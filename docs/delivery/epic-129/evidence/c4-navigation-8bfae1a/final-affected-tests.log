@@ -1,0 +1,25 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-c4-navigation/arcshape
+
+[impact-readonly-phase] {"phase":"fixture-copy","event":"start"}
+[impact-readonly-phase] {"phase":"fixture-copy","event":"end","status":"ok","elapsedMs":10}
+[impact-readonly-phase] {"phase":"git-fixture-setup","event":"start"}
+[impact-readonly-phase] {"phase":"git-fixture-setup","event":"end","status":"ok","elapsedMs":102}
+[impact-readonly-phase] {"phase":"current-impact","event":"start"}
+[impact-readonly-phase] {"phase":"current-impact","event":"end","status":"ok","elapsedMs":391}
+[impact-readonly-phase] {"phase":"head-impact","event":"start"}
+[impact-readonly-phase] {"phase":"head-impact","event":"end","status":"ok","elapsedMs":494}
+[impact-readonly-phase] {"phase":"proposal-impact","event":"start"}
+[impact-readonly-phase] {"phase":"proposal-impact","event":"end","status":"ok","elapsedMs":630}
+[impact-readonly-phase] {"phase":"missing-history-impact","event":"start"}
+[impact-readonly-phase] {"phase":"missing-history-impact","event":"end","status":"ok","elapsedMs":346}
+[impact-readonly-phase] {"phase":"non-git-fixture-copy","event":"start"}
+[impact-readonly-phase] {"phase":"non-git-fixture-copy","event":"end","status":"ok","elapsedMs":17}
+[impact-readonly-phase] {"phase":"non-git-impact-and-snapshot","event":"start"}
+[impact-readonly-phase] {"phase":"non-git-impact-and-snapshot","event":"end","status":"ok","elapsedMs":231}
+
+ Test Files  10 passed (10)
+      Tests  217 passed (217)
+   Start at  19:25:13
+   Duration  369.20s (transform 1.15s, setup 0ms, import 3.49s, tests 477.74s, environment 2ms)
+
