@@ -20,17 +20,19 @@ The design review was presented and the owner explicitly authorized continuing t
 
 ## 1. First vertical only, after design review
 
-- [ ] 1.1 Admit the slim canonical projection/notation contracts and compatibility/diagnostic cases; reuse shared semantics rather than duplicate model/validation.
-- [ ] 1.2 Extract notation, geometry-only ELK adapter and pure SVG rendering from the prototype; qualify actual text/anchor/routing bounds and normalized reproducibility.
-- [ ] 1.3 Reuse parent knowledge loading, existing routing/C4/related views and common interaction contracts for section05 selection, camera, focused reading and return.
+- [x] 1.1 Admit the slim canonical projection/notation contracts and compatibility/diagnostic cases; reuse shared semantics rather than duplicate model/validation.
+- [x] 1.2 Extract notation, geometry-only ELK adapter and pure SVG rendering from the prototype; qualify actual text/anchor/routing bounds and normalized reproducibility.
+- [x] 1.3 Reuse parent knowledge loading, existing routing/C4/related views and common interaction contracts for section05 selection, camera, focused reading and return.
 
 ## 2. Qualification and human checkpoint
 
-- [ ] 2.1 Verify six canonical components, one provided interface, two authored usages and located realization facts; preserve IDs/endpoints/provenance through layout changes and Archify-free publication.
-- [ ] 2.2 Cover lifecycle/unavailable data, marker parsing/duplicates, route/cache/race/retry, nested SVG IDs, modal cleanup, touch scrolling, keyboard camera and honest selected legacy preview/provenance.
-- [ ] 2.3 Capture Chromium/Firefox desktop/narrow combined reading, selected knowledge, full-diagram Fit and deliberate zoom separately, plus static/local/no-script behavior; bind evidence to exact source and unchanged inputs.
+- [x] 2.1 Verify six canonical components, one provided interface, two authored usages and located realization facts; preserve IDs/endpoints/provenance through layout changes and Archify-free publication.
+- [x] 2.2 Cover lifecycle/unavailable data, marker parsing/duplicates, route/cache/race/retry, nested SVG IDs, modal cleanup, touch scrolling, keyboard camera and honest selected legacy preview/provenance.
+- [x] 2.3 Capture Chromium/Firefox desktop/narrow combined reading, selected knowledge, full-diagram Fit and deliberate zoom separately, plus static/local/no-script behavior; bind evidence to exact source and unchanged inputs.
 - [ ] 2.4 Obtain explicit owner review of notation, legibility, interaction and canonical knowledge navigation before another diagram family. Only the owner can establish this checkpoint.
 
 ## 3. Reconcile without expanding scope
 
-- [ ] 3.1 Complete independent review, appropriate checks, product overlay/citation verification and supported documentation; report remaining retirement/migration work under #179 without implementing another family before the human checkpoint. No release/version/tag.
+- [x] 3.1 Complete independent review, appropriate checks, product overlay/citation verification and supported documentation; report remaining retirement/migration work under #179 without implementing another family before the human checkpoint. No release/version/tag.
+
+Local qualification and independent review are recorded in docs/delivery/epic-129/evidence/formal-component/README.md and receipt.json. Hosted CI is tracked on PR #180. Only task 2.4 remains open; no other family is admitted and the Product Change remains proposed.

@@ -1,0 +1,80 @@
+{
+  "browserName": "firefox",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "initialBodies": 1,
+  "bodies": [
+    "http://127.0.0.1:37447/preview/docs/units/b53695781d2e59f90610a5a2.js",
+    "http://127.0.0.1:37447/preview/docs/units/bf63fe8eda5c030d6c2a857f.js"
+  ],
+  "sourceRoute": "#/section/05/BLK-QUERIES",
+  "camera": "85.988 43.05000000000001 464.8 344.4",
+  "notationGeometry": {
+    "labels": [
+      {
+        "id": "arcshape:BLK-CITATIONS",
+        "role": "component",
+        "visible": true,
+        "insideComponent": true,
+        "iconOverlap": false,
+        "fontPixels": 17.560976028442383
+      },
+      {
+        "id": "arcshape:BLK-CLI",
+        "role": "component",
+        "visible": true,
+        "insideComponent": true,
+        "iconOverlap": false,
+        "fontPixels": 17.560976028442383
+      },
+      {
+        "id": "arcshape:BLK-GRAPH",
+        "role": "component",
+        "visible": true,
+        "insideComponent": true,
+        "iconOverlap": false,
+        "fontPixels": 17.560976028442383
+      },
+      {
+        "id": "arcshape:BLK-QUERIES",
+        "role": "component",
+        "visible": true,
+        "insideComponent": true,
+        "iconOverlap": false,
+        "fontPixels": 17.560976028442383
+      },
+      {
+        "id": "arcshape:BLK-READER",
+        "role": "component",
+        "visible": true,
+        "insideComponent": true,
+        "iconOverlap": false,
+        "fontPixels": 17.560976028442383
+      },
+      {
+        "id": "arcshape:BLK-UPGRADE",
+        "role": "component",
+        "visible": true,
+        "insideComponent": true,
+        "iconOverlap": false,
+        "fontPixels": 17.560976028442383
+      },
+      {
+        "id": "arcshape:IF-ARCH-QUERIES",
+        "role": "interface",
+        "visible": true,
+        "insideComponent": true,
+        "iconOverlap": false,
+        "fontPixels": 17.560976028442383
+      }
+    ],
+    "radius": 9,
+    "providedDistance": 9,
+    "usageDistance": 9,
+    "sharedSegments": 0
+  },
+  "errors": [],
+  "external": []
+}
