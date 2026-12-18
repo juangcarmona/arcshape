@@ -116,6 +116,20 @@ async function sameSizeEdit(path, replacement) {
   }
 }
 
+function recordExpectedSameSizeEdit(inventory, relativePath, replacement) {
+  const entry = inventory.find(([path]) => path === relativePath);
+  if (!entry)
+    throw new Error(`Expected race source is missing: ${relativePath}`);
+  const content = Buffer.from(entry[1], "base64").toString("utf8");
+  const updated = content.replace(
+    /authored (?:synthetic|fictional|imaginary) contract example/,
+    replacement,
+  );
+  if (updated === content)
+    throw new Error("Expected race marker was not found.");
+  entry[1] = Buffer.from(updated).toString("base64");
+}
+
 describe("architecture query source-change protocol", () => {
   beforeEach(() => configureArchitectureQueryRace(undefined));
 
@@ -127,12 +141,16 @@ describe("architecture query source-change protocol", () => {
         root,
         "docs/architecture/f-core/artifacts/IF-RESERVE.md",
       );
-      let expectedInventory;
       try {
+        const expectedInventory = await fileInventory(root);
         configureArchitectureQueryRace(async () => {
           configureArchitectureQueryRace(undefined);
           await sameSizeEdit(path, "authored fictional contract example");
-          expectedInventory = await fileInventory(root);
+          recordExpectedSameSizeEdit(
+            expectedInventory,
+            join("docs/architecture/f-core/artifacts", "IF-RESERVE.md"),
+            "authored fictional contract example",
+          );
         });
         const result = await run(root);
         expect(result.exitCode, result.error).toBe(0);
@@ -158,12 +176,17 @@ describe("architecture query source-change protocol", () => {
       "authored imaginary contract example",
     ];
     let edits = 0;
-    let expectedInventory;
     try {
+      const expectedInventory = await fileInventory(root);
       configureArchitectureQueryRace(async () => {
         if (edits >= revisions.length) return;
-        await sameSizeEdit(path, revisions[edits++]);
-        expectedInventory = await fileInventory(root);
+        const replacement = revisions[edits++];
+        await sameSizeEdit(path, replacement);
+        recordExpectedSameSizeEdit(
+          expectedInventory,
+          join("docs/architecture/f-core/artifacts", "IF-RESERVE.md"),
+          replacement,
+        );
       });
       const result = await run(root);
       expect(edits).toBe(2);
