@@ -2643,23 +2643,40 @@ describe("generated publication contract", () => {
           proof.visibleEdgeTitles.some((title) => title.endsWith("derived")),
         ).toBe(true);
         const beforeHover = proof.d;
-        const labelMidpointError = await page.evaluate(() => {
+        const captionAnchorError = await page.evaluate(() => {
           const route = document.querySelector(
             '.explorer-edge[data-from="arcshape:VIEW-QUERY-RUNTIME"][data-to="arcshape:IF-ARCH-QUERIES"]',
           );
           const leader = document.querySelector(
             '.explorer-edge-label-leader[data-from="arcshape:VIEW-QUERY-RUNTIME"][data-to="arcshape:IF-ARCH-QUERIES"]',
           );
-          const pathMidpoint = route.getPointAtLength(
-            route.getTotalLength() / 2,
+          const label = document.querySelector(
+            '.explorer-edge-label[data-from="arcshape:VIEW-QUERY-RUNTIME"][data-to="arcshape:IF-ARCH-QUERIES"]',
           );
-          const leaderStart = leader.getPointAtLength(0);
-          return Math.hypot(
-            pathMidpoint.x - leaderStart.x,
-            pathMidpoint.y - leaderStart.y,
+          const origin = document.querySelector(
+            '.explorer-edge-label-origin[data-from="arcshape:VIEW-QUERY-RUNTIME"][data-to="arcshape:IF-ARCH-QUERIES"]',
           );
+          if (!label) return { error: "missing relation caption" };
+          const target = leader
+            ? leader.getPointAtLength(0)
+            : (() => {
+                const box = label.getBBox();
+                return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+              })();
+          let nearest = Infinity;
+          const length = route.getTotalLength();
+          for (let sample = 0; sample <= 100; sample += 1) {
+            const point = route.getPointAtLength((length * sample) / 100);
+            nearest = Math.min(
+              nearest,
+              Math.hypot(target.x - point.x, target.y - point.y),
+            );
+          }
+          return { nearest, hasLeader: !!leader, hasOrigin: !!origin };
         });
-        expect(labelMidpointError).toBeLessThan(0.1);
+        expect(captionAnchorError.error).toBeUndefined();
+        expect(captionAnchorError.nearest).toBeLessThan(3);
+        expect(captionAnchorError.hasLeader).toBe(captionAnchorError.hasOrigin);
         await page
           .locator('.explorer-node[data-id="arcshape:VIEW-QUERY-RUNTIME"]')
           .hover();
@@ -4384,18 +4401,21 @@ async function verifyExplorerInteractions(
       const leaders = [
         ...document.querySelectorAll(".explorer-edge-label-leader"),
       ];
+      const origins = [
+        ...document.querySelectorAll(".explorer-edge-label-origin"),
+      ];
       const paths = [...document.querySelectorAll(".explorer-edge")];
-      const matches = paths.map((path) => {
-        const leader = leaders.find(
-          (item) =>
-            item.dataset.from === path.dataset.from &&
-            item.dataset.to === path.dataset.to &&
-            item.dataset.relation === path.dataset.relation,
+      const matches = [...leaders, ...origins].map((item) => {
+        const path = paths.find(
+          (edge) =>
+            edge.dataset.from === item.dataset.from &&
+            edge.dataset.to === item.dataset.to &&
+            edge.dataset.relation === item.dataset.relation,
         );
         return (
-          Boolean(leader) &&
+          Boolean(path) &&
           path.classList.contains("is-highlight") ===
-            leader.classList.contains("is-highlight")
+            item.classList.contains("is-highlight")
         );
       });
       const selectedNode = document.querySelector(".explorer-node.is-selected");
@@ -4418,10 +4438,10 @@ async function verifyExplorerInteractions(
         highlightedPairs: paths
           .filter((path) => path.classList.contains("is-highlight"))
           .map((path) => [path.dataset.from, path.dataset.to]),
-        highlighted: leaders.filter((item) =>
+        highlighted: [...leaders, ...origins].filter((item) =>
           item.classList.contains("is-highlight"),
         ).length,
-        plain: leaders.filter(
+        plain: [...leaders, ...origins].filter(
           (item) => !item.classList.contains("is-highlight"),
         ).length,
       };
@@ -5526,8 +5546,14 @@ async function verifyExplorerInteractions(
         .sort();
       const paths = [...document.querySelectorAll(".explorer-edge")];
       const labels = [...document.querySelectorAll(".explorer-edge-label")];
+      const visibleLabels = labels.filter(
+        (label) => !label.classList.contains("is-hidden"),
+      );
       const leaders = [
         ...document.querySelectorAll(".explorer-edge-label-leader"),
+      ];
+      const origins = [
+        ...document.querySelectorAll(".explorer-edge-label-origin"),
       ];
       const actual = paths
         .map(
@@ -5547,25 +5573,48 @@ async function verifyExplorerInteractions(
             `${leader.dataset.from}\u0000${leader.dataset.relation}\u0000${leader.dataset.to}`,
         )
         .sort();
-      const leaderAnchors = leaders.map((leader) => {
-        const key = `${leader.dataset.from}\u0000${leader.dataset.relation}\u0000${leader.dataset.to}`;
-        const edge = paths.find(
+      const captionAnchors = visibleLabels.map((label) => {
+        const key = `${label.dataset.from}\u0000${label.dataset.relation}\u0000${label.dataset.to}`;
+        const matchingEdges = paths.filter(
           (path) =>
+            !path.classList.contains("is-hidden") &&
             `${path.dataset.from}\u0000${path.dataset.relation}\u0000${path.dataset.to}` ===
+              key,
+        );
+        const leader = leaders.find(
+          (item) =>
+            `${item.dataset.from}\u0000${item.dataset.relation}\u0000${item.dataset.to}` ===
             key,
         );
-        const anchor = leader.getPointAtLength(0);
+        const origin = origins.find(
+          (item) =>
+            `${item.dataset.from}\u0000${item.dataset.relation}\u0000${item.dataset.to}` ===
+            key,
+        );
+        const box = label.getBBox();
+        const anchor = leader
+          ? leader.getPointAtLength(0)
+          : { x: box.x + box.width / 2, y: box.y + box.height / 2 };
         let nearest = Infinity;
-        for (let sample = 0; sample <= 80; sample += 1) {
-          const point = edge.getPointAtLength(
-            (edge.getTotalLength() * sample) / 80,
-          );
-          nearest = Math.min(
-            nearest,
-            Math.hypot(anchor.x - point.x, anchor.y - point.y),
-          );
-        }
-        return nearest;
+        matchingEdges.forEach((edge) => {
+          for (let sample = 0; sample <= 80; sample += 1) {
+            const point = edge.getPointAtLength(
+              (edge.getTotalLength() * sample) / 80,
+            );
+            nearest = Math.min(
+              nearest,
+              Math.hypot(anchor.x - point.x, anchor.y - point.y),
+            );
+          }
+        });
+        return {
+          key,
+          nearest,
+          hasLeader: !!leader,
+          hasOrigin: !!origin,
+          matchingPathCount: matchingEdges.length,
+          label: { x: box.x, y: box.y, width: box.width, height: box.height },
+        };
       });
       const labelBoxes = labels.map((label) => label.getBoundingClientRect());
       const labelsOverlap = labelBoxes.some((box, index) =>
@@ -5602,7 +5651,8 @@ async function verifyExplorerInteractions(
         actual,
         labelRelations,
         leaderRelations,
-        leaderAnchors,
+        captionAnchors,
+        visibleLabelCount: visibleLabels.length,
         labelsOverlap,
         boundaries,
       };
@@ -5610,9 +5660,18 @@ async function verifyExplorerInteractions(
     expect(graphEvidence.expected.length).toBeGreaterThan(8);
     expect(graphEvidence.actual).toEqual(graphEvidence.expected);
     expect(graphEvidence.labelRelations).toEqual(graphEvidence.expected);
-    expect(graphEvidence.leaderRelations).toEqual(graphEvidence.expected);
+    expect(graphEvidence.leaderRelations.length).toBeLessThanOrEqual(
+      graphEvidence.expected.length,
+    );
+    expect(graphEvidence.captionAnchors).toHaveLength(
+      graphEvidence.visibleLabelCount,
+    );
     expect(
-      graphEvidence.leaderAnchors.every((distance) => distance < 1.5),
+      graphEvidence.captionAnchors.every(
+        ({ nearest, hasLeader, hasOrigin }) =>
+          nearest < 1.5 && hasLeader === hasOrigin,
+      ),
+      JSON.stringify(graphEvidence.captionAnchors),
     ).toBe(true);
     expect(graphEvidence.labelsOverlap).toBe(false);
     expect(
@@ -6654,6 +6713,12 @@ async function verifyExplorerInteractions(
       const highlightedLeader = document.querySelector(
         ".explorer-edge-label-leader.is-highlight",
       );
+      const normalLocatorOrigin = document.querySelector(
+        ".explorer-edge-label-origin:not(.is-highlight)",
+      );
+      const highlightedLocatorOrigin = document.querySelector(
+        ".explorer-edge-label-origin.is-highlight",
+      );
       const relationCount = window.arcshapePublication.manifest.edges.filter(
         (edge) =>
           edge.from === selected?.dataset.id ||
@@ -6691,6 +6756,14 @@ async function verifyExplorerInteractions(
         leaderStroke: normalLeader && getComputedStyle(normalLeader).stroke,
         highlightedLeaderStroke:
           highlightedLeader && getComputedStyle(highlightedLeader).stroke,
+        locatorOriginStroke:
+          normalLocatorOrigin && getComputedStyle(normalLocatorOrigin).stroke,
+        highlightedLocatorOriginStroke:
+          highlightedLocatorOrigin &&
+          getComputedStyle(highlightedLocatorOrigin).stroke,
+        locatorOriginCount: document.querySelectorAll(
+          ".explorer-edge-label-origin",
+        ).length,
         labelFill: labels[0] && getComputedStyle(labels[0]).fill,
         canvasColor: keyword("Canvas"),
         visibleLabels: labels.filter(
@@ -6709,6 +6782,9 @@ async function verifyExplorerInteractions(
         ).length,
         edgeKinds: [...new Set(edges.map((edge) => edge.dataset.kind))].sort(),
         legendCount: document.querySelectorAll(".explorer-legend i").length,
+        legendKinds: [...document.querySelectorAll(".explorer-legend i")]
+          .map((item) => item.dataset.kind)
+          .sort(),
         edgeTypeStyles,
         legendTypeStyles,
       };
@@ -6727,6 +6803,12 @@ async function verifyExplorerInteractions(
       expect(forcedColors.highlightedLeaderStroke).toBe(
         forcedColors.highlightColorValue,
       );
+      if (forcedColors.locatorOriginCount)
+        expect(forcedColors.locatorOriginStroke).toBe(forcedColors.canvasText);
+      if (forcedColors.highlightedLocatorOriginStroke)
+        expect(forcedColors.highlightedLocatorOriginStroke).toBe(
+          forcedColors.highlightColorValue,
+        );
       expect(forcedColors.labelFill).toBe(forcedColors.canvasText);
       expect(forcedColors.visibleLabels).toBe(forcedColors.labelCount);
       expect(forcedColors.labelsMatchRelations).toBe(true);
@@ -6735,7 +6817,14 @@ async function verifyExplorerInteractions(
       );
       expect(forcedColors.directionCount).toBe(forcedColors.relationCount);
       expect(forcedColors.edgeKinds).toEqual(edgeKindsBeforeModes);
-      expect(forcedColors.legendCount).toBe(4);
+      expect(forcedColors.legendCount).toBe(5);
+      expect(forcedColors.legendKinds).toEqual([
+        "composition",
+        "deployment",
+        "label-locator",
+        "reference",
+        "runtime",
+      ]);
       expect(
         Object.values(forcedColors.edgeTypeStyles).some(
           (strokeDasharray) => strokeDasharray !== null,
@@ -6744,6 +6833,7 @@ async function verifyExplorerInteractions(
       expect(forcedColors.legendTypeStyles.composition).toBe("solid");
       expect(forcedColors.legendTypeStyles.runtime).toBe("dashed");
       expect(forcedColors.legendTypeStyles.deployment).toBe("dotted");
+      expect(forcedColors.legendTypeStyles["label-locator"]).toBe("solid");
       if (captureScreenshots)
         await page.screenshot({
           path: screenshot("forced-colors"),
@@ -6794,6 +6884,9 @@ async function verifyExplorerInteractions(
           ),
         ].sort(),
         legendCount: document.querySelectorAll(".explorer-legend i").length,
+        legendKinds: [...document.querySelectorAll(".explorer-legend i")]
+          .map((item) => item.dataset.kind)
+          .sort(),
         longestMotionMs: Math.max(0, ...durations),
       };
     });
@@ -6808,7 +6901,14 @@ async function verifyExplorerInteractions(
     );
     expect(reducedMotion.directionCount).toBe(reducedMotion.relationCount);
     expect(reducedMotion.edgeKinds).toEqual(edgeKindsBeforeModes);
-    expect(reducedMotion.legendCount).toBe(4);
+    expect(reducedMotion.legendCount).toBe(5);
+    expect(reducedMotion.legendKinds).toEqual([
+      "composition",
+      "deployment",
+      "label-locator",
+      "reference",
+      "runtime",
+    ]);
     expect(reducedMotion.longestMotionMs).toBeLessThanOrEqual(0.001);
     if (captureScreenshots)
       await page.screenshot({

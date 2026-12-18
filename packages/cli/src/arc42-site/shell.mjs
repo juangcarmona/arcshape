@@ -522,7 +522,7 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-toolbar { display:flex; flex-wrap:wrap; gap:.35rem .65rem; align-items:end; padding:.45rem .55rem; border:1px solid var(--line); border-radius:5px; background:var(--panel); }
 .explorer-toolbar label { display:grid; gap:.15rem; color:var(--muted); font-size:.68rem; }
 .explorer-toolbar select { min-height:2rem; max-width:11rem; padding:.2rem .35rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; }
-.explorer-edge.is-hidden,.explorer-edge-label-leader.is-hidden,.explorer-edge-label.is-hidden { display:none; }
+.explorer-edge.is-hidden,.explorer-edge-label-leader.is-hidden,.explorer-edge-label-origin.is-hidden,.explorer-edge-label.is-hidden { display:none; }
 .explorer-canvas { position:relative; flex:1 1 16rem; min-height:15rem; overflow:auto; border:1px solid var(--line); border-radius:5px; background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 5%,var(--raise)),var(--raise) 72%); }
 .explorer-svg { display:block; width:max(100%, 840px); height:auto; min-height:100%; }
 .explorer-edge { fill:none; stroke:var(--edge); stroke-width:1.5; marker-end:url(#explorer-arrow); }
@@ -531,8 +531,10 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-edge[data-kind='deployment'] { stroke-dasharray:2 4; stroke-width:2; }
 .explorer-edge[data-kind='reference'] { stroke-width:1.25; }
 .explorer-edge.is-highlight { stroke:var(--accent); stroke-width:3; }
-.explorer-edge-label-leader { fill:none; stroke:var(--muted); stroke-width:1.5; stroke-dasharray:3 3; pointer-events:none; }
+.explorer-edge-label-leader { fill:none; stroke:var(--muted); stroke-width:1; pointer-events:none; }
 .explorer-edge-label-leader.is-highlight { stroke:var(--accent); stroke-width:2; }
+.explorer-edge-label-origin { fill:var(--raise); stroke:var(--muted); stroke-width:1.25; pointer-events:none; }
+.explorer-edge-label-origin.is-highlight { stroke:var(--accent); stroke-width:2; }
 .explorer-edge-label { fill:var(--ink); font:600 12px var(--mono); paint-order:stroke; stroke:var(--raise); stroke-width:4px; stroke-linejoin:round; pointer-events:none; }
 .explorer-node { cursor:pointer; outline:none; }
 .explorer-node rect { fill:var(--panel); stroke:var(--line-strong); stroke-width:1.5; rx:6; }
@@ -553,6 +555,12 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-legend i[data-kind='runtime'] { border-top-style:dashed; }
 .explorer-legend i[data-kind='deployment'] { border-top-style:dotted; }
 .explorer-legend i[data-kind='reference'] { border-top-width:1px; }
+.explorer-legend i[data-kind='label-locator'] { position:relative; border-top:1px solid var(--muted); }
+.explorer-legend i[data-kind='label-locator']::before { position:absolute; top:-.28rem; left:0; width:.28rem; height:.28rem; border:1px solid var(--muted); border-radius:50%; background:var(--raise); content:''; }
+.explorer-map-note { margin:.25rem 0 0; color:var(--muted); font-size:.7rem; line-height:1.45; }
+.explorer-map-help { color:var(--muted); font-size:.72rem; }
+.explorer-map-help summary { width:max-content; cursor:pointer; }
+.explorer-map-help p { max-width:76ch; margin:.25rem 0 0; line-height:1.45; }
 .explorer-relations { min-height:4rem; max-height:9rem; overflow:auto; border-top:1px solid var(--line); padding-top:.45rem; }
 .explorer-relations h3 { margin:0 0 .3rem; font-size:.75rem; }
 .explorer-relation-list { display:grid; gap:.3rem; margin:0; padding:0; list-style:none; }
@@ -575,8 +583,9 @@ body.explorer-active .skip:focus { z-index:40; }
   .explorer-node rect,.explorer-tile,.explorer-actions a,.explorer-actions button { forced-color-adjust:auto; }
   .explorer-node.is-selected rect,.explorer-node.is-preview rect,.explorer-node:focus rect { filter:none; stroke:Highlight; stroke-width:3; }
   .explorer-edge { stroke:CanvasText; }
-  .explorer-edge.is-highlight,.explorer-edge-label-leader.is-highlight { stroke:Highlight; }
+  .explorer-edge.is-highlight,.explorer-edge-label-leader.is-highlight,.explorer-edge-label-origin.is-highlight { stroke:Highlight; }
   .explorer-edge-label-leader { stroke:CanvasText; }
+  .explorer-edge-label-origin { fill:Canvas; stroke:CanvasText; }
   .explorer-edge-label { fill:CanvasText; stroke:Canvas; }
   .explorer-legend i { border-color:CanvasText; }
   .explorer-edge[data-kind='runtime'] { stroke-dasharray:6 4; }
@@ -1518,6 +1527,44 @@ const script = String.raw`
         }
         return length;
       };
+      var compactPathSamples = function (start, firstControl, secondControl, end, cubic, routedPoints) {
+        if (routedPoints) return routedPoints;
+        var points = [start];
+        for (var step = 1; step <= 48; step += 1) {
+          var t = step / 48; var inverse = 1 - t;
+          points.push(cubic
+            ? { x: inverse * inverse * inverse * start.x + 3 * inverse * inverse * t * firstControl.x + 3 * inverse * t * t * secondControl.x + t * t * t * end.x,
+              y: inverse * inverse * inverse * start.y + 3 * inverse * inverse * t * firstControl.y + 3 * inverse * t * t * secondControl.y + t * t * t * end.y }
+            : { x: inverse * inverse * start.x + 2 * inverse * t * firstControl.x + t * t * end.x,
+              y: inverse * inverse * start.y + 2 * inverse * t * firstControl.y + t * t * end.y });
+        }
+        return points;
+      };
+      var compactPointAtLength = function (points, target) {
+        var traversed = 0;
+        for (var pointIndex = 1; pointIndex < points.length; pointIndex += 1) {
+          var start = points[pointIndex - 1]; var end = points[pointIndex];
+          var length = Math.hypot(end.x - start.x, end.y - start.y);
+          if (traversed + length >= target) {
+            var ratio = length ? (target - traversed) / length : 0;
+            return { x: start.x + (end.x - start.x) * ratio, y: start.y + (end.y - start.y) * ratio };
+          }
+          traversed += length;
+        }
+        return points[points.length - 1];
+      };
+      var compactClosestPoint = function (points, target) {
+        var closest = points[0]; var closestDistance = Infinity;
+        for (var pointIndex = 1; pointIndex < points.length; pointIndex += 1) {
+          var start = points[pointIndex - 1]; var end = points[pointIndex];
+          var dx = end.x - start.x; var dy = end.y - start.y;
+          var ratio = Math.max(0, Math.min(1, ((target.x - start.x) * dx + (target.y - start.y) * dy) / Math.max(0.001, dx * dx + dy * dy)));
+          var point = { x: start.x + dx * ratio, y: start.y + dy * ratio };
+          var distance = Math.hypot(target.x - point.x, target.y - point.y);
+          if (distance < closestDistance) { closest = point; closestDistance = distance; }
+        }
+        return closest;
+      };
       var compactBezierHitsNode = function (start, firstControl, secondControl, end, fromId, toId) {
         var previous = start;
         for (var step = 1; step <= 24; step += 1) {
@@ -1558,13 +1605,58 @@ const script = String.raw`
         }
         return null;
       };
-      var placeLabel = function (edge, start, control, end, curveMidpoint) {
+      var placeLabel = function (edge, start, control, end, curveMidpoint, pathPoints) {
         var half = function (point, toward) { return { x: (point.x + toward.x) / 2, y: (point.y + toward.y) / 2 }; };
         var midpoint = curveMidpoint || half(half(start, control), half(control, end));
         var width = Math.max(40, String(edge.relation).length * 7.4 + 10); var height = 24;
         var chosen = null;
+        var chosenOnPath = false;
+        if (compactSelectedNeighborhood && pathPoints && pathPoints.length > 1) {
+          var routeLength = compactRouteLength(pathPoints);
+          var offsets = [0];
+          for (var distance = 24; distance < routeLength / 2 && offsets.length < 24; distance += 24) offsets.push(-distance, distance);
+          for (var anchorIndex = 0; anchorIndex < offsets.length && !chosen; anchorIndex += 1) {
+            var anchorDistance = routeLength / 2 + offsets[anchorIndex];
+            var anchor = compactPointAtLength(pathPoints, anchorDistance);
+            if (anchor.x < width / 2 + 5 || anchor.x > graphWidth - width / 2 - 5 || anchor.y < height / 2 + 5 || anchor.y > graphHeight - height / 2 - 5) continue;
+            var anchorBox = { left: anchor.x - width / 2, right: anchor.x + width / 2, top: anchor.y - height / 2, bottom: anchor.y + height / 2 };
+            if (!hasCollision(nodeCollisionCells, anchorBox, 4) && !hasCollision(labelCollisionCells, anchorBox, 4)) {
+              chosen = { x: anchor.x, y: anchor.y, box: anchorBox };
+              chosenOnPath = true;
+            }
+          }
+          if (!chosen) {
+            var nearby = []; var nearbySteps = Math.min(24, Math.max(1, Math.ceil(routeLength / 24)));
+            for (var nearbyIndex = 0; nearbyIndex <= nearbySteps; nearbyIndex += 1) {
+              var along = routeLength * nearbyIndex / nearbySteps;
+              var point = compactPointAtLength(pathPoints, along);
+              var before = compactPointAtLength(pathPoints, Math.max(0, along - 3));
+              var after = compactPointAtLength(pathPoints, Math.min(routeLength, along + 3));
+              var tangentX = after.x - before.x; var tangentY = after.y - before.y;
+              var tangentLength = Math.max(0.001, Math.hypot(tangentX, tangentY));
+              var normalX = -tangentY / tangentLength; var normalY = tangentX / tangentLength;
+              var normalOffsets = Math.abs(tangentX) >= Math.abs(tangentY)
+                ? [[0, -1], [0, 1], [-1, 0], [1, 0]]
+                : [[-1, 0], [1, 0], [0, -1], [0, 1]];
+              normalOffsets.forEach(function (normal) {
+                [height / 2 + 8, height / 2 + 20].forEach(function (distanceFromPath) {
+                  nearby.push({ x: point.x + normalX * distanceFromPath * normal[0], y: point.y + normalY * distanceFromPath * normal[1], along: along, offset: distanceFromPath });
+                });
+              });
+            }
+            nearby.sort(function (left, right) {
+              return (Math.abs(left.along - routeLength / 2) + left.offset * 2) - (Math.abs(right.along - routeLength / 2) + right.offset * 2);
+            });
+            for (var nearbyCandidate = 0; nearbyCandidate < nearby.length && !chosen; nearbyCandidate += 1) {
+              var candidatePoint = nearby[nearbyCandidate];
+              if (candidatePoint.x < width / 2 + 5 || candidatePoint.x > graphWidth - width / 2 - 5 || candidatePoint.y < height / 2 + 5 || candidatePoint.y > graphHeight - height / 2 - 5) continue;
+              var candidateBox = { left: candidatePoint.x - width / 2, right: candidatePoint.x + width / 2, top: candidatePoint.y - height / 2, bottom: candidatePoint.y + height / 2 };
+              if (!hasCollision(nodeCollisionCells, candidateBox, 4) && !hasCollision(labelCollisionCells, candidateBox, 4)) chosen = { x: candidatePoint.x, y: candidatePoint.y, box: candidateBox };
+            }
+          }
+        }
         var labelOffsets = [];
-        if (compactSelectedNeighborhood) labelOffsets.push([0, 0]);
+        if (compactSelectedNeighborhood && !chosen) labelOffsets.push([0, 0]);
         // Keep large-layout placement bounded to twelve rings; compact layouts can use their wider side margins.
         var maxLabelRadius = compactSelectedNeighborhood ? Math.ceil(graphWidth / 48) * 24 : 288;
         for (var radius = 24; radius <= maxLabelRadius; radius += 24) {
@@ -1598,15 +1690,21 @@ const script = String.raw`
         }
         if (!chosen) chosen = { x: midpoint.x, y: midpoint.y - 100, box: { left: midpoint.x - width / 2, right: midpoint.x + width / 2, top: midpoint.y - 110, bottom: midpoint.y - 90 } };
         addCollisionBox(labelCollisionCells, chosen.box);
-        var labelDx = midpoint.x - chosen.x; var labelDy = midpoint.y - chosen.y;
+        if (chosenOnPath) {
+          var inlineLabel = makeSvg('text', Object.assign({ x: chosen.x, y: chosen.y, class: 'explorer-edge-label', 'aria-hidden': 'true', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, { 'data-from': edge.from, 'data-to': edge.to, 'data-relation': edge.relation }), edge.relation);
+          return { leader: null, origin: null, label: inlineLabel };
+        }
+        var locatorStart = pathPoints && pathPoints.length > 1 ? compactClosestPoint(pathPoints, chosen) : midpoint;
+        var labelDx = locatorStart.x - chosen.x; var labelDy = locatorStart.y - chosen.y;
         var labelScale = Math.min((width / 2 + 2) / Math.max(0.001, Math.abs(labelDx)), (height / 2 + 2) / Math.max(0.001, Math.abs(labelDy)));
         var leaderEnd = { x: chosen.x + labelDx * labelScale, y: chosen.y + labelDy * labelScale };
         var edgeKey = { 'data-from': edge.from, 'data-to': edge.to, 'data-relation': edge.relation };
-        var leader = makeSvg('path', Object.assign({ d: 'M ' + midpoint.x + ' ' + midpoint.y + ' L ' + leaderEnd.x + ' ' + leaderEnd.y, class: 'explorer-edge-label-leader', 'aria-hidden': 'true' }, edgeKey));
+        var leader = makeSvg('path', Object.assign({ d: 'M ' + locatorStart.x + ' ' + locatorStart.y + ' L ' + leaderEnd.x + ' ' + leaderEnd.y, class: 'explorer-edge-label-leader', 'aria-hidden': 'true' }, edgeKey));
+        var origin = makeSvg('circle', Object.assign({ cx: locatorStart.x, cy: locatorStart.y, r: 3, class: 'explorer-edge-label-origin', 'aria-hidden': 'true' }, edgeKey));
         var label = makeSvg('text', Object.assign({ x: chosen.x, y: chosen.y, class: 'explorer-edge-label', 'aria-hidden': 'true', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, edgeKey), edge.relation);
-        return { leader: leader, label: label };
+        return { leader: leader, origin: origin, label: label };
       };
-      var edgeLabelLeaders = []; var edgeLabels = [];
+      var edgeLabelLeaders = []; var edgeLabelOrigins = []; var edgeLabels = [];
       visibleEdges.forEach(function (edge, index) {
         var from = positions[edge.from]; var to = positions[edge.to];
         if (!from || !to) return;
@@ -1615,7 +1713,7 @@ const script = String.raw`
         var pairLength = Math.max(1, Math.sqrt(pairDx * pairDx + pairDy * pairDy));
         var lane = edgeLanes.get(index) || 0;
         var control = { x: (from.x + to.x) / 2 - pairDy / pairLength * lane, y: (from.y + to.y) / 2 + pairDx / pairLength * lane };
-        var start; var end; var pathData; var labelMidpoint; var routedPoints;
+        var start; var end; var pathData; var labelMidpoint; var routedPoints; var pathPoints;
         if (state.layout === 'neighborhood' && Math.abs(from.x - to.x) > 1) {
           var direction = to.x > from.x ? 1 : -1;
           var portOffset = Math.max(-22, Math.min(22, lane));
@@ -1626,12 +1724,14 @@ const script = String.raw`
           var secondControl = { x: channelX, y: end.y };
           pathData = 'M ' + start.x + ' ' + start.y + ' C ' + firstControl.x + ' ' + firstControl.y + ' ' + secondControl.x + ' ' + secondControl.y + ' ' + end.x + ' ' + end.y;
           labelMidpoint = { x: (start.x + 3 * firstControl.x + 3 * secondControl.x + end.x) / 8, y: (start.y + 3 * firstControl.y + 3 * secondControl.y + end.y) / 8 };
+          if (compactSelectedNeighborhood) pathPoints = compactPathSamples(start, firstControl, secondControl, end, true, null);
           if (compactSelectedNeighborhood && compactBezierHitsNode(start, firstControl, secondControl, end, edge.from, edge.to)) {
             routedPoints = compactDetour(start, end, direction, true, edge.from, edge.to, lane);
           }
         } else {
           start = rayPoint(from, control, 1, nodeContent.get(edge.from).height / 2); end = rayPoint(to, control, 9, nodeContent.get(edge.to).height / 2);
           pathData = 'M ' + start.x + ' ' + start.y + ' Q ' + control.x + ' ' + control.y + ' ' + end.x + ' ' + end.y;
+          if (compactSelectedNeighborhood) pathPoints = compactPathSamples(start, control, null, end, false, null);
           if (compactSelectedNeighborhood) {
             var previousCurvePoint = start; var curveCollision = false;
             for (var curveStep = 1; curveStep <= 24 && !curveCollision; curveStep += 1) {
@@ -1643,6 +1743,7 @@ const script = String.raw`
           }
         }
         if (routedPoints) {
+          pathPoints = routedPoints;
           pathData = routedPoints.map(function (point, pointIndex) { return (pointIndex === 0 ? 'M ' : 'L ') + point.x + ' ' + point.y; }).join(' ');
           var routeHalfLength = compactRouteLength(routedPoints) / 2; var traversed = 0;
           for (var routeIndex = 1; routeIndex < routedPoints.length; routeIndex += 1) {
@@ -1659,10 +1760,13 @@ const script = String.raw`
         var path = makeSvg('path', { d: pathData, class: 'explorer-edge', 'data-kind': edgeKind(edge), 'data-from': edge.from, 'data-to': edge.to, 'data-relation': edge.relation, 'marker-end': 'url(#explorer-arrow)' });
         var title = makeSvg('title', {}, edge.from + ' ' + edge.relation + ' ' + edge.to + (edge.authored ? ' · authored' : ' · derived'));
         path.appendChild(title); svg.appendChild(path);
-        var relationLabel = placeLabel(edge, start, control, end, labelMidpoint);
-        edgeLabelLeaders.push(relationLabel.leader); edgeLabels.push(relationLabel.label);
+        var relationLabel = placeLabel(edge, start, control, end, labelMidpoint, pathPoints);
+        if (relationLabel.leader) edgeLabelLeaders.push(relationLabel.leader);
+        if (relationLabel.origin) edgeLabelOrigins.push(relationLabel.origin);
+        edgeLabels.push(relationLabel.label);
       });
       edgeLabelLeaders.forEach(function (leader) { svg.appendChild(leader); });
+      edgeLabelOrigins.forEach(function (origin) { svg.appendChild(origin); });
       edgeLabels.forEach(function (label) { svg.appendChild(label); });
       svg.setAttribute('viewBox', '0 0 ' + graphWidth + ' ' + graphHeight);
       var nodeElements = [];
@@ -1755,11 +1859,11 @@ const script = String.raw`
           item.classList.toggle('is-related', !!activeId && related.has(nodeId) && nodeId !== activeId);
           item.classList.toggle('is-dimmed', !!activeId && !related.has(nodeId));
         });
-        var activeEdges = svg.querySelectorAll('.explorer-edge, .explorer-edge-label-leader, .explorer-edge-label');
+        var activeEdges = svg.querySelectorAll('.explorer-edge, .explorer-edge-label-leader, .explorer-edge-label-origin, .explorer-edge-label');
         for (var lineIndex = 0; lineIndex < activeEdges.length; lineIndex += 1) {
           var line = activeEdges[lineIndex];
           var touches = line.getAttribute('data-from') === activeId || line.getAttribute('data-to') === activeId;
-          var isLabel = line.classList.contains('explorer-edge-label') || line.classList.contains('explorer-edge-label-leader');
+          var isLabel = line.classList.contains('explorer-edge-label') || line.classList.contains('explorer-edge-label-leader') || line.classList.contains('explorer-edge-label-origin');
           var edgeVisible = state.relationships === 'all' || (state.relationships === 'focused' && !!interactionId && touches);
           var labelVisible = state.labels === 'all' || (state.labels === 'focus' && !!interactionId && touches);
           line.classList.toggle('is-hidden', isLabel ? !edgeVisible || !labelVisible : !edgeVisible);
@@ -1791,7 +1895,11 @@ const script = String.raw`
         center.insertBefore(el('p', 'explorer-empty', emptyMessage), canvas);
       }
       var legend = el('div', 'explorer-legend'); legend.setAttribute('aria-label', 'Relationship types');
-      [['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference']].forEach(function (entry) { var item = el('span'); var sample = el('i'); sample.setAttribute('data-kind', entry[0]); item.appendChild(sample); item.appendChild(doc.createTextNode(entry[1])); legend.appendChild(item); }); center.appendChild(legend);
+      [['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference'],['label-locator','Caption locator']].forEach(function (entry) { var item = el('span'); var sample = el('i'); sample.setAttribute('data-kind', entry[0]); item.appendChild(sample); item.appendChild(doc.createTextNode(entry[1])); legend.appendChild(item); }); center.appendChild(legend);
+      var mapHelp = doc.createElement('details'); mapHelp.className = 'explorer-map-help';
+      mapHelp.appendChild(el('summary', null, 'How to read this map'));
+      mapHelp.appendChild(el('p', null, 'Node positions help you explore and do not encode containment, flow or a C4 level. Edge styles identify declared relation families and arrowheads show direction; authored or derived provenance appears in edge details. A solid line ending in a ring only locates a caption, not another relationship.'));
+      center.appendChild(mapHelp);
       var detail = el('aside', 'explorer-detail'); detail.setAttribute('aria-label', 'Artifact details');
       if (!selectedId) {
         detail.appendChild(el('span', 'explorer-eyebrow', 'Artifact details'));
