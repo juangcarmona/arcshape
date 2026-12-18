@@ -248,7 +248,7 @@ The Explorer MUST keep an authored view’s exact membership separate from metad
 #### Scenario: Authored view shows its declared members
 
 - **WHEN** a reader chooses a published architecture view
-- **THEN** the map contains only unique targets from that view’s authored `includes` relationships; isolated members remain visible, and membership does not create relationship arrows or imply containment or topology
+- **THEN** the map contains only unique targets from that view’s authored `includes` relationships in a fixed member grid; isolated members remain visible, membership does not create relationship arrows or imply containment or topology, and the metadata-map layout choice is preserved
 
 #### Scenario: Membership omissions are accounted for
 
@@ -258,7 +258,7 @@ The Explorer MUST keep an authored view’s exact membership separate from metad
 #### Scenario: View scope survives selection and history
 
 - **WHEN** a reader selects an artifact or navigates Back and Forward while an authored view is active
-- **THEN** the qualified view ID and selected artifact ID remain independent route state, and an artifact outside the view remains in details without being added to the map
+- **THEN** the qualified view ID and selected artifact ID remain independent route state, an artifact outside the view or hidden by current filters remains accurately described in details without being added to the map, and Fit selection is unavailable unless that artifact is rendered
 
 #### Scenario: Empty and unavailable views remain distinct
 

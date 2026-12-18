@@ -4312,6 +4312,30 @@ describe("generated publication contract", () => {
       });
       await page.goto(served.baseUrl + "index.html#/explorer");
       const scope = page.getByRole("combobox", { name: "Map scope" });
+      await page.getByRole("combobox", { name: "Layout" }).selectOption("grid");
+      await scope.selectOption("arcshape:VIEW-authored-membership");
+      await expect.poll(() => page.locator(".explorer-node").count()).toBe(4);
+      await playwrightExpect(
+        page.getByText("Fixed member grid", { exact: true }),
+      ).toBeVisible();
+      await playwrightExpect(
+        page.getByRole("combobox", { name: "Layout" }),
+      ).toHaveCount(0);
+      const membershipColumns = await page
+        .locator(".explorer-node")
+        .evaluateAll(
+          (nodes) =>
+            new Set(
+              nodes.map((node) =>
+                Number(node.querySelector("rect").getAttribute("x")),
+              ),
+            ).size,
+        );
+      expect(membershipColumns).toBeGreaterThan(1);
+      await scope.selectOption("");
+      await playwrightExpect(
+        page.getByRole("combobox", { name: "Layout" }),
+      ).toHaveValue("grid");
       await scope.selectOption("arcshape:VIEW-authored-membership");
       await expect.poll(() => page.locator(".explorer-node").count()).toBe(4);
       await playwrightExpect(page.locator(".explorer-edge")).toHaveCount(0);
@@ -4361,8 +4385,33 @@ describe("generated publication contract", () => {
       await playwrightExpect(page).toHaveURL(
         /view=arcshape%3AVIEW-authored-membership/,
       );
+      await page.evaluate(() => {
+        location.hash =
+          window.arcshapePublication.artifactRoute("arcshape:ADR-0001") +
+          "?view=arcshape%3AVIEW-authored-membership";
+      });
+      await playwrightExpect(page).toHaveURL(/artifact\/arcshape%3AADR-0001/);
+      await playwrightExpect(page.locator(".detail-id")).toHaveText(
+        "arcshape:ADR-0001",
+      );
       await page.getByRole("checkbox", { name: "proposed" }).uncheck();
       await playwrightExpect(page.locator(".explorer-node")).toHaveCount(3);
+      await playwrightExpect(
+        page.locator('.explorer-node[data-id="arcshape:ADR-0001"]'),
+      ).toHaveCount(0);
+      await playwrightExpect(
+        page.locator(".explorer-detail .detail-note").filter({
+          hasText: "declared member of the active authored view",
+        }),
+      ).toContainText("declared member of the active authored view");
+      await playwrightExpect(
+        page.locator(".explorer-detail .detail-note").filter({
+          hasText: "outside the current filters",
+        }),
+      ).toContainText("outside the current filters");
+      await playwrightExpect(
+        page.getByRole("button", { name: "Fit selection" }),
+      ).toBeDisabled();
       await playwrightExpect(counts).toHaveAttribute(
         "data-declared-artifacts",
         "4",
@@ -4403,11 +4452,13 @@ describe("generated publication contract", () => {
       const beforeLayout = await page
         .locator(".explorer-node")
         .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sort());
-      await page.getByRole("combobox", { name: "Layout" }).selectOption("grid");
       const afterLayout = await page
         .locator(".explorer-node")
         .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sort());
       expect(afterLayout).toEqual(beforeLayout);
+      await playwrightExpect(
+        page.getByText("Fixed member grid", { exact: true }),
+      ).toBeVisible();
 
       await scope.selectOption("arcshape:VIEW-authored-empty");
       await playwrightExpect(page.locator(".explorer-node")).toHaveCount(0);
@@ -4437,6 +4488,43 @@ describe("generated publication contract", () => {
       const selectedMember = page.locator(
         '.explorer-node[data-id="arcshape:TERM-idempotency"]',
       );
+      await page.evaluate(() => {
+        const count = document.querySelector(
+          ".explorer-center > .explorer-count",
+        );
+        window.authoredCountMutations = [];
+        window.authoredCountObserver = new MutationObserver((records) => {
+          window.authoredCountMutations.push(...records);
+        });
+        window.authoredCountObserver.observe(count, {
+          attributes: true,
+          childList: true,
+          characterData: true,
+          subtree: true,
+        });
+      });
+      await selectedMember.hover();
+      await playwrightExpect(selectedMember).toHaveClass(/is-preview/);
+      const pointerPreviewId = await page.evaluate(
+        () => document.querySelector(".explorer-node.is-preview")?.dataset.id,
+      );
+      await page.getByRole("button", { name: "Reset camera" }).click();
+      await page.keyboard.press("Tab");
+      const keyboardFocus = page.locator(".explorer-node:focus-visible");
+      await playwrightExpect(keyboardFocus).toHaveCount(1);
+      await playwrightExpect(keyboardFocus).toHaveClass(/is-preview/);
+      const keyboardPreviewId = await page.evaluate(
+        () => document.querySelector(".explorer-node.is-preview")?.dataset.id,
+      );
+      expect(pointerPreviewId).toBe("arcshape:TERM-idempotency");
+      expect(keyboardPreviewId).not.toBe(pointerPreviewId);
+      await page.evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(resolve)),
+      );
+      expect(
+        await page.evaluate(() => window.authoredCountMutations.length),
+      ).toBe(0);
+      await page.evaluate(() => window.authoredCountObserver.disconnect());
       await page.getByRole("button", { name: "Fit visible graph" }).click();
       await expect
         .poll(() =>

@@ -503,6 +503,7 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-eyebrow { color:var(--muted); font:600 .68rem/1.35 var(--mono); letter-spacing:.08em; text-transform:uppercase; }
 .explorer-field { display:grid; gap:.25rem; margin:.65rem 0; color:var(--muted); font-size:.78rem; }
 .explorer-field input[type='search'] { width:100%; min-height:2.55rem; padding:.45rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; }
+.explorer-field select { box-sizing:border-box; width:100%; min-width:0; max-width:100%; min-height:2.55rem; padding:.35rem 1.8rem .35rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; }
 .explorer-filter-group { margin:.6rem 0; border-top:1px solid var(--line); padding-top:.55rem; }
 .explorer-filter-group h3 { margin:0 0 .35rem; color:var(--muted); font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; }
 .explorer-checks { display:grid; gap:.15rem; }
@@ -516,6 +517,12 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-tile span { display:block; overflow:hidden; color:var(--muted); font-size:.68rem; text-overflow:ellipsis; white-space:nowrap; }
 .explorer-tile small { display:block; max-height:2.6em; overflow:hidden; color:var(--muted); font-size:.62rem; line-height:1.3; overflow-wrap:anywhere; }
 .explorer-map-head { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.explorer-map-head.is-authored { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; column-gap:.75rem; row-gap:.2rem; }
+.explorer-map-head.is-authored h2,.explorer-map-head.is-authored .explorer-view-details,.explorer-map-head.is-authored .detail-note { grid-column:1; }
+.explorer-map-head.is-authored h2 { grid-row:1; }
+.explorer-map-head.is-authored .explorer-view-details { grid-row:2; justify-self:start; }
+.explorer-map-head.is-authored .detail-note { grid-row:3; margin:.1rem 0 0; }
+.explorer-map-head.is-authored .explorer-reset { grid-column:2; grid-row:1; }
 .explorer-map-head h2 { margin:0; font-size:.95rem; }
 .explorer-count { color:var(--muted); font-size:.72rem; }
 .explorer-expand { min-height:2rem; padding:.2rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); cursor:pointer; }
@@ -1399,6 +1406,7 @@ const script = String.raw`
       });
       center.appendChild(tiles);
       var mapHead = el('div', 'explorer-map-head');
+      if (activeView) mapHead.classList.add('is-authored');
       mapHead.appendChild(el('h2', null, activeView ? activeView.title : state.viewId ? 'Unavailable authored view' : state.section ? 'Section ' + state.section + ' neighborhood' : 'Typed architecture relationships'));
       if (activeView) {
         var viewDetailLink = doc.createElement('a'); viewDetailLink.className = 'explorer-view-details'; viewDetailLink.href = explorerHash(activeView.id, state); viewDetailLink.textContent = 'View purpose, scope and source'; mapHead.appendChild(viewDetailLink);
@@ -1408,7 +1416,7 @@ const script = String.raw`
       expansion.addEventListener('click', function () { state.expanded = !state.expanded; writeState(selectedId, false); render('.explorer-expand'); });
       mapHead.appendChild(expansion); center.appendChild(mapHead);
       var resetView = doc.createElement('button'); resetView.type = 'button'; resetView.className = 'explorer-expand explorer-reset'; resetView.textContent = 'Reset view';
-      resetView.addEventListener('click', function () { state.relationships = 'focused'; state.labels = 'focus'; state.family = 'all'; state.source = 'all'; state.layout = 'neighborhood'; state.expanded = false; selectedId = null; camera.initialized = false; writeState(null, false); render('.explorer-reset'); });
+      resetView.addEventListener('click', function () { state.relationships = 'focused'; state.labels = 'focus'; state.family = 'all'; state.source = 'all'; if (!activeView) state.layout = 'neighborhood'; state.expanded = false; selectedId = null; camera.initialized = false; writeState(null, false); render('.explorer-reset'); });
       mapHead.appendChild(resetView);
       var toolbar = el('div', 'explorer-toolbar');
       var addSelect = function (labelText, key, options) {
@@ -1425,7 +1433,8 @@ const script = String.raw`
         addSelect('Relation family', 'family', [['all','All families'],['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference']]);
         addSelect('Relationship source', 'source', [['all','All sources'],['authored','Authored only']]);
       }
-      addSelect('Layout', 'layout', [['neighborhood','Neighborhood'],['grid','Grid']]);
+      if (!activeView) addSelect('Layout', 'layout', [['neighborhood','Neighborhood'],['grid','Grid']]);
+      else toolbar.appendChild(el('span', 'explorer-camera-help', 'Fixed member grid'));
       center.appendChild(toolbar);
       var cameraToolbar = el('div', 'explorer-camera-controls');
       cameraToolbar.setAttribute('role', 'group');
@@ -1516,6 +1525,7 @@ const script = String.raw`
         filtered.slice(0, 120).forEach(addVisible);
       }
       if (!activeView && !state.viewId && selectedId && !visibleIds.has(selectedId)) addVisible(PUBLICATION_INDEX.nodeById.get(selectedId));
+      fitSelectionButton.disabled = !selectedId || !visibleIds.has(selectedId);
       var controlScopedEdges = scopedEdges.filter(function (edge) {
         return (state.family === 'all' || edgeKind(edge) === state.family) &&
           (state.source !== 'authored' || edge.authored);
@@ -1580,7 +1590,8 @@ const script = String.raw`
       var graphHeight = Math.max(340, rows * rowGap + 110);
       var yStart = (graphHeight - (rows - 1) * rowGap) / 2;
       var positions = {};
-      if (state.layout === 'grid') {
+      var effectiveLayout = activeView ? 'grid' : state.layout;
+      if (effectiveLayout === 'grid') {
         visible.forEach(function (node, index) { positions[node.id] = { x: xStart + (index % cols) * xGap, y: yStart + Math.floor(index / cols) * rowGap }; });
       } else {
         var centerId = seed && visibleIds.has(seed.id) ? seed.id : visible[0] && visible[0].id;
@@ -1619,7 +1630,7 @@ const script = String.raw`
         });
         if (centerId) positions[centerId] = { x: graphWidth / 2, y: graphHeight / 2 };
       }
-      var compactSelectedNeighborhood = state.layout === 'neighborhood' && selectedId && visible.length <= 9 && positions[selectedId];
+      var compactSelectedNeighborhood = effectiveLayout === 'neighborhood' && selectedId && visible.length <= 9 && positions[selectedId];
       if (compactSelectedNeighborhood) {
         var compactSideGap = 300; var compactRowGap = maxNodeHeight + 24;
         graphHeight = Math.max(280, compactRowGap * 2 + maxNodeHeight + 32);
@@ -1919,7 +1930,7 @@ const script = String.raw`
         var lane = edgeLanes.get(index) || 0;
         var control = { x: (from.x + to.x) / 2 - pairDy / pairLength * lane, y: (from.y + to.y) / 2 + pairDx / pairLength * lane };
         var start; var end; var pathData; var labelMidpoint; var routedPoints; var pathPoints;
-        if (state.layout === 'neighborhood' && Math.abs(from.x - to.x) > 1) {
+        if (effectiveLayout === 'neighborhood' && Math.abs(from.x - to.x) > 1) {
           var direction = to.x > from.x ? 1 : -1;
           var portOffset = Math.max(-22, Math.min(22, lane));
           start = { x: from.x + direction * (nodeGeometry.halfWidth + 1), y: from.y + portOffset };
@@ -2072,12 +2083,27 @@ const script = String.raw`
           var notPublishedCount = declaredMembership.length - memberNodes.length;
           var filteredCount = memberNodes.length - filtered.length;
           var cappedCount = filtered.length - visible.length;
-          mapCount.dataset.declaredArtifacts = String(declaredMembership.length);
-          mapCount.dataset.notPublishedArtifacts = String(notPublishedCount);
-          mapCount.dataset.filteredArtifacts = String(filteredCount);
-          mapCount.dataset.cappedArtifacts = String(cappedCount);
-          mapCount.dataset.shownArtifacts = String(visible.length);
-          mapCount.textContent = 'Declared ' + declaredMembership.length + ' · not published ' + notPublishedCount + ' · filtered ' + filteredCount + ' · capped ' + cappedCount + ' · shown ' + visible.length + '. Source body availability is reported separately.';
+          var declaredArtifacts = String(declaredMembership.length);
+          var notPublishedArtifacts = String(notPublishedCount);
+          var filteredArtifacts = String(filteredCount);
+          var cappedArtifacts = String(cappedCount);
+          var shownArtifacts = String(visible.length);
+          var countText = 'Declared ' + declaredArtifacts + ' · not published ' + notPublishedArtifacts + ' · filtered ' + filteredArtifacts + ' · capped ' + cappedArtifacts + ' · shown ' + shownArtifacts + '. Source body availability is reported separately.';
+          if (
+            mapCount.dataset.declaredArtifacts === declaredArtifacts &&
+            mapCount.dataset.notPublishedArtifacts === notPublishedArtifacts &&
+            mapCount.dataset.filteredArtifacts === filteredArtifacts &&
+            mapCount.dataset.cappedArtifacts === cappedArtifacts &&
+            mapCount.dataset.shownArtifacts === shownArtifacts &&
+            mapCount.textContent === countText
+          )
+            return;
+          mapCount.dataset.declaredArtifacts = declaredArtifacts;
+          mapCount.dataset.notPublishedArtifacts = notPublishedArtifacts;
+          mapCount.dataset.filteredArtifacts = filteredArtifacts;
+          mapCount.dataset.cappedArtifacts = cappedArtifacts;
+          mapCount.dataset.shownArtifacts = shownArtifacts;
+          mapCount.textContent = countText;
           return;
         }
         if (state.viewId) { mapCount.textContent = 'Requested view unavailable · no metadata-map fallback shown.'; return; }
@@ -2303,7 +2329,14 @@ const script = String.raw`
           detail.appendChild(membershipSection);
         }
         if (!currentSet.has(selectedId)) {
-          detail.appendChild(el('p', 'detail-note', activeView || state.viewId ? 'This artifact is outside the active authored view and remains available in details; it is not added to the map.' : 'This linked artifact is outside the active filters. Clear filters to reveal its neighborhood.'));
+          var scopeNote = activeView
+            ? declaredIds.has(selectedId)
+              ? 'This artifact is a declared member of the active authored view but is outside the current filters; it remains available in details and is not added to the map.'
+              : 'This artifact is outside the active authored view and remains available in details; it is not added to the map.'
+            : state.viewId
+              ? 'This authored view is unavailable; the artifact remains available in details and is not added to the map.'
+              : 'This linked artifact is outside the active filters. Clear a filter to reveal its neighborhood.';
+          detail.appendChild(el('p', 'detail-note', scopeNote));
           var reveal = doc.createElement('button'); reveal.type = 'button'; reveal.textContent = 'Clear filters and reveal';
           if (!activeView && !state.viewId) {
             reveal.addEventListener('click', function () { state.q = ''; state.section = ''; state.statuses = explorerStatuses.slice(); state.types = explorerTypes.slice(); writeState(selectedId, false); render(); });
