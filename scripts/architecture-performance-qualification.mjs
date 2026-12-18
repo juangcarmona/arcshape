@@ -1,19 +1,22 @@
 #!/usr/bin/env node
 
 import { createHash, randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { constants as fsConstants, readFileSync } from "node:fs";
 import {
   mkdtemp,
   mkdir,
+  lstat,
   open,
+  readlink,
   readFile,
   rename,
   rm,
   stat,
+  writeFile,
 } from "node:fs/promises";
 import { execFileSync, spawnSync } from "node:child_process";
-import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { homedir, tmpdir } from "node:os";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { generatePerformanceSeed } from "./architecture-performance-seed.mjs";
 import {
@@ -39,6 +42,46 @@ const DEFAULTS = Object.freeze({
 });
 const MAX_OUTPUT = 32 * 1024 * 1024;
 const PROGRESS_SCHEMA = "arcshape/performance-qualification-progress-v1";
+const SUPPLEMENTAL_SCHEMA = "arcshape/performance-supplemental-observations-v1";
+export function supplementalCacheRoot({
+  xdgCacheHome = process.env.XDG_CACHE_HOME,
+  home = homedir(),
+} = {}) {
+  return xdgCacheHome && isAbsolute(xdgCacheHome)
+    ? join(xdgCacheHome, "arcshape-142-supplemental-observations")
+    : join(home, ".cache", "arcshape-142-supplemental-observations");
+}
+const SUPPLEMENTAL_CACHE_ROOT = supplementalCacheRoot();
+const REAL_REPOSITORY_EXPECTED_ARTIFACT_IDS = Object.freeze([
+  "arcshape:BLK-CITATIONS",
+  "arcshape:BLK-CLI",
+  "arcshape:BLK-GRAPH",
+  "arcshape:BLK-QUERIES",
+  "arcshape:BLK-READER",
+  "arcshape:BLK-UPGRADE",
+  "arcshape:CONN-CLI-QUERY",
+  "arcshape:CONN-QUERY-GRAPH",
+  "arcshape:CTX-ARCSHAPE",
+  "arcshape:IF-ARCH-QUERIES",
+  "arcshape:QSC-SELECTED-ARCHITECTURE",
+  "arcshape:RISK-SOURCE-DRIFT",
+  "arcshape:RUN-SELECT-ARCHITECTURE",
+  "arcshape:STK-MAINTAINER",
+  "arcshape:VIEW-QUERY-RUNTIME",
+]);
+const REAL_REPOSITORY_EXPECTED_CONTEXT_IDS = Object.freeze([
+  "arcshape:BLK-CLI",
+  "arcshape:BLK-GRAPH",
+  "arcshape:BLK-QUERIES",
+  "arcshape:CONN-CLI-QUERY",
+  "arcshape:CONN-QUERY-GRAPH",
+  "arcshape:CTX-ARCSHAPE",
+  "arcshape:IF-ARCH-QUERIES",
+  "arcshape:QSC-SELECTED-ARCHITECTURE",
+  "arcshape:RISK-SOURCE-DRIFT",
+  "arcshape:RUN-SELECT-ARCHITECTURE",
+  "arcshape:VIEW-QUERY-RUNTIME",
+]);
 
 // The public graph projection emits both authored relations and their
 // registry-defined inverses. Keep this fixed mapping separate from the
@@ -73,6 +116,10 @@ function parseArgs(args) {
     const key = args[index];
     if (key === "--diagnostic") {
       diagnostic = true;
+      continue;
+    }
+    if (key === "--supplemental-observations") {
+      options.supplementalObservations = true;
       continue;
     }
     if (key === "--help" || key === "-h") return { help: true };
@@ -132,6 +179,21 @@ function parseArgs(args) {
     throw new Error(
       "Reduced query/build counts or a single profile require --diagnostic; such runs are never qualifying.",
     );
+  if (options.supplementalObservations && !diagnostic)
+    throw new Error(
+      "Supplemental observations require --diagnostic and are never qualifying.",
+    );
+  if (
+    options.supplementalObservations &&
+    (profilesSpecified ||
+      options.warmups !== DEFAULTS.warmups ||
+      options.samples !== DEFAULTS.samples ||
+      options.buildSamples !== DEFAULTS.buildSamples ||
+      options.seed)
+  )
+    throw new Error(
+      "Supplemental observations use their declared S/L seeds and do not accept profile, sample-count, or seed overrides.",
+    );
   return {
     ...options,
     diagnostic,
@@ -169,8 +231,97 @@ export function createQualificationProgress({
       warmups: options.warmups,
       spawnedSamplesPerQuery: options.samples,
       absentCacheBuildSamplesPerProfile: options.buildSamples,
+      ...(options.supplementalObservations
+        ? {
+            executionScope: "supplemental-observations-only",
+            fixedQueryProtocolStatus:
+              "unrun; this diagnostic scope does not sample the fixed query rows or builds",
+          }
+        : {}),
     },
     profiles: {},
+  };
+}
+
+export function createSupplementalQualificationReport({
+  runId,
+  startedAt,
+  completedAt,
+  reportPath,
+  source,
+  package: installedPackage,
+  environment,
+  options,
+  observations,
+}) {
+  return {
+    schema: "arcshape/performance-qualification-run-v1",
+    status: "diagnostic-only",
+    qualificationEligible: false,
+    diagnostic: true,
+    supplementalObservations: observations,
+    run: {
+      id: runId,
+      status: "complete",
+      startedAt,
+      completedAt,
+      reportPath,
+      temporaryRootDisposition:
+        "removed after supplemental observations completed",
+    },
+    monitor: { revision: source.revision, runnerSha256: source.runnerSha256 },
+    source,
+    package: installedPackage,
+    environment,
+    protocol: {
+      scope:
+        "supplemental diagnostic observations only; no fixed qualification query or build rows executed",
+      profiles: options.profiles,
+      profileStatus: Object.fromEntries(
+        DEFAULTS.profiles.map((profile) => [
+          profile,
+          "unrun; omitted by supplemental diagnostic scope",
+        ]),
+      ),
+      timingIncludesProcessStartup: true,
+      fixedQueryAndBuildProtocol: {
+        status: "unrun",
+        profiles: ["S", "L"],
+        warmups: DEFAULTS.warmups,
+        spawnedSamplesPerQuery: DEFAULTS.samples,
+        absentCacheBuildSamplesPerProfile: DEFAULTS.buildSamples,
+      },
+      supplementalSampling: {
+        firstQueryAfterEdit: {
+          warmupsPerProfile: 0,
+          samplesPerProfile: 1,
+          p95Reported: false,
+          comparableTo100SampleReference: false,
+        },
+        representativeRepositoryQueries: {
+          warmups: 0,
+          samplesPerQuery: 1,
+          p95Reported: false,
+          thresholdsDefined: false,
+        },
+      },
+      directInProcessLookup: observations.directInProcessLookup,
+      smallRepositoryAndFirstQueryAfterEdit: {
+        status: "observed-diagnostic",
+        observation: "supplementalObservations.firstQueryAfterEdit",
+      },
+      packageProviderBrowserPlatformSafetyAndReaderRows: {
+        status: "unrun by this performance runner",
+      },
+    },
+    thresholds: {
+      discoveryShowBoundedContextP95Milliseconds: { S: 250, L: 750 },
+      decisionImpactP95Milliseconds: { S: 500, L: 1000 },
+      absentCacheBuildP95Milliseconds: { S: 3000, L: 15000 },
+      qualificationCompared: false,
+    },
+    profiles: {},
+    thresholdResults: {},
   };
 }
 
@@ -630,15 +781,47 @@ function cliBinary(consumerRoot) {
   );
 }
 
-function invokeCli(binary, args, cwd) {
+function invokeCli(binary, args, cwd, { allowFailure = false } = {}) {
   const started = process.hrtime.bigint();
   const result = run(binary, args, { cwd, timeout: 180_000 });
   const elapsedMilliseconds = Number(process.hrtime.bigint() - started) / 1e6;
-  if (result.exitCode !== 0)
+  if (result.exitCode !== 0 && !allowFailure)
     throw new Error(
       `arcshape ${args.join(" ")} failed (${result.exitCode ?? result.signal}): ${result.stderr}\n${result.stdout}`,
     );
   return { ...result, elapsedMilliseconds };
+}
+
+async function invokeSupplementalCli(
+  binary,
+  args,
+  cwd,
+  evidenceRoot,
+  evidenceId,
+) {
+  const result = invokeCli(binary, args, cwd, { allowFailure: true });
+  const safeId = evidenceId.replace(/[^A-Za-z0-9._-]/g, "-");
+  const stdoutPath = join(evidenceRoot, `${safeId}.stdout.txt`);
+  const stderrPath = join(evidenceRoot, `${safeId}.stderr.txt`);
+  await Promise.all([
+    writeFile(stdoutPath, result.stdout, { mode: 0o600 }),
+    writeFile(stderrPath, result.stderr, { mode: 0o600 }),
+  ]);
+  const rawEvidence = {
+    stdoutPath,
+    stdoutBytes: Buffer.byteLength(result.stdout, "utf8"),
+    stdoutSha256: sha256(Buffer.from(result.stdout, "utf8")),
+    stderrPath,
+    stderrBytes: Buffer.byteLength(result.stderr, "utf8"),
+    stderrSha256: sha256(Buffer.from(result.stderr, "utf8")),
+    exitCode: result.exitCode,
+    signal: result.signal,
+  };
+  if (result.exitCode !== 0)
+    throw new Error(
+      `arcshape ${args.join(" ")} failed (${result.exitCode ?? result.signal}); raw stdout/stderr retained at ${stdoutPath} and ${stderrPath}.`,
+    );
+  return { ...result, rawEvidence };
 }
 
 async function packAndInstall(temporaryRoot) {
@@ -706,6 +889,769 @@ async function packAndInstall(temporaryRoot) {
       }).stdout.trim(),
     },
   };
+}
+
+export async function trackedTreeInventory(root, paths) {
+  const rows = [];
+  let totalBytes = 0;
+  for (const path of paths) {
+    const absolute = join(root, path);
+    const info = await lstat(absolute, { bigint: true });
+    const isSymlink = info.isSymbolicLink();
+    const bytes = isSymlink
+      ? await readStableInventorySymlink(absolute, info)
+      : await readStableInventoryFile(absolute, info);
+    const digest = sha256(bytes);
+    totalBytes += bytes.byteLength;
+    rows.push(
+      `${path}\0${isSymlink ? "symlink" : "file"}\0${info.mode & 0o777n}\0${bytes.byteLength}\0${digest}\n`,
+    );
+  }
+  return {
+    fileCount: rows.length,
+    totalBytes,
+    sha256: sha256(Buffer.from(rows.join(""))),
+  };
+}
+
+async function readStableInventoryFile(path, pathInfo) {
+  const flags =
+    fsConstants.O_RDONLY |
+    (fsConstants.O_NOFOLLOW ?? 0) |
+    (fsConstants.O_NONBLOCK ?? 0);
+  const handle = await open(path, flags);
+  try {
+    const openedBefore = await handle.stat({ bigint: true });
+    assertStableInventoryObject(path, pathInfo, openedBefore, "file");
+    const pathBeforeRead = await lstat(path, { bigint: true });
+    assertStableInventoryObject(path, pathInfo, pathBeforeRead, "file");
+
+    const bytes = await handle.readFile();
+
+    const openedAfter = await handle.stat({ bigint: true });
+    const pathAfterRead = await lstat(path, { bigint: true });
+    assertStableInventoryObject(path, openedBefore, openedAfter, "file");
+    assertStableInventoryObject(path, openedBefore, pathAfterRead, "file");
+    if (BigInt(bytes.byteLength) !== openedAfter.size)
+      throw new Error(`File changed while inventorying '${path}'.`);
+    return bytes;
+  } finally {
+    await handle.close();
+  }
+}
+
+async function readStableInventorySymlink(path, pathInfo) {
+  const target = Buffer.from(await readlink(path), "utf8");
+  const pathAfterRead = await lstat(path, { bigint: true });
+  assertStableInventoryObject(path, pathInfo, pathAfterRead, "symlink");
+  return target;
+}
+
+function assertStableInventoryObject(path, expected, actual, kind) {
+  const expectedKind =
+    kind === "symlink" ? expected.isSymbolicLink() : expected.isFile();
+  const actualKind =
+    kind === "symlink" ? actual.isSymbolicLink() : actual.isFile();
+  const sameIdentity =
+    expected.dev === actual.dev && expected.ino === actual.ino;
+  const sameVersion =
+    expected.mode === actual.mode &&
+    expected.size === actual.size &&
+    expected.mtimeNs === actual.mtimeNs &&
+    expected.ctimeNs === actual.ctimeNs;
+  if (!expectedKind || !actualKind || !sameIdentity || !sameVersion)
+    throw new Error(`File changed while inventorying '${path}'.`);
+}
+
+async function verifyDeclaredSeedEdit(
+  root,
+  manifest,
+  changedPath,
+  editedBytes,
+) {
+  const changedPaths = [];
+  let totalBytes = 0;
+  for (const file of manifest.files) {
+    const bytes = await readFile(join(root, file.path));
+    totalBytes += bytes.byteLength;
+    if (file.path === changedPath) {
+      if (!bytes.equals(editedBytes))
+        throw new Error("The declared edited source has unexpected bytes.");
+      if (
+        bytes.byteLength !==
+        file.bytes + (editedBytes.byteLength - file.bytes)
+      )
+        throw new Error(
+          "The declared edited source has an inconsistent byte count.",
+        );
+      changedPaths.push(file.path);
+    } else if (bytes.byteLength !== file.bytes || sha256(bytes) !== file.sha256)
+      changedPaths.push(file.path);
+  }
+  if (changedPaths.length !== 1 || changedPaths[0] !== changedPath)
+    throw new Error(
+      `The edit changed unexpected source files: ${JSON.stringify(changedPaths)}.`,
+    );
+  return {
+    changedFileCount: changedPaths.length,
+    changedPaths,
+    totalSourceBytesAfter: totalBytes,
+  };
+}
+
+function parseItems(stdout, label) {
+  let result;
+  try {
+    result = JSON.parse(stdout);
+  } catch (error) {
+    throw new Error(`${label} did not return JSON: ${error.message}`);
+  }
+  if (!Array.isArray(result.items))
+    throw new Error(`${label} returned no item array.`);
+  return result;
+}
+
+export function assertExpectedSupplementalIds(actual, expected, label) {
+  if (
+    actual.length !== expected.length ||
+    actual.some((identity, index) => identity !== expected[index])
+  )
+    throw new Error(
+      `${label} returned unexpected identities: expected ${JSON.stringify(expected)}, received ${JSON.stringify(actual)}.`,
+    );
+}
+
+function summarizePublicQuery(
+  id,
+  command,
+  result,
+  expectedIds,
+  maxOutputBytes,
+) {
+  const parsed = parseItems(result.stdout, id);
+  const returnedIds = parsed.items.map((item) => item.id);
+  assertExpectedSupplementalIds(returnedIds, expectedIds, id);
+  const outputBytes = Buffer.byteLength(result.stdout, "utf8");
+  if (
+    outputBytes > maxOutputBytes ||
+    parsed.omissions?.count > 0 ||
+    parsed.hasMore === true
+  )
+    throw new Error(
+      `${id} output was truncated or exceeded its declared byte budget.`,
+    );
+  return {
+    id,
+    command: ["arcshape", ...command],
+    elapsedMilliseconds: result.elapsedMilliseconds,
+    returnedIds,
+    returnedCount: parsed.items.length,
+    outputBytes,
+    maxOutputBytes,
+    outputSha256: sha256(Buffer.from(result.stdout, "utf8")),
+    sourceSnapshotFreshness: parsed.sourceSnapshotFreshness ?? null,
+    omissions: parsed.omissions ?? null,
+  };
+}
+
+async function cacheDigest(root) {
+  const path = join(root, ".arcshape/cache/index-v2.json");
+  try {
+    const bytes = await readFile(path);
+    return {
+      status: "present",
+      bytes: bytes.byteLength,
+      sha256: sha256(bytes),
+    };
+  } catch (error) {
+    if (error.code === "ENOENT") return { status: "absent" };
+    throw error;
+  }
+}
+
+async function fileDigestOrAbsent(root, path) {
+  try {
+    const bytes = await readFile(join(root, path));
+    return {
+      path,
+      status: "present",
+      bytes: bytes.byteLength,
+      sha256: sha256(bytes),
+    };
+  } catch (error) {
+    if (error.code === "ENOENT") return { path, status: "absent" };
+    throw error;
+  }
+}
+
+export function assertFirstAfterEditContract({
+  expectedIdentity,
+  marker,
+  baselineOutput,
+  firstOutput,
+  firstResult,
+  sourceDelta,
+  cacheBefore,
+  cacheAfter,
+  sampleCount,
+}) {
+  if (sampleCount !== 1)
+    throw new Error(
+      "First-after-edit evidence must contain exactly one sample.",
+    );
+  assertExpectedSupplementalIds(
+    firstResult.items?.map((item) => item.id) ?? [],
+    [expectedIdentity],
+    "first query after edit",
+  );
+  if (
+    firstResult.sourceSnapshotFreshness !== "verified-before-emission" ||
+    !firstResult.items[0]?.body?.includes(marker) ||
+    firstOutput === baselineOutput
+  )
+    throw new Error(
+      "First query after edit did not emit the edited source from a verified snapshot.",
+    );
+  if (
+    sourceDelta.changedFileCount !== 1 ||
+    sourceDelta.deltaBytes !== sourceDelta.expectedDeltaBytes ||
+    sourceDelta.beforeSha256 === sourceDelta.afterSha256
+  )
+    throw new Error(
+      "First query after edit did not preserve the exact declared one-file source delta.",
+    );
+  if (
+    cacheBefore.status !== "present" ||
+    cacheBefore.sha256 !== cacheAfter.sha256 ||
+    cacheBefore.bytes !== cacheAfter.bytes
+  )
+    throw new Error(
+      "First query after edit unexpectedly mutated or replaced the baseline cache.",
+    );
+  return true;
+}
+
+export function assertSupplementalInventoryPreserved(before, after, label) {
+  if (JSON.stringify(before) !== JSON.stringify(after))
+    throw new Error(`${label} changed during supplemental observations.`);
+  return true;
+}
+
+async function measureFirstQueryAfterEdit(
+  profile,
+  installed,
+  temporaryRoot,
+  evidenceRoot,
+  onSample,
+) {
+  const preparationStarted = process.hrtime.bigint();
+  const seed = `supplemental-first-edit-${profile}`;
+  const seedRoot = join(temporaryRoot, `supplemental-first-edit-${profile}`);
+  const { manifest, manifestPath } = await generatePerformanceSeed({
+    profile,
+    outputDir: seedRoot,
+    seed,
+  });
+  const manifestBytes = await readFile(manifestPath);
+  const workload = {
+    profile,
+    seed: manifest.seed,
+    generatorVersion: manifest.generatorVersion,
+    manifestSha256: sha256(manifestBytes),
+    inventorySha256: manifest.inventorySha256,
+    authoredSourceBytes: manifest.authoredUtf8Bytes.total,
+    sourceFileCount: manifest.fileCount,
+    artifactCount: manifest.artifactCount,
+    authoredRelationshipCount: manifest.authoredRelationshipCount,
+    consumerDocumentCount: manifest.consumerDocumentCount,
+  };
+  await verifyManifestFiles(seedRoot, manifest);
+  runChecked(installed.binary, ["index"], { cwd: seedRoot });
+  const currentCheck = runChecked(installed.binary, ["index", "--check"], {
+    cwd: seedRoot,
+  });
+  if (!currentCheck.stdout.includes("current"))
+    throw new Error(`${profile} first-edit baseline index is not current.`);
+  const cacheBefore = await cacheDigest(seedRoot);
+  if (cacheBefore.status !== "present")
+    throw new Error(`${profile} first-edit baseline did not create its cache.`);
+
+  const showQuery = manifest.fixedQueries.find(
+    (query) => query.id === "show-first-artifact",
+  );
+  if (!showQuery?.input?.id)
+    throw new Error(
+      `${profile} manifest has no declared first-artifact query.`,
+    );
+  const command = [
+    "artifacts",
+    "show",
+    showQuery.input.id,
+    "--format",
+    "json",
+    "--max-bytes",
+    "65536",
+  ];
+  const baseline = await invokeSupplementalCli(
+    installed.binary,
+    command,
+    seedRoot,
+    evidenceRoot,
+    `first-edit-${profile}-baseline`,
+  );
+  const baselineResult = parseItems(
+    baseline.stdout,
+    `${profile} baseline show`,
+  );
+  assertExpectedSupplementalIds(
+    baselineResult.items.map((item) => item.id),
+    [`arcshape:${showQuery.input.id}`],
+    `${profile} baseline show`,
+  );
+  const source = manifest.files.find(
+    (file) =>
+      file.fileType === "architecture-artifact" &&
+      file.id === showQuery.input.id,
+  );
+  if (!source)
+    throw new Error(`${profile} show oracle has no matching source file.`);
+  const sourcePath = join(seedRoot, source.path);
+  const originalBytes = await readFile(sourcePath);
+  const marker = `Supplemental first-after-edit observation ${seed}.`;
+  const delta = Buffer.from(`\n${marker}\n`, "utf8");
+  const editedBytes = Buffer.concat([originalBytes, delta]);
+  const beforeEditCache = await cacheDigest(seedRoot);
+  await writeFile(sourcePath, editedBytes);
+  // Keep the first public query adjacent to the edit: no report write, index,
+  // cache check, or other query occurs between the write and this timed call.
+  const measured = await invokeSupplementalCli(
+    installed.binary,
+    command,
+    seedRoot,
+    evidenceRoot,
+    `first-edit-${profile}-first-after-edit`,
+  );
+  await onSample({
+    status: "in-progress",
+    workload,
+    query: {
+      expectedIdentity: `arcshape:${showQuery.input.id}`,
+      firstAfterEdit: {
+        elapsedMilliseconds: measured.elapsedMilliseconds,
+        outputBytes: Buffer.byteLength(measured.stdout, "utf8"),
+        outputSha256: sha256(Buffer.from(measured.stdout, "utf8")),
+        sampleCount: 1,
+        rawEvidence: measured.rawEvidence,
+      },
+    },
+  });
+  const afterEditResult = parseItems(
+    measured.stdout,
+    `${profile} first after edit`,
+  );
+  assertExpectedSupplementalIds(
+    afterEditResult.items.map((item) => item.id),
+    [`arcshape:${showQuery.input.id}`],
+    `${profile} first after edit`,
+  );
+  if (
+    afterEditResult.sourceSnapshotFreshness !== "verified-before-emission" ||
+    !afterEditResult.items[0]?.body?.includes(marker) ||
+    measured.stdout === baseline.stdout
+  )
+    throw new Error(
+      `${profile} first-after-edit query did not emit the edited source from a verified snapshot.`,
+    );
+  const afterBytes = await readFile(sourcePath);
+  const afterEditCache = await cacheDigest(seedRoot);
+  const sourceInventoryAfterEdit = await verifyDeclaredSeedEdit(
+    seedRoot,
+    manifest,
+    source.path,
+    editedBytes,
+  );
+  const sourceDelta = {
+    path: source.path,
+    changedFileCount: sourceInventoryAfterEdit.changedFileCount,
+    beforeBytes: originalBytes.byteLength,
+    afterBytes: afterBytes.byteLength,
+    deltaBytes: afterBytes.byteLength - originalBytes.byteLength,
+    expectedDeltaBytes: delta.byteLength,
+    beforeSha256: sha256(originalBytes),
+    afterSha256: sha256(afterBytes),
+    sourceBytesAfterEdit: sourceInventoryAfterEdit.totalSourceBytesAfter,
+  };
+  if (!afterBytes.equals(editedBytes))
+    throw new Error(
+      `${profile} first-after-edit source does not match the declared edit.`,
+    );
+  assertFirstAfterEditContract({
+    expectedIdentity: `arcshape:${showQuery.input.id}`,
+    marker,
+    baselineOutput: baseline.stdout,
+    firstOutput: measured.stdout,
+    firstResult: afterEditResult,
+    sourceDelta,
+    cacheBefore: beforeEditCache,
+    cacheAfter: afterEditCache,
+    sampleCount: 1,
+  });
+  if (
+    cacheBefore.sha256 !== beforeEditCache.sha256 ||
+    cacheBefore.bytes !== beforeEditCache.bytes
+  )
+    throw new Error(
+      `${profile} baseline public show changed the current index cache.`,
+    );
+
+  await writeFile(sourcePath, originalBytes);
+  await verifyManifestFiles(seedRoot, manifest);
+  runChecked(installed.binary, ["index"], { cwd: seedRoot });
+  const restoredCheck = runChecked(installed.binary, ["index", "--check"], {
+    cwd: seedRoot,
+  });
+  if (!restoredCheck.stdout.includes("current"))
+    throw new Error(
+      `${profile} restored source did not re-establish a current index.`,
+    );
+  return {
+    status: "observed-diagnostic",
+    workload,
+    query: {
+      command: ["arcshape", ...command],
+      expectedIdentity: `arcshape:${showQuery.input.id}`,
+      cacheStateBeforeEdit: "current verified index",
+      cacheBehaviorAfterEdit:
+        "existing cache remained byte-identical; query verified and emitted edited source",
+      baseline: {
+        outputBytes: Buffer.byteLength(baseline.stdout, "utf8"),
+        outputSha256: sha256(Buffer.from(baseline.stdout, "utf8")),
+        rawEvidence: baseline.rawEvidence,
+      },
+      firstAfterEdit: {
+        elapsedMilliseconds: measured.elapsedMilliseconds,
+        outputBytes: Buffer.byteLength(measured.stdout, "utf8"),
+        outputSha256: sha256(Buffer.from(measured.stdout, "utf8")),
+        sourceSnapshotFreshness: afterEditResult.sourceSnapshotFreshness,
+        changedContentObserved: true,
+        warmupCount: 0,
+        sampleCount: 1,
+        p95Milliseconds: null,
+        qualificationComparison: "not-defined",
+        rawEvidence: measured.rawEvidence,
+      },
+      sourceDelta,
+      cacheBeforeEdit: beforeEditCache,
+      cacheAfterEdit: afterEditCache,
+    },
+    restoration: {
+      sourceRestored: true,
+      manifestInventoryReverified: true,
+      currentIndexReestablished: true,
+      workOutsideTimedInterval: true,
+    },
+    preparation: {
+      setupAndRestorationOutsideTimedQueryMilliseconds:
+        Number(process.hrtime.bigint() - preparationStarted) / 1e6 -
+        measured.elapsedMilliseconds,
+      baselineQueryElapsedMilliseconds: baseline.elapsedMilliseconds,
+      restorationOutsideTimedQuery: true,
+    },
+  };
+}
+
+async function measureRepresentativeRepository(
+  installed,
+  temporaryRoot,
+  evidenceRoot,
+  revision,
+  onQuery,
+) {
+  const preparationStarted = process.hrtime.bigint();
+  const exportedRoot = join(temporaryRoot, "tracked-candidate-repository");
+  const archivePath = join(temporaryRoot, "tracked-candidate-repository.tar");
+  await mkdir(exportedRoot);
+  runChecked(
+    "git",
+    ["archive", "--format=tar", "--output", archivePath, revision],
+    { cwd: repositoryRoot, timeout: 120_000 },
+  );
+  runChecked("tar", ["-xf", archivePath, "-C", exportedRoot], {
+    cwd: temporaryRoot,
+  });
+  const archive = await readFile(archivePath);
+  const trackedPaths = runChecked(
+    "git",
+    ["ls-tree", "-r", "-z", "--name-only", revision],
+    { cwd: repositoryRoot },
+  )
+    .stdout.split("\0")
+    .filter(Boolean)
+    .sort();
+  if (
+    !trackedPaths.some((path) => path.startsWith("docs/architecture/")) ||
+    trackedPaths.some((path) => path.startsWith("node_modules/"))
+  )
+    throw new Error(
+      "The exported candidate has no tracked architecture sources.",
+    );
+  const baselineSourceInventory = await trackedTreeInventory(
+    exportedRoot,
+    trackedPaths,
+  );
+  const configPaths = [".arcshape/config.yaml"];
+  const configBefore = await Promise.all(
+    configPaths.map((path) => fileDigestOrAbsent(exportedRoot, path)),
+  );
+  const cacheBeforeBuild = await cacheDigest(exportedRoot);
+  if (cacheBeforeBuild.status !== "absent")
+    throw new Error(
+      "The tracked repository export unexpectedly contains a cache.",
+    );
+  runChecked(installed.binary, ["index"], {
+    cwd: exportedRoot,
+    timeout: 180_000,
+  });
+  const current = runChecked(installed.binary, ["index", "--check"], {
+    cwd: exportedRoot,
+    timeout: 180_000,
+  });
+  if (!current.stdout.includes("current"))
+    throw new Error(
+      "The representative repository baseline index is not current.",
+    );
+  const cacheAfterBuild = await cacheDigest(exportedRoot);
+  if (cacheAfterBuild.status !== "present")
+    throw new Error(
+      "The representative repository baseline cache was not written.",
+    );
+  const querySpecs = [
+    {
+      id: "representative-artifact-list",
+      command: [
+        "artifacts",
+        "list",
+        "--format",
+        "json",
+        "--limit",
+        "100",
+        "--max-bytes",
+        "65536",
+      ],
+      expectedIds: REAL_REPOSITORY_EXPECTED_ARTIFACT_IDS,
+    },
+    {
+      id: "representative-artifact-show",
+      command: [
+        "artifacts",
+        "show",
+        "VIEW-QUERY-RUNTIME",
+        "--format",
+        "json",
+        "--max-bytes",
+        "65536",
+      ],
+      expectedIds: ["arcshape:VIEW-QUERY-RUNTIME"],
+    },
+    {
+      id: "representative-artifact-context",
+      command: [
+        "context",
+        "--id",
+        "VIEW-QUERY-RUNTIME",
+        "--depth",
+        "1",
+        "--limit",
+        "100",
+        "--max-bytes",
+        "65536",
+        "--format",
+        "json",
+      ],
+      expectedIds: REAL_REPOSITORY_EXPECTED_CONTEXT_IDS,
+    },
+  ];
+  const queries = [];
+  for (const spec of querySpecs) {
+    const result = await invokeSupplementalCli(
+      installed.binary,
+      spec.command,
+      exportedRoot,
+      evidenceRoot,
+      spec.id,
+    );
+    const summary = summarizePublicQuery(
+      spec.id,
+      spec.command,
+      result,
+      spec.expectedIds,
+      65536,
+    );
+    summary.rawEvidence = result.rawEvidence;
+    if (summary.sourceSnapshotFreshness !== "verified-before-emission")
+      throw new Error(`${spec.id} did not report a verified source snapshot.`);
+    queries.push(summary);
+    await onQuery({
+      status: "in-progress",
+      candidate: {
+        revision,
+        export: "git archive of complete tracked candidate tree",
+        archiveSha256: sha256(archive),
+        trackedFileCount: trackedPaths.length,
+        observedSourceScope: baselineSourceInventory,
+        configPaths,
+        configBefore,
+      },
+      queries: [...queries],
+    });
+  }
+  const finalSourceInventory = await trackedTreeInventory(
+    exportedRoot,
+    trackedPaths,
+  );
+  const configAfter = await Promise.all(
+    configPaths.map((path) => fileDigestOrAbsent(exportedRoot, path)),
+  );
+  const cacheAfterQueries = await cacheDigest(exportedRoot);
+  assertSupplementalInventoryPreserved(
+    baselineSourceInventory,
+    finalSourceInventory,
+    "Representative repository source inventory",
+  );
+  assertSupplementalInventoryPreserved(
+    configBefore,
+    configAfter,
+    "Representative repository configuration",
+  );
+  assertSupplementalInventoryPreserved(
+    cacheAfterBuild,
+    cacheAfterQueries,
+    "Representative repository current cache",
+  );
+  await rm(archivePath, { force: true });
+  return {
+    status: "observed-diagnostic",
+    candidate: {
+      revision,
+      export: "git archive of complete tracked candidate tree",
+      archiveSha256: sha256(archive),
+      trackedFileCount: trackedPaths.length,
+      observedSourceScope: baselineSourceInventory,
+      configPaths,
+      configBefore,
+      configAfter,
+      temporaryExportRetainedForReportOnly: false,
+    },
+    expected: {
+      artifactIds: REAL_REPOSITORY_EXPECTED_ARTIFACT_IDS,
+      artifactCount: REAL_REPOSITORY_EXPECTED_ARTIFACT_IDS.length,
+      contextIds: REAL_REPOSITORY_EXPECTED_CONTEXT_IDS,
+      contextCount: REAL_REPOSITORY_EXPECTED_CONTEXT_IDS.length,
+      maxOutputBytes: 65536,
+    },
+    cache: {
+      beforeBuild: cacheBeforeBuild,
+      afterBuild: cacheAfterBuild,
+      afterQueries: cacheAfterQueries,
+      preservedAcrossQueries: true,
+    },
+    sourceInventoryPreserved: true,
+    preparation: {
+      exportAndIndexSetupOutsideQueryMilliseconds:
+        Number(process.hrtime.bigint() - preparationStarted) / 1e6 -
+        queries.reduce((sum, query) => sum + query.elapsedMilliseconds, 0),
+    },
+    queries,
+  };
+}
+
+async function measureSupplementalObservations(
+  installed,
+  temporaryRoot,
+  evidenceRoot,
+  revision,
+  onProgress,
+) {
+  const observations = {
+    schema: SUPPLEMENTAL_SCHEMA,
+    status: "in-progress",
+    qualificationEligible: false,
+    thresholdComparison: "not-defined-for-these-observations",
+    executionScope:
+      "supplemental diagnostic only; does not execute or alter the eight fixed query rows, five-warmup/100-sample protocol, or ten-build protocol",
+    representativeRepository: { status: "unrun" },
+    firstQueryAfterEdit: {
+      S: { status: "unrun" },
+      L: { status: "unrun" },
+    },
+    directInProcessLookup: {
+      status: "unrun",
+      reason:
+        "The accepted operation contract and measurement boundary remain unresolved; no private Map.get benchmark is used.",
+    },
+    olderCandidateCompatibility: {
+      status: "unrun",
+      reason: "No older candidate package was supplied to this run.",
+    },
+  };
+  await onProgress(observations);
+  let activeObservation;
+  try {
+    activeObservation = "representativeRepository";
+    observations.representativeRepository = { status: "in-progress" };
+    await onProgress(observations);
+    observations.representativeRepository =
+      await measureRepresentativeRepository(
+        installed,
+        temporaryRoot,
+        evidenceRoot,
+        revision,
+        async (partial) => {
+          observations.representativeRepository = partial;
+          await onProgress(observations);
+        },
+      );
+    await onProgress(observations);
+    for (const profile of ["S", "L"]) {
+      activeObservation = `firstQueryAfterEdit.${profile}`;
+      observations.firstQueryAfterEdit[profile] = { status: "in-progress" };
+      await onProgress(observations);
+      observations.firstQueryAfterEdit[profile] =
+        await measureFirstQueryAfterEdit(
+          profile,
+          installed,
+          temporaryRoot,
+          evidenceRoot,
+          async (partial) => {
+            observations.firstQueryAfterEdit[profile] = partial;
+            await onProgress(observations);
+          },
+        );
+      await onProgress(observations);
+    }
+    observations.status = "complete-diagnostic";
+    await onProgress(observations);
+    return observations;
+  } catch (error) {
+    observations.status = "partial-diagnostic";
+    observations.failure = { message: error.message };
+    if (activeObservation === "representativeRepository")
+      observations.representativeRepository = {
+        ...observations.representativeRepository,
+        status: "failed",
+        failure: { message: error.message },
+      };
+    else if (activeObservation?.startsWith("firstQueryAfterEdit.")) {
+      const profile = activeObservation.split(".").at(-1);
+      observations.firstQueryAfterEdit[profile] = {
+        ...observations.firstQueryAfterEdit[profile],
+        status: "failed",
+        failure: { message: error.message },
+      };
+    }
+    await onProgress(observations);
+    throw error;
+  }
 }
 
 async function measureProfile(
@@ -912,19 +1858,22 @@ async function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.help) {
     process.stdout.write(
-      "Usage: node scripts/architecture-performance-qualification.mjs [--profile S|L|S,L|both] [--seed <seed>] [--report <path>] [--host-proof <path>] [--diagnostic --warmups N --samples N --build-samples N]\nDefault: both admitted profiles, 5 warmups, 100 spawned samples per query and 10 absent-cache builds. Any reduced or single-profile run requires --diagnostic and is never qualifying. A durable progress report is written under docs/delivery/epic-129/evidence/qualification-runs unless --report is supplied.\n",
+      "Usage: node scripts/architecture-performance-qualification.mjs [--profile S|L|S,L|both] [--seed <seed>] [--report <path>] [--host-proof <path>] [--diagnostic --warmups N --samples N --build-samples N] [--diagnostic --supplemental-observations]\nDefault: both admitted profiles, 5 warmups, 100 spawned samples per query and 10 absent-cache builds. Any reduced or single-profile run requires --diagnostic and is never qualifying. Supplemental observations are a separate diagnostic scope and do not execute fixed query/build rows. A durable progress report is written under docs/delivery/epic-129/evidence/qualification-runs unless --report is supplied.\n",
     );
     return;
   }
   const startedAt = new Date().toISOString();
   const runId = `${Date.now().toString(36)}-${process.pid}`;
+  const supplementalRunRoot = join(SUPPLEMENTAL_CACHE_ROOT, `run-${runId}`);
   const reportPath =
     options.reportPath ??
-    join(
-      repositoryRoot,
-      "docs/delivery/epic-129/evidence/qualification-runs",
-      `qualification-${runId}.json`,
-    );
+    (options.supplementalObservations
+      ? join(supplementalRunRoot, "report.json")
+      : join(
+          repositoryRoot,
+          "docs/delivery/epic-129/evidence/qualification-runs",
+          `qualification-${runId}.json`,
+        ));
   try {
     await stat(reportPath);
     throw new Error(`Qualification report already exists: ${reportPath}`);
@@ -965,12 +1914,24 @@ async function main() {
     checkpoint.updatedAt = new Date().toISOString();
     await writeQualificationProgress(reportPath, checkpoint);
   };
+  let supplementalEvidenceRoot = null;
+  if (options.supplementalObservations) {
+    supplementalEvidenceRoot = join(supplementalRunRoot, "raw-cli");
+    await mkdir(supplementalEvidenceRoot, { recursive: true, mode: 0o700 });
+  }
   await persist();
   process.stderr.write(`Qualification progress: ${reportPath}\n`);
   try {
     checkpoint.activePhase = "prepare-temporary-workspace";
     await persist();
-    temporaryRoot = await mkdtemp(join(tmpdir(), "arcshape-a142-perf-"));
+    if (options.supplementalObservations) {
+      await mkdir(SUPPLEMENTAL_CACHE_ROOT, { recursive: true, mode: 0o700 });
+      temporaryRoot = await mkdtemp(
+        join(SUPPLEMENTAL_CACHE_ROOT, "arcshape-a142-perf-"),
+      );
+    } else {
+      temporaryRoot = await mkdtemp(join(tmpdir(), "arcshape-a142-perf-"));
+    }
     checkpoint.temporaryRoot = temporaryRoot;
     checkpoint.activePhase = "pack-and-install";
     await persist();
@@ -978,6 +1939,37 @@ async function main() {
     const facts = hostFacts(temporaryRoot, options.hostProofPath);
     checkpoint.package = installed.package;
     checkpoint.environment = facts;
+    if (options.supplementalObservations) {
+      checkpoint.activePhase = "supplemental-observations";
+      checkpoint.supplementalObservations = { status: "in-progress" };
+      await persist();
+      const observations = await measureSupplementalObservations(
+        installed,
+        temporaryRoot,
+        supplementalEvidenceRoot,
+        revision,
+        async (progress) => {
+          checkpoint.supplementalObservations = structuredClone(progress);
+          checkpoint.activePhase = "supplemental-observations";
+          await persist();
+        },
+      );
+      const report = createSupplementalQualificationReport({
+        runId,
+        startedAt,
+        completedAt: new Date().toISOString(),
+        reportPath,
+        source,
+        package: installed.package,
+        environment: facts,
+        options,
+        observations,
+      });
+      await rm(temporaryRoot, { recursive: true, force: true });
+      await writeQualificationProgress(reportPath, report);
+      process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+      return;
+    }
     const profiles = {};
     for (const profile of options.profiles) {
       checkpoint.activeProfile = profile;

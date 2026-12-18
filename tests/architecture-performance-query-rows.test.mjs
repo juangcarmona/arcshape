@@ -1,10 +1,23 @@
-import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
+import {
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  assertExpectedSupplementalIds,
+  assertFirstAfterEditContract,
+  assertSupplementalInventoryPreserved,
   createQualificationProgress,
+  createSupplementalQualificationReport,
   queryRows,
+  supplementalCacheRoot,
+  trackedTreeInventory,
   writeQualificationProgress,
 } from "../scripts/architecture-performance-qualification.mjs";
 
@@ -96,6 +109,49 @@ function admittedManifest() {
 }
 
 describe("architecture performance query row factory", () => {
+  it("resolves supplemental evidence under the invoking user's cache", () => {
+    const xdgCacheHome = resolve("dev-user-cache");
+    const home = resolve("fallback-user-home");
+    expect(
+      supplementalCacheRoot({
+        xdgCacheHome,
+        home,
+      }),
+    ).toBe(join(xdgCacheHome, "arcshape-142-supplemental-observations"));
+    expect(
+      supplementalCacheRoot({
+        xdgCacheHome: "relative/cache",
+        home,
+      }),
+    ).toBe(join(home, ".cache", "arcshape-142-supplemental-observations"));
+    expect(
+      supplementalCacheRoot({
+        xdgCacheHome: "",
+        home,
+      }),
+    ).toBe(join(home, ".cache", "arcshape-142-supplemental-observations"));
+  });
+
+  it("inventories regular file bytes and a symlink's literal target", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "arcshape-a142-inventory-"));
+    const target = "target.txt";
+    const link = "alias.txt";
+    const contents = "regular source contents";
+    try {
+      await writeFile(join(directory, target), contents);
+      await symlink(target, join(directory, link), "file");
+
+      const inventory = await trackedTreeInventory(directory, [target, link]);
+
+      expect(inventory.fileCount).toBe(2);
+      expect(inventory.totalBytes).toBe(
+        Buffer.byteLength(contents) + Buffer.byteLength(target),
+      );
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
   it("routes authored edges to decision rows and inverse edges to graph rows", () => {
     const rows = queryRows(admittedManifest());
     const context = rows.find(
@@ -114,6 +170,105 @@ describe("architecture performance query row factory", () => {
     );
     expect(decision.expectedEdges).toEqual(authoredEdges);
     expect(impact.expectedEdges).toEqual(allGraphEdges);
+  });
+
+  it("keeps supplemental observations outside qualification rows and thresholds", () => {
+    const report = createSupplementalQualificationReport({
+      runId: "supplemental-run",
+      startedAt: "2026-12-18T00:00:00.000Z",
+      completedAt: "2026-12-18T00:01:00.000Z",
+      reportPath: "/tmp/supplemental.json",
+      source: { revision: "candidate", runnerSha256: "runner" },
+      package: { version: "0.4.0" },
+      environment: { minimumReferenceResourcesVerified: false },
+      options: {
+        profiles: ["S", "L"],
+        warmups: 5,
+        samples: 100,
+        buildSamples: 10,
+      },
+      observations: {
+        directInProcessLookup: {
+          status: "unrun",
+          reason: "operation contract unresolved",
+        },
+      },
+    });
+
+    expect(report.qualificationEligible).toBe(false);
+    expect(report.status).toBe("diagnostic-only");
+    expect(report.thresholds.qualificationCompared).toBe(false);
+    expect(report.profiles).toEqual({});
+    expect(report.thresholdResults).toEqual({});
+    expect(report.protocol.profileStatus).toEqual({
+      S: "unrun; omitted by supplemental diagnostic scope",
+      L: "unrun; omitted by supplemental diagnostic scope",
+    });
+    expect(report.protocol.directInProcessLookup.status).toBe("unrun");
+  });
+
+  it("rejects wrong identities, missing samples, stale snapshots, and changed inventories", () => {
+    expect(() =>
+      assertExpectedSupplementalIds(
+        ["arcshape:WRONG"],
+        ["arcshape:EXPECTED"],
+        "fixture query",
+      ),
+    ).toThrow(/unexpected identities/);
+
+    const evidence = {
+      expectedIdentity: "arcshape:EXPECTED",
+      marker: "edited body",
+      baselineOutput: "before",
+      firstOutput: "after",
+      firstResult: {
+        sourceSnapshotFreshness: "verified-before-emission",
+        items: [{ id: "arcshape:EXPECTED", body: "edited body" }],
+      },
+      sourceDelta: {
+        changedFileCount: 1,
+        deltaBytes: 9,
+        expectedDeltaBytes: 9,
+        beforeSha256: "before-digest",
+        afterSha256: "after-digest",
+      },
+      cacheBefore: { status: "present", bytes: 10, sha256: "cache" },
+      cacheAfter: { status: "present", bytes: 10, sha256: "cache" },
+      sampleCount: 1,
+    };
+    expect(assertFirstAfterEditContract(evidence)).toBe(true);
+    expect(() =>
+      assertFirstAfterEditContract({ ...evidence, sampleCount: 0 }),
+    ).toThrow(/exactly one sample/);
+    expect(() =>
+      assertFirstAfterEditContract({
+        ...evidence,
+        firstResult: {
+          ...evidence.firstResult,
+          sourceSnapshotFreshness: "stale",
+        },
+      }),
+    ).toThrow(/verified snapshot/);
+    expect(() =>
+      assertFirstAfterEditContract({
+        ...evidence,
+        sourceDelta: { ...evidence.sourceDelta, deltaBytes: 8 },
+      }),
+    ).toThrow(/exact declared one-file source delta/);
+    expect(() =>
+      assertSupplementalInventoryPreserved(
+        { sha256: "before" },
+        { sha256: "after" },
+        "source inventory",
+      ),
+    ).toThrow(/changed during supplemental observations/);
+    expect(
+      assertSupplementalInventoryPreserved(
+        { sha256: "same" },
+        { sha256: "same" },
+        "source inventory",
+      ),
+    ).toBe(true);
   });
 
   it("keeps completed rows in an atomic checkpoint marked in progress", async () => {
