@@ -78,10 +78,24 @@ async function localPath(root, document, href, extension, missing = false) {
   return actual;
 }
 
+// Marked omits link definitions from its token list. Locate tokens in the
+// original text so edits retain those definitions and other skipped text.
+export function tokenOffsets(tokens, body) {
+  let cursor = 0;
+  return tokens.map((token) => {
+    const start = body.indexOf(token.raw, cursor);
+    if (start < 0) throw new Error("Cannot locate Markdown token in source.");
+    cursor = start + token.raw.length;
+    return { start, end: cursor };
+  });
+}
+
 export async function nativeReferences(body, { docsDir, document }) {
   const root = await realpath(docsDir);
   const marked = new Marked({ gfm: true });
-  const tokens = marked.lexer(body);
+  const normalized = body.replace(/\r\n?/g, "\n");
+  const tokens = marked.lexer(normalized);
+  const offsets = tokenOffsets(tokens, normalized);
   const references = [];
   let markers = 0;
   marked.walkTokens(tokens, (token) => {
@@ -161,6 +175,8 @@ export async function nativeReferences(body, { docsDir, document }) {
       pngSelected: imageExtension === ".png",
       companionPath,
       title: image.text,
+      start: offsets[previous].start,
+      end: offsets[i].end,
       raw: tokens
         .slice(previous, i + 1)
         .map((t) => t.raw)

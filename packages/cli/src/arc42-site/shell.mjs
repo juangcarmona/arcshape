@@ -1033,6 +1033,11 @@ const script = String.raw`
     host.appendChild(box);
   }
 
+  function validDiagramOrigin(value) {
+    return typeof value === 'string' && value.length < 500 &&
+      /^#\/section\/\d{2}(?:\/[A-Za-z0-9_%./-]+)?\?diagram=[a-f0-9]{20}&node=[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value);
+  }
+
   function explorerHash(selectedId, state) {
     var params = new URLSearchParams();
     if (state.q) params.set('q', state.q);
@@ -1050,6 +1055,8 @@ const script = String.raw`
     if (state.viewId) params.set('view', state.viewId);
     if (state.viewId && state.presentation !== 'overview') params.set('presentation', state.presentation);
     if (state.viewId && state.relationLens !== 'none') params.set('relation-lens', state.relationLens);
+    var origin = new URLSearchParams((location.hash.split('?')[1] || '')).get('from');
+    if (validDiagramOrigin(origin)) params.set('from', origin);
     var appearance = /[?&]a=(light|dark)/.exec(location.hash);
     if (appearance) params.set('a', appearance[1]);
     var base = selectedId ? artifactRoute(selectedId) : '#/explorer';
@@ -2397,6 +2404,11 @@ const script = String.raw`
         var actions = el('div', 'explorer-actions');
         var close = doc.createElement('button'); close.type = 'button'; close.textContent = 'Close details'; close.addEventListener('click', function () { restoreGraphFocusAfterRoute(selectedId); location.hash = explorerHash(null, state); }); actions.appendChild(close);
         if (unit && unit.sourceLink) { var sourceLink = doc.createElement('a'); sourceLink.href = unit.sourceLink; sourceLink.textContent = 'Open source'; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer'; actions.appendChild(sourceLink); }
+        var origin = params.get('from');
+        if (validDiagramOrigin(origin)) {
+          var returnLink = doc.createElement('a'); var appearance = new URLSearchParams(location.hash.split('?')[1] || '').get('a'); returnLink.href = origin + (['light', 'dark'].indexOf(appearance) >= 0 ? '&a=' + appearance : '');
+          returnLink.textContent = 'Return to diagram'; actions.appendChild(returnLink);
+        }
         detail.appendChild(actions);
         var meta = el('dl');
         [[ 'Kind', typeLabel(selected.type) ], [ 'Authored lifecycle', selected.status || 'unrecorded' ], [ 'Section', selected.section || 'unclassified' ], [ 'Source', unit ? unit.source : selected.source ], [ 'Source digest', unit && unit.digest ? unit.digest.slice(0, 20) + '…' : 'not published' ], [ 'As-of revision', publication.provenance && publication.provenance.sourceRevision || 'not recorded' ]].forEach(function (row) { meta.appendChild(el('dt', null, row[0])); meta.appendChild(el('dd', null, row[1])); });
@@ -3103,7 +3115,7 @@ export function buildSnapshotHtml({
   let staticUnitBodyStore = "";
   if (publication && !interactive) {
     const rawStaticUnitBodyStore = [
-      "<style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe{display:none!important}</style>",
+      "<style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe,.native-inspector{display:none!important}</style>",
       `<nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>`,
       staticDocumentFallback,
       staticArtifactFallback,
@@ -3166,7 +3178,7 @@ export function buildSnapshotHtml({
     '  <div id="content"></div>',
     publication && !interactive
       ? `<noscript id="arcshape-snapshot-unit-bodies">${staticUnitBodyStore}</noscript>`
-      : `<noscript><style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe{display:none!important}</style><nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>${staticDocumentFallback}</noscript>`,
+      : `<noscript><style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe,.native-inspector{display:none!important}</style><nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>${staticDocumentFallback}</noscript>`,
     publication && !interactive
       ? ""
       : staticArtifactFallback
@@ -3213,7 +3225,7 @@ export function buildStaticUnitFallbackHtml(unit) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'none'; base-uri 'self'; form-action 'none'">
 <base href="../../index.html">
 <title>${esc(unit.title)} · ArcShape architecture</title>
-<style>body{font-family:system-ui,sans-serif;line-height:1.55;max-width:76rem;margin:2rem auto;padding:0 1rem;color:#1f2430}nav{margin-bottom:2rem}pre{overflow:auto}svg{max-width:100%;height:auto}.native-viewport iframe{display:none!important}</style>
+<style>body{font-family:system-ui,sans-serif;line-height:1.55;max-width:76rem;margin:2rem auto;padding:0 1rem;color:#1f2430}nav{margin-bottom:2rem}pre{overflow:auto}svg{max-width:100%;height:auto}.native-viewport iframe,.native-inspector{display:none!important}</style>
 </head>
 <body>
 <nav aria-label="Publication"><a href="#/">Back to architecture overview</a></nav>

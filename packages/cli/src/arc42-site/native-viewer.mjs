@@ -57,6 +57,8 @@ function childBridge() {
       document.documentElement.dataset.theme !== data.theme
     )
       window.Archify.theme.toggle();
+    if (data.selection === null && window.Archify.focus.active())
+      window.Archify.focus.clear({ updateUrl: false, preserveView: true });
     if (data.selection && validId(data.selection.id)) {
       if (data.selection.kind === "focus")
         window.Archify.focus.set(data.selection.id, {
@@ -212,7 +214,9 @@ function wrapperRuntime() {
       configuration = {
         ...configuration,
         theme: message.theme,
-        selection: message.selection ?? configuration.selection,
+        selection: Object.hasOwn(message, "selection")
+          ? message.selection
+          : configuration.selection,
       };
       send();
     }
@@ -252,10 +256,13 @@ export function nativeFigure(diagram, interactive) {
   const image = `<img alt="${title}" src="data:image/svg+xml;base64,${Buffer.from(diagram.svg).toString("base64")}" width="${diagram.width}" height="${diagram.height}" style="width:100%;height:auto">`;
   if (!interactive) return `<figure class="native-diagram">${image}</figure>`;
   const url = `diagrams/${diagram.id}/index.html`;
-  return `<figure class="native-diagram" data-native-diagram data-ratio="${diagram.width / diagram.height}"><div class="native-viewport">${image}<iframe data-native-frame sandbox="allow-scripts" title="${title}" src="${url}?compact=1"></iframe></div><a class="native-open" href="${url}" target="_blank" rel="noopener noreferrer">Open full screen ↗</a></figure>`;
+  const inspector = diagram.inspector
+    ? `<section class="native-inspector" data-diagram-inspector="${escapeAttribute(JSON.stringify(diagram.inspector))}" aria-label="Diagram entity inspector"><label>Inspect diagram component <select><option value="">Choose a component</option>${diagram.inspector.shapes.map((shape) => `<option value="${escapeAttribute(shape.id)}">${escapeAttribute(shape.label)} (${escapeAttribute(shape.id)})</option>`).join("")}</select></label><div class="native-inspector-detail" aria-live="polite"></div></section>`
+    : "";
+  return `<figure class="native-diagram" data-native-diagram${diagram.inspector ? ` id="diagram-${diagram.id}"` : ""} data-ratio="${diagram.width / diagram.height}"><div class="native-viewport">${image}<iframe data-native-frame sandbox="allow-scripts" title="${title}" src="${url}?compact=1"></iframe></div><a class="native-open" href="${url}" target="_blank" rel="noopener noreferrer">Open full screen ↗</a>${inspector}</figure>`;
 }
 
-export const nativeReaderStyle = `.native-diagram{margin:1.5rem 0;width:100%;min-width:0}.native-viewport{position:relative;width:100%;overflow:hidden;border:1px solid var(--line,#dce3ed);border-radius:6px}.native-viewport>img{position:relative;z-index:1;pointer-events:none}.native-viewport iframe{position:absolute;inset:0;border:0;width:100%;height:100%;display:block}.native-viewport iframe[data-ready]{opacity:1;pointer-events:auto}.native-viewport:has(iframe[data-ready])>img{visibility:hidden}.native-open{display:block;width:fit-content;margin:.5rem 0 .5rem auto;font-size:.85rem}`;
+export const nativeReaderStyle = `.native-inspector{border:1px solid var(--line,#dce3ed);border-radius:6px;padding:1rem;margin-top:.75rem}.native-inspector label{display:grid;gap:.35rem;font-weight:600}.native-inspector select{font:inherit;padding:.45rem;background:var(--raise,white);color:var(--text,#17243a);border:1px solid var(--line-strong,#aab5c5);border-radius:4px}.native-inspector dl{display:grid;grid-template-columns:max-content 1fr;gap:.25rem .75rem}.native-inspector dd{margin:0;overflow-wrap:anywhere}.native-inspector h3{margin:.75rem 0 .25rem}.native-diagram{margin:1.5rem 0;width:100%;min-width:0}.native-viewport{position:relative;width:100%;overflow:hidden;border:1px solid var(--line,#dce3ed);border-radius:6px}.native-viewport>img{position:relative;z-index:1;pointer-events:none}.native-viewport iframe{position:absolute;inset:0;border:0;width:100%;height:100%;display:block}.native-viewport iframe[data-ready]{opacity:1;pointer-events:auto}.native-viewport:has(iframe[data-ready])>img{visibility:hidden}.native-open{display:block;width:fit-content;margin:.5rem 0 .5rem auto;font-size:.85rem}`;
 
 function readerRuntime() {
   const content = document.getElementById("content");
@@ -269,6 +276,133 @@ function readerRuntime() {
   const theme = () =>
     document.documentElement.dataset.appearance ||
     (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  function inspect(figure) {
+    const panel = figure.querySelector("[data-diagram-inspector]");
+    if (!panel) return null;
+    if (panel.dataset.initialized) return panel;
+    panel.dataset.initialized = "true";
+    const data = JSON.parse(panel.dataset.diagramInspector);
+    const select = panel.querySelector("select");
+    const detail = panel.querySelector(".native-inspector-detail");
+    function show(id) {
+      select.value = data.shapes.some((shape) => shape.id === id) ? id : "";
+      detail.replaceChildren();
+      if (!select.value) return;
+      const shape = data.shapes.find((item) => item.id === select.value);
+      const binding = Object.hasOwn(data.nodes, shape.id)
+        ? data.nodes[shape.id]
+        : null;
+      const title = document.createElement("h3");
+      title.textContent = shape.label;
+      detail.appendChild(title);
+      if (!binding) {
+        const note = document.createElement("p");
+        note.textContent = data.unavailable?.includes(shape.id)
+          ? "The bound architecture entity is outside this publication's lifecycle selection."
+          : "No canonical architecture entity is bound to this component.";
+        detail.appendChild(note);
+        return;
+      }
+      const rows = document.createElement("dl");
+      for (const [label, value] of [
+        ["Entity", binding.title],
+        ["Identifier", binding.id],
+        ["Kind", binding.type],
+        ["Lifecycle", binding.status],
+        ["Source", binding.source],
+        ["View", data.viewTitle],
+        ["View source", data.viewSource],
+      ]) {
+        const term = document.createElement("dt");
+        term.textContent = label;
+        const description = document.createElement("dd");
+        description.textContent = value;
+        rows.append(term, description);
+      }
+      detail.appendChild(rows);
+      const summary = document.createElement("p");
+      summary.textContent = binding.summary;
+      detail.appendChild(summary);
+      for (const field of binding.fields || []) {
+        const term = document.createElement("dt");
+        term.textContent = field.field;
+        const description = document.createElement("dd");
+        description.textContent = Array.isArray(field.value)
+          ? field.value.join(", ")
+          : String(field.value);
+        rows.append(term, description);
+      }
+      if (binding.relations?.length) {
+        const heading = document.createElement("h4");
+        heading.textContent = "Authored relationships";
+        detail.appendChild(heading);
+        const list = document.createElement("ul");
+        for (const relation of binding.relations) {
+          const item = document.createElement("li");
+          item.textContent = `${relation.direction || "outgoing"} ${relation.relation}: ${relation.to} (${relation.source}, ${relation.field}${relation.line ? ":" + relation.line : ""})`;
+          list.appendChild(item);
+        }
+        detail.appendChild(list);
+      }
+      const link = document.createElement("a");
+      const from = data.returnRoute + "&node=" + encodeURIComponent(shape.id);
+      const params = new URLSearchParams({ view: data.viewId, from });
+      const appearance = /[?&]a=(light|dark)/.exec(location.hash);
+      if (appearance) params.set("a", appearance[1]);
+      link.href = "#/artifact/" + encodeURIComponent(binding.id) + "?" + params;
+      link.textContent = "Open in scoped Explorer";
+      detail.appendChild(link);
+    }
+    panel.showComponent = show;
+    panel.recordComponent = (id) => {
+      const route = location.hash.split("?")[0];
+      const params = new URLSearchParams(location.hash.split("?")[1] || "");
+      if (!/^#\/section\/\d{2}(?:\/[A-Za-z0-9_%./-]+)?$/.test(route)) return;
+      if (
+        params.get("diagram") === figure.id.slice("diagram-".length) &&
+        (params.get("node") || "") === id
+      )
+        return;
+      params.set("diagram", figure.id.slice("diagram-".length));
+      if (id) params.set("node", id);
+      else params.delete("node");
+      history.pushState(
+        null,
+        "",
+        location.pathname + location.search + route + "?" + params,
+      );
+    };
+    select.addEventListener("change", () => {
+      show(select.value);
+      panel.recordComponent(select.value);
+      const frame = figure.querySelector("iframe");
+      const selection = select.value
+        ? { kind: "focus", id: select.value }
+        : null;
+      selections.set(frame.getAttribute("src"), selection);
+      frame.contentWindow?.postMessage(
+        { v: 1, type: "configure", theme: theme(), selection },
+        "*",
+      );
+    });
+    const frameKey = figure.querySelector("iframe").getAttribute("src");
+    selections.set(frameKey, null);
+    const query = new URLSearchParams(location.hash.split("?")[1] || "");
+    if (query.get("diagram") === figure.id.slice("diagram-".length)) {
+      const id = query.get("node") || "";
+      show(id);
+      if (select.value)
+        selections.set(figure.querySelector("iframe").getAttribute("src"), {
+          kind: "focus",
+          id: select.value,
+        });
+      requestAnimationFrame(() => {
+        select.focus();
+        figure.scrollIntoView({ block: "start" });
+      });
+    }
+    return panel;
+  }
   function sync() {
     for (const [frame, observer] of frames)
       if (!frame.isConnected) {
@@ -278,6 +412,7 @@ function readerRuntime() {
     for (const figure of content.querySelectorAll("[data-native-diagram]")) {
       const frame = figure.querySelector("iframe"),
         link = figure.querySelector(".native-open");
+      inspect(figure);
       if (!frames.has(frame)) {
         const observer = new ResizeObserver(() => {
           frame.parentElement.style.height = `${Math.round(Math.min(560, Math.max(260, (figure.clientWidth - 24) / Number(figure.dataset.ratio) + 54)))}px`;
@@ -331,6 +466,12 @@ function readerRuntime() {
       const link = frame.closest("figure").querySelector("a"),
         url = new URL(link.href);
       selections.set(frame.getAttribute("src"), s);
+      const panel = inspect(frame.closest("figure"));
+      const component = s?.kind === "focus" ? s.id : "";
+      const changed =
+        panel && panel.querySelector("select").value !== component;
+      panel?.showComponent(component);
+      if (changed) panel.recordComponent(component);
       url.hash = selectionHash(s);
       link.href = url.href;
     }

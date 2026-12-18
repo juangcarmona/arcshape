@@ -59,6 +59,7 @@ import {
   renderNativeDiagrams,
 } from "./native-diagrams.mjs";
 import { nativeFigure, buildNativeViewer } from "./native-viewer.mjs";
+import { resolveDiagramBindings } from "./diagram-bindings.mjs";
 import {
   checkPublicationTarget,
   publishDirectory,
@@ -447,6 +448,7 @@ async function rendererFingerprint() {
     "prepare-diagrams.mjs",
     "native-diagrams.mjs",
     "native-viewer.mjs",
+    "diagram-bindings.mjs",
     "native-png.mjs",
     "native-previews.mjs",
     "browser-options.mjs",
@@ -642,6 +644,16 @@ async function main(attempt = 0) {
         location: `${file}: archify fence ${i + 1}`,
       }),
     );
+  const diagramBindings = resolveDiagramBindings({
+    graph: selected.graph,
+    fullGraph: loaded.graph,
+    projectRoot,
+    references: [...origins.values()].flatMap((items) =>
+      [...items.values()].flatMap((origin) =>
+        origin.reference ? [origin.reference] : [],
+      ),
+    ),
+  });
   const nativeResults = await renderNativeDiagrams(
     [...nativeSources.values()].flat(),
     {
@@ -657,7 +669,7 @@ async function main(attempt = 0) {
     const figures = [];
     for (const [i, source] of nativeSources.get(document.file).entries()) {
       const diagram = nativeResults[nativeCursor++];
-      const origin = origins.get(document.file).get(source);
+      const origin = origins.get(document.file).get(i);
       if (origin?.reference) await checkPreview(origin.reference, diagram);
       diagram.id = createHash("sha256")
         .update(`${document.file}:${i}`)
@@ -706,6 +718,19 @@ async function main(attempt = 0) {
             2,
           ) + "\n",
         );
+      }
+      const binding =
+        origin?.reference && diagramBindings.get(origin.reference.sourcePath);
+      if (binding) {
+        const native = parseNativeDiagram(source);
+        const section = document.section ?? document.number;
+        const route =
+          document.route ?? (section ? `#/section/${section}` : "#/");
+        diagram.inspector = {
+          ...binding,
+          shapes: native.components.map(({ id, label }) => ({ id, label })),
+          returnRoute: `${route}?diagram=${diagram.id}`,
+        };
       }
       figures.push(nativeFigure(diagram, interactive));
     }
