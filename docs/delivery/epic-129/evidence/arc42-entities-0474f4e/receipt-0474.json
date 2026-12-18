@@ -1,0 +1,71 @@
+{
+  "browser_versions": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0"
+  },
+  "build_manifest": {
+    "files": 163,
+    "path": "/home/juan/.cache/arcshape-175-preview/site-files-0474.json",
+    "sha256": "a49260831b173bc1f8eb406bc889887927a2f76ba25e779d5e7671a940a5f9f9"
+  },
+  "commands": {
+    "browser": "ARCSHAPE_PREVIEW_SITE=/home/juan/.cache/arcshape-175-preview/site ARCSHAPE_PREVIEW_EVIDENCE=/home/juan/.cache/arcshape-175-preview/evidence-0474 npx playwright test e2e/diagram-entity-walkthrough.playwright.mjs --browser=<chromium|firefox> --reporter=list --output=/home/juan/.cache/arcshape-175-preview/results-0474-<browser>",
+    "build": "GITHUB_ACTIONS=true node packages/cli/src/bin/arcshape.mjs site build --format interactive --out /home/juan/.cache/arcshape-175-preview/site --source-ref 0474f4e5de2c9f95ecdf1b10d7651c7cae844cde",
+    "environment": "LD_LIBRARY_PATH=/home/juan/.cache/arcshape-browser-libs/extracted/usr/lib/x86_64-linux-gnu"
+  },
+  "logs": {
+    "build-0474.log": "ccf947e088898de3975508c9d109d22cb7a0d5abd5f555bc80ec84eac586fb06",
+    "chromium-0474.log": "ad306b28bd56161c71aeb8700334e29fc42d33cef5174e26a68fa58afc74176b",
+    "firefox-0474.log": "f494dc36bdc4521cedac0f018ffa6c9d736ce51958920c029dc0b4a4e518047a"
+  },
+  "outcomes": {
+    "build": "passed",
+    "chromium": "2 passed",
+    "firefox": "2 passed",
+    "unbound_detail_captures": "4 completed"
+  },
+  "png_sha256": {
+    "chromium-1440-cli-details.png": "a6ee55ea9b24aa211c7850ed135815bad466de1d7e7071a07b9d3ac5d5a503a4",
+    "chromium-1440-cli.png": "5304d1c61fe473509bac8e2643aa036c966bbe6b4fea3d3cf5b98d10ef250465",
+    "chromium-1440-diagram.png": "876865bb4e80562c82591f5192d6e8aa2acded8fa5719e540c7511057634ffa3",
+    "chromium-1440-explorer.png": "0b840e2d402aa30bef99bd3aa9984a1296909b8e1e708b75af3593f850ef8dee",
+    "chromium-1440-maintainer-details.png": "7e43c23c079e7ab1c049dad559dd017148ebd29c926af420ec4d32b16c446f2a",
+    "chromium-1440-maintainer.png": "a35d5842738cfb210f3020a6a50a8ba597535581254edac4da4fcb6fe109d6e2",
+    "chromium-1440-returned.png": "8871b88c3c1a2e04f9f9a69f09c8a3a384d2f92deca6e4c89b2fc2fd9f3f1fd1",
+    "chromium-1440-unbound-details.png": "93629d39ddcf366b58019b2d335d45193858537563e93e44ea6a4cdcae12c5c5",
+    "chromium-1440-unbound.png": "bd08ed363554d88bc3a8c31a2d7e640208517e090f28bcf9a3cce78fb294b6c9",
+    "chromium-1920-cli-details.png": "9cea0b185580eb584cebf746b2bc0f7cc4e6581e036293739ddf9bf5b0f93cb8",
+    "chromium-1920-cli.png": "1e2ff6deec68f44fc498bff8b87ed91846d875ec4d463ada0efca36e9e68f7a9",
+    "chromium-1920-diagram.png": "5897ae0bd1aa6ba30c61ec7989747d90360c6878b80a1f094c14737a444659a4",
+    "chromium-1920-explorer.png": "64a7956abf098f7e1596de013f638fcd9e6aa679624073d6fa99665d66f3e8a5",
+    "chromium-1920-maintainer-details.png": "c927770a692f39b4f828b83fae2059eceb24053a73926f467408d6d2e4d9d49a",
+    "chromium-1920-maintainer.png": "bb3b3ed0bec92c8a75e8e2dbf79427cb99fa3638169ae5c5efbe7819740bf41c",
+    "chromium-1920-returned.png": "c94617a98a9a9e90597f51137c97dd449e2bce543a0d970b11bec1f510c5040f",
+    "chromium-1920-unbound-details.png": "73ffd2fadf646c200e73ecee7e04d24d619afc9bab63de9d5cbd7a2118c43b2b",
+    "chromium-1920-unbound.png": "72ecf4893695b4bc2011db27d18cb44c60da7b15b5800932446069640b1de093",
+    "firefox-1440-cli-details.png": "962d642dcfe78cbda7124aa94f74023192aabad83ad422f3331760316a1869b7",
+    "firefox-1440-cli.png": "e9bf06f827f0668edbc89533e487c974c4ad09447ec7181078322efc800d5794",
+    "firefox-1440-diagram.png": "a056b116b8892348bfccdf5648f734f61933ef0d1d1bf18010158965e52f2f10",
+    "firefox-1440-explorer.png": "8ef31b70764cbb709f0d30a28938ac0c499b27a75258b7724f96ecd57b7c2c99",
+    "firefox-1440-maintainer-details.png": "94fc19c0ca327fdbf2e335550bac2f4174751654630e18cd267898ce41031b47",
+    "firefox-1440-maintainer.png": "dd56e0d3c57e713a17ef32976553c4b5d621fabf55dce7ae9a9f531c96e3501e",
+    "firefox-1440-returned.png": "3a7a0c8209246c1e77bc3fd17dff8822069cb2bca9b2ce9d2cd6f85ca4d15423",
+    "firefox-1440-unbound-details.png": "f3ece80e25e7aaecbf7e6707c3dad6563ea586405bc0b97acc1fc1dac86cb6dc",
+    "firefox-1440-unbound.png": "714d5ccc0732e3166aba05a0472652e949da57a085be99630028ceaf8d235932",
+    "firefox-1920-cli-details.png": "4b75eb5b03b28ff842f8cb3d3c25cfecd7438b3d5a3ce6a2d2fa7c66e84f5be8",
+    "firefox-1920-cli.png": "30e66499d878480ec200ab22fec052936c0c4f7c0652d99e42438c4d45a91034",
+    "firefox-1920-diagram.png": "fc7cea50ed54795fb33b89a598dcbea8fc84bb08499c68c4f0c19fcba496448e",
+    "firefox-1920-explorer.png": "cd1f17770391281b63fce746c9c2732e0322e906d3242ca893bfd31931bd4e21",
+    "firefox-1920-maintainer-details.png": "55ea97a00df99a30e185edf2c999f974e347d464d7ba794b2ef3f7b5ba2a9c8f",
+    "firefox-1920-maintainer.png": "8fda132052fb107f7b9fd506ad9e16aae43724d3fdac89411b90fbeb10a87122",
+    "firefox-1920-returned.png": "47876dd212b14ff0e2910d3c6a92ea43f679f1820805c9b19ec79969d16a5fde",
+    "firefox-1920-unbound-details.png": "df302b93c66e29ee66eda0ec4738cc0a62e0f34ed41c6090a55d8ce838964f4e",
+    "firefox-1920-unbound.png": "937d6a10074cff49f1662952326f6a55b3c344ef2e088c2d51525255d144939f"
+  },
+  "source_revision": "0474f4e5de2c9f95ecdf1b10d7651c7cae844cde",
+  "source_sha": "0474f4e5de2c9f95ecdf1b10d7651c7cae844cde",
+  "viewports": [
+    "1440x900",
+    "1920x1080"
+  ]
+}
