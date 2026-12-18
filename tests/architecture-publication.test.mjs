@@ -90,6 +90,14 @@ const graph = {
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const tempRoots = [];
+const hostileExecutionGlobals = [
+  "__arcshapeA11MetadataExecuted",
+  "__arcshapeA11ScriptExecuted",
+  "__arcshapeA11EventExecuted",
+  "__arcshapeA11UrlExecuted",
+  "__arcshapeA11CommentExecuted",
+];
+const safeHostileBodySentinel = "A11-safe-body-sentinel";
 
 async function createCanonicalTempDirectory(prefix) {
   return realpath(await mkdtemp(join(tmpdir(), prefix)));
@@ -565,7 +573,7 @@ describe("generated publication contract", () => {
     expect(changedHtml).not.toBe(html);
   }, 120_000);
 
-  it("keeps one legacy section with native and Mermaid diagrams readable across publication routes", async () => {
+  it("keeps legacy diagrams readable and hostile Markdown inert across publication routes", async () => {
     const root = await createCanonicalTempDirectory(
       "arcshape-139-legacy-diagrams-",
     );
@@ -574,10 +582,20 @@ describe("generated publication contract", () => {
 
     const architecture = join(root, "docs/architecture");
     const sectionSource = join(architecture, "01-section-01/README.md");
+    const hostileMetadata = `</script><script>window.${hostileExecutionGlobals[0]} = true;</script>`;
+    const hostileBody = [
+      `Visible authored text: ${safeHostileBodySentinel}.`,
+      "<script>window.__arcshapeA11ScriptExecuted = true;</script>",
+      '<div title="quoted" onmouseover="window.__arcshapeA11EventExecuted = true">quoted content</div>',
+      "[unsafe link](javascript:window.__arcshapeA11UrlExecuted=true)",
+      "<!-- source comment --> --><script>window.__arcshapeA11CommentExecuted = true;</script>",
+    ].join("\n\n");
     const legacyMarkdown =
-      '---\ntitle: Section 01\narc42-section: "01"\ndescription: Legacy section with supported diagrams.\n---\n\n' +
+      `---\ntitle: Section 01\narc42-section: "01"\ndescription: ${JSON.stringify(`Legacy section with supported diagrams. ${hostileMetadata}`)}\n---\n\n` +
       "# Section 01\n\n" +
       "This legacy route marker keeps the authored section searchable.\n\n" +
+      hostileBody +
+      "\n\n" +
       "Legacy context is a separately searchable architecture source.\n\n" +
       "```archify\n" +
       (await readFile(
@@ -587,10 +605,14 @@ describe("generated publication contract", () => {
       "\n```\n\n" +
       "```mermaid\nflowchart LR\naccTitle: Legacy reader and shared unit\nReader[Legacy reader] --> Unit[Shared publication unit]\n```\n";
     await writeFile(sectionSource, legacyMarkdown);
-    await writeFile(
-      join(architecture, "01-section-01/CTX-LEGACY.md"),
-      '---\nid: CTX-LEGACY\ntype: context-definition\ntitle: Legacy context\nsummary: A typed source linked from the legacy section.\narc42-section: "01"\nstatus: current\nschema: arcshape/v1\ncategory: capability\ndefinition: A minimal authored context for publication routing.\n---\n\n# Legacy context\n\nThis body belongs to the architecture source.\n',
-    );
+    const authoredSectionBytes = await readFile(sectionSource);
+    const artifactSource = join(architecture, "01-section-01/CTX-LEGACY.md");
+    const authoredArtifact =
+      '---\nid: CTX-LEGACY\ntype: context-definition\ntitle: Legacy context\nsummary: A typed source linked from the legacy section.\narc42-section: "01"\nstatus: current\nschema: arcshape/v1\ncategory: capability\ndefinition: A minimal authored context for publication routing.\n---\n\n# Legacy context\n\nThis body belongs to the architecture source.\n\n' +
+      hostileBody +
+      "\n";
+    await writeFile(artifactSource, authoredArtifact);
+    const authoredArtifactBytes = await readFile(artifactSource);
 
     const folder = join(root, "published-folder");
     const snapshot = join(root, "published-snapshot.html");
@@ -615,7 +637,18 @@ describe("generated publication contract", () => {
       await readFile(join(folder, "publication.json"), "utf8"),
     );
     const snapshotHtml = await readFile(snapshot, "utf8");
+    const folderHtml = await readFile(join(folder, "index.html"), "utf8");
+    const folderData = readSnapshotData(folderHtml);
     const snapshotData = readSnapshotData(snapshotHtml);
+    const expectedDescription = `Legacy section with supported diagrams. ${hostileMetadata}`;
+    for (const generatedPage of [folderHtml, snapshotHtml]) {
+      expect(generatedPage).not.toContain(hostileMetadata);
+    }
+    for (const data of [folderData, snapshotData]) {
+      expect(
+        data.sections.find(({ number }) => number === "01")?.description,
+      ).toBe(expectedDescription);
+    }
     const sourcePath = "docs/architecture/01-section-01/README.md";
     const sectionUnit = folderManifest.units.find(
       (unit) => unit.source === sourcePath,
@@ -642,6 +675,10 @@ describe("generated publication contract", () => {
       expect(body).toContain("Legacy reader and shared unit");
       expect(body).toContain('class="diagram"');
       expect(body).toContain("Renderer: Mermaid");
+      expect(body).toContain(safeHostileBodySentinel);
+      expect(body).not.toContain("<script>");
+      expect(body).not.toContain("<div title=");
+      expect(body).not.toContain('href="javascript:');
     }
     expect(folderBody).toContain('class="native-diagram"');
     expect(folderBody).toContain("data-native-frame");
@@ -668,6 +705,12 @@ describe("generated publication contract", () => {
       expect(publication.nodes[0]).toMatchObject(expectedArtifact);
       expect(publication.edges).toEqual([]);
     }
+    expect(artifactBody).not.toContain("<script>");
+    expect(artifactBody).not.toContain("<div title=");
+    expect(artifactBody).not.toContain('href="javascript:');
+    expect(artifactBody).toContain(safeHostileBodySentinel);
+    expect(await readFile(sectionSource)).toEqual(authoredSectionBytes);
+    expect(await readFile(artifactSource)).toEqual(authoredArtifactBytes);
     expect(snapshotData.publication.nodes[0]).toMatchObject({
       sourceDigest: folderManifest.nodes[0].sourceDigest,
     });
@@ -713,6 +756,7 @@ describe("generated publication contract", () => {
               expectedSectionBody: entry.folderMode ? folderBody : snapshotBody,
               expectedArtifactBody: artifactBody,
               artifactId: expectedArtifact.id,
+              hostileExecutionGlobals,
               openNativeViewer: entry.name === "folder-static",
             });
           }
@@ -5185,7 +5229,13 @@ async function servePublicationRoutes(folder, snapshot) {
 async function verifyLegacyDiagramJourney(
   browser,
   entry,
-  { expectedSectionBody, expectedArtifactBody, artifactId, openNativeViewer },
+  {
+    expectedSectionBody,
+    expectedArtifactBody,
+    artifactId,
+    hostileExecutionGlobals,
+    openNativeViewer,
+  },
 ) {
   const page = await browser.newPage();
   const pageErrors = [];
@@ -5212,6 +5262,11 @@ async function verifyLegacyDiagramJourney(
     await playwrightExpect(sectionBody).toContainText(
       "This legacy route marker keeps the authored section searchable.",
     );
+    const visibleSectionSentinel = sectionBody
+      .locator("p")
+      .filter({ hasText: safeHostileBodySentinel });
+    await playwrightExpect(visibleSectionSentinel).toBeVisible();
+    await expectHostileContentInert(sectionBody, hostileExecutionGlobals);
     await expectLegacySectionText(page, expectedSectionBody);
     await playwrightExpect(
       page.locator("#content .doc-body figure.native-diagram"),
@@ -5274,14 +5329,23 @@ async function verifyLegacyDiagramJourney(
     await playwrightExpect(artifactBody).toContainText(
       "This body belongs to the architecture source.",
     );
+    const visibleArtifactSentinel = artifactBody
+      .locator("p")
+      .filter({ hasText: safeHostileBodySentinel });
+    await playwrightExpect(visibleArtifactSentinel).toBeVisible();
+    await expectHostileContentInert(artifactBody, hostileExecutionGlobals);
     await playwrightExpect(
       page.locator(".explorer-detail .explorer-actions a").filter({
         hasText: "Open source",
       }),
     ).toHaveCount(0);
-    expect(await artifactBody.evaluate((body) => body.innerHTML)).toBe(
-      expectedArtifactBody,
-    );
+    const [renderedArtifactMarkup, normalizedArtifactMarkup] =
+      await artifactBody.evaluate((body, expected) => {
+        const normalized = body.cloneNode(false);
+        normalized.innerHTML = expected;
+        return [body.innerHTML, normalized.innerHTML];
+      }, expectedArtifactBody);
+    expect(renderedArtifactMarkup).toBe(normalizedArtifactMarkup);
     await page.goBack();
     await playwrightExpect(page.locator("#content .doc-title")).toHaveText(
       "Section 01",
@@ -5292,6 +5356,34 @@ async function verifyLegacyDiagramJourney(
   } finally {
     await page.close();
   }
+}
+
+async function expectHostileContentInert(body, executionGlobals) {
+  const observed = await body.evaluate(
+    (element, globals) => ({
+      activeScripts: [...element.querySelectorAll("script")].map(
+        (script) => script.textContent,
+      ),
+      eventAttributes: [...element.querySelectorAll("*")].flatMap((node) =>
+        [...node.attributes]
+          .filter((attribute) => /^on/i.test(attribute.name))
+          .map((attribute) => attribute.name),
+      ),
+      unsafeLinks: [...element.querySelectorAll("a[href]")]
+        .map((link) => link.getAttribute("href"))
+        .filter((href) => /^\s*javascript:/i.test(href ?? "")),
+      executed: Object.fromEntries(
+        globals.map((name) => [name, window[name] === true]),
+      ),
+    }),
+    executionGlobals,
+  );
+  expect(observed.activeScripts).toEqual([]);
+  expect(observed.eventAttributes).toEqual([]);
+  expect(observed.unsafeLinks).toEqual([]);
+  expect(observed.executed).toEqual(
+    Object.fromEntries(executionGlobals.map((name) => [name, false])),
+  );
 }
 
 async function expectLegacySectionText(page, expectedBody) {
