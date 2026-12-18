@@ -38,6 +38,12 @@ import { computeArchitectureDigestV1 } from "../packages/cli/src/architecture-ar
 // Keep this named fixture budget separate from any product performance target.
 const productPublicationFixtureTimeout = 20_000;
 
+async function openExplorerDisclosure(page, selector) {
+  const disclosure = page.locator(selector);
+  if (!(await disclosure.evaluate((element) => element.open)))
+    await disclosure.locator("summary").click();
+}
+
 const graph = {
   schema: "arcshape/graph-v1",
   compilerVersion: "test-compiler",
@@ -1213,7 +1219,7 @@ describe("generated publication contract", () => {
             viewport: { width: 1440, height: 900 },
           });
           await page.goto(
-            `http://127.0.0.1:${server.address().port}/index.html#/explorer?a=light`,
+            `http://127.0.0.1:${server.address().port}/index.html#/explorer?source=all&a=light`,
           );
           const search = page.getByRole("searchbox", {
             name: "Search artifact metadata",
@@ -1265,8 +1271,8 @@ describe("generated publication contract", () => {
                 return {
                   route: location.hash.split("?")[0],
                   emptyDetail:
-                    document.querySelector(".explorer-detail h2")
-                      ?.textContent === "Choose a node",
+                    !document.querySelector(".explorer-detail") &&
+                    Boolean(document.querySelector(".explorer-map-guidance")),
                   focusedArtifact: focused?.dataset.id === id,
                   focusVisible:
                     Boolean(rect) &&
@@ -1672,7 +1678,7 @@ describe("generated publication contract", () => {
           });
           const visitArtifact = async (base, id) => {
             await page.goto(
-              `http://127.0.0.1:${server.address().port}/${base}/index.html#/explorer?a=light`,
+              `http://127.0.0.1:${server.address().port}/${base}/index.html#/explorer?source=all&a=light`,
             );
             const search = page.getByRole("searchbox", {
               name: "Search artifact metadata",
@@ -1686,9 +1692,9 @@ describe("generated publication contract", () => {
             return page.locator(".explorer-detail");
           };
           const detail = await visitArtifact("available", "CTX-PRODUCT");
-          await playwrightExpect(detail.locator("dl")).toContainText(
-            "proposed",
-          );
+          await playwrightExpect(
+            detail.locator(".explorer-facts"),
+          ).toContainText("proposed");
           await playwrightExpect(
             detail.locator(".explorer-citation-observation"),
           ).toContainText("current 1");
@@ -3582,7 +3588,7 @@ describe("generated publication contract", () => {
             location.hash =
               window.arcshapePublication.artifactRoute(
                 "arcshape:BLK-platform",
-              ) + "?relationships=all&a=light";
+              ) + "?relationships=all&source=all&a=light";
           });
           await expect
             .poll(() =>
@@ -3592,7 +3598,9 @@ describe("generated publication contract", () => {
             )
             .toBe("arcshape:BLK-platform");
           await page
-            .getByRole("button", { name: "Expand neighborhood" })
+            .getByRole("button", {
+              name: /Expand (neighborhood|around selected artifact)/,
+            })
             .click();
           await expect
             .poll(() => page.locator(".explorer-node").count())
@@ -4009,7 +4017,7 @@ describe("generated publication contract", () => {
           const page = await browser.newPage({
             viewport: { width: 768, height: 1024 },
           });
-          await page.goto(`${baseUrl}index.html#/explorer?a=light`);
+          await page.goto(`${baseUrl}index.html#/explorer?source=all&a=light`);
           const search = page.getByRole("searchbox", {
             name: "Search artifact metadata",
           });
@@ -4118,7 +4126,7 @@ describe("generated publication contract", () => {
           expect(titleGeometry.accessibleName).toContain(longTitle);
           expect(titleGeometry.textBoxesInsideRect).toBe(true);
           expect(titleGeometry.edgeEndpointsOutsideNodes).toBe(true);
-          await page.goto(`${baseUrl}index.html#/explorer?a=light`);
+          await page.goto(`${baseUrl}index.html#/explorer?source=all&a=light`);
           await search.fill("IF-WIDE-TITLE");
           await page
             .locator('.explorer-node[data-id="arcshape:IF-WIDE-TITLE"]')
@@ -4158,7 +4166,7 @@ describe("generated publication contract", () => {
           expect(unbrokenTitleGeometry.fullTitle).toBe(
             `${wideTitle} · arcshape:IF-WIDE-TITLE`,
           );
-          await page.goto(`${baseUrl}index.html#/explorer?a=light`);
+          await page.goto(`${baseUrl}index.html#/explorer?source=all&a=light`);
           await search.fill("IF-MOBILE-LONG-TITLE");
           const mobileNode = page.locator(
             '.explorer-node[data-id="arcshape:IF-MOBILE-LONG-TITLE"]',
@@ -4195,10 +4203,10 @@ describe("generated publication contract", () => {
           );
           await playwrightExpect(detailTitle).toHaveText(longTitle);
           await playwrightExpect(
-            page.locator(".explorer-detail dl"),
-          ).toContainText("Authored lifecycle");
+            page.locator(".explorer-detail .explorer-facts"),
+          ).toContainText("interface");
           await playwrightExpect(
-            page.locator(".explorer-detail dl"),
+            page.locator(".explorer-detail .explorer-facts"),
           ).toContainText("current");
           await playwrightExpect(
             page.locator(".explorer-detail .detail-body .doc-body"),
@@ -4234,13 +4242,11 @@ describe("generated publication contract", () => {
 
           const readTypography = () =>
             page.evaluate(() => {
-              const lifecycleTerm = [
-                ...document.querySelectorAll(".explorer-detail dl dt"),
-              ].find((term) => term.textContent === "Authored lifecycle");
+              const lifecycleTerm = document.querySelector(".explorer-facts");
               const elements = {
                 title: document.querySelector(".detail-title"),
                 qualifiedIdentity: document.querySelector(".detail-id"),
-                lifecycle: lifecycleTerm.nextElementSibling,
+                lifecycle: lifecycleTerm,
                 summary: document.querySelector(".detail-summary"),
                 searchLabel: document.querySelector(".explorer-field"),
                 searchInput: document.querySelector(".explorer-field input"),
@@ -4285,6 +4291,7 @@ describe("generated publication contract", () => {
                 viewportWidth: window.innerWidth,
               };
             });
+          await openExplorerDisclosure(page, ".explorer-advanced-filters");
           const baselineTypography = await readTypography();
           expect(baselineTypography.graph).toEqual({
             nodeTitle: "17.5px",
@@ -4398,7 +4405,9 @@ describe("generated publication contract", () => {
           await playwrightExpect(detailId).toHaveText(
             "arcshape:IF-MOBILE-LONG-TITLE",
           );
-          const lifecycleValue = page.locator(".explorer-detail dl dd").nth(1);
+          const lifecycleValue = page.locator(
+            ".explorer-detail .explorer-facts",
+          );
           await lifecycleValue.scrollIntoViewIfNeeded();
           const lifecycleViewport = await lifecycleValue.evaluate((value) => {
             const rect = value.getBoundingClientRect();
@@ -4502,9 +4511,12 @@ describe("generated publication contract", () => {
           expect(closeViewport.left).toBeGreaterThanOrEqual(0);
           expect(closeViewport.right).toBeLessThanOrEqual(closeViewport.width);
           await closeDetails.click();
+          await playwrightExpect(page.locator(".explorer-detail")).toHaveCount(
+            0,
+          );
           await playwrightExpect(
-            page.locator(".explorer-detail h2"),
-          ).toHaveText("Choose a node");
+            page.locator(".explorer-map-guidance"),
+          ).toBeVisible();
           const readReturnedFocus = () =>
             page.evaluate(() => {
               const active = document.activeElement;
@@ -4765,6 +4777,7 @@ describe("generated publication contract", () => {
       await playwrightExpect(page.locator(".detail-id")).toHaveText(
         "arcshape:ADR-0001",
       );
+      await openExplorerDisclosure(page, ".explorer-advanced-filters");
       await page.getByRole("checkbox", { name: "proposed" }).uncheck();
       await playwrightExpect(page.locator(".explorer-node")).toHaveCount(3);
       await playwrightExpect(
@@ -5430,7 +5443,9 @@ describe("generated publication contract", () => {
             if (request.url().includes("/units/"))
               unitRequests.push(request.url());
           });
-          await page.goto(served.baseUrl + "index.html#/explorer?a=light");
+          await page.goto(
+            served.baseUrl + "index.html#/explorer?source=all&a=light",
+          );
           await page.waitForLoadState("networkidle");
           expect(unitRequests).toEqual([]);
           await page
@@ -5499,6 +5514,7 @@ describe("generated publication contract", () => {
           );
           expect(unitRequests).toEqual([]);
 
+          await openExplorerDisclosure(page, ".explorer-advanced-filters");
           await page
             .locator('#explorer-kind-filter input[value="building-block"]')
             .uncheck();
@@ -5610,7 +5626,7 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
           viewport: { width: 1440, height: 900 },
         });
         try {
-          await page.goto(`${entryUrl}#/explorer?a=light`, {
+          await page.goto(`${entryUrl}#/explorer?source=all&a=light`, {
             waitUntil: "domcontentloaded",
           });
           await page.locator(".explorer-node").first().waitFor();
@@ -5888,6 +5904,7 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
               .locator(".explorer-center")
               .evaluate((center) => center.scrollTop),
           ).toBe(0);
+          await openExplorerDisclosure(page, ".explorer-section-browser");
           await page.locator('[data-explorer-section="05"]').click();
           await playwrightExpect(
             page.locator('[data-explorer-section="05"]'),
@@ -6879,7 +6896,7 @@ async function verifyExplorerInteractions(
   });
   page.on("pageerror", (error) => pageErrors.push(error.message));
   try {
-    await page.goto(`${entryUrl}#/explorer?a=light`, {
+    await page.goto(`${entryUrl}#/explorer?source=all&a=light`, {
       waitUntil: "domcontentloaded",
     });
     const workspace = page.locator(".explorer-workspace");
@@ -6892,20 +6909,18 @@ async function verifyExplorerInteractions(
       const center = element
         .querySelector(".explorer-center")
         .getBoundingClientRect();
-      const detail = element
-        .querySelector(".explorer-detail")
-        .getBoundingClientRect();
+      const detail = element.querySelector(".explorer-detail");
       return {
         display: style.display,
         rail: rail.width,
         center: center.width,
-        detail: detail.width,
+        detail: detail ? detail.getBoundingClientRect().width : 0,
       };
     });
     expect(desktopColumns).toMatchObject({
       display: "grid",
       rail: 240,
-      detail: 360,
+      detail: 0,
     });
     expect(desktopColumns.center).toBeGreaterThan(300);
     await playwrightExpect(
@@ -7443,6 +7458,7 @@ async function verifyExplorerInteractions(
     await playwrightExpect(page.locator(".explorer-node")).toHaveCount(1);
     await page.locator(".explorer-field input").fill("");
     const setExplorerFilter = async (group, value, checked) => {
+      await openExplorerDisclosure(page, ".explorer-advanced-filters");
       const input = page.locator(`${group} input[value="${value}"]`);
       if ((await input.isChecked()) !== checked)
         await input.setChecked(checked);
@@ -7477,6 +7493,7 @@ async function verifyExplorerInteractions(
           .getAttribute("data-matching-artifacts"),
       )
       .toBe("1");
+    await openExplorerDisclosure(page, ".explorer-section-browser");
     await page.locator('[data-explorer-section="09"]').click();
     await expect
       .poll(() =>
@@ -7945,9 +7962,10 @@ async function verifyExplorerInteractions(
     );
     await page.locator(`.explorer-node[data-id="${branchId}"]`).focus();
     await page.keyboard.press("Escape");
-    await playwrightExpect(page.locator(".explorer-detail h2")).toHaveText(
-      "Choose a node",
-    );
+    await playwrightExpect(page.locator(".explorer-detail")).toHaveCount(0);
+    await playwrightExpect(
+      page.locator(".explorer-map-guidance"),
+    ).toBeVisible();
     await expect
       .poll(() =>
         page.evaluate(() => document.activeElement?.getAttribute("data-id")),
@@ -8138,7 +8156,11 @@ async function verifyExplorerInteractions(
     ).toBe(true);
     expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
     const oneHopCount = await page.locator(".explorer-node").count();
-    await page.getByRole("button", { name: "Expand neighborhood" }).click();
+    await page
+      .getByRole("button", {
+        name: /Expand (neighborhood|around selected artifact)/,
+      })
+      .click();
     await playwrightExpect(
       page.getByRole("button", { name: "Show one hop" }),
     ).toBeVisible();
@@ -9960,8 +9982,11 @@ async function verifyExplorerInteractions(
           .poll(() => touchPage.evaluate(() => window.lastExplorerPointerType))
           .toBe("touch");
         await playwrightExpect(
-          touchPage.locator(".explorer-detail h2"),
-        ).toHaveText("Choose a node");
+          touchPage.locator(".explorer-detail"),
+        ).toHaveCount(0);
+        await playwrightExpect(
+          touchPage.locator(".explorer-map-guidance"),
+        ).toBeVisible();
         await expect
           .poll(() =>
             touchPage.evaluate(() =>
