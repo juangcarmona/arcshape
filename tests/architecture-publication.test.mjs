@@ -1758,9 +1758,9 @@ describe("generated publication contract", () => {
             "available",
             "CTX-SUPERSEDED",
           );
-          await playwrightExpect(supersededDetail.locator("dl")).toContainText(
-            "superseded",
-          );
+          await playwrightExpect(
+            supersededDetail.locator(".explorer-facts"),
+          ).toContainText("superseded");
           await playwrightExpect(
             supersededDetail.locator(".explorer-citation-observation"),
           ).toContainText("stale 1");
@@ -2712,7 +2712,7 @@ describe("generated publication contract", () => {
     });
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
-    const pageUrl = `http://127.0.0.1:${server.address().port}/index.html#/explorer`;
+    const pageUrl = `http://127.0.0.1:${server.address().port}/index.html#/explorer?source=all`;
     const screenshotDirectory =
       process.env.ARCSHAPE_EXPLORER_CAMERA_SCREENSHOTS;
     if (screenshotDirectory)
@@ -3555,7 +3555,7 @@ describe("generated publication contract", () => {
     });
     server.listen(0, "127.0.0.1");
     await once(server, "listening");
-    const pageUrl = `http://127.0.0.1:${server.address().port}/index.html#/explorer`;
+    const pageUrl = `http://127.0.0.1:${server.address().port}/index.html#/explorer?source=all`;
     try {
       for (const browserType of [chromium, firefox]) {
         const browser = await browserType.launch({
@@ -4489,7 +4489,7 @@ describe("generated publication contract", () => {
             "arcshape:IF-MOBILE-LONG-TITLE",
           );
           await playwrightExpect(
-            page.locator(".explorer-detail dl"),
+            page.locator(".explorer-detail .explorer-facts"),
           ).toContainText("current");
           await closeDetails.scrollIntoViewIfNeeded();
           await playwrightExpect(closeDetails).toBeVisible();
@@ -7804,6 +7804,26 @@ async function verifyExplorerInteractions(
     await playwrightExpect(
       page.locator(".explorer-detail .detail-id"),
     ).toContainText(arrowFocusedId);
+    const selectedColumns = await workspace.evaluate((element) => {
+      const bounds = (selector) =>
+        element.querySelector(selector).getBoundingClientRect();
+      const rail = bounds(".explorer-rail");
+      const center = bounds(".explorer-center");
+      const detail = bounds(".explorer-detail");
+      return {
+        rail: rail.width,
+        center: center.width,
+        detail: detail.width,
+        ordered:
+          rail.right <= center.left + 1 && center.right <= detail.left + 1,
+      };
+    });
+    expect(selectedColumns).toMatchObject({
+      rail: 240,
+      detail: 360,
+      ordered: true,
+    });
+    expect(selectedColumns.center).toBeGreaterThan(300);
     await playwrightExpect(
       page.locator(".explorer-detail .detail-body .doc-body"),
     ).toBeVisible();

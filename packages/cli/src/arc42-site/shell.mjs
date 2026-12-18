@@ -1709,7 +1709,10 @@ const script = String.raw`
           scopedNeighbors.get(edge.to).add(edge.from);
         });
       }
-      if (state.anchor && !currentSet.has(state.anchor)) { state.anchor = ''; state.anchorOverview = false; }
+      if (state.anchor && !PUBLICATION_INDEX.nodeById.has(state.anchor)) { state.anchor = ''; state.anchorOverview = false; }
+      if (!activeView && !state.viewId && !state.anchor && selectedId && PUBLICATION_INDEX.nodeById.has(selectedId)) {
+        state.anchor = selectedId; state.anchorOverview = false;
+      }
       var seed = currentSet.get(state.anchor || selectedId);
       if (!seed && filtered.length) {
         seed = filtered.slice().sort(function (left, right) {
@@ -1724,7 +1727,8 @@ const script = String.raw`
       var savedNeighborhood = !activeView && !state.viewId && explorerNeighborhood &&
         explorerNeighborhood.key === neighborhoodKey
         ? explorerNeighborhood : null;
-      var neighborhoodFocus = state.anchor;
+      var neighborhoodFocus = seed && seed.id;
+      var overviewInFilter = state.anchorOverview || (state.anchor && !currentSet.has(state.anchor));
       var visible = [];
       var visibleIds = new Set();
       var addVisible = function (node) { if (node && !visibleIds.has(node.id) && visible.length < 120) { visibleIds.add(node.id); visible.push(node); } };
@@ -1737,7 +1741,7 @@ const script = String.raw`
         // Keep unavailable scopes empty rather than silently broadening to the metadata map.
       } else if (seed && currentSet.has(seed.id)) {
         addVisible(seed);
-        if (state.anchorOverview) {
+        if (overviewInFilter) {
           var overviewNeighbors = Array.from(scopedNeighbors.get(seed.id)).sort(function (left, right) {
             var degreeDifference = scopedNeighbors.get(right).size - scopedNeighbors.get(left).size;
             return degreeDifference || left.localeCompare(right, 'en');
@@ -1769,7 +1773,7 @@ const script = String.raw`
       var preserveMap = Boolean(explorerRenderedMap && explorerRenderedMap.key === mapKey &&
         (!selectedId || visibleIds.has(selectedId)) && (!activeView || state.presentation !== 'focus'));
       if (preserveMap) selectedRouteRevealPending = false;
-      if (explorerRenderedMap && !activeView && !state.viewId && explorerRenderedMap.anchor !== state.anchor) {
+      if (explorerRenderedMap && !activeView && !state.viewId && explorerRenderedMap.key !== mapKey) {
         camera.initialized = false; camera.basis = null;
       }
       explorerRenderedMap = { key: mapKey, selectedId: selectedId, anchor: state.anchor };
