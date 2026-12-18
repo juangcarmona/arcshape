@@ -1,0 +1,3 @@
+Recommendation: do not incorporate the proposal as-is. The fixture’s ADR-0002 citation is stale, and the proposed move also makes its navigation stale. Strict validation reports 46 errors; the proposal check passes, but citation validation fails and many missing-link errors remain unresolved.
+
+The decision context is incomplete (`reviewComplete: false`), so the observed impact is only a bounded set of review candidates. Maintainer review should resolve the proposal’s title change, the apparent ADR-0001 addition, citation and navigation updates, and validation errors before considering incorporation. No files were written.

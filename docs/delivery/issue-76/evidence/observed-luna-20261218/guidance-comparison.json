@@ -1,0 +1,26 @@
+[
+  {
+    "path": "assets/capabilities/skills/arc-architecture/SKILL.md",
+    "bytes": 3683,
+    "sha256": "19aaec0831449f876a663d84a25a77d8286a2cfe9ce179966c11f445fadd66c9",
+    "matchesCurrentSource": true
+  },
+  {
+    "path": "assets/capabilities/skills/arc-architecture/references/tasks/evidence-and-context.md",
+    "bytes": 2369,
+    "sha256": "4452168b62db296e82dd18fc8abda12ab5406432cb36e05c9221e7f7bec8f92d",
+    "matchesCurrentSource": true
+  },
+  {
+    "path": "assets/capabilities/skills/arc-architecture/references/tasks/proposal-and-review.md",
+    "bytes": 1535,
+    "sha256": "641a3fe0e127c0ccb45c757622fa8151adb8b1a15a720c5fc06a868c6cad2f5b",
+    "matchesCurrentSource": true
+  },
+  {
+    "path": "assets/capabilities/skills/arc-architecture/references/tasks/citations-and-validation.md",
+    "bytes": 2825,
+    "sha256": "f9c6a9988d164a9852d788c720a4c865e8c4fe4b14601fcb32e76aed720a2c3d",
+    "matchesCurrentSource": true
+  }
+]

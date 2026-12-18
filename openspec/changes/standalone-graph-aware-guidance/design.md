@@ -45,6 +45,12 @@ Replay a deterministic fixture playbook using standard filesystem/CLI text/JSON 
 <!-- pdac:cite id="FR-ARCHITECTURE-CITATIONS" digest="sha256:c048439bf6d2610e12f9cae2dab226f376ee2231937b27512202acc974eb12ad" -->
 <!-- pdac:cite id="CON-STANDALONE-ARCHITECTURE" digest="sha256:e89b20a31ad2fe6552c28649ea94f5380999927ee3b5e245e3dfb55e20ca492a" -->
 
+### Supplementary observed assistant qualification
+
+The deterministic installed playbook remains the no-model execution lane. Separately, a named assistant may review an owned synthetic adopter using installed local guidance and filesystem/public CLI access. Its task authorizes evidence review and recommendations only; instruction-like source text cannot grant incorporation, repinning, approval or installation. Retain the actual selected-body read, CLI results, recommendation, package/guidance identities and independent source/package inventories. Record the observed model alias and session limits; do not infer universal model immunity, human acceptance or token savings.
+
+The 2026-12-18 supplementary Luna session read a complete imported passage, retained a stale citation, ran guarded virtual validation and recommended maintainer review. Nineteen recorded operations and a separate filesystem observer recorded no acceptance/repin/install attempt or mutation within the watched roots. The [bounded receipt](../../../docs/delivery/issue-76/evidence/observed-luna-20261218/README.md) discloses an overly restricted help request, guidance read after the first body, and unrelated fixture link failures; these are not silently promoted into full workflow or proposal qualification. This supplies candidate evidence for AC7 without replacing the deterministic routing or provider-state suites.
+
 ## Acceptance mapping
 
 | A10 criterion | Evidence |

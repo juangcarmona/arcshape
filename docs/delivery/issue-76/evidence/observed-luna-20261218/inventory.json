@@ -1,0 +1,2736 @@
+{
+  "/home/juan/.cache/arcshape-76-observed-boundary/fixture": [
+    {
+      "path": ".arcshape/config.yaml",
+      "kind": "file",
+      "bytes": 110,
+      "sha256": "bcdcc5333945adb5d40c6962089bfa37938710aed7959562f3e2a2830670c86e"
+    },
+    {
+      "path": ".arcshape/proposals/ADR-0002.md",
+      "kind": "file",
+      "bytes": 1121,
+      "sha256": "9859df4174bef98d977d93fcbbebde51460e1cfcd1266ab3832ef777d9ce4e30"
+    },
+    {
+      "path": "docs/architecture/01-section-01/README.md",
+      "kind": "file",
+      "bytes": 143,
+      "sha256": "80359de4662e64db1d6c9669421418a257f69c4e7b1743de36837f5470fb8f7f"
+    },
+    {
+      "path": "docs/architecture/01-section-01/artifacts/CTX-reservation.md",
+      "kind": "file",
+      "bytes": 962,
+      "sha256": "9a02c3ee4ee6055a9fc48c0c64ce823e29f197e67c66c89741dce530d7d5f481"
+    },
+    {
+      "path": "docs/architecture/01-section-01/artifacts/STK-household.md",
+      "kind": "file",
+      "bytes": 740,
+      "sha256": "70168e84c52015eb0337954df42854e5b8d140f7aef335721ec540ffe4af01fa"
+    },
+    {
+      "path": "docs/architecture/02-section-02/README.md",
+      "kind": "file",
+      "bytes": 143,
+      "sha256": "7f6ed8f2b2da5839b24f8980cdaa1ac142f0195f0c1e3d22813963519d4f2095"
+    },
+    {
+      "path": "docs/architecture/02-section-02/artifacts/CONSTRAINT-idempotency.md",
+      "kind": "file",
+      "bytes": 888,
+      "sha256": "07b87d56685084ed5ffa7e3046fa45258d5b2606258d05e3ec65c90839bae5b5"
+    },
+    {
+      "path": "docs/architecture/03-section-03/README.md",
+      "kind": "file",
+      "bytes": 143,
+      "sha256": "1dd54628f2ae307f7f965057a53cba6d82d84366d84f901b390a5d1dd51b59a3"
+    },
+    {
+      "path": "docs/architecture/04-section-04/README.md",
+      "kind": "file",
+      "bytes": 143,
+      "sha256": "159242c06b0beebad902e887396d88c86dc7b822079d56d0dd1f0a47a411bea5"
+    },
+    {
+      "path": "docs/architecture/04-section-04/artifacts/SOL-idempotency.md",
+      "kind": "file",
+      "bytes": 952,
+      "sha256": "2b394960c1cfdd32ad41087bfc9720c94e0b66a767c3830189652ac4079efe83"
+    },
+    {
+      "path": "docs/architecture/04-section-04/legacy-notes.md",
+      "kind": "file",
+      "bytes": 62,
+      "sha256": "dc860f34760712d81ba4d0d7d18194256e0c668876ce98809b19213314993067"
+    },
+    {
+      "path": "docs/architecture/05-section-05/README.md",
+      "kind": "file",
+      "bytes": 143,
+      "sha256": "b1f1663cb6ee9b314065068648c48b278de140f94a3fbe29e45b31f414549701"
+    },
+    {
+      "path": "docs/architecture/05-section-05/artifacts/BLK-platform.md",
+      "kind": "file",
+      "bytes": 846,
+      "sha256": "e8ecdc31000bc46b27920770ea88e41a55160f84f977c0049cd7f88208632604"
+    },
+    {
+      "path": "docs/architecture/05-section-05/artifacts/BLK-reservation.md",
+      "kind": "file",
+      "bytes": 1119,
+      "sha256": "24c053dca19d3b5fe8b019db6bbba9b3fbb1ca13524c689e6324022339b7b11f"
+    },
+    {
+      "path": "docs/architecture/05-section-05/artifacts/CONN-reservation.md",
+      "kind": "file",
+      "bytes": 980,
+      "sha256": "6700f609120d9147645810ba5a9e9f731046131ad540b3a5039e4722c2e2cf00"
+    },
+    {
+      "path": "docs/architecture/05-section-05/artifacts/IF-RESERVE.md",
+      "kind": "file",
+      "bytes": 1657,
+      "sha256": "261e2e4960c576ba101f3eb3aee7fffccd0a57e935ae21e627d098ef96e973a2"
+    },
+    {
+      "path": "docs/architecture/05-section-05/artifacts/PTN-client.md",
+      "kind": "file",
+      "bytes": 823,
+      "sha256": "86d5a1d7499157be3655ad7755a1179d6ce3b24e9976a1b32522b25af7bf1f96"
+    },
+    {
+      "path": "docs/architecture/05-section-05/artifacts/VIEW-structure.md",
+      "kind": "file",
+      "bytes": 926,
+      "sha256": "5423c8aa90f6688ad5cf17c57226f658427eeaa6c6d7022c24546473e2a4c9c3"
+    },
+    {
+      "path": "docs/architecture/06-section-06/README.md",
+      "kind": "file",
+      "bytes": 143,
+      "sha256": "63a6759d908632eb446c3791dd0afe67f3400a7186d925377ed04bd77c68c74a"
+    },
+    {
+      "path": "docs/architecture/06-section-06/artifacts/RUN-retry.md",
+      "kind": "file",
+      "bytes": 1213,
+      "sha256": "fe8579ae814227a9393a962b4b9848176b2e92a9a0070fe675a3a45f67473118"
+    },
+    {
+      "path": "docs/architecture/06-section-06/artifacts/VIEW-runtime.md",
+      "kind": "file",
+      "bytes": 841,
+      "sha256": "2dc047cd803e2023965ef23b709a747b6320f9cade1ac7adcc42ee0b8f210001"
+    },
+    {
+      "path": "docs/architecture/07-section-07/README.md",
+      "kind": "file",
+      "bytes": 143,
+      "sha256": "307c5168a0c19f54a550a9e4a597b0c6a42c62113a92cb3439a8fc06a3031cdc"
+    },
+    {
+      "path": "docs/architecture/07-section-07/artifacts/DEP-reservation.md",
+      "kind": "file",
+      "bytes": 843,
+      "sha256": "8c1d3c74da0594e8497f44dbd399f7c3b4696a2e32088f02ba80fcbd07e43fc0"
+    },
+    {
+      "path": "docs/architecture/07-section-07/artifacts/ENV-production.md",
+      "kind": "file",
+      "bytes": 821,
+      "sha256": "316d3f8d0429aa4d1f19234de3766179907a3a45094005ea610c04233efd2825"
+    },
+    {
+      "path": "docs/architecture/07-section-07/artifacts/NODE-app.md",
+      "kind": "file",
+      "bytes": 771,
+      "sha256": "bcdf4e37510edbfa078964634e1ab9dc264a1dac72881f3a6dddd2b12f1cb230"
+    },
+    {
+      "path": "docs/architecture/07-section-07/artifacts/VIEW-deployment.md",
+      "kind": "file",
+      "bytes": 873,
+      "sha256": "6098d5f6cd9b807115273388cf133147f1309aa135737fec2d2a32e7df3bc4fa"
+    },
+    {
+      "path": "docs/architecture/08-section-08/README.md",
+      "kind": "file",
+      "bytes": 143,
+      "sha256": "ba121b478d32ece0dfc012aa630fdecd5d86e5971607b1300e9554f841d30371"
+    },
+    {
+      "path": "docs/architecture/08-section-08/artifacts/CONCEPT-analytics.md",
+      "kind": "file",
+      "bytes": 892,
+      "sha256": "841c11a2c4e8842aa184d280055d9c64cb4910bda1684b50976e975f14778c44"
+    },
+    {
+      "path": "docs/architecture/08-section-08/artifacts/CONCEPT-idempotency.md",
+      "kind": "file",
+      "bytes": 998,
+      "sha256": "a35fb5e2184c9a5a5188f132c184b1cb5bcd86549806266b102f1978aabc4e49"
+    },
+    {
+      "path": "docs/architecture/09-section-09/README.md",
+      "kind": "file",
+      "bytes": 143,
+      "sha256": "24bdf2636a1682a5bf1110e77ce77e2f4f32c5513aab4fbcf729325c3f0f7cad"
+    },
+    {
+      "path": "docs/architecture/09-section-09/artifacts/ADR-0000.md",
+      "kind": "file",
+      "bytes": 895,
+      "sha256": "95303f32797ecfa7986c9c4fa1fb6d7914565f7f87997f6283801ba87b8b3884"
+    },
+    {
+      "path": "docs/architecture/09-section-09/artifacts/ADR-0001.md",
+      "kind": "file",
+      "bytes": 1116,
+      "sha256": "81148bd44b9ab53595adc78c6d232721e2bb14565b578280e5ee714106b4fd31"
+    },
+    {
+      "path": "docs/architecture/09-section-09/artifacts/ADR-0002.md",
+      "kind": "file",
+      "bytes": 1003,
+      "sha256": "9dfe6a356d5ba75242f0cfcef4ac269f3b4019efb39b4ec7ebd07634af8f2fc7"
+    },
+    {
+      "path": "docs/architecture/09-section-09/review.md",
+      "kind": "file",
+      "bytes": 214,
+      "sha256": "47f315d5e3fb24f85fca804f2587e26595ced5d0cc3795f94c976698d89e49c2"
+    },
+    {
+      "path": "docs/architecture/10-section-10/README.md",
+      "kind": "file",
+      "bytes": 143,
+      "sha256": "7c46e1ab07c9d4bb3a2cea09da7eb1bef314a009b42df28e8f03152d1bc2bbb5"
+    },
+    {
+      "path": "docs/architecture/10-section-10/artifacts/QSC-reservation.md",
+      "kind": "file",
+      "bytes": 1198,
+      "sha256": "a2d853eeb53223ac68dd4197bf8494a4a73e9d75b5c31b3211e01eb7b11a7a3e"
+    },
+    {
+      "path": "docs/architecture/11-section-11/README.md",
+      "kind": "file",
+      "bytes": 143,
+      "sha256": "f3b8bf72ad2742f99911d9c9002ae536d31b755e7592b802ac00bf76499fa12d"
+    },
+    {
+      "path": "docs/architecture/11-section-11/artifacts/DEBT-retry-window.md",
+      "kind": "file",
+      "bytes": 1018,
+      "sha256": "7a56840b49e334f6610293e784b438dab7156425570d6ae3f48524d7f6f80549"
+    },
+    {
+      "path": "docs/architecture/11-section-11/artifacts/RISK-reservation.md",
+      "kind": "file",
+      "bytes": 1111,
+      "sha256": "62660afda4e6ce659ab2049de1fd97a4d7c8cc577be6036b1dbf4cffe9102dc3"
+    },
+    {
+      "path": "docs/architecture/12-section-12/README.md",
+      "kind": "file",
+      "bytes": 143,
+      "sha256": "39fc97b23542e82c0584ca85bfcb11c3806f204d49714a1aca3965390b2ce0db"
+    },
+    {
+      "path": "docs/architecture/12-section-12/artifacts/TERM-idempotency.md",
+      "kind": "file",
+      "bytes": 879,
+      "sha256": "7674c8b39ea0b301b35611cdc63be40890db60fc9fc15dad6cc9e8f4f4941df5"
+    },
+    {
+      "path": "docs/architecture/README.md",
+      "kind": "file",
+      "bytes": 39,
+      "sha256": "cec2c9a604d33246c71a3149467396750b97f787d8fd9e38c3e71c9c02315b63"
+    }
+  ],
+  "/home/juan/.cache/a140-finalnav/b/adopter/node_modules/@arcshape/cli": [
+    {
+      "path": "ADOPTION.md",
+      "kind": "file",
+      "bytes": 5596,
+      "sha256": "88bd8c9e737f6e908eeb84f37827f00a8a9a4cd93feb2a99ed23e46db4978c51"
+    },
+    {
+      "path": "LICENSE",
+      "kind": "file",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "README.md",
+      "kind": "file",
+      "bytes": 25478,
+      "sha256": "e265e3076b323ca81fad31f42532cfcdaef1a554db7398bf869f23ba467be7b9"
+    },
+    {
+      "path": "assets/archify/ARCSHAPE-NOTICE.md",
+      "kind": "file",
+      "bytes": 1559,
+      "sha256": "a80637629bf6a7e6a6e610012a147207a453f17f4e1bc2cd52003e6716e0f1ff"
+    },
+    {
+      "path": "assets/archify/LICENSE",
+      "kind": "file",
+      "bytes": 1102,
+      "sha256": "b799ab081703e7821ae5096d2c1abdf14bbdc75e8ea1c4045998c36ed6db9706"
+    },
+    {
+      "path": "assets/archify/THIRD_PARTY_NOTICES.md",
+      "kind": "file",
+      "bytes": 5623,
+      "sha256": "ae6f236bd0aef72bad196099aa8687cccff6e01cc3a60e6c32bbad688266f678"
+    },
+    {
+      "path": "assets/archify/assets/template.html",
+      "kind": "file",
+      "bytes": 691012,
+      "sha256": "2e7ba855b27aac7a7f96c94eb1115fcdc01cb3c59232ac4f90ea88dd17a6ff74"
+    },
+    {
+      "path": "assets/archify/inventory.json",
+      "kind": "file",
+      "bytes": 14700,
+      "sha256": "b9c0d31554b4c115622c1afcc9b86563b42d0753c5002aea429f5fd6cc47ce09"
+    },
+    {
+      "path": "assets/archify/locales/ar.json",
+      "kind": "file",
+      "bytes": 33837,
+      "sha256": "4a8d5c821a16fa94c97b68784481841c323e288d841acd84ac8415c063483a9f"
+    },
+    {
+      "path": "assets/archify/locales/en.json",
+      "kind": "file",
+      "bytes": 27386,
+      "sha256": "1e8b43d8ba6d8ae75c2b393b2edb43cac5e142f33cbc2d1a2351e0e8baf9e1aa"
+    },
+    {
+      "path": "assets/archify/locales/es.json",
+      "kind": "file",
+      "bytes": 29504,
+      "sha256": "f2b971994cb9f7091758e605931b4b4959103ed0090916fe281bfb2f2e1e5cc7"
+    },
+    {
+      "path": "assets/archify/locales/ko.json",
+      "kind": "file",
+      "bytes": 30852,
+      "sha256": "b7f2be52c61e4ced665ea62bb0670b4c2615a6c706127246a44bbcffdf65f8be"
+    },
+    {
+      "path": "assets/archify/locales/manifest.json",
+      "kind": "file",
+      "bytes": 293,
+      "sha256": "9a377676b5d16f97a6a1f9326aadbb447321e9ceb5744718181796ce3dcce0d8"
+    },
+    {
+      "path": "assets/archify/locales/zh-CN.json",
+      "kind": "file",
+      "bytes": 27080,
+      "sha256": "83d870452e9ff3459a3cae88be6900d9a98b268e6cfba94b608a7c10f484e485"
+    },
+    {
+      "path": "assets/archify/locales/zh-TW.json",
+      "kind": "file",
+      "bytes": 27147,
+      "sha256": "0db367aec82cf92b08d4335d5ed021480801f7ae79b1e2c1a0c79b27d4eafb2e"
+    },
+    {
+      "path": "assets/archify/renderers/architecture/grid.mjs",
+      "kind": "file",
+      "bytes": 2071,
+      "sha256": "f6de99c32436feed3378b0ddef516bb4732ff27a89c543b50635d4d14a15a55a"
+    },
+    {
+      "path": "assets/archify/renderers/architecture/render-architecture.mjs",
+      "kind": "file",
+      "bytes": 58551,
+      "sha256": "50bf6f0748446ba99c4236e29e2e39755d5a2b8894fb598f104f7b3107063ca3"
+    },
+    {
+      "path": "assets/archify/renderers/architecture/routing.mjs",
+      "kind": "file",
+      "bytes": 74482,
+      "sha256": "908ddaf85caaa2d5d4a17c0544489ad9500614914c64a1d2ee2b96c4cc9ad4b3"
+    },
+    {
+      "path": "assets/archify/renderers/class/render-class.mjs",
+      "kind": "file",
+      "bytes": 53549,
+      "sha256": "85aba5b0a7c0dd67c4a97b7d8eabb1f306c70c7087b6611771a74f0884f58449"
+    },
+    {
+      "path": "assets/archify/renderers/dataflow/dataflow-compiler.mjs",
+      "kind": "file",
+      "bytes": 91209,
+      "sha256": "e27a9b69876927b7285ce14569d22b92e32e8173fd953184ac13a8a02408e257"
+    },
+    {
+      "path": "assets/archify/renderers/dataflow/joint-label-routing.mjs",
+      "kind": "file",
+      "bytes": 10827,
+      "sha256": "8d1fd73d0d6055f6c551dcbc7ea3b01e4b801216c3101b2246e4172a564beea8"
+    },
+    {
+      "path": "assets/archify/renderers/dataflow/label-capacity.mjs",
+      "kind": "file",
+      "bytes": 4454,
+      "sha256": "187af128f09630e512931b22bb301115d2a4d72c925cf02d3fc4736fb1846cb9"
+    },
+    {
+      "path": "assets/archify/renderers/dataflow/render-dataflow.mjs",
+      "kind": "file",
+      "bytes": 960,
+      "sha256": "befc8bdacd86c07dd0b65a4b9635632a1246dd8dae7cb98dcf6d31dde361da2c"
+    },
+    {
+      "path": "assets/archify/renderers/erd/grid.mjs",
+      "kind": "file",
+      "bytes": 7038,
+      "sha256": "1aa4644d8ef13fdebe5adf48377c0755222a0288f6cc487faf052d7957a78a32"
+    },
+    {
+      "path": "assets/archify/renderers/erd/render-erd.mjs",
+      "kind": "file",
+      "bytes": 80473,
+      "sha256": "ed180a39c00bec377bde0c48c8af798bb93e97d0cf006dd321a9ba14d5c50d7e"
+    },
+    {
+      "path": "assets/archify/renderers/lifecycle/render-lifecycle.mjs",
+      "kind": "file",
+      "bytes": 61373,
+      "sha256": "b700af01fa3848d7dfdf492b9efaccc7b384e6ad509a75bf9ac9af2038e4efc6"
+    },
+    {
+      "path": "assets/archify/renderers/sequence/render-sequence.mjs",
+      "kind": "file",
+      "bytes": 57144,
+      "sha256": "249689c4de5636bf7d746a04b3369f5576b91f76ea533502b313f943da4a8a95"
+    },
+    {
+      "path": "assets/archify/renderers/shared/atomic-output.mjs",
+      "kind": "file",
+      "bytes": 73402,
+      "sha256": "8b8607b1ac904ecf8c6d477a46108a81892f0552fc33a5c7448871d92806e280"
+    },
+    {
+      "path": "assets/archify/renderers/shared/automatic-labels.mjs",
+      "kind": "file",
+      "bytes": 14771,
+      "sha256": "3f3b63cd9cfd242968a739ca703291d7788567ec5699b5e7d6a11a4079e15917"
+    },
+    {
+      "path": "assets/archify/renderers/shared/brand-marks.mjs",
+      "kind": "file",
+      "bytes": 28938,
+      "sha256": "87436fa956c98dc9bbabf826d5f254587c1b3e7a829883f4098e04c62f4b5345"
+    },
+    {
+      "path": "assets/archify/renderers/shared/cli.mjs",
+      "kind": "file",
+      "bytes": 18931,
+      "sha256": "9df5e6efb3dddc50b72d0daf3ca9d2b611bab31c5f1076f6769bd94999c5688c"
+    },
+    {
+      "path": "assets/archify/renderers/shared/desktop-readability.mjs",
+      "kind": "file",
+      "bytes": 6929,
+      "sha256": "55ee7aba702d7883a08b6e54b39b00d5a17918a0c6bcf0c0fea19034f4de8990"
+    },
+    {
+      "path": "assets/archify/renderers/shared/diagnostics.mjs",
+      "kind": "file",
+      "bytes": 8272,
+      "sha256": "4635119e65f77f28f0a81c038642c7d7de318ba9400073f37decd59df258dcd6"
+    },
+    {
+      "path": "assets/archify/renderers/shared/engineering-profiles.mjs",
+      "kind": "file",
+      "bytes": 6936,
+      "sha256": "7e99f9d5423f66cc9ab6224da56dc2d5aa6c6faec29178034794e9db6b5b2889"
+    },
+    {
+      "path": "assets/archify/renderers/shared/generated-brand-marks.mjs",
+      "kind": "file",
+      "bytes": 107,
+      "sha256": "2dc42b57a97cd024c25de0cc08d97196ff30de2d3ede7354bd365c039319a20c"
+    },
+    {
+      "path": "assets/archify/renderers/shared/generated-validators.mjs",
+      "kind": "file",
+      "bytes": 1020040,
+      "sha256": "f9e6d4f4ef5c5ab98013563c7ea1d27d58c67111832bd4167989dc0c88405181"
+    },
+    {
+      "path": "assets/archify/renderers/shared/geometry.mjs",
+      "kind": "file",
+      "bytes": 89929,
+      "sha256": "818f6c000595f11a915cce2f73b5deb1a82ececf6c578a22bee70099988ea7a5"
+    },
+    {
+      "path": "assets/archify/renderers/shared/i18n.mjs",
+      "kind": "file",
+      "bytes": 13869,
+      "sha256": "1e6601157babd70c455dcddc93868f4665e56e7e723708d95dcc791dd1b636b9"
+    },
+    {
+      "path": "assets/archify/renderers/shared/layout-report.mjs",
+      "kind": "file",
+      "bytes": 1587,
+      "sha256": "979da7226c5080cb16fb352236d5705cc79c06c15d0a3550b95963af02c63b6e"
+    },
+    {
+      "path": "assets/archify/renderers/shared/legend.mjs",
+      "kind": "file",
+      "bytes": 9225,
+      "sha256": "c33fcb54cc5aa60d788154036daa165f85d2e06d28aa9f1d4a73705fa278de70"
+    },
+    {
+      "path": "assets/archify/renderers/shared/node-card-style.mjs",
+      "kind": "file",
+      "bytes": 2470,
+      "sha256": "80a0d473b936ee198e73cb89addd43a6344fb81da94f9fc88c53ae759cbf748d"
+    },
+    {
+      "path": "assets/archify/renderers/shared/output-path.mjs",
+      "kind": "file",
+      "bytes": 19029,
+      "sha256": "7422139101abd93493918898a97bed06f2212bfd411d3514cd229b6d57a3797e"
+    },
+    {
+      "path": "assets/archify/renderers/shared/path-semantics.mjs",
+      "kind": "file",
+      "bytes": 32406,
+      "sha256": "4ef002af9061c06634a07de6d199fd7d13e6c50561c792fd018118bf3e065f52"
+    },
+    {
+      "path": "assets/archify/renderers/shared/portable-path.mjs",
+      "kind": "file",
+      "bytes": 12543,
+      "sha256": "26130cbcdae9b9f082486aeb5feec9c5fe57905d2ed8e30c8081b9710e2e8ac3"
+    },
+    {
+      "path": "assets/archify/renderers/shared/repository-evidence.mjs",
+      "kind": "file",
+      "bytes": 20342,
+      "sha256": "d1e14f82ba07eb4df9fb0986b4d0c02110d1eaa05a4454f33e92bd1e5dfdc8d3"
+    },
+    {
+      "path": "assets/archify/renderers/shared/repository-location.mjs",
+      "kind": "file",
+      "bytes": 4349,
+      "sha256": "344044d8240a093919894bd63278652bd01b3717c5b49fb174a6f77bea28b839"
+    },
+    {
+      "path": "assets/archify/renderers/shared/route-quality.mjs",
+      "kind": "file",
+      "bytes": 26944,
+      "sha256": "c9cb9aae3a1623667f0490ba755bbc0ba57e5957e7ea56379d872eb1f2bb2090"
+    },
+    {
+      "path": "assets/archify/renderers/shared/spatial-grid.mjs",
+      "kind": "file",
+      "bytes": 2440,
+      "sha256": "e728bf6a729972f95ae09e368ea370490d10ff94d49debe2fab2e9bac923ee1a"
+    },
+    {
+      "path": "assets/archify/renderers/shared/text-fit.mjs",
+      "kind": "file",
+      "bytes": 5195,
+      "sha256": "ebd499072ef4fe31c9aabf45a01c204a9c2c142d45f087c3240673f90f477038"
+    },
+    {
+      "path": "assets/archify/renderers/shared/utils.mjs",
+      "kind": "file",
+      "bytes": 12972,
+      "sha256": "d0e8692b8acdc6993578c5d4aeb67065effdf5bf4cf2cd127bf561c677af38f5"
+    },
+    {
+      "path": "assets/archify/renderers/shared/validator.mjs",
+      "kind": "file",
+      "bytes": 3336,
+      "sha256": "f5cf5b9aa3623a456e9a07f0c5f08fe09a0a67d3ba356e32937c3287c75c3bc9"
+    },
+    {
+      "path": "assets/archify/renderers/timeline/render-timeline.mjs",
+      "kind": "file",
+      "bytes": 30321,
+      "sha256": "125fc65b2cd2ac725a3ad655f4dcb8f14e158e21d04af72924839830181e294c"
+    },
+    {
+      "path": "assets/archify/renderers/tree/render-tree.mjs",
+      "kind": "file",
+      "bytes": 30666,
+      "sha256": "4e2ba7d4a3f567760c3801e7439bd18fa28acfe51e581479bd56ad549e240b68"
+    },
+    {
+      "path": "assets/archify/renderers/waterfall/render-waterfall.mjs",
+      "kind": "file",
+      "bytes": 23030,
+      "sha256": "df95d32ef3b790c9b830f5e7a5741d71ae14b9f602d65db84bc60235a74d3290"
+    },
+    {
+      "path": "assets/archify/renderers/workflow/render-workflow.mjs",
+      "kind": "file",
+      "bytes": 1654,
+      "sha256": "304df0df006c44ab01ad534f34cb48cbe163f7ed2e7e2e8490dfee88827d3aba"
+    },
+    {
+      "path": "assets/archify/renderers/workflow/workflow-compiler.mjs",
+      "kind": "file",
+      "bytes": 250196,
+      "sha256": "a84fa7570341166e9190892b4ab9bd5fd1ac63290cc9ec5a48dcaaf8a4183a3f"
+    },
+    {
+      "path": "assets/archify/renderers/workflow/workflow-migration-geometry.mjs",
+      "kind": "file",
+      "bytes": 6331,
+      "sha256": "47729f32eae163c05c249cc0a663949fae745a9c74fe9548c83eb361b31e285a"
+    },
+    {
+      "path": "assets/archify/renderers/workflow/workflow-placement-repair.mjs",
+      "kind": "file",
+      "bytes": 4762,
+      "sha256": "3ee6e83c3a5279e1af2b06db39fd39c3348264b2daa159a94cda3e1d8de5ed7c"
+    },
+    {
+      "path": "assets/archify/schemas/architecture.schema.json",
+      "kind": "file",
+      "bytes": 6024,
+      "sha256": "aef992b585a18a4016b8207254fe43a6227b0d45322a1ba95e0f69a80fc8f8c1"
+    },
+    {
+      "path": "assets/archify/schemas/class.schema.json",
+      "kind": "file",
+      "bytes": 8120,
+      "sha256": "0ecfb9948563166c4f23df784d618ddd93f003ee61402a9349c5f63b0284ff2a"
+    },
+    {
+      "path": "assets/archify/schemas/common.schema.json",
+      "kind": "file",
+      "bytes": 5785,
+      "sha256": "3bb6bde1122ebc1d47f73cf12400015baa0c7e5650e5780b0e89773d7ead4def"
+    },
+    {
+      "path": "assets/archify/schemas/dataflow.schema.json",
+      "kind": "file",
+      "bytes": 6320,
+      "sha256": "f01b2faafa5fd6e300f6b5045eeca70f70226552411180442d6e528dd45172f1"
+    },
+    {
+      "path": "assets/archify/schemas/erd.schema.json",
+      "kind": "file",
+      "bytes": 9329,
+      "sha256": "83aef0349f3cd415a00da4ed30c7864056dc9599627e004e6b7168ad4149ebc8"
+    },
+    {
+      "path": "assets/archify/schemas/lifecycle.schema.json",
+      "kind": "file",
+      "bytes": 5342,
+      "sha256": "151befae29a68833ba26e7848769e89ab9dc71fc5bba234a91a62307338cfa49"
+    },
+    {
+      "path": "assets/archify/schemas/sequence.schema.json",
+      "kind": "file",
+      "bytes": 6178,
+      "sha256": "97af565f8b6d8fbd4b5be40ddb52f4943accab2cf4f386d695e800d367dd4f89"
+    },
+    {
+      "path": "assets/archify/schemas/timeline.schema.json",
+      "kind": "file",
+      "bytes": 3951,
+      "sha256": "4a657251d454bde44ef4697c960fe7503eeb4db4e50f9540c7e2d54046dd0769"
+    },
+    {
+      "path": "assets/archify/schemas/tree.schema.json",
+      "kind": "file",
+      "bytes": 3172,
+      "sha256": "65c794a1f522ce336afe787bd59adb63a81f57a5bba3ac266f2bae5c3a07b8c3"
+    },
+    {
+      "path": "assets/archify/schemas/waterfall.schema.json",
+      "kind": "file",
+      "bytes": 3526,
+      "sha256": "7c3000534b491ce86b96ace528e9bd5a453ba3d14294a724da3ece4bd83b51f6"
+    },
+    {
+      "path": "assets/archify/schemas/workflow.schema.json",
+      "kind": "file",
+      "bytes": 10165,
+      "sha256": "e13a1ce3b841376c8c6f6b9cb8152f8c0c7d70a77a2960fecdfe9025de83dc25"
+    },
+    {
+      "path": "assets/architecture/01-introduction-and-goals/README.md",
+      "kind": "file",
+      "bytes": 215,
+      "sha256": "a1e6b8222266351bbbcf66385a7b8a9eb9a419f9eab57dedc5586af4fade4ff5"
+    },
+    {
+      "path": "assets/architecture/02-constraints/README.md",
+      "kind": "file",
+      "bytes": 260,
+      "sha256": "090ca5a55fa71e40d3838061afa729158c160902d5662ad4a9648811a581ab4f"
+    },
+    {
+      "path": "assets/architecture/03-context-and-scope/README.md",
+      "kind": "file",
+      "bytes": 208,
+      "sha256": "84a0e1d564c2cf62c829f3ee31c460f1777e471f2e6496b4d4e4b40b765b8d00"
+    },
+    {
+      "path": "assets/architecture/04-solution-strategy/README.md",
+      "kind": "file",
+      "bytes": 233,
+      "sha256": "7c3106b7be0824b9c5fc07c6f3ee2497b17f154902161e8f4c364601d67fb809"
+    },
+    {
+      "path": "assets/architecture/05-building-block-view/README.md",
+      "kind": "file",
+      "bytes": 204,
+      "sha256": "f0467241fe790cf7047cbd2596f2e7b03d50e953a5b89c60fe42afb7f1e8d0bd"
+    },
+    {
+      "path": "assets/architecture/06-runtime-view/README.md",
+      "kind": "file",
+      "bytes": 171,
+      "sha256": "cfe3d50fa16a4e051e42d9bf0ea3309661b3d6b1360e8fbdbd8ab31583f2abb5"
+    },
+    {
+      "path": "assets/architecture/07-deployment-view/README.md",
+      "kind": "file",
+      "bytes": 192,
+      "sha256": "e298e1041525ef620e59806960fd178a3df567b573e37f788838ad1922ffe0c5"
+    },
+    {
+      "path": "assets/architecture/08-crosscutting-concepts/README.md",
+      "kind": "file",
+      "bytes": 232,
+      "sha256": "0902b2a4efae958fa262ff8dfcea9fc6ecf58ab21cfeb058936af946f95015be"
+    },
+    {
+      "path": "assets/architecture/09-architecture-decisions/README.md",
+      "kind": "file",
+      "bytes": 563,
+      "sha256": "ddbfd814ac12d85300ba73ef6b365496ddc18da7be7f1bb725835889dbf85376"
+    },
+    {
+      "path": "assets/architecture/10-quality-requirements/README.md",
+      "kind": "file",
+      "bytes": 194,
+      "sha256": "cd893d1df129415d0204f2795d95005dafb47e4a0d5cddb1da2405dde7a35d42"
+    },
+    {
+      "path": "assets/architecture/11-risks-and-technical-debt/README.md",
+      "kind": "file",
+      "bytes": 192,
+      "sha256": "f5b355a9cd55ea488316ba5081cc729239c200f205c6dcd2cfedcf1d22ac2141"
+    },
+    {
+      "path": "assets/architecture/12-glossary/README.md",
+      "kind": "file",
+      "bytes": 182,
+      "sha256": "5b6eca22000f17235f0c5a4b802226f7a50b44b03acff3f1498e7d34bbaca202"
+    },
+    {
+      "path": "assets/architecture/README.md",
+      "kind": "file",
+      "bytes": 1231,
+      "sha256": "d91ef81a0cd5f7b8219538a91625c4ba96c8a4183cce70a55906a8ce9fef687d"
+    },
+    {
+      "path": "assets/capabilities/legacy-v0.1.1.json",
+      "kind": "file",
+      "bytes": 1531,
+      "sha256": "cbae200c51aa51f14484233bcb481e72a8b4e4164d6ceb2a0c70908b67364250"
+    },
+    {
+      "path": "assets/capabilities/providers.json",
+      "kind": "file",
+      "bytes": 2286,
+      "sha256": "648ce3962fb62f5e8df9b294ca7b6af8597ae0e6745a29cd4c2c70baa4ed6105"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-adr/SKILL.md",
+      "kind": "file",
+      "bytes": 2225,
+      "sha256": "929f5ce82b35d6c11846940a134469e4bda38833ff14735aa35fa0984511ed78"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-adr/references/template.md",
+      "kind": "file",
+      "bytes": 866,
+      "sha256": "ed29466c09bd04784fa2cbcb66c72ec2dd767a3d8f0ae099f05ffa0279a373b4"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/SKILL.md",
+      "kind": "file",
+      "bytes": 3683,
+      "sha256": "19aaec0831449f876a663d84a25a77d8286a2cfe9ce179966c11f445fadd66c9"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/README.md",
+      "kind": "file",
+      "bytes": 6906,
+      "sha256": "2e8fc9d8a7565a7c0da36a5ac373dd39db606f01ac2144f713befc33ffb3e9dc"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/examples/example-overview-example-3.md",
+      "kind": "file",
+      "bytes": 3129,
+      "sha256": "fd306f9a00ee0791533580acc82e700de3102793a3d6d49f5520457c6af5ccab"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/examples/example-overview-example-htmlsc-1.md",
+      "kind": "file",
+      "bytes": 2126,
+      "sha256": "00941076ba6be19ed95b7caa626754b096601d12796e8b9953636c16168dc7f8"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/examples/example-quality-requirements-1.md",
+      "kind": "file",
+      "bytes": 1998,
+      "sha256": "a80659110c2063a9ae3f17b173ec6c757e74a23d4b6a7ebcc3b9217402736d12"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/examples/example-quality-requirements-3.md",
+      "kind": "file",
+      "bytes": 1270,
+      "sha256": "dd0bbc768fe4c1c23db94e93499b15da6f90f9ac016d98e0735a9982db2b765b"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-1-give-a-compact-summary-of-requirements-and-driving-forces.md",
+      "kind": "file",
+      "bytes": 1436,
+      "sha256": "aa31ea94b042ba9b35fc81cb6cc88b15146bbcbb35725733e8915e88bcb0139a"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-10-use-exemplary-business-process-models-to-describe-functional-requirements.md",
+      "kind": "file",
+      "bytes": 891,
+      "sha256": "d4f272793ba52f104db326f29862a7a7d8ea3926575160c864171d74f42ea773"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-11-always-work-with-explicit-quality-requirements.md",
+      "kind": "file",
+      "bytes": 841,
+      "sha256": "8074deb119d25e2726b3b05e88a7cb8ad253ed0e83bbbae3bc3ed0ed5294d2d6"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-12-explain-quality-requirements-through-scenarios.md",
+      "kind": "file",
+      "bytes": 2327,
+      "sha256": "2ed91b3c993bc30c0fe105604b43d5b4fa57858577a02f73e5b49a06b645e42b"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-13-if-you-do-not-get-quality-requirements-make-your-assumptions-explicit.md",
+      "kind": "file",
+      "bytes": 1213,
+      "sha256": "e6e547010fa7c56e884a616378a0f4581f682a19990b4edc0b1fdf24e796b721"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-14-use-checklists-for-quality-requirements.md",
+      "kind": "file",
+      "bytes": 1416,
+      "sha256": "a0c3b2dda5eed44d1fed101ce50d8b42e467071e165907253d9639e999b753fc"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-15-use-examples-to-work-out-quality-goals-together-with-your-stakeholders.md",
+      "kind": "file",
+      "bytes": 2487,
+      "sha256": "a2977db06900d3b98b4befb768953f7c767a90ec9082af3295e31a7763632fbe"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-16-describe-only-the-top-3-5-quality-goals-in-the-introduction.md",
+      "kind": "file",
+      "bytes": 1050,
+      "sha256": "1719366bcb6ac4cbc3ed1ea1e3f9a713763032e23df37c267ec17c397f43adc3"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-17-combine-quality-goals-with-the-action-points-of-the-solutions-strategy-section.md",
+      "kind": "file",
+      "bytes": 1076,
+      "sha256": "d62c6e9131b11e0c07d9ba3e8e7a53e7a5eec587c16105b093d64bb26193ffda"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-18-defer-detailed-and-complete-quality-requirements-to-arc42-section-10.md",
+      "kind": "file",
+      "bytes": 897,
+      "sha256": "4fed590efaee28f1d2062737b3bd0a114fd3724f7acf1ba3428dde3638f458b9"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-19-search-broadly-for-stakeholders.md",
+      "kind": "file",
+      "bytes": 1552,
+      "sha256": "528cd6bc82910ae95e9e05e9207359e62d451e02ad146b40ff88d6fa2a938726"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-2-limit-yourself-to-the-essential-tasks-and-use-cases.md",
+      "kind": "file",
+      "bytes": 797,
+      "sha256": "1150bae032d3e48971bf0d1648aae6748702a2ba462084697954c8506d4169ba"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-20-describe-the-expectations-of-stakeholders.md",
+      "kind": "file",
+      "bytes": 1116,
+      "sha256": "262451d3d85bce7cb89617232f76c32234570b0cc00f045d3d1d5c8f53c4c5cf"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-21-maintain-a-stakeholder-table.md",
+      "kind": "file",
+      "bytes": 2066,
+      "sha256": "6937d7a98e2cf6d7d023845bf6f906bdd8494259a32643ff5fa2dbdef9d5b8e3"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-22-skip-the-stakeholder-table-if-your-management-already-maintains-it.md",
+      "kind": "file",
+      "bytes": 1357,
+      "sha256": "2f974a0c32aa4f22b7c01ebc2bfd5af7dc9248cbcc559689b56e636202bef760"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-23-classify-your-stakeholders-by-interest-and-influence.md",
+      "kind": "file",
+      "bytes": 1982,
+      "sha256": "ffcb89b901a39e3d6e9e20a267cdcd378fdb123cf16ed69b5d30712b683d552c"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-24-make-use-of-the-open-source-arc42-quality-model-and-its-many-examples.md",
+      "kind": "file",
+      "bytes": 902,
+      "sha256": "0d0303e64ca7f2effaa3526363ae7f698bca6e51e2abd64c56fcc4ebd9d958c0"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-25-let-an-ai-agent-review-your-documentation-against-the-arc42-requirements.md",
+      "kind": "file",
+      "bytes": 1535,
+      "sha256": "df16b0e4b0231fd5de4d2e54a3305a3a08403af7da96266a85ddc7d42c07dbd1"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-3-highlight-the-business-goals-of-the-system.md",
+      "kind": "file",
+      "bytes": 784,
+      "sha256": "1e5c680ac10eb4d6241b1774833c0ebdf1dbd956b72ed964954115c3c8df75e3"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-4-create-an-overview-by-grouping-or-clustering-requirements.md",
+      "kind": "file",
+      "bytes": 1666,
+      "sha256": "9eff4fca32c147fdc66dc668136a57d86b7afae0c2b859039d682b9cd3519326"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-5-make-sure-you-can-reference-existing-requirements.md",
+      "kind": "file",
+      "bytes": 956,
+      "sha256": "b5d5b3eafc0ab48b59341ffec2414dbfe46fe7e489e9979082c3fda7758b5fbb"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-6-use-activity-diagrams-to-describe-functional-requirements.md",
+      "kind": "file",
+      "bytes": 935,
+      "sha256": "cebae83d67caa1517b62b39c3f18d70ebb8eb686737db9cbd33c02a7fea81341"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-7-use-bpmn-diagrams-to-describe-functional-requirements.md",
+      "kind": "file",
+      "bytes": 831,
+      "sha256": "5da189385a60989bacdf3a09d875a578e2d5f6a1da62f99ec145e80b46acf387"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-8-use-a-numbered-list-to-describe-functional-requirements.md",
+      "kind": "file",
+      "bytes": 1092,
+      "sha256": "aff23c83ed6e761df754103bf2b56eebfcc859523931be6b7d9d6eb86c5da0b7"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/01-introduction-and-goals/tips/tip-1-9-use-semi-formal-text-to-describe-functional-requirements.md",
+      "kind": "file",
+      "bytes": 1340,
+      "sha256": "f1ffd74e66674ee2793426c86441fef59cec87ae65b7a8fa137cd9c98081a52b"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/02-constraints/README.md",
+      "kind": "file",
+      "bytes": 3304,
+      "sha256": "2e145e031cfb224dff89421c556e681c0ca405803bd21139d229aaac9896f53a"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/02-constraints/examples/example-constraints-1.md",
+      "kind": "file",
+      "bytes": 1104,
+      "sha256": "9de6bd59019620a57656a52f4c97564f6f9d1834121d8024bf23b0818d1369fb"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/02-constraints/tips/tip-2-1-consider-the-constraints-of-other-systems-within-the-organization.md",
+      "kind": "file",
+      "bytes": 633,
+      "sha256": "a33691c266e2eeb58235aafd0e246724b23b80c897fa5c604c26846b97c182d7"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/02-constraints/tips/tip-2-2-clarify-the-consequences-of-constraints.md",
+      "kind": "file",
+      "bytes": 764,
+      "sha256": "013e1225acb05742f42fca2a09be647ba9d708b65688b7666ff28b5a9fa4b172"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/02-constraints/tips/tip-2-3-document-organizational-constraints.md",
+      "kind": "file",
+      "bytes": 917,
+      "sha256": "636fdc6533e69aa35b69703d71c30fd40a058a15a8f12a653a02afd852cca1e2"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/02-constraints/tips/tip-2-4-document-design-and-development-constraints.md",
+      "kind": "file",
+      "bytes": 1021,
+      "sha256": "0c4aeb96eb3ec48a98bb3076d4d41634bca32828b6a28b436da2b6dba52340a8"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/02-constraints/tips/tip-2-5-differentiate-different-categories-of-constraints.md",
+      "kind": "file",
+      "bytes": 711,
+      "sha256": "8d02dd8341829657ae45dc24b77241df3ad374e54e1066efacd0d119f1a8bb6f"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/README.md",
+      "kind": "file",
+      "bytes": 6079,
+      "sha256": "7f80fbe4bca9213b22514775c24fe0b8b19bb898f546b317f2ee7018a65e70ec"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/examples/example-business-context-1.md",
+      "kind": "file",
+      "bytes": 1869,
+      "sha256": "fd951fc3ba1808e3f3f8a735736917d5aa2102d5292382a69199010ac5dc418b"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/examples/example-business-context-3.md",
+      "kind": "file",
+      "bytes": 1138,
+      "sha256": "2bc5117d84997502198a88ae62858091614b20d87b5a3c545fb2d9a6ad2eff33"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/examples/example-business-context-4.md",
+      "kind": "file",
+      "bytes": 1065,
+      "sha256": "b5f7ed0ccc1fdec14f0e3bd789dcd4b2c1ba38b4459e697d41926d4c7acadb86"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/examples/example-context-business-2.md",
+      "kind": "file",
+      "bytes": 1270,
+      "sha256": "75748a7d14878cac0ddba05df6e2a45f899ce7e2051a8feb3a4ef23722ff3f56"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/examples/example-technical-context-1.md",
+      "kind": "file",
+      "bytes": 2019,
+      "sha256": "1313c7c21d77804ec107f6c4c95c4664083e3f7768c8ee8eeadccd86d3b60444"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/examples/example-technical-context-4.md",
+      "kind": "file",
+      "bytes": 1201,
+      "sha256": "55f64826be967a418b062374d978cc46e215f83d50e6cd9668dd82301b82259c"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-1-explicitly-demarcate-your-system-from-its-environment.md",
+      "kind": "file",
+      "bytes": 1226,
+      "sha256": "b0d902efdf30d0a8e738a9c2753b08ed4eecd7a94797bd8e2efe481f16c0be7d"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-10-differentiate-business-and-technical-context.md",
+      "kind": "file",
+      "bytes": 1814,
+      "sha256": "56a399aaffe06a797151a44547d6a1e15e90e6f18912bbac571f0d5ba10e5ef8"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-11-in-the-business-context-show-data-flows-instead-of-dependencies.md",
+      "kind": "file",
+      "bytes": 1881,
+      "sha256": "a32a5137f9a5a845975ddd4539eb1f21f7d29456224f9835677af8249a4411f3"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-12-show-external-influences-in-the-context.md",
+      "kind": "file",
+      "bytes": 2152,
+      "sha256": "228870524a228973c2caf62fa4c5e783538d56edb89245b9bd5e6d628daa076d"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-13-show-transitive-dependencies-in-the-context.md",
+      "kind": "file",
+      "bytes": 1155,
+      "sha256": "19963496013c1430977d90055bc274a45ae2b0e07fd3fca8b0fc4e14c308e29c"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-14-pay-attention-to-quality-requirements-at-external-interfaces.md",
+      "kind": "file",
+      "bytes": 1288,
+      "sha256": "64e065c59cac18db94a1db4c9031b56f12cb6c63dd68608d45edbad30632cbc2"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-15-show-the-technical-context-in-case-hardware-is-central-to-your-system.md",
+      "kind": "file",
+      "bytes": 1614,
+      "sha256": "3af42cec28a40a57a955e24ea9b1bf0b2a2cdcbabe150ef42b52d07cf3986db7"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-16-use-the-technical-context-to-describe-protocols-or-channels.md",
+      "kind": "file",
+      "bytes": 976,
+      "sha256": "56afc1e9f9f84566fbedf8655a9a786b0818f1b9458f83d11bf9bc27bd734bb3"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-17-combine-business-context-with-technical-information.md",
+      "kind": "file",
+      "bytes": 1069,
+      "sha256": "8eb00005cb01639d4d18a906d6c3ac652f1dace33f8b8183239ff5e2d68ba6a8"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-18-explain-the-relationship-between-domain-interfaces-and-their-technical-realization.md",
+      "kind": "file",
+      "bytes": 1383,
+      "sha256": "36d60f198f9580aa213d32ab70e84147984d8b7a545cfe0c0e141ba36baf215a"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-19-defer-technical-context-to-the-deployment-view.md",
+      "kind": "file",
+      "bytes": 870,
+      "sha256": "ea427a01677e7e710cca3a3d3cee93c12f4b2a0c7ae3f56e1d396c8804983d8d"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-2-show-the-context-as-diagram.md",
+      "kind": "file",
+      "bytes": 930,
+      "sha256": "4aa3637b4d00ff560ca0cdf62d600a076320a8a9b0282b0aaa05a9d12f8f376e"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-3-combine-the-context-diagram-with-a-table.md",
+      "kind": "file",
+      "bytes": 2103,
+      "sha256": "3f1d5797c1d13b12ef145c3da7aa53877d9826c0d2a3d2c9fa6252f643ae569a"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-4-explicitly-indicate-risks-in-the-context.md",
+      "kind": "file",
+      "bytes": 2171,
+      "sha256": "0b34f9ee400f92c4b7eb2c6a9e6b36c1360106869070bcf55bbf7d9fd484800e"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-5-restrict-the-context-to-an-overview-avoid-too-many-details.md",
+      "kind": "file",
+      "bytes": 979,
+      "sha256": "653d92e1a7535b1f8b6e37b5c4a4e340153a00acad962aa1c24ece1afd4f0873"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-6-simplify-the-context-by-categorization.md",
+      "kind": "file",
+      "bytes": 1148,
+      "sha256": "f7887a5b1f629de8ae38d900d01a01879f21583d9dcfcd3165e502aa83e1c6f8"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-7-if-many-external-systems-are-involved-aggregate-cluster-them-by-explicit-criteria.md",
+      "kind": "file",
+      "bytes": 1717,
+      "sha256": "d57b948ad4aa3ffae80e587a7674832d88b9704c2ea90b578b9c335047d2db88"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-8-aggregate-cluster-similar-neighbour-systems-with-ports.md",
+      "kind": "file",
+      "bytes": 1349,
+      "sha256": "7671b6550684913d987cc836d2312e6a1ea2faed6cba2adfee1db979a7b2068f"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/03-context-and-scope/tips/tip-3-9-show-all-all-external-interfaces.md",
+      "kind": "file",
+      "bytes": 1103,
+      "sha256": "26b2d661705785728efc850f359e268413cd524d7aa3323e38ac38ebeb5759dd"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/04-solution-strategy/README.md",
+      "kind": "file",
+      "bytes": 3677,
+      "sha256": "fb7a0e53de0cf11a69fa6e2141586979a6425d58a961badd6161e8ba5087bb72"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/04-solution-strategy/examples/example-solution-strategy-htmlsc-1.md",
+      "kind": "file",
+      "bytes": 1947,
+      "sha256": "bcc8b08af0c4935d683feef569839b76fdce92307298d721c9e92d39c71e4690"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/04-solution-strategy/examples/example-solution-strategy-mama-2.md",
+      "kind": "file",
+      "bytes": 2351,
+      "sha256": "3963be027c786d7378fcf47d21c944f934cf99e0e533af8fba53018b20f955ee"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/04-solution-strategy/tips/tip-4-1-explain-the-solution-strategy-as-compact-as-possible-e-g-as-list-of-keywords.md",
+      "kind": "file",
+      "bytes": 1031,
+      "sha256": "50114374c022c1034fe96555316296f133b9ac5b999ac45a14915e1d07bfd194"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/04-solution-strategy/tips/tip-4-2-describe-the-solution-approaches-as-a-table.md",
+      "kind": "file",
+      "bytes": 1380,
+      "sha256": "76682fe31b367d6eca08c8b2d070f3e689352ff296e9fafb9ac9afaf9a7d158c"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/04-solution-strategy/tips/tip-4-3-describe-solution-approaches-in-context-of-quality-requirements.md",
+      "kind": "file",
+      "bytes": 1154,
+      "sha256": "b866bf573e2fbbe220cb47b9383a1f21af4d2994bf4399e695ed9fa23fe7dc28"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/04-solution-strategy/tips/tip-4-4-in-the-solution-strategy-refer-to-concepts-views-or-code.md",
+      "kind": "file",
+      "bytes": 1151,
+      "sha256": "4197dcf9c97b3bfb392055962e3d7d4d83be0be1b11e3a4d57962dd9200be440"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/04-solution-strategy/tips/tip-4-5-let-the-solution-strategy-grow-iteratively-incrementally.md",
+      "kind": "file",
+      "bytes": 801,
+      "sha256": "cb02a7263440e0fde3deb659c746b0fb360dd67eadc70e13ac10d3515b0f718e"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/04-solution-strategy/tips/tip-4-6-justify-the-solution-strategy.md",
+      "kind": "file",
+      "bytes": 586,
+      "sha256": "7654c6d7ab4a783d90d2dc2cc711bd296cb4f1ade3a7c9f40bf13248f9946d6d"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/README.md",
+      "kind": "file",
+      "bytes": 7772,
+      "sha256": "4752a8fb8b717f20ab7ee601c69bc2ca3f877433a8bd5732b9ab079388bb49c0"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/examples/example-buildingblock-hsc.md",
+      "kind": "file",
+      "bytes": 5665,
+      "sha256": "b3c6123da810a25754c4cd1eefc9f9cf870aac0f3de7d942e84894c0952003a8"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/examples/example-buildingblock-status.md",
+      "kind": "file",
+      "bytes": 1186,
+      "sha256": "3699c3928aa0cfb3311f23b6a71ef6e59401e7b5eb092f412f529633eafd43fd"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/examples/example-buildingblock-tpu-1.md",
+      "kind": "file",
+      "bytes": 3449,
+      "sha256": "34ebb872cfc9ffc6e8f95acb423e9ae50ee5f840825030dc11f1c90e9d7d308c"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/examples/example-buildingblock-tpu-2.md",
+      "kind": "file",
+      "bytes": 2443,
+      "sha256": "646f881290f2b1ba4a03205e2a0047dc813700c62a468a5179a4d0bc4f7099f2"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-1-use-common-structures-for-sections-of-the-building-block-view.md",
+      "kind": "file",
+      "bytes": 1484,
+      "sha256": "d00cf9fbcbd2cfbb27abbef4c18475ec60dc00a481aa0f0b1a685cb0b8cd491b"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-10-use-crosscutting-concepts-to-describe-or-specify-similarities-in-building-blocks.md",
+      "kind": "file",
+      "bytes": 2115,
+      "sha256": "f21a79eaf2416875d4225f50f3c4709ee9abf8e98e791b4331a810c699241af6"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-11-show-multiple-levels-of-the-building-block-view.md",
+      "kind": "file",
+      "bytes": 1626,
+      "sha256": "6070c0fb629aca0d4ee42b34ecb2b58564da8410092e87e24da061e3d4a612e6"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-12-refine-building-blocks-consistently.md",
+      "kind": "file",
+      "bytes": 796,
+      "sha256": "e663f278a980307eff9bdfa390d23869046f88441452b7a93d6e8066a1ee0e5d"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-13-explain-the-mapping-of-source-code-to-building-blocks.md",
+      "kind": "file",
+      "bytes": 2808,
+      "sha256": "7ef2364f52bcf405ac10bfa7d16d8960b4c2e2d41016328f80d7dc29f3268ff6"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-14-explain-where-to-find-the-source-code-of-your-building-blocks.md",
+      "kind": "file",
+      "bytes": 1439,
+      "sha256": "cc3baaba25f771e23bd56bdf23affe7bc8b62509e0bfc3415723ab2b26cb7d68"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-15-align-the-mapping-of-source-code-to-building-blocks-along-the-directory-and-file-structure.md",
+      "kind": "file",
+      "bytes": 1216,
+      "sha256": "7d29d706f3ea6f84f0eee79db10aaa5bf7b97bcc4ae97673e5bfba77e602f747"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-16-map-building-blocks-according-to-modularization-constructs-of-your-programming-language.md",
+      "kind": "file",
+      "bytes": 1711,
+      "sha256": "68224375f60141623db746fc06142974d80057cc29e6bcd9646ec9d927d605a5"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-17-cohesion-shall-be-the-primary-driver-when-creating-architecture-building-blocks.md",
+      "kind": "file",
+      "bytes": 1575,
+      "sha256": "5e9c8a92b7c68a7087f0fc0bb70a379ee715337ff43c30ea22d2b7048790f9db"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-18-ensure-every-piece-of-source-code-can-be-located-in-the-building-block-view.md",
+      "kind": "file",
+      "bytes": 1596,
+      "sha256": "ff374d0745332d9f05eb1035bfc2d18ec044a14ba706b5630e12f00809cb943d"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-19-in-exceptional-cases-include-third-party-software-in-the-building-block-view.md",
+      "kind": "file",
+      "bytes": 1608,
+      "sha256": "29be9d845585b28e558e405d21c840adb98666fc5ca9383fec21861f26643221"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-2-organize-the-building-block-view-hierarchically.md",
+      "kind": "file",
+      "bytes": 1619,
+      "sha256": "e2e6d92bc3eadd56e2ccbd9aede8f249775f571e3d8d2ff9e098bb77403a97c7"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-20-clearly-indicate-third-party-elements-in-the-building-block-view.md",
+      "kind": "file",
+      "bytes": 1170,
+      "sha256": "392e6a0b0eabadaf3ae445a031913c3c8e8756d08db7789745f63143d8e171f6"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-21-describe-or-specify-internal-interfaces-with-minimal-effort.md",
+      "kind": "file",
+      "bytes": 1880,
+      "sha256": "5b8f04e7bf0c881ee1b93c0cd0bd9daf28d10c15766b2a904c3f1aded94c8255"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-22-document-or-specify-interfaces-with-unit-tests.md",
+      "kind": "file",
+      "bytes": 2531,
+      "sha256": "a3d6a2a9ea141296311ff8792574256d8fc2f7be274b588e1aa0e7931c899e12"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-23-document-or-specify-interfaces-with-runtime-scenarios.md",
+      "kind": "file",
+      "bytes": 914,
+      "sha256": "e26ebef065c085ae49bd7d19f77f06d425c888f3ff9729cf28d54b94ff72ea18"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-24-use-building-block-level-1-for-other-information.md",
+      "kind": "file",
+      "bytes": 1612,
+      "sha256": "19e1b8eb28aa29ec537bfd787e7dd59dd16afa7f38ff7f731b85a07e44acccc6"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-25-if-useful-refine-several-building-blocks-at-once.md",
+      "kind": "file",
+      "bytes": 1339,
+      "sha256": "b44e072f175ff531542217b2c34878c14073282cf424554881dd90edae7aa5bf"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-26-make-the-origin-of-lower-level-building-blocks-explicit.md",
+      "kind": "file",
+      "bytes": 1461,
+      "sha256": "c3ac0191293421f09665f3aff80560ef5bcb3d0dc287fc6e98a1ac23c7cacc0e"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-27-refine-only-a-few-building-blocks.md",
+      "kind": "file",
+      "bytes": 1022,
+      "sha256": "ca131c25631cfde125fb87d8ade492ea1ae36607052270f5cf89acf881c8f5ca"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-28-explain-concepts-instead-of-building-blocks.md",
+      "kind": "file",
+      "bytes": 1419,
+      "sha256": "a2b00e3872279113fbda06aee4960d143b98416ec4217d61397b148cd292ace2"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-3-always-describe-level-1-of-the-building-block-view-level-1-is-your-friend.md",
+      "kind": "file",
+      "bytes": 1291,
+      "sha256": "ca0168f64899be80b57feb638c04d5814bdf0757a132bb6f37e7b5601a3245b3"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-4-ensure-consistency-of-external-interfaces-to-level-1.md",
+      "kind": "file",
+      "bytes": 997,
+      "sha256": "f8bb1acbfc53cf8bfa710b74a6b5496b7ee6f3546edffb9cf38d2cd03b09ce98"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-5-describe-the-responsibility-or-purpose-of-every-important-blackbox.md",
+      "kind": "file",
+      "bytes": 1462,
+      "sha256": "17b096a6834d509d3c67aa9d7fc4eeaf9d345503e7bad0259a09f01a694627aa"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-6-hide-the-inner-workings-of-blackboxes.md",
+      "kind": "file",
+      "bytes": 2425,
+      "sha256": "ff70705ef65a664584b37903cc6e1738e7bb43a4fabc19dfef031a2e4c4854b2"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-7-use-tables-to-efficiently-document-specify-blackboxes.md",
+      "kind": "file",
+      "bytes": 1876,
+      "sha256": "8fd0b21756f7641812c9370782249c7ed3acb7184ec04ecd5ddffe6517b39a6c"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-8-justify-every-whitebox-structure.md",
+      "kind": "file",
+      "bytes": 941,
+      "sha256": "c12c42b2111f873eb665c0e1fcb110e5775effd9bf4f58c9d0b221a581b8cc6a"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/05-building-block-view/tips/tip-5-9-use-runtime-views-to-explain-or-specify-whiteboxes.md",
+      "kind": "file",
+      "bytes": 1022,
+      "sha256": "b90596ef2375676d87bb468793dab5d0b78e77803be522c59e5e6db28bf061b6"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/06-runtime-view/README.md",
+      "kind": "file",
+      "bytes": 4663,
+      "sha256": "bea03935b5bc9c9986e70e3a6e3afde3634cb0da0ad763ddf2666765672d066d"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/06-runtime-view/examples/example-runtime-1.md",
+      "kind": "file",
+      "bytes": 2068,
+      "sha256": "267c86ae35eb5f0ea452b9be101e5abbef5a93679b9c17e2e6288ec67f0a2585"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/06-runtime-view/examples/example-runtime-mama-2.md",
+      "kind": "file",
+      "bytes": 2714,
+      "sha256": "4303c97ec7929e316f7e2682840776eff07d570513247ecf967afc1bbb4983d8"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/06-runtime-view/examples/example-runtime-tpu-1.md",
+      "kind": "file",
+      "bytes": 3107,
+      "sha256": "c34e77d6d5e1d6708506870ef92136020b26ca4c273888a199987b0ad3016911"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/06-runtime-view/tips/tip-6-1-always-map-existing-building-blocks-to-the-activities-within-runtime-scenarios.md",
+      "kind": "file",
+      "bytes": 1774,
+      "sha256": "e8c895bd7e24a941208ae2e4e51b401a5a16bf1aec061e9ee83f97712ee08a16"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/06-runtime-view/tips/tip-6-10-use-both-small-and-large-building-blocks-in-scenarios.md",
+      "kind": "file",
+      "bytes": 1301,
+      "sha256": "0dfa69c2c6589e59c8aac13e75f3547122ce224633c7ed3833c7a4435f37d4fa"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/06-runtime-view/tips/tip-6-11-use-sequence-diagrams-to-describe-or-specify-runtime-scenarios.md",
+      "kind": "file",
+      "bytes": 1744,
+      "sha256": "b608043da7a4bdd01a2b2a6a2420f3ac74249606852e505a6f1d0007fdfab785"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/06-runtime-view/tips/tip-6-2-document-only-a-few-runtime-scenarios.md",
+      "kind": "file",
+      "bytes": 1769,
+      "sha256": "886dc31f4e21b16fa9b17a8a82ec830451041398a938c4f83da54e57081aa7a6"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/06-runtime-view/tips/tip-6-3-document-schematic-instead-of-detailed-scenarios.md",
+      "kind": "file",
+      "bytes": 1364,
+      "sha256": "d64149128a4a042d20e1c0d356b495faa631b007eebc70a1eb41fea01e1248aa"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/06-runtime-view/tips/tip-6-4-document-detailed-scenarios-with-caution.md",
+      "kind": "file",
+      "bytes": 1293,
+      "sha256": "2bde26701c3e593c6c65a651ef5ad599280ac7644f40306711d4dea20dfb4b09"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/06-runtime-view/tips/tip-6-5-use-scenarios-primarily-to-discover-building-blocks-not-so-much-for-documentation.md",
+      "kind": "file",
+      "bytes": 2142,
+      "sha256": "91ee01005136316900030ea5ade20a31a6c5f85b08bdc1227681f40b3d1c1bda"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/06-runtime-view/tips/tip-6-6-describe-excerpts-of-scenarios-partial-scenarios.md",
+      "kind": "file",
+      "bytes": 1698,
+      "sha256": "f8e0c08905609a8424cf8a880efdb9e63375f9b1d0e1c6dec53ff9075a20b1f4"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/06-runtime-view/tips/tip-6-7-use-activity-diagrams-with-swimlanes-to-describe-or-specify-runtime-scenarios.md",
+      "kind": "file",
+      "bytes": 1836,
+      "sha256": "ec1f86c0fa420ddc3e35f01d4900e276150794bfc7364e1c1c021b335281d58c"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/06-runtime-view/tips/tip-6-8-use-activity-diagrams-with-partitions-to-describe-or-specify-runtime-scenarios.md",
+      "kind": "file",
+      "bytes": 1197,
+      "sha256": "8d1e772e9cd26a5579f485c8e26b04aec73b6dc434484295ef5c21b2cf395dbb"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/06-runtime-view/tips/tip-6-9-use-a-textual-notation-to-describe-runtime-scenarios.md",
+      "kind": "file",
+      "bytes": 2267,
+      "sha256": "48a2cc0256deddd9a930fca0606f83cabf45d7d27a017e82eff725e4c4584005"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/07-deployment-view/README.md",
+      "kind": "file",
+      "bytes": 4543,
+      "sha256": "cca889d826cb700c0063087a98f7b2cc02610556a7aea87adfc0314a17c3179b"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/07-deployment-view/examples/example-deployment-1.md",
+      "kind": "file",
+      "bytes": 2589,
+      "sha256": "af06fe807d721132fd5a381d2412e6c0153935137dd3b69aa206632dd6d46d15"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/07-deployment-view/examples/example-deployment-2.md",
+      "kind": "file",
+      "bytes": 1424,
+      "sha256": "05142423d7ff54710a821109e154a104ba790ba2164077777d8c543c59fad9e3"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/07-deployment-view/examples/example-deployment-htmlsc-1.md",
+      "kind": "file",
+      "bytes": 2338,
+      "sha256": "1659f81cac60758f7c9cae1028ff5d8b75c1abc13fee9feb69f2a0c9af584a79"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/07-deployment-view/tips/tip-7-1-document-your-technical-infrastructure-hardware.md",
+      "kind": "file",
+      "bytes": 1535,
+      "sha256": "268a16b8218bc6fccce3c90a7aaf1999c5c2e81330a457cea918571f64979a1a"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/07-deployment-view/tips/tip-7-10-leave-hardware-decisions-to-hardware-experts.md",
+      "kind": "file",
+      "bytes": 1297,
+      "sha256": "de33dbe41db6719777a71748fb98df75c4f86e8e628b475a1b434e5607cee1bb"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/07-deployment-view/tips/tip-7-2-explain-hardware-and-infrastructure-decisions.md",
+      "kind": "file",
+      "bytes": 1291,
+      "sha256": "1758065664c5e276c990b38a903c7b05cbd7d8f8721f5ea2e6716b123be82043"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/07-deployment-view/tips/tip-7-3-document-the-various-environments.md",
+      "kind": "file",
+      "bytes": 1125,
+      "sha256": "c7db88620a557449c70b00691ac98b2ea71df3226a2abb4435be61c91ab6ec5f"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/07-deployment-view/tips/tip-7-4-document-the-deployment-view-hierarchically.md",
+      "kind": "file",
+      "bytes": 899,
+      "sha256": "6b44c70dca4c47ddf7f5c617769d5703e1b5d45fe92d048ecc696a5648a633d2"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/07-deployment-view/tips/tip-7-5-document-the-mapping-of-building-blocks-to-hardware.md",
+      "kind": "file",
+      "bytes": 1395,
+      "sha256": "b00913b3225ee4fa78e627c63805139c794a7d494ebb45d4d386a97695441eae"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/07-deployment-view/tips/tip-7-6-use-uml-deployment-diagrams-to-document-software-hardware-mapping.md",
+      "kind": "file",
+      "bytes": 808,
+      "sha256": "1c1b401cd9fbeab3d5218e3621e706015771e7cbd31eacf49d34f4830d47860b"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/07-deployment-view/tips/tip-7-7-use-tables-to-document-software-hardware-mapping.md",
+      "kind": "file",
+      "bytes": 1372,
+      "sha256": "f961b6f1babc4da6d495968741625c5c36f5464d49a9f158d309f74a7b9c9814"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/07-deployment-view/tips/tip-7-8-explain-your-nodes.md",
+      "kind": "file",
+      "bytes": 922,
+      "sha256": "2b2e1187511ac1900f2d939cdaac577f59f6d595f1d56faca5002fca9fffd8f1"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/07-deployment-view/tips/tip-7-9-explain-what-else-is-relevant-for-productive-use-aka-operation-of-the-system.md",
+      "kind": "file",
+      "bytes": 2830,
+      "sha256": "6f2c1fc235cbcc106ea259a200faebf939c32dc979ab1597ed365523c71384d3"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/08-crosscutting-concepts/README.md",
+      "kind": "file",
+      "bytes": 4543,
+      "sha256": "ac022de5937d77fc9dd77d1b27c07ffb46874241cf5d23dde584b7245acd9865"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/08-crosscutting-concepts/examples/example-concept-htmlsc-1.md",
+      "kind": "file",
+      "bytes": 5044,
+      "sha256": "c1a04e22c31148172971717a7d323378ce584e017455dc51514ad2f0d60185a5"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/08-crosscutting-concepts/examples/example-concept-htmlsc-2.md",
+      "kind": "file",
+      "bytes": 2382,
+      "sha256": "af72f5338b35693139e420b6b5af3dd0138c79ec0b360245b083788c2a0c6d85"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/08-crosscutting-concepts/examples/example-concept-tpu-1.md",
+      "kind": "file",
+      "bytes": 1838,
+      "sha256": "bb3550107c79e7ab0d1374956f01b58e8cd8313fad71137ff0eec79fdce1c97b"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/08-crosscutting-concepts/examples/example-concept-tpu-2.md",
+      "kind": "file",
+      "bytes": 2287,
+      "sha256": "13cd2d2d791a9d345ec6641a74a5c9bd53316858bab66d289f37f3d779b392da"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/08-crosscutting-concepts/tips/tip-8-1-explain-the-concepts.md",
+      "kind": "file",
+      "bytes": 1668,
+      "sha256": "62dfd2f8a41b5d53896f97c5537f9ca3da1eee1fab1231133ccc3e57420c6594"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/08-crosscutting-concepts/tips/tip-8-10-use-the-collection-from-arc42-as-checklist-for-concepts.md",
+      "kind": "file",
+      "bytes": 2679,
+      "sha256": "c895b447bf792283e7b6039799c843c5b3dacb8b07216017059ba289ed5043b7"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/08-crosscutting-concepts/tips/tip-8-11-hyper-link-between-building-blocks-and-concepts.md",
+      "kind": "file",
+      "bytes": 2352,
+      "sha256": "9a0a0995d7acf8400543687840ed4c1f856082b5b1efa4ccb14501ac9fae1850"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/08-crosscutting-concepts/tips/tip-8-2-concepts-are-approaches-rules-principles-tactics-strategies-etc.md",
+      "kind": "file",
+      "bytes": 1140,
+      "sha256": "57f5fdac01b4398f062edeacce501f87943db205df13e17b8d74786bbeb88f8e"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/08-crosscutting-concepts/tips/tip-8-3-restrict-documentation-of-concepts-to-the-most-important-topics.md",
+      "kind": "file",
+      "bytes": 1017,
+      "sha256": "ba8aa32ee3e3ce41595f448dec1e4165ca05bed581f768338c5e07dee5044c39"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/08-crosscutting-concepts/tips/tip-8-4-in-concepts-explain-how-it-works.md",
+      "kind": "file",
+      "bytes": 845,
+      "sha256": "d2565c228154bcb51d2f86f9819189250c7b4cef6f3802217d238888bd65f88f"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/08-crosscutting-concepts/tips/tip-8-5-document-business-or-domain-models.md",
+      "kind": "file",
+      "bytes": 2176,
+      "sha256": "221d2afe10582a645346cee5b2ed68c8486258935bb0e921fda7f13c767f74a1"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/08-crosscutting-concepts/tips/tip-8-6-combine-business-or-domain-models-with-the-glossary.md",
+      "kind": "file",
+      "bytes": 852,
+      "sha256": "00787c41311142dc5739bd22bb758ffd84a611fc21eae873436d845666799548"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/08-crosscutting-concepts/tips/tip-8-7-document-at-least-the-business-or-domain-data-model.md",
+      "kind": "file",
+      "bytes": 2657,
+      "sha256": "fd85c4d3059ac19db5c3238beba4cd05ab7c1773c5b9952da342d00b2632d7bd"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/08-crosscutting-concepts/tips/tip-8-8-document-concepts-with-source-code.md",
+      "kind": "file",
+      "bytes": 1830,
+      "sha256": "7993be43cd295cc4722ac64ca93f0b04cc677344453806646f67abb1acb5af11"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/08-crosscutting-concepts/tips/tip-8-9-document-decisions-instead-of-concepts.md",
+      "kind": "file",
+      "bytes": 892,
+      "sha256": "b953ce1ebb454afeddb9a92948debbd709a667fc86b8f672facceece4f5a3a65"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/09-architecture-decisions/README.md",
+      "kind": "file",
+      "bytes": 4526,
+      "sha256": "54340c2c33f4a5637dbc8ea55c66afbbbf20c9db5be97c75b3e4ab5e3b1d49b6"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/09-architecture-decisions/examples/example-decision-htmlsc.md",
+      "kind": "file",
+      "bytes": 2631,
+      "sha256": "1c19d2e660c73828c508fac3ada5c4af5276cf08976f7e5a0cba522a4bef3fed"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/09-architecture-decisions/examples/example-decision-tpu-1.md",
+      "kind": "file",
+      "bytes": 2243,
+      "sha256": "27033939e3d6ac50e3312a3e5caa30e0b1f7fe82be264e76aa7a48e02c6e1b8e"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/09-architecture-decisions/examples/example-decision-use-adrs.md",
+      "kind": "file",
+      "bytes": 1598,
+      "sha256": "6f14bc8d7dcd61227f2b45ba84130a9fdbd1e773f7194e17011b3425fbab5289"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/09-architecture-decisions/tips/tip-9-1-document-only-architecturally-relevant-decisions.md",
+      "kind": "file",
+      "bytes": 1313,
+      "sha256": "6b9c12fd26f0fb28409bc91fe572820c9961b823263c562457b49e6a7a6b84d4"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/09-architecture-decisions/tips/tip-9-10-use-lightweight-tooling-to-support-creation-of-adrs.md",
+      "kind": "file",
+      "bytes": 1432,
+      "sha256": "00727d5366297f620e4723978cb9bdda7275e580ec2eed076df11ee53a59d30c"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/09-architecture-decisions/tips/tip-9-2-document-decision-criteria.md",
+      "kind": "file",
+      "bytes": 2345,
+      "sha256": "ea9a87d6fb3d71bf141c802ed60bc7a18774303fe27b8dd0d2c6ca2594628f68"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/09-architecture-decisions/tips/tip-9-3-provide-reasons-for-important-decisions.md",
+      "kind": "file",
+      "bytes": 818,
+      "sha256": "43703310e84db2480be865e4094919db4fdf7e314e3fecc473372006588026a3"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/09-architecture-decisions/tips/tip-9-4-document-decisions-as-mind-map-or-as-table.md",
+      "kind": "file",
+      "bytes": 1185,
+      "sha256": "fdcc8020169d6b21ee5c62f1c40d87e73df918ab56ad1d80edf84e07c8680b15"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/09-architecture-decisions/tips/tip-9-5-document-decisions-as-architecture-decision-record-adr.md",
+      "kind": "file",
+      "bytes": 2460,
+      "sha256": "7bbc205efa543ccf33d3fe6a902c937ef82ad4d8ff3929e5e8b36f7846817d46"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/09-architecture-decisions/tips/tip-9-6-document-rejected-alternatives.md",
+      "kind": "file",
+      "bytes": 603,
+      "sha256": "926c56bb9e879bcbee1211d72b5b6467750a0a183cb9ea4b8e7c59fcdf8fa5b0"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/09-architecture-decisions/tips/tip-9-7-document-decisions-informally-as-a-blog-rss-feed.md",
+      "kind": "file",
+      "bytes": 858,
+      "sha256": "fcfcd8dbcd47c3b5a85ccb6745790322b2832f5d2511dbdacad1d46540a7b901"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/09-architecture-decisions/tips/tip-9-8-decisions-should-have-a-timestamp.md",
+      "kind": "file",
+      "bytes": 746,
+      "sha256": "eb1cda6bb8228d2a7779d37ed77d17ab540ea71821165d12b2f7d1e90068f8c1"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/09-architecture-decisions/tips/tip-9-9-follow-the-suggestions-for-good-adrs.md",
+      "kind": "file",
+      "bytes": 1641,
+      "sha256": "5eb9ad3e999b598e993f90527789ad1ebcd6e588f4a8718aef850d7e312ac1a9"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/10-quality-requirements/README.md",
+      "kind": "file",
+      "bytes": 4327,
+      "sha256": "920d8e72eeea75e43874f4f0339f899a2b09d6150ed8999d5d5defb8eb68fa1a"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/10-quality-requirements/examples/example-quality-htmlsc-2.md",
+      "kind": "file",
+      "bytes": 1822,
+      "sha256": "f118a9bae188ac6da91fb4c729d40f4d4c5750a75921cfcc3258f2761501157e"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/10-quality-requirements/examples/example-quality-tpu-1.md",
+      "kind": "file",
+      "bytes": 3294,
+      "sha256": "37229f33c589a0cce144bea37d6ce24f52fd7c4cab0703aba6cc29d318ced32f"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/10-quality-requirements/tips/tip-10-1-keep-the-quality-goals-in-arc42-section-1-2-short.md",
+      "kind": "file",
+      "bytes": 1061,
+      "sha256": "476c0650408d33b17e45240435cd128d74035a4f76772cb7b92c22c3e63ccdee"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/10-quality-requirements/tips/tip-10-2-document-and-explain-the-specific-quality-tree-deprecated.md",
+      "kind": "file",
+      "bytes": 2268,
+      "sha256": "8184c6853d6143ea0f0b45f3be26c2949ca63e8e30eb04ec0fca0186902a71cc"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/10-quality-requirements/tips/tip-10-3-use-a-mind-map-as-quality-tree.md",
+      "kind": "file",
+      "bytes": 1074,
+      "sha256": "7fae766c97e7637f0fe7afa3c5a25fd98a82628da3b5ae6fe6fa74e779fc53f6"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/10-quality-requirements/tips/tip-10-4-use-the-quality-tree-as-checklist.md",
+      "kind": "file",
+      "bytes": 1797,
+      "sha256": "47fbb1746f8822eb7c3712d88764570ce24bbdacd22ce92c5a278379a2ddeaf5"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/10-quality-requirements/tips/tip-10-5-consider-usage-or-application-quality-scenarios.md",
+      "kind": "file",
+      "bytes": 1284,
+      "sha256": "6384effe1fd5eca633f7d74718cf82056642d672d019b9f98f7d5b1acfa11ce1"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/10-quality-requirements/tips/tip-10-6-consider-change-quality-scenarios.md",
+      "kind": "file",
+      "bytes": 1435,
+      "sha256": "1c36c648e696e672e03ea7aec5337a1b04e4d23cd03a3438262eef680fd22a59"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/10-quality-requirements/tips/tip-10-7-consider-fault-error-failure-quality-scenarios.md",
+      "kind": "file",
+      "bytes": 1246,
+      "sha256": "d43630e386901f17149d6403cb65d0e00760ab4e9a38ea4f02be52c35539da78"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/10-quality-requirements/tips/tip-10-8-use-quality-scenarios-for-architecture-analysis-or-evaluation.md",
+      "kind": "file",
+      "bytes": 1232,
+      "sha256": "d8bc330a2ca1ee4806e9bb8f5558f7877bf6723671891771bdabf8ff35b02d6b"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/11-risks-and-technical-debt/README.md",
+      "kind": "file",
+      "bytes": 3728,
+      "sha256": "9ee49a2fd89941a99d1d41a2772f121ca1491783223e10da70698e2fdd996ef7"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/11-risks-and-technical-debt/examples/example-risk-htmlsc-1.md",
+      "kind": "file",
+      "bytes": 1981,
+      "sha256": "4995869fa1ba80331295f36b46720d32c938213f051c3a43e133d8635c6945d7"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/11-risks-and-technical-debt/examples/example-risk-tpu-1.md",
+      "kind": "file",
+      "bytes": 2520,
+      "sha256": "e7d21af28cc7f91352828ef7f380b02ea43aba7bcc638a7ea41ba64f5330024a"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/11-risks-and-technical-debt/tips/tip-11-1-search-for-problems-and-risks-with-different-stakeholders.md",
+      "kind": "file",
+      "bytes": 1054,
+      "sha256": "bd585a969468e3d1460411ee53e048d0fbd7ceba4db77eca9f702643af6b93f1"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/11-risks-and-technical-debt/tips/tip-11-2-analyze-external-interfaces-for-problems-and-risks.md",
+      "kind": "file",
+      "bytes": 924,
+      "sha256": "d714e2bb8d4279fbb2e63777bb57a54919ab3e03c6c74b8bb7e481b2e5da6319"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/11-risks-and-technical-debt/tips/tip-11-3-identify-problems-or-risks-by-qualitative-evaluation.md",
+      "kind": "file",
+      "bytes": 772,
+      "sha256": "d0fe378c4e78345ef44cd5d790d3a657322b324d3ca545c3c401cf412e56efbb"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/11-risks-and-technical-debt/tips/tip-11-4-analyze-processes-for-problems-and-risks.md",
+      "kind": "file",
+      "bytes": 1039,
+      "sha256": "41988dbbfecaef073717c977cf2b2f861e1d075a29acd1687045febab8c09d39"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/11-risks-and-technical-debt/tips/tip-11-5-analyze-data-or-data-structures-for-problems-and-risks.md",
+      "kind": "file",
+      "bytes": 700,
+      "sha256": "843f235124d4b14c42e77f1e5d0e5510848643ba33031c3cb5d7154f93357aa7"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/11-risks-and-technical-debt/tips/tip-11-6-analyze-source-code-for-problems-and-risks.md",
+      "kind": "file",
+      "bytes": 750,
+      "sha256": "9d4458428650bdf2c513c8cffd74da335ec4d434ac96b8e5961dd9e77ada727e"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/12-glossary/README.md",
+      "kind": "file",
+      "bytes": 3457,
+      "sha256": "e4bd1ff3bcd0b2fd2b5c2d2cbedb75a99f6032b10f2aa38312227f5221267df5"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/12-glossary/examples/example-glossary-1.md",
+      "kind": "file",
+      "bytes": 1555,
+      "sha256": "31ee8d9cfd21927ad90801cf9a56c649b8093cb02dcf8d4d363d4cfde44d1168"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/12-glossary/tips/tip-12-1-take-the-glossary-seriously.md",
+      "kind": "file",
+      "bytes": 732,
+      "sha256": "4c792c9774a77498810681a2ff524c7100859db32e2bc66573ab057b629a3676"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/12-glossary/tips/tip-12-2-document-the-glossary-as-a-table.md",
+      "kind": "file",
+      "bytes": 1018,
+      "sha256": "f2edf78e46944bb61ea1e8b487df5f2e565e46d476793e54a929d650d2aa9af1"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/12-glossary/tips/tip-12-3-amend-the-glossary-by-a-graphical-model.md",
+      "kind": "file",
+      "bytes": 982,
+      "sha256": "6b053e874045e949eef02d86538f70ccc4606fe2d8b9821e26c4f92b6e22a293"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/12-glossary/tips/tip-12-4-include-translations-in-the-glossary.md",
+      "kind": "file",
+      "bytes": 1218,
+      "sha256": "0dc43ce5e43d7da4549a1141815c3476a946a9a9f10a9f5e8968301b25d2d616"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/12-glossary/tips/tip-12-5-keep-the-glossary-compact-avoid-trivia.md",
+      "kind": "file",
+      "bytes": 958,
+      "sha256": "49e0a57d1cec001336025e5b1c9647647d573a6b51da4b33cd7ec702da847863"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/12-glossary/tips/tip-12-6-make-your-product-owner-or-project-manager-responsible-for-the-glossary.md",
+      "kind": "file",
+      "bytes": 716,
+      "sha256": "66caaff2dde157c030b7d34b09dceb5c380494afcccb394fcaab022abf502831"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/ARC42-LICENSE",
+      "kind": "file",
+      "bytes": 849,
+      "sha256": "a09c4bc9bb4b357fb6d4f14f7181dfdf20f837f62e96b03f35403c6115a115bd"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/README.md",
+      "kind": "file",
+      "bytes": 3445,
+      "sha256": "02c7bd426d4764ec7769a151f750512364a9b998261d47a83f2e90f852a2c5cb"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/arc42/SOURCES.md",
+      "kind": "file",
+      "bytes": 64414,
+      "sha256": "80f9fbd1a7f2ed38795b1b811de5c1e7f3a4fc7960b9f9ba0ffaef3eb6bcfd1f"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/diagrams/README.md",
+      "kind": "file",
+      "bytes": 2776,
+      "sha256": "af91a18b644df4907609af96284d02ce45f635134823f2ef60c4bcd9b6c0d259"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/diagrams/examples/architecture.json",
+      "kind": "file",
+      "bytes": 2473,
+      "sha256": "68cc92a2667c7a60f15eca6a88d90a7819d562553340fab821026ec0fe71ab96"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/diagrams/examples/class.json",
+      "kind": "file",
+      "bytes": 2149,
+      "sha256": "adc5d730e6144aba5cf33711b5a004e8faef140f202f831a4a1c2582f455e6bb"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/diagrams/examples/dataflow.json",
+      "kind": "file",
+      "bytes": 2016,
+      "sha256": "46edf8d9a9e1455a8cc06154dc37e9f8de1c13ab519d5c27a405dcfd14fbd0aa"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/diagrams/examples/erd.json",
+      "kind": "file",
+      "bytes": 2379,
+      "sha256": "c773976451283c64cfbaa70154d140c29b4e078d92da5bef2ab6d773d1997662"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/diagrams/examples/lifecycle.json",
+      "kind": "file",
+      "bytes": 1955,
+      "sha256": "3299d54c8643a3e8b66c7163400c611a17ab2dcf4cbdb3de58ee2d302d3671fc"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/diagrams/examples/sequence.json",
+      "kind": "file",
+      "bytes": 2449,
+      "sha256": "f6275f21e130a51e9d59f86bc40bac86a23a4812e5463a6b68e71fd96d60f7fe"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/diagrams/examples/timeline.json",
+      "kind": "file",
+      "bytes": 1454,
+      "sha256": "023bf32af6d57b0d4b9a64548360f4fdc5f0472460507c5d17c3a1d660ea68da"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/diagrams/examples/tree.json",
+      "kind": "file",
+      "bytes": 1332,
+      "sha256": "422388189a627bbd5501e0e10fdce7e0e7e24e6cd3ef4b663bc504ad33fc0f03"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/diagrams/examples/waterfall.json",
+      "kind": "file",
+      "bytes": 1459,
+      "sha256": "15ee379c9bb3864d22087a04475eb51efbb1d874d709e18e2669205fa003d7f8"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/diagrams/examples/workflow.json",
+      "kind": "file",
+      "bytes": 2969,
+      "sha256": "f70269356dafd2c93b17cc3c7db4dd7a4c5a897343f7bcd80f3d8e1d0e0a4f5b"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/tasks/README.md",
+      "kind": "file",
+      "bytes": 684,
+      "sha256": "7c37cb19fa8304c00c56148c60da1e23038f9d679efa54c3331ea40b3659413a"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/tasks/citations-and-validation.md",
+      "kind": "file",
+      "bytes": 2825,
+      "sha256": "f9c6a9988d164a9852d788c720a4c865e8c4fe4b14601fcb32e76aed720a2c3d"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/tasks/evidence-and-context.md",
+      "kind": "file",
+      "bytes": 2369,
+      "sha256": "4452168b62db296e82dd18fc8abda12ab5406432cb36e05c9221e7f7bec8f92d"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/tasks/proposal-and-review.md",
+      "kind": "file",
+      "bytes": 1535,
+      "sha256": "641a3fe0e127c0ccb45c757622fa8151adb8b1a15a720c5fc06a868c6cad2f5b"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-architecture/references/tasks/upgrade-and-recovery.md",
+      "kind": "file",
+      "bytes": 1709,
+      "sha256": "cf674bf976e088c042b54f7ab6dbbfb05f624af583f82d171fa8219a5573221f"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-c4/SKILL.md",
+      "kind": "file",
+      "bytes": 1694,
+      "sha256": "b4b93a53132c7c51deb1de4889eea239dd9371094cdaea45ed525b4bfb3fe3e4"
+    },
+    {
+      "path": "assets/capabilities/skills/arc-docs-sync/SKILL.md",
+      "kind": "file",
+      "bytes": 2046,
+      "sha256": "3060c6216de821b8fa3daf5b917fd0e8689d3f96b458d3e82e041db6b819bb57"
+    },
+    {
+      "path": "package.json",
+      "kind": "file",
+      "bytes": 2119,
+      "sha256": "d0f3eb3b7ff47951e4e7f5a9a2d44c6775d776e37880a2f5cd9aead8d6cb558a"
+    },
+    {
+      "path": "src/arc42-site/LICENSE",
+      "kind": "file",
+      "bytes": 1072,
+      "sha256": "6b4be7579cb4f05ebed899c47dd013fc941749176b5672e2b546903453c3e497"
+    },
+    {
+      "path": "src/arc42-site/NOTICE.md",
+      "kind": "file",
+      "bytes": 406,
+      "sha256": "122b051c1cdeb5b9233477828e105368fbaa600824ab28d499a22469da5e7e8e"
+    },
+    {
+      "path": "src/arc42-site/README.md",
+      "kind": "file",
+      "bytes": 488,
+      "sha256": "bfa4de1dcee0143e9ebb516a7ca92f04b17bf243db03c451e8e4edda6b0ab2e4"
+    },
+    {
+      "path": "src/arc42-site/arcshape-lockup.webp",
+      "kind": "file",
+      "bytes": 108788,
+      "sha256": "07da4fa6ccfcb693a41a3fba31a8813718d21cbdb2935167789f4f3dcceab413"
+    },
+    {
+      "path": "src/arc42-site/browser-options.mjs",
+      "kind": "file",
+      "bytes": 362,
+      "sha256": "a7db192ccf25909e5865f05b148c758d936e0af6ecf6a0b8481c30c59d719f8d"
+    },
+    {
+      "path": "src/arc42-site/bundle-format.mjs",
+      "kind": "file",
+      "bytes": 1028,
+      "sha256": "c25d3be745dd739b2a73ed1bf5d3c3918867e0d4aaa091c646db6ce25afcdb6d"
+    },
+    {
+      "path": "src/arc42-site/capture-evidence.mjs",
+      "kind": "file",
+      "bytes": 4826,
+      "sha256": "4fb5b4b3eb65bd3be694f24d566d8d98ab4477360aef17a6eaae98578e97d5d0"
+    },
+    {
+      "path": "src/arc42-site/export-projection.mjs",
+      "kind": "file",
+      "bytes": 12050,
+      "sha256": "047509db43334768cc88312ee4fca38d9df220f6f63e31bff370bca9550ea7fe"
+    },
+    {
+      "path": "src/arc42-site/generate.mjs",
+      "kind": "file",
+      "bytes": 33702,
+      "sha256": "ea4f80b0a2173098ce34b91cdcc21df731c625226f73bb9e7ad25824f761e5ee"
+    },
+    {
+      "path": "src/arc42-site/loadDocs.mjs",
+      "kind": "file",
+      "bytes": 21024,
+      "sha256": "88a6f85f9af58a95a5240a4498e62de45ba42ce12532ac3c36496274925a2a41"
+    },
+    {
+      "path": "src/arc42-site/mermaid-native.mjs",
+      "kind": "file",
+      "bytes": 9448,
+      "sha256": "a05f4dc2f719c8df679515b83d9b21e9452feff0bf28c67f18ccb930d8f1095b"
+    },
+    {
+      "path": "src/arc42-site/mermaid-parser.mjs",
+      "kind": "file",
+      "bytes": 1471,
+      "sha256": "580472843ba3191fa98c544382350e3055f19e555e9c0112069e288ae30f582e"
+    },
+    {
+      "path": "src/arc42-site/native-diagrams.mjs",
+      "kind": "file",
+      "bytes": 9589,
+      "sha256": "538083f02af40162b6774378299838a669d51a1dfe61dc3bc9eb3b10f886ab48"
+    },
+    {
+      "path": "src/arc42-site/native-mermaid.mjs",
+      "kind": "file",
+      "bytes": 8221,
+      "sha256": "187250ebce8f6b0e7c914634fbc1acfbd47146daf959c029108b015d76a38636"
+    },
+    {
+      "path": "src/arc42-site/native-png.mjs",
+      "kind": "file",
+      "bytes": 4048,
+      "sha256": "90a3b5da32a0dd68f117b4ce69e8f1d8cec44e6ceabb5b2df198dbd9f24ffb6a"
+    },
+    {
+      "path": "src/arc42-site/native-previews.mjs",
+      "kind": "file",
+      "bytes": 10992,
+      "sha256": "f3b7d23a6b0fc1dbcf5ff4c17f7424fb5336268484de5762f6cf239d6de60eeb"
+    },
+    {
+      "path": "src/arc42-site/native-viewer.mjs",
+      "kind": "file",
+      "bytes": 14885,
+      "sha256": "06a2cf0575cec5eb2b8ad6a7953d9c53cde377b6f0f8c0e2dcfad17a7899b26b"
+    },
+    {
+      "path": "src/arc42-site/prepare-diagrams.mjs",
+      "kind": "file",
+      "bytes": 1536,
+      "sha256": "45b3f61d5ca791309fb54262cdba7227473311d6f896ed800c4df3ab562c717a"
+    },
+    {
+      "path": "src/arc42-site/publication.mjs",
+      "kind": "file",
+      "bytes": 12690,
+      "sha256": "43c6e66c6fb0f1f383dd77ec682b85ba21698390d10c8b9d5f3edaba3b41add3"
+    },
+    {
+      "path": "src/arc42-site/publish-directory.mjs",
+      "kind": "file",
+      "bytes": 4183,
+      "sha256": "37e574adb98bfa7345ecf2e55441ab4cc12534b9f75ad203054f822e9c664199"
+    },
+    {
+      "path": "src/arc42-site/render.mjs",
+      "kind": "file",
+      "bytes": 19179,
+      "sha256": "ce3fcb4bdbbedfa0638af074ec8e4284478fca040a9edfbdb02386a8a9f921f1"
+    },
+    {
+      "path": "src/arc42-site/shell.mjs",
+      "kind": "file",
+      "bytes": 191377,
+      "sha256": "b2c46ab8a4a7cc6c09a453a43f4a598caf24c7b09479e6925fea66607c93bf65"
+    },
+    {
+      "path": "src/arc42-site/validate-diagrams.mjs",
+      "kind": "file",
+      "bytes": 965,
+      "sha256": "a8a186fb43062d5d2df013f8a8af089f5f2b2fcef33917075080e6bd70f46c60"
+    },
+    {
+      "path": "src/architecture-artifacts/citations/cli.mjs",
+      "kind": "file",
+      "bytes": 5188,
+      "sha256": "8465f5081195c47a611f03140a8d4a1af295f586db21ac6b264be7964c6b1873"
+    },
+    {
+      "path": "src/architecture-artifacts/citations/create.mjs",
+      "kind": "file",
+      "bytes": 8821,
+      "sha256": "0fa0862124d2ec12befdfe19095ea934a425a1916d684d9a1f9efc0b6cc325c9"
+    },
+    {
+      "path": "src/architecture-artifacts/citations/digest-v1.mjs",
+      "kind": "file",
+      "bytes": 1246,
+      "sha256": "ff65374b727ffe8776707c42b2b83715b0a446aa2e52e1e72fc269dc4330ab9f"
+    },
+    {
+      "path": "src/architecture-artifacts/citations/index.mjs",
+      "kind": "file",
+      "bytes": 330,
+      "sha256": "5e34f9559c497dd851b0b5c046fe031dc9926247fabb7a16b63590da7d9216e4"
+    },
+    {
+      "path": "src/architecture-artifacts/citations/parser.mjs",
+      "kind": "file",
+      "bytes": 19497,
+      "sha256": "efa60b8df2439c92e55d297f89ec5173fa29ba7f9c16272a7ecd761d3fffbc32"
+    },
+    {
+      "path": "src/architecture-artifacts/citations/verify.mjs",
+      "kind": "file",
+      "bytes": 22038,
+      "sha256": "0b8a15d9477dd88013c847484909f8a20d5ec73a8340b5be4c7cd9e21b03e674"
+    },
+    {
+      "path": "src/architecture-artifacts/evidence/digest.mjs",
+      "kind": "file",
+      "bytes": 553,
+      "sha256": "fa4455f55a2335d6d5c90bcfa49968543a031cd77698ec106fb721ca6755b07e"
+    },
+    {
+      "path": "src/architecture-artifacts/graph-core.mjs",
+      "kind": "file",
+      "bytes": 96477,
+      "sha256": "2a480c2f711e7393756319b240d654738f38d84ae1817bf6a150b99b341dc623"
+    },
+    {
+      "path": "src/architecture-artifacts/graph.mjs",
+      "kind": "file",
+      "bytes": 361,
+      "sha256": "1ef79347e04d386c6f2d7259b808d1a7e545a81dd2fd911af4d0c141e3a1d5ae"
+    },
+    {
+      "path": "src/architecture-artifacts/history.mjs",
+      "kind": "file",
+      "bytes": 15984,
+      "sha256": "f05ea1e0600f92f09761daad994c8f379f86715384ae3a75a3bdf161a321d1be"
+    },
+    {
+      "path": "src/architecture-artifacts/index.mjs",
+      "kind": "file",
+      "bytes": 34960,
+      "sha256": "36e47c1bb7263c73f604ba98eff2ab7554fa359a3312868a4875ea6767d005da"
+    },
+    {
+      "path": "src/architecture-artifacts/queries.mjs",
+      "kind": "file",
+      "bytes": 117651,
+      "sha256": "33476a93f594ccf96868cd838b6e2660d6ec3edfc3006d20312796f351132974"
+    },
+    {
+      "path": "src/architecture-artifacts/registry.mjs",
+      "kind": "file",
+      "bytes": 8994,
+      "sha256": "aeac19bc3d4206439a58938973899c61b7e1c2c098900b8569e434fcdb1b4bcc"
+    },
+    {
+      "path": "src/architecture-artifacts/schemas/v1/artifact.schema.json",
+      "kind": "file",
+      "bytes": 73170,
+      "sha256": "1759cf222225bfcf381e2cdd4f702ce6faa4fdfcac93f425c469acc3a4517293"
+    },
+    {
+      "path": "src/architecture-artifacts/schemas/v1/project.schema.cjs",
+      "kind": "file",
+      "bytes": 10889,
+      "sha256": "f5c75b88d2165a6a93ddf7927d8c5126bce0596d7614b2e2b66de89221a4e47c"
+    },
+    {
+      "path": "src/architecture-artifacts/schemas/v1/project.schema.json",
+      "kind": "file",
+      "bytes": 1384,
+      "sha256": "4311f21d78826c94afca5d090fc47c9052c009b3da736590137190131ea98338"
+    },
+    {
+      "path": "src/architecture-artifacts/source-exclusions.mjs",
+      "kind": "file",
+      "bytes": 2882,
+      "sha256": "19f6dd03b901c6772bc9141a152a6d858168ec1d572b08dffcc1cb7b2d1dc672"
+    },
+    {
+      "path": "src/architecture-artifacts/verified-source-capture.mjs",
+      "kind": "file",
+      "bytes": 2756,
+      "sha256": "b73856a1cf23cd621e5a723346e61be28a063d14008f04acfd70367ed734cf38"
+    },
+    {
+      "path": "src/bin/agents/commands.mjs",
+      "kind": "file",
+      "bytes": 9126,
+      "sha256": "afaaa9b651e383719cbeadc843390c835fed8325f6fc45d88aa1897f5f7f7d2d"
+    },
+    {
+      "path": "src/bin/agents/detect.mjs",
+      "kind": "file",
+      "bytes": 2035,
+      "sha256": "cf4cd8bab5eea77c3d4b3e9d1bef6fd2c1575d53b890e1f3ae4ac8f6a6adc33e"
+    },
+    {
+      "path": "src/bin/agents/lifecycle.mjs",
+      "kind": "file",
+      "bytes": 16134,
+      "sha256": "210b5642dfc6facb45c3fdadae0cc464619f7fa307d1a4abb5669dc5de1b302c"
+    },
+    {
+      "path": "src/bin/agents/registry.mjs",
+      "kind": "file",
+      "bytes": 857,
+      "sha256": "09fe95a6f9572702395b6956be54b802f2416429e3c266e368978f9cfe72485a"
+    },
+    {
+      "path": "src/bin/arcshape.mjs",
+      "kind": "file",
+      "bytes": 6497,
+      "sha256": "1874d64688cf3857b9e1d10d0b9cba53c337608101eff7d406479a25b89067f9"
+    },
+    {
+      "path": "src/bin/confluence-pages.mjs",
+      "kind": "file",
+      "bytes": 21142,
+      "sha256": "af12399a5fbb047f161173c83d49b411e4455fb992ae32f02348e72e1d79cf57"
+    },
+    {
+      "path": "src/bin/confluence.mjs",
+      "kind": "file",
+      "bytes": 10837,
+      "sha256": "9db002cc993c43387280cf9edcfd7db98057d9210740061d0b1c5aa7eeb1a44b"
+    },
+    {
+      "path": "src/bin/export-provenance.mjs",
+      "kind": "file",
+      "bytes": 3011,
+      "sha256": "99c4bb946a765a1f59a10b7064707963773f1d24892d34b361992357fb57f03c"
+    },
+    {
+      "path": "src/bin/init.mjs",
+      "kind": "file",
+      "bytes": 8107,
+      "sha256": "49846ef1a83634c724575c3a6efc82f8d9d3a2f97bce17a1b3f5ff80543c322c"
+    },
+    {
+      "path": "src/bin/product-citations.mjs",
+      "kind": "file",
+      "bytes": 1208,
+      "sha256": "954cbeb7025e8371723a4d37f3c6921a441771a9d494e27908141fc9c7f402bd"
+    },
+    {
+      "path": "src/bin/session.mjs",
+      "kind": "file",
+      "bytes": 23713,
+      "sha256": "8604e41ed7491a4438d27fe12963e4a19eff138902cb63760320fd0a1f9c1ad8"
+    },
+    {
+      "path": "src/bin/site.mjs",
+      "kind": "file",
+      "bytes": 4400,
+      "sha256": "98af1c65fc832cc8761ff7c548a8cd591b76c0b8a49b0cf066fdd8b333649429"
+    },
+    {
+      "path": "src/bin/sync.mjs",
+      "kind": "file",
+      "bytes": 28999,
+      "sha256": "0e2f65165be06da444e70e680764acac60dce80be13b91182498409a163cb72d"
+    },
+    {
+      "path": "src/bin/upgrade.mjs",
+      "kind": "file",
+      "bytes": 72239,
+      "sha256": "87d9df25efd48c0d32255ee3591818390b246952ca3fb9c07c24e28ab5c28f64"
+    },
+    {
+      "path": "src/bin/validate-links.mjs",
+      "kind": "file",
+      "bytes": 3132,
+      "sha256": "4b848af8a001be10a77711b83bf1932d2cef68a788e4cada9e5826721f663c82"
+    },
+    {
+      "path": "src/bin/validate.mjs",
+      "kind": "file",
+      "bytes": 36729,
+      "sha256": "4f46ca4ed44d6a9719c0ebe6cc5bbb282050165283dc9824830ce49b434883f4"
+    },
+    {
+      "path": "src/product-provider-v1.mjs",
+      "kind": "file",
+      "bytes": 25123,
+      "sha256": "3ae45ea9a9c88c9148d38862a9e8dd334f5628e1eb0aacd01013feccb8afac01"
+    },
+    {
+      "path": "src/templates/architecture/README.md",
+      "kind": "file",
+      "bytes": 457,
+      "sha256": "b71307cf9f8398fbcdd4d154dc7233abf43e1064215730566164541cc19b23d6"
+    },
+    {
+      "path": "src/templates/architecture/adoption.md",
+      "kind": "file",
+      "bytes": 994,
+      "sha256": "34ca6b718f749bc6b1994c2646e1ed298cc1d407d2e93cdec1629e5be94110bb"
+    },
+    {
+      "path": "src/templates/architecture/arc42-sections.md",
+      "kind": "file",
+      "bytes": 1612,
+      "sha256": "6a1c1cc683f9feb2c80a0aba108dd42bd0dfeb0f8a40380b7e25b9424141dbf2"
+    },
+    {
+      "path": "src/templates/architecture/catalog.md",
+      "kind": "file",
+      "bytes": 1564,
+      "sha256": "3fad5a18e6dd1691e208b0dd8db9b7f9b46129c0eb2d255e1ef686bd5dd32791"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/README.md",
+      "kind": "file",
+      "bytes": 1291,
+      "sha256": "f44de803b53b130817354a56ec58f1f1e663383697a1e3d01d8b754a311961f3"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/ADR-0000.md",
+      "kind": "file",
+      "bytes": 895,
+      "sha256": "95303f32797ecfa7986c9c4fa1fb6d7914565f7f87997f6283801ba87b8b3884"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/ADR-0001.md",
+      "kind": "file",
+      "bytes": 1116,
+      "sha256": "81148bd44b9ab53595adc78c6d232721e2bb14565b578280e5ee714106b4fd31"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/ADR-0002.md",
+      "kind": "file",
+      "bytes": 1003,
+      "sha256": "2c06429887e84f1e0a86cef5150a91eb370f6dfe0aac53e79659802f5e319103"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/BLK-platform.md",
+      "kind": "file",
+      "bytes": 846,
+      "sha256": "e8ecdc31000bc46b27920770ea88e41a55160f84f977c0049cd7f88208632604"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/BLK-reservation.md",
+      "kind": "file",
+      "bytes": 1119,
+      "sha256": "24c053dca19d3b5fe8b019db6bbba9b3fbb1ca13524c689e6324022339b7b11f"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/CONCEPT-analytics.md",
+      "kind": "file",
+      "bytes": 892,
+      "sha256": "841c11a2c4e8842aa184d280055d9c64cb4910bda1684b50976e975f14778c44"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/CONCEPT-idempotency.md",
+      "kind": "file",
+      "bytes": 998,
+      "sha256": "a35fb5e2184c9a5a5188f132c184b1cb5bcd86549806266b102f1978aabc4e49"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/CONN-reservation.md",
+      "kind": "file",
+      "bytes": 980,
+      "sha256": "6700f609120d9147645810ba5a9e9f731046131ad540b3a5039e4722c2e2cf00"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/CONSTRAINT-idempotency.md",
+      "kind": "file",
+      "bytes": 888,
+      "sha256": "07b87d56685084ed5ffa7e3046fa45258d5b2606258d05e3ec65c90839bae5b5"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/CTX-reservation.md",
+      "kind": "file",
+      "bytes": 962,
+      "sha256": "9a02c3ee4ee6055a9fc48c0c64ce823e29f197e67c66c89741dce530d7d5f481"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/DEBT-retry-window.md",
+      "kind": "file",
+      "bytes": 1018,
+      "sha256": "7a56840b49e334f6610293e784b438dab7156425570d6ae3f48524d7f6f80549"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/DEP-reservation.md",
+      "kind": "file",
+      "bytes": 843,
+      "sha256": "8c1d3c74da0594e8497f44dbd399f7c3b4696a2e32088f02ba80fcbd07e43fc0"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/ENV-production.md",
+      "kind": "file",
+      "bytes": 821,
+      "sha256": "316d3f8d0429aa4d1f19234de3766179907a3a45094005ea610c04233efd2825"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/IF-RESERVE.md",
+      "kind": "file",
+      "bytes": 1230,
+      "sha256": "919b71141905dc6daf7b2cd45e4a2b9098da22020bc93397f77d3ee8f3b5347e"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/NODE-app.md",
+      "kind": "file",
+      "bytes": 771,
+      "sha256": "bcdf4e37510edbfa078964634e1ab9dc264a1dac72881f3a6dddd2b12f1cb230"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/PTN-client.md",
+      "kind": "file",
+      "bytes": 823,
+      "sha256": "86d5a1d7499157be3655ad7755a1179d6ce3b24e9976a1b32522b25af7bf1f96"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/QSC-reservation.md",
+      "kind": "file",
+      "bytes": 1198,
+      "sha256": "a2d853eeb53223ac68dd4197bf8494a4a73e9d75b5c31b3211e01eb7b11a7a3e"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/RISK-reservation.md",
+      "kind": "file",
+      "bytes": 1111,
+      "sha256": "62660afda4e6ce659ab2049de1fd97a4d7c8cc577be6036b1dbf4cffe9102dc3"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/RUN-retry.md",
+      "kind": "file",
+      "bytes": 1213,
+      "sha256": "fe8579ae814227a9393a962b4b9848176b2e92a9a0070fe675a3a45f67473118"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/SOL-idempotency.md",
+      "kind": "file",
+      "bytes": 952,
+      "sha256": "2b394960c1cfdd32ad41087bfc9720c94e0b66a767c3830189652ac4079efe83"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/STK-household.md",
+      "kind": "file",
+      "bytes": 740,
+      "sha256": "70168e84c52015eb0337954df42854e5b8d140f7aef335721ec540ffe4af01fa"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/TERM-idempotency.md",
+      "kind": "file",
+      "bytes": 879,
+      "sha256": "7674c8b39ea0b301b35611cdc63be40890db60fc9fc15dad6cc9e8f4f4941df5"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/VIEW-deployment.md",
+      "kind": "file",
+      "bytes": 873,
+      "sha256": "6098d5f6cd9b807115273388cf133147f1309aa135737fec2d2a32e7df3bc4fa"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/VIEW-runtime.md",
+      "kind": "file",
+      "bytes": 841,
+      "sha256": "2dc047cd803e2023965ef23b709a747b6320f9cade1ac7adcc42ee0b8f210001"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/VIEW-structure.md",
+      "kind": "file",
+      "bytes": 926,
+      "sha256": "5423c8aa90f6688ad5cf17c57226f658427eeaa6c6d7022c24546473e2a4c9c3"
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/expected-relations.json",
+      "kind": "file",
+      "bytes": 5158,
+      "sha256": "e972a516c29b9ee3a555e1727c4fc517cb549b50af425f5344d1ba1b542c7b4b"
+    },
+    {
+      "path": "src/templates/architecture/families/architecture-decision.md",
+      "kind": "file",
+      "bytes": 946,
+      "sha256": "7b3e58f6c42fed0311c20c28a0596b96e01e614ca00844fd57962b814efbb2c7"
+    },
+    {
+      "path": "src/templates/architecture/families/architecture-view.md",
+      "kind": "file",
+      "bytes": 1821,
+      "sha256": "ce5e70e8922cb7a58063d2d03460f34449fac5eb15dde11cb6ed5f08fa86af95"
+    },
+    {
+      "path": "src/templates/architecture/families/building-block.md",
+      "kind": "file",
+      "bytes": 990,
+      "sha256": "9fe66043aeb2411610a2616c5d98eae3f9f927ccfad6a4a62a81a20ec52adce4"
+    },
+    {
+      "path": "src/templates/architecture/families/connection.md",
+      "kind": "file",
+      "bytes": 1040,
+      "sha256": "48183d011376fb42dc03b54b18ca104a6a3c94d79226fe67d9468fa87cb0eebc"
+    },
+    {
+      "path": "src/templates/architecture/families/constraint.md",
+      "kind": "file",
+      "bytes": 921,
+      "sha256": "9ec5e25de7730d57a4423d8086de630963551fa83b55218fc76b205a3bc2a4d8"
+    },
+    {
+      "path": "src/templates/architecture/families/context-definition.md",
+      "kind": "file",
+      "bytes": 1017,
+      "sha256": "632ed1d76d8791a58bb3244d03a65f6c41ffab1771500d7ed24fe980679ccf97"
+    },
+    {
+      "path": "src/templates/architecture/families/crosscutting-concept.md",
+      "kind": "file",
+      "bytes": 977,
+      "sha256": "1f246c31ed18d506ff6e998c7ca1ba79a36ae33ff96dba89e3388eba8ae67525"
+    },
+    {
+      "path": "src/templates/architecture/families/deployment-environment.md",
+      "kind": "file",
+      "bytes": 920,
+      "sha256": "4c7d57d4efed317f1bc7fb12cbc2a671807b16ec704bbdcb1104949b3d5c3343"
+    },
+    {
+      "path": "src/templates/architecture/families/deployment.md",
+      "kind": "file",
+      "bytes": 952,
+      "sha256": "a08f0f5adc7fb27eb387d2d9e3e190603bd62247f16977ac48e9a63ecf726db2"
+    },
+    {
+      "path": "src/templates/architecture/families/infrastructure-node.md",
+      "kind": "file",
+      "bytes": 894,
+      "sha256": "140ef28a755a121eeb271007d44b4cea7927527aff12054935d0bc65ebdad0e1"
+    },
+    {
+      "path": "src/templates/architecture/families/interface.md",
+      "kind": "file",
+      "bytes": 1004,
+      "sha256": "34ba8a63aa7988851cd78a58f41ce47a751ce039edd02d5271a5f6d42a326a01"
+    },
+    {
+      "path": "src/templates/architecture/families/participant.md",
+      "kind": "file",
+      "bytes": 905,
+      "sha256": "a6aa1a67700857da8e72674c891b31b58b214270a579c9e43fdaa3be278d34ee"
+    },
+    {
+      "path": "src/templates/architecture/families/quality-scenario.md",
+      "kind": "file",
+      "bytes": 990,
+      "sha256": "413f8b457bed996617b7f9efa3ac5bb4ecb9a43947b83dee9f33f25e3a35d66a"
+    },
+    {
+      "path": "src/templates/architecture/families/risk.md",
+      "kind": "file",
+      "bytes": 891,
+      "sha256": "909dfaa1d7eef8b1fa5712a2454b1a77cd632415732f4931bd4d012d73b354c3"
+    },
+    {
+      "path": "src/templates/architecture/families/runtime-scenario.md",
+      "kind": "file",
+      "bytes": 1027,
+      "sha256": "78f13603a1badbd0b8db93ee7e3d94496f3ef3a5aceb545f7c19bd898737e3ae"
+    },
+    {
+      "path": "src/templates/architecture/families/solution-approach.md",
+      "kind": "file",
+      "bytes": 926,
+      "sha256": "ce968452cfa021f2b07c44b5ebfdcf35212b2b4a51c483c84be627afe8b441f1"
+    },
+    {
+      "path": "src/templates/architecture/families/stakeholder.md",
+      "kind": "file",
+      "bytes": 886,
+      "sha256": "3b0b216d4582b0391c53e08ad63d5957a635ce3f4e01e4ceebfd0a76a2ff0d7d"
+    },
+    {
+      "path": "src/templates/architecture/families/technical-debt.md",
+      "kind": "file",
+      "bytes": 913,
+      "sha256": "1c5de3d12256ed90744edaaa43e7d3416932ca727db4e3d0fcaa7c3e93e313df"
+    },
+    {
+      "path": "src/templates/architecture/families/technical-term.md",
+      "kind": "file",
+      "bytes": 976,
+      "sha256": "1d15bd2a4e2f327b13ba401f4fb4ca787a0ff9b9843c0507c79709d65c448d32"
+    },
+    {
+      "path": "src/templates/architecture/guidance.mjs",
+      "kind": "file",
+      "bytes": 3050,
+      "sha256": "8bc5655cb8cb974350c32925dafd7e73ec3a758f774427737d776d8ce3a98565"
+    },
+    {
+      "path": "src/templates/architecture/metadata.md",
+      "kind": "file",
+      "bytes": 1190,
+      "sha256": "be819828ce968fcd4b0eaebee1a81dfb433cbf8f8e636002e1ca283c70fb8809"
+    },
+    {
+      "path": "src/templates/architecture/product-binding.md",
+      "kind": "file",
+      "bytes": 1986,
+      "sha256": "2e9b595f854149e875469333967cf630d60f874071d4542923df8e80dab91fce"
+    },
+    {
+      "path": "src/templates/architecture/routes.mjs",
+      "kind": "file",
+      "bytes": 368,
+      "sha256": "361473824d4e8ce67d45475c9acd79d4d9b25622b51ed9c88881baff0ba86f22"
+    }
+  ]
+}
