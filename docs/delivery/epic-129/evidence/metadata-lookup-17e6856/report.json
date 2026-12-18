@@ -1,0 +1,1373 @@
+{
+  "schema": "arcshape/local-metadata-lookup-observation-v1",
+  "diagnostic": true,
+  "qualificationEligible": false,
+  "limitations": [
+    "Shared active host; no reference-host qualification.",
+    "In-process metadata lookup only; no spawned CLI query, context or impact result.",
+    "Imported SDK before preparation timing; OS cache not flushed."
+  ],
+  "source": "17e6856c8865b5d1274b2641336e61f08626d536",
+  "runtime": {
+    "node": "v22.22.1",
+    "platform": "linux",
+    "release": "7.0.0-38-generic",
+    "arch": "x64",
+    "cpus": 20,
+    "totalMemory": 132340465664
+  },
+  "warmups": 5,
+  "timedSamples": 100,
+  "profiles": [
+    {
+      "profile": "S",
+      "operation": "metadata-lookup",
+      "requestedIds": [
+        "arcshape:A14-CONTEXT-DEFINITION-000001",
+        "arcshape:A14-ARCHITECTURE-DECISION-000129",
+        "arcshape:A14-BUILDING-BLOCK-000197",
+        "arcshape:A14-CONSTRAINT-000194",
+        "arcshape:A14-INTERFACE-000065",
+        "arcshape:A14-QUALITY-SCENARIO-000035",
+        "arcshape:A14-RISK-000131"
+      ],
+      "manifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03",
+      "generatorVersion": "1.2.0",
+      "seed": "arcshape-a14-perf-seed-v1",
+      "artifactCount": 1000,
+      "fileCount": 1202,
+      "inventorySha256": "4b95d27da3b9ef87d30213ea6634d2f3374e6048fff05e7ba48c0e2ebdacc2dd",
+      "sourceBytes": 7564087,
+      "samples": [
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.02277299999968818,
+          "outputBytes": 960,
+          "outputSha256": "4b22bdadad1affd73e8365b3e8aa67b0025aa829d21a427cea997af09511a342"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.025075999999899068,
+          "outputBytes": 903,
+          "outputSha256": "0666512c0090b12b5d0fea20d9249ad7788e90e7a98cc9cc9b6125e8f64735ea"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.0261449999998149,
+          "outputBytes": 1005,
+          "outputSha256": "57a76fce351a4e8c4fb4e25b178528de43073ac752dcf3b41871b52af4ae8eeb"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.046639000000141095,
+          "outputBytes": 983,
+          "outputSha256": "3d163baf8ab891fccf808d68c5c1ffbdc389219ac340097758afbe7f5a92d9d8"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.04530900000008842,
+          "outputBytes": 1003,
+          "outputSha256": "a6a7065ae734eae5f087b21749842cfa5f9ff63aea1ae0a5cc076f1af07ae233"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.022653999999420193,
+          "outputBytes": 923,
+          "outputSha256": "6e6c269ac134104ce9f143e580b3ec4dad265ba3a17727ed8473c7a58f4aec67"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.10999999999967258,
+          "outputBytes": 1011,
+          "outputSha256": "a61b36b02b47e233589be9e60e38600341b576f629b176ead47180e78dffff57"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.03395300000011048,
+          "outputBytes": 960,
+          "outputSha256": "4b22bdadad1affd73e8365b3e8aa67b0025aa829d21a427cea997af09511a342"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.01635100000021339,
+          "outputBytes": 903,
+          "outputSha256": "0666512c0090b12b5d0fea20d9249ad7788e90e7a98cc9cc9b6125e8f64735ea"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.015940000000227883,
+          "outputBytes": 1005,
+          "outputSha256": "57a76fce351a4e8c4fb4e25b178528de43073ac752dcf3b41871b52af4ae8eeb"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.015319000000090455,
+          "outputBytes": 983,
+          "outputSha256": "3d163baf8ab891fccf808d68c5c1ffbdc389219ac340097758afbe7f5a92d9d8"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.015075000000251748,
+          "outputBytes": 1003,
+          "outputSha256": "a6a7065ae734eae5f087b21749842cfa5f9ff63aea1ae0a5cc076f1af07ae233"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.014310999999906926,
+          "outputBytes": 923,
+          "outputSha256": "6e6c269ac134104ce9f143e580b3ec4dad265ba3a17727ed8473c7a58f4aec67"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.015363999999863154,
+          "outputBytes": 1011,
+          "outputSha256": "a61b36b02b47e233589be9e60e38600341b576f629b176ead47180e78dffff57"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.014589999999770953,
+          "outputBytes": 960,
+          "outputSha256": "4b22bdadad1affd73e8365b3e8aa67b0025aa829d21a427cea997af09511a342"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.014022999999724561,
+          "outputBytes": 903,
+          "outputSha256": "0666512c0090b12b5d0fea20d9249ad7788e90e7a98cc9cc9b6125e8f64735ea"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.014754000000721135,
+          "outputBytes": 1005,
+          "outputSha256": "57a76fce351a4e8c4fb4e25b178528de43073ac752dcf3b41871b52af4ae8eeb"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.015142000000196276,
+          "outputBytes": 983,
+          "outputSha256": "3d163baf8ab891fccf808d68c5c1ffbdc389219ac340097758afbe7f5a92d9d8"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014640999999755877,
+          "outputBytes": 1003,
+          "outputSha256": "a6a7065ae734eae5f087b21749842cfa5f9ff63aea1ae0a5cc076f1af07ae233"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.01419499999974505,
+          "outputBytes": 923,
+          "outputSha256": "6e6c269ac134104ce9f143e580b3ec4dad265ba3a17727ed8473c7a58f4aec67"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.014833000000180618,
+          "outputBytes": 1011,
+          "outputSha256": "a61b36b02b47e233589be9e60e38600341b576f629b176ead47180e78dffff57"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.01478899999983696,
+          "outputBytes": 960,
+          "outputSha256": "4b22bdadad1affd73e8365b3e8aa67b0025aa829d21a427cea997af09511a342"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.014038000000255124,
+          "outputBytes": 903,
+          "outputSha256": "0666512c0090b12b5d0fea20d9249ad7788e90e7a98cc9cc9b6125e8f64735ea"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.014749999999366992,
+          "outputBytes": 1005,
+          "outputSha256": "57a76fce351a4e8c4fb4e25b178528de43073ac752dcf3b41871b52af4ae8eeb"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014457000000220432,
+          "outputBytes": 983,
+          "outputSha256": "3d163baf8ab891fccf808d68c5c1ffbdc389219ac340097758afbe7f5a92d9d8"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014664999999695283,
+          "outputBytes": 1003,
+          "outputSha256": "a6a7065ae734eae5f087b21749842cfa5f9ff63aea1ae0a5cc076f1af07ae233"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.014442000000599364,
+          "outputBytes": 923,
+          "outputSha256": "6e6c269ac134104ce9f143e580b3ec4dad265ba3a17727ed8473c7a58f4aec67"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.01498399999945832,
+          "outputBytes": 1011,
+          "outputSha256": "a61b36b02b47e233589be9e60e38600341b576f629b176ead47180e78dffff57"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.014250000000174623,
+          "outputBytes": 960,
+          "outputSha256": "4b22bdadad1affd73e8365b3e8aa67b0025aa829d21a427cea997af09511a342"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.013914999999542488,
+          "outputBytes": 903,
+          "outputSha256": "0666512c0090b12b5d0fea20d9249ad7788e90e7a98cc9cc9b6125e8f64735ea"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.014561999999386899,
+          "outputBytes": 1005,
+          "outputSha256": "57a76fce351a4e8c4fb4e25b178528de43073ac752dcf3b41871b52af4ae8eeb"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014528999999129155,
+          "outputBytes": 983,
+          "outputSha256": "3d163baf8ab891fccf808d68c5c1ffbdc389219ac340097758afbe7f5a92d9d8"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014580000000023574,
+          "outputBytes": 1003,
+          "outputSha256": "a6a7065ae734eae5f087b21749842cfa5f9ff63aea1ae0a5cc076f1af07ae233"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.014285999999628984,
+          "outputBytes": 923,
+          "outputSha256": "6e6c269ac134104ce9f143e580b3ec4dad265ba3a17727ed8473c7a58f4aec67"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.020179000000098313,
+          "outputBytes": 1011,
+          "outputSha256": "a61b36b02b47e233589be9e60e38600341b576f629b176ead47180e78dffff57"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.014565999999831547,
+          "outputBytes": 960,
+          "outputSha256": "4b22bdadad1affd73e8365b3e8aa67b0025aa829d21a427cea997af09511a342"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.014161000000058266,
+          "outputBytes": 903,
+          "outputSha256": "0666512c0090b12b5d0fea20d9249ad7788e90e7a98cc9cc9b6125e8f64735ea"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.014797999999245803,
+          "outputBytes": 1005,
+          "outputSha256": "57a76fce351a4e8c4fb4e25b178528de43073ac752dcf3b41871b52af4ae8eeb"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.01480100000026141,
+          "outputBytes": 983,
+          "outputSha256": "3d163baf8ab891fccf808d68c5c1ffbdc389219ac340097758afbe7f5a92d9d8"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.015328999999837833,
+          "outputBytes": 1003,
+          "outputSha256": "a6a7065ae734eae5f087b21749842cfa5f9ff63aea1ae0a5cc076f1af07ae233"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.014248000000407046,
+          "outputBytes": 923,
+          "outputSha256": "6e6c269ac134104ce9f143e580b3ec4dad265ba3a17727ed8473c7a58f4aec67"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.014953999999306689,
+          "outputBytes": 1011,
+          "outputSha256": "a61b36b02b47e233589be9e60e38600341b576f629b176ead47180e78dffff57"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.014345999999932246,
+          "outputBytes": 960,
+          "outputSha256": "4b22bdadad1affd73e8365b3e8aa67b0025aa829d21a427cea997af09511a342"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.013898999999582884,
+          "outputBytes": 903,
+          "outputSha256": "0666512c0090b12b5d0fea20d9249ad7788e90e7a98cc9cc9b6125e8f64735ea"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.015289000000848318,
+          "outputBytes": 1005,
+          "outputSha256": "57a76fce351a4e8c4fb4e25b178528de43073ac752dcf3b41871b52af4ae8eeb"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.02497399999992922,
+          "outputBytes": 983,
+          "outputSha256": "3d163baf8ab891fccf808d68c5c1ffbdc389219ac340097758afbe7f5a92d9d8"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.023609999999280262,
+          "outputBytes": 1003,
+          "outputSha256": "a6a7065ae734eae5f087b21749842cfa5f9ff63aea1ae0a5cc076f1af07ae233"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.015012000000751868,
+          "outputBytes": 923,
+          "outputSha256": "6e6c269ac134104ce9f143e580b3ec4dad265ba3a17727ed8473c7a58f4aec67"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.014918999999281368,
+          "outputBytes": 1011,
+          "outputSha256": "a61b36b02b47e233589be9e60e38600341b576f629b176ead47180e78dffff57"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.014868000000205939,
+          "outputBytes": 960,
+          "outputSha256": "4b22bdadad1affd73e8365b3e8aa67b0025aa829d21a427cea997af09511a342"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.014805999999225605,
+          "outputBytes": 903,
+          "outputSha256": "0666512c0090b12b5d0fea20d9249ad7788e90e7a98cc9cc9b6125e8f64735ea"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.015559000000394008,
+          "outputBytes": 1005,
+          "outputSha256": "57a76fce351a4e8c4fb4e25b178528de43073ac752dcf3b41871b52af4ae8eeb"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.015392999999676249,
+          "outputBytes": 983,
+          "outputSha256": "3d163baf8ab891fccf808d68c5c1ffbdc389219ac340097758afbe7f5a92d9d8"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014839000000392844,
+          "outputBytes": 1003,
+          "outputSha256": "a6a7065ae734eae5f087b21749842cfa5f9ff63aea1ae0a5cc076f1af07ae233"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.014202999999724852,
+          "outputBytes": 923,
+          "outputSha256": "6e6c269ac134104ce9f143e580b3ec4dad265ba3a17727ed8473c7a58f4aec67"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.015003999999862572,
+          "outputBytes": 1011,
+          "outputSha256": "a61b36b02b47e233589be9e60e38600341b576f629b176ead47180e78dffff57"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.014962000000195985,
+          "outputBytes": 960,
+          "outputSha256": "4b22bdadad1affd73e8365b3e8aa67b0025aa829d21a427cea997af09511a342"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.014121000000159256,
+          "outputBytes": 903,
+          "outputSha256": "0666512c0090b12b5d0fea20d9249ad7788e90e7a98cc9cc9b6125e8f64735ea"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.01533000000017637,
+          "outputBytes": 1005,
+          "outputSha256": "57a76fce351a4e8c4fb4e25b178528de43073ac752dcf3b41871b52af4ae8eeb"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.015102999999726308,
+          "outputBytes": 983,
+          "outputSha256": "3d163baf8ab891fccf808d68c5c1ffbdc389219ac340097758afbe7f5a92d9d8"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.015208000000711763,
+          "outputBytes": 1003,
+          "outputSha256": "a6a7065ae734eae5f087b21749842cfa5f9ff63aea1ae0a5cc076f1af07ae233"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.014761999999791442,
+          "outputBytes": 923,
+          "outputSha256": "6e6c269ac134104ce9f143e580b3ec4dad265ba3a17727ed8473c7a58f4aec67"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.015420999999150808,
+          "outputBytes": 1011,
+          "outputSha256": "a61b36b02b47e233589be9e60e38600341b576f629b176ead47180e78dffff57"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.014290000000073633,
+          "outputBytes": 960,
+          "outputSha256": "4b22bdadad1affd73e8365b3e8aa67b0025aa829d21a427cea997af09511a342"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.013961999999992258,
+          "outputBytes": 903,
+          "outputSha256": "0666512c0090b12b5d0fea20d9249ad7788e90e7a98cc9cc9b6125e8f64735ea"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.014864000000670785,
+          "outputBytes": 1005,
+          "outputSha256": "57a76fce351a4e8c4fb4e25b178528de43073ac752dcf3b41871b52af4ae8eeb"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.01434499999959371,
+          "outputBytes": 983,
+          "outputSha256": "3d163baf8ab891fccf808d68c5c1ffbdc389219ac340097758afbe7f5a92d9d8"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014681000000564381,
+          "outputBytes": 1003,
+          "outputSha256": "a6a7065ae734eae5f087b21749842cfa5f9ff63aea1ae0a5cc076f1af07ae233"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.014213999999810767,
+          "outputBytes": 923,
+          "outputSha256": "6e6c269ac134104ce9f143e580b3ec4dad265ba3a17727ed8473c7a58f4aec67"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.014704000000165252,
+          "outputBytes": 1011,
+          "outputSha256": "a61b36b02b47e233589be9e60e38600341b576f629b176ead47180e78dffff57"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.014567000000170083,
+          "outputBytes": 960,
+          "outputSha256": "4b22bdadad1affd73e8365b3e8aa67b0025aa829d21a427cea997af09511a342"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.014025000000401633,
+          "outputBytes": 903,
+          "outputSha256": "0666512c0090b12b5d0fea20d9249ad7788e90e7a98cc9cc9b6125e8f64735ea"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.014486000000033528,
+          "outputBytes": 1005,
+          "outputSha256": "57a76fce351a4e8c4fb4e25b178528de43073ac752dcf3b41871b52af4ae8eeb"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014688000000205648,
+          "outputBytes": 983,
+          "outputSha256": "3d163baf8ab891fccf808d68c5c1ffbdc389219ac340097758afbe7f5a92d9d8"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014758000000256288,
+          "outputBytes": 1003,
+          "outputSha256": "a6a7065ae734eae5f087b21749842cfa5f9ff63aea1ae0a5cc076f1af07ae233"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.014191999999638938,
+          "outputBytes": 923,
+          "outputSha256": "6e6c269ac134104ce9f143e580b3ec4dad265ba3a17727ed8473c7a58f4aec67"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.01502399999935733,
+          "outputBytes": 1011,
+          "outputSha256": "a61b36b02b47e233589be9e60e38600341b576f629b176ead47180e78dffff57"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.01456400000006397,
+          "outputBytes": 960,
+          "outputSha256": "4b22bdadad1affd73e8365b3e8aa67b0025aa829d21a427cea997af09511a342"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.014086999999562977,
+          "outputBytes": 903,
+          "outputSha256": "0666512c0090b12b5d0fea20d9249ad7788e90e7a98cc9cc9b6125e8f64735ea"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.014543000000230677,
+          "outputBytes": 1005,
+          "outputSha256": "57a76fce351a4e8c4fb4e25b178528de43073ac752dcf3b41871b52af4ae8eeb"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014656999999715481,
+          "outputBytes": 983,
+          "outputSha256": "3d163baf8ab891fccf808d68c5c1ffbdc389219ac340097758afbe7f5a92d9d8"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014595999999983178,
+          "outputBytes": 1003,
+          "outputSha256": "a6a7065ae734eae5f087b21749842cfa5f9ff63aea1ae0a5cc076f1af07ae233"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.014137999999547901,
+          "outputBytes": 923,
+          "outputSha256": "6e6c269ac134104ce9f143e580b3ec4dad265ba3a17727ed8473c7a58f4aec67"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.015541000000666827,
+          "outputBytes": 1011,
+          "outputSha256": "a61b36b02b47e233589be9e60e38600341b576f629b176ead47180e78dffff57"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.01757499999985157,
+          "outputBytes": 960,
+          "outputSha256": "4b22bdadad1affd73e8365b3e8aa67b0025aa829d21a427cea997af09511a342"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.014189999999871361,
+          "outputBytes": 903,
+          "outputSha256": "0666512c0090b12b5d0fea20d9249ad7788e90e7a98cc9cc9b6125e8f64735ea"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.015433999999913794,
+          "outputBytes": 1005,
+          "outputSha256": "57a76fce351a4e8c4fb4e25b178528de43073ac752dcf3b41871b52af4ae8eeb"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014496000000690401,
+          "outputBytes": 983,
+          "outputSha256": "3d163baf8ab891fccf808d68c5c1ffbdc389219ac340097758afbe7f5a92d9d8"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.015503000000535394,
+          "outputBytes": 1003,
+          "outputSha256": "a6a7065ae734eae5f087b21749842cfa5f9ff63aea1ae0a5cc076f1af07ae233"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.020165999999335327,
+          "outputBytes": 923,
+          "outputSha256": "6e6c269ac134104ce9f143e580b3ec4dad265ba3a17727ed8473c7a58f4aec67"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.02070200000071054,
+          "outputBytes": 1011,
+          "outputSha256": "a61b36b02b47e233589be9e60e38600341b576f629b176ead47180e78dffff57"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.015091000000211352,
+          "outputBytes": 960,
+          "outputSha256": "4b22bdadad1affd73e8365b3e8aa67b0025aa829d21a427cea997af09511a342"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.01408999999966909,
+          "outputBytes": 903,
+          "outputSha256": "0666512c0090b12b5d0fea20d9249ad7788e90e7a98cc9cc9b6125e8f64735ea"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.015991000000212807,
+          "outputBytes": 1005,
+          "outputSha256": "57a76fce351a4e8c4fb4e25b178528de43073ac752dcf3b41871b52af4ae8eeb"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.01471899999978632,
+          "outputBytes": 983,
+          "outputSha256": "3d163baf8ab891fccf808d68c5c1ffbdc389219ac340097758afbe7f5a92d9d8"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.023545000000012806,
+          "outputBytes": 1003,
+          "outputSha256": "a6a7065ae734eae5f087b21749842cfa5f9ff63aea1ae0a5cc076f1af07ae233"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.014667999999801395,
+          "outputBytes": 923,
+          "outputSha256": "6e6c269ac134104ce9f143e580b3ec4dad265ba3a17727ed8473c7a58f4aec67"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.01499699999931181,
+          "outputBytes": 1011,
+          "outputSha256": "a61b36b02b47e233589be9e60e38600341b576f629b176ead47180e78dffff57"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.015081000000463973,
+          "outputBytes": 960,
+          "outputSha256": "4b22bdadad1affd73e8365b3e8aa67b0025aa829d21a427cea997af09511a342"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.014775999999983469,
+          "outputBytes": 903,
+          "outputSha256": "0666512c0090b12b5d0fea20d9249ad7788e90e7a98cc9cc9b6125e8f64735ea"
+        }
+      ],
+      "warmupSamples": [
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.7396779999999126,
+          "outputBytes": 1005,
+          "outputSha256": "57a76fce351a4e8c4fb4e25b178528de43073ac752dcf3b41871b52af4ae8eeb"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.14451700000063283,
+          "outputBytes": 983,
+          "outputSha256": "3d163baf8ab891fccf808d68c5c1ffbdc389219ac340097758afbe7f5a92d9d8"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.03165999999964697,
+          "outputBytes": 1003,
+          "outputSha256": "a6a7065ae734eae5f087b21749842cfa5f9ff63aea1ae0a5cc076f1af07ae233"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.13687099999970087,
+          "outputBytes": 923,
+          "outputSha256": "6e6c269ac134104ce9f143e580b3ec4dad265ba3a17727ed8473c7a58f4aec67"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.03846799999973882,
+          "outputBytes": 1011,
+          "outputSha256": "a61b36b02b47e233589be9e60e38600341b576f629b176ead47180e78dffff57"
+        }
+      ],
+      "initialCache": "absent",
+      "preparationMs": 5023.2848779999995,
+      "snapshot": {
+        "root": "/home/juan/.cache/arcshape-133-snapshot-lookup/metadata-lookup/fixtures-DBBlBv/S",
+        "scopeFingerprint": "46ebf9ff535446407c70e8bdf2d7a542ab0e8295d76214548bd7d4ff06f84b6b",
+        "inventoryFingerprint": "2c8cc6658eb8b77e10b79eea4b59956b197abba99cb3c70acebbe48c8e7d8495",
+        "statuses": [
+          "current"
+        ],
+        "lifecycleFingerprint": "8b2ab0028f7cadcf5047bea84fc1e5abaac2856323227f62de2bd679a9045731",
+        "compilerVersion": "a03-2",
+        "contractVersion": "arcshape/v1",
+        "freshness": "verified-at-open"
+      },
+      "medianMs": 0.01478899999983696,
+      "p95Ms": 0.025075999999899068,
+      "maximumMs": 0.10999999999967258,
+      "manifestSourcesPreserved": true
+    },
+    {
+      "profile": "L",
+      "operation": "metadata-lookup",
+      "requestedIds": [
+        "arcshape:A14-CONTEXT-DEFINITION-000001",
+        "arcshape:A14-ARCHITECTURE-DECISION-000129",
+        "arcshape:A14-BUILDING-BLOCK-000197",
+        "arcshape:A14-CONSTRAINT-000194",
+        "arcshape:A14-INTERFACE-000065",
+        "arcshape:A14-QUALITY-SCENARIO-000035",
+        "arcshape:A14-RISK-000131"
+      ],
+      "manifestSha256": "e38899b3e9cd97d49a2c7d754c0082d82224d2343ff94acd5ec33748c1764447",
+      "generatorVersion": "1.2.0",
+      "seed": "arcshape-a14-perf-seed-v1",
+      "artifactCount": 10000,
+      "fileCount": 12002,
+      "inventorySha256": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46",
+      "sourceBytes": 64536604,
+      "samples": [
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.017711999993480276,
+          "outputBytes": 960,
+          "outputSha256": "6523bb35864674c6924178879dcf6daad4636cea4953052f0114d697846a2ecb"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.01748599999700673,
+          "outputBytes": 903,
+          "outputSha256": "ff4fef80b9fe150725e808eee4e9c180f651dd397fda04f07062743c2d7b7a60"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.015899999998509884,
+          "outputBytes": 1102,
+          "outputSha256": "178bb49242d3dbd84f162c74d4121a6759f6843082218e0dd6d130c90e9891c5"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014580000002752058,
+          "outputBytes": 983,
+          "outputSha256": "7ddeab1e895ded5987b39f959d9eba3e910bd10abf8466598b18323e1777fef3"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014844000004814006,
+          "outputBytes": 1003,
+          "outputSha256": "9201ce74deedcab27b793aa0c276848404373e738d99b74ea6308f3709331970"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.014800999997532926,
+          "outputBytes": 923,
+          "outputSha256": "ba2b7eeaa891e1073a5b34cd5933cecfce2bb45907b8192ceb88c836ce22f97e"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.015035000003990717,
+          "outputBytes": 1011,
+          "outputSha256": "395ba1f3641b8038ab2fd2d9da68a1036a79c5aedd4d9c327018d62a362e811a"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.014846999998553656,
+          "outputBytes": 960,
+          "outputSha256": "6523bb35864674c6924178879dcf6daad4636cea4953052f0114d697846a2ecb"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.014055999999982305,
+          "outputBytes": 903,
+          "outputSha256": "ff4fef80b9fe150725e808eee4e9c180f651dd397fda04f07062743c2d7b7a60"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.015426999998453539,
+          "outputBytes": 1102,
+          "outputSha256": "178bb49242d3dbd84f162c74d4121a6759f6843082218e0dd6d130c90e9891c5"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014503999998851214,
+          "outputBytes": 983,
+          "outputSha256": "7ddeab1e895ded5987b39f959d9eba3e910bd10abf8466598b18323e1777fef3"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014465000000200234,
+          "outputBytes": 1003,
+          "outputSha256": "9201ce74deedcab27b793aa0c276848404373e738d99b74ea6308f3709331970"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.014522000004944857,
+          "outputBytes": 923,
+          "outputSha256": "ba2b7eeaa891e1073a5b34cd5933cecfce2bb45907b8192ceb88c836ce22f97e"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.014531000000715721,
+          "outputBytes": 1011,
+          "outputSha256": "395ba1f3641b8038ab2fd2d9da68a1036a79c5aedd4d9c327018d62a362e811a"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.014221000004909001,
+          "outputBytes": 960,
+          "outputSha256": "6523bb35864674c6924178879dcf6daad4636cea4953052f0114d697846a2ecb"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.013759000001300592,
+          "outputBytes": 903,
+          "outputSha256": "ff4fef80b9fe150725e808eee4e9c180f651dd397fda04f07062743c2d7b7a60"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.01508800000010524,
+          "outputBytes": 1102,
+          "outputSha256": "178bb49242d3dbd84f162c74d4121a6759f6843082218e0dd6d130c90e9891c5"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014101000000664499,
+          "outputBytes": 983,
+          "outputSha256": "7ddeab1e895ded5987b39f959d9eba3e910bd10abf8466598b18323e1777fef3"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014537000002746936,
+          "outputBytes": 1003,
+          "outputSha256": "9201ce74deedcab27b793aa0c276848404373e738d99b74ea6308f3709331970"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.013814999998430721,
+          "outputBytes": 923,
+          "outputSha256": "ba2b7eeaa891e1073a5b34cd5933cecfce2bb45907b8192ceb88c836ce22f97e"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.014383000001544133,
+          "outputBytes": 1011,
+          "outputSha256": "395ba1f3641b8038ab2fd2d9da68a1036a79c5aedd4d9c327018d62a362e811a"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.014055999999982305,
+          "outputBytes": 960,
+          "outputSha256": "6523bb35864674c6924178879dcf6daad4636cea4953052f0114d697846a2ecb"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.013651000001118518,
+          "outputBytes": 903,
+          "outputSha256": "ff4fef80b9fe150725e808eee4e9c180f651dd397fda04f07062743c2d7b7a60"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.01515300000028219,
+          "outputBytes": 1102,
+          "outputSha256": "178bb49242d3dbd84f162c74d4121a6759f6843082218e0dd6d130c90e9891c5"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014169000001857057,
+          "outputBytes": 983,
+          "outputSha256": "7ddeab1e895ded5987b39f959d9eba3e910bd10abf8466598b18323e1777fef3"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014439999999012798,
+          "outputBytes": 1003,
+          "outputSha256": "9201ce74deedcab27b793aa0c276848404373e738d99b74ea6308f3709331970"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.013789999997243285,
+          "outputBytes": 923,
+          "outputSha256": "ba2b7eeaa891e1073a5b34cd5933cecfce2bb45907b8192ceb88c836ce22f97e"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.02203900000313297,
+          "outputBytes": 1011,
+          "outputSha256": "395ba1f3641b8038ab2fd2d9da68a1036a79c5aedd4d9c327018d62a362e811a"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.015131000000110362,
+          "outputBytes": 960,
+          "outputSha256": "6523bb35864674c6924178879dcf6daad4636cea4953052f0114d697846a2ecb"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.013983000004373025,
+          "outputBytes": 903,
+          "outputSha256": "ff4fef80b9fe150725e808eee4e9c180f651dd397fda04f07062743c2d7b7a60"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.015261000000464264,
+          "outputBytes": 1102,
+          "outputSha256": "178bb49242d3dbd84f162c74d4121a6759f6843082218e0dd6d130c90e9891c5"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014645999995991588,
+          "outputBytes": 983,
+          "outputSha256": "7ddeab1e895ded5987b39f959d9eba3e910bd10abf8466598b18323e1777fef3"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014653999998699874,
+          "outputBytes": 1003,
+          "outputSha256": "9201ce74deedcab27b793aa0c276848404373e738d99b74ea6308f3709331970"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.014656999999715481,
+          "outputBytes": 923,
+          "outputSha256": "ba2b7eeaa891e1073a5b34cd5933cecfce2bb45907b8192ceb88c836ce22f97e"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.0145120000015595,
+          "outputBytes": 1011,
+          "outputSha256": "395ba1f3641b8038ab2fd2d9da68a1036a79c5aedd4d9c327018d62a362e811a"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.014061000001674984,
+          "outputBytes": 960,
+          "outputSha256": "6523bb35864674c6924178879dcf6daad4636cea4953052f0114d697846a2ecb"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.013740999995206948,
+          "outputBytes": 903,
+          "outputSha256": "ff4fef80b9fe150725e808eee4e9c180f651dd397fda04f07062743c2d7b7a60"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.015036999997391831,
+          "outputBytes": 1102,
+          "outputSha256": "178bb49242d3dbd84f162c74d4121a6759f6843082218e0dd6d130c90e9891c5"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014373000005434733,
+          "outputBytes": 983,
+          "outputSha256": "7ddeab1e895ded5987b39f959d9eba3e910bd10abf8466598b18323e1777fef3"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.015356999996583909,
+          "outputBytes": 1003,
+          "outputSha256": "9201ce74deedcab27b793aa0c276848404373e738d99b74ea6308f3709331970"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.01388299999962328,
+          "outputBytes": 923,
+          "outputSha256": "ba2b7eeaa891e1073a5b34cd5933cecfce2bb45907b8192ceb88c836ce22f97e"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.015027000001282431,
+          "outputBytes": 1011,
+          "outputSha256": "395ba1f3641b8038ab2fd2d9da68a1036a79c5aedd4d9c327018d62a362e811a"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.014148999995086342,
+          "outputBytes": 960,
+          "outputSha256": "6523bb35864674c6924178879dcf6daad4636cea4953052f0114d697846a2ecb"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.01366000000416534,
+          "outputBytes": 903,
+          "outputSha256": "ff4fef80b9fe150725e808eee4e9c180f651dd397fda04f07062743c2d7b7a60"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.015126999998756219,
+          "outputBytes": 1102,
+          "outputSha256": "178bb49242d3dbd84f162c74d4121a6759f6843082218e0dd6d130c90e9891c5"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014215000002877787,
+          "outputBytes": 983,
+          "outputSha256": "7ddeab1e895ded5987b39f959d9eba3e910bd10abf8466598b18323e1777fef3"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.024108000005071517,
+          "outputBytes": 1003,
+          "outputSha256": "9201ce74deedcab27b793aa0c276848404373e738d99b74ea6308f3709331970"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.01398699999845121,
+          "outputBytes": 923,
+          "outputSha256": "ba2b7eeaa891e1073a5b34cd5933cecfce2bb45907b8192ceb88c836ce22f97e"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.014471000002231449,
+          "outputBytes": 1011,
+          "outputSha256": "395ba1f3641b8038ab2fd2d9da68a1036a79c5aedd4d9c327018d62a362e811a"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.014014000000315718,
+          "outputBytes": 960,
+          "outputSha256": "6523bb35864674c6924178879dcf6daad4636cea4953052f0114d697846a2ecb"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.013710999999602791,
+          "outputBytes": 903,
+          "outputSha256": "ff4fef80b9fe150725e808eee4e9c180f651dd397fda04f07062743c2d7b7a60"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.01499599999806378,
+          "outputBytes": 1102,
+          "outputSha256": "178bb49242d3dbd84f162c74d4121a6759f6843082218e0dd6d130c90e9891c5"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014266999998653773,
+          "outputBytes": 983,
+          "outputSha256": "7ddeab1e895ded5987b39f959d9eba3e910bd10abf8466598b18323e1777fef3"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014477000004262663,
+          "outputBytes": 1003,
+          "outputSha256": "9201ce74deedcab27b793aa0c276848404373e738d99b74ea6308f3709331970"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.013681999997061212,
+          "outputBytes": 923,
+          "outputSha256": "ba2b7eeaa891e1073a5b34cd5933cecfce2bb45907b8192ceb88c836ce22f97e"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.014433000003919005,
+          "outputBytes": 1011,
+          "outputSha256": "395ba1f3641b8038ab2fd2d9da68a1036a79c5aedd4d9c327018d62a362e811a"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.013935999995737802,
+          "outputBytes": 960,
+          "outputSha256": "6523bb35864674c6924178879dcf6daad4636cea4953052f0114d697846a2ecb"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.013850000003003515,
+          "outputBytes": 903,
+          "outputSha256": "ff4fef80b9fe150725e808eee4e9c180f651dd397fda04f07062743c2d7b7a60"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.015032999996037688,
+          "outputBytes": 1102,
+          "outputSha256": "178bb49242d3dbd84f162c74d4121a6759f6843082218e0dd6d130c90e9891c5"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.01427500000136206,
+          "outputBytes": 983,
+          "outputSha256": "7ddeab1e895ded5987b39f959d9eba3e910bd10abf8466598b18323e1777fef3"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014495999996142928,
+          "outputBytes": 1003,
+          "outputSha256": "9201ce74deedcab27b793aa0c276848404373e738d99b74ea6308f3709331970"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.013857999998435844,
+          "outputBytes": 923,
+          "outputSha256": "ba2b7eeaa891e1073a5b34cd5933cecfce2bb45907b8192ceb88c836ce22f97e"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.014420999999856576,
+          "outputBytes": 1011,
+          "outputSha256": "395ba1f3641b8038ab2fd2d9da68a1036a79c5aedd4d9c327018d62a362e811a"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.013956000002508517,
+          "outputBytes": 960,
+          "outputSha256": "6523bb35864674c6924178879dcf6daad4636cea4953052f0114d697846a2ecb"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.013796999999613035,
+          "outputBytes": 903,
+          "outputSha256": "ff4fef80b9fe150725e808eee4e9c180f651dd397fda04f07062743c2d7b7a60"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.014967000002798159,
+          "outputBytes": 1102,
+          "outputSha256": "178bb49242d3dbd84f162c74d4121a6759f6843082218e0dd6d130c90e9891c5"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014186000000336207,
+          "outputBytes": 983,
+          "outputSha256": "7ddeab1e895ded5987b39f959d9eba3e910bd10abf8466598b18323e1777fef3"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014509000000543892,
+          "outputBytes": 1003,
+          "outputSha256": "9201ce74deedcab27b793aa0c276848404373e738d99b74ea6308f3709331970"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.0138440000009723,
+          "outputBytes": 923,
+          "outputSha256": "ba2b7eeaa891e1073a5b34cd5933cecfce2bb45907b8192ceb88c836ce22f97e"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.014351000005262904,
+          "outputBytes": 1011,
+          "outputSha256": "395ba1f3641b8038ab2fd2d9da68a1036a79c5aedd4d9c327018d62a362e811a"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.013940000004367903,
+          "outputBytes": 960,
+          "outputSha256": "6523bb35864674c6924178879dcf6daad4636cea4953052f0114d697846a2ecb"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.013587000001280103,
+          "outputBytes": 903,
+          "outputSha256": "ff4fef80b9fe150725e808eee4e9c180f651dd397fda04f07062743c2d7b7a60"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.014897999993991107,
+          "outputBytes": 1102,
+          "outputSha256": "178bb49242d3dbd84f162c74d4121a6759f6843082218e0dd6d130c90e9891c5"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014043000002857298,
+          "outputBytes": 983,
+          "outputSha256": "7ddeab1e895ded5987b39f959d9eba3e910bd10abf8466598b18323e1777fef3"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014331000005768146,
+          "outputBytes": 1003,
+          "outputSha256": "9201ce74deedcab27b793aa0c276848404373e738d99b74ea6308f3709331970"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.013902999999118038,
+          "outputBytes": 923,
+          "outputSha256": "ba2b7eeaa891e1073a5b34cd5933cecfce2bb45907b8192ceb88c836ce22f97e"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.014361000001372304,
+          "outputBytes": 1011,
+          "outputSha256": "395ba1f3641b8038ab2fd2d9da68a1036a79c5aedd4d9c327018d62a362e811a"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.014048999997612555,
+          "outputBytes": 960,
+          "outputSha256": "6523bb35864674c6924178879dcf6daad4636cea4953052f0114d697846a2ecb"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.018897999994806014,
+          "outputBytes": 903,
+          "outputSha256": "ff4fef80b9fe150725e808eee4e9c180f651dd397fda04f07062743c2d7b7a60"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.015881999999692198,
+          "outputBytes": 1102,
+          "outputSha256": "178bb49242d3dbd84f162c74d4121a6759f6843082218e0dd6d130c90e9891c5"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.01432300000305986,
+          "outputBytes": 983,
+          "outputSha256": "7ddeab1e895ded5987b39f959d9eba3e910bd10abf8466598b18323e1777fef3"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014455000004090834,
+          "outputBytes": 1003,
+          "outputSha256": "9201ce74deedcab27b793aa0c276848404373e738d99b74ea6308f3709331970"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.014047999997274019,
+          "outputBytes": 923,
+          "outputSha256": "ba2b7eeaa891e1073a5b34cd5933cecfce2bb45907b8192ceb88c836ce22f97e"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.01575600000069244,
+          "outputBytes": 1011,
+          "outputSha256": "395ba1f3641b8038ab2fd2d9da68a1036a79c5aedd4d9c327018d62a362e811a"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.013997000001836568,
+          "outputBytes": 960,
+          "outputSha256": "6523bb35864674c6924178879dcf6daad4636cea4953052f0114d697846a2ecb"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.013845000001310837,
+          "outputBytes": 903,
+          "outputSha256": "ff4fef80b9fe150725e808eee4e9c180f651dd397fda04f07062743c2d7b7a60"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.015105000005860347,
+          "outputBytes": 1102,
+          "outputSha256": "178bb49242d3dbd84f162c74d4121a6759f6843082218e0dd6d130c90e9891c5"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014029999998456333,
+          "outputBytes": 983,
+          "outputSha256": "7ddeab1e895ded5987b39f959d9eba3e910bd10abf8466598b18323e1777fef3"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014387000002898276,
+          "outputBytes": 1003,
+          "outputSha256": "9201ce74deedcab27b793aa0c276848404373e738d99b74ea6308f3709331970"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.013741999995545484,
+          "outputBytes": 923,
+          "outputSha256": "ba2b7eeaa891e1073a5b34cd5933cecfce2bb45907b8192ceb88c836ce22f97e"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.015042999999423046,
+          "outputBytes": 1011,
+          "outputSha256": "395ba1f3641b8038ab2fd2d9da68a1036a79c5aedd4d9c327018d62a362e811a"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.014063000002352055,
+          "outputBytes": 960,
+          "outputSha256": "6523bb35864674c6924178879dcf6daad4636cea4953052f0114d697846a2ecb"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.014048000004549976,
+          "outputBytes": 903,
+          "outputSha256": "ff4fef80b9fe150725e808eee4e9c180f651dd397fda04f07062743c2d7b7a60"
+        },
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.015051000002131332,
+          "outputBytes": 1102,
+          "outputSha256": "178bb49242d3dbd84f162c74d4121a6759f6843082218e0dd6d130c90e9891c5"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.014153000003716443,
+          "outputBytes": 983,
+          "outputSha256": "7ddeab1e895ded5987b39f959d9eba3e910bd10abf8466598b18323e1777fef3"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.014459999998507556,
+          "outputBytes": 1003,
+          "outputSha256": "9201ce74deedcab27b793aa0c276848404373e738d99b74ea6308f3709331970"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.013734000000113156,
+          "outputBytes": 923,
+          "outputSha256": "ba2b7eeaa891e1073a5b34cd5933cecfce2bb45907b8192ceb88c836ce22f97e"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.01447599999664817,
+          "outputBytes": 1011,
+          "outputSha256": "395ba1f3641b8038ab2fd2d9da68a1036a79c5aedd4d9c327018d62a362e811a"
+        },
+        {
+          "id": "arcshape:A14-QUALITY-SCENARIO-000035",
+          "elapsedMs": 0.013952000001154374,
+          "outputBytes": 960,
+          "outputSha256": "6523bb35864674c6924178879dcf6daad4636cea4953052f0114d697846a2ecb"
+        },
+        {
+          "id": "arcshape:A14-RISK-000131",
+          "elapsedMs": 0.013644999999087304,
+          "outputBytes": 903,
+          "outputSha256": "ff4fef80b9fe150725e808eee4e9c180f651dd397fda04f07062743c2d7b7a60"
+        }
+      ],
+      "warmupSamples": [
+        {
+          "id": "arcshape:A14-CONTEXT-DEFINITION-000001",
+          "elapsedMs": 0.11824699999851873,
+          "outputBytes": 1102,
+          "outputSha256": "178bb49242d3dbd84f162c74d4121a6759f6843082218e0dd6d130c90e9891c5"
+        },
+        {
+          "id": "arcshape:A14-ARCHITECTURE-DECISION-000129",
+          "elapsedMs": 0.021856000006664544,
+          "outputBytes": 983,
+          "outputSha256": "7ddeab1e895ded5987b39f959d9eba3e910bd10abf8466598b18323e1777fef3"
+        },
+        {
+          "id": "arcshape:A14-BUILDING-BLOCK-000197",
+          "elapsedMs": 0.01892799999768613,
+          "outputBytes": 1003,
+          "outputSha256": "9201ce74deedcab27b793aa0c276848404373e738d99b74ea6308f3709331970"
+        },
+        {
+          "id": "arcshape:A14-CONSTRAINT-000194",
+          "elapsedMs": 0.01756300000124611,
+          "outputBytes": 923,
+          "outputSha256": "ba2b7eeaa891e1073a5b34cd5933cecfce2bb45907b8192ceb88c836ce22f97e"
+        },
+        {
+          "id": "arcshape:A14-INTERFACE-000065",
+          "elapsedMs": 0.01801500000146916,
+          "outputBytes": 1011,
+          "outputSha256": "395ba1f3641b8038ab2fd2d9da68a1036a79c5aedd4d9c327018d62a362e811a"
+        }
+      ],
+      "initialCache": "absent",
+      "preparationMs": 48924.290151,
+      "snapshot": {
+        "root": "/home/juan/.cache/arcshape-133-snapshot-lookup/metadata-lookup/fixtures-DBBlBv/L",
+        "scopeFingerprint": "46ebf9ff535446407c70e8bdf2d7a542ab0e8295d76214548bd7d4ff06f84b6b",
+        "inventoryFingerprint": "fb69b6ba9fa1fe28564acbde5a13632b60e10b538add5e28e912b7fbb7ca42fd",
+        "statuses": [
+          "current"
+        ],
+        "lifecycleFingerprint": "66435b83cb13c369e593503de95cd72f0cd5982ea9da63d53e3177608cc037da",
+        "compilerVersion": "a03-2",
+        "contractVersion": "arcshape/v1",
+        "freshness": "verified-at-open"
+      },
+      "medianMs": 0.014373000005434733,
+      "p95Ms": 0.015899999998509884,
+      "maximumMs": 0.024108000005071517,
+      "manifestSourcesPreserved": true
+    }
+  ],
+  "sources": {
+    "packages/cli/src/architecture-artifacts/queries.mjs": "adb45a3ef4363ba7f48b1ada31272a0f8caf098fafe644e8b0209b2149b1d697",
+    "scripts/architecture-performance-seed.mjs": "86ad13598723dd1f8379c167163fbab1e3379f81a19410f2e0ff163e1353c49e"
+  },
+  "observationScriptSha256": "bb764f84c59e4ad9682e61ab08cc927efde322094feb47001f5f54e163829123",
+  "generatedFixturesRemoved": true
+}
