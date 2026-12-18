@@ -2025,31 +2025,23 @@ describe("generated publication contract", () => {
     );
     tempRoots.push(root);
     await writeReaderFixture(root, "docs/architecture", "Rollback fixture");
+    const authoredSource = await readFileInventory(
+      join(root, "docs/architecture"),
+    );
+    expect(authoredSource.size).toBe(13);
     const output = join(root, "published-folder");
     buildSite(root, ["--format", "interactive", "--out", output]);
+    expect(await readFileInventory(join(root, "docs/architecture"))).toEqual(
+      authoredSource,
+    );
 
     const sibling = join(root, "adopter-owned.txt");
     const siblingBytes = Buffer.from(
       "keep this unrelated file byte-for-byte\n",
     );
     await writeFile(sibling, siblingBytes);
-    const readTreeInventory = async (directory) => {
-      const files = new Map();
-      const visit = async (current, prefix = "") => {
-        for (const entry of await readdir(current, { withFileTypes: true })) {
-          const path = join(current, entry.name);
-          const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
-          if (entry.isDirectory()) await visit(path, relativePath);
-          else if (entry.isFile())
-            files.set(relativePath, await readFile(path));
-          else throw new Error(`Unexpected authored fixture entry: ${path}`);
-        }
-      };
-      await visit(directory);
-      return files;
-    };
-    const previousPublication = await readTreeInventory(output);
-    const authoredTree = await readTreeInventory(
+    const previousPublication = await readFileInventory(output);
+    const authoredTree = await readFileInventory(
       join(root, "docs/architecture"),
     );
     const trace = join(root, "rollback-fault-trace.txt");
@@ -2129,9 +2121,9 @@ describe("generated publication contract", () => {
       "candidate-rename-failed",
       "previous-restored",
     ]);
-    expect(await readTreeInventory(output)).toEqual(previousPublication);
+    expect(await readFileInventory(output)).toEqual(previousPublication);
     expect(await readFile(sibling)).toEqual(siblingBytes);
-    expect(await readTreeInventory(join(root, "docs/architecture"))).toEqual(
+    expect(await readFileInventory(join(root, "docs/architecture"))).toEqual(
       authoredTree,
     );
     expect(
@@ -2141,15 +2133,21 @@ describe("generated publication contract", () => {
     ).toEqual([]);
   }, 120_000);
 
-
   it("preserves an owned snapshot when its staged write fails", async () => {
     const root = await createCanonicalTempDirectory(
       "arcshape-139-snapshot-rollback-",
     );
     tempRoots.push(root);
     await writeReaderFixture(root, "docs/architecture", "Snapshot rollback");
+    const authoredSource = await readFileInventory(
+      join(root, "docs/architecture"),
+    );
+    expect(authoredSource.size).toBe(13);
     const snapshot = join(root, "published.html");
     buildSite(root, ["--format", "snapshot", "--out", snapshot]);
+    expect(await readFileInventory(join(root, "docs/architecture"))).toEqual(
+      authoredSource,
+    );
     const previousSnapshot = await readFile(snapshot);
     const sectionPath = join(root, "docs/architecture/01-section-01/README.md");
     await writeFile(
@@ -9571,4 +9569,19 @@ async function generatedFileContents(root) {
   }
   await collect(root);
   return values;
+}
+
+async function readFileInventory(root) {
+  const files = new Map();
+  async function collect(directory, prefix = "") {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const path = join(directory, entry.name);
+      const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) await collect(path, relativePath);
+      else if (entry.isFile()) files.set(relativePath, await readFile(path));
+      else throw new Error(`Unexpected file inventory entry: ${path}`);
+    }
+  }
+  await collect(root);
+  return files;
 }
