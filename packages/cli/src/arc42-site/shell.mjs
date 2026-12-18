@@ -1773,7 +1773,8 @@ const script = String.raw`
       var preserveMap = Boolean(explorerRenderedMap && explorerRenderedMap.key === mapKey &&
         (!selectedId || visibleIds.has(selectedId)) && (!activeView || state.presentation !== 'focus'));
       if (preserveMap) selectedRouteRevealPending = false;
-      if (explorerRenderedMap && !activeView && !state.viewId && explorerRenderedMap.key !== mapKey) {
+      if (explorerRenderedMap && !activeView && !state.viewId &&
+        (explorerRenderedMap.anchor !== state.anchor || (!selectedId && explorerRenderedMap.key !== mapKey))) {
         camera.initialized = false; camera.basis = null;
       }
       explorerRenderedMap = { key: mapKey, selectedId: selectedId, anchor: state.anchor };

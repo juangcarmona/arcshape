@@ -146,8 +146,17 @@ for (const viewport of [
       expect(errors).toEqual([]);
       expect(external).toEqual([]);
       await page.goto(`${base}#/section/05?a=dark`);
+      await expect(
+        page.getByRole("button", { name: "Dark", exact: true }),
+      ).toHaveAttribute("aria-pressed", "true");
       await expect(inspector).toBeVisible();
+      await expect(selector).toHaveValue("");
       await selector.selectOption("cli");
+      await expect(selector).toHaveValue("cli");
+      await expect(inspector).toContainText("arcshape:BLK-CLI-APPLICATION");
+      await expect(
+        inspector.getByRole("link", { name: "Open in scoped Explorer" }),
+      ).toBeVisible();
       await inspector
         .getByRole("link", { name: "Open in scoped Explorer" })
         .click();

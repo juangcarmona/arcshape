@@ -7990,7 +7990,31 @@ async function verifyExplorerInteractions(
       .poll(() =>
         page.evaluate(() => document.activeElement?.getAttribute("data-id")),
       )
-      .toBe(initialIds[0]);
+      .toBe(branchId);
+    await playwrightExpect(
+      page.locator(`.explorer-node[data-id="${branchId}"]`),
+    ).toHaveAttribute("tabindex", "0");
+    await playwrightExpect(
+      page.locator('.explorer-node[tabindex="0"]'),
+    ).toHaveCount(1);
+    await expect
+      .poll(() =>
+        page
+          .locator(`.explorer-node[data-id="${branchId}"]`)
+          .evaluate((node) => {
+            const rect = node.getBoundingClientRect();
+            const canvas = node
+              .closest(".explorer-canvas")
+              .getBoundingClientRect();
+            return (
+              rect.left >= canvas.left &&
+              rect.right <= canvas.right &&
+              rect.top >= canvas.top &&
+              rect.bottom <= canvas.bottom
+            );
+          }),
+      )
+      .toBe(true);
     await page.locator('.explorer-node[tabindex="0"]').focus();
     await page.keyboard.press("Shift+Tab");
     await expect
@@ -8018,7 +8042,8 @@ async function verifyExplorerInteractions(
 
     const bodyRequestsBeforeGraphCheck = unitRequests;
     await page.evaluate((id) => {
-      location.hash = window.arcshapePublication.artifactRoute(id) + "?a=light";
+      location.hash =
+        window.arcshapePublication.artifactRoute(id) + "?source=all&a=light";
     }, "arcshape:ADR-0000");
     await playwrightExpect(
       page.locator('.explorer-node[data-id="arcshape:ADR-0000"]'),
