@@ -275,7 +275,7 @@ if (coverage.profileSource !== "declared" || coverage.expectedSections.join(",")
 if (!graphResult.graph || graphResult.graph.nodes.length !== 0 || graphResult.diagnostics.length !== 0 || graphResult.source !== "memory" || !graphResult.scope?.root) process.exit(7);
 const graphExports = ["architectureGraphMatchesScope", "compileArchitectureGraph", "compileArchitectureGraphFromSources", "createProposalGraph", "isPathWithin", "loadFreshArchitectureGraph", "loadProjectScope", "readRepositoryEvidence", "readScopedSource", "runArchitectureIndex", "selectArchitectureLifecycle", "verifyArchitectureGraphSnapshot"];
 if (JSON.stringify(Object.keys(graphApi).sort()) !== JSON.stringify(graphExports) || JSON.stringify(Object.keys(graphSourceApi).sort()) !== JSON.stringify(graphExports) || privateGraphImportCode !== "ERR_PACKAGE_PATH_NOT_EXPORTED") process.exit(13);
-if (typeof queryApi.runArchitectureQuery !== "function") process.exit(8);
+if (typeof queryApi.runArchitectureQuery !== "function" || typeof queryApi.openArchitectureMetadataSnapshot !== "function") process.exit(8);
 if (citationsResult.schema !== "arcshape/citations-v1" || citationsResult.exitCode !== 0 || !citationsResult.coverage.empty || citationsApi.parseArchitectureCitations("plain text").length !== 0) process.exit(9);
 if (productProviderResult.schema !== "arcshape/product-provider-v1" || !["disabled", "absent"].includes(productProviderResult.availability) || productProviderResult.process) process.exit(10);
 if (evidenceDigest.digestEvidenceBytes(new Uint8Array([0, 255])) !== "sha256:06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8") process.exit(11);

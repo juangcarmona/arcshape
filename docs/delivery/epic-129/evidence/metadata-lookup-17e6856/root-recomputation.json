@@ -1,0 +1,21 @@
+{
+  "reportSha256": "6f31c6127c65a20ac1f0a4fed4cb28cbdc16644731b5c25de379f35aabae1278",
+  "independentlyRecomputed": [
+    {
+      "profile": "S",
+      "p95Ms": 0.025075999999899068,
+      "maximumMs": 0.10999999999967258,
+      "preparationMs": 5023.2848779999995,
+      "manifestSha256": "808b5007c9c46681f88bb7f20fb91bd12f714d9d2010f6459d9a05d8cc1a9f03"
+    },
+    {
+      "profile": "L",
+      "p95Ms": 0.015899999998509884,
+      "maximumMs": 0.024108000005071517,
+      "preparationMs": 48924.290151,
+      "manifestSha256": "e38899b3e9cd97d49a2c7d754c0082d82224d2343ff94acd5ec33748c1764447"
+    }
+  ],
+  "fixtureCleanupConfirmed": true,
+  "qualificationEligible": false
+}
