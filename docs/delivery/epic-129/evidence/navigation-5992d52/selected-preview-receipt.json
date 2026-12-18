@@ -1,0 +1,432 @@
+{
+  "kind": "local real-case persistent selection and pointer preview; not performance or human acceptance",
+  "observedAt": "2026-12-18T02:42:16.394Z",
+  "build": {
+    "observedAt": "2026-12-18T02:41:14.432694+00:00",
+    "head": "5992d52a234d5dc4f1ed1cef18a566797d2c71bb",
+    "shellSha256": "b2c46ab8a4a7cc6c09a453a43f4a598caf24c7b09479e6925fea66607c93bf65",
+    "shellAfter": "b2c46ab8a4a7cc6c09a453a43f4a598caf24c7b09479e6925fea66607c93bf65",
+    "canonicalDocsEqualMain9dd": true,
+    "sourceLinkRef": "9dd06b452d6fb01d5629e437a7301633e56050c5",
+    "exitCode": 0,
+    "dependencyLinkTemporary": true
+  },
+  "cases": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "before": {
+        "selected": "arcshape:BLK-QUERIES",
+        "selectedCurrent": "true",
+        "currentNodes": [
+          "arcshape:BLK-QUERIES"
+        ],
+        "stroke": "rgb(122, 167, 255)",
+        "strokeWidth": "3px",
+        "filter": "drop-shadow(color(srgb 0.478431 0.654902 1 / 0.65) 0px 0px 5px)",
+        "preview": [
+          "arcshape:BLK-QUERIES"
+        ],
+        "ids": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:VIEW-QUERY-RUNTIME"
+        ],
+        "edges": [
+          {
+            "from": "arcshape:BLK-QUERIES",
+            "to": "arcshape:IF-ARCH-QUERIES",
+            "relation": "implements-interfaces"
+          },
+          {
+            "from": "arcshape:BLK-QUERIES",
+            "to": "arcshape:BLK-CLI",
+            "relation": "part-of"
+          },
+          {
+            "from": "arcshape:CONN-CLI-QUERY",
+            "to": "arcshape:IF-ARCH-QUERIES",
+            "relation": "destination.interface"
+          },
+          {
+            "from": "arcshape:CONN-CLI-QUERY",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "destination"
+          },
+          {
+            "from": "arcshape:CONN-CLI-QUERY",
+            "to": "arcshape:BLK-CLI",
+            "relation": "source"
+          },
+          {
+            "from": "arcshape:CONN-QUERY-GRAPH",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "source"
+          },
+          {
+            "from": "arcshape:IF-ARCH-QUERIES",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "owner"
+          },
+          {
+            "from": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "concerns"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:BLK-CLI",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:CONN-CLI-QUERY",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:CONN-QUERY-GRAPH",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:IF-ARCH-QUERIES",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "relation": "includes"
+          }
+        ],
+        "detail": "arcshape:BLK-QUERIES",
+        "detailLabel": "Selected artifact",
+        "route": "#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark"
+      },
+      "after": {
+        "selected": "arcshape:BLK-QUERIES",
+        "selectedCurrent": "true",
+        "currentNodes": [
+          "arcshape:BLK-QUERIES"
+        ],
+        "stroke": "rgb(122, 167, 255)",
+        "strokeWidth": "3px",
+        "filter": "none",
+        "preview": [
+          "arcshape:VIEW-QUERY-RUNTIME"
+        ],
+        "ids": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:VIEW-QUERY-RUNTIME"
+        ],
+        "edges": [
+          {
+            "from": "arcshape:BLK-QUERIES",
+            "to": "arcshape:IF-ARCH-QUERIES",
+            "relation": "implements-interfaces"
+          },
+          {
+            "from": "arcshape:BLK-QUERIES",
+            "to": "arcshape:BLK-CLI",
+            "relation": "part-of"
+          },
+          {
+            "from": "arcshape:CONN-CLI-QUERY",
+            "to": "arcshape:IF-ARCH-QUERIES",
+            "relation": "destination.interface"
+          },
+          {
+            "from": "arcshape:CONN-CLI-QUERY",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "destination"
+          },
+          {
+            "from": "arcshape:CONN-CLI-QUERY",
+            "to": "arcshape:BLK-CLI",
+            "relation": "source"
+          },
+          {
+            "from": "arcshape:CONN-QUERY-GRAPH",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "source"
+          },
+          {
+            "from": "arcshape:IF-ARCH-QUERIES",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "owner"
+          },
+          {
+            "from": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "concerns"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:BLK-CLI",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:CONN-CLI-QUERY",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:CONN-QUERY-GRAPH",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:IF-ARCH-QUERIES",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "relation": "includes"
+          }
+        ],
+        "detail": "arcshape:BLK-QUERIES",
+        "detailLabel": "Selected artifact",
+        "route": "#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark"
+      },
+      "errors": [],
+      "image": {
+        "path": "/home/juan/.cache/arcshape-140-authored-views-root/5992d52/chromium-1920-selected-and-preview.png",
+        "sha256": "f910c0f6c2fdef7941fffb2e36311d9a17eb3b0205e41cf7bed568d71f64c4a1"
+      },
+      "pass": true
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "before": {
+        "selected": "arcshape:BLK-QUERIES",
+        "selectedCurrent": "true",
+        "currentNodes": [
+          "arcshape:BLK-QUERIES"
+        ],
+        "stroke": "rgb(122, 167, 255)",
+        "strokeWidth": "3px",
+        "filter": "drop-shadow(color(srgb 0.478431 0.654902 1 / 0.65) 0px 0px 5px)",
+        "preview": [
+          "arcshape:BLK-QUERIES"
+        ],
+        "ids": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:VIEW-QUERY-RUNTIME"
+        ],
+        "edges": [
+          {
+            "from": "arcshape:BLK-QUERIES",
+            "to": "arcshape:IF-ARCH-QUERIES",
+            "relation": "implements-interfaces"
+          },
+          {
+            "from": "arcshape:BLK-QUERIES",
+            "to": "arcshape:BLK-CLI",
+            "relation": "part-of"
+          },
+          {
+            "from": "arcshape:CONN-CLI-QUERY",
+            "to": "arcshape:IF-ARCH-QUERIES",
+            "relation": "destination.interface"
+          },
+          {
+            "from": "arcshape:CONN-CLI-QUERY",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "destination"
+          },
+          {
+            "from": "arcshape:CONN-CLI-QUERY",
+            "to": "arcshape:BLK-CLI",
+            "relation": "source"
+          },
+          {
+            "from": "arcshape:CONN-QUERY-GRAPH",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "source"
+          },
+          {
+            "from": "arcshape:IF-ARCH-QUERIES",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "owner"
+          },
+          {
+            "from": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "concerns"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:BLK-CLI",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:CONN-CLI-QUERY",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:CONN-QUERY-GRAPH",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:IF-ARCH-QUERIES",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "relation": "includes"
+          }
+        ],
+        "detail": "arcshape:BLK-QUERIES",
+        "detailLabel": "Selected artifact",
+        "route": "#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark"
+      },
+      "after": {
+        "selected": "arcshape:BLK-QUERIES",
+        "selectedCurrent": "true",
+        "currentNodes": [
+          "arcshape:BLK-QUERIES"
+        ],
+        "stroke": "rgb(122, 167, 255)",
+        "strokeWidth": "3px",
+        "filter": "none",
+        "preview": [
+          "arcshape:VIEW-QUERY-RUNTIME"
+        ],
+        "ids": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:VIEW-QUERY-RUNTIME"
+        ],
+        "edges": [
+          {
+            "from": "arcshape:BLK-QUERIES",
+            "to": "arcshape:IF-ARCH-QUERIES",
+            "relation": "implements-interfaces"
+          },
+          {
+            "from": "arcshape:BLK-QUERIES",
+            "to": "arcshape:BLK-CLI",
+            "relation": "part-of"
+          },
+          {
+            "from": "arcshape:CONN-CLI-QUERY",
+            "to": "arcshape:IF-ARCH-QUERIES",
+            "relation": "destination.interface"
+          },
+          {
+            "from": "arcshape:CONN-CLI-QUERY",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "destination"
+          },
+          {
+            "from": "arcshape:CONN-CLI-QUERY",
+            "to": "arcshape:BLK-CLI",
+            "relation": "source"
+          },
+          {
+            "from": "arcshape:CONN-QUERY-GRAPH",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "source"
+          },
+          {
+            "from": "arcshape:IF-ARCH-QUERIES",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "owner"
+          },
+          {
+            "from": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "concerns"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:BLK-CLI",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:BLK-QUERIES",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:CONN-CLI-QUERY",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:CONN-QUERY-GRAPH",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:IF-ARCH-QUERIES",
+            "relation": "includes"
+          },
+          {
+            "from": "arcshape:VIEW-QUERY-RUNTIME",
+            "to": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "relation": "includes"
+          }
+        ],
+        "detail": "arcshape:BLK-QUERIES",
+        "detailLabel": "Selected artifact",
+        "route": "#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark"
+      },
+      "errors": [],
+      "image": {
+        "path": "/home/juan/.cache/arcshape-140-authored-views-root/5992d52/firefox-1440-selected-and-preview.png",
+        "sha256": "288af7da54e54ea8495854ada792b294ecc01c880188c32a63320fc2e8c592ce"
+      },
+      "pass": true
+    }
+  ]
+}

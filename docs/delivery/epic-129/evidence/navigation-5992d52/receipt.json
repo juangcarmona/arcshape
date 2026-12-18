@@ -1,0 +1,1204 @@
+{
+  "kind": "local native real-case functional observation; not human or performance qualification",
+  "observedAt": "2026-12-18T02:41:32.339Z",
+  "build": {
+    "observedAt": "2026-12-18T02:41:14.432694+00:00",
+    "head": "5992d52a234d5dc4f1ed1cef18a566797d2c71bb",
+    "shellSha256": "b2c46ab8a4a7cc6c09a453a43f4a598caf24c7b09479e6925fea66607c93bf65",
+    "shellAfter": "b2c46ab8a4a7cc6c09a453a43f4a598caf24c7b09479e6925fea66607c93bf65",
+    "canonicalDocsEqualMain9dd": true,
+    "sourceLinkRef": "9dd06b452d6fb01d5629e437a7301633e56050c5",
+    "exitCode": 0,
+    "dependencyLinkTemporary": true
+  },
+  "cases": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "overview": {
+        "route": "#/artifact/arcshape%3ABLK-QUERIES?source=authored&view=arcshape%3AVIEW-QUERY-RUNTIME&a=dark",
+        "scope": "arcshape:VIEW-QUERY-RUNTIME",
+        "selected": "arcshape:BLK-QUERIES",
+        "ids": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:CTX-ARCSHAPE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:RISK-SOURCE-DRIFT",
+          "arcshape:RUN-SELECT-ARCHITECTURE"
+        ],
+        "positions": [
+          {
+            "id": "arcshape:BLK-CLI",
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-GRAPH",
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-QUERIES",
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-CLI-QUERY",
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-QUERY-GRAPH",
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CTX-ARCSHAPE",
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:IF-ARCH-QUERIES",
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:RISK-SOURCE-DRIFT",
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
+          }
+        ],
+        "fitSelectionDisabled": false,
+        "selectedNodes": [
+          "arcshape:BLK-QUERIES"
+        ],
+        "previews": [
+          "arcshape:BLK-QUERIES"
+        ],
+        "edgeCount": 0,
+        "counts": {
+          "matchingArtifacts": "10",
+          "visibleArtifacts": "10",
+          "offViewArtifacts": "0",
+          "matchingRelationships": "0",
+          "visibleRelationships": "0",
+          "relationshipsInView": "0",
+          "offViewRelationships": "0",
+          "filteredArtifacts": "0",
+          "declaredArtifacts": "10",
+          "notPublishedArtifacts": "0",
+          "cappedArtifacts": "0",
+          "shownArtifacts": "10",
+          "filteredRelationships": "0"
+        },
+        "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Source body availability is reported separately.",
+        "sourceLinks": [
+          "https://github.com/juangcarmona/arcshape/blob/9dd06b452d6fb01d5629e437a7301633e56050c5/docs/architecture/05-building-block-view/BLK-QUERIES.md"
+        ]
+      },
+      "hovered": {
+        "route": "#/artifact/arcshape%3ABLK-QUERIES?source=authored&view=arcshape%3AVIEW-QUERY-RUNTIME&a=dark",
+        "scope": "arcshape:VIEW-QUERY-RUNTIME",
+        "selected": "arcshape:BLK-QUERIES",
+        "ids": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:CTX-ARCSHAPE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:RISK-SOURCE-DRIFT",
+          "arcshape:RUN-SELECT-ARCHITECTURE"
+        ],
+        "positions": [
+          {
+            "id": "arcshape:BLK-CLI",
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-GRAPH",
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-QUERIES",
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-CLI-QUERY",
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-QUERY-GRAPH",
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CTX-ARCSHAPE",
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:IF-ARCH-QUERIES",
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:RISK-SOURCE-DRIFT",
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
+          }
+        ],
+        "fitSelectionDisabled": false,
+        "selectedNodes": [
+          "arcshape:BLK-QUERIES"
+        ],
+        "previews": [
+          "arcshape:BLK-GRAPH"
+        ],
+        "edgeCount": 0,
+        "counts": {
+          "matchingArtifacts": "10",
+          "visibleArtifacts": "10",
+          "offViewArtifacts": "0",
+          "matchingRelationships": "0",
+          "visibleRelationships": "0",
+          "relationshipsInView": "0",
+          "offViewRelationships": "0",
+          "filteredArtifacts": "0",
+          "declaredArtifacts": "10",
+          "notPublishedArtifacts": "0",
+          "cappedArtifacts": "0",
+          "shownArtifacts": "10",
+          "filteredRelationships": "0"
+        },
+        "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Source body availability is reported separately.",
+        "sourceLinks": [
+          "https://github.com/juangcarmona/arcshape/blob/9dd06b452d6fb01d5629e437a7301633e56050c5/docs/architecture/05-building-block-view/BLK-QUERIES.md"
+        ]
+      },
+      "selected": {
+        "route": "#/artifact/arcshape%3ABLK-GRAPH?source=authored&view=arcshape%3AVIEW-QUERY-RUNTIME&a=dark",
+        "scope": "arcshape:VIEW-QUERY-RUNTIME",
+        "selected": "arcshape:BLK-GRAPH",
+        "ids": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:CTX-ARCSHAPE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:RISK-SOURCE-DRIFT",
+          "arcshape:RUN-SELECT-ARCHITECTURE"
+        ],
+        "positions": [
+          {
+            "id": "arcshape:BLK-CLI",
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-GRAPH",
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-QUERIES",
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-CLI-QUERY",
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-QUERY-GRAPH",
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CTX-ARCSHAPE",
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:IF-ARCH-QUERIES",
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:RISK-SOURCE-DRIFT",
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
+          }
+        ],
+        "fitSelectionDisabled": false,
+        "selectedNodes": [
+          "arcshape:BLK-GRAPH"
+        ],
+        "previews": [],
+        "edgeCount": 0,
+        "counts": {
+          "matchingArtifacts": "10",
+          "visibleArtifacts": "10",
+          "offViewArtifacts": "0",
+          "matchingRelationships": "0",
+          "visibleRelationships": "0",
+          "relationshipsInView": "0",
+          "offViewRelationships": "0",
+          "filteredArtifacts": "0",
+          "declaredArtifacts": "10",
+          "notPublishedArtifacts": "0",
+          "cappedArtifacts": "0",
+          "shownArtifacts": "10",
+          "filteredRelationships": "0"
+        },
+        "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Source body availability is reported separately.",
+        "sourceLinks": [
+          "https://github.com/juangcarmona/arcshape/blob/9dd06b452d6fb01d5629e437a7301633e56050c5/docs/architecture/05-building-block-view/BLK-GRAPH.md"
+        ]
+      },
+      "back": {
+        "route": "#/artifact/arcshape%3ABLK-QUERIES?source=authored&view=arcshape%3AVIEW-QUERY-RUNTIME&a=dark",
+        "scope": "arcshape:VIEW-QUERY-RUNTIME",
+        "selected": "arcshape:BLK-QUERIES",
+        "ids": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:CTX-ARCSHAPE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:RISK-SOURCE-DRIFT",
+          "arcshape:RUN-SELECT-ARCHITECTURE"
+        ],
+        "positions": [
+          {
+            "id": "arcshape:BLK-CLI",
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-GRAPH",
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-QUERIES",
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-CLI-QUERY",
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-QUERY-GRAPH",
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CTX-ARCSHAPE",
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:IF-ARCH-QUERIES",
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:RISK-SOURCE-DRIFT",
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
+          }
+        ],
+        "fitSelectionDisabled": false,
+        "selectedNodes": [
+          "arcshape:BLK-QUERIES"
+        ],
+        "previews": [
+          "arcshape:BLK-GRAPH"
+        ],
+        "edgeCount": 0,
+        "counts": {
+          "matchingArtifacts": "10",
+          "visibleArtifacts": "10",
+          "offViewArtifacts": "0",
+          "matchingRelationships": "0",
+          "visibleRelationships": "0",
+          "relationshipsInView": "0",
+          "offViewRelationships": "0",
+          "filteredArtifacts": "0",
+          "declaredArtifacts": "10",
+          "notPublishedArtifacts": "0",
+          "cappedArtifacts": "0",
+          "shownArtifacts": "10",
+          "filteredRelationships": "0"
+        },
+        "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Source body availability is reported separately.",
+        "sourceLinks": [
+          "https://github.com/juangcarmona/arcshape/blob/9dd06b452d6fb01d5629e437a7301633e56050c5/docs/architecture/05-building-block-view/BLK-QUERIES.md"
+        ]
+      },
+      "purpose": {
+        "route": "#/artifact/arcshape%3AVIEW-QUERY-RUNTIME?source=authored&view=arcshape%3AVIEW-QUERY-RUNTIME&a=dark",
+        "scope": "arcshape:VIEW-QUERY-RUNTIME",
+        "selected": "arcshape:VIEW-QUERY-RUNTIME",
+        "ids": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:CTX-ARCSHAPE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:RISK-SOURCE-DRIFT",
+          "arcshape:RUN-SELECT-ARCHITECTURE"
+        ],
+        "positions": [
+          {
+            "id": "arcshape:BLK-CLI",
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-GRAPH",
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-QUERIES",
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-CLI-QUERY",
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-QUERY-GRAPH",
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CTX-ARCSHAPE",
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:IF-ARCH-QUERIES",
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:RISK-SOURCE-DRIFT",
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
+          }
+        ],
+        "fitSelectionDisabled": true,
+        "selectedNodes": [],
+        "previews": [],
+        "edgeCount": 0,
+        "counts": {
+          "matchingArtifacts": "10",
+          "visibleArtifacts": "10",
+          "offViewArtifacts": "0",
+          "matchingRelationships": "0",
+          "visibleRelationships": "0",
+          "relationshipsInView": "0",
+          "offViewRelationships": "0",
+          "filteredArtifacts": "0",
+          "declaredArtifacts": "10",
+          "notPublishedArtifacts": "0",
+          "cappedArtifacts": "0",
+          "shownArtifacts": "10",
+          "filteredRelationships": "0"
+        },
+        "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Source body availability is reported separately.",
+        "sourceLinks": [
+          "https://github.com/juangcarmona/arcshape/blob/9dd06b452d6fb01d5629e437a7301633e56050c5/docs/architecture/06-runtime-view/VIEW-QUERY-RUNTIME.md"
+        ]
+      },
+      "errors": [],
+      "images": [
+        {
+          "path": "/home/juan/.cache/arcshape-140-authored-views-root/5992d52/chromium-1920-authored-overview.png",
+          "sha256": "486ed6279b1d925a65bc224489448ffc14fb641ffa3f7cc2ce77a41ed5109352"
+        },
+        {
+          "path": "/home/juan/.cache/arcshape-140-authored-views-root/5992d52/chromium-1920-authored-purpose.png",
+          "sha256": "2a9a79dafcb39a25750d2b3d71fec5d1eb0c8179aa76784b220e79a5faaead51"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "overview": {
+        "route": "#/artifact/arcshape%3ABLK-QUERIES?source=authored&view=arcshape%3AVIEW-QUERY-RUNTIME&a=dark",
+        "scope": "arcshape:VIEW-QUERY-RUNTIME",
+        "selected": "arcshape:BLK-QUERIES",
+        "ids": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:CTX-ARCSHAPE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:RISK-SOURCE-DRIFT",
+          "arcshape:RUN-SELECT-ARCHITECTURE"
+        ],
+        "positions": [
+          {
+            "id": "arcshape:BLK-CLI",
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-GRAPH",
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-QUERIES",
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-CLI-QUERY",
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-QUERY-GRAPH",
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CTX-ARCSHAPE",
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:IF-ARCH-QUERIES",
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:RISK-SOURCE-DRIFT",
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
+          }
+        ],
+        "fitSelectionDisabled": false,
+        "selectedNodes": [
+          "arcshape:BLK-QUERIES"
+        ],
+        "previews": [
+          "arcshape:BLK-QUERIES"
+        ],
+        "edgeCount": 0,
+        "counts": {
+          "matchingArtifacts": "10",
+          "visibleArtifacts": "10",
+          "offViewArtifacts": "0",
+          "matchingRelationships": "0",
+          "visibleRelationships": "0",
+          "relationshipsInView": "0",
+          "offViewRelationships": "0",
+          "filteredArtifacts": "0",
+          "declaredArtifacts": "10",
+          "notPublishedArtifacts": "0",
+          "cappedArtifacts": "0",
+          "shownArtifacts": "10",
+          "filteredRelationships": "0"
+        },
+        "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Source body availability is reported separately.",
+        "sourceLinks": [
+          "https://github.com/juangcarmona/arcshape/blob/9dd06b452d6fb01d5629e437a7301633e56050c5/docs/architecture/05-building-block-view/BLK-QUERIES.md"
+        ]
+      },
+      "hovered": {
+        "route": "#/artifact/arcshape%3ABLK-QUERIES?source=authored&view=arcshape%3AVIEW-QUERY-RUNTIME&a=dark",
+        "scope": "arcshape:VIEW-QUERY-RUNTIME",
+        "selected": "arcshape:BLK-QUERIES",
+        "ids": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:CTX-ARCSHAPE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:RISK-SOURCE-DRIFT",
+          "arcshape:RUN-SELECT-ARCHITECTURE"
+        ],
+        "positions": [
+          {
+            "id": "arcshape:BLK-CLI",
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-GRAPH",
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-QUERIES",
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-CLI-QUERY",
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-QUERY-GRAPH",
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CTX-ARCSHAPE",
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:IF-ARCH-QUERIES",
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:RISK-SOURCE-DRIFT",
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
+          }
+        ],
+        "fitSelectionDisabled": false,
+        "selectedNodes": [
+          "arcshape:BLK-QUERIES"
+        ],
+        "previews": [
+          "arcshape:BLK-GRAPH"
+        ],
+        "edgeCount": 0,
+        "counts": {
+          "matchingArtifacts": "10",
+          "visibleArtifacts": "10",
+          "offViewArtifacts": "0",
+          "matchingRelationships": "0",
+          "visibleRelationships": "0",
+          "relationshipsInView": "0",
+          "offViewRelationships": "0",
+          "filteredArtifacts": "0",
+          "declaredArtifacts": "10",
+          "notPublishedArtifacts": "0",
+          "cappedArtifacts": "0",
+          "shownArtifacts": "10",
+          "filteredRelationships": "0"
+        },
+        "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Source body availability is reported separately.",
+        "sourceLinks": [
+          "https://github.com/juangcarmona/arcshape/blob/9dd06b452d6fb01d5629e437a7301633e56050c5/docs/architecture/05-building-block-view/BLK-QUERIES.md"
+        ]
+      },
+      "selected": {
+        "route": "#/artifact/arcshape%3ABLK-GRAPH?source=authored&view=arcshape%3AVIEW-QUERY-RUNTIME&a=dark",
+        "scope": "arcshape:VIEW-QUERY-RUNTIME",
+        "selected": "arcshape:BLK-GRAPH",
+        "ids": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:CTX-ARCSHAPE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:RISK-SOURCE-DRIFT",
+          "arcshape:RUN-SELECT-ARCHITECTURE"
+        ],
+        "positions": [
+          {
+            "id": "arcshape:BLK-CLI",
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-GRAPH",
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-QUERIES",
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-CLI-QUERY",
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-QUERY-GRAPH",
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CTX-ARCSHAPE",
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:IF-ARCH-QUERIES",
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:RISK-SOURCE-DRIFT",
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
+          }
+        ],
+        "fitSelectionDisabled": false,
+        "selectedNodes": [
+          "arcshape:BLK-GRAPH"
+        ],
+        "previews": [],
+        "edgeCount": 0,
+        "counts": {
+          "matchingArtifacts": "10",
+          "visibleArtifacts": "10",
+          "offViewArtifacts": "0",
+          "matchingRelationships": "0",
+          "visibleRelationships": "0",
+          "relationshipsInView": "0",
+          "offViewRelationships": "0",
+          "filteredArtifacts": "0",
+          "declaredArtifacts": "10",
+          "notPublishedArtifacts": "0",
+          "cappedArtifacts": "0",
+          "shownArtifacts": "10",
+          "filteredRelationships": "0"
+        },
+        "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Source body availability is reported separately.",
+        "sourceLinks": [
+          "https://github.com/juangcarmona/arcshape/blob/9dd06b452d6fb01d5629e437a7301633e56050c5/docs/architecture/05-building-block-view/BLK-GRAPH.md"
+        ]
+      },
+      "back": {
+        "route": "#/artifact/arcshape%3ABLK-QUERIES?source=authored&view=arcshape%3AVIEW-QUERY-RUNTIME&a=dark",
+        "scope": "arcshape:VIEW-QUERY-RUNTIME",
+        "selected": "arcshape:BLK-QUERIES",
+        "ids": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:CTX-ARCSHAPE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:RISK-SOURCE-DRIFT",
+          "arcshape:RUN-SELECT-ARCHITECTURE"
+        ],
+        "positions": [
+          {
+            "id": "arcshape:BLK-CLI",
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-GRAPH",
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-QUERIES",
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-CLI-QUERY",
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-QUERY-GRAPH",
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CTX-ARCSHAPE",
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:IF-ARCH-QUERIES",
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:RISK-SOURCE-DRIFT",
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
+          }
+        ],
+        "fitSelectionDisabled": false,
+        "selectedNodes": [
+          "arcshape:BLK-QUERIES"
+        ],
+        "previews": [
+          "arcshape:BLK-GRAPH"
+        ],
+        "edgeCount": 0,
+        "counts": {
+          "matchingArtifacts": "10",
+          "visibleArtifacts": "10",
+          "offViewArtifacts": "0",
+          "matchingRelationships": "0",
+          "visibleRelationships": "0",
+          "relationshipsInView": "0",
+          "offViewRelationships": "0",
+          "filteredArtifacts": "0",
+          "declaredArtifacts": "10",
+          "notPublishedArtifacts": "0",
+          "cappedArtifacts": "0",
+          "shownArtifacts": "10",
+          "filteredRelationships": "0"
+        },
+        "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Source body availability is reported separately.",
+        "sourceLinks": [
+          "https://github.com/juangcarmona/arcshape/blob/9dd06b452d6fb01d5629e437a7301633e56050c5/docs/architecture/05-building-block-view/BLK-QUERIES.md"
+        ]
+      },
+      "purpose": {
+        "route": "#/artifact/arcshape%3AVIEW-QUERY-RUNTIME?source=authored&view=arcshape%3AVIEW-QUERY-RUNTIME&a=dark",
+        "scope": "arcshape:VIEW-QUERY-RUNTIME",
+        "selected": "arcshape:VIEW-QUERY-RUNTIME",
+        "ids": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:CTX-ARCSHAPE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:RISK-SOURCE-DRIFT",
+          "arcshape:RUN-SELECT-ARCHITECTURE"
+        ],
+        "positions": [
+          {
+            "id": "arcshape:BLK-CLI",
+            "x": 93,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-GRAPH",
+            "x": 343,
+            "y": 75.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:BLK-QUERIES",
+            "x": 593,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-CLI-QUERY",
+            "x": 843,
+            "y": 86,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CONN-QUERY-GRAPH",
+            "x": 93,
+            "y": 245,
+            "width": 184,
+            "height": 97
+          },
+          {
+            "id": "arcshape:CTX-ARCSHAPE",
+            "x": 343,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:IF-ARCH-QUERIES",
+            "x": 593,
+            "y": 234.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "x": 843,
+            "y": 226,
+            "width": 184,
+            "height": 135
+          },
+          {
+            "id": "arcshape:RISK-SOURCE-DRIFT",
+            "x": 93,
+            "y": 393.5,
+            "width": 184,
+            "height": 118
+          },
+          {
+            "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+            "x": 343,
+            "y": 385,
+            "width": 184,
+            "height": 135
+          }
+        ],
+        "fitSelectionDisabled": true,
+        "selectedNodes": [],
+        "previews": [],
+        "edgeCount": 0,
+        "counts": {
+          "matchingArtifacts": "10",
+          "visibleArtifacts": "10",
+          "offViewArtifacts": "0",
+          "matchingRelationships": "0",
+          "visibleRelationships": "0",
+          "relationshipsInView": "0",
+          "offViewRelationships": "0",
+          "filteredArtifacts": "0",
+          "declaredArtifacts": "10",
+          "notPublishedArtifacts": "0",
+          "cappedArtifacts": "0",
+          "shownArtifacts": "10",
+          "filteredRelationships": "0"
+        },
+        "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Source body availability is reported separately.",
+        "sourceLinks": [
+          "https://github.com/juangcarmona/arcshape/blob/9dd06b452d6fb01d5629e437a7301633e56050c5/docs/architecture/06-runtime-view/VIEW-QUERY-RUNTIME.md"
+        ]
+      },
+      "errors": [],
+      "images": [
+        {
+          "path": "/home/juan/.cache/arcshape-140-authored-views-root/5992d52/firefox-1440-authored-overview.png",
+          "sha256": "b6dcb4c043c71c05492bb28d53c0fbcc22fec7d62ac366a7ce38c300c026bcaf"
+        },
+        {
+          "path": "/home/juan/.cache/arcshape-140-authored-views-root/5992d52/firefox-1440-authored-purpose.png",
+          "sha256": "4364ef673014d40c35a176f36a2d77eb8d1c86560bb6c90f592256d71c96fb24"
+        }
+      ],
+      "pass": true
+    }
+  ]
+}
