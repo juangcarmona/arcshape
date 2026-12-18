@@ -2,4 +2,4 @@
 "@arcshape/cli": patch
 ---
 
-Add a chooser for published authored architecture views, keeping declared membership separate from metadata graph traversal.
+Add Overview, Focus and Columns presentations to published authored views, with containment and connection perspectives over the same declared members.

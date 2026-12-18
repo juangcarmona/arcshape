@@ -1,0 +1,509 @@
+{
+  "siteRoot": "/home/juan/.cache/arcshape-140-presentation-views-final/real-docs-0630465/site",
+  "url": "http://127.0.0.1:37989/index.html#/explorer?a=light",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "sourceCommit": "0630465425aa396cd5b62455f75f9486c65e853c",
+  "browsers": [
+    {
+      "name": "chromium",
+      "before": {
+        "memberIds": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:CTX-ARCSHAPE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:RISK-SOURCE-DRIFT",
+          "arcshape:RUN-SELECT-ARCHITECTURE"
+        ],
+        "selectedId": "arcshape:BLK-QUERIES",
+        "scale": 0.7943913182047033,
+        "titleCssPx": [
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5
+        ],
+        "titleEffectivePx": [
+          13.901848068582309,
+          13.901848068582309,
+          13.901848068582309,
+          13.901848068582309,
+          13.901848068582309,
+          13.901848068582309,
+          13.901848068582309,
+          13.901848068582309,
+          13.901848068582309,
+          13.901848068582309
+        ],
+        "headingText": [
+          "building block",
+          "connection",
+          "context definition",
+          "interface",
+          "quality scenario",
+          "risk",
+          "runtime scenario"
+        ],
+        "headingCssPx": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "headingEffectivePx": [
+          11.121478454865846,
+          11.121478454865846,
+          11.121478454865846,
+          11.121478454865846,
+          11.121478454865846,
+          11.121478454865846,
+          11.121478454865846
+        ],
+        "cameraTransform": "translate(-196.54102815919703 -402.82944843879113) scale(1.8152339594221192)",
+        "firstHeadingRect": {
+          "x": 309.912109375,
+          "y": 296.79931640625,
+          "width": 88.94439697265625,
+          "height": 13
+        },
+        "canvasRect": {
+          "x": 257,
+          "y": 456.078125,
+          "width": 806,
+          "height": 424.59375
+        }
+      },
+      "zoomed": {
+        "memberIds": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:CTX-ARCSHAPE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:RISK-SOURCE-DRIFT",
+          "arcshape:RUN-SELECT-ARCHITECTURE"
+        ],
+        "selectedId": "arcshape:BLK-QUERIES",
+        "scale": 1.2412364151314978,
+        "titleCssPx": [
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5
+        ],
+        "titleEffectivePx": [
+          21.721637264801213,
+          21.721637264801213,
+          21.721637264801213,
+          21.721637264801213,
+          21.721637264801213,
+          21.721637264801213,
+          21.721637264801213,
+          21.721637264801213,
+          21.721637264801213,
+          21.721637264801213
+        ],
+        "headingText": [
+          "building block",
+          "connection",
+          "context definition",
+          "interface",
+          "quality scenario",
+          "risk",
+          "runtime scenario"
+        ],
+        "headingCssPx": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "headingEffectivePx": [
+          17.37730981184097,
+          17.37730981184097,
+          17.37730981184097,
+          17.37730981184097,
+          17.37730981184097,
+          17.37730981184097,
+          17.37730981184097
+        ],
+        "cameraTransform": "translate(-824.5953564987456 -902.2963240834383) scale(2.8363030615970612)",
+        "firstHeadingRect": {
+          "x": 112.99063110351562,
+          "y": 87.41293334960938,
+          "width": 138.4827117919922,
+          "height": 20
+        },
+        "canvasRect": {
+          "x": 257,
+          "y": 456.078125,
+          "width": 806,
+          "height": 424.59375
+        }
+      },
+      "panned": {
+        "memberIds": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:CTX-ARCSHAPE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:RISK-SOURCE-DRIFT",
+          "arcshape:RUN-SELECT-ARCHITECTURE"
+        ],
+        "selectedId": "arcshape:BLK-QUERIES",
+        "scale": 1.2412364151314978,
+        "titleCssPx": [
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5
+        ],
+        "titleEffectivePx": [
+          21.721637264801213,
+          21.721637264801213,
+          21.721637264801213,
+          21.721637264801213,
+          21.721637264801213,
+          21.721637264801213,
+          21.721637264801213,
+          21.721637264801213,
+          21.721637264801213,
+          21.721637264801213
+        ],
+        "headingText": [
+          "building block",
+          "connection",
+          "context definition",
+          "interface",
+          "quality scenario",
+          "risk",
+          "runtime scenario"
+        ],
+        "headingCssPx": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "headingEffectivePx": [
+          17.37730981184097,
+          17.37730981184097,
+          17.37730981184097,
+          17.37730981184097,
+          17.37730981184097,
+          17.37730981184097,
+          17.37730981184097
+        ],
+        "cameraTransform": "translate(-961.6991162643706 -982.2734969350008) scale(2.8363030615970612)",
+        "firstHeadingRect": {
+          "x": 52.990631103515625,
+          "y": 52.4129638671875,
+          "width": 138.4827117919922,
+          "height": 19.999969482421875
+        },
+        "canvasRect": {
+          "x": 257,
+          "y": 456.078125,
+          "width": 806,
+          "height": 424.59375
+        }
+      },
+      "unitRequests": [
+        {
+          "url": "http://127.0.0.1:37989/units/bf63fe8eda5c030d6c2a857f.js",
+          "hash": "http://127.0.0.1:37989/index.html#/artifact/arcshape%3ABLK-QUERIES?view=arcshape%3AVIEW-QUERY-RUNTIME&a=light"
+        }
+      ]
+    },
+    {
+      "name": "firefox",
+      "before": {
+        "memberIds": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:CTX-ARCSHAPE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:RISK-SOURCE-DRIFT",
+          "arcshape:RUN-SELECT-ARCHITECTURE"
+        ],
+        "selectedId": "arcshape:BLK-QUERIES",
+        "scale": 0.7948700785636902,
+        "titleCssPx": [
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5
+        ],
+        "titleEffectivePx": [
+          13.910226374864578,
+          13.910226374864578,
+          13.910226374864578,
+          13.910226374864578,
+          13.910226374864578,
+          13.910226374864578,
+          13.910226374864578,
+          13.910226374864578,
+          13.910226374864578,
+          13.910226374864578
+        ],
+        "headingText": [
+          "building block",
+          "connection",
+          "context definition",
+          "interface",
+          "quality scenario",
+          "risk",
+          "runtime scenario"
+        ],
+        "headingCssPx": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "headingEffectivePx": [
+          11.128181099891663,
+          11.128181099891663,
+          11.128181099891663,
+          11.128181099891663,
+          11.128181099891663,
+          11.128181099891663,
+          11.128181099891663
+        ],
+        "cameraTransform": "translate(-193.29051120155793 -403.9708503351296) scale(1.8152338714897351)",
+        "firstHeadingRect": {
+          "x": 310.01666259765625,
+          "y": 294.3833312988281,
+          "width": 90.61666870117188,
+          "height": 16.050003051757812
+        },
+        "canvasRect": {
+          "x": 257,
+          "y": 456.2833251953125,
+          "width": 806,
+          "height": 423.8499755859375
+        }
+      },
+      "zoomed": {
+        "memberIds": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:CTX-ARCSHAPE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:RISK-SOURCE-DRIFT",
+          "arcshape:RUN-SELECT-ARCHITECTURE"
+        ],
+        "selectedId": "arcshape:BLK-QUERIES",
+        "scale": 1.2419846057891846,
+        "titleCssPx": [
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5
+        ],
+        "titleEffectivePx": [
+          21.73473060131073,
+          21.73473060131073,
+          21.73473060131073,
+          21.73473060131073,
+          21.73473060131073,
+          21.73473060131073,
+          21.73473060131073,
+          21.73473060131073,
+          21.73473060131073,
+          21.73473060131073
+        ],
+        "headingText": [
+          "building block",
+          "connection",
+          "context definition",
+          "interface",
+          "quality scenario",
+          "risk",
+          "runtime scenario"
+        ],
+        "headingCssPx": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "headingEffectivePx": [
+          17.387784481048584,
+          17.387784481048584,
+          17.387784481048584,
+          17.387784481048584,
+          17.387784481048584,
+          17.387784481048584,
+          17.387784481048584
+        ],
+        "cameraTransform": "translate(-819.5164237524341 -903.4376994982495) scale(2.836302924202711)",
+        "firstHeadingRect": {
+          "x": 113.73333740234375,
+          "y": 84.86666870117188,
+          "width": 140.41665649414062,
+          "height": 24.066665649414062
+        },
+        "canvasRect": {
+          "x": 257,
+          "y": 456.2833251953125,
+          "width": 806,
+          "height": 423.8499755859375
+        }
+      },
+      "panned": {
+        "memberIds": [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+          "arcshape:CTX-ARCSHAPE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:QSC-SELECTED-ARCHITECTURE",
+          "arcshape:RISK-SOURCE-DRIFT",
+          "arcshape:RUN-SELECT-ARCHITECTURE"
+        ],
+        "selectedId": "arcshape:BLK-QUERIES",
+        "scale": 1.2419846057891846,
+        "titleCssPx": [
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5,
+          17.5
+        ],
+        "titleEffectivePx": [
+          21.73473060131073,
+          21.73473060131073,
+          21.73473060131073,
+          21.73473060131073,
+          21.73473060131073,
+          21.73473060131073,
+          21.73473060131073,
+          21.73473060131073,
+          21.73473060131073,
+          21.73473060131073
+        ],
+        "headingText": [
+          "building block",
+          "connection",
+          "context definition",
+          "interface",
+          "quality scenario",
+          "risk",
+          "runtime scenario"
+        ],
+        "headingCssPx": [
+          14,
+          14,
+          14,
+          14,
+          14,
+          14,
+          14
+        ],
+        "headingEffectivePx": [
+          17.387784481048584,
+          17.387784481048584,
+          17.387784481048584,
+          17.387784481048584,
+          17.387784481048584,
+          17.387784481048584,
+          17.387784481048584
+        ],
+        "cameraTransform": "translate(-956.5376639868091 -983.3667156115307) scale(2.836302924202711)",
+        "firstHeadingRect": {
+          "x": 53.73333740234375,
+          "y": 49.866668701171875,
+          "width": 140.41665649414062,
+          "height": 24.066665649414062
+        },
+        "canvasRect": {
+          "x": 257,
+          "y": 456.2833251953125,
+          "width": 806,
+          "height": 423.8499755859375
+        }
+      },
+      "unitRequests": [
+        {
+          "url": "http://127.0.0.1:37989/units/bf63fe8eda5c030d6c2a857f.js",
+          "hash": "http://127.0.0.1:37989/index.html#/artifact/arcshape%3ABLK-QUERIES?view=arcshape%3AVIEW-QUERY-RUNTIME&a=light"
+        }
+      ]
+    }
+  ]
+}

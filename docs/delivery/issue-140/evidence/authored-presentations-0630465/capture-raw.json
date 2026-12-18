@@ -1,0 +1,3396 @@
+{
+  "siteRoot": "/home/juan/.cache/arcshape-140-presentation-views-final/real-docs-0630465/site",
+  "baseUrl": "http://127.0.0.1:36703",
+  "expectedMembership": [
+    [
+      "arcshape:BLK-CLI",
+      "building-block",
+      "docs/architecture/05-building-block-view/BLK-CLI.md"
+    ],
+    [
+      "arcshape:BLK-GRAPH",
+      "building-block",
+      "docs/architecture/05-building-block-view/BLK-GRAPH.md"
+    ],
+    [
+      "arcshape:BLK-QUERIES",
+      "building-block",
+      "docs/architecture/05-building-block-view/BLK-QUERIES.md"
+    ],
+    [
+      "arcshape:CONN-CLI-QUERY",
+      "connection",
+      "docs/architecture/05-building-block-view/CONN-CLI-QUERY.md"
+    ],
+    [
+      "arcshape:CONN-QUERY-GRAPH",
+      "connection",
+      "docs/architecture/05-building-block-view/CONN-QUERY-GRAPH.md"
+    ],
+    [
+      "arcshape:CTX-ARCSHAPE",
+      "context-definition",
+      "docs/architecture/03-context-and-scope/CTX-ARCSHAPE.md"
+    ],
+    [
+      "arcshape:IF-ARCH-QUERIES",
+      "interface",
+      "docs/architecture/05-building-block-view/IF-ARCH-QUERIES.md"
+    ],
+    [
+      "arcshape:QSC-SELECTED-ARCHITECTURE",
+      "quality-scenario",
+      "docs/architecture/10-quality-requirements/QSC-SELECTED-ARCHITECTURE.md"
+    ],
+    [
+      "arcshape:RISK-SOURCE-DRIFT",
+      "risk",
+      "docs/architecture/11-risks-and-technical-debt/RISK-SOURCE-DRIFT.md"
+    ],
+    [
+      "arcshape:RUN-SELECT-ARCHITECTURE",
+      "runtime-scenario",
+      "docs/architecture/06-runtime-view/RUN-SELECT-ARCHITECTURE.md"
+    ]
+  ],
+  "expectedContainment": [
+    {
+      "from": "arcshape:BLK-CLI",
+      "relation": "contains",
+      "to": "arcshape:BLK-GRAPH",
+      "authored": "false",
+      "field": "part-of",
+      "source": "docs/architecture/05-building-block-view/BLK-GRAPH.md",
+      "line": 10,
+      "marker": "url(#explorer-arrow)"
+    },
+    {
+      "from": "arcshape:BLK-CLI",
+      "relation": "contains",
+      "to": "arcshape:BLK-QUERIES",
+      "authored": "false",
+      "field": "part-of",
+      "source": "docs/architecture/05-building-block-view/BLK-QUERIES.md",
+      "line": 10,
+      "marker": "url(#explorer-arrow)"
+    },
+    {
+      "from": "arcshape:BLK-GRAPH",
+      "relation": "part-of",
+      "to": "arcshape:BLK-CLI",
+      "authored": "true",
+      "field": "part-of",
+      "source": "docs/architecture/05-building-block-view/BLK-GRAPH.md",
+      "line": 10,
+      "marker": "url(#explorer-arrow)"
+    },
+    {
+      "from": "arcshape:BLK-QUERIES",
+      "relation": "part-of",
+      "to": "arcshape:BLK-CLI",
+      "authored": "true",
+      "field": "part-of",
+      "source": "docs/architecture/05-building-block-view/BLK-QUERIES.md",
+      "line": 10,
+      "marker": "url(#explorer-arrow)"
+    }
+  ],
+  "expectedConnections": [
+    {
+      "from": "arcshape:CONN-CLI-QUERY",
+      "relation": "destination.interface",
+      "to": "arcshape:IF-ARCH-QUERIES",
+      "authored": "true",
+      "field": "destination.interface",
+      "source": "docs/architecture/05-building-block-view/CONN-CLI-QUERY.md",
+      "line": 11,
+      "marker": "url(#explorer-arrow)"
+    },
+    {
+      "from": "arcshape:CONN-CLI-QUERY",
+      "relation": "destination",
+      "to": "arcshape:BLK-QUERIES",
+      "authored": "true",
+      "field": "destination",
+      "source": "docs/architecture/05-building-block-view/CONN-CLI-QUERY.md",
+      "line": 11,
+      "marker": "url(#explorer-arrow)"
+    },
+    {
+      "from": "arcshape:CONN-CLI-QUERY",
+      "relation": "source",
+      "to": "arcshape:BLK-CLI",
+      "authored": "true",
+      "field": "source",
+      "source": "docs/architecture/05-building-block-view/CONN-CLI-QUERY.md",
+      "line": 9,
+      "marker": "url(#explorer-arrow)"
+    },
+    {
+      "from": "arcshape:CONN-QUERY-GRAPH",
+      "relation": "destination",
+      "to": "arcshape:BLK-GRAPH",
+      "authored": "true",
+      "field": "destination",
+      "source": "docs/architecture/05-building-block-view/CONN-QUERY-GRAPH.md",
+      "line": 11,
+      "marker": "url(#explorer-arrow)"
+    },
+    {
+      "from": "arcshape:CONN-QUERY-GRAPH",
+      "relation": "source",
+      "to": "arcshape:BLK-QUERIES",
+      "authored": "true",
+      "field": "source",
+      "source": "docs/architecture/05-building-block-view/CONN-QUERY-GRAPH.md",
+      "line": 9,
+      "marker": "url(#explorer-arrow)"
+    }
+  ],
+  "browsers": [
+    {
+      "browser": "chromium",
+      "membership": [
+        "arcshape:BLK-CLI",
+        "arcshape:BLK-GRAPH",
+        "arcshape:BLK-QUERIES",
+        "arcshape:CONN-CLI-QUERY",
+        "arcshape:CONN-QUERY-GRAPH",
+        "arcshape:CTX-ARCSHAPE",
+        "arcshape:IF-ARCH-QUERIES",
+        "arcshape:QSC-SELECTED-ARCHITECTURE",
+        "arcshape:RISK-SOURCE-DRIFT",
+        "arcshape:RUN-SELECT-ARCHITECTURE"
+      ],
+      "bodyRequestsAfterSelection": 1,
+      "bodyRequestsAfterSwitches": 2,
+      "unitRequests": [
+        {
+          "url": "http://127.0.0.1:36703/units/bf63fe8eda5c030d6c2a857f.js",
+          "hash": "http://127.0.0.1:36703/index.html#/artifact/arcshape%3ABLK-QUERIES?view=arcshape%3AVIEW-QUERY-RUNTIME&a=light"
+        },
+        {
+          "url": "http://127.0.0.1:36703/units/702981a72ce9952939fcf064.js",
+          "hash": "http://127.0.0.1:36703/index.html#/artifact/arcshape%3AIF-ARCH-QUERIES?view=arcshape%3AVIEW-QUERY-RUNTIME&presentation=columns&relation-lens=connections&a=light"
+        }
+      ],
+      "history": {
+        "backHash": "#/artifact/arcshape%3ABLK-QUERIES?view=arcshape%3AVIEW-QUERY-RUNTIME&presentation=columns&relation-lens=connections&a=light",
+        "forwardHash": "#/artifact/arcshape%3AIF-ARCH-QUERIES?view=arcshape%3AVIEW-QUERY-RUNTIME&presentation=columns&relation-lens=connections&a=light"
+      },
+      "snapshots": {
+        "overview": {
+          "ids": [
+            "arcshape:BLK-CLI",
+            "arcshape:BLK-GRAPH",
+            "arcshape:BLK-QUERIES",
+            "arcshape:CONN-CLI-QUERY",
+            "arcshape:CONN-QUERY-GRAPH",
+            "arcshape:CTX-ARCSHAPE",
+            "arcshape:IF-ARCH-QUERIES",
+            "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "arcshape:RISK-SOURCE-DRIFT",
+            "arcshape:RUN-SELECT-ARCHITECTURE"
+          ],
+          "selectedId": null,
+          "nodes": [
+            {
+              "id": "arcshape:BLK-CLI",
+              "type": "building-block",
+              "rect": {
+                "x": 289.0192565917969,
+                "y": 491.821533203125,
+                "width": 146.16799926757812,
+                "height": 93.7381591796875,
+                "right": 435.187255859375,
+                "bottom": 585.5596923828125
+              },
+              "world": {
+                "x": 93,
+                "y": 75.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-GRAPH",
+              "type": "building-block",
+              "rect": {
+                "x": 487.6170654296875,
+                "y": 491.821533203125,
+                "width": 146.16802978515625,
+                "height": 93.7381591796875,
+                "right": 633.7850952148438,
+                "bottom": 585.5596923828125
+              },
+              "world": {
+                "x": 343,
+                "y": 75.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-QUERIES",
+              "type": "building-block",
+              "rect": {
+                "x": 686.2149047851562,
+                "y": 500.1626281738281,
+                "width": 146.16802978515625,
+                "height": 77.05593872070312,
+                "right": 832.3829345703125,
+                "bottom": 577.2185668945312
+              },
+              "world": {
+                "x": 593,
+                "y": 86,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-CLI-QUERY",
+              "type": "connection",
+              "rect": {
+                "x": 884.812744140625,
+                "y": 500.1626281738281,
+                "width": 146.16796875,
+                "height": 77.05593872070312,
+                "right": 1030.980712890625,
+                "bottom": 577.2185668945312
+              },
+              "world": {
+                "x": 843,
+                "y": 86,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-QUERY-GRAPH",
+              "type": "connection",
+              "rect": {
+                "x": 289.0192565917969,
+                "y": 626.4708251953125,
+                "width": 146.16799926757812,
+                "height": 77.05596923828125,
+                "right": 435.187255859375,
+                "bottom": 703.5267944335938
+              },
+              "world": {
+                "x": 93,
+                "y": 245,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CTX-ARCSHAPE",
+              "type": "context-definition",
+              "rect": {
+                "x": 487.6170654296875,
+                "y": 611.37744140625,
+                "width": 146.16802978515625,
+                "height": 107.2427978515625,
+                "right": 633.7850952148438,
+                "bottom": 718.6202392578125
+              },
+              "world": {
+                "x": 343,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:IF-ARCH-QUERIES",
+              "type": "interface",
+              "rect": {
+                "x": 686.2149047851562,
+                "y": 618.1297607421875,
+                "width": 146.16802978515625,
+                "height": 93.7381591796875,
+                "right": 832.3829345703125,
+                "bottom": 711.867919921875
+              },
+              "world": {
+                "x": 593,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+              "type": "quality-scenario",
+              "rect": {
+                "x": 884.812744140625,
+                "y": 611.37744140625,
+                "width": 146.16796875,
+                "height": 107.2427978515625,
+                "right": 1030.980712890625,
+                "bottom": 718.6202392578125
+              },
+              "world": {
+                "x": 843,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:RISK-SOURCE-DRIFT",
+              "type": "risk",
+              "rect": {
+                "x": 289.0192565917969,
+                "y": 744.43798828125,
+                "width": 146.16799926757812,
+                "height": 93.7381591796875,
+                "right": 435.187255859375,
+                "bottom": 838.1761474609375
+              },
+              "world": {
+                "x": 93,
+                "y": 393.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+              "type": "runtime-scenario",
+              "rect": {
+                "x": 487.6170654296875,
+                "y": 737.6856689453125,
+                "width": 146.16802978515625,
+                "height": 107.2427978515625,
+                "right": 633.7850952148438,
+                "bottom": 844.928466796875
+              },
+              "world": {
+                "x": 343,
+                "y": 385,
+                "width": 184,
+                "height": 135
+              }
+            }
+          ],
+          "canvas": {
+            "x": 256,
+            "y": 455.078125,
+            "width": 808,
+            "height": 426.59375,
+            "right": 1064,
+            "bottom": 881.671875
+          },
+          "columnHeadings": [],
+          "nodeTitleFontSize": "17.5px",
+          "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Source body availability is reported separately.",
+          "countData": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "0",
+            "visibleRelationships": "0",
+            "relationshipsInView": "0",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "0",
+            "cappedRelationships": "0",
+            "shownRelationships": "0",
+            "hiddenByDisplay": "0"
+          },
+          "lens": "none",
+          "presentation": "overview",
+          "relationships": [],
+          "labels": []
+        },
+        "focus": {
+          "ids": [
+            "arcshape:BLK-CLI",
+            "arcshape:BLK-GRAPH",
+            "arcshape:BLK-QUERIES",
+            "arcshape:CONN-CLI-QUERY",
+            "arcshape:CONN-QUERY-GRAPH",
+            "arcshape:CTX-ARCSHAPE",
+            "arcshape:IF-ARCH-QUERIES",
+            "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "arcshape:RISK-SOURCE-DRIFT",
+            "arcshape:RUN-SELECT-ARCHITECTURE"
+          ],
+          "selectedId": "arcshape:BLK-QUERIES",
+          "nodes": [
+            {
+              "id": "arcshape:BLK-CLI",
+              "type": "building-block",
+              "rect": {
+                "x": 487.6170654296875,
+                "y": 491.821533203125,
+                "width": 146.16802978515625,
+                "height": 93.7381591796875,
+                "right": 633.7850952148438,
+                "bottom": 585.5596923828125
+              },
+              "world": {
+                "x": 343,
+                "y": 75.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-GRAPH",
+              "type": "building-block",
+              "rect": {
+                "x": 289.0192565917969,
+                "y": 618.1297607421875,
+                "width": 146.16799926757812,
+                "height": 93.7381591796875,
+                "right": 435.187255859375,
+                "bottom": 711.867919921875
+              },
+              "world": {
+                "x": 93,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-QUERIES",
+              "type": "building-block",
+              "rect": {
+                "x": 487.6170654296875,
+                "y": 626.4708251953125,
+                "width": 146.16802978515625,
+                "height": 77.05596923828125,
+                "right": 633.7850952148438,
+                "bottom": 703.5267944335938
+              },
+              "world": {
+                "x": 343,
+                "y": 245,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-CLI-QUERY",
+              "type": "connection",
+              "rect": {
+                "x": 686.2149047851562,
+                "y": 626.4708251953125,
+                "width": 146.16802978515625,
+                "height": 77.05596923828125,
+                "right": 832.3829345703125,
+                "bottom": 703.5267944335938
+              },
+              "world": {
+                "x": 593,
+                "y": 245,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-QUERY-GRAPH",
+              "type": "connection",
+              "rect": {
+                "x": 487.6170654296875,
+                "y": 752.779052734375,
+                "width": 146.16802978515625,
+                "height": 77.0560302734375,
+                "right": 633.7850952148438,
+                "bottom": 829.8350830078125
+              },
+              "world": {
+                "x": 343,
+                "y": 404,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CTX-ARCSHAPE",
+              "type": "context-definition",
+              "rect": {
+                "x": 289.0192565917969,
+                "y": 485.0692138671875,
+                "width": 146.16799926757812,
+                "height": 107.2427978515625,
+                "right": 435.187255859375,
+                "bottom": 592.31201171875
+              },
+              "world": {
+                "x": 93,
+                "y": 67,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:IF-ARCH-QUERIES",
+              "type": "interface",
+              "rect": {
+                "x": 686.2149047851562,
+                "y": 491.821533203125,
+                "width": 146.16802978515625,
+                "height": 93.7381591796875,
+                "right": 832.3829345703125,
+                "bottom": 585.5596923828125
+              },
+              "world": {
+                "x": 593,
+                "y": 75.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+              "type": "quality-scenario",
+              "rect": {
+                "x": 884.812744140625,
+                "y": 611.37744140625,
+                "width": 146.16796875,
+                "height": 107.2427978515625,
+                "right": 1030.980712890625,
+                "bottom": 718.6202392578125
+              },
+              "world": {
+                "x": 843,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:RISK-SOURCE-DRIFT",
+              "type": "risk",
+              "rect": {
+                "x": 289.0192565917969,
+                "y": 744.43798828125,
+                "width": 146.16799926757812,
+                "height": 93.7381591796875,
+                "right": 435.187255859375,
+                "bottom": 838.1761474609375
+              },
+              "world": {
+                "x": 93,
+                "y": 393.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+              "type": "runtime-scenario",
+              "rect": {
+                "x": 884.812744140625,
+                "y": 485.0692138671875,
+                "width": 146.16796875,
+                "height": 107.2427978515625,
+                "right": 1030.980712890625,
+                "bottom": 592.31201171875
+              },
+              "world": {
+                "x": 843,
+                "y": 67,
+                "width": 184,
+                "height": 135
+              }
+            }
+          ],
+          "canvas": {
+            "x": 256,
+            "y": 455.078125,
+            "width": 808,
+            "height": 426.59375,
+            "right": 1064,
+            "bottom": 881.671875
+          },
+          "columnHeadings": [],
+          "nodeTitleFontSize": "17.5px",
+          "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Source body availability is reported separately.",
+          "countData": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "0",
+            "visibleRelationships": "0",
+            "relationshipsInView": "0",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "0",
+            "cappedRelationships": "0",
+            "shownRelationships": "0",
+            "hiddenByDisplay": "0"
+          },
+          "lens": "none",
+          "presentation": "focus",
+          "relationships": [],
+          "labels": [],
+          "bodyRequestCount": 1,
+          "selectedCenterDistancePx": 99.35629879043464
+        },
+        "columns": {
+          "ids": [
+            "arcshape:BLK-CLI",
+            "arcshape:BLK-GRAPH",
+            "arcshape:BLK-QUERIES",
+            "arcshape:CONN-CLI-QUERY",
+            "arcshape:CONN-QUERY-GRAPH",
+            "arcshape:CTX-ARCSHAPE",
+            "arcshape:IF-ARCH-QUERIES",
+            "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "arcshape:RISK-SOURCE-DRIFT",
+            "arcshape:RUN-SELECT-ARCHITECTURE"
+          ],
+          "selectedId": "arcshape:BLK-QUERIES",
+          "nodes": [
+            {
+              "id": "arcshape:BLK-CLI",
+              "type": "building-block",
+              "rect": {
+                "x": 276.6407165527344,
+                "y": 577.3365478515625,
+                "width": 90.20217895507812,
+                "height": 57.8470458984375,
+                "right": 366.8428955078125,
+                "bottom": 635.18359375
+              },
+              "world": {
+                "x": 138,
+                "y": 75.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-GRAPH",
+              "type": "building-block",
+              "rect": {
+                "x": 276.6407165527344,
+                "y": 655.2830200195312,
+                "width": 90.20217895507812,
+                "height": 57.8470458984375,
+                "right": 366.8428955078125,
+                "bottom": 713.1300659179688
+              },
+              "world": {
+                "x": 138,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-QUERIES",
+              "type": "building-block",
+              "rect": {
+                "x": 276.6407165527344,
+                "y": 738.3768310546875,
+                "width": 90.20217895507812,
+                "height": 47.55224609375,
+                "right": 366.8428955078125,
+                "bottom": 785.9290771484375
+              },
+              "world": {
+                "x": 138,
+                "y": 404,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-CLI-QUERY",
+              "type": "connection",
+              "rect": {
+                "x": 389.3934326171875,
+                "y": 621.4571533203125,
+                "width": 90.20217895507812,
+                "height": 47.55224609375,
+                "right": 479.5956115722656,
+                "bottom": 669.0093994140625
+              },
+              "world": {
+                "x": 368,
+                "y": 165.5,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-QUERY-GRAPH",
+              "type": "connection",
+              "rect": {
+                "x": 389.3934326171875,
+                "y": 699.4036254882812,
+                "width": 90.20217895507812,
+                "height": 47.55224609375,
+                "right": 479.5956115722656,
+                "bottom": 746.9558715820312
+              },
+              "world": {
+                "x": 368,
+                "y": 324.5,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CTX-ARCSHAPE",
+              "type": "context-definition",
+              "rect": {
+                "x": 502.1461486816406,
+                "y": 651.1160888671875,
+                "width": 90.20223999023438,
+                "height": 66.180908203125,
+                "right": 592.348388671875,
+                "bottom": 717.2969970703125
+              },
+              "world": {
+                "x": 598,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:IF-ARCH-QUERIES",
+              "type": "interface",
+              "rect": {
+                "x": 614.89892578125,
+                "y": 655.2830200195312,
+                "width": 90.2021484375,
+                "height": 57.8470458984375,
+                "right": 705.10107421875,
+                "bottom": 713.1300659179688
+              },
+              "world": {
+                "x": 828,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+              "type": "quality-scenario",
+              "rect": {
+                "x": 727.651611328125,
+                "y": 651.1160888671875,
+                "width": 90.20220947265625,
+                "height": 66.180908203125,
+                "right": 817.8538208007812,
+                "bottom": 717.2969970703125
+              },
+              "world": {
+                "x": 1058,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:RISK-SOURCE-DRIFT",
+              "type": "risk",
+              "rect": {
+                "x": 840.4043579101562,
+                "y": 655.2830200195312,
+                "width": 90.20220947265625,
+                "height": 57.8470458984375,
+                "right": 930.6065673828125,
+                "bottom": 713.1300659179688
+              },
+              "world": {
+                "x": 1288,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+              "type": "runtime-scenario",
+              "rect": {
+                "x": 953.1571044921875,
+                "y": 651.1160888671875,
+                "width": 90.2022705078125,
+                "height": 66.180908203125,
+                "right": 1043.359375,
+                "bottom": 717.2969970703125
+              },
+              "world": {
+                "x": 1518,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            }
+          ],
+          "canvas": {
+            "x": 256,
+            "y": 455.078125,
+            "width": 808,
+            "height": 426.59375,
+            "right": 1064,
+            "bottom": 881.671875
+          },
+          "columnHeadings": [
+            {
+              "text": "building block",
+              "rect": {
+                "x": 294.4683532714844,
+                "y": 550.9920654296875,
+                "width": 54.978363037109375,
+                "height": 8,
+                "right": 349.44671630859375,
+                "bottom": 558.9920654296875
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "connection",
+              "rect": {
+                "x": 413.2445373535156,
+                "y": 550.9920654296875,
+                "width": 42.60601806640625,
+                "height": 8,
+                "right": 455.8505554199219,
+                "bottom": 558.9920654296875
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "context definition",
+              "rect": {
+                "x": 512.8488159179688,
+                "y": 550.9920654296875,
+                "width": 68.90814208984375,
+                "height": 8,
+                "right": 581.7569580078125,
+                "bottom": 558.9920654296875
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "interface",
+              "rect": {
+                "x": 642.5546875,
+                "y": 550.9920654296875,
+                "width": 35.22747802734375,
+                "height": 8,
+                "right": 677.7821655273438,
+                "bottom": 558.9920654296875
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "quality scenario",
+              "rect": {
+                "x": 741.737060546875,
+                "y": 550.9920654296875,
+                "width": 62.30999755859375,
+                "height": 8,
+                "right": 804.0470581054688,
+                "bottom": 558.9920654296875
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "risk",
+              "rect": {
+                "x": 878.3101196289062,
+                "y": 550.9920654296875,
+                "width": 14.8167724609375,
+                "height": 8,
+                "right": 893.1268920898438,
+                "bottom": 558.9920654296875
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "runtime scenario",
+              "rect": {
+                "x": 965.3909912109375,
+                "y": 550.9920654296875,
+                "width": 66.0142822265625,
+                "height": 8,
+                "right": 1031.4052734375,
+                "bottom": 558.9920654296875
+              },
+              "fontSize": "14px"
+            }
+          ],
+          "nodeTitleFontSize": "17.5px",
+          "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Source body availability is reported separately.",
+          "countData": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "0",
+            "visibleRelationships": "0",
+            "relationshipsInView": "0",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "0",
+            "cappedRelationships": "0",
+            "shownRelationships": "0",
+            "hiddenByDisplay": "0"
+          },
+          "lens": "none",
+          "presentation": "columns",
+          "relationships": [],
+          "labels": []
+        },
+        "containment": {
+          "ids": [
+            "arcshape:BLK-CLI",
+            "arcshape:BLK-GRAPH",
+            "arcshape:BLK-QUERIES",
+            "arcshape:CONN-CLI-QUERY",
+            "arcshape:CONN-QUERY-GRAPH",
+            "arcshape:CTX-ARCSHAPE",
+            "arcshape:IF-ARCH-QUERIES",
+            "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "arcshape:RISK-SOURCE-DRIFT",
+            "arcshape:RUN-SELECT-ARCHITECTURE"
+          ],
+          "selectedId": "arcshape:BLK-QUERIES",
+          "nodes": [
+            {
+              "id": "arcshape:BLK-CLI",
+              "type": "building-block",
+              "rect": {
+                "x": 276.6407165527344,
+                "y": 590.9542846679688,
+                "width": 90.20217895507812,
+                "height": 57.8470458984375,
+                "right": 366.8428955078125,
+                "bottom": 648.8013305664062
+              },
+              "world": {
+                "x": 138,
+                "y": 75.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-GRAPH",
+              "type": "building-block",
+              "rect": {
+                "x": 276.6407165527344,
+                "y": 668.9007568359375,
+                "width": 90.20217895507812,
+                "height": 57.8470458984375,
+                "right": 366.8428955078125,
+                "bottom": 726.747802734375
+              },
+              "world": {
+                "x": 138,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-QUERIES",
+              "type": "building-block",
+              "rect": {
+                "x": 276.6407165527344,
+                "y": 751.99462890625,
+                "width": 90.20217895507812,
+                "height": 47.55218505859375,
+                "right": 366.8428955078125,
+                "bottom": 799.5468139648438
+              },
+              "world": {
+                "x": 138,
+                "y": 404,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-CLI-QUERY",
+              "type": "connection",
+              "rect": {
+                "x": 389.3934326171875,
+                "y": 635.0748901367188,
+                "width": 90.20220947265625,
+                "height": 47.55224609375,
+                "right": 479.59564208984375,
+                "bottom": 682.6271362304688
+              },
+              "world": {
+                "x": 368,
+                "y": 165.5,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-QUERY-GRAPH",
+              "type": "connection",
+              "rect": {
+                "x": 389.3934326171875,
+                "y": 713.0213623046875,
+                "width": 90.20220947265625,
+                "height": 47.55224609375,
+                "right": 479.59564208984375,
+                "bottom": 760.5736083984375
+              },
+              "world": {
+                "x": 368,
+                "y": 324.5,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CTX-ARCSHAPE",
+              "type": "context-definition",
+              "rect": {
+                "x": 502.14617919921875,
+                "y": 664.7337646484375,
+                "width": 90.20220947265625,
+                "height": 66.18096923828125,
+                "right": 592.348388671875,
+                "bottom": 730.9147338867188
+              },
+              "world": {
+                "x": 598,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:IF-ARCH-QUERIES",
+              "type": "interface",
+              "rect": {
+                "x": 614.89892578125,
+                "y": 668.9007568359375,
+                "width": 90.2021484375,
+                "height": 57.8470458984375,
+                "right": 705.10107421875,
+                "bottom": 726.747802734375
+              },
+              "world": {
+                "x": 828,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+              "type": "quality-scenario",
+              "rect": {
+                "x": 727.651611328125,
+                "y": 664.7337646484375,
+                "width": 90.20220947265625,
+                "height": 66.18096923828125,
+                "right": 817.8538208007812,
+                "bottom": 730.9147338867188
+              },
+              "world": {
+                "x": 1058,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:RISK-SOURCE-DRIFT",
+              "type": "risk",
+              "rect": {
+                "x": 840.4044189453125,
+                "y": 668.9007568359375,
+                "width": 90.2021484375,
+                "height": 57.8470458984375,
+                "right": 930.6065673828125,
+                "bottom": 726.747802734375
+              },
+              "world": {
+                "x": 1288,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+              "type": "runtime-scenario",
+              "rect": {
+                "x": 953.1571044921875,
+                "y": 664.7337646484375,
+                "width": 90.2022705078125,
+                "height": 66.18096923828125,
+                "right": 1043.359375,
+                "bottom": 730.9147338867188
+              },
+              "world": {
+                "x": 1518,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            }
+          ],
+          "canvas": {
+            "x": 256,
+            "y": 476.078125,
+            "width": 808,
+            "height": 388.328125,
+            "right": 1064,
+            "bottom": 864.40625
+          },
+          "columnHeadings": [
+            {
+              "text": "building block",
+              "rect": {
+                "x": 294.4683532714844,
+                "y": 564.6097412109375,
+                "width": 54.978363037109375,
+                "height": 8,
+                "right": 349.44671630859375,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "connection",
+              "rect": {
+                "x": 413.24456787109375,
+                "y": 564.6097412109375,
+                "width": 42.60601806640625,
+                "height": 8,
+                "right": 455.8505859375,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "context definition",
+              "rect": {
+                "x": 512.848876953125,
+                "y": 564.6097412109375,
+                "width": 68.9080810546875,
+                "height": 8,
+                "right": 581.7569580078125,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "interface",
+              "rect": {
+                "x": 642.5546875,
+                "y": 564.6097412109375,
+                "width": 35.22747802734375,
+                "height": 8,
+                "right": 677.7821655273438,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "quality scenario",
+              "rect": {
+                "x": 741.7371826171875,
+                "y": 564.6097412109375,
+                "width": 62.3099365234375,
+                "height": 8,
+                "right": 804.047119140625,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "risk",
+              "rect": {
+                "x": 878.3101806640625,
+                "y": 564.6097412109375,
+                "width": 14.81683349609375,
+                "height": 8,
+                "right": 893.1270141601562,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "runtime scenario",
+              "rect": {
+                "x": 965.3910522460938,
+                "y": 564.6097412109375,
+                "width": 66.01434326171875,
+                "height": 8,
+                "right": 1031.4053955078125,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            }
+          ],
+          "nodeTitleFontSize": "17.5px",
+          "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Published tuples in selected perspective: 4 · 0 filtered · 0 outside shown members · 0 capped · 4 shown. Source body availability is reported separately.",
+          "countData": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "4",
+            "visibleRelationships": "4",
+            "relationshipsInView": "4",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "4",
+            "cappedRelationships": "0",
+            "shownRelationships": "4",
+            "hiddenByDisplay": "0"
+          },
+          "lens": "containment",
+          "presentation": "columns",
+          "relationships": [
+            {
+              "from": "arcshape:BLK-CLI",
+              "relation": "contains",
+              "to": "arcshape:BLK-GRAPH",
+              "authored": "false",
+              "field": "part-of",
+              "source": "docs/architecture/05-building-block-view/BLK-GRAPH.md",
+              "line": 10,
+              "marker": "url(#explorer-arrow)"
+            },
+            {
+              "from": "arcshape:BLK-CLI",
+              "relation": "contains",
+              "to": "arcshape:BLK-QUERIES",
+              "authored": "false",
+              "field": "part-of",
+              "source": "docs/architecture/05-building-block-view/BLK-QUERIES.md",
+              "line": 10,
+              "marker": "url(#explorer-arrow)"
+            },
+            {
+              "from": "arcshape:BLK-GRAPH",
+              "relation": "part-of",
+              "to": "arcshape:BLK-CLI",
+              "authored": "true",
+              "field": "part-of",
+              "source": "docs/architecture/05-building-block-view/BLK-GRAPH.md",
+              "line": 10,
+              "marker": "url(#explorer-arrow)"
+            },
+            {
+              "from": "arcshape:BLK-QUERIES",
+              "relation": "part-of",
+              "to": "arcshape:BLK-CLI",
+              "authored": "true",
+              "field": "part-of",
+              "source": "docs/architecture/05-building-block-view/BLK-QUERIES.md",
+              "line": 10,
+              "marker": "url(#explorer-arrow)"
+            }
+          ],
+          "labels": [
+            [
+              "arcshape:BLK-CLI",
+              "contains",
+              "arcshape:BLK-GRAPH"
+            ],
+            [
+              "arcshape:BLK-CLI",
+              "contains",
+              "arcshape:BLK-QUERIES"
+            ],
+            [
+              "arcshape:BLK-GRAPH",
+              "part-of",
+              "arcshape:BLK-CLI"
+            ],
+            [
+              "arcshape:BLK-QUERIES",
+              "part-of",
+              "arcshape:BLK-CLI"
+            ]
+          ],
+          "bodyRequestCount": 1
+        },
+        "connections": {
+          "ids": [
+            "arcshape:BLK-CLI",
+            "arcshape:BLK-GRAPH",
+            "arcshape:BLK-QUERIES",
+            "arcshape:CONN-CLI-QUERY",
+            "arcshape:CONN-QUERY-GRAPH",
+            "arcshape:CTX-ARCSHAPE",
+            "arcshape:IF-ARCH-QUERIES",
+            "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "arcshape:RISK-SOURCE-DRIFT",
+            "arcshape:RUN-SELECT-ARCHITECTURE"
+          ],
+          "selectedId": "arcshape:BLK-QUERIES",
+          "nodes": [
+            {
+              "id": "arcshape:BLK-CLI",
+              "type": "building-block",
+              "rect": {
+                "x": 276.6407165527344,
+                "y": 590.9542846679688,
+                "width": 90.20217895507812,
+                "height": 57.8470458984375,
+                "right": 366.8428955078125,
+                "bottom": 648.8013305664062
+              },
+              "world": {
+                "x": 138,
+                "y": 75.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-GRAPH",
+              "type": "building-block",
+              "rect": {
+                "x": 276.6407165527344,
+                "y": 668.9007568359375,
+                "width": 90.20217895507812,
+                "height": 57.8470458984375,
+                "right": 366.8428955078125,
+                "bottom": 726.747802734375
+              },
+              "world": {
+                "x": 138,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-QUERIES",
+              "type": "building-block",
+              "rect": {
+                "x": 276.6407165527344,
+                "y": 751.99462890625,
+                "width": 90.20217895507812,
+                "height": 47.55218505859375,
+                "right": 366.8428955078125,
+                "bottom": 799.5468139648438
+              },
+              "world": {
+                "x": 138,
+                "y": 404,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-CLI-QUERY",
+              "type": "connection",
+              "rect": {
+                "x": 389.3934326171875,
+                "y": 635.0748901367188,
+                "width": 90.20220947265625,
+                "height": 47.55224609375,
+                "right": 479.59564208984375,
+                "bottom": 682.6271362304688
+              },
+              "world": {
+                "x": 368,
+                "y": 165.5,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-QUERY-GRAPH",
+              "type": "connection",
+              "rect": {
+                "x": 389.3934326171875,
+                "y": 713.0213623046875,
+                "width": 90.20220947265625,
+                "height": 47.55224609375,
+                "right": 479.59564208984375,
+                "bottom": 760.5736083984375
+              },
+              "world": {
+                "x": 368,
+                "y": 324.5,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CTX-ARCSHAPE",
+              "type": "context-definition",
+              "rect": {
+                "x": 502.14617919921875,
+                "y": 664.7337646484375,
+                "width": 90.20220947265625,
+                "height": 66.18096923828125,
+                "right": 592.348388671875,
+                "bottom": 730.9147338867188
+              },
+              "world": {
+                "x": 598,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:IF-ARCH-QUERIES",
+              "type": "interface",
+              "rect": {
+                "x": 614.89892578125,
+                "y": 668.9007568359375,
+                "width": 90.2021484375,
+                "height": 57.8470458984375,
+                "right": 705.10107421875,
+                "bottom": 726.747802734375
+              },
+              "world": {
+                "x": 828,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+              "type": "quality-scenario",
+              "rect": {
+                "x": 727.651611328125,
+                "y": 664.7337646484375,
+                "width": 90.20220947265625,
+                "height": 66.18096923828125,
+                "right": 817.8538208007812,
+                "bottom": 730.9147338867188
+              },
+              "world": {
+                "x": 1058,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:RISK-SOURCE-DRIFT",
+              "type": "risk",
+              "rect": {
+                "x": 840.4044189453125,
+                "y": 668.9007568359375,
+                "width": 90.2021484375,
+                "height": 57.8470458984375,
+                "right": 930.6065673828125,
+                "bottom": 726.747802734375
+              },
+              "world": {
+                "x": 1288,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+              "type": "runtime-scenario",
+              "rect": {
+                "x": 953.1571044921875,
+                "y": 664.7337646484375,
+                "width": 90.2022705078125,
+                "height": 66.18096923828125,
+                "right": 1043.359375,
+                "bottom": 730.9147338867188
+              },
+              "world": {
+                "x": 1518,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            }
+          ],
+          "canvas": {
+            "x": 256,
+            "y": 476.078125,
+            "width": 808,
+            "height": 388.328125,
+            "right": 1064,
+            "bottom": 864.40625
+          },
+          "columnHeadings": [
+            {
+              "text": "building block",
+              "rect": {
+                "x": 294.4683532714844,
+                "y": 564.6097412109375,
+                "width": 54.978363037109375,
+                "height": 8,
+                "right": 349.44671630859375,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "connection",
+              "rect": {
+                "x": 413.24456787109375,
+                "y": 564.6097412109375,
+                "width": 42.60601806640625,
+                "height": 8,
+                "right": 455.8505859375,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "context definition",
+              "rect": {
+                "x": 512.848876953125,
+                "y": 564.6097412109375,
+                "width": 68.9080810546875,
+                "height": 8,
+                "right": 581.7569580078125,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "interface",
+              "rect": {
+                "x": 642.5546875,
+                "y": 564.6097412109375,
+                "width": 35.22747802734375,
+                "height": 8,
+                "right": 677.7821655273438,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "quality scenario",
+              "rect": {
+                "x": 741.7371826171875,
+                "y": 564.6097412109375,
+                "width": 62.3099365234375,
+                "height": 8,
+                "right": 804.047119140625,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "risk",
+              "rect": {
+                "x": 878.3101806640625,
+                "y": 564.6097412109375,
+                "width": 14.81683349609375,
+                "height": 8,
+                "right": 893.1270141601562,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "runtime scenario",
+              "rect": {
+                "x": 965.3910522460938,
+                "y": 564.6097412109375,
+                "width": 66.01434326171875,
+                "height": 8,
+                "right": 1031.4053955078125,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            }
+          ],
+          "nodeTitleFontSize": "17.5px",
+          "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Published tuples in selected perspective: 5 · 0 filtered · 0 outside shown members · 0 capped · 5 shown. Source body availability is reported separately.",
+          "countData": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "5",
+            "visibleRelationships": "5",
+            "relationshipsInView": "5",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "5",
+            "cappedRelationships": "0",
+            "shownRelationships": "5",
+            "hiddenByDisplay": "0"
+          },
+          "lens": "connections",
+          "presentation": "columns",
+          "relationships": [
+            {
+              "from": "arcshape:CONN-CLI-QUERY",
+              "relation": "destination.interface",
+              "to": "arcshape:IF-ARCH-QUERIES",
+              "authored": "true",
+              "field": "destination.interface",
+              "source": "docs/architecture/05-building-block-view/CONN-CLI-QUERY.md",
+              "line": 11,
+              "marker": "url(#explorer-arrow)"
+            },
+            {
+              "from": "arcshape:CONN-CLI-QUERY",
+              "relation": "destination",
+              "to": "arcshape:BLK-QUERIES",
+              "authored": "true",
+              "field": "destination",
+              "source": "docs/architecture/05-building-block-view/CONN-CLI-QUERY.md",
+              "line": 11,
+              "marker": "url(#explorer-arrow)"
+            },
+            {
+              "from": "arcshape:CONN-CLI-QUERY",
+              "relation": "source",
+              "to": "arcshape:BLK-CLI",
+              "authored": "true",
+              "field": "source",
+              "source": "docs/architecture/05-building-block-view/CONN-CLI-QUERY.md",
+              "line": 9,
+              "marker": "url(#explorer-arrow)"
+            },
+            {
+              "from": "arcshape:CONN-QUERY-GRAPH",
+              "relation": "destination",
+              "to": "arcshape:BLK-GRAPH",
+              "authored": "true",
+              "field": "destination",
+              "source": "docs/architecture/05-building-block-view/CONN-QUERY-GRAPH.md",
+              "line": 11,
+              "marker": "url(#explorer-arrow)"
+            },
+            {
+              "from": "arcshape:CONN-QUERY-GRAPH",
+              "relation": "source",
+              "to": "arcshape:BLK-QUERIES",
+              "authored": "true",
+              "field": "source",
+              "source": "docs/architecture/05-building-block-view/CONN-QUERY-GRAPH.md",
+              "line": 9,
+              "marker": "url(#explorer-arrow)"
+            }
+          ],
+          "labels": [
+            [
+              "arcshape:CONN-CLI-QUERY",
+              "destination.interface",
+              "arcshape:IF-ARCH-QUERIES"
+            ],
+            [
+              "arcshape:CONN-CLI-QUERY",
+              "destination",
+              "arcshape:BLK-QUERIES"
+            ],
+            [
+              "arcshape:CONN-CLI-QUERY",
+              "source",
+              "arcshape:BLK-CLI"
+            ],
+            [
+              "arcshape:CONN-QUERY-GRAPH",
+              "destination",
+              "arcshape:BLK-GRAPH"
+            ],
+            [
+              "arcshape:CONN-QUERY-GRAPH",
+              "source",
+              "arcshape:BLK-QUERIES"
+            ]
+          ],
+          "bodyRequestCount": 1
+        }
+      },
+      "externalRequests": [],
+      "errors": []
+    },
+    {
+      "browser": "firefox",
+      "membership": [
+        "arcshape:BLK-CLI",
+        "arcshape:BLK-GRAPH",
+        "arcshape:BLK-QUERIES",
+        "arcshape:CONN-CLI-QUERY",
+        "arcshape:CONN-QUERY-GRAPH",
+        "arcshape:CTX-ARCSHAPE",
+        "arcshape:IF-ARCH-QUERIES",
+        "arcshape:QSC-SELECTED-ARCHITECTURE",
+        "arcshape:RISK-SOURCE-DRIFT",
+        "arcshape:RUN-SELECT-ARCHITECTURE"
+      ],
+      "bodyRequestsAfterSelection": 1,
+      "bodyRequestsAfterSwitches": 2,
+      "unitRequests": [
+        {
+          "url": "http://127.0.0.1:36703/units/bf63fe8eda5c030d6c2a857f.js",
+          "hash": "http://127.0.0.1:36703/index.html#/artifact/arcshape%3ABLK-QUERIES?view=arcshape%3AVIEW-QUERY-RUNTIME&a=light"
+        },
+        {
+          "url": "http://127.0.0.1:36703/units/702981a72ce9952939fcf064.js",
+          "hash": "http://127.0.0.1:36703/index.html#/artifact/arcshape%3AIF-ARCH-QUERIES?view=arcshape%3AVIEW-QUERY-RUNTIME&presentation=columns&relation-lens=connections&a=light"
+        }
+      ],
+      "history": {
+        "backHash": "#/artifact/arcshape%3ABLK-QUERIES?view=arcshape%3AVIEW-QUERY-RUNTIME&presentation=columns&relation-lens=connections&a=light",
+        "forwardHash": "#/artifact/arcshape%3AIF-ARCH-QUERIES?view=arcshape%3AVIEW-QUERY-RUNTIME&presentation=columns&relation-lens=connections&a=light"
+      },
+      "snapshots": {
+        "overview": {
+          "ids": [
+            "arcshape:BLK-CLI",
+            "arcshape:BLK-GRAPH",
+            "arcshape:BLK-QUERIES",
+            "arcshape:CONN-CLI-QUERY",
+            "arcshape:CONN-QUERY-GRAPH",
+            "arcshape:CTX-ARCSHAPE",
+            "arcshape:IF-ARCH-QUERIES",
+            "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "arcshape:RISK-SOURCE-DRIFT",
+            "arcshape:RUN-SELECT-ARCHITECTURE"
+          ],
+          "selectedId": null,
+          "nodes": [
+            {
+              "id": "arcshape:BLK-CLI",
+              "type": "building-block",
+              "rect": {
+                "x": 288.183349609375,
+                "y": 490.95001220703125,
+                "width": 147.46665954589844,
+                "height": 95,
+                "right": 435.65000915527344,
+                "bottom": 585.9500122070312
+              },
+              "world": {
+                "x": 93,
+                "y": 75.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-GRAPH",
+              "type": "building-block",
+              "rect": {
+                "x": 486.91668701171875,
+                "y": 490.95001220703125,
+                "width": 147.4499969482422,
+                "height": 95,
+                "right": 634.3666839599609,
+                "bottom": 585.9500122070312
+              },
+              "world": {
+                "x": 343,
+                "y": 75.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-QUERIES",
+              "type": "building-block",
+              "rect": {
+                "x": 685.63330078125,
+                "y": 499.2833251953125,
+                "width": 147.4499969482422,
+                "height": 78.31666564941406,
+                "right": 833.0832977294922,
+                "bottom": 577.5999908447266
+              },
+              "world": {
+                "x": 593,
+                "y": 86,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-CLI-QUERY",
+              "type": "connection",
+              "rect": {
+                "x": 884.3499755859375,
+                "y": 499.2833251953125,
+                "width": 147.46665954589844,
+                "height": 78.31666564941406,
+                "right": 1031.816635131836,
+                "bottom": 577.5999908447266
+              },
+              "world": {
+                "x": 843,
+                "y": 86,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-QUERY-GRAPH",
+              "type": "connection",
+              "rect": {
+                "x": 288.183349609375,
+                "y": 625.6666870117188,
+                "width": 147.46665954589844,
+                "height": 78.31666564941406,
+                "right": 435.65000915527344,
+                "bottom": 703.9833526611328
+              },
+              "world": {
+                "x": 93,
+                "y": 245,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CTX-ARCSHAPE",
+              "type": "context-definition",
+              "rect": {
+                "x": 486.91668701171875,
+                "y": 610.566650390625,
+                "width": 147.4499969482422,
+                "height": 108.51666259765625,
+                "right": 634.3666839599609,
+                "bottom": 719.0833129882812
+              },
+              "world": {
+                "x": 343,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:IF-ARCH-QUERIES",
+              "type": "interface",
+              "rect": {
+                "x": 685.63330078125,
+                "y": 617.3333129882812,
+                "width": 147.4499969482422,
+                "height": 95,
+                "right": 833.0832977294922,
+                "bottom": 712.3333129882812
+              },
+              "world": {
+                "x": 593,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+              "type": "quality-scenario",
+              "rect": {
+                "x": 884.3499755859375,
+                "y": 610.566650390625,
+                "width": 147.46665954589844,
+                "height": 108.51666259765625,
+                "right": 1031.816635131836,
+                "bottom": 719.0833129882812
+              },
+              "world": {
+                "x": 843,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:RISK-SOURCE-DRIFT",
+              "type": "risk",
+              "rect": {
+                "x": 288.183349609375,
+                "y": 743.7166748046875,
+                "width": 147.46665954589844,
+                "height": 95,
+                "right": 435.65000915527344,
+                "bottom": 838.7166748046875
+              },
+              "world": {
+                "x": 93,
+                "y": 393.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+              "type": "runtime-scenario",
+              "rect": {
+                "x": 486.91668701171875,
+                "y": 736.9500122070312,
+                "width": 147.4499969482422,
+                "height": 108.51666259765625,
+                "right": 634.3666839599609,
+                "bottom": 845.4666748046875
+              },
+              "world": {
+                "x": 343,
+                "y": 385,
+                "width": 184,
+                "height": 135
+              }
+            }
+          ],
+          "canvas": {
+            "x": 256,
+            "y": 455.2833251953125,
+            "width": 808,
+            "height": 425.8499755859375,
+            "right": 1064,
+            "bottom": 881.13330078125
+          },
+          "columnHeadings": [],
+          "nodeTitleFontSize": "17.5px",
+          "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Source body availability is reported separately.",
+          "countData": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "0",
+            "visibleRelationships": "0",
+            "relationshipsInView": "0",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "0",
+            "cappedRelationships": "0",
+            "shownRelationships": "0",
+            "hiddenByDisplay": "0"
+          },
+          "lens": "none",
+          "presentation": "overview",
+          "relationships": [],
+          "labels": []
+        },
+        "focus": {
+          "ids": [
+            "arcshape:BLK-CLI",
+            "arcshape:BLK-GRAPH",
+            "arcshape:BLK-QUERIES",
+            "arcshape:CONN-CLI-QUERY",
+            "arcshape:CONN-QUERY-GRAPH",
+            "arcshape:CTX-ARCSHAPE",
+            "arcshape:IF-ARCH-QUERIES",
+            "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "arcshape:RISK-SOURCE-DRIFT",
+            "arcshape:RUN-SELECT-ARCHITECTURE"
+          ],
+          "selectedId": "arcshape:BLK-QUERIES",
+          "nodes": [
+            {
+              "id": "arcshape:BLK-CLI",
+              "type": "building-block",
+              "rect": {
+                "x": 486.91668701171875,
+                "y": 490.95001220703125,
+                "width": 147.4499969482422,
+                "height": 95,
+                "right": 634.3666839599609,
+                "bottom": 585.9500122070312
+              },
+              "world": {
+                "x": 343,
+                "y": 75.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-GRAPH",
+              "type": "building-block",
+              "rect": {
+                "x": 288.183349609375,
+                "y": 617.3333129882812,
+                "width": 147.46665954589844,
+                "height": 95,
+                "right": 435.65000915527344,
+                "bottom": 712.3333129882812
+              },
+              "world": {
+                "x": 93,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-QUERIES",
+              "type": "building-block",
+              "rect": {
+                "x": 486.316650390625,
+                "y": 625.0833129882812,
+                "width": 148.64999389648438,
+                "height": 79.5,
+                "right": 634.9666442871094,
+                "bottom": 704.5833129882812
+              },
+              "world": {
+                "x": 343,
+                "y": 245,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-CLI-QUERY",
+              "type": "connection",
+              "rect": {
+                "x": 685.63330078125,
+                "y": 625.6666870117188,
+                "width": 147.4499969482422,
+                "height": 78.31666564941406,
+                "right": 833.0832977294922,
+                "bottom": 703.9833526611328
+              },
+              "world": {
+                "x": 593,
+                "y": 245,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-QUERY-GRAPH",
+              "type": "connection",
+              "rect": {
+                "x": 486.91668701171875,
+                "y": 752.066650390625,
+                "width": 147.4499969482422,
+                "height": 78.30000305175781,
+                "right": 634.3666839599609,
+                "bottom": 830.3666534423828
+              },
+              "world": {
+                "x": 343,
+                "y": 404,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CTX-ARCSHAPE",
+              "type": "context-definition",
+              "rect": {
+                "x": 288.183349609375,
+                "y": 484.183349609375,
+                "width": 147.46665954589844,
+                "height": 108.51666259765625,
+                "right": 435.65000915527344,
+                "bottom": 592.7000122070312
+              },
+              "world": {
+                "x": 93,
+                "y": 67,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:IF-ARCH-QUERIES",
+              "type": "interface",
+              "rect": {
+                "x": 685.0333251953125,
+                "y": 490.3500061035156,
+                "width": 148.64999389648438,
+                "height": 96.19999694824219,
+                "right": 833.6833190917969,
+                "bottom": 586.5500030517578
+              },
+              "world": {
+                "x": 593,
+                "y": 75.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+              "type": "quality-scenario",
+              "rect": {
+                "x": 884.3499755859375,
+                "y": 610.566650390625,
+                "width": 147.46665954589844,
+                "height": 108.51666259765625,
+                "right": 1031.816635131836,
+                "bottom": 719.0833129882812
+              },
+              "world": {
+                "x": 843,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:RISK-SOURCE-DRIFT",
+              "type": "risk",
+              "rect": {
+                "x": 288.183349609375,
+                "y": 743.7166748046875,
+                "width": 147.46665954589844,
+                "height": 95,
+                "right": 435.65000915527344,
+                "bottom": 838.7166748046875
+              },
+              "world": {
+                "x": 93,
+                "y": 393.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+              "type": "runtime-scenario",
+              "rect": {
+                "x": 884.3499755859375,
+                "y": 484.183349609375,
+                "width": 147.46665954589844,
+                "height": 108.51666259765625,
+                "right": 1031.816635131836,
+                "bottom": 592.7000122070312
+              },
+              "world": {
+                "x": 843,
+                "y": 67,
+                "width": 184,
+                "height": 135
+              }
+            }
+          ],
+          "canvas": {
+            "x": 256,
+            "y": 455.2833251953125,
+            "width": 808,
+            "height": 425.8499755859375,
+            "right": 1064,
+            "bottom": 881.13330078125
+          },
+          "columnHeadings": [],
+          "nodeTitleFontSize": "17.5px",
+          "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Source body availability is reported separately.",
+          "countData": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "0",
+            "visibleRelationships": "0",
+            "relationshipsInView": "0",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "0",
+            "cappedRelationships": "0",
+            "shownRelationships": "0",
+            "hiddenByDisplay": "0"
+          },
+          "lens": "none",
+          "presentation": "focus",
+          "relationships": [],
+          "labels": [],
+          "bodyRequestCount": 1,
+          "selectedCenterDistancePx": 99.41565705930851
+        },
+        "columns": {
+          "ids": [
+            "arcshape:BLK-CLI",
+            "arcshape:BLK-GRAPH",
+            "arcshape:BLK-QUERIES",
+            "arcshape:CONN-CLI-QUERY",
+            "arcshape:CONN-QUERY-GRAPH",
+            "arcshape:CTX-ARCSHAPE",
+            "arcshape:IF-ARCH-QUERIES",
+            "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "arcshape:RISK-SOURCE-DRIFT",
+            "arcshape:RUN-SELECT-ARCHITECTURE"
+          ],
+          "selectedId": "arcshape:BLK-QUERIES",
+          "nodes": [
+            {
+              "id": "arcshape:BLK-CLI",
+              "type": "building-block",
+              "rect": {
+                "x": 276.0333251953125,
+                "y": 577.0499877929688,
+                "width": 91.01666259765625,
+                "height": 58.633331298828125,
+                "right": 367.04998779296875,
+                "bottom": 635.6833190917969
+              },
+              "world": {
+                "x": 138,
+                "y": 75.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-GRAPH",
+              "type": "building-block",
+              "rect": {
+                "x": 276.0333251953125,
+                "y": 655.0333251953125,
+                "width": 91.01666259765625,
+                "height": 58.633331298828125,
+                "right": 367.04998779296875,
+                "bottom": 713.6666564941406
+              },
+              "world": {
+                "x": 138,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-QUERIES",
+              "type": "building-block",
+              "rect": {
+                "x": 275.66668701171875,
+                "y": 737.816650390625,
+                "width": 91.75,
+                "height": 49.06666564941406,
+                "right": 367.41668701171875,
+                "bottom": 786.8833160400391
+              },
+              "world": {
+                "x": 138,
+                "y": 404,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-CLI-QUERY",
+              "type": "connection",
+              "rect": {
+                "x": 388.8500061035156,
+                "y": 621.2000122070312,
+                "width": 91.01666259765625,
+                "height": 48.333343505859375,
+                "right": 479.8666687011719,
+                "bottom": 669.5333557128906
+              },
+              "world": {
+                "x": 368,
+                "y": 165.5,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-QUERY-GRAPH",
+              "type": "connection",
+              "rect": {
+                "x": 388.8500061035156,
+                "y": 699.183349609375,
+                "width": 91.01666259765625,
+                "height": 48.33332824707031,
+                "right": 479.8666687011719,
+                "bottom": 747.5166778564453
+              },
+              "world": {
+                "x": 368,
+                "y": 324.5,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CTX-ARCSHAPE",
+              "type": "context-definition",
+              "rect": {
+                "x": 501.66668701171875,
+                "y": 650.86669921875,
+                "width": 91.01666259765625,
+                "height": 66.98333740234375,
+                "right": 592.683349609375,
+                "bottom": 717.8500366210938
+              },
+              "world": {
+                "x": 598,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:IF-ARCH-QUERIES",
+              "type": "interface",
+              "rect": {
+                "x": 614.5,
+                "y": 655.0333251953125,
+                "width": 91,
+                "height": 58.633331298828125,
+                "right": 705.5,
+                "bottom": 713.6666564941406
+              },
+              "world": {
+                "x": 828,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+              "type": "quality-scenario",
+              "rect": {
+                "x": 727.316650390625,
+                "y": 650.86669921875,
+                "width": 91.01666259765625,
+                "height": 66.98333740234375,
+                "right": 818.3333129882812,
+                "bottom": 717.8500366210938
+              },
+              "world": {
+                "x": 1058,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:RISK-SOURCE-DRIFT",
+              "type": "risk",
+              "rect": {
+                "x": 840.13330078125,
+                "y": 655.0333251953125,
+                "width": 91.01666259765625,
+                "height": 58.633331298828125,
+                "right": 931.1499633789062,
+                "bottom": 713.6666564941406
+              },
+              "world": {
+                "x": 1288,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+              "type": "runtime-scenario",
+              "rect": {
+                "x": 952.9500122070312,
+                "y": 650.86669921875,
+                "width": 91.01666259765625,
+                "height": 66.98333740234375,
+                "right": 1043.9666748046875,
+                "bottom": 717.8500366210938
+              },
+              "world": {
+                "x": 1518,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            }
+          ],
+          "canvas": {
+            "x": 256,
+            "y": 455.2833251953125,
+            "width": 808,
+            "height": 425.8499755859375,
+            "right": 1064,
+            "bottom": 881.13330078125
+          },
+          "columnHeadings": [
+            {
+              "text": "building block",
+              "rect": {
+                "x": 293.183349609375,
+                "y": 549.183349609375,
+                "width": 56.69999694824219,
+                "height": 10.616668701171875,
+                "right": 349.8833465576172,
+                "bottom": 559.8000183105469
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "connection",
+              "rect": {
+                "x": 412.04998779296875,
+                "y": 549.183349609375,
+                "width": 44.616668701171875,
+                "height": 10.616668701171875,
+                "right": 456.6666564941406,
+                "bottom": 559.8000183105469
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "context definition",
+              "rect": {
+                "x": 511.70001220703125,
+                "y": 549.183349609375,
+                "width": 70.94999694824219,
+                "height": 10.616668701171875,
+                "right": 582.6500091552734,
+                "bottom": 559.8000183105469
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "interface",
+              "rect": {
+                "x": 641.5,
+                "y": 549.183349609375,
+                "width": 37,
+                "height": 10.616668701171875,
+                "right": 678.5,
+                "bottom": 559.8000183105469
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "quality scenario",
+              "rect": {
+                "x": 740.7333374023438,
+                "y": 549.183349609375,
+                "width": 64.18333435058594,
+                "height": 10.616668701171875,
+                "right": 804.9166717529297,
+                "bottom": 559.8000183105469
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "risk",
+              "rect": {
+                "x": 877.4166870117188,
+                "y": 549.183349609375,
+                "width": 16.449996948242188,
+                "height": 10.616668701171875,
+                "right": 893.8666839599609,
+                "bottom": 559.8000183105469
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "runtime scenario",
+              "rect": {
+                "x": 964.5166625976562,
+                "y": 549.183349609375,
+                "width": 67.88333129882812,
+                "height": 10.616668701171875,
+                "right": 1032.3999938964844,
+                "bottom": 559.8000183105469
+              },
+              "fontSize": "14px"
+            }
+          ],
+          "nodeTitleFontSize": "17.5px",
+          "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Source body availability is reported separately.",
+          "countData": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "0",
+            "visibleRelationships": "0",
+            "relationshipsInView": "0",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "0",
+            "cappedRelationships": "0",
+            "shownRelationships": "0",
+            "hiddenByDisplay": "0"
+          },
+          "lens": "none",
+          "presentation": "columns",
+          "relationships": [],
+          "labels": []
+        },
+        "containment": {
+          "ids": [
+            "arcshape:BLK-CLI",
+            "arcshape:BLK-GRAPH",
+            "arcshape:BLK-QUERIES",
+            "arcshape:CONN-CLI-QUERY",
+            "arcshape:CONN-QUERY-GRAPH",
+            "arcshape:CTX-ARCSHAPE",
+            "arcshape:IF-ARCH-QUERIES",
+            "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "arcshape:RISK-SOURCE-DRIFT",
+            "arcshape:RUN-SELECT-ARCHITECTURE"
+          ],
+          "selectedId": "arcshape:BLK-QUERIES",
+          "nodes": [
+            {
+              "id": "arcshape:BLK-CLI",
+              "type": "building-block",
+              "rect": {
+                "x": 275.91668701171875,
+                "y": 590.25,
+                "width": 91.25,
+                "height": 58.866668701171875,
+                "right": 367.16668701171875,
+                "bottom": 649.1166687011719
+              },
+              "world": {
+                "x": 138,
+                "y": 75.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-GRAPH",
+              "type": "building-block",
+              "rect": {
+                "x": 276.0333251953125,
+                "y": 668.36669921875,
+                "width": 91.01666259765625,
+                "height": 58.633331298828125,
+                "right": 367.04998779296875,
+                "bottom": 727.0000305175781
+              },
+              "world": {
+                "x": 138,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-QUERIES",
+              "type": "building-block",
+              "rect": {
+                "x": 275.66668701171875,
+                "y": 751.13330078125,
+                "width": 91.75,
+                "height": 49.06666564941406,
+                "right": 367.41668701171875,
+                "bottom": 800.1999664306641
+              },
+              "world": {
+                "x": 138,
+                "y": 404,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-CLI-QUERY",
+              "type": "connection",
+              "rect": {
+                "x": 388.8500061035156,
+                "y": 634.5166625976562,
+                "width": 91.01666259765625,
+                "height": 48.333343505859375,
+                "right": 479.8666687011719,
+                "bottom": 682.8500061035156
+              },
+              "world": {
+                "x": 368,
+                "y": 165.5,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-QUERY-GRAPH",
+              "type": "connection",
+              "rect": {
+                "x": 388.8500061035156,
+                "y": 712.5166625976562,
+                "width": 91.01666259765625,
+                "height": 48.333343505859375,
+                "right": 479.8666687011719,
+                "bottom": 760.8500061035156
+              },
+              "world": {
+                "x": 368,
+                "y": 324.5,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CTX-ARCSHAPE",
+              "type": "context-definition",
+              "rect": {
+                "x": 501.66668701171875,
+                "y": 664.2000122070312,
+                "width": 91.01666259765625,
+                "height": 66.9666748046875,
+                "right": 592.683349609375,
+                "bottom": 731.1666870117188
+              },
+              "world": {
+                "x": 598,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:IF-ARCH-QUERIES",
+              "type": "interface",
+              "rect": {
+                "x": 614.5,
+                "y": 668.36669921875,
+                "width": 91,
+                "height": 58.633331298828125,
+                "right": 705.5,
+                "bottom": 727.0000305175781
+              },
+              "world": {
+                "x": 828,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+              "type": "quality-scenario",
+              "rect": {
+                "x": 727.316650390625,
+                "y": 664.2000122070312,
+                "width": 91.01666259765625,
+                "height": 66.9666748046875,
+                "right": 818.3333129882812,
+                "bottom": 731.1666870117188
+              },
+              "world": {
+                "x": 1058,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:RISK-SOURCE-DRIFT",
+              "type": "risk",
+              "rect": {
+                "x": 840.13330078125,
+                "y": 668.36669921875,
+                "width": 91.01666259765625,
+                "height": 58.633331298828125,
+                "right": 931.1499633789062,
+                "bottom": 727.0000305175781
+              },
+              "world": {
+                "x": 1288,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+              "type": "runtime-scenario",
+              "rect": {
+                "x": 952.9500122070312,
+                "y": 664.2000122070312,
+                "width": 91.01666259765625,
+                "height": 66.9666748046875,
+                "right": 1043.9666748046875,
+                "bottom": 731.1666870117188
+              },
+              "world": {
+                "x": 1518,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            }
+          ],
+          "canvas": {
+            "x": 256,
+            "y": 476.2833251953125,
+            "width": 808,
+            "height": 387.58331298828125,
+            "right": 1064,
+            "bottom": 863.8666381835938
+          },
+          "columnHeadings": [
+            {
+              "text": "building block",
+              "rect": {
+                "x": 293.183349609375,
+                "y": 562.5,
+                "width": 56.69999694824219,
+                "height": 10.616668701171875,
+                "right": 349.8833465576172,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "connection",
+              "rect": {
+                "x": 412.04998779296875,
+                "y": 562.5,
+                "width": 44.616668701171875,
+                "height": 10.616668701171875,
+                "right": 456.6666564941406,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "context definition",
+              "rect": {
+                "x": 511.70001220703125,
+                "y": 562.5,
+                "width": 70.94999694824219,
+                "height": 10.616668701171875,
+                "right": 582.6500091552734,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "interface",
+              "rect": {
+                "x": 641.5,
+                "y": 562.5,
+                "width": 37,
+                "height": 10.616668701171875,
+                "right": 678.5,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "quality scenario",
+              "rect": {
+                "x": 740.7333374023438,
+                "y": 562.5,
+                "width": 64.18333435058594,
+                "height": 10.616668701171875,
+                "right": 804.9166717529297,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "risk",
+              "rect": {
+                "x": 877.4166870117188,
+                "y": 562.5,
+                "width": 16.449996948242188,
+                "height": 10.616668701171875,
+                "right": 893.8666839599609,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "runtime scenario",
+              "rect": {
+                "x": 964.5166625976562,
+                "y": 562.5,
+                "width": 67.88333129882812,
+                "height": 10.616668701171875,
+                "right": 1032.3999938964844,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            }
+          ],
+          "nodeTitleFontSize": "17.5px",
+          "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Published tuples in selected perspective: 4 · 0 filtered · 0 outside shown members · 0 capped · 4 shown. Source body availability is reported separately.",
+          "countData": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "4",
+            "visibleRelationships": "4",
+            "relationshipsInView": "4",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "4",
+            "cappedRelationships": "0",
+            "shownRelationships": "4",
+            "hiddenByDisplay": "0"
+          },
+          "lens": "containment",
+          "presentation": "columns",
+          "relationships": [
+            {
+              "from": "arcshape:BLK-CLI",
+              "relation": "contains",
+              "to": "arcshape:BLK-GRAPH",
+              "authored": "false",
+              "field": "part-of",
+              "source": "docs/architecture/05-building-block-view/BLK-GRAPH.md",
+              "line": 10,
+              "marker": "url(#explorer-arrow)"
+            },
+            {
+              "from": "arcshape:BLK-CLI",
+              "relation": "contains",
+              "to": "arcshape:BLK-QUERIES",
+              "authored": "false",
+              "field": "part-of",
+              "source": "docs/architecture/05-building-block-view/BLK-QUERIES.md",
+              "line": 10,
+              "marker": "url(#explorer-arrow)"
+            },
+            {
+              "from": "arcshape:BLK-GRAPH",
+              "relation": "part-of",
+              "to": "arcshape:BLK-CLI",
+              "authored": "true",
+              "field": "part-of",
+              "source": "docs/architecture/05-building-block-view/BLK-GRAPH.md",
+              "line": 10,
+              "marker": "url(#explorer-arrow)"
+            },
+            {
+              "from": "arcshape:BLK-QUERIES",
+              "relation": "part-of",
+              "to": "arcshape:BLK-CLI",
+              "authored": "true",
+              "field": "part-of",
+              "source": "docs/architecture/05-building-block-view/BLK-QUERIES.md",
+              "line": 10,
+              "marker": "url(#explorer-arrow)"
+            }
+          ],
+          "labels": [
+            [
+              "arcshape:BLK-CLI",
+              "contains",
+              "arcshape:BLK-GRAPH"
+            ],
+            [
+              "arcshape:BLK-CLI",
+              "contains",
+              "arcshape:BLK-QUERIES"
+            ],
+            [
+              "arcshape:BLK-GRAPH",
+              "part-of",
+              "arcshape:BLK-CLI"
+            ],
+            [
+              "arcshape:BLK-QUERIES",
+              "part-of",
+              "arcshape:BLK-CLI"
+            ]
+          ],
+          "bodyRequestCount": 1
+        },
+        "connections": {
+          "ids": [
+            "arcshape:BLK-CLI",
+            "arcshape:BLK-GRAPH",
+            "arcshape:BLK-QUERIES",
+            "arcshape:CONN-CLI-QUERY",
+            "arcshape:CONN-QUERY-GRAPH",
+            "arcshape:CTX-ARCSHAPE",
+            "arcshape:IF-ARCH-QUERIES",
+            "arcshape:QSC-SELECTED-ARCHITECTURE",
+            "arcshape:RISK-SOURCE-DRIFT",
+            "arcshape:RUN-SELECT-ARCHITECTURE"
+          ],
+          "selectedId": "arcshape:BLK-QUERIES",
+          "nodes": [
+            {
+              "id": "arcshape:BLK-CLI",
+              "type": "building-block",
+              "rect": {
+                "x": 276.0333251953125,
+                "y": 590.36669921875,
+                "width": 91.01666259765625,
+                "height": 58.633331298828125,
+                "right": 367.04998779296875,
+                "bottom": 649.0000305175781
+              },
+              "world": {
+                "x": 138,
+                "y": 75.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-GRAPH",
+              "type": "building-block",
+              "rect": {
+                "x": 276.0333251953125,
+                "y": 668.36669921875,
+                "width": 91.01666259765625,
+                "height": 58.633331298828125,
+                "right": 367.04998779296875,
+                "bottom": 727.0000305175781
+              },
+              "world": {
+                "x": 138,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:BLK-QUERIES",
+              "type": "building-block",
+              "rect": {
+                "x": 275.66668701171875,
+                "y": 751.13330078125,
+                "width": 91.75,
+                "height": 49.06666564941406,
+                "right": 367.41668701171875,
+                "bottom": 800.1999664306641
+              },
+              "world": {
+                "x": 138,
+                "y": 404,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-CLI-QUERY",
+              "type": "connection",
+              "rect": {
+                "x": 388.73333740234375,
+                "y": 634.4000244140625,
+                "width": 91.25,
+                "height": 48.56666564941406,
+                "right": 479.98333740234375,
+                "bottom": 682.9666900634766
+              },
+              "world": {
+                "x": 368,
+                "y": 165.5,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CONN-QUERY-GRAPH",
+              "type": "connection",
+              "rect": {
+                "x": 388.73333740234375,
+                "y": 712.38330078125,
+                "width": 91.25,
+                "height": 48.58332824707031,
+                "right": 479.98333740234375,
+                "bottom": 760.9666290283203
+              },
+              "world": {
+                "x": 368,
+                "y": 324.5,
+                "width": 184,
+                "height": 97
+              }
+            },
+            {
+              "id": "arcshape:CTX-ARCSHAPE",
+              "type": "context-definition",
+              "rect": {
+                "x": 501.66668701171875,
+                "y": 664.2000122070312,
+                "width": 91.01666259765625,
+                "height": 66.9666748046875,
+                "right": 592.683349609375,
+                "bottom": 731.1666870117188
+              },
+              "world": {
+                "x": 598,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:IF-ARCH-QUERIES",
+              "type": "interface",
+              "rect": {
+                "x": 614.5,
+                "y": 668.36669921875,
+                "width": 91,
+                "height": 58.633331298828125,
+                "right": 705.5,
+                "bottom": 727.0000305175781
+              },
+              "world": {
+                "x": 828,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+              "type": "quality-scenario",
+              "rect": {
+                "x": 727.316650390625,
+                "y": 664.2000122070312,
+                "width": 91.01666259765625,
+                "height": 66.9666748046875,
+                "right": 818.3333129882812,
+                "bottom": 731.1666870117188
+              },
+              "world": {
+                "x": 1058,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            },
+            {
+              "id": "arcshape:RISK-SOURCE-DRIFT",
+              "type": "risk",
+              "rect": {
+                "x": 840.13330078125,
+                "y": 668.36669921875,
+                "width": 91.01666259765625,
+                "height": 58.633331298828125,
+                "right": 931.1499633789062,
+                "bottom": 727.0000305175781
+              },
+              "world": {
+                "x": 1288,
+                "y": 234.5,
+                "width": 184,
+                "height": 118
+              }
+            },
+            {
+              "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+              "type": "runtime-scenario",
+              "rect": {
+                "x": 952.9500122070312,
+                "y": 664.2000122070312,
+                "width": 91.01666259765625,
+                "height": 66.9666748046875,
+                "right": 1043.9666748046875,
+                "bottom": 731.1666870117188
+              },
+              "world": {
+                "x": 1518,
+                "y": 226,
+                "width": 184,
+                "height": 135
+              }
+            }
+          ],
+          "canvas": {
+            "x": 256,
+            "y": 476.2833251953125,
+            "width": 808,
+            "height": 387.58331298828125,
+            "right": 1064,
+            "bottom": 863.8666381835938
+          },
+          "columnHeadings": [
+            {
+              "text": "building block",
+              "rect": {
+                "x": 293.183349609375,
+                "y": 562.5,
+                "width": 56.69999694824219,
+                "height": 10.616668701171875,
+                "right": 349.8833465576172,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "connection",
+              "rect": {
+                "x": 412.04998779296875,
+                "y": 562.5,
+                "width": 44.616668701171875,
+                "height": 10.616668701171875,
+                "right": 456.6666564941406,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "context definition",
+              "rect": {
+                "x": 511.70001220703125,
+                "y": 562.5,
+                "width": 70.94999694824219,
+                "height": 10.616668701171875,
+                "right": 582.6500091552734,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "interface",
+              "rect": {
+                "x": 641.5,
+                "y": 562.5,
+                "width": 37,
+                "height": 10.616668701171875,
+                "right": 678.5,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "quality scenario",
+              "rect": {
+                "x": 740.7333374023438,
+                "y": 562.5,
+                "width": 64.18333435058594,
+                "height": 10.616668701171875,
+                "right": 804.9166717529297,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "risk",
+              "rect": {
+                "x": 877.4166870117188,
+                "y": 562.5,
+                "width": 16.449996948242188,
+                "height": 10.616668701171875,
+                "right": 893.8666839599609,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "runtime scenario",
+              "rect": {
+                "x": 964.5166625976562,
+                "y": 562.5,
+                "width": 67.88333129882812,
+                "height": 10.616668701171875,
+                "right": 1032.3999938964844,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            }
+          ],
+          "nodeTitleFontSize": "17.5px",
+          "countText": "Declared 10 · not published 0 · filtered 0 · capped 0 · shown 10. Published tuples in selected perspective: 5 · 0 filtered · 0 outside shown members · 0 capped · 5 shown. Source body availability is reported separately.",
+          "countData": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "5",
+            "visibleRelationships": "5",
+            "relationshipsInView": "5",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "5",
+            "cappedRelationships": "0",
+            "shownRelationships": "5",
+            "hiddenByDisplay": "0"
+          },
+          "lens": "connections",
+          "presentation": "columns",
+          "relationships": [
+            {
+              "from": "arcshape:CONN-CLI-QUERY",
+              "relation": "destination.interface",
+              "to": "arcshape:IF-ARCH-QUERIES",
+              "authored": "true",
+              "field": "destination.interface",
+              "source": "docs/architecture/05-building-block-view/CONN-CLI-QUERY.md",
+              "line": 11,
+              "marker": "url(#explorer-arrow)"
+            },
+            {
+              "from": "arcshape:CONN-CLI-QUERY",
+              "relation": "destination",
+              "to": "arcshape:BLK-QUERIES",
+              "authored": "true",
+              "field": "destination",
+              "source": "docs/architecture/05-building-block-view/CONN-CLI-QUERY.md",
+              "line": 11,
+              "marker": "url(#explorer-arrow)"
+            },
+            {
+              "from": "arcshape:CONN-CLI-QUERY",
+              "relation": "source",
+              "to": "arcshape:BLK-CLI",
+              "authored": "true",
+              "field": "source",
+              "source": "docs/architecture/05-building-block-view/CONN-CLI-QUERY.md",
+              "line": 9,
+              "marker": "url(#explorer-arrow)"
+            },
+            {
+              "from": "arcshape:CONN-QUERY-GRAPH",
+              "relation": "destination",
+              "to": "arcshape:BLK-GRAPH",
+              "authored": "true",
+              "field": "destination",
+              "source": "docs/architecture/05-building-block-view/CONN-QUERY-GRAPH.md",
+              "line": 11,
+              "marker": "url(#explorer-arrow)"
+            },
+            {
+              "from": "arcshape:CONN-QUERY-GRAPH",
+              "relation": "source",
+              "to": "arcshape:BLK-QUERIES",
+              "authored": "true",
+              "field": "source",
+              "source": "docs/architecture/05-building-block-view/CONN-QUERY-GRAPH.md",
+              "line": 9,
+              "marker": "url(#explorer-arrow)"
+            }
+          ],
+          "labels": [
+            [
+              "arcshape:CONN-CLI-QUERY",
+              "destination.interface",
+              "arcshape:IF-ARCH-QUERIES"
+            ],
+            [
+              "arcshape:CONN-CLI-QUERY",
+              "destination",
+              "arcshape:BLK-QUERIES"
+            ],
+            [
+              "arcshape:CONN-CLI-QUERY",
+              "source",
+              "arcshape:BLK-CLI"
+            ],
+            [
+              "arcshape:CONN-QUERY-GRAPH",
+              "destination",
+              "arcshape:BLK-GRAPH"
+            ],
+            [
+              "arcshape:CONN-QUERY-GRAPH",
+              "source",
+              "arcshape:BLK-QUERIES"
+            ]
+          ],
+          "bodyRequestCount": 1
+        }
+      },
+      "externalRequests": [],
+      "errors": []
+    }
+  ],
+  "publicationView": {
+    "id": "arcshape:VIEW-QUERY-RUNTIME",
+    "status": "current",
+    "source": "docs/architecture/06-runtime-view/VIEW-QUERY-RUNTIME.md",
+    "sourceDigest": "sha256-v1:12e9d64607967ef4df7c5bc8f9313575f606fea35ff5d78ea6dff2e28d90d3d0"
+  },
+  "publicationNodeBindings": [
+    {
+      "id": "arcshape:BLK-CLI",
+      "type": "building-block",
+      "source": "docs/architecture/05-building-block-view/BLK-CLI.md",
+      "status": "current"
+    },
+    {
+      "id": "arcshape:BLK-GRAPH",
+      "type": "building-block",
+      "source": "docs/architecture/05-building-block-view/BLK-GRAPH.md",
+      "status": "current"
+    },
+    {
+      "id": "arcshape:BLK-QUERIES",
+      "type": "building-block",
+      "source": "docs/architecture/05-building-block-view/BLK-QUERIES.md",
+      "status": "current"
+    },
+    {
+      "id": "arcshape:CONN-CLI-QUERY",
+      "type": "connection",
+      "source": "docs/architecture/05-building-block-view/CONN-CLI-QUERY.md",
+      "status": "current"
+    },
+    {
+      "id": "arcshape:CONN-QUERY-GRAPH",
+      "type": "connection",
+      "source": "docs/architecture/05-building-block-view/CONN-QUERY-GRAPH.md",
+      "status": "current"
+    },
+    {
+      "id": "arcshape:CTX-ARCSHAPE",
+      "type": "context-definition",
+      "source": "docs/architecture/03-context-and-scope/CTX-ARCSHAPE.md",
+      "status": "current"
+    },
+    {
+      "id": "arcshape:IF-ARCH-QUERIES",
+      "type": "interface",
+      "source": "docs/architecture/05-building-block-view/IF-ARCH-QUERIES.md",
+      "status": "current"
+    },
+    {
+      "id": "arcshape:QSC-SELECTED-ARCHITECTURE",
+      "type": "quality-scenario",
+      "source": "docs/architecture/10-quality-requirements/QSC-SELECTED-ARCHITECTURE.md",
+      "status": "current"
+    },
+    {
+      "id": "arcshape:RISK-SOURCE-DRIFT",
+      "type": "risk",
+      "source": "docs/architecture/11-risks-and-technical-debt/RISK-SOURCE-DRIFT.md",
+      "status": "current"
+    },
+    {
+      "id": "arcshape:RUN-SELECT-ARCHITECTURE",
+      "type": "runtime-scenario",
+      "source": "docs/architecture/06-runtime-view/RUN-SELECT-ARCHITECTURE.md",
+      "status": "current"
+    }
+  ]
+}
