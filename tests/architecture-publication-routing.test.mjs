@@ -141,13 +141,27 @@ describe("architecture publication stable artifact routing", () => {
         await snapshotPage.close();
 
         await rm(unitResourcePath);
-        const { server, baseUrl } = await serveFolder(folder);
+        const { server, baseUrl, requestedPaths } = await serveFolder(folder);
         try {
           const page = await browser.newPage();
           let unitRequests = 0;
           let generatedUnitRequests = 0;
           const unitStatuses = [];
           const unitSuffix = `/units/${unit.key}.js`;
+          await page.addInitScript(() => {
+            window.__unitScriptInsertions = 0;
+            new MutationObserver((records) => {
+              for (const record of records) {
+                for (const node of record.addedNodes) {
+                  if (
+                    node instanceof HTMLScriptElement &&
+                    node.src.includes("/units/")
+                  )
+                    window.__unitScriptInsertions += 1;
+                }
+              }
+            }).observe(document, { childList: true, subtree: true });
+          });
           page.on("request", (request) => {
             const pathname = new URL(request.url()).pathname;
             if (pathname.includes("/units/") && pathname.endsWith(".js"))
@@ -159,16 +173,34 @@ describe("architecture publication stable artifact routing", () => {
               unitStatuses.push(response.status());
           });
           await page.goto(`${baseUrl}index.html#/explorer?a=light`);
-          await page.evaluate((id) => {
-            location.hash = window.arcshapePublication.artifactRoute(id);
-          }, "arcshape:MISSING");
-          await playwrightExpect(
-            page.getByRole("heading", { name: "Source unavailable" }),
-          ).toBeVisible();
-          await playwrightExpect(page.locator(".doc")).toContainText(
-            "This route is not included in the publication.",
-          );
+          const pathsBeforeInvalidRoutes = requestedPaths.length;
+          const invalidIds = [
+            "arcshape:MISSING",
+            "../outside.md",
+            "docs/architecture/05-section-05/f-core/IF-RESERVE.md",
+            "arcshape:%2F..%2Foutside.md",
+          ];
+          for (const id of invalidIds) {
+            await page.evaluate((artifactId) => {
+              location.hash =
+                window.arcshapePublication.artifactRoute(artifactId);
+            }, id);
+            await playwrightExpect(
+              page.getByRole("heading", { name: "Source unavailable" }),
+            ).toBeVisible();
+            await playwrightExpect(page.locator(".doc")).toContainText(
+              "This route is not included in the publication.",
+            );
+            expect(generatedUnitRequests).toBe(0);
+            expect(
+              await page.evaluate(() => window.__unitScriptInsertions),
+            ).toBe(0);
+            expect(requestedPaths).toHaveLength(pathsBeforeInvalidRoutes);
+          }
           expect(generatedUnitRequests).toBe(0);
+          expect(await page.evaluate(() => window.__unitScriptInsertions)).toBe(
+            0,
+          );
 
           await page.goto(`${baseUrl}index.html#/explorer?a=light`);
           const target = page.locator(
@@ -192,6 +224,13 @@ describe("architecture publication stable artifact routing", () => {
           );
           expect(unitRequests).toBe(2);
           expect(unitStatuses).toEqual([404, 200]);
+          expect(
+            requestedPaths.filter(
+              (pathname) =>
+                pathname !== "/preview/docs/index.html" &&
+                pathname !== `/preview/docs${unitSuffix}`,
+            ),
+          ).toEqual([]);
 
           await page.goto(`${baseUrl}index.html#/`);
           await page.evaluate((id) => {
@@ -310,8 +349,10 @@ async function readSnapshotManifest(snapshot) {
 }
 
 async function serveFolder(folder) {
+  const requestedPaths = [];
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, "http://127.0.0.1");
+    requestedPaths.push(url.pathname);
     const prefix = "/preview/docs/";
     if (!url.pathname.startsWith(prefix)) {
       response.writeHead(404);
@@ -349,5 +390,6 @@ async function serveFolder(folder) {
   return {
     server,
     baseUrl: `http://127.0.0.1:${server.address().port}/preview/docs/`,
+    requestedPaths,
   };
 }
