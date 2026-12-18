@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "node",
+    "scripts/architecture-browser-qualification.mjs",
+    "--diagnostic",
+    "--profile",
+    "S",
+    "--mode",
+    "folder",
+    "--candidate-root",
+    "/home/juan/.codex/worktrees/arcshape-140-authored-views/arcshape",
+    "--expected-source",
+    "22b4f11565a0ce70a46501ac89d359f2f659936c",
+    "--output-root",
+    "/home/juan/.cache/a140-finalnav"
+  ],
+  "cwd": "/home/juan/.codex/worktrees/arcshape-140-authored-views/arcshape",
+  "environmentOverrides": {
+    "GITHUB_ACTIONS": "true",
+    "PUPPETEER_SKIP_DOWNLOAD": "true",
+    "PUPPETEER_EXECUTABLE_PATH": "/home/juan/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome",
+    "LD_LIBRARY_PATH": "/home/juan/.cache/arcshape-browser-libs/extracted/usr/lib/x86_64-linux-gnu",
+    "TMPDIR": "/home/juan/.cache/a140-finalnav/t",
+    "ARCSHAPE_QUALIFICATION_RUN_ROOT": "/home/juan/.cache/a140-finalnav/b"
+  }
+}
