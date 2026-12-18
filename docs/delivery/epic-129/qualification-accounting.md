@@ -2,10 +2,10 @@
 title: Architecture candidate qualification accounting
 epic: 129
 issue: 142
-source: 82454ac7f25d7521e1bbffc643a3c6a794223789
-candidate: a6d83468caced3b1c327d7bcd4075e186bd53ed0
+source: 9dd06b452d6fb01d5629e437a7301633e56050c5
+candidate: 9dd06b452d6fb01d5629e437a7301633e56050c5
 status: incomplete-qualification
-observed-at: 2026-12-17T21:15:00Z
+observed-at: 2026-12-18T01:58:46Z
 ---
 
 # Candidate evidence and outstanding rows
@@ -13,6 +13,29 @@ observed-at: 2026-12-17T21:15:00Z
 This accounts for the 19 required rows in the [qualification design](../../../openspec/changes/architecture-final-qualification/design.md), plus excluded Safari and macOS. The owner's 2026-12-17 scope decision takes precedence over the earlier 21-row plan: RT-M22 and RT-M24 are not applicable, not passed or failed. Their historical results and runner-capacity failures remain recorded below and in linked receipts; they are not current qualification evidence. An executed row records its stated observations; it does not qualify adjacent workloads or authorize publication.
 
 ## Current source and qualification status
+
+[PR #169](https://github.com/juangcarmona/arcshape/pull/169) merged at `9dd06b452d6fb01d5629e437a7301633e56050c5`, delivering caption placement and locator notation. Sol reviewed head `716bf106ee30c7e2e648cd9af36f7cc4c7264b2c`; all nine required checks and fourteen non-skipped checks passed. The reviewed and merged trees match (`2873e26f5a8c82a3c5f4a79b5a25d68313f73154`). Eighteen implementation PRs are merged, eight children are closed, and separate [post-merge CI](https://github.com/juangcarmona/arcshape/actions/runs/50205128312) is pending. SDK [PR #170](https://github.com/juangcarmona/arcshape/pull/170) is the sole active implementation PR. Stable #146 stays held.
+
+[PR #168](https://github.com/juangcarmona/arcshape/pull/168) merged at `976ca1c1a4d48fc5b4a728746b21f1550a014193` after independent automated Sol review and all nine required checks passed on head `25c17221e62965837f44a8825d977ac8840fe3a7`. The reviewed and merged trees match. Seventeen implementation PRs are merged, eight children are closed, and separate [post-merge CI](https://github.com/juangcarmona/arcshape/actions/runs/50199110953) passed on that exact merged commit. Stable #146 stays held.
+
+
+The local camera checkpoint `d529d3b` uses reviewed shell `a466b534e32818b03cf0f4405cdabbec499b0307196a7857086ce17dd01d1726` and test `06c8210f707020e5711b974e6d5cf7e3ff17551d205c7c97eb73128e8bc45c43`. Its final two-engine F-CORE pair passed (123.81s); the camera regression passed all four Chromium/Firefox × 1440/1920 combinations (28.75s), including changed-world zoom bounds and near-viewport reveal. Root’s separate native build retained canonical architecture bytes, source links to `976ca1c`, and fresh actual-case screenshots in Chromium1920/Firefox1440. Pan/zoom preserved seven node IDs, fourteen rendered relationship identities and selection, with no observed page/console errors. These local observations do not qualify touch gestures, final density/latency or human comprehension.
+
+The local metadata snapshot API and its diagnostic are independently reviewed at [source/evidence head `2c396b0`](https://github.com/juangcarmona/arcshape/commit/2c396b054536a02b501421f0b3843a1c3e3f9b8b). Root passes nine contract tests and the installed-package smoke journey (82.46s). Its [retained S/L diagnostic](https://github.com/juangcarmona/arcshape/blob/2c396b054536a02b501421f0b3843a1c3e3f9b8b/docs/delivery/epic-129/evidence/metadata-lookup-17e6856/README.md) records five warmups/100 mixed-ID lookups per profile, separate absent-cache preparation and complete response sizing. S/L p95 values are 0.025076/0.015900ms; preparation is 5,023.285/48,924.290ms. Shared-host source-imported measurements do not replace spawned CLI or reference-host qualification. This API is under CI in PR #170 and remains unmerged at this checkpoint.
+
+A fresh supplemental diagnostic executed that head’s runner (`e686c00f7be375e64d1c9c55d04beff2818aac473e256e9ffefe327f988a5d88`). Its complete tracked export contains 2,476 files / 68,245,313 bytes; public list/show/context returned exactly 15/1/11 expected identities with verified-before-emission freshness and preserved source, configuration and cache. Root independently verified all seven retained stdout/stderr bindings and exact 70-byte first-edit appends. Single S/L observations were 1,414.829ms / 8,773.279ms, with zero warmups; source and current-index restoration succeeded outside timing. The report SHA-256 is `997eb1f9200654f416ea402eecdaa597e17eeb521424e8dec9750e8cc82fa3ab`. It discloses the temporary dependency symlink, now removed. These are diagnostic observations without p95 or threshold comparison; standard workloads and direct lookup were not run by this scope.
+
+[PR #167](https://github.com/juangcarmona/arcshape/pull/167) merged at `647a1b39037fefe9b186258af05dee1e033ee063`, delivering measured-width multiline node titles and compact route detours. Sol reviewed head `41a21ea8d685c58866b60b68e91aa75ea80f63b3`; its tree matches the merged tree. All nine required exact-head checks passed. Separate [post-merge CI](https://github.com/juangcarmona/arcshape/actions/runs/50186784111) and [public-site deployment](https://github.com/juangcarmona/arcshape/actions/runs/50186784138) passed. Sixteen implementation PRs are merged; eight of fifteen children are closed. Stable publication remains held under #146.
+
+The deployed real case passed ordinary functional checks in Chromium 156 at 1920×1080 and Firefox 157 at 1440×900. Both retained the selected `BLK-QUERIES` identity, seven nodes, seven initially visible authored relations, source links pinned to `647a1b3`, and hover/keyboard previews without observed console, page or request errors. The local receipt SHA-256 is `49141abbf66a8afdf10e7ad4587180fc1312b604b60f87c1bd3b59c4def9251c`; screenshots and raw receipt are retained locally. This is not human acceptance or latency qualification.
+
+The latest complete historical [browser protocol](https://github.com/juangcarmona/arcshape/actions/runs/50164863328) used candidate and harness `c5161e8edd8580a3207d0cf4bc65b385562ee1fe`. Readiness passed 16/16; interaction metrics were 27 passed and 21 failed, with 4,800 valid measured samples, no timeouts and no health errors. All measured graphs retained 120 nodes and 300 edges. The 21 p95 misses remain failures. That candidate's CLI tree matched historical main `f3d4cf74`, not the renderer changed by #167; these timings do not qualify the current UI.
+
+The ten required spawned-CLI latency misses recorded below remain open. Subsequent paired phase diagnostics retained output and source identities, but a small private known-ancestor prototype produced mixed results and was rejected without a public change. The supplemental observations above address the representative-repository and first-edit diagnostic gap; the secondary direct-lookup operation remains unimplemented on merged main. None replaces the required spawned-query result or changes its targets.
+
+The next #140 increment addresses caption associations and camera navigation; authored-view, hierarchy and connection perspectives are queued with source-backed semantics. Human walkthroughs remain unrun, the review-policy Product Change remains draft and the six-reader baseline remains 0/6. Safari/macOS stay excluded; Linux/Windows Node 22/24 and Chromium/Firefox remain required. These open states prevent a complete qualification claim.
+
+### Historical PR #165/#166 checkpoint
 
 [PR #165](https://github.com/juangcarmona/arcshape/pull/165) merged at `1d935616416d66a8f52a8c48a8425b9a51f6a702` after all nine required checks passed on its reviewed head. Its separate post-merge Windows22 job failed OpenSSL lookup during packed-fixture setup; the cause remains unestablished. Fourteen implementation PRs are merged, eight children are closed and #166 is the sole implementation PR.
 
@@ -114,8 +137,8 @@ The older [eight-case HTTP diagnostic](../issue-140/evidence/current-ui-partial-
 Same-size timestamp-restored edits, source races, oversized context, stale/unavailable/deleted citations and ignored/untracked mutations retain their complete final integration obligation. Existing suites cover particular ordinary cases; omitted cases remain unqualified.
 
 - Review: Sol reviewed the PR #162 source and the PR #163 relation-count implementation. Event-handoff functional cases pass in Chromium and Firefox, while its later R3 subset missed all interaction targets. PR #163 CI corrections and the complete final qualification remain separate.
-- CI: The latest merged and pending-PR results are recorded at the top of this document. The historical PR #161 final pre-merge run passed all six required platform jobs and the tested/merged trees match; separate post-merge run [50047753840](https://github.com/juangcarmona/arcshape/actions/runs/50047753840) passed all six required Quality jobs on `c545c2c`. The earlier `a6f500c` Windows timeout and macOS Node 24 retry failure remain preserved as historical attempts; see [final platform receipts](evidence/hosted-cfbd39c/platform-receipts.json) and the [failed macOS retry](evidence/hosted-cfbd39c/macos-node24-attempt3-failed-receipt.json). Qualification, publication and human acceptance remain separate gates.
-- Merge: fourteen implementation PRs are merged; eight of the fifteen epic implementation issues are closed. PR #166 is the sole implementation PR; its exact-head CI and final qualification remain incomplete.
+- CI: Current #169 pre-merge results and pending post-merge CI are recorded at the top of this document. Historical failures below retain their original scope; they do not override those current results. The historical PR #161 final pre-merge run passed all six required platform jobs and the tested/merged trees match; separate post-merge run [50047753840](https://github.com/juangcarmona/arcshape/actions/runs/50047753840) passed all six required Quality jobs on `c545c2c`. The earlier `a6f500c` Windows timeout and macOS Node 24 retry failure remain preserved as historical attempts; see [final platform receipts](evidence/hosted-cfbd39c/platform-receipts.json) and the [failed macOS retry](evidence/hosted-cfbd39c/macos-node24-attempt3-failed-receipt.json). Qualification, publication and human acceptance remain separate gates.
+- Merge: eighteen implementation PRs are merged; eight of the fifteen epic implementation issues are closed. SDK PR #170 is under CI; camera and authored-view chooser increments are local. Complete final qualification remains open.
 - Publication: stable Version Packages #146 remains held without auto-merge. No stable npm release of this candidate.
 - Humans: **0/6** real sessions; the five-task protocol is prepared. No human comprehension pass is claimed.
 
