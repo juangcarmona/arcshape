@@ -4667,8 +4667,20 @@ describe("generated publication contract", () => {
           });
           await page.goto(served.baseUrl + "index.html#/explorer");
           await page
+            .getByRole("combobox", { name: "Relationships" })
+            .selectOption("none");
+          await page
+            .getByRole("combobox", { name: "Labels" })
+            .selectOption("hidden");
+          await page
             .getByRole("combobox", { name: "Map scope" })
             .selectOption("arcshape:VIEW-authored-presentations");
+          await playwrightExpect(
+            page.getByRole("combobox", { name: "Relationships" }),
+          ).toHaveCount(0);
+          await playwrightExpect(
+            page.getByRole("combobox", { name: "Labels" }),
+          ).toHaveCount(0);
           await expect
             .poll(() => page.locator(".explorer-node").count())
             .toBe(7);
@@ -4793,23 +4805,39 @@ describe("generated publication contract", () => {
             });
 
           const readEdges = () =>
-            page.locator(".explorer-edge").evaluateAll((edges) =>
-              edges
-                .map((edge) => ({
-                  from: edge.dataset.from,
-                  to: edge.dataset.to,
-                  relation: edge.dataset.relation,
-                  authored: edge.dataset.authored,
-                  field: edge.dataset.field,
-                  source: edge.dataset.source.split("/").at(-1),
-                  line: Number(edge.dataset.line),
-                }))
-                .sort((left, right) =>
-                  `${left.from}|${left.relation}|${left.to}`.localeCompare(
-                    `${right.from}|${right.relation}|${right.to}`,
+            page
+              .locator(".explorer-edge:not(.is-hidden)")
+              .evaluateAll((edges) =>
+                edges
+                  .map((edge) => ({
+                    from: edge.dataset.from,
+                    to: edge.dataset.to,
+                    relation: edge.dataset.relation,
+                    authored: edge.dataset.authored,
+                    field: edge.dataset.field,
+                    source: edge.dataset.source.split("/").at(-1),
+                    line: Number(edge.dataset.line),
+                  }))
+                  .sort((left, right) =>
+                    `${left.from}|${left.relation}|${left.to}`.localeCompare(
+                      `${right.from}|${right.relation}|${right.to}`,
+                    ),
                   ),
-                ),
-            );
+              );
+          const readVisibleLabels = () =>
+            page
+              .locator(".explorer-edge-label:not(.is-hidden)")
+              .evaluateAll((labels) =>
+                labels
+                  .map((label) => [
+                    label.dataset.from,
+                    label.dataset.relation,
+                    label.dataset.to,
+                  ])
+                  .sort((left, right) =>
+                    left.join("|").localeCompare(right.join("|")),
+                  ),
+              );
           await page
             .getByRole("combobox", { name: "Relationship perspective" })
             .selectOption("containment");
@@ -4836,6 +4864,25 @@ describe("generated publication contract", () => {
               line: expect.any(Number),
             },
           ]);
+          expect(await readVisibleLabels()).toEqual([
+            ["arcshape:BLK-platform", "contains", "arcshape:BLK-reservation"],
+            ["arcshape:BLK-reservation", "part-of", "arcshape:BLK-platform"],
+          ]);
+          await playwrightExpect(
+            page.locator(".explorer-center > .explorer-count"),
+          ).toHaveAttribute("data-declared-relationships", "2");
+          await playwrightExpect(
+            page.locator(".explorer-center > .explorer-count"),
+          ).toHaveAttribute("data-shown-relationships", "2");
+          await playwrightExpect(
+            page.locator(".explorer-center > .explorer-count"),
+          ).toHaveAttribute("data-capped-relationships", "0");
+          await playwrightExpect(
+            page.locator(".explorer-center > .explorer-count"),
+          ).toHaveAttribute("data-filtered-relationships", "0");
+          await playwrightExpect(
+            page.locator(".explorer-center > .explorer-count"),
+          ).toHaveAttribute("data-off-view-relationships", "0");
           await page
             .getByRole("combobox", { name: "Relationship perspective" })
             .selectOption("connections");
@@ -4868,6 +4915,42 @@ describe("generated publication contract", () => {
               line: expect.any(Number),
             },
           ]);
+          expect(await readVisibleLabels()).toEqual([
+            [
+              "arcshape:CONN-reservation",
+              "destination.interface",
+              "arcshape:IF-RESERVE",
+            ],
+            [
+              "arcshape:CONN-reservation",
+              "destination",
+              "arcshape:BLK-reservation",
+            ],
+            ["arcshape:CONN-reservation", "source", "arcshape:PTN-client"],
+          ]);
+          const relationshipCounts = page.locator(
+            ".explorer-center > .explorer-count",
+          );
+          await playwrightExpect(relationshipCounts).toHaveAttribute(
+            "data-declared-relationships",
+            "3",
+          );
+          await playwrightExpect(relationshipCounts).toHaveAttribute(
+            "data-filtered-relationships",
+            "0",
+          );
+          await playwrightExpect(relationshipCounts).toHaveAttribute(
+            "data-off-view-relationships",
+            "0",
+          );
+          await playwrightExpect(relationshipCounts).toHaveAttribute(
+            "data-capped-relationships",
+            "0",
+          );
+          await playwrightExpect(relationshipCounts).toHaveAttribute(
+            "data-shown-relationships",
+            "3",
+          );
           if (screenshotDirectory)
             await page.screenshot({
               path: join(
@@ -4880,7 +4963,21 @@ describe("generated publication contract", () => {
           await page
             .getByRole("combobox", { name: "Relationship perspective" })
             .selectOption("none");
-          await playwrightExpect(page.locator(".explorer-edge")).toHaveCount(0);
+          await playwrightExpect(
+            page.locator(".explorer-edge:not(.is-hidden)"),
+          ).toHaveCount(0);
+          await playwrightExpect(
+            page.locator(".explorer-edge-label:not(.is-hidden)"),
+          ).toHaveCount(0);
+          await page
+            .getByRole("combobox", { name: "Map scope" })
+            .selectOption("");
+          await playwrightExpect(
+            page.getByRole("combobox", { name: "Relationships" }),
+          ).toHaveValue("none");
+          await playwrightExpect(
+            page.getByRole("combobox", { name: "Labels" }),
+          ).toHaveValue("hidden");
           expect(unitRequests.length).toBe(requestsAfterSelection);
           await page.close();
         } finally {

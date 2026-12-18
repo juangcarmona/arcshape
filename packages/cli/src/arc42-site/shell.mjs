@@ -1417,7 +1417,7 @@ const script = String.raw`
       if (activeView) {
         var viewDetailLink = doc.createElement('a'); viewDetailLink.className = 'explorer-view-details'; viewDetailLink.href = explorerHash(activeView.id, state); viewDetailLink.textContent = 'View purpose, scope and source'; mapHead.appendChild(viewDetailLink);
         var presentationNotes = {
-          overview: 'Membership is authored by this view. The overview keeps a calm grid and draws no relationships.',
+          overview: 'Membership is authored by this view. The overview keeps a calm grid; relationships appear only in an explicitly selected perspective.',
           focus: 'Membership is authored by this view. Focus centers a selected member when it is visible; position does not imply a relationship.',
           columns: 'Membership is authored by this view. Columns group the same members by artifact kind; position is for browsing.',
         };
@@ -2150,18 +2150,28 @@ const script = String.raw`
           var notPublishedCount = declaredMembership.length - memberNodes.length;
           var filteredCount = memberNodes.length - filtered.length;
           var cappedCount = filtered.length - visible.length;
+          var declaredRelationships = String(sourceEdges.length);
+          var filteredRelationships = String(sourceEdges.length - scopedEdges.length);
+          var offViewRelationships = String(scopedEdges.length - candidateEdges.length);
+          var cappedRelationships = String(candidateEdges.length - visibleEdges.length);
+          var shownRelationships = String(visibleEdges.length);
           var declaredArtifacts = String(declaredMembership.length);
           var notPublishedArtifacts = String(notPublishedCount);
           var filteredArtifacts = String(filteredCount);
           var cappedArtifacts = String(cappedCount);
           var shownArtifacts = String(visible.length);
-          var countText = 'Declared ' + declaredArtifacts + ' · not published ' + notPublishedArtifacts + ' · filtered ' + filteredArtifacts + ' · capped ' + cappedArtifacts + ' · shown ' + shownArtifacts + '. Source body availability is reported separately.';
+          var countText = 'Declared ' + declaredArtifacts + ' · not published ' + notPublishedArtifacts + ' · filtered ' + filteredArtifacts + ' · capped ' + cappedArtifacts + ' · shown ' + shownArtifacts + '. Relationships in selected perspective: ' + declaredRelationships + ' declared · ' + filteredRelationships + ' filtered · ' + offViewRelationships + ' outside shown members · ' + cappedRelationships + ' capped · ' + shownRelationships + ' shown. Source body availability is reported separately.';
           if (
             mapCount.dataset.declaredArtifacts === declaredArtifacts &&
             mapCount.dataset.notPublishedArtifacts === notPublishedArtifacts &&
             mapCount.dataset.filteredArtifacts === filteredArtifacts &&
             mapCount.dataset.cappedArtifacts === cappedArtifacts &&
             mapCount.dataset.shownArtifacts === shownArtifacts &&
+            mapCount.dataset.declaredRelationships === declaredRelationships &&
+            mapCount.dataset.filteredRelationships === filteredRelationships &&
+            mapCount.dataset.offViewRelationships === offViewRelationships &&
+            mapCount.dataset.cappedRelationships === cappedRelationships &&
+            mapCount.dataset.shownRelationships === shownRelationships &&
             mapCount.textContent === countText
           )
             return;
@@ -2170,6 +2180,13 @@ const script = String.raw`
           mapCount.dataset.filteredArtifacts = filteredArtifacts;
           mapCount.dataset.cappedArtifacts = cappedArtifacts;
           mapCount.dataset.shownArtifacts = shownArtifacts;
+          mapCount.dataset.declaredRelationships = declaredRelationships;
+          mapCount.dataset.filteredRelationships = filteredRelationships;
+          mapCount.dataset.offViewRelationships = offViewRelationships;
+          mapCount.dataset.cappedRelationships = cappedRelationships;
+          mapCount.dataset.shownRelationships = shownRelationships;
+          mapCount.dataset.visibleRelationships = shownRelationships;
+          mapCount.dataset.hiddenByDisplay = '0';
           mapCount.textContent = countText;
           return;
         }
@@ -2208,8 +2225,9 @@ const script = String.raw`
           var line = activeEdges[lineIndex];
           var touches = line.getAttribute('data-from') === activeId || line.getAttribute('data-to') === activeId;
           var isLabel = line.classList.contains('explorer-edge-label') || line.classList.contains('explorer-edge-label-leader') || line.classList.contains('explorer-edge-label-origin');
-          var edgeVisible = state.relationships === 'all' || (state.relationships === 'focused' && !!interactionId && touches);
-          var labelVisible = state.labels === 'all' || (state.labels === 'focus' && !!interactionId && touches);
+          var authoredPerspectiveVisible = activeView && state.relationLens !== 'none';
+          var edgeVisible = authoredPerspectiveVisible || (!activeView && (state.relationships === 'all' || (state.relationships === 'focused' && !!interactionId && touches)));
+          var labelVisible = authoredPerspectiveVisible || (!activeView && (state.labels === 'all' || (state.labels === 'focus' && !!interactionId && touches)));
           line.classList.toggle('is-hidden', isLabel ? !edgeVisible || !labelVisible : !edgeVisible);
           line.classList.toggle('is-highlight', !!activeId && touches);
         }
