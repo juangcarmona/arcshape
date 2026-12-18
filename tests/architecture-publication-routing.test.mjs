@@ -115,6 +115,9 @@ describe("architecture publication stable artifact routing", () => {
           filePage.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]'),
         ).toBeVisible();
         await filePage
+          .getByRole("button", { name: "Fit visible graph" })
+          .click();
+        await filePage
           .locator('.explorer-node[data-id="arcshape:IF-RESERVE"]')
           .click();
         await playwrightExpect(

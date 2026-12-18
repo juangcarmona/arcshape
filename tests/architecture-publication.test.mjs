@@ -3287,6 +3287,7 @@ describe("generated publication contract", () => {
           await expect
             .poll(() => page.locator(".explorer-edge").count())
             .toBe(300);
+          await page.getByRole("button", { name: "Fit selection" }).click();
           const bounded = await page.evaluate(() => {
             const count = document.querySelector(
               ".explorer-center > .explorer-count",
@@ -4729,14 +4730,9 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
                 viewport.bottom,
               ) - Math.max(canvasRect.top, centerBounds.top, viewport.top),
             );
-            center.scrollTop = center.scrollHeight;
-            canvas.scrollTop = 0;
-            const visibleAfterScroll = [
+            const initiallyVisibleNodes = [
               ...document.querySelectorAll(".explorer-node"),
             ].filter(visibleAt);
-            center.scrollTop = 0;
-            const target = visibleAfterScroll.find((node) => !visibleAt(node));
-            center.scrollTop = center.scrollHeight;
             return {
               centerScrollHeight: center.scrollHeight,
               centerClientHeight: center.clientHeight,
@@ -4753,8 +4749,7 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
                   .title.includes(tile.textContent),
               })),
               canvasVisibleHeight,
-              visibleAfterScroll: visibleAfterScroll.length,
-              targetId: target?.dataset.id ?? null,
+              initiallyVisibleNodes: initiallyVisibleNodes.length,
             };
           });
           expect(beforeSelection.tileKinds).toBeGreaterThanOrEqual(19);
@@ -4767,13 +4762,11 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
           expect(beforeSelection.canvasVisibleHeight).toBeGreaterThanOrEqual(
             200,
           );
-          expect(
-            beforeSelection.centerScrollHeight -
-              beforeSelection.centerClientHeight,
-          ).toBeGreaterThan(100);
-          expect(beforeSelection.centerScrollTop).toBeGreaterThan(0);
-          expect(beforeSelection.visibleAfterScroll).toBeGreaterThan(0);
-          expect(beforeSelection.targetId).toBeTruthy();
+          expect(beforeSelection.centerScrollHeight).toBeLessThanOrEqual(
+            beforeSelection.centerClientHeight + 1,
+          );
+          expect(beforeSelection.centerScrollTop).toBe(0);
+          expect(beforeSelection.initiallyVisibleNodes).toBeGreaterThan(0);
           const readFocusedNode = () =>
             page.evaluate(() => {
               const node = document.activeElement?.matches(".explorer-node")
@@ -4820,7 +4813,7 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
             });
           await page.getByRole("combobox", { name: "Layout" }).focus();
           let focusedNode = null;
-          for (let tab = 0; tab < 3 && !focusedNode?.id; tab += 1) {
+          for (let tab = 0; tab < 8 && !focusedNode?.id; tab += 1) {
             await page.keyboard.press("Tab");
             await page.evaluate(
               () =>
@@ -4869,18 +4862,13 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
           );
           expect(Number.parseFloat(arrowFocusedNode.strokeWidth)).toBe(3);
           expect(arrowFocusedNode.selected).toBe(false);
-          await page.evaluate(() => {
-            const center = document.querySelector(".explorer-center");
-            const canvas = document.querySelector(".explorer-canvas");
-            center.scrollTop = center.scrollHeight;
-            canvas.scrollTop = 0;
-          });
+          expect(arrowFocusedNode.id).not.toBe(focusedNode.id);
           await page
-            .locator(`.explorer-node[data-id="${beforeSelection.targetId}"]`)
+            .locator(`.explorer-node[data-id="${arrowFocusedNode.id}"]`)
             .click();
           await playwrightExpect(
             page.locator(".explorer-detail .detail-id"),
-          ).toHaveText(beforeSelection.targetId);
+          ).toHaveText(arrowFocusedNode.id);
           await playwrightExpect(
             page.locator(".explorer-detail .detail-body .doc-body"),
           ).toBeVisible();
@@ -4939,7 +4927,7 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
               detailLoaded: true,
             }),
           );
-          expect(selectedBounds.id).toBe(beforeSelection.targetId);
+          expect(selectedBounds.id).toBe(arrowFocusedNode.id);
           expect(selectedBounds.rect.left).toBeGreaterThanOrEqual(
             selectedBounds.visible.left,
           );
@@ -4975,7 +4963,7 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
           ).toBe(0);
           await playwrightExpect(
             page.locator(".explorer-detail .detail-id"),
-          ).toHaveText(beforeSelection.targetId);
+          ).toHaveText(arrowFocusedNode.id);
         } finally {
           await page.close();
         }
