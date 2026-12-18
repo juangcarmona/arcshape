@@ -2705,8 +2705,28 @@ try {
       await mkdir(screenshotRoot, { recursive: true });
       const focusPath = async () => {
         await page.getByRole("combobox", { name: "Layout" }).focus();
+        const cameraControlLabels = await page
+          .locator(".explorer-camera-controls button:not(:disabled)")
+          .evaluateAll((buttons) =>
+            buttons.map((button) => button.getAttribute("aria-label")),
+          );
+        entry.focusCameraControls = cameraControlLabels;
+        if (cameraControlLabels.length > 0)
+          assert.deepEqual(
+            cameraControlLabels,
+            [
+              "Zoom out",
+              "Zoom in",
+              "Fit visible graph",
+              "Fit selection",
+              "Reset camera",
+            ],
+            "enabled camera controls changed before the natural Tab path",
+          );
         const path = [];
-        for (let index = 0; index < 5; index += 1) {
+        let nextCameraControl = 0;
+        const tabPressLimit = 5 + cameraControlLabels.length;
+        for (let index = 0; index < tabPressLimit; index += 1) {
           await page.keyboard.press("Tab");
           await twoFrames(page);
           const active = await page.evaluate(() => {
@@ -2720,11 +2740,21 @@ try {
                 null,
               nodeId: element?.dataset?.id ?? null,
               isExplorerNode: Boolean(element?.matches?.(".explorer-node")),
+              cameraControlLabel: element?.matches?.(
+                ".explorer-camera-controls button:not(:disabled)",
+              )
+                ? element.getAttribute("aria-label")
+                : null,
               classes: element?.getAttribute("class") ?? null,
             };
           });
           path.push(active);
           if (active.nodeId) {
+            assert.equal(
+              nextCameraControl,
+              cameraControlLabels.length,
+              "natural Tab reached a graph node before traversing enabled camera controls",
+            );
             assert.equal(
               active.isExplorerNode,
               true,
@@ -2737,6 +2767,13 @@ try {
             );
             return path;
           }
+          if (cameraControlLabels.length === 0) continue;
+          assert.equal(
+            active.cameraControlLabel,
+            cameraControlLabels[nextCameraControl],
+            "natural Layout Tab path stopped or changed order before the selected graph node",
+          );
+          nextCameraControl += 1;
         }
         throw new Error(
           "browser did not reach the selected graph node through the recorded natural Tab path",
