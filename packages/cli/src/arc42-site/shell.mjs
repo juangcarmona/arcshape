@@ -493,11 +493,23 @@ kbd {
 body.explorer-active aside.nav { display:none; }
 body.explorer-active main#main { min-height:0; overflow:hidden; padding:0; scroll-behavior:auto; }
 body.explorer-active #content { height:100%; min-height:0; }
-.explorer-workspace { display:grid; grid-template-columns:240px minmax(0,1fr) 360px; height:100%; min-height:0; background:var(--bg); }
+.explorer-workspace { display:grid; grid-template-columns:240px minmax(0,1fr); height:100%; min-height:0; background:var(--bg); }
+.explorer-workspace.has-selection { grid-template-columns:240px minmax(0,1fr) 360px; }
 .explorer-rail,.explorer-center,.explorer-detail { min-width:0; min-height:0; overflow:auto; }
 .explorer-rail { padding:.85rem .75rem; border-right:1px solid var(--line); background:var(--panel); }
 .explorer-center { display:flex; flex-direction:column; gap:.65rem; padding:.8rem 1rem; }
 .explorer-detail { padding:1rem; border-left:1px solid var(--line); background:var(--panel); }
+.explorer-workspace.filters-collapsed { grid-template-columns:3.5rem minmax(0,1fr); }
+.explorer-workspace.filters-collapsed.has-selection { grid-template-columns:3.5rem minmax(0,1fr) 360px; }
+.explorer-rail-toggle { min-height:2.2rem; margin-bottom:.65rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); cursor:pointer; }
+.filters-collapsed .explorer-rail { padding:.65rem .35rem; }
+.filters-collapsed .explorer-rail-toggle { width:100%; font-size:.7rem; }
+.explorer-rail-content[hidden] { display:none; }
+.explorer-facts { margin:.5rem 0; color:var(--muted); font-size:.78rem; }
+.explorer-advanced-filters,.explorer-section-browser,.explorer-technical-details { border:1px solid var(--line); border-radius:4px; padding:.45rem .55rem; background:var(--panel); }
+.explorer-advanced-filters summary,.explorer-section-browser summary,.explorer-technical-details summary { cursor:pointer; color:var(--text); font-size:.8rem; font-weight:600; }
+.explorer-advanced-filters[open] summary,.explorer-section-browser[open] summary,.explorer-technical-details[open] summary { margin-bottom:.55rem; }
+.explorer-map-guidance { margin:.15rem 0 0; color:var(--muted); font-size:.8rem; }
 .explorer-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:.5rem; }
 .explorer-heading h2,.explorer-detail h2 { margin:0; font-size:1.05rem; }
 .explorer-eyebrow { color:var(--muted); font:600 .68rem/1.35 var(--mono); letter-spacing:.08em; text-transform:uppercase; }
@@ -513,16 +525,24 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.35rem; }
 .explorer-tile { min-width:0; min-height:3.3rem; padding:.35rem .4rem; border:1px solid var(--line); border-radius:4px; background:var(--raise); color:var(--text); text-align:left; cursor:pointer; }
 .explorer-tile:hover,.explorer-tile[aria-pressed='true'] { border-color:var(--accent); background:var(--accent-soft); }
-.explorer-tile strong { display:block; font:600 .72rem/1.2 var(--mono); }
-.explorer-tile span { display:block; overflow:hidden; color:var(--muted); font-size:.68rem; text-overflow:ellipsis; white-space:nowrap; }
+.explorer-tile strong { display:block; font:600 .78rem/1.3 var(--sans); }
+.explorer-tile span { display:block; color:var(--muted); font-size:.68rem; }
 .explorer-tile small { display:block; max-height:2.6em; overflow:hidden; color:var(--muted); font-size:.62rem; line-height:1.3; overflow-wrap:anywhere; }
 .explorer-map-head { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }
+.explorer-map-head:not(.is-authored) { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:.3rem .6rem; }
+.explorer-map-head:not(.is-authored) h2 { grid-column:1; grid-row:1; }
+.explorer-map-head:not(.is-authored) .explorer-reset { grid-column:2; grid-row:1; }
+.explorer-map-head:not(.is-authored) .explorer-map-guidance { grid-column:1 / -1; grid-row:2; }
+.explorer-map-head:not(.is-authored) .explorer-expand { justify-self:start; }
 .explorer-map-head.is-authored { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; column-gap:.75rem; row-gap:.2rem; }
 .explorer-map-head.is-authored h2,.explorer-map-head.is-authored .explorer-view-details,.explorer-map-head.is-authored .detail-note { grid-column:1; }
 .explorer-map-head.is-authored h2 { grid-row:1; }
 .explorer-map-head.is-authored .explorer-view-details { grid-row:2; justify-self:start; }
 .explorer-map-head.is-authored .detail-note { grid-row:3; margin:.1rem 0 0; }
 .explorer-map-head.is-authored .explorer-reset { grid-column:2; grid-row:1; }
+.explorer-map-head.is-authored .view-trail { grid-column:1 / -1; }
+.view-trail { font-size:.75rem; color:var(--muted); }
+.view-trail a { color:var(--accent); }
 .explorer-map-head h2 { margin:0; font-size:.95rem; }
 .explorer-count { color:var(--muted); font-size:.72rem; }
 .explorer-expand { min-height:2rem; padding:.2rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); cursor:pointer; }
@@ -593,6 +613,7 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-detail .detail-note { padding:.5rem; border-left:2px solid var(--accent); background:var(--raise); color:var(--muted); font-size:.75rem; }
 .explorer-actions { display:flex; flex-wrap:wrap; gap:.4rem; margin:.6rem 0; }
 .explorer-actions a,.explorer-actions button,.explorer-detail button { min-height:2.2rem; display:inline-flex; align-items:center; padding:.35rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.78rem; cursor:pointer; }
+.explorer-actions .explorer-open-view { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); font-weight:600; }
 body.explorer-active .skip:focus { z-index:40; }
 @media (forced-colors: active) {
   .explorer-node rect,.explorer-tile,.explorer-actions a,.explorer-actions button { forced-color-adjust:auto; }
@@ -609,12 +630,14 @@ body.explorer-active .skip:focus { z-index:40; }
 }
 @media (max-width: 1000px) {
   body.explorer-active main#main { overflow:auto; }
-  .explorer-workspace { height:auto; min-height:100%; grid-template-columns:220px minmax(0,1fr); grid-template-rows:minmax(39rem,auto) auto; }
+  .explorer-workspace,.explorer-workspace.has-selection { height:auto; min-height:100%; grid-template-columns:220px minmax(0,1fr); grid-template-rows:minmax(39rem,auto) auto; }
+  .explorer-workspace.filters-collapsed,.explorer-workspace.filters-collapsed.has-selection { grid-template-columns:3.5rem minmax(0,1fr); }
   .explorer-detail { grid-column:1 / -1; border-top:1px solid var(--line); border-left:0; }
   .explorer-center { min-height:39rem; }
 }
 @media (max-width: 600px) {
-  .explorer-workspace { display:flex; flex-direction:column; min-height:100%; }
+  .explorer-workspace,.explorer-workspace.has-selection { display:flex; flex-direction:column; min-height:100%; }
+  .explorer-workspace.filters-collapsed,.explorer-workspace.filters-collapsed.has-selection { display:flex; }
   .explorer-rail,.explorer-center,.explorer-detail { overflow:visible; }
   .explorer-rail { border-right:0; border-bottom:1px solid var(--line); }
   .explorer-center { min-height:36rem; padding:.7rem; }
@@ -698,6 +721,13 @@ const script = String.raw`
   var EMPTY_PUBLICATION = { nodes: [], edges: [], units: [], statuses: [] };
   var PUBLICATION_INDEX = indexPublication(PUBLICATION || EMPTY_PUBLICATION);
   var explorerCameraPreference = null;
+  var explorerNeighborhood = null;
+  var explorerSectionsOpen = false;
+  var explorerFiltersOpen = false;
+  var explorerRailCollapsed = false;
+  try { explorerRailCollapsed = localStorage.getItem('arcshape-explorer-rail-collapsed') === 'true'; } catch {}
+  var explorerRenderedMap = null;
+  var pendingExplorerFocus = null;
   var explorerCameraCleanup = null;
   function disposeExplorerCamera() {
     if (explorerCameraCleanup) explorerCameraCleanup();
@@ -902,6 +932,15 @@ const script = String.raw`
       renderBreadcrumbs(article, owner, document);
     }
     if (description) article.appendChild(el('p', 'doc-desc', description));
+    if (document && PUBLICATION_INDEX) {
+      var sourceView = PUBLICATION_INDEX.nodes.find(function (node) { return node.source === document.source && node.type === 'architecture-view'; });
+      if (sourceView) {
+        var exploreView = doc.createElement('a');
+        exploreView.href = profileRoute(sourceView.id, sourceView.id);
+        exploreView.textContent = 'Explore this view';
+        article.appendChild(exploreView);
+      }
+    }
     var body = el('div', 'doc-body');
     body.innerHTML = html; /* generator-escaped markdown output only */
     article.appendChild(body);
@@ -1038,6 +1077,103 @@ const script = String.raw`
       /^#\/section\/\d{2}(?:\/[A-Za-z0-9_%./-]+)?\?diagram=[a-f0-9]{20}&node=[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value);
   }
 
+  function profileRoute(id, viewId) {
+    var current = new URLSearchParams(location.hash.split('?')[1] || '');
+    var query = new URLSearchParams();
+    if (viewId) query.set('view', viewId);
+    var origin = current.get('from');
+    if (validDiagramOrigin(origin)) query.set('from', origin);
+    if (['light', 'dark'].indexOf(current.get('a')) >= 0) query.set('a', current.get('a'));
+    var suffix = query.toString();
+    return artifactRoute(id) + (suffix ? '?' + suffix : '');
+  }
+
+  function profileLink(id, viewId, label) {
+    var link = doc.createElement('a');
+    link.href = profileRoute(id, viewId);
+    link.textContent = label;
+    return link;
+  }
+
+  function incidentViewEdges(id) {
+    return (PUBLICATION_INDEX.incidentEdgeIndexesByNode.get(id) || []).map(function (index) { return PUBLICATION_INDEX.edges[index]; });
+  }
+
+  function appendViewProfile(host, view) {
+    if (!view || !view.viewProfile) return;
+    var profile = view.viewProfile;
+    var section = el('section', 'explorer-view-membership');
+    section.appendChild(el('h3', null, 'Declared view'));
+    section.appendChild(el('p', null, profile.purpose));
+    section.appendChild(el('p', 'detail-note', 'Perspective: ' + profile.perspective + (profile.c4Level ? ' · C4 ' + profile.c4Level : '')));
+    var scope = PUBLICATION_INDEX.nodeById.get(profile.scope);
+    var scopeLine = el('p'); scopeLine.appendChild(doc.createTextNode('Scope: '));
+    if (scope) scopeLine.appendChild(profileLink(scope.id, view.id, scope.title));
+    else scopeLine.appendChild(doc.createTextNode(profile.scope + ' · not published'));
+    section.appendChild(scopeLine);
+    var links = incidentViewEdges(view.id).filter(function (edge) {
+      return edge.from === view.id && ['refines', 'refined-by', 'related-views', 'related-view-from'].indexOf(edge.relation) >= 0;
+    });
+    if (links.length) {
+      var list = el('ul');
+      links.forEach(function (edge) {
+        var target = PUBLICATION_INDEX.nodeById.get(edge.to);
+        var item = el('li'); item.appendChild(doc.createTextNode(edge.relation + ': '));
+        if (target) item.appendChild(profileLink(target.id, target.id, target.title));
+        else item.appendChild(doc.createTextNode(edge.to + ' · not published'));
+        list.appendChild(item);
+      });
+      section.appendChild(list);
+    }
+    host.appendChild(section);
+  }
+
+  function appendViewTrail(host, view) {
+    if (!view.viewProfile) return;
+    var trail = [];
+    var seen = new Set();
+    var current = view;
+    while (current && !seen.has(current.id)) {
+      seen.add(current.id);
+      trail.unshift({ id: current.id, title: current.title });
+      var parent = incidentViewEdges(current.id).find(function (edge) { return edge.from === current.id && edge.authored && edge.relation === 'refines'; });
+      if (!parent) break;
+      current = PUBLICATION_INDEX.nodeById.get(parent.to);
+      if (!current) trail.unshift({ id: parent.to, title: parent.to + ' · not published', unavailable: true });
+    }
+    var nav = el('nav', 'view-trail'); nav.setAttribute('aria-label', 'View hierarchy');
+    trail.forEach(function (item, index) {
+      if (index) nav.appendChild(doc.createTextNode(' › '));
+      if (index === trail.length - 1 || item.unavailable) nav.appendChild(el('span', null, item.title));
+      else nav.appendChild(profileLink(item.id, item.id, item.title));
+    });
+    nav.appendChild(doc.createTextNode(' · ' + view.viewProfile.perspective + (view.viewProfile.c4Level ? ' · C4 ' + view.viewProfile.c4Level : '')));
+    var scope = PUBLICATION_INDEX.nodeById.get(view.viewProfile.scope);
+    nav.appendChild(doc.createTextNode(' · Scope: '));
+    if (scope) nav.appendChild(profileLink(scope.id, view.id, scope.title));
+    else nav.appendChild(doc.createTextNode(view.viewProfile.scope + ' · not published'));
+    host.appendChild(nav);
+  }
+
+  function appendScopedViews(host, selected, activeView) {
+    var views = incidentViewEdges(selected.id).filter(function (edge) { return edge.from === selected.id && edge.relation === 'scoped-views'; }).map(function (edge) { return PUBLICATION_INDEX.nodeById.get(edge.to); }).filter(function (node) { return node && node.viewProfile && (!activeView || node.id !== activeView.id); });
+    var isComponentMember = activeView && incidentViewEdges(activeView.id).some(function (edge) {
+      return edge.from === activeView.id && edge.to === selected.id && edge.authored && edge.relation === 'includes';
+    });
+    if (isComponentMember && activeView.viewProfile && activeView.viewProfile.c4Level === 'component' && selected.type === 'building-block' && !views.some(function (view) { return view.viewProfile.c4Level === 'code'; }))
+      host.appendChild(el('p', 'detail-note', 'No code view is available for this scope in this publication.'));
+    if (!views.length) return;
+    var section = el('section', 'explorer-view-membership');
+    section.appendChild(el('h3', null, 'Views of this scope'));
+    var list = el('ul');
+    views.forEach(function (view) {
+      var item = el('li');
+      item.appendChild(profileLink(selected.id, view.id, 'Explore ' + (view.viewProfile.c4Level || view.viewProfile.perspective) + ' view: ' + view.title));
+      list.appendChild(item);
+    });
+    section.appendChild(list); host.appendChild(section);
+  }
+
   function explorerHash(selectedId, state) {
     var params = new URLSearchParams();
     if (state.q) params.set('q', state.q);
@@ -1050,8 +1186,10 @@ const script = String.raw`
     if (state.relationships !== 'focused') params.set('relationships', state.relationships);
     if (state.labels !== 'focus') params.set('labels', state.labels);
     if (state.family !== 'all') params.set('family', state.family);
-    if (state.source !== 'all') params.set('source', state.source);
+    if (state.source !== 'authored') params.set('source', state.source);
     if (state.layout !== 'neighborhood') params.set('layout', state.layout);
+    if (!state.viewId && state.anchor) params.set('anchor', state.anchor);
+    if (!state.viewId && state.anchorOverview) params.set('anchor-mode', 'overview');
     if (state.viewId) params.set('view', state.viewId);
     if (state.viewId && state.presentation !== 'overview') params.set('presentation', state.presentation);
     if (state.viewId && state.relationLens !== 'none') params.set('relation-lens', state.relationLens);
@@ -1108,6 +1246,11 @@ const script = String.raw`
   }
 
   function showExplorer(host, selectedId) {
+    var hadDetails = Boolean(host.querySelector('.explorer-detail'));
+    var previousScroll = {};
+    ['.explorer-rail', '.explorer-center', 'main#main'].forEach(function (selector) {
+      var element = doc.querySelector(selector); if (element) previousScroll[selector] = element.scrollTop;
+    });
     disposeExplorerCamera();
     var selectedRouteRevealPending = Boolean(selectedId);
     var publication = PUBLICATION || EMPTY_PUBLICATION;
@@ -1122,8 +1265,10 @@ const script = String.raw`
       relationships: ['focused', 'all', 'none'].indexOf(params.get('relationships')) >= 0 ? params.get('relationships') : 'focused',
       labels: ['focus', 'all', 'hidden'].indexOf(params.get('labels')) >= 0 ? params.get('labels') : 'focus',
       family: ['all', 'composition', 'runtime', 'deployment', 'reference'].indexOf(params.get('family')) >= 0 ? params.get('family') : 'all',
-      source: ['all', 'authored'].indexOf(params.get('source')) >= 0 ? params.get('source') : 'all',
+      source: ['all', 'authored'].indexOf(params.get('source')) >= 0 ? params.get('source') : 'authored',
       layout: ['neighborhood', 'grid'].indexOf(params.get('layout')) >= 0 ? params.get('layout') : 'neighborhood',
+      anchor: params.get('anchor') || '',
+      anchorOverview: params.get('anchor-mode') === 'overview',
       presentation: ['overview', 'focus', 'columns'].indexOf(params.get('presentation')) >= 0 ? params.get('presentation') : 'overview',
       relationLens: ['none', 'containment', 'connections'].indexOf(params.get('relation-lens')) >= 0 ? params.get('relation-lens') : 'none',
       viewId: params.get('view') || '',
@@ -1157,6 +1302,15 @@ const script = String.raw`
       else history.replaceState(null, '', location.pathname + location.search + hash);
     };
     var camera = explorerCameraPreference || { scale: 1, x: 0, y: 0, fitScale: 1, initialized: false, basis: null };
+    var cameraScope = state.viewId || '';
+    if (camera.scopeKey !== cameraScope) {
+      camera.scopeKey = cameraScope;
+      if (camera.profileScope || (activeView && activeView.viewProfile)) {
+        camera.initialized = false;
+        camera.basis = null;
+      }
+    }
+    camera.profileScope = !!(activeView && activeView.viewProfile);
     explorerCameraPreference = camera;
     var svg = null; var canvas = null; var cameraLayer = null; var zoomReadout = null;
     var cameraPointers = new Map(); var cameraGesture = null; var suppressNodeClickUntil = 0;
@@ -1190,13 +1344,16 @@ const script = String.raw`
         var size = viewSize(); var matrix = svg.getScreenCTM();
         var screenScale = matrix && Math.abs(matrix.a);
         if (screenScale > 0 && size.width > 0 && size.height > 0) {
+          var canvasRect = canvas.getBoundingClientRect();
           camera.basis = {
             centerXRatio: ((size.width / 2 - camera.x) / camera.scale) / size.width,
             centerYRatio: ((size.height / 2 - camera.y) / camera.scale) / size.height,
             worldWidth: size.width,
             worldHeight: size.height,
             screenScale: camera.scale * screenScale,
-            fitScreenScale: camera.fitScale * screenScale
+            fitScreenScale: camera.fitScale * screenScale,
+            offsetX: matrix.e - canvasRect.left + matrix.a * camera.x,
+            offsetY: matrix.f - canvasRect.top + matrix.d * camera.y
           };
         }
       }
@@ -1330,12 +1487,28 @@ const script = String.raw`
         : state.viewId ? [] : allNodes;
       var workspace = el('div', 'explorer-workspace');
       workspace.setAttribute('aria-label', 'Architecture artifact explorer');
+      workspace.classList.toggle('filters-collapsed', explorerRailCollapsed);
       var rail = el('aside', 'explorer-rail');
       rail.setAttribute('aria-label', 'Explorer filters');
+      var railToggle = doc.createElement('button'); railToggle.type = 'button'; railToggle.className = 'explorer-rail-toggle';
+      var railContent = el('div', 'explorer-rail-content'); railContent.id = 'explorer-filter-controls';
+      railToggle.setAttribute('aria-controls', railContent.id);
+      var updateRail = function () {
+        workspace.classList.toggle('filters-collapsed', explorerRailCollapsed);
+        railContent.hidden = explorerRailCollapsed;
+        railToggle.textContent = explorerRailCollapsed ? 'Show filters' : 'Hide filters';
+        railToggle.setAttribute('aria-expanded', String(!explorerRailCollapsed));
+      };
+      railToggle.addEventListener('click', function () {
+        explorerRailCollapsed = !explorerRailCollapsed;
+        try { localStorage.setItem('arcshape-explorer-rail-collapsed', String(explorerRailCollapsed)); } catch {}
+        updateRail();
+      });
+      rail.appendChild(railToggle); rail.appendChild(railContent); updateRail();
       var railHead = el('div', 'explorer-heading');
       railHead.appendChild(el('span', 'explorer-eyebrow', activeView ? 'Authored architecture view' : state.viewId ? 'Unavailable view' : 'Architecture map'));
       railHead.appendChild(el('span', 'explorer-count', activeView ? declaredMembership.length + ' declared members' : state.viewId ? '0 in requested scope' : allNodes.length + ' artifacts'));
-      rail.appendChild(railHead);
+      railContent.appendChild(railHead);
       var scopeLabel = doc.createElement('label'); scopeLabel.className = 'explorer-field';
       scopeLabel.appendChild(el('span', null, 'Map scope'));
       var scopeSelect = doc.createElement('select'); scopeSelect.setAttribute('aria-label', 'Map scope');
@@ -1345,14 +1518,14 @@ const script = String.raw`
       });
       if (state.viewId && !activeView) { var unavailableOption = doc.createElement('option'); unavailableOption.value = state.viewId; unavailableOption.textContent = 'Unavailable: ' + state.viewId; scopeSelect.appendChild(unavailableOption); }
       scopeSelect.value = state.viewId;
-      scopeSelect.addEventListener('change', function () { state.viewId = scopeSelect.value; writeState(selectedId, true); });
-      scopeLabel.appendChild(scopeSelect); rail.appendChild(scopeLabel);
+      scopeSelect.addEventListener('change', function () { state.viewId = scopeSelect.value; state.anchor = ''; state.anchorOverview = false; writeState(selectedId, true); });
+      scopeLabel.appendChild(scopeSelect); railContent.appendChild(scopeLabel);
       var searchLabel = el('label', 'explorer-field');
       searchLabel.appendChild(el('span', null, 'Search metadata'));
       var search = doc.createElement('input');
       search.type = 'search'; search.value = state.q; search.placeholder = 'Title, ID, kind, summary, tags';
       search.setAttribute('aria-label', 'Search artifact metadata');
-      searchLabel.appendChild(search); rail.appendChild(searchLabel);
+      searchLabel.appendChild(search); railContent.appendChild(searchLabel);
       var statusGroup = el('section', 'explorer-filter-group');
       statusGroup.id = 'explorer-status-filter';
       statusGroup.setAttribute('aria-label', 'Included lifecycle states');
@@ -1366,7 +1539,7 @@ const script = String.raw`
         label.htmlFor = input.id;
         label.appendChild(input); label.appendChild(el('span', null, status)); statusChecks.appendChild(label);
       });
-      statusGroup.appendChild(statusChecks); rail.appendChild(statusGroup);
+      statusGroup.appendChild(statusChecks);
       var typeGroup = el('section', 'explorer-filter-group');
       typeGroup.id = 'explorer-kind-filter';
       typeGroup.setAttribute('aria-label', 'Artifact kinds');
@@ -1378,10 +1551,18 @@ const script = String.raw`
         input.id = 'explorer-kind-' + explorerTypes.indexOf(type);
         input.checked = state.types.indexOf(type) >= 0;
         var typeCount = activeView ? memberNodes.filter(function (node) { return node.type === type; }).length : PUBLICATION_INDEX.typeCounts.get(type) || 0;
+        if (activeView && !typeCount) return;
         label.htmlFor = input.id;
         label.appendChild(input); label.appendChild(el('span', null, typeLabel(type) + ' · ' + typeCount)); typeChecks.appendChild(label);
       });
-      typeGroup.appendChild(typeChecks); rail.appendChild(typeGroup);
+      typeGroup.appendChild(typeChecks);
+      var advancedFilters = doc.createElement('details'); advancedFilters.className = 'explorer-advanced-filters';
+      advancedFilters.open = explorerFiltersOpen;
+      var activeFilterGroups = Number(state.statuses.length !== explorerStatuses.length) + Number(state.types.length !== explorerTypes.length);
+      advancedFilters.appendChild(el('summary', null, 'Advanced filters' + (activeFilterGroups ? ' · ' + activeFilterGroups + ' active' : '')));
+      advancedFilters.appendChild(statusGroup); advancedFilters.appendChild(typeGroup);
+      advancedFilters.addEventListener('toggle', function () { if (advancedFilters.isConnected) explorerFiltersOpen = advancedFilters.open; });
+      railContent.appendChild(advancedFilters);
       var scopeKey = activeView ? activeView.id : state.viewId ? 'unavailable:' + state.viewId : 'metadata';
       var scopedGraph = getFilteredExplorerGraph(publication, state, memberNodes, scopeKey);
       var filtered = scopedGraph.filtered;
@@ -1393,8 +1574,15 @@ const script = String.raw`
         ? 'Declared members: ' + declaredMembership.length + ' · published: ' + memberNodes.length + ' · not published: ' + (declaredMembership.length - memberNodes.length) + ' · ' + Object.keys(stateCounts).map(function (key) { return key + ' ' + stateCounts[key]; }).join(' · ')
         : state.viewId ? 'This requested view is unavailable in this publication; choose a published scope to continue.'
           : 'Included in this publication: ' + allNodes.length + ' typed artifacts · ' + Object.keys(stateCounts).map(function (key) { return key + ' ' + stateCounts[key]; }).join(' · '));
-      rail.appendChild(included);
+      advancedFilters.appendChild(included);
       var center = el('section', 'explorer-center'); center.setAttribute('aria-label', 'Architecture graph and section overview');
+      var backToArc42 = doc.createElement('a'); backToArc42.className = 'explorer-back'; backToArc42.textContent = 'Back to arc42';
+      var appearance = new URLSearchParams(location.hash.split('?')[1] || '').get('a');
+      backToArc42.href = '#/' + (['light', 'dark'].indexOf(appearance) >= 0 ? '?a=' + appearance : ''); center.appendChild(backToArc42);
+      var sectionBrowser = doc.createElement('details'); sectionBrowser.className = 'explorer-section-browser'; sectionBrowser.open = explorerSectionsOpen;
+      var sectionSummary = el('summary', null, 'Filter by arc42 section' + (state.section ? ' · ' + (explorerSectionLabels[state.section] || state.section) : ''));
+      sectionBrowser.appendChild(sectionSummary);
+      sectionBrowser.addEventListener('toggle', function () { if (sectionBrowser.isConnected) explorerSectionsOpen = sectionBrowser.open; });
       var tiles = el('div', 'explorer-tiles');
       SECTIONS.forEach(function (section) {
         if (state.viewId && !activeView) return;
@@ -1405,9 +1593,9 @@ const script = String.raw`
         var tile = doc.createElement('button'); tile.type = 'button'; tile.className = 'explorer-tile';
         tile.setAttribute('aria-pressed', String(state.section === section.number));
         tile.setAttribute('data-explorer-section', section.number);
-        tile.appendChild(el('strong', null, section.number + ' · ' + sectionNodes.length));
         var sectionLabel = /^section\s+\d+$/i.test(section.title) ? explorerSectionLabels[section.number] : section.title;
-        tile.appendChild(el('span', null, sectionLabel || section.title));
+        tile.appendChild(el('strong', null, (sectionLabel || section.title)));
+        tile.appendChild(el('span', null, 'Section ' + section.number + ' · ' + sectionNodes.length + (sectionNodes.length === 1 ? ' artifact' : ' artifacts')));
         var kindSummary = Object.keys(kinds).map(function (type) { return kinds[type] + ' ' + typeLabel(type); }).join(' · ');
         tile.appendChild(el('small', null, kindSummary));
         tile.title = sectionLabel + ': ' + sectionNodes.length + ' artifacts · ' + kindSummary;
@@ -1417,25 +1605,27 @@ const script = String.raw`
         });
         tiles.appendChild(tile);
       });
-      center.appendChild(tiles);
+      sectionBrowser.appendChild(tiles); center.appendChild(sectionBrowser);
       var mapHead = el('div', 'explorer-map-head');
       if (activeView) mapHead.classList.add('is-authored');
-      mapHead.appendChild(el('h2', null, activeView ? activeView.title : state.viewId ? 'Unavailable authored view' : state.section ? 'Section ' + state.section + ' neighborhood' : 'Typed architecture relationships'));
+      mapHead.appendChild(el('h2', null, activeView ? activeView.title : state.viewId ? 'Unavailable authored view' : state.section ? (explorerSectionLabels[state.section] || 'Section ' + state.section) : 'Architecture map'));
+      if (!activeView && !state.viewId) mapHead.appendChild(el('p', 'explorer-map-guidance', 'Select a node to inspect its summary and relationships. Use search or section filters to narrow the map.'));
       if (activeView) {
         var viewDetailLink = doc.createElement('a'); viewDetailLink.className = 'explorer-view-details'; viewDetailLink.href = explorerHash(activeView.id, state); viewDetailLink.textContent = 'View purpose, scope and source'; mapHead.appendChild(viewDetailLink);
+        appendViewTrail(mapHead, activeView);
         var presentationNotes = {
           overview: 'Membership is authored by this view. The overview keeps a calm grid; relationships appear only in an explicitly selected perspective.',
           focus: 'Membership is authored by this view. Focus centers a selected member when it is visible; position does not imply a relationship.',
           columns: 'Membership is authored by this view. Columns group the same members by artifact kind; position is for browsing.',
         };
         var relationNote = state.relationLens === 'none' ? '' : ' The selected relationship perspective shows only published member-to-member tuples with their direction and provenance.';
-        mapHead.appendChild(el('p', 'detail-note', presentationNotes[state.presentation] + relationNote));
+        mapHead.appendChild(el('p', 'detail-note', activeView.viewProfile ? activeView.viewProfile.purpose : presentationNotes[state.presentation] + relationNote));
       }
-      var expansion = doc.createElement('button'); expansion.type = 'button'; expansion.className = 'explorer-expand'; expansion.disabled = !selectedId || !!activeView || !!state.viewId; expansion.hidden = !!activeView || !!state.viewId; expansion.textContent = selectedId ? (state.expanded ? 'Show one hop' : 'Expand neighborhood') : 'Select a node to expand';
-      expansion.addEventListener('click', function () { state.expanded = !state.expanded; writeState(selectedId, false); render('.explorer-expand'); });
+      var expansion = doc.createElement('button'); expansion.type = 'button'; expansion.className = 'explorer-expand'; expansion.disabled = !selectedId || !!activeView || !!state.viewId; expansion.hidden = !selectedId || !!activeView || !!state.viewId; expansion.textContent = selectedId && state.expanded ? 'Show one hop' : state.anchor !== selectedId || state.anchorOverview ? 'Expand around selected artifact' : 'Expand neighborhood';
+      expansion.addEventListener('click', function () { state.anchor = selectedId; state.anchorOverview = false; state.expanded = !state.expanded; writeState(selectedId, true); });
       mapHead.appendChild(expansion); center.appendChild(mapHead);
       var resetView = doc.createElement('button'); resetView.type = 'button'; resetView.className = 'explorer-expand explorer-reset'; resetView.textContent = 'Reset view';
-      resetView.addEventListener('click', function () { state.relationships = 'focused'; state.labels = 'focus'; state.family = 'all'; state.source = 'all'; if (!activeView) state.layout = 'neighborhood'; state.expanded = false; selectedId = null; camera.initialized = false; writeState(null, false); render('.explorer-reset'); });
+      resetView.addEventListener('click', function () { state.q = ''; state.section = ''; state.statuses = explorerStatuses.slice(); state.types = explorerTypes.slice(); state.relationships = 'focused'; state.labels = 'focus'; state.family = 'all'; state.source = 'authored'; if (!activeView) state.layout = 'neighborhood'; state.expanded = false; state.anchor = ''; state.anchorOverview = false; selectedId = null; camera.initialized = false; writeState(null, false); render('.explorer-reset'); });
       mapHead.appendChild(resetView);
       var toolbar = el('div', 'explorer-toolbar');
       var addSelect = function (labelText, key, options) {
@@ -1450,11 +1640,11 @@ const script = String.raw`
         addSelect('Relationships', 'relationships', [['focused','Focused'],['all','All'],['none','None']]);
         addSelect('Labels', 'labels', [['focus','On focus'],['all','All'],['hidden','Hidden']]);
         addSelect('Relation family', 'family', [['all','All families'],['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference']]);
-        addSelect('Relationship source', 'source', [['all','All sources'],['authored','Authored only']]);
+        addSelect('Relationship source', 'source', [['authored','Authored only'],['all','All sources']]);
       }
       if (!activeView) addSelect('Layout', 'layout', [['neighborhood','Neighborhood'],['grid','Grid']]);
       else {
-        addSelect('Presentation', 'presentation', [['overview','Overview'],['focus','Focus'],['columns','Columns by kind']]);
+        addSelect('Presentation', 'presentation', [['overview','Overview'],['focus','Focus (centers selection)'],['columns','Columns by kind']]);
         addSelect('Relationship perspective', 'relationLens', [['none','None'],['containment','Containment'],['connections','Connection endpoints']]);
       }
       center.appendChild(toolbar);
@@ -1519,23 +1709,39 @@ const script = String.raw`
           scopedNeighbors.get(edge.to).add(edge.from);
         });
       }
-      var seed = PUBLICATION_INDEX.nodeById.get(selectedId);
+      if (state.anchor && !PUBLICATION_INDEX.nodeById.has(state.anchor)) { state.anchor = ''; state.anchorOverview = false; }
+      if (!activeView && !state.viewId && !state.anchor && selectedId && PUBLICATION_INDEX.nodeById.has(selectedId)) {
+        state.anchor = selectedId; state.anchorOverview = false;
+      }
+      var seed = currentSet.get(state.anchor || selectedId);
       if (!seed && filtered.length) {
         seed = filtered.slice().sort(function (left, right) {
           var degreeDifference = scopedNeighbors.get(right.id).size - scopedNeighbors.get(left.id).size;
           return degreeDifference || left.id.localeCompare(right.id, 'en');
         })[0];
       }
+      if (!activeView && !state.viewId && !state.anchor && seed && currentSet.has(seed.id)) {
+        state.anchor = seed.id; state.anchorOverview = seed.id !== selectedId;
+      }
+      var neighborhoodKey = JSON.stringify([state.q, state.statuses, state.types, state.section, state.expanded, state.family, state.source, state.layout, state.anchor, state.anchorOverview]);
+      var savedNeighborhood = !activeView && !state.viewId && explorerNeighborhood &&
+        explorerNeighborhood.key === neighborhoodKey
+        ? explorerNeighborhood : null;
+      var neighborhoodFocus = seed && seed.id;
+      var overviewInFilter = state.anchorOverview || (state.anchor && !currentSet.has(state.anchor));
       var visible = [];
       var visibleIds = new Set();
       var addVisible = function (node) { if (node && !visibleIds.has(node.id) && visible.length < 120) { visibleIds.add(node.id); visible.push(node); } };
-      if (activeView) {
+      if (savedNeighborhood) {
+        savedNeighborhood.ids.forEach(function (id) { addVisible(currentSet.get(id)); });
+        selectedRouteRevealPending = false;
+      } else if (activeView) {
         filtered.slice(0, 120).forEach(addVisible);
       } else if (state.viewId) {
         // Keep unavailable scopes empty rather than silently broadening to the metadata map.
       } else if (seed && currentSet.has(seed.id)) {
         addVisible(seed);
-        if (!selectedId) {
+        if (overviewInFilter) {
           var overviewNeighbors = Array.from(scopedNeighbors.get(seed.id)).sort(function (left, right) {
             var degreeDifference = scopedNeighbors.get(right).size - scopedNeighbors.get(left).size;
             return degreeDifference || left.localeCompare(right, 'en');
@@ -1560,7 +1766,18 @@ const script = String.raw`
       } else if (!seed) {
         filtered.slice(0, 120).forEach(addVisible);
       }
-      if (!activeView && !state.viewId && selectedId && !visibleIds.has(selectedId)) addVisible(PUBLICATION_INDEX.nodeById.get(selectedId));
+      if (!activeView && !state.viewId && !savedNeighborhood) {
+        explorerNeighborhood = { key: neighborhoodKey, seed: seed && seed.id, focus: neighborhoodFocus, ids: visible.map(function (node) { return node.id; }) };
+      }
+      var mapKey = activeView ? JSON.stringify([activeView.id, state.presentation, state.relationLens, state.q, state.statuses, state.types, state.section]) : neighborhoodKey;
+      var preserveMap = Boolean(explorerRenderedMap && explorerRenderedMap.key === mapKey &&
+        (!selectedId || visibleIds.has(selectedId)) && (!activeView || state.presentation !== 'focus'));
+      if (preserveMap) selectedRouteRevealPending = false;
+      if (explorerRenderedMap && !activeView && !state.viewId &&
+        (explorerRenderedMap.anchor !== state.anchor || (!selectedId && explorerRenderedMap.key !== mapKey))) {
+        camera.initialized = false; camera.basis = null;
+      }
+      explorerRenderedMap = { key: mapKey, selectedId: selectedId, anchor: state.anchor };
       fitSelectionButton.disabled = !selectedId || !visibleIds.has(selectedId);
       var controlScopedEdges = activeView ? scopedEdges : scopedEdges.filter(function (edge) {
         return (state.family === 'all' || edgeKind(edge) === state.family) &&
@@ -1696,7 +1913,7 @@ const script = String.raw`
         });
         if (centerId) positions[centerId] = { x: graphWidth / 2, y: graphHeight / 2 };
       }
-      var compactSelectedNeighborhood = effectiveLayout === 'neighborhood' && selectedId && visible.length <= 9 && positions[selectedId];
+      var compactSelectedNeighborhood = effectiveLayout === 'neighborhood' && neighborhoodFocus && visible.length <= 9 && positions[neighborhoodFocus];
       if (compactSelectedNeighborhood) {
         var compactSideGap = 300; var compactRowGap = maxNodeHeight + 24;
         graphHeight = Math.max(280, compactRowGap * 2 + maxNodeHeight + 32);
@@ -1717,16 +1934,16 @@ const script = String.raw`
         var outgoingSlots = [3, 2, 4, 1, 5, 0, 6, 7];
         var incomingSlots = [7, 0, 6, 1, 5, 2, 4, 3];
         visible.forEach(function (node) {
-          if (node.id === selectedId) return;
+          if (node.id === neighborhoodFocus) return;
           var direction = authoredDirections.get(node.id);
           if (direction === 1) placeCompactNeighbor(node, outgoingSlots);
           else if (direction === -1) placeCompactNeighbor(node, incomingSlots);
         });
         visible.forEach(function (node) {
-          if (node.id !== selectedId && !compactPositions[node.id])
+          if (node.id !== neighborhoodFocus && !compactPositions[node.id])
             placeCompactNeighbor(node, [0, 1, 2, 3, 4, 5, 6, 7]);
         });
-        compactPositions[selectedId] = { x: graphWidth / 2, y: graphHeight / 2 };
+        compactPositions[neighborhoodFocus] = { x: graphWidth / 2, y: graphHeight / 2 };
         positions = compactPositions;
       }
       if (activeView && state.presentation === 'columns') {
@@ -2063,6 +2280,7 @@ const script = String.raw`
       svg.setAttribute('data-world-height', String(graphHeight));
       var nodeElements = [];
       var keyboardPreviewActive = false;
+      var restoringExplorerFocus = false;
       var isCurrentGraphNodeHandoff = function (target, sourceGroup, resolveSvgDescendant) {
         if (!target || target.nodeType !== 1 || !svg.contains(target)) return false;
         var candidate = resolveSvgDescendant && target.closest ? target.closest('.explorer-node') : target;
@@ -2102,13 +2320,13 @@ const script = String.raw`
         group.addEventListener('focus', function () {
           keyboardPreviewActive = group.matches(':focus-visible');
           preview(node.id);
-          if (keyboardPreviewActive) { revealNodeInCamera(group); revealNodeInScrollAncestors(group); }
+          if (keyboardPreviewActive && !restoringExplorerFocus) { revealNodeInCamera(group); revealNodeInScrollAncestors(group); }
         });
         group.addEventListener('blur', function (event) {
           if (!isCurrentGraphNodeHandoff(event.relatedTarget, group, false)) { keyboardPreviewActive = false; preview(null); }
         });
         group.addEventListener('keydown', function (event) {
-          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); location.hash = explorerHash(node.id, state); }
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); if (node.id !== selectedId) { pendingExplorerFocus = node.id; location.hash = explorerHash(node.id, state); } }
           else if (event.key === 'Escape' && selectedId) { event.preventDefault(); event.stopPropagation(); restoreGraphFocusAfterRoute(selectedId); location.hash = explorerHash(null, state); }
           else if (/^Arrow(Up|Down|Left|Right)$/.test(event.key)) {
             event.preventDefault(); event.stopPropagation();
@@ -2341,7 +2559,7 @@ const script = String.raw`
           applyCamera();
           var activeGraphNode = doc.activeElement && doc.activeElement.matches && doc.activeElement.matches('.explorer-node') && doc.activeElement.isConnected && svg.contains(doc.activeElement) ? doc.activeElement : null;
           var selectedAfterResize = activeGraphNode || (selectedId && Array.prototype.find.call(svg.querySelectorAll('.explorer-node'), function (node) { return node.getAttribute('data-id') === selectedId; }));
-          if (selectedAfterResize) revealNodeInCamera(selectedAfterResize);
+          if (selectedAfterResize && !preserveMap) revealNodeInCamera(selectedAfterResize);
         }
       };
       var matchingVisibleCount = visible.filter(function (node) { return currentSet.has(node.id); }).length;
@@ -2385,10 +2603,7 @@ const script = String.raw`
       center.appendChild(mapHelp);
       var detail = el('aside', 'explorer-detail'); detail.setAttribute('aria-label', 'Artifact details');
       if (!selectedId) {
-        detail.appendChild(el('span', 'explorer-eyebrow', 'Artifact details'));
-        detail.appendChild(el('h2', null, 'Choose a node'));
-        detail.appendChild(el('p', 'detail-summary', 'Select a graph node to inspect its metadata, source and authored relationships. Pointer or keyboard focus previews neighbors without loading source text.'));
-        detail.appendChild(el('p', 'detail-note', 'Lifecycle, citation checks and evidence observations are separate records. A current pin reports a content match, not approval.'));
+        // The map guidance remains visible without reserving a details column.
       } else {
         var selected = nodeById.get(selectedId);
         var unit = PUBLICATION_INDEX.unitByKey.get(selected.unitKey);
@@ -2396,13 +2611,21 @@ const script = String.raw`
         var breadcrumb = el('nav', 'breadcrumbs'); breadcrumb.setAttribute('aria-label', 'Breadcrumb');
         var crumbList = el('ol');
         var overviewCrumb = el('li'); var overviewLink = doc.createElement('a'); overviewLink.href = '#/'; overviewLink.textContent = 'Overview'; overviewCrumb.appendChild(overviewLink); crumbList.appendChild(overviewCrumb);
-        var explorerCrumb = el('li'); var explorerLink = doc.createElement('a'); explorerLink.href = explorerHash(null, state); explorerLink.textContent = 'Artifacts'; explorerCrumb.appendChild(explorerLink); crumbList.appendChild(explorerCrumb);
+        var explorerCrumb = el('li'); var explorerLink = doc.createElement('a'); explorerLink.href = explorerHash(null, state); explorerLink.textContent = 'Explorer'; explorerCrumb.appendChild(explorerLink); crumbList.appendChild(explorerCrumb);
         var currentCrumb = el('li'); currentCrumb.setAttribute('aria-current', 'page'); currentCrumb.appendChild(el('span', null, selected.title)); crumbList.appendChild(currentCrumb); breadcrumb.appendChild(crumbList); detail.appendChild(breadcrumb);
         detail.appendChild(el('h2', 'detail-title', selected.title));
         detail.appendChild(el('p', 'detail-id', selected.id));
         detail.appendChild(el('p', 'detail-summary', selected.summary || 'No summary is recorded.'));
         var actions = el('div', 'explorer-actions');
         var close = doc.createElement('button'); close.type = 'button'; close.textContent = 'Close details'; close.addEventListener('click', function () { restoreGraphFocusAfterRoute(selectedId); location.hash = explorerHash(null, state); }); actions.appendChild(close);
+        if (selected.type === 'architecture-view' && (!activeView || activeView.id !== selected.id)) {
+          var openView = profileLink(selected.id, selected.id, 'Open this view'); openView.className = 'explorer-open-view'; actions.appendChild(openView);
+        }
+        if (!activeView && !state.viewId && currentSet.has(selectedId) && (state.anchor !== selectedId || state.anchorOverview)) {
+          var reanchor = doc.createElement('button'); reanchor.type = 'button'; reanchor.textContent = 'Explore this neighborhood';
+          reanchor.addEventListener('click', function () { state.anchor = selectedId; state.anchorOverview = false; state.expanded = false; camera.initialized = false; writeState(selectedId, true); });
+          actions.appendChild(reanchor);
+        }
         if (unit && unit.sourceLink) { var sourceLink = doc.createElement('a'); sourceLink.href = unit.sourceLink; sourceLink.textContent = 'Open source'; sourceLink.target = '_blank'; sourceLink.rel = 'noopener noreferrer'; actions.appendChild(sourceLink); }
         var origin = params.get('from');
         if (validDiagramOrigin(origin)) {
@@ -2410,9 +2633,15 @@ const script = String.raw`
           returnLink.textContent = 'Return to diagram'; actions.appendChild(returnLink);
         }
         detail.appendChild(actions);
+        var facts = el('p', 'explorer-facts', typeLabel(selected.type) + ' · ' + (selected.status || 'unrecorded') + ' · ' + (explorerSectionLabels[selected.section] || 'Section unclassified'));
+        detail.appendChild(facts);
+        var technical = doc.createElement('details'); technical.className = 'explorer-technical-details';
+        technical.appendChild(el('summary', null, 'Publication and verification details'));
         var meta = el('dl');
-        [[ 'Kind', typeLabel(selected.type) ], [ 'Authored lifecycle', selected.status || 'unrecorded' ], [ 'Section', selected.section || 'unclassified' ], [ 'Source', unit ? unit.source : selected.source ], [ 'Source digest', unit && unit.digest ? unit.digest.slice(0, 20) + '…' : 'not published' ], [ 'As-of revision', publication.provenance && publication.provenance.sourceRevision || 'not recorded' ]].forEach(function (row) { meta.appendChild(el('dt', null, row[0])); meta.appendChild(el('dd', null, row[1])); });
-        detail.appendChild(meta);
+        [[ 'Source', unit ? unit.source : selected.source ], [ 'Source digest', unit && unit.digest ? unit.digest.slice(0, 20) + '…' : 'not published' ], [ 'As-of revision', publication.provenance && publication.provenance.sourceRevision || 'not recorded' ]].forEach(function (row) { meta.appendChild(el('dt', null, row[0])); meta.appendChild(el('dd', null, row[1])); });
+        technical.appendChild(meta);
+        appendViewProfile(detail, selected);
+        appendScopedViews(detail, selected, activeView);
         if (activeView && selectedId === activeView.id) {
           var membershipSection = el('section', 'explorer-view-membership');
           membershipSection.appendChild(el('h3', null, 'Authored view membership'));
@@ -2439,9 +2668,11 @@ const script = String.raw`
           detail.appendChild(el('p', 'detail-note', scopeNote));
           var reveal = doc.createElement('button'); reveal.type = 'button'; reveal.textContent = 'Clear filters and reveal';
           if (!activeView && !state.viewId) {
-            reveal.addEventListener('click', function () { state.q = ''; state.section = ''; state.statuses = explorerStatuses.slice(); state.types = explorerTypes.slice(); writeState(selectedId, false); render(); });
+            reveal.addEventListener('click', function () { state.q = ''; state.section = ''; state.statuses = explorerStatuses.slice(); state.types = explorerTypes.slice(); state.anchor = selectedId; state.anchorOverview = false; state.expanded = false; camera.initialized = false; writeState(selectedId, false); render(); });
             detail.appendChild(reveal);
           }
+        } else if (!activeView && !state.viewId && !visibleIds.has(selectedId)) {
+          detail.appendChild(el('p', 'detail-note', 'This artifact matches the filters but is outside the displayed neighborhood. Explore this neighborhood to show its neighbors.'));
         }
         var citationCounts = selected.citations && selected.citations.states || {};
         var pinCount = Object.keys(citationCounts).reduce(function (sum, key) { return sum + (citationCounts[key] || 0); }, 0);
@@ -2463,8 +2694,8 @@ const script = String.raw`
             ? 'Stale pins need review because the cited content no longer matches its recorded pin. This check is not approval and does not determine whether the architecture is correct.'
             : 'Current means the cited bytes matched the recorded pin. This check is not approval and does not assess evidence outside those pins.';
         }
-        detail.appendChild(el('p', 'detail-note explorer-citation-observation', citationNote));
-        detail.appendChild(el('p', 'detail-note explorer-evidence-observation', 'Evidence verification for this artifact: not checked as of this publication build. Native citation pins report source-byte agreement separately; they do not verify evidence references.'));
+        technical.appendChild(el('p', 'detail-note explorer-citation-observation', citationNote));
+        technical.appendChild(el('p', 'detail-note explorer-evidence-observation', 'Evidence verification for this artifact: not checked as of this publication build. Native citation pins report source-byte agreement separately; they do not verify evidence references.'));
         var productReferences = ((publication.externalReferences || {}).items || []).filter(function (reference) { return (reference.causes || []).some(function (cause) { return cause.source === selected.source; }); });
         if (productReferences.length) {
           var productSection = el('section', 'explorer-product-references'); productSection.appendChild(el('h3', null, 'Product references at this build'));
@@ -2508,6 +2739,7 @@ const script = String.raw`
         if (!relationCount) relations.appendChild(el('p', null, 'No typed relationships are recorded for this artifact.'));
         else relations.appendChild(relationList);
         detail.appendChild(relations);
+        detail.appendChild(technical);
         var bodyHost = el('section', 'detail-body'); bodyHost.appendChild(el('h3', null, 'Source narrative'));
         var bodyStatus = el('p', null, 'Loading the published source unit…'); bodyHost.appendChild(bodyStatus); detail.appendChild(bodyHost);
         loadUnit(selected.unitKey).then(function (loadedUnit) {
@@ -2521,11 +2753,18 @@ const script = String.raw`
           var retry = doc.createElement('button'); retry.type = 'button'; retry.textContent = 'Retry source'; retry.addEventListener('click', function () { showExplorer(host, selectedId); }); bodyHost.appendChild(retry);
         });
       }
-      workspace.appendChild(rail); workspace.appendChild(center); workspace.appendChild(detail); host.appendChild(workspace);
+      if (selectedId) workspace.classList.add('has-selection');
+      workspace.appendChild(rail); workspace.appendChild(center); if (selectedId) workspace.appendChild(detail); host.appendChild(workspace);
+      if (preserveMap) Object.keys(previousScroll).forEach(function (selector) {
+        var element = doc.querySelector(selector); if (element) element.scrollTop = previousScroll[selector];
+      });
       updateCameraViewBox();
       if (!camera.initialized) {
         cameraBasisCaptureEnabled = true;
-        fitReadableDefaultCamera();
+        if ((activeView && activeView.viewProfile) || (!activeView && !state.viewId)) {
+          fitVisibleCamera();
+          camera.initialized = true;
+        } else fitReadableDefaultCamera();
       } else {
         if (cameraBasisToRestore) {
           var currentSize = viewSize(); var currentMatrix = svg.getScreenCTM();
@@ -2533,13 +2772,20 @@ const script = String.raw`
           if (currentScreenScale > 0 && currentSize.width > 0 && currentSize.height > 0) {
             camera.scale = cameraBasisToRestore.screenScale / currentScreenScale;
             camera.fitScale = cameraBasisToRestore.fitScreenScale / currentScreenScale;
-            camera.x = currentSize.width / 2 - cameraBasisToRestore.centerXRatio * currentSize.width * camera.scale;
-            camera.y = currentSize.height / 2 - cameraBasisToRestore.centerYRatio * currentSize.height * camera.scale;
+            if (preserveMap && Number.isFinite(cameraBasisToRestore.offsetX)) {
+              var canvasRect = canvas.getBoundingClientRect();
+              camera.x = (cameraBasisToRestore.offsetX - (currentMatrix.e - canvasRect.left)) / currentMatrix.a;
+              camera.y = (cameraBasisToRestore.offsetY - (currentMatrix.f - canvasRect.top)) / currentMatrix.d;
+            } else {
+              camera.x = currentSize.width / 2 - cameraBasisToRestore.centerXRatio * currentSize.width * camera.scale;
+              camera.y = currentSize.height / 2 - cameraBasisToRestore.centerYRatio * currentSize.height * camera.scale;
+            }
           }
         }
         cameraBasisCaptureEnabled = true;
         applyCamera();
-        if (selectedId) {
+        if (preserveMap && selectedId && camera.selectionId === null) fitVisibleCamera();
+        if (selectedId && !preserveMap) {
           var selectedCameraNode = nodeElements.find(function (item) { return item.getAttribute('data-id') === selectedId; });
           if (selectedCameraNode) revealNodeInCamera(selectedCameraNode);
         }
@@ -2556,8 +2802,8 @@ const script = String.raw`
       var mobileDetailHeading = selectedId && window.matchMedia('(max-width: 600px)').matches
         ? detail.querySelector('.detail-title')
         : null;
-      if (mobileDetailHeading) mobileDetailHeading.scrollIntoView({ block: 'start', behavior: 'auto' });
-      if (selectedId && !window.matchMedia('(max-width: 600px)').matches) {
+      if (mobileDetailHeading && (!preserveMap || !hadDetails)) mobileDetailHeading.scrollIntoView({ block: 'start', behavior: 'auto' });
+      if (selectedId && !preserveMap && !window.matchMedia('(max-width: 600px)').matches) {
         var selectedNode = Array.prototype.find.call(workspace.querySelectorAll('.explorer-node'), function (node) { return node.getAttribute('data-id') === selectedId; });
         if (selectedNode) {
           var canvasBounds = canvas.getBoundingClientRect();
@@ -2583,12 +2829,18 @@ const script = String.raw`
         writeState(selectedId, false); render('#' + event.target.id);
       });
       typeChecks.addEventListener('change', function (event) {
-        state.types = Array.prototype.slice.call(typeChecks.querySelectorAll('input:checked')).map(function (input) { return input.value; });
+        var value = event.target.value;
+        state.types = explorerTypes.filter(function (type) { return type === value ? event.target.checked : state.types.indexOf(type) >= 0; });
         writeState(selectedId, false); render('#' + event.target.id);
       });
       if (focusSelector) {
         var focusTarget = host.querySelector(focusSelector);
         if (focusTarget) { focusTarget.focus(); if (cursor !== undefined && focusTarget.setSelectionRange) focusTarget.setSelectionRange(cursor, cursor); }
+      }
+      if (pendingExplorerFocus) {
+        var pendingNode = nodeElements.find(function (node) { return node.getAttribute('data-id') === pendingExplorerFocus; });
+        pendingExplorerFocus = null;
+        if (pendingNode) { restoringExplorerFocus = true; pendingNode.focus({ preventScroll: true }); restoringExplorerFocus = false; }
       }
     };
     render();
@@ -2671,6 +2923,7 @@ const script = String.raw`
     var route = hash.split('?')[0];
     var artifactId = parseArtifactRoute(route);
     var explorerRoute = route === '#/explorer' || !!artifactId;
+    if (!explorerRoute) { explorerNeighborhood = null; explorerCameraPreference = null; explorerRenderedMap = null; }
     doc.body.classList.toggle('explorer-active', explorerRoute);
     var m = /^#\/section\/(\d{2})(?:\/(.*))?$/.exec(route);
     var supportingMatch = m ? findSupporting(byNumber[m[1]], route) : null;
@@ -3148,7 +3401,7 @@ export function buildSnapshotHtml({
     `<h1><a class="brand-home" href="https://arcshape.dev" target="_blank" rel="noopener noreferrer" aria-label="ArcShape public site">${brandMark}<span class="brand-title">ArcShape</span></a></h1>`,
     `<span class="project-context" title="${esc(stackName)} · arc42">${esc(stackName)} · arc42</span>`,
     revisionShort,
-    `<nav class="primary-nav" aria-label="Primary navigation"><a href="#/" data-route="#/">Overview</a>${publication?.nodes?.length ? ' <a href="#/explorer" data-route="#/explorer">Artifacts</a>' : ""}</nav>`,
+    `<nav class="primary-nav" aria-label="Primary navigation"><a href="#/" data-route="#/">Overview</a>${publication?.nodes?.length ? ' <a href="#/explorer" data-route="#/explorer">Explorer</a>' : ""}</nav>`,
     '<span class="spacer"></span>',
     '<div class="appearance" role="group" aria-label="Appearance">',
     '  <button type="button" data-appearance-set="auto" aria-pressed="true">Auto</button>',

@@ -1,0 +1,441 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-c4-navigation/arcshape
+
+ ❯ tests/architecture-publication-routing.test.mjs (1 test | 1 failed) 10897ms
+     × keeps a moved F-CORE identity routable in file and non-root modes with retryable detail loading 10892ms
+stdout | tests/architecture-publication.test.mjs > generated publication contract > keeps a selected node visible through the tall desktop overview
+[explorer-ancestor-scroll] {"browser":"chromium","browserVersion":"156.0.8078.4","beforeSelection":{"centerScrollHeight":847,"centerClientHeight":847,"centerScrollTop":0,"tileKinds":19,"tileSummaryHeights":[{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true}],"canvasVisibleHeight":461.5,"initiallyVisibleNodes":8},"selectedBounds":{"id":"arcshape:IF-RESERVE","rect":{"left":713.07666015625,"right":805.4130859375,"top":569.166015625,"bottom":617.8433837890625},"visible":{"left":257,"right":1063,"top":339.546875,"bottom":763.546875},"tabStops":1},"detailLoaded":true}
+
+ ❯ tests/architecture-publication.test.mjs (30 tests | 13 failed) 309182ms
+     × loads normalized snapshot ranges in 'Firefox' and rejects missing local ranges without folder requests 37ms
+     × keeps legacy diagrams readable and hostile Markdown inert across publication routes 15714ms
+     × renders as-of citation and provider observations without changing authority 4064ms
+     × renders checked-state boundaries across public ProductShape and native observations 16275ms
+     × matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium) 9903ms
+     × matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox) 8394ms
+     × keeps a selected node visible through the tall desktop overview 35558ms
+     × keeps camera movement independent from the rendered Explorer scope 12469ms
+     × keeps rendered neighborhoods within the node and relationship caps 37687ms
+     × keeps a synthetic long-title selection and its lifecycle reachable on mobile at enlarged text 8382ms
+     × keeps authored architecture view membership exact across filters, caps and route history 38205ms
+     × keeps authored presentation modes and relationship perspectives on the declared members 3486ms
+     × caps authored connection perspectives at 300 with exact tuple accounting 34194ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture-publication-routing.test.mjs > architecture publication stable artifact routing > keeps a moved F-CORE identity routable in file and non-root modes with retryable detail loading
+Error: browserType.launch: Failed to launch the browser process.
+Browser logs:
+
+<launching> /home/juan/.cache/ms-playwright/firefox-1555/firefox/firefox -no-remote -headless -profile /srv/data/models-disk/development/tmp/juan/playwright_firefoxdev_profile-57EpCH -juggler-pipe -silent
+<launched> pid=3690082
+[pid=3690082][err] [3690084] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM
+[pid=3690082][err] XPCOMGlueLoad error for file /home/juan/.cache/ms-playwright/firefox-1555/firefox/libmozgtk.so:
+[pid=3690082][err] libgtk-3.so.0: cannot open shared object file: No such file or directory
+[pid=3690082][err] Couldn't load XPCOM.
+[pid=3690082] <process did exit: exitCode=255, signal=null>
+[pid=3690082] starting temporary directories cleanup
+Call log:
+[2m  - <launching> /home/juan/.cache/ms-playwright/firefox-1555/firefox/firefox -no-remote -headless -profile /srv/data/models-disk/development/tmp/juan/playwright_firefoxdev_profile-57EpCH -juggler-pipe -silent[22m
+[2m  - <launched> pid=3690082[22m
+[2m  - [pid=3690082][err] [3690084] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM[22m
+[2m  - [pid=3690082][err] XPCOMGlueLoad error for file /home/juan/.cache/ms-playwright/firefox-1555/firefox/libmozgtk.so:[22m
+[2m  - [pid=3690082][err] libgtk-3.so.0: cannot open shared object file: No such file or directory[22m
+[2m  - [pid=3690082][err] Couldn't load XPCOM.[22m
+[2m  - [pid=3690082] <process did exit: exitCode=255, signal=null>[22m
+[2m  - [pid=3690082] starting temporary directories cleanup[22m
+[2m  - [pid=3690082] <gracefully close start>[22m
+[2m  - [pid=3690082] <kill>[22m
+[2m  - [pid=3690082] <skipped force kill spawnedProcess.killed=false processClosed=true>[22m
+[2m  - [pid=3690082] finished temporary directories cleanup[22m
+[2m  - [pid=3690082] <gracefully close end>[22m
+
+ ❯ tests/architecture-publication-routing.test.mjs:88:41
+     86|
+     87|     for (const browserType of [chromium, firefox]) {
+     88|       const browser = await browserType.launch({
+       |                                         ^
+     89|         headless: true,
+     90|         args: browserType === chromium ? ["--no-sandbox"] : [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > architecture publication projection > loads normalized snapshot ranges in 'Firefox' and rejects missing local ranges without folder requests
+Error: browserType.launch: Failed to launch the browser process.
+Browser logs:
+
+<launching> /home/juan/.cache/ms-playwright/firefox-1555/firefox/firefox -no-remote -headless -profile /srv/data/models-disk/development/tmp/juan/playwright_firefoxdev_profile-hfiG52 -juggler-pipe -silent
+<launched> pid=3689823
+[pid=3689823][err] [3689826] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM
+[pid=3689823][err] XPCOMGlueLoad error for file /home/juan/.cache/ms-playwright/firefox-1555/firefox/libmozgtk.so:
+[pid=3689823][err] libgtk-3.so.0: cannot open shared object file: No such file or directory
+[pid=3689823][err] Couldn't load XPCOM.
+[pid=3689823] <process did exit: exitCode=255, signal=null>
+[pid=3689823] starting temporary directories cleanup
+Call log:
+[2m  - <launching> /home/juan/.cache/ms-playwright/firefox-1555/firefox/firefox -no-remote -headless -profile /srv/data/models-disk/development/tmp/juan/playwright_firefoxdev_profile-hfiG52 -juggler-pipe -silent[22m
+[2m  - <launched> pid=3689823[22m
+[2m  - [pid=3689823][err] [3689826] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM[22m
+[2m  - [pid=3689823][err] XPCOMGlueLoad error for file /home/juan/.cache/ms-playwright/firefox-1555/firefox/libmozgtk.so:[22m
+[2m  - [pid=3689823][err] libgtk-3.so.0: cannot open shared object file: No such file or directory[22m
+[2m  - [pid=3689823][err] Couldn't load XPCOM.[22m
+[2m  - [pid=3689823] <process did exit: exitCode=255, signal=null>[22m
+[2m  - [pid=3689823] starting temporary directories cleanup[22m
+[2m  - [pid=3689823] <gracefully close start>[22m
+[2m  - [pid=3689823] <kill>[22m
+[2m  - [pid=3689823] <skipped force kill spawnedProcess.killed=false processClosed=true>[22m
+[2m  - [pid=3689823] finished temporary directories cleanup[22m
+[2m  - [pid=3689823] <gracefully close end>[22m
+
+ ❯ tests/architecture-publication.test.mjs:205:41
+    203|       const expectedBody = "<p>inside\nA\n🧭\uFFFD</p>";
+    204|
+    205|       const browser = await browserType.launch({
+       |                                         ^
+    206|         headless: true,
+    207|         args: browserType === chromium ? ["--no-sandbox"] : [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > keeps legacy diagrams readable and hostile Markdown inert across publication routes
+Error: browserType.launch: Failed to launch the browser process.
+Browser logs:
+
+<launching> /home/juan/.cache/ms-playwright/firefox-1555/firefox/firefox -no-remote -headless -profile /srv/data/models-disk/development/tmp/juan/playwright_firefoxdev_profile-smGxUL -juggler-pipe -silent
+<launched> pid=3691676
+[pid=3691676][err] [3691678] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM
+[pid=3691676][err] XPCOMGlueLoad error for file /home/juan/.cache/ms-playwright/firefox-1555/firefox/libmozgtk.so:
+[pid=3691676][err] libgtk-3.so.0: cannot open shared object file: No such file or directory
+[pid=3691676][err] Couldn't load XPCOM.
+[pid=3691676] <process did exit: exitCode=255, signal=null>
+[pid=3691676] starting temporary directories cleanup
+Call log:
+[2m  - <launching> /home/juan/.cache/ms-playwright/firefox-1555/firefox/firefox -no-remote -headless -profile /srv/data/models-disk/development/tmp/juan/playwright_firefoxdev_profile-smGxUL -juggler-pipe -silent[22m
+[2m  - <launched> pid=3691676[22m
+[2m  - [pid=3691676][err] [3691678] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM[22m
+[2m  - [pid=3691676][err] XPCOMGlueLoad error for file /home/juan/.cache/ms-playwright/firefox-1555/firefox/libmozgtk.so:[22m
+[2m  - [pid=3691676][err] libgtk-3.so.0: cannot open shared object file: No such file or directory[22m
+[2m  - [pid=3691676][err] Couldn't load XPCOM.[22m
+[2m  - [pid=3691676] <process did exit: exitCode=255, signal=null>[22m
+[2m  - [pid=3691676] starting temporary directories cleanup[22m
+[2m  - [pid=3691676] <gracefully close start>[22m
+[2m  - [pid=3691676] <kill>[22m
+[2m  - [pid=3691676] <skipped force kill spawnedProcess.killed=false processClosed=true>[22m
+[2m  - [pid=3691676] finished temporary directories cleanup[22m
+[2m  - [pid=3691676] <gracefully close end>[22m
+
+ ❯ tests/architecture-publication.test.mjs:728:43
+    726|       const baseUrl = server.baseUrl;
+    727|       for (const browserType of [chromium, firefox]) {
+    728|         const browser = await browserType.launch({
+       |                                           ^
+    729|           headless: true,
+    730|           args: browserType === chromium ? ["--no-sandbox"] : [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > renders as-of citation and provider observations without changing authority
+AssertionError: expected { route: '#/explorer', …(3) } to deeply equal { route: '#/explorer', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "emptyDetail": true,
++   "emptyDetail": false,
+    "focusVisible": true,
+    "focusedArtifact": true,
+    "route": "#/explorer",
+  }
+
+ ❯ tests/architecture-publication.test.mjs:1280:14
+    1278|               }, `arcshape:${artifactId}`),
+    1279|             )
+    1280|             .toEqual({
+       |              ^
+    1281|               route: "#/explorer",
+    1282|               emptyDetail: true,
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ tests/architecture-publication.test.mjs:1260:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > renders checked-state boundaries across public ProductShape and native observations
+Error: expect(locator).toContainText(expected) failed
+
+Locator: locator('.explorer-detail').locator('dl')
+Expected substring: "proposed"
+Received string:    "Sourcedocs/architecture/01-section-01/CTX-PRODUCT-MOVED.mdSource digestsha256-v1:a8ff219293…As-of revisionnot recorded"
+Timeout: 5000ms
+
+Call log:
+  - Expect "toContainText" locator('.explorer-detail').locator('dl') with timeout 5000ms
+  - waiting for locator('.explorer-detail').locator('dl')
+    13 × locator resolved to <dl>…</dl>
+       - unexpected value "Sourcedocs/architecture/01-section-01/CTX-PRODUCT-MOVED.mdSource digestsha256-v1:a8ff219293…As-of revisionnot recorded"
+
+ ❯ captureRawStack ../../arcshape-arc42-entity-walkthrough/arcshape/node_modules/playwright/node_modules/playwright-core/lib/coreBundle.js:9282:17
+ ❯ callMatcherAsStep ../../arcshape-arc42-entity-walkthrough/arcshape/node_modules/playwright/lib/matchers/expect.js:13316:57
+ ❯ Object.toContainText ../../arcshape-arc42-entity-walkthrough/arcshape/node_modules/playwright/lib/matchers/expect.js:13308:23
+ ❯ tests/architecture-publication.test.mjs:1689:56
+    1687|           };
+    1688|           const detail = await visitArtifact("available", "CTX-PRODUCT…
+    1689|           await playwrightExpect(detail.locator("dl")).toContainText(
+       |                                                        ^
+    1690|             "proposed",
+    1691|           );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+Error: locator.evaluate: TypeError: Cannot read properties of null (reading 'getBoundingClientRect')
+    at eval (eval at evaluate (:370:30), <anonymous>:11:9)
+    at UtilityScript.evaluate (<anonymous>:372:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+ ❯ verifyExplorerInteractions tests/architecture-publication.test.mjs:6887:44
+    6885|     const workspace = page.locator(".explorer-workspace");
+    6886|     await workspace.waitFor();
+    6887|     const desktopColumns = await workspace.evaluate((element) => {
+       |                                            ^
+    6888|       const style = getComputedStyle(element);
+    6889|       const rail = element
+ ❯ exerciseGeneratedViews tests/architecture-publication.test.mjs:6544:11
+ ❯ tests/architecture-publication.test.mjs:2634:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+Error: browserType.launch: Failed to launch the browser process.
+Browser logs:
+
+<launching> /home/juan/.cache/ms-playwright/firefox-1555/firefox/firefox -no-remote -headless -profile /srv/data/models-disk/development/tmp/juan/playwright_firefoxdev_profile-9DlJcG -juggler-pipe -silent
+<launched> pid=3695389
+[pid=3695389][err] [3695391] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM
+[pid=3695389][err] XPCOMGlueLoad error for file /home/juan/.cache/ms-playwright/firefox-1555/firefox/libmozgtk.so:
+[pid=3695389][err] libgtk-3.so.0: cannot open shared object file: No such file or directory
+[pid=3695389][err] Couldn't load XPCOM.
+[pid=3695389] <process did exit: exitCode=255, signal=null>
+[pid=3695389] starting temporary directories cleanup
+Call log:
+[2m  - <launching> /home/juan/.cache/ms-playwright/firefox-1555/firefox/firefox -no-remote -headless -profile /srv/data/models-disk/development/tmp/juan/playwright_firefoxdev_profile-9DlJcG -juggler-pipe -silent[22m
+[2m  - <launched> pid=3695389[22m
+[2m  - [pid=3695389][err] [3695391] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM[22m
+[2m  - [pid=3695389][err] XPCOMGlueLoad error for file /home/juan/.cache/ms-playwright/firefox-1555/firefox/libmozgtk.so:[22m
+[2m  - [pid=3695389][err] libgtk-3.so.0: cannot open shared object file: No such file or directory[22m
+[2m  - [pid=3695389][err] Couldn't load XPCOM.[22m
+[2m  - [pid=3695389] <process did exit: exitCode=255, signal=null>[22m
+[2m  - [pid=3695389] starting temporary directories cleanup[22m
+[2m  - [pid=3695389] <gracefully close start>[22m
+[2m  - [pid=3695389] <kill>[22m
+[2m  - [pid=3695389] <skipped force kill spawnedProcess.killed=false processClosed=true>[22m
+[2m  - [pid=3695389] finished temporary directories cleanup[22m
+[2m  - [pid=3695389] <gracefully close end>[22m
+
+ ❯ exerciseGeneratedViews tests/architecture-publication.test.mjs:6505:41
+    6503|     expect(browserTypes).toHaveLength(1);
+    6504|     for (const browserType of browserTypes) {
+    6505|       const browser = await browserType.launch({
+       |                                         ^
+    6506|         headless: true,
+    6507|         args: browserType === chromium ? ["--no-sandbox"] : [],
+ ❯ tests/architecture-publication.test.mjs:2634:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > keeps a selected node visible through the tall desktop overview
+TimeoutError: locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-explorer-section="05"]')[22m
+[2m    - locator resolved to <button type="button" aria-pressed="false" class="explorer-tile" data-explorer-section="05" title="Building Block View: 31 artifacts · 3 architecture decision · 4 building block · 2 crosscutting concept · 2 connection · 1 constraint · 1 context definition · 1 technical debt · 1 deployment · 1 deployment environment · 2 interface · 1 infrastructure node · 2 participant · 1 quality scenario · 1 risk · 1 runtime scenario · 1 solution approach · 1 stakeholder · 1 technical term · 4 architecture view">…</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    58 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is not visible[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+ ❯ verifyDenseOverviewNodeReveal tests/architecture-publication.test.mjs:5891:62
+    5889|               .evaluate((center) => center.scrollTop),
+    5890|           ).toBe(0);
+    5891|           await page.locator('[data-explorer-section="05"]').click();
+       |                                                              ^
+    5892|           await playwrightExpect(
+    5893|             page.locator('[data-explorer-section="05"]'),
+ ❯ tests/architecture-publication.test.mjs:2662:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > keeps camera movement independent from the rendered Explorer scope
+Error: browserType.launch: Failed to launch the browser process.
+Browser logs:
+
+<launching> /home/juan/.cache/ms-playwright/firefox-1555/firefox/firefox -no-remote -headless -profile /srv/data/models-disk/development/tmp/juan/playwright_firefoxdev_profile-UGK0uy -juggler-pipe -silent
+<launched> pid=3697252
+[pid=3697252][err] [3697254] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM
+[pid=3697252][err] XPCOMGlueLoad error for file /home/juan/.cache/ms-playwright/firefox-1555/firefox/libmozgtk.so:
+[pid=3697252][err] libgtk-3.so.0: cannot open shared object file: No such file or directory
+[pid=3697252][err] Couldn't load XPCOM.
+[pid=3697252] <process did exit: exitCode=255, signal=null>
+[pid=3697252] starting temporary directories cleanup
+Call log:
+[2m  - <launching> /home/juan/.cache/ms-playwright/firefox-1555/firefox/firefox -no-remote -headless -profile /srv/data/models-disk/development/tmp/juan/playwright_firefoxdev_profile-UGK0uy -juggler-pipe -silent[22m
+[2m  - <launched> pid=3697252[22m
+[2m  - [pid=3697252][err] [3697254] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM[22m
+[2m  - [pid=3697252][err] XPCOMGlueLoad error for file /home/juan/.cache/ms-playwright/firefox-1555/firefox/libmozgtk.so:[22m
+[2m  - [pid=3697252][err] libgtk-3.so.0: cannot open shared object file: No such file or directory[22m
+[2m  - [pid=3697252][err] Couldn't load XPCOM.[22m
+[2m  - [pid=3697252] <process did exit: exitCode=255, signal=null>[22m
+[2m  - [pid=3697252] starting temporary directories cleanup[22m
+[2m  - [pid=3697252] <gracefully close start>[22m
+[2m  - [pid=3697252] <kill>[22m
+[2m  - [pid=3697252] <skipped force kill spawnedProcess.killed=false processClosed=true>[22m
+[2m  - [pid=3697252] finished temporary directories cleanup[22m
+[2m  - [pid=3697252] <gracefully close end>[22m
+
+ ❯ tests/architecture-publication.test.mjs:2716:43
+    2714|     try {
+    2715|       for (const browserType of [chromium, firefox]) {
+    2716|         const browser = await browserType.launch({
+       |                                           ^
+    2717|           headless: true,
+    2718|           args: browserType === chromium ? ["--no-sandbox"] : [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > keeps rendered neighborhoods within the node and relationship caps
+TimeoutError: locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Expand neighborhood' })[22m
+
+ ❯ tests/architecture-publication.test.mjs:3596:14
+    3594|           await page
+    3595|             .getByRole("button", { name: "Expand neighborhood" })
+    3596|             .click();
+       |              ^
+    3597|           await expect
+    3598|             .poll(() => page.locator(".explorer-node").count())
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > keeps a synthetic long-title selection and its lifecycle reachable on mobile at enlarged text
+Error: expect(locator).toContainText(expected) failed
+
+Locator: locator('.explorer-detail dl')
+Expected substring: "Authored lifecycle"
+Received string:    "Sourcedocs/architecture/05-section-05/f-core/IF-MOBILE-LONG-TITLE.mdSource digestsha256-v1:331b07ca25…As-of revisionnot recorded"
+Timeout: 5000ms
+
+Call log:
+  - Expect "toContainText" locator('.explorer-detail dl') with timeout 5000ms
+  - waiting for locator('.explorer-detail dl')
+    13 × locator resolved to <dl>…</dl>
+       - unexpected value "Sourcedocs/architecture/05-section-05/f-core/IF-MOBILE-LONG-TITLE.mdSource digestsha256-v1:331b07ca25…As-of revisionnot recorded"
+
+ ❯ captureRawStack ../../arcshape-arc42-entity-walkthrough/arcshape/node_modules/playwright/node_modules/playwright-core/lib/coreBundle.js:9282:17
+ ❯ callMatcherAsStep ../../arcshape-arc42-entity-walkthrough/arcshape/node_modules/playwright/lib/matchers/expect.js:13316:57
+ ❯ Object.toContainText ../../arcshape-arc42-entity-walkthrough/arcshape/node_modules/playwright/lib/matchers/expect.js:13308:23
+ ❯ tests/architecture-publication.test.mjs:4199:13
+    4197|           await playwrightExpect(
+    4198|             page.locator(".explorer-detail dl"),
+    4199|           ).toContainText("Authored lifecycle");
+       |             ^
+    4200|           await playwrightExpect(
+    4201|             page.locator(".explorer-detail dl"),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > keeps authored architecture view membership exact across filters, caps and route history
+TimeoutError: locator.uncheck: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('checkbox', { name: 'proposed' })[22m
+
+ ❯ tests/architecture-publication.test.mjs:4768:62
+    4766|         "arcshape:ADR-0001",
+    4767|       );
+    4768|       await page.getByRole("checkbox", { name: "proposed" }).uncheck();
+       |                                                              ^
+    4769|       await playwrightExpect(page.locator(".explorer-node")).toHaveCou…
+    4770|       await playwrightExpect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > keeps authored presentation modes and relationship perspectives on the declared members
+Error: browserType.launch: Failed to launch the browser process.
+Browser logs:
+
+<launching> /home/juan/.cache/ms-playwright/firefox-1555/firefox/firefox -no-remote -headless -profile /srv/data/models-disk/development/tmp/juan/playwright_firefoxdev_profile-8R3JSY -juggler-pipe -silent
+<launched> pid=3700733
+[pid=3700733][err] [3700735] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM
+[pid=3700733][err] XPCOMGlueLoad error for file /home/juan/.cache/ms-playwright/firefox-1555/firefox/libmozgtk.so:
+[pid=3700733][err] libgtk-3.so.0: cannot open shared object file: No such file or directory
+[pid=3700733][err] Couldn't load XPCOM.
+[pid=3700733] <process did exit: exitCode=255, signal=null>
+[pid=3700733] starting temporary directories cleanup
+Call log:
+[2m  - <launching> /home/juan/.cache/ms-playwright/firefox-1555/firefox/firefox -no-remote -headless -profile /srv/data/models-disk/development/tmp/juan/playwright_firefoxdev_profile-8R3JSY -juggler-pipe -silent[22m
+[2m  - <launched> pid=3700733[22m
+[2m  - [pid=3700733][err] [3700735] Sandbox: CanCreateUserNamespace() unshare(CLONE_NEWPID): EPERM[22m
+[2m  - [pid=3700733][err] XPCOMGlueLoad error for file /home/juan/.cache/ms-playwright/firefox-1555/firefox/libmozgtk.so:[22m
+[2m  - [pid=3700733][err] libgtk-3.so.0: cannot open shared object file: No such file or directory[22m
+[2m  - [pid=3700733][err] Couldn't load XPCOM.[22m
+[2m  - [pid=3700733] <process did exit: exitCode=255, signal=null>[22m
+[2m  - [pid=3700733] starting temporary directories cleanup[22m
+[2m  - [pid=3700733] <gracefully close start>[22m
+[2m  - [pid=3700733] <kill>[22m
+[2m  - [pid=3700733] <skipped force kill spawnedProcess.killed=false processClosed=true>[22m
+[2m  - [pid=3700733] finished temporary directories cleanup[22m
+[2m  - [pid=3700733] <gracefully close end>[22m
+
+ ❯ tests/architecture-publication.test.mjs:4979:43
+    4977|     try {
+    4978|       for (const browserType of [chromium, firefox]) {
+    4979|         const browser = await browserType.launch({
+       |                                           ^
+    4980|           headless: true,
+    4981|           args: browserType === chromium ? ["--no-sandbox"] : [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > caps authored connection perspectives at 300 with exact tuple accounting
+TimeoutError: locator.uncheck: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#explorer-kind-filter input[value="building-block"]')[22m
+[2m    - locator resolved to <input type="checkbox" id="explorer-kind-1" value="building-block"/>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    58 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is not visible[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+ ❯ tests/architecture-publication.test.mjs:5504:14
+    5502|           await page
+    5503|             .locator('#explorer-kind-filter input[value="building-bloc…
+    5504|             .uncheck();
+       |              ^
+    5505|           await expect
+    5506|             .poll(() => page.locator(".explorer-node").count())
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/14]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  14 failed | 18 passed (32)
+   Start at  19:49:15
+   Duration  316.24s (transform 5.72s, setup 0ms, import 7.55s, tests 331.13s, environment 0ms)
+

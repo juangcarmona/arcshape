@@ -7,7 +7,7 @@ arc42-section: "05"
 status: current
 schema: arcshape/v1
 responsibility: Reconstructs a read-only plan before applying owned file operations and preserves edits that conflict with rollback.
-part-of: BLK-CLI
+part-of: BLK-CLI-APPLICATION
 evidence:
   - path: packages/cli/src/bin/upgrade.mjs
 ---

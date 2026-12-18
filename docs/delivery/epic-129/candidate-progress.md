@@ -2,10 +2,24 @@
 title: Architecture artifacts delivery progress
 epic: 129
 status: partial
-observed-at: 2026-12-17T03:45:58Z
+observed-at: 2026-12-18
 ---
 
 # Architecture artifacts delivery
+
+## Current checkpoint — 2026-12-18
+
+[PR #177](https://github.com/juangcarmona/arcshape/pull/177) merged as `82928798dea1b83f59637e5520094ba4a0d4b30f` after all nine required and fourteen non-skipped PR checks passed. The first native diagram/entity path is integrated; wider Mermaid/group/edge coverage remains open.
+
+The follow-up implements declared context/container/component navigation and related runtime/deployment views while retaining arc42 entry. The owner tried the earlier preview and requested clearer actions, named sections/counts, better use of space and a stable map. The resulting [source-bound candidate](evidence/c4-usability-db16e1c/README.md) at `db16e1c` passes ten real journeys in each required browser and preserves all 60 original diagram assets. The unchanged product model retains 55 artifacts. Initial C4 source `8bfae1a` also has [217 affected regression results](evidence/c4-navigation-8bfae1a/README.md); the final candidate's publication/interaction checks are recorded separately.
+
+Independent source/test review found no remaining blocker. Metadata/architecture definitions, generated schema compatibility and citation authority remain distinct from visual acceptance. Two changed native owner-review pins were deliberately refreshed; current live-consumer verification is four of four. The captured build retains its own earlier as-of observation. Public integration of this follow-up and owner recheck remain pending.
+
+PR146 remains held. No package version, tag or release is authorized. CLI/browser latency qualification and broader epic acceptance are not inferred from functional checks, screenshots or merge status.
+
+## Earlier checkpoint
+
+The figures below describe the earlier source revisions named beside each result. They are retained as history and do not replace the current checkpoint above.
 
 **Seven of fifteen children are closed:** #130, #131, #132, #134, #135, #136 and #138.
 [PR #151](https://github.com/juangcarmona/arcshape/pull/151),

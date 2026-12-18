@@ -1,0 +1,16 @@
+{
+  "old": "6c75c74632932d3da7c7aec692013f0088617ef14af1063d5f4f5398f909a361",
+  "current": "5e3a165cfb206390dbbfa53e0413978c05c1de35cca8772fb99bbd1bd049a977",
+  "diffs": [
+    {
+      "path": ".compilerVersion",
+      "baseline": "a03-2",
+      "current": "a03-3"
+    },
+    {
+      "path": ".scopeFingerprint",
+      "baseline": "46ebf9ff535446407c70e8bdf2d7a542ab0e8295d76214548bd7d4ff06f84b6b",
+      "current": "db8d633d4dbd9d2325bb77086aa343dc6f5cba242a0e7488a7ac36a44d095465"
+    }
+  ]
+}

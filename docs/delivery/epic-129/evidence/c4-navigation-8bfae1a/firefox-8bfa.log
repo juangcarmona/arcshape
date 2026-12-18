@@ -1,0 +1,13 @@
+
+Running 6 tests using 1 worker
+
+(node:3641613) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [firefox] › e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1440 (10.4s)
+  ✓  2 [firefox] › e2e/diagram-entity-walkthrough.playwright.mjs:172:3 › navigate declared C4 levels and perspectives at 1440 (6.6s)
+  ✓  3 [firefox] › e2e/diagram-entity-walkthrough.playwright.mjs:336:3 › shows an unpublished C4 parent without broadening the view at 1440 (667ms)
+  ✓  4 [firefox] › e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1920 (11.7s)
+  ✓  5 [firefox] › e2e/diagram-entity-walkthrough.playwright.mjs:172:3 › navigate declared C4 levels and perspectives at 1920 (6.8s)
+  ✓  6 [firefox] › e2e/diagram-entity-walkthrough.playwright.mjs:336:3 › shows an unpublished C4 parent without broadening the view at 1920 (575ms)
+
+  6 passed (38.6s)

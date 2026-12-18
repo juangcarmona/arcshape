@@ -3,12 +3,13 @@ id: TEMPLATE-architecture-view
 type: architecture-view
 title: Architecture view template example
 summary: Use to name a structural, runtime, or deployment view over stable artifact IDs.
-arc42-section: '05'
+arc42-section: "05"
 status: draft
 schema: arcshape/v1
 includes:
   - TEMPLATE-building-block
 ---
+
 # Architecture view
 
 Use to name a structural, runtime, or deployment view over stable artifact IDs.
@@ -32,6 +33,20 @@ In the body, explain the view's purpose and audience, its scope and exclusions, 
 - `arc42-section`
 - `status`
 - `includes`
+
+## Optional declared profile
+
+Add this frontmatter only when its scope and purpose are established:
+
+```yaml
+view-profile:
+  purpose: Explain the software-system boundary before opening its containers.
+  perspective: static
+  scope: TEMPLATE-building-block
+  c4-level: context
+```
+
+Perspectives are `static`, `runtime` or `deployment`. C4 levels apply only to static views. A finer C4 view may declare one `refines: VIEW-parent`; its scope and adjacent level must agree with the parent and explicit composition. Optional `related-views: [VIEW-runtime, VIEW-deployment]` links complementary perspectives. Keep those associations distinct from software decomposition and from diagram zoom. A profile is optional; the ordinary view remains useful without it. Update ArcShape before authoring fields unsupported by an older installed version.
 
 ## Authoring notes
 

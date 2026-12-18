@@ -1,0 +1,4 @@
+
+> lint
+> eslint packages/cli/src scripts tests e2e playwright.config.mjs eslint.config.js
+

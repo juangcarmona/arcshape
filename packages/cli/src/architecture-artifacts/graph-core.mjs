@@ -46,7 +46,7 @@ const CACHE_VERSION = 2;
 const CITATION_REFERENCES_VERSION = 1;
 const CITATION_REFERENCE_PARSER_VERSION =
   "arcshape-native-citation-locations-v1";
-const GRAPH_COMPILER_VERSION = "a03-2";
+const GRAPH_COMPILER_VERSION = "a03-3";
 const SOURCE_CHECK_BATCH_SIZE = 32;
 const DEFAULT_EXCLUDED_SUBTREES = DEFAULT_SOURCE_EXCLUSIONS.filter((pattern) =>
   /\/\*\*(?:\/\*)?$/.test(pattern),
@@ -1110,6 +1110,16 @@ function buildGraphSnapshot(
       if (["source", "destination", "relationship"].includes(field)) continue;
       if (artifact[field] !== undefined) addRefs(field, artifact[field]);
     }
+    if (artifact["view-profile"]?.scope)
+      addRefs(
+        "view-scope",
+        artifact["view-profile"].scope,
+        RELATIONSHIPS["view-scope"].inverse,
+        {
+          field: "view-profile.scope",
+          line: artifact.fieldLines?.["view-profile"],
+        },
+      );
     for (const field of ["source", "destination"])
       if (artifact[field])
         addRefs(field, artifact[field].element, RELATIONSHIPS[field].inverse, {

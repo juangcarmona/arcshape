@@ -8,6 +8,8 @@ description: Infrastructure and environment mapping for the system.
 
 ## Infrastructure overview
 
+The [local CLI deployment view](./VIEW-CLI-DEPLOYMENT.md) selects the application, host and environment assignment. It is associated with the component and query-runtime views and does not add another C4 level.
+
 ArcShape runs as a local Node.js process in the adopter's repository. The source repository publishes the `@arcshape/cli` package through a reviewed, environment-gated release workflow; release mechanics and recovery belong in [`docs/releasing.md`](../../releasing.md), not in this topology view.
 
 Session state is stored locally in `.arcshape/sessions/<session-id>/session.json`. It is not sent to an ArcShape service.

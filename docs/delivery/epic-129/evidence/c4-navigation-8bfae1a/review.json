@@ -1,0 +1,32 @@
+{
+  "runtimeSource": "8bfae1afc56989d7cabc5eaa261435b03dcff732",
+  "runtimeTree": "1ccc81e221be65945b7b59d41db572bc3f47b129",
+  "integrationHead": "8cfc570bc71ead4ee5fa7f98d51b6e490dd249da",
+  "treeUnchangedAfterMainIntegration": true,
+  "previousPR": {
+    "number": 177,
+    "head": "f17f87975f1d4ed145ff48336e173129fbce9f86",
+    "merge": "82928798dea1b83f59637e5520094ba4a0d4b30f",
+    "requiredChecksPassed": 9,
+    "nonSkippedChecksPassed": 14
+  },
+  "independentSolReview": {
+    "source": "8bfae1afc56989d7cabc5eaa261435b03dcff732",
+    "disposition": "ready",
+    "focusedTestsPassed": 29,
+    "goldenTestsPassed": 2
+  },
+  "localRegression": {
+    "passed": 217,
+    "files": 10,
+    "log": "final-affected-tests.log"
+  },
+  "originalDiagramAssets": {
+    "baseline": "00937e2b7a1417c7c0140da48358bc6c1da50aa6",
+    "count": 60,
+    "changed": []
+  },
+  "ownerC4Walkthrough": "pending",
+  "packageVersionChanged": false,
+  "packageRelease": "not authorized"
+}

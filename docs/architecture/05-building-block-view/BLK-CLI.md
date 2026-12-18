@@ -7,6 +7,7 @@ arc42-section: "05"
 status: current
 schema: arcshape/v1
 responsibility: Parses the command and delegates work to the selected local module.
+part-of: BLK-CLI-APPLICATION
 evidence:
   - path: packages/cli/src/bin/arcshape.mjs
 ---

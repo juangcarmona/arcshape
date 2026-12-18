@@ -17,6 +17,10 @@ includes:
   - RUN-SELECT-ARCHITECTURE
   - QSC-SELECTED-ARCHITECTURE
   - RISK-SOURCE-DRIFT
+view-profile:
+  purpose: Follow the declared query path and inspect its source, interface and source-drift concerns.
+  perspective: runtime
+  scope: BLK-CLI-APPLICATION
 evidence:
   - path: packages/cli/src/architecture-artifacts/graph-core.mjs
   - path: packages/cli/src/architecture-artifacts/queries.mjs

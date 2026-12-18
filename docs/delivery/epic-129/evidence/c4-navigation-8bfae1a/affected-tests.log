@@ -1,0 +1,67 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-c4-navigation/arcshape
+
+[impact-readonly-phase] {"phase":"fixture-copy","event":"start"}
+[impact-readonly-phase] {"phase":"fixture-copy","event":"end","status":"ok","elapsedMs":11}
+[impact-readonly-phase] {"phase":"git-fixture-setup","event":"start"}
+[impact-readonly-phase] {"phase":"git-fixture-setup","event":"end","status":"ok","elapsedMs":123}
+[impact-readonly-phase] {"phase":"current-impact","event":"start"}
+[impact-readonly-phase] {"phase":"current-impact","event":"end","status":"ok","elapsedMs":240}
+[impact-readonly-phase] {"phase":"head-impact","event":"start"}
+[impact-readonly-phase] {"phase":"head-impact","event":"end","status":"ok","elapsedMs":309}
+[impact-readonly-phase] {"phase":"proposal-impact","event":"start"}
+[impact-readonly-phase] {"phase":"proposal-impact","event":"end","status":"ok","elapsedMs":499}
+[impact-readonly-phase] {"phase":"missing-history-impact","event":"start"}
+[impact-readonly-phase] {"phase":"missing-history-impact","event":"end","status":"ok","elapsedMs":261}
+[impact-readonly-phase] {"phase":"non-git-fixture-copy","event":"start"}
+[impact-readonly-phase] {"phase":"non-git-fixture-copy","event":"end","status":"ok","elapsedMs":8}
+[impact-readonly-phase] {"phase":"non-git-impact-and-snapshot","event":"start"}
+[impact-readonly-phase] {"phase":"non-git-impact-and-snapshot","event":"end","status":"ok","elapsedMs":202}
+ ❯ tests/architecture-graph.test.mjs (54 tests | 2 failed) 9830ms
+     × records the complete F-CORE graph bytes after relationship projection 142ms
+     × A03 AC1 keeps full F-CORE bytes and relation sets stable across reversed input order 516ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture-graph.test.mjs > architecture graph inventory and index > records the complete F-CORE graph bytes after relationship projection
+AssertionError: expected '5e3a165cfb206390dbbfa53e0413978c05c1d…' to be '6c75c74632932d3da7c7aec692013f0088617…' // Object.is equality
+
+Expected: "6c75c74632932d3da7c7aec692013f0088617ef14af1063d5f4f5398f909a361"
+Received: "5e3a165cfb206390dbbfa53e0413978c05c1de35cca8772fb99bbd1bd049a977"
+
+ ❯ tests/architecture-graph.test.mjs:524:9
+    522|       // The compiler version also participates in the scope fingerpri…
+    523|       expect(
+    524|         createHash("sha256").update(JSON.stringify(graph)).digest("hex…
+       |         ^
+    525|       ).toBe(
+    526|         "5e3a165cfb206390dbbfa53e0413978c05c1de35cca8772fb99bbd1bd049a…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/architecture-graph.test.mjs > architecture graph inventory and index > A03 AC1 keeps full F-CORE bytes and relation sets stable across reversed input order
+AssertionError: expected '5e3a165cfb206390dbbfa53e0413978c05c1d…' to be '6c75c74632932d3da7c7aec692013f0088617…' // Object.is equality
+
+Expected: "6c75c74632932d3da7c7aec692013f0088617ef14af1063d5f4f5398f909a361"
+Received: "5e3a165cfb206390dbbfa53e0413978c05c1de35cca8772fb99bbd1bd049a977"
+
+ ❯ tests/architecture-graph.test.mjs:580:73
+    579|       const canonicalBytes = JSON.stringify(defaultGraph.graph);
+    580|       expect(defaultGraph.graph.compilerVersion).toBe(
+    581|         expected.expectedCompilerVersion,
+       |                  ^
+    582|       );
+    583|       expect(JSON.stringify(providedReversed.graph)).toBe(canonicalByt…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  2 failed | 214 passed (216)
+   Start at  19:18:27
+   Duration  355.25s (transform 1.34s, setup 0ms, import 3.67s, tests 464.89s, environment 2ms)
+
+
+::error file=/home/juan/.codex/worktrees/arcshape-c4-navigation/arcshape/tests/architecture-graph.test.mjs,title=tests/architecture-graph.test.mjs > architecture graph inventory and index > records the complete F-CORE graph bytes after relationship projection,line=524,column=9::AssertionError: expected '5e3a165cfb206390dbbfa53e0413978c05c1d…' to be '6c75c74632932d3da7c7aec692013f0088617…' // Object.is equality%0A%0AExpected: "6c75c74632932d3da7c7aec692013f0088617ef14af1063d5f4f5398f909a361"%0AReceived: "5e3a165cfb206390dbbfa53e0413978c05c1de35cca8772fb99bbd1bd049a977"%0A%0A ❯ tests/architecture-graph.test.mjs:524:9%0A%0A
+
+::error file=/home/juan/.codex/worktrees/arcshape-c4-navigation/arcshape/tests/architecture-graph.test.mjs,title=tests/architecture-graph.test.mjs > architecture graph inventory and index > A03 AC1 keeps full F-CORE bytes and relation sets stable across reversed input order,line=580,column=73::AssertionError: expected '5e3a165cfb206390dbbfa53e0413978c05c1d…' to be '6c75c74632932d3da7c7aec692013f0088617…' // Object.is equality%0A%0AExpected: "6c75c74632932d3da7c7aec692013f0088617ef14af1063d5f4f5398f909a361"%0AReceived: "5e3a165cfb206390dbbfa53e0413978c05c1de35cca8772fb99bbd1bd049a977"%0A%0A ❯ tests/architecture-graph.test.mjs:580:73%0A%0A

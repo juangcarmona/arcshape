@@ -1,0 +1,49 @@
+
+Running 10 tests using 1 worker
+
+(node:3728688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1440 (2.0m)
+(node:3734768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:172:3 › navigate declared C4 levels and perspectives at 1440 (6.4s)
+  ✓   3 [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:336:3 › shows an unpublished C4 parent without broadening the view at 1440 (575ms)
+  ✓   4 [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1920 (10.4s)
+  ✓   5 [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:172:3 › navigate declared C4 levels and perspectives at 1920 (5.8s)
+  ✓   6 [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:336:3 › shows an unpublished C4 parent without broadening the view at 1920 (422ms)
+  ✓   7 [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:383:3 › inspecting map nodes preserves the neighborhood until explicitly reanchored at 1440 (2.4s)
+  ✓   8 [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:383:3 › inspecting map nodes preserves the neighborhood until explicitly reanchored at 1920 (2.5s)
+  ✓   9 [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:552:1 › clearing filters reveals the inspected artifact as the new anchor (461ms)
+  ✓  10 [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:574:1 › shows authored relationships by default and opens a declared view explicitly (774ms)
+
+
+  1) [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1440 
+
+    Test timeout of 120000ms exceeded.
+
+    Error: browserContext.close: Target page, context or browser has been closed
+
+      167 |       await expect(selector).toHaveValue("cli");
+      168 |     } finally {
+    > 169 |       await context.close();
+          |       ^
+      170 |     }
+      171 |   });
+      172 |   test(`navigate declared C4 levels and perspectives at ${viewport.width}`, async ({
+        at /home/juan/.codex/worktrees/arcshape-c4-navigation/arcshape/e2e/diagram-entity-walkthrough.playwright.mjs:169:7
+
+    Error Context: ../../../../.cache/arcshape-176-preview/results-ab5-chromium/diagram-entity-walkthrough-bde5e--container-bindings-at-1440-chromium/error-context.md
+
+    Error Context: ../../../../.cache/arcshape-176-preview/results-ab5-chromium/diagram-entity-walkthrough-bde5e--container-bindings-at-1440-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../.cache/arcshape-176-preview/results-ab5-chromium/diagram-entity-walkthrough-bde5e--container-bindings-at-1440-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../.cache/arcshape-176-preview/results-ab5-chromium/diagram-entity-walkthrough-bde5e--container-bindings-at-1440-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1440 
+  9 passed (2.6m)

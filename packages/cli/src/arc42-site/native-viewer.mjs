@@ -352,6 +352,17 @@ function readerRuntime() {
       link.href = "#/artifact/" + encodeURIComponent(binding.id) + "?" + params;
       link.textContent = "Open in scoped Explorer";
       detail.appendChild(link);
+      for (const view of binding.scopedViews || []) {
+        const next = document.createElement("a");
+        const query = new URLSearchParams(params);
+        query.set("view", view.id);
+        next.href =
+          "#/artifact/" + encodeURIComponent(binding.id) + "?" + query;
+        next.textContent = `Explore ${view.c4Level || view.perspective} view: ${view.title}`;
+        const item = document.createElement("p");
+        item.appendChild(next);
+        detail.appendChild(item);
+      }
     }
     panel.showComponent = show;
     panel.recordComponent = (id) => {
