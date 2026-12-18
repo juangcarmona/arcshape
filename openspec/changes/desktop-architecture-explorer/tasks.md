@@ -19,6 +19,7 @@
 - [x] 2.1 Implement the Explorer shell within existing publication routes and appearance tokens; document workspace navigation and verify a single 240px rail, flexible center and 360px detail remain visible together at 1440x900 and 1920x1080 with no stacked reader rail.
 - [x] 2.2 Implement used-section overview tiles, kind counts and metadata-only search/filters; verify real counts, OR-within/AND-across behavior, included-state disclosure, no initial/hover body requests and distinct no-match/empty/legacy-unclassified states.
 - [x] 2.3 Reveal clipped selected-route and keyboard-focused nodes through nested desktop scrollports without changing focus/tabindex or graph limits; verify a dense canonical-source overview at 1440x900, normal click, keyboard traversal and toolbar/filter redraws. [Bounded browser evidence](../../../docs/delivery/issue-140/evidence/ancestor-scroll-b2d1232/review.json) binds the final source and records the broader pre-gate matrix separately.
+- [x] 2.4 Offer the metadata map and published authored views as separate scopes; derive membership only from deduplicated authored `includes` edges while retaining source/field/line provenance, then apply filters and caps. Verify current-only not-published accounting, active-filter and 120-node cap reconciliation, isolated and empty membership, unavailable-view messaging, nonmember detail without map injection, source loading, view/artifact Back/Forward state, and membership invariance across layouts in the published browser fixture.
 
 ## 3. Render bounded typed neighborhoods
 

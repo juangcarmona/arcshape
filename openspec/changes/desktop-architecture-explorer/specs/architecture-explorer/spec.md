@@ -237,3 +237,30 @@ The implementation MUST provide source-backed fixed comprehension tasks and an a
 
 - **WHEN** real sessions are later performed
 - **THEN** notes remain local and non-identifying; no participant recording or data is sent to AI services
+
+### Requirement: Authored architecture views preserve declared membership
+
+The Explorer MUST keep an authored view’s exact membership separate from metadata-graph traversal and presentation.
+
+<!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
+<!-- pdac:cite id="UC-PUBLISH-ARCHITECTURE-VIEW" digest="sha256:9ce6cd65b911aeec3601b986283f966a0232a1c59a3534f975fff4c3abddea9c" -->
+
+#### Scenario: Authored view shows its declared members
+
+- **WHEN** a reader chooses a published architecture view
+- **THEN** the map contains only unique targets from that view’s authored `includes` relationships; isolated members remain visible, and membership does not create relationship arrows or imply containment or topology
+
+#### Scenario: Membership omissions are accounted for
+
+- **WHEN** declared members are unpublished, filtered or exceed the display cap
+- **THEN** filters and caps apply after membership, and counts reconcile declared members as not published, filtered, capped or shown; unavailable source bodies are reported separately
+
+#### Scenario: View scope survives selection and history
+
+- **WHEN** a reader selects an artifact or navigates Back and Forward while an authored view is active
+- **THEN** the qualified view ID and selected artifact ID remain independent route state, and an artifact outside the view remains in details without being added to the map
+
+#### Scenario: Empty and unavailable views remain distinct
+
+- **WHEN** the selected published view declares no members or the requested view is unavailable
+- **THEN** the Explorer shows an available empty authored view or an explicit unavailable-scope message; it never silently falls back to the metadata map

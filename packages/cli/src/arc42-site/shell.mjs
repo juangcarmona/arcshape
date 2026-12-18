@@ -1038,6 +1038,7 @@ const script = String.raw`
     if (state.family !== 'all') params.set('family', state.family);
     if (state.source !== 'all') params.set('source', state.source);
     if (state.layout !== 'neighborhood') params.set('layout', state.layout);
+    if (state.viewId) params.set('view', state.viewId);
     var appearance = /[?&]a=(light|dark)/.exec(location.hash);
     if (appearance) params.set('a', appearance[1]);
     var base = selectedId ? artifactRoute(selectedId) : '#/explorer';
@@ -1057,8 +1058,8 @@ const script = String.raw`
   var explorerTypes = PUBLICATION_INDEX.typeOrder;
   var filteredExplorerGraph = null;
 
-  function getFilteredExplorerGraph(publication, state, allNodes) {
-    var key = JSON.stringify([state.q, state.statuses, state.types, state.section]);
+  function getFilteredExplorerGraph(publication, state, allNodes, scopeKey) {
+    var key = JSON.stringify([state.q, state.statuses, state.types, state.section, scopeKey]);
     if (filteredExplorerGraph && filteredExplorerGraph.publication === publication && filteredExplorerGraph.key === key)
       return filteredExplorerGraph;
     var query = state.q.trim().toLowerCase();
@@ -1105,8 +1106,12 @@ const script = String.raw`
       family: ['all', 'composition', 'runtime', 'deployment', 'reference'].indexOf(params.get('family')) >= 0 ? params.get('family') : 'all',
       source: ['all', 'authored'].indexOf(params.get('source')) >= 0 ? params.get('source') : 'all',
       layout: ['neighborhood', 'grid'].indexOf(params.get('layout')) >= 0 ? params.get('layout') : 'neighborhood',
+      viewId: params.get('view') || '',
     };
     if (!PUBLICATION_INDEX.nodeById.has(selectedId)) selectedId = null;
+    var architectureViews = PUBLICATION_INDEX.nodes.filter(function (node) { return node.type === 'architecture-view'; });
+    var architectureViewById = new Map(architectureViews.map(function (node) { return [node.id, node]; }));
+    var activeView = state.viewId ? architectureViewById.get(state.viewId) || null : null;
     doc.body.classList.add('explorer-active');
     var routeId = routeRequestId;
     var svgNS = 'http://www.w3.org/2000/svg';
@@ -1294,14 +1299,34 @@ const script = String.raw`
       cameraBasisCaptureEnabled = false;
       if (cameraResizeObserver) { cameraResizeObserver.disconnect(); cameraResizeObserver = null; }
       clear(host);
+      var declaredEdges = activeView ? PUBLICATION_INDEX.edges.filter(function (edge) {
+        return edge.from === activeView.id && edge.authored && edge.relation === 'includes' && edge.field === 'includes';
+      }) : [];
+      var declaredMembership = [];
+      var declaredIds = new Set();
+      declaredEdges.forEach(function (edge) { if (!declaredIds.has(edge.to)) { declaredIds.add(edge.to); declaredMembership.push({ id: edge.to, edge: edge }); } });
+      var memberNodes = activeView
+        ? declaredMembership.map(function (member) { return PUBLICATION_INDEX.nodeById.get(member.id); }).filter(Boolean)
+        : state.viewId ? [] : allNodes;
       var workspace = el('div', 'explorer-workspace');
       workspace.setAttribute('aria-label', 'Architecture artifact explorer');
       var rail = el('aside', 'explorer-rail');
       rail.setAttribute('aria-label', 'Explorer filters');
       var railHead = el('div', 'explorer-heading');
-      railHead.appendChild(el('span', 'explorer-eyebrow', 'Architecture map'));
-      railHead.appendChild(el('span', 'explorer-count', allNodes.length + ' artifacts'));
+      railHead.appendChild(el('span', 'explorer-eyebrow', activeView ? 'Authored architecture view' : state.viewId ? 'Unavailable view' : 'Architecture map'));
+      railHead.appendChild(el('span', 'explorer-count', activeView ? declaredMembership.length + ' declared members' : state.viewId ? '0 in requested scope' : allNodes.length + ' artifacts'));
       rail.appendChild(railHead);
+      var scopeLabel = doc.createElement('label'); scopeLabel.className = 'explorer-field';
+      scopeLabel.appendChild(el('span', null, 'Map scope'));
+      var scopeSelect = doc.createElement('select'); scopeSelect.setAttribute('aria-label', 'Map scope');
+      var metadataOption = doc.createElement('option'); metadataOption.value = ''; metadataOption.textContent = 'Artifact metadata map'; scopeSelect.appendChild(metadataOption);
+      architectureViews.slice().sort(function (left, right) { return left.title.localeCompare(right.title, 'en') || left.id.localeCompare(right.id, 'en'); }).forEach(function (view) {
+        var option = doc.createElement('option'); option.value = view.id; option.textContent = view.title; scopeSelect.appendChild(option);
+      });
+      if (state.viewId && !activeView) { var unavailableOption = doc.createElement('option'); unavailableOption.value = state.viewId; unavailableOption.textContent = 'Unavailable: ' + state.viewId; scopeSelect.appendChild(unavailableOption); }
+      scopeSelect.value = state.viewId;
+      scopeSelect.addEventListener('change', function () { state.viewId = scopeSelect.value; writeState(selectedId, true); });
+      scopeLabel.appendChild(scopeSelect); rail.appendChild(scopeLabel);
       var searchLabel = el('label', 'explorer-field');
       searchLabel.appendChild(el('span', null, 'Search metadata'));
       var search = doc.createElement('input');
@@ -1332,23 +1357,28 @@ const script = String.raw`
         var input = doc.createElement('input'); input.type = 'checkbox'; input.value = type;
         input.id = 'explorer-kind-' + explorerTypes.indexOf(type);
         input.checked = state.types.indexOf(type) >= 0;
-        var typeCount = PUBLICATION_INDEX.typeCounts.get(type) || 0;
+        var typeCount = activeView ? memberNodes.filter(function (node) { return node.type === type; }).length : PUBLICATION_INDEX.typeCounts.get(type) || 0;
         label.htmlFor = input.id;
         label.appendChild(input); label.appendChild(el('span', null, typeLabel(type) + ' · ' + typeCount)); typeChecks.appendChild(label);
       });
       typeGroup.appendChild(typeChecks); rail.appendChild(typeGroup);
-      var scopedGraph = getFilteredExplorerGraph(publication, state, allNodes);
+      var scopeKey = activeView ? activeView.id : state.viewId ? 'unavailable:' + state.viewId : 'metadata';
+      var scopedGraph = getFilteredExplorerGraph(publication, state, memberNodes, scopeKey);
       var filtered = scopedGraph.filtered;
       var stateCounts = {};
       explorerStatuses.forEach(function (status) {
-        stateCounts[status] = PUBLICATION_INDEX.statusCounts.get(status) || 0;
+        stateCounts[status] = activeView ? memberNodes.filter(function (node) { return node.status === status; }).length : PUBLICATION_INDEX.statusCounts.get(status) || 0;
       });
-      var included = el('p', 'explorer-included', 'Included in this publication: ' + allNodes.length + ' typed artifacts · ' + Object.keys(stateCounts).map(function (key) { return key + ' ' + stateCounts[key]; }).join(' · '));
+      var included = el('p', 'explorer-included', activeView
+        ? 'Declared members: ' + declaredMembership.length + ' · published: ' + memberNodes.length + ' · not published: ' + (declaredMembership.length - memberNodes.length) + ' · ' + Object.keys(stateCounts).map(function (key) { return key + ' ' + stateCounts[key]; }).join(' · ')
+        : state.viewId ? 'This requested view is unavailable in this publication; choose a published scope to continue.'
+          : 'Included in this publication: ' + allNodes.length + ' typed artifacts · ' + Object.keys(stateCounts).map(function (key) { return key + ' ' + stateCounts[key]; }).join(' · '));
       rail.appendChild(included);
       var center = el('section', 'explorer-center'); center.setAttribute('aria-label', 'Architecture graph and section overview');
       var tiles = el('div', 'explorer-tiles');
       SECTIONS.forEach(function (section) {
-        var sectionNodes = PUBLICATION_INDEX.sectionNodes.get(section.number) || [];
+        if (state.viewId && !activeView) return;
+        var sectionNodes = (activeView ? memberNodes : PUBLICATION_INDEX.sectionNodes.get(section.number) || []).filter(function (node) { return !activeView || node.section === section.number; });
         if (!sectionNodes.length) return;
         var kinds = {};
         sectionNodes.forEach(function (node) { kinds[node.type] = (kinds[node.type] || 0) + 1; });
@@ -1369,8 +1399,12 @@ const script = String.raw`
       });
       center.appendChild(tiles);
       var mapHead = el('div', 'explorer-map-head');
-      mapHead.appendChild(el('h2', null, state.section ? 'Section ' + state.section + ' neighborhood' : 'Typed architecture relationships'));
-      var expansion = doc.createElement('button'); expansion.type = 'button'; expansion.className = 'explorer-expand'; expansion.disabled = !selectedId; expansion.textContent = selectedId ? (state.expanded ? 'Show one hop' : 'Expand neighborhood') : 'Select a node to expand';
+      mapHead.appendChild(el('h2', null, activeView ? activeView.title : state.viewId ? 'Unavailable authored view' : state.section ? 'Section ' + state.section + ' neighborhood' : 'Typed architecture relationships'));
+      if (activeView) {
+        var viewDetailLink = doc.createElement('a'); viewDetailLink.className = 'explorer-view-details'; viewDetailLink.href = explorerHash(activeView.id, state); viewDetailLink.textContent = 'View purpose, scope and source'; mapHead.appendChild(viewDetailLink);
+        mapHead.appendChild(el('p', 'detail-note', 'Membership is authored by this view. Node positions are for browsing; this overview does not draw or infer relationships.'));
+      }
+      var expansion = doc.createElement('button'); expansion.type = 'button'; expansion.className = 'explorer-expand'; expansion.disabled = !selectedId || !!activeView || !!state.viewId; expansion.hidden = !!activeView || !!state.viewId; expansion.textContent = selectedId ? (state.expanded ? 'Show one hop' : 'Expand neighborhood') : 'Select a node to expand';
       expansion.addEventListener('click', function () { state.expanded = !state.expanded; writeState(selectedId, false); render('.explorer-expand'); });
       mapHead.appendChild(expansion); center.appendChild(mapHead);
       var resetView = doc.createElement('button'); resetView.type = 'button'; resetView.className = 'explorer-expand explorer-reset'; resetView.textContent = 'Reset view';
@@ -1385,10 +1419,12 @@ const script = String.raw`
         select.addEventListener('change', function () { state[key] = select.value; writeState(selectedId, false); render('[aria-label="' + labelText + '"]'); });
         label.appendChild(select); toolbar.appendChild(label);
       };
-      addSelect('Relationships', 'relationships', [['focused','Focused'],['all','All'],['none','None']]);
-      addSelect('Labels', 'labels', [['focus','On focus'],['all','All'],['hidden','Hidden']]);
-      addSelect('Relation family', 'family', [['all','All families'],['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference']]);
-      addSelect('Relationship source', 'source', [['all','All sources'],['authored','Authored only']]);
+      if (!activeView && !state.viewId) {
+        addSelect('Relationships', 'relationships', [['focused','Focused'],['all','All'],['none','None']]);
+        addSelect('Labels', 'labels', [['focus','On focus'],['all','All'],['hidden','Hidden']]);
+        addSelect('Relation family', 'family', [['all','All families'],['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference']]);
+        addSelect('Relationship source', 'source', [['all','All sources'],['authored','Authored only']]);
+      }
       addSelect('Layout', 'layout', [['neighborhood','Neighborhood'],['grid','Grid']]);
       center.appendChild(toolbar);
       var cameraToolbar = el('div', 'explorer-camera-controls');
@@ -1435,9 +1471,9 @@ const script = String.raw`
       var defs = makeSvg('defs'); var marker = makeSvg('marker', { id: 'explorer-arrow', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '9', markerHeight: '9', markerUnits: 'userSpaceOnUse', orient: 'auto' });
       marker.appendChild(makeSvg('path', { d: 'M 0 0 L 10 5 L 0 10 z', fill: 'context-stroke' })); defs.appendChild(marker); svg.appendChild(defs);
       var currentSet = scopedGraph.currentSet;
-      var sourceEdges = PUBLICATION_INDEX.edges;
-      var scopedEdges = scopedGraph.scopedEdges;
-      var scopedNeighbors = scopedGraph.scopedNeighbors;
+      var sourceEdges = activeView || state.viewId ? [] : PUBLICATION_INDEX.edges;
+      var scopedEdges = activeView || state.viewId ? [] : scopedGraph.scopedEdges;
+      var scopedNeighbors = activeView || state.viewId ? new Map(filtered.map(function (node) { return [node.id, new Set()]; })) : scopedGraph.scopedNeighbors;
       var seed = PUBLICATION_INDEX.nodeById.get(selectedId);
       if (!seed && filtered.length) {
         seed = filtered.slice().sort(function (left, right) {
@@ -1448,7 +1484,11 @@ const script = String.raw`
       var visible = [];
       var visibleIds = new Set();
       var addVisible = function (node) { if (node && !visibleIds.has(node.id) && visible.length < 120) { visibleIds.add(node.id); visible.push(node); } };
-      if (seed && currentSet.has(seed.id)) {
+      if (activeView) {
+        filtered.slice(0, 120).forEach(addVisible);
+      } else if (state.viewId) {
+        // Keep unavailable scopes empty rather than silently broadening to the metadata map.
+      } else if (seed && currentSet.has(seed.id)) {
         addVisible(seed);
         if (!selectedId) {
           var overviewNeighbors = Array.from(scopedNeighbors.get(seed.id)).sort(function (left, right) {
@@ -1475,7 +1515,7 @@ const script = String.raw`
       } else if (!seed) {
         filtered.slice(0, 120).forEach(addVisible);
       }
-      if (selectedId && !visibleIds.has(selectedId)) addVisible(PUBLICATION_INDEX.nodeById.get(selectedId));
+      if (!activeView && !state.viewId && selectedId && !visibleIds.has(selectedId)) addVisible(PUBLICATION_INDEX.nodeById.get(selectedId));
       var controlScopedEdges = scopedEdges.filter(function (edge) {
         return (state.family === 'all' || edgeKind(edge) === state.family) &&
           (state.source !== 'authored' || edge.authored);
@@ -2028,6 +2068,19 @@ const script = String.raw`
       var mapCount;
       var updateDisplayedCounts = function (activeId) {
         if (!mapCount) return;
+        if (activeView) {
+          var notPublishedCount = declaredMembership.length - memberNodes.length;
+          var filteredCount = memberNodes.length - filtered.length;
+          var cappedCount = filtered.length - visible.length;
+          mapCount.dataset.declaredArtifacts = String(declaredMembership.length);
+          mapCount.dataset.notPublishedArtifacts = String(notPublishedCount);
+          mapCount.dataset.filteredArtifacts = String(filteredCount);
+          mapCount.dataset.cappedArtifacts = String(cappedCount);
+          mapCount.dataset.shownArtifacts = String(visible.length);
+          mapCount.textContent = 'Declared ' + declaredMembership.length + ' · not published ' + notPublishedCount + ' · filtered ' + filteredCount + ' · capped ' + cappedCount + ' · shown ' + visible.length + '. Source body availability is reported separately.';
+          return;
+        }
+        if (state.viewId) { mapCount.textContent = 'Requested view unavailable · no metadata-map fallback shown.'; return; }
         var shown = visibleEdges.filter(function (edge) {
           return state.relationships === 'all' || (state.relationships === 'focused' && (edge.from === activeId || edge.to === activeId));
         }).length;
@@ -2055,7 +2108,7 @@ const script = String.raw`
           var nodeId = item.getAttribute('data-id');
           item.classList.toggle('is-preview', nodeId === activeId && (!selectedId || selectedId !== activeId || !id));
           item.classList.toggle('is-related', !!activeId && related.has(nodeId) && nodeId !== activeId);
-          item.classList.toggle('is-dimmed', !!activeId && !related.has(nodeId));
+          item.classList.toggle('is-dimmed', !activeView && !!activeId && !related.has(nodeId));
         });
         var activeEdges = svg.querySelectorAll('.explorer-edge, .explorer-edge-label-leader, .explorer-edge-label-origin, .explorer-edge-label');
         for (var lineIndex = 0; lineIndex < activeEdges.length; lineIndex += 1) {
@@ -2179,13 +2232,25 @@ const script = String.raw`
       mapCount.dataset.visibleRelationships = '0';
       mapCount.dataset.relationshipsInView = String(visibleEdges.length);
       mapCount.dataset.offViewRelationships = String(controlScopedEdges.length - visibleEdges.length);
-      mapCount.dataset.filteredArtifacts = String(allNodes.length - filtered.length);
+      mapCount.dataset.filteredArtifacts = String(activeView ? memberNodes.length - filtered.length : state.viewId ? 0 : allNodes.length - filtered.length);
+      if (activeView) {
+        mapCount.dataset.declaredArtifacts = String(declaredMembership.length);
+        mapCount.dataset.notPublishedArtifacts = String(declaredMembership.length - memberNodes.length);
+        mapCount.dataset.cappedArtifacts = String(filtered.length - visible.length);
+        mapCount.dataset.shownArtifacts = String(visible.length);
+      }
       mapCount.dataset.filteredRelationships = String(sourceEdges.length - controlScopedEdges.length);
       mapCount.setAttribute('aria-live', 'polite'); center.appendChild(mapCount); preview(null);
       if (!filtered.length) {
         var unclassifiedSources = publication.coverage && publication.coverage.untypedArchitectureSourceCount || 0;
-        var emptyMessage = allNodes.length
-          ? 'No artifacts match these filters. Clear a filter or search term to continue.'
+        var emptyMessage = state.viewId && !activeView
+          ? 'This authored view is unavailable in the current publication. Choose a published scope to continue.'
+          : activeView && !declaredMembership.length
+            ? 'This published authored view declares no members.'
+            : activeView && !memberNodes.length
+              ? 'This authored view declares members, but none are published in this build.'
+              : allNodes.length
+            ? 'No artifacts match these filters. Clear a filter or search term to continue.'
           : unclassifiedSources
             ? 'No typed artifacts are available; ' + unclassifiedSources + ' legacy or unclassified architecture sources remain in the narrative sections.'
             : 'This publication contains no typed artifacts or unclassified architecture sources.';
@@ -2222,11 +2287,28 @@ const script = String.raw`
         var meta = el('dl');
         [[ 'Kind', typeLabel(selected.type) ], [ 'Authored lifecycle', selected.status || 'unrecorded' ], [ 'Section', selected.section || 'unclassified' ], [ 'Source', unit ? unit.source : selected.source ], [ 'Source digest', unit && unit.digest ? unit.digest.slice(0, 20) + '…' : 'not published' ], [ 'As-of revision', publication.provenance && publication.provenance.sourceRevision || 'not recorded' ]].forEach(function (row) { meta.appendChild(el('dt', null, row[0])); meta.appendChild(el('dd', null, row[1])); });
         detail.appendChild(meta);
+        if (activeView && selectedId === activeView.id) {
+          var membershipSection = el('section', 'explorer-view-membership');
+          membershipSection.appendChild(el('h3', null, 'Authored view membership'));
+          if (!declaredMembership.length) membershipSection.appendChild(el('p', null, 'This view has an available, empty includes list.'));
+          else {
+            var membershipList = el('ul');
+            declaredMembership.forEach(function (member) {
+              var memberNode = nodeById.get(member.id);
+              var memberEdge = member.edge;
+              membershipList.appendChild(el('li', null, member.id + (memberNode ? ' · ' + memberNode.title + ' · published' : ' · not published') + ' · ' + memberEdge.source + ' · ' + memberEdge.field + ' · line ' + memberEdge.line));
+            });
+            membershipSection.appendChild(membershipList);
+          }
+          detail.appendChild(membershipSection);
+        }
         if (!currentSet.has(selectedId)) {
-          detail.appendChild(el('p', 'detail-note', 'This linked artifact is outside the active filters. Clear filters to reveal its neighborhood.'));
+          detail.appendChild(el('p', 'detail-note', activeView || state.viewId ? 'This artifact is outside the active authored view and remains available in details; it is not added to the map.' : 'This linked artifact is outside the active filters. Clear filters to reveal its neighborhood.'));
           var reveal = doc.createElement('button'); reveal.type = 'button'; reveal.textContent = 'Clear filters and reveal';
-          reveal.addEventListener('click', function () { state.q = ''; state.section = ''; state.statuses = explorerStatuses.slice(); state.types = explorerTypes.slice(); writeState(selectedId, false); render(); });
-          detail.appendChild(reveal);
+          if (!activeView && !state.viewId) {
+            reveal.addEventListener('click', function () { state.q = ''; state.section = ''; state.statuses = explorerStatuses.slice(); state.types = explorerTypes.slice(); writeState(selectedId, false); render(); });
+            detail.appendChild(reveal);
+          }
         }
         var citationCounts = selected.citations && selected.citations.states || {};
         var pinCount = Object.keys(citationCounts).reduce(function (sum, key) { return sum + (citationCounts[key] || 0); }, 0);

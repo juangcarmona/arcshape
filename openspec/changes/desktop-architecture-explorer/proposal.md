@@ -13,6 +13,7 @@ Architecture readers need to keep overview, relationships and source detail visi
 ## What Changes
 
 - Add an Architecture Explorer workspace within the existing publication: one navigation/filter rail, section overview tiles, a bounded typed-relation graph and persistent detail.
+- Let readers switch between the artifact metadata map and published authored architecture views, whose member scope comes only from each view’s declared `includes` relationships.
 - Provide neon adjacency highlighting through pointer hover and keyboard focus, with equivalent persistent selection, touch actions and a text relation route. Direct handoff between graph nodes in the same live graph updates the preview without clearing the selected scope; leaving the graph restores the existing focused/selected/default fallback preview.
 - Preserve qualified-ID links, filter/history/appearance state and narrative/diagram/source navigation; adapt the same routes to narrow layouts and self-contained readable fallback.
 - Label authored lifecycle, actual build observations, source authority and incomplete coverage. Prepare the accepted comprehension protocol and source-backed answer key without claiming or fabricating human results.

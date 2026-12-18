@@ -4190,6 +4190,304 @@ describe("generated publication contract", () => {
       await once(server, "close");
     }
   }, 120_000);
+  it("keeps authored architecture view membership exact across filters, caps and route history", async () => {
+    const root = await makeFcoreRepository();
+    const artifacts = join(root, "docs/architecture/05-section-05/f-core");
+    await writeFile(
+      join(artifacts, "VIEW-authored-membership.md"),
+      `---\nid: VIEW-authored-membership\ntype: architecture-view\ntitle: Reservation boundary\nsummary: Explicit member selection for the reader fixture.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nincludes:\n  - BLK-reservation\n  - IF-RESERVE\n  - TERM-idempotency\n  - ADR-0001\n---\n\n# Reservation boundary\n\nPurpose: show a service contract and one isolated glossary member.\n\nScope: this authored fixture makes no claim that membership is containment or runtime flow.\n`,
+    );
+    await writeFile(
+      join(artifacts, "VIEW-authored-empty.md"),
+      `---\nid: VIEW-authored-empty\ntype: architecture-view\ntitle: Empty authored scope\nsummary: An intentionally empty view.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nincludes: []\n---\n\n# Empty authored scope\n`,
+    );
+    await addLargeFcoreNeighborhood(root, 150);
+    await writeFile(
+      join(artifacts, "VIEW-authored-scale.md"),
+      `---\nid: VIEW-authored-scale\ntype: architecture-view\ntitle: Scale member scope\nsummary: Exercises the display cap.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nincludes:\n${Array.from({ length: 150 }, (_, index) => `  - BLK-SCALE-${String(index).padStart(3, "0")}`).join("\n")}\n---\n\n# Scale member scope\n`,
+    );
+
+    const currentOnly = join(root, "authored-current-only");
+    buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      currentOnly,
+      "--site-base",
+      "/",
+      "--status",
+      "current",
+    ]);
+    const currentManifest = JSON.parse(
+      await readFile(join(currentOnly, "publication.json"), "utf8"),
+    );
+    const currentMembership = currentManifest.edges.filter(
+      (edge) =>
+        edge.from === "arcshape:VIEW-authored-membership" &&
+        edge.relation === "includes" &&
+        edge.field === "includes" &&
+        edge.authored,
+    );
+    expect(new Set(currentMembership.map((edge) => edge.to)).size).toBe(4);
+    expect(
+      currentMembership.some((edge) => edge.to === "arcshape:ADR-0001"),
+    ).toBe(true);
+    expect(
+      currentMembership.every(
+        (edge) =>
+          edge.source.endsWith("/VIEW-authored-membership.md") &&
+          Number.isInteger(edge.line),
+      ),
+    ).toBe(true);
+
+    const full = join(root, "authored-full");
+    buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      full,
+      "--site-base",
+      "/",
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+    ]);
+    const served = await servePublicationRoutes(full, join(full, "index.html"));
+    const browser = await chromium.launch({
+      headless: true,
+      args: ["--no-sandbox"],
+    });
+    try {
+      const currentPage = await browser.newPage({
+        viewport: { width: 1440, height: 900 },
+      });
+      const currentServed = await servePublicationRoutes(
+        currentOnly,
+        join(currentOnly, "index.html"),
+      );
+      try {
+        await currentPage.goto(currentServed.baseUrl + "index.html#/explorer");
+        await currentPage
+          .getByRole("combobox", { name: "Map scope" })
+          .selectOption("arcshape:VIEW-authored-membership");
+        await expect
+          .poll(() => currentPage.locator(".explorer-node").count())
+          .toBe(3);
+        const currentCounts = currentPage.locator(
+          ".explorer-center > .explorer-count",
+        );
+        await playwrightExpect(currentCounts).toHaveAttribute(
+          "data-declared-artifacts",
+          "4",
+        );
+        await playwrightExpect(currentCounts).toHaveAttribute(
+          "data-not-published-artifacts",
+          "1",
+        );
+        await playwrightExpect(currentCounts).toHaveAttribute(
+          "data-filtered-artifacts",
+          "0",
+        );
+        await playwrightExpect(currentCounts).toHaveAttribute(
+          "data-capped-artifacts",
+          "0",
+        );
+        await playwrightExpect(currentCounts).toHaveAttribute(
+          "data-shown-artifacts",
+          "3",
+        );
+        await playwrightExpect(
+          currentPage.locator(
+            '.explorer-node[data-id="arcshape:TERM-idempotency"]',
+          ),
+        ).toBeVisible();
+      } finally {
+        await currentServed.close();
+      }
+      const page = await browser.newPage({
+        viewport: { width: 1440, height: 900 },
+      });
+      await page.goto(served.baseUrl + "index.html#/explorer");
+      const scope = page.getByRole("combobox", { name: "Map scope" });
+      await scope.selectOption("arcshape:VIEW-authored-membership");
+      await expect.poll(() => page.locator(".explorer-node").count()).toBe(4);
+      await playwrightExpect(page.locator(".explorer-edge")).toHaveCount(0);
+      await playwrightExpect(
+        page.locator('.explorer-node[data-id="arcshape:BLK-platform"]'),
+      ).toHaveCount(0);
+      const counts = page.locator(".explorer-center > .explorer-count");
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-declared-artifacts",
+        "4",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-not-published-artifacts",
+        "0",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-filtered-artifacts",
+        "0",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-capped-artifacts",
+        "0",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-shown-artifacts",
+        "4",
+      );
+      await playwrightExpect(
+        page.getByRole("link", { name: "View purpose, scope and source" }),
+      ).toBeVisible();
+      await playwrightExpect(
+        page.getByText(/overview does not draw or infer relationships/i),
+      ).toBeVisible();
+      await page
+        .getByRole("link", { name: "View purpose, scope and source" })
+        .click();
+      await playwrightExpect(page.locator(".detail-body")).toContainText(
+        "Purpose: show a service contract",
+      );
+      await playwrightExpect(
+        page.locator(".explorer-view-membership"),
+      ).toContainText("VIEW-authored-membership.md");
+      await playwrightExpect(
+        page.locator(".explorer-view-membership"),
+      ).toContainText("includes · line");
+      await page.getByRole("button", { name: "Close details" }).click();
+      await playwrightExpect(page).toHaveURL(
+        /view=arcshape%3AVIEW-authored-membership/,
+      );
+      await page.getByRole("checkbox", { name: "proposed" }).uncheck();
+      await playwrightExpect(page.locator(".explorer-node")).toHaveCount(3);
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-declared-artifacts",
+        "4",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-filtered-artifacts",
+        "1",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-shown-artifacts",
+        "3",
+      );
+      await page.getByRole("checkbox", { name: "proposed" }).check();
+
+      const scaleView = "arcshape:VIEW-authored-scale";
+      await scope.selectOption(scaleView);
+      await expect.poll(() => page.locator(".explorer-node").count()).toBe(120);
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-declared-artifacts",
+        "150",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-not-published-artifacts",
+        "0",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-filtered-artifacts",
+        "0",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-capped-artifacts",
+        "30",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-shown-artifacts",
+        "120",
+      );
+      const beforeLayout = await page
+        .locator(".explorer-node")
+        .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sort());
+      await page.getByRole("combobox", { name: "Layout" }).selectOption("grid");
+      const afterLayout = await page
+        .locator(".explorer-node")
+        .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sort());
+      expect(afterLayout).toEqual(beforeLayout);
+
+      await scope.selectOption("arcshape:VIEW-authored-empty");
+      await playwrightExpect(page.locator(".explorer-node")).toHaveCount(0);
+      await playwrightExpect(
+        page.getByText("This published authored view declares no members."),
+      ).toBeVisible();
+      await page.evaluate(() => {
+        location.hash = "#/explorer?view=arcshape%3AVIEW-unavailable";
+      });
+      await playwrightExpect(
+        page.getByText(/requested view is unavailable/i),
+      ).toBeVisible();
+      await playwrightExpect(page.locator(".explorer-node")).toHaveCount(0);
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-matching-artifacts",
+        "0",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-filtered-artifacts",
+        "0",
+      );
+
+      await page.evaluate(() => {
+        location.hash = "#/explorer?view=arcshape%3AVIEW-authored-membership";
+      });
+      await playwrightExpect(page.locator(".explorer-node")).toHaveCount(4);
+      const selectedMember = page.locator(
+        '.explorer-node[data-id="arcshape:TERM-idempotency"]',
+      );
+      await page.getByRole("button", { name: "Fit visible graph" }).click();
+      await expect
+        .poll(() =>
+          selectedMember.evaluate((node) => {
+            const nodeBounds = node.getBoundingClientRect();
+            const svgBounds = node.ownerSVGElement.getBoundingClientRect();
+            return (
+              nodeBounds.left >= svgBounds.left &&
+              nodeBounds.right <= svgBounds.right &&
+              nodeBounds.top >= svgBounds.top &&
+              nodeBounds.bottom <= svgBounds.bottom
+            );
+          }),
+        )
+        .toBe(true);
+      await selectedMember.click();
+      await playwrightExpect(
+        page.locator(".explorer-node.is-selected"),
+      ).toHaveAttribute("data-id", "arcshape:TERM-idempotency");
+      await playwrightExpect(page).toHaveURL(
+        /view=arcshape%3AVIEW-authored-membership/,
+      );
+      await page.evaluate(() => {
+        location.hash =
+          window.arcshapePublication.artifactRoute("arcshape:BLK-platform") +
+          "?view=arcshape%3AVIEW-authored-membership";
+      });
+      await playwrightExpect(page.locator(".explorer-node")).toHaveCount(4);
+      await playwrightExpect(
+        page.locator('.explorer-node[data-id="arcshape:BLK-platform"]'),
+      ).toHaveCount(0);
+      await playwrightExpect(page.locator(".detail-title")).toHaveText(
+        "Booking platform",
+      );
+      await page.goBack();
+      await playwrightExpect(
+        page.locator(".explorer-node.is-selected"),
+      ).toHaveAttribute("data-id", "arcshape:TERM-idempotency");
+      await playwrightExpect(page).toHaveURL(
+        /view=arcshape%3AVIEW-authored-membership/,
+      );
+      await page.goForward();
+      await playwrightExpect(page.locator(".explorer-node")).toHaveCount(4);
+      await playwrightExpect(
+        page.locator('.explorer-node[data-id="arcshape:BLK-platform"]'),
+      ).toHaveCount(0);
+    } finally {
+      await browser.close();
+      await served.close();
+    }
+  }, 180_000);
 });
 
 async function addDenseOverviewArtifacts(root) {
