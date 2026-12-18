@@ -248,7 +248,17 @@ The Explorer MUST keep an authored view’s exact membership separate from metad
 #### Scenario: Authored view shows its declared members
 
 - **WHEN** a reader chooses a published architecture view
-- **THEN** the map contains only unique targets from that view’s authored `includes` relationships in a fixed member grid; isolated members remain visible, membership does not create relationship arrows or imply containment or topology, and the metadata-map layout choice is preserved
+- **THEN** every presentation contains only unique published targets from that view’s authored `includes` relationships; isolated members remain visible, filters and display caps do not add members, and presentation positions do not imply topology
+
+#### Scenario: Authored view presentations preserve membership
+
+- **WHEN** a reader switches among Overview, Focus and Columns
+- **THEN** the same filtered and capped member identities remain visible; Overview is a calm grid with no relationship lines by default, Focus centers a selected member without relationship traversal, and Columns groups those members by artifact kind
+
+#### Scenario: Authored relationship perspectives stay within membership
+
+- **WHEN** a reader selects containment or connection endpoints for an authored view
+- **THEN** only published containment (`part-of`/`contains`) or connection endpoint (`source`, `destination`, `source.interface`, `destination.interface`) tuples with both endpoints already in the member set are shown regardless of metadata-map display settings; direction and source/field/line provenance remain available, visible relationship counts distinguish published, filtered, off-view and capped tuples, and no endpoint is added to membership
 
 #### Scenario: Membership omissions are accounted for
 

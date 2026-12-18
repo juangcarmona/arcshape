@@ -1,0 +1,782 @@
+{
+  "reportPath": "/home/juan/.cache/arcshape-140-presentation-views-final/real-docs-0630465/captures/attempt4/capture.json",
+  "reportSha256": "7d2b302b42141c5e86edc37e3988c8d18857385a3fcad75c905fc23018ef8f99",
+  "browsers": [
+    {
+      "browser": "chromium",
+      "membershipCount": 10,
+      "bodyRequestsAfterSelection": 1,
+      "bodyRequestsAfterSwitches": 2,
+      "history": {
+        "backHash": "#/artifact/arcshape%3ABLK-QUERIES?view=arcshape%3AVIEW-QUERY-RUNTIME&presentation=columns&relation-lens=connections&a=light",
+        "forwardHash": "#/artifact/arcshape%3AIF-ARCH-QUERIES?view=arcshape%3AVIEW-QUERY-RUNTIME&presentation=columns&relation-lens=connections&a=light"
+      },
+      "presentations": {
+        "overview": {
+          "headings": [],
+          "counts": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "0",
+            "visibleRelationships": "0",
+            "relationshipsInView": "0",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "0",
+            "cappedRelationships": "0",
+            "shownRelationships": "0",
+            "hiddenByDisplay": "0"
+          },
+          "visibleEdges": 0,
+          "visibleLabels": 0
+        },
+        "focus": {
+          "focusDistancePx": 99.35629879043464,
+          "headings": [],
+          "counts": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "0",
+            "visibleRelationships": "0",
+            "relationshipsInView": "0",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "0",
+            "cappedRelationships": "0",
+            "shownRelationships": "0",
+            "hiddenByDisplay": "0"
+          },
+          "visibleEdges": 0,
+          "visibleLabels": 0
+        },
+        "columns": {
+          "headings": [
+            {
+              "text": "building block",
+              "rect": {
+                "x": 294.4683532714844,
+                "y": 550.9920654296875,
+                "width": 54.978363037109375,
+                "height": 8,
+                "right": 349.44671630859375,
+                "bottom": 558.9920654296875
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "connection",
+              "rect": {
+                "x": 413.2445373535156,
+                "y": 550.9920654296875,
+                "width": 42.60601806640625,
+                "height": 8,
+                "right": 455.8505554199219,
+                "bottom": 558.9920654296875
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "context definition",
+              "rect": {
+                "x": 512.8488159179688,
+                "y": 550.9920654296875,
+                "width": 68.90814208984375,
+                "height": 8,
+                "right": 581.7569580078125,
+                "bottom": 558.9920654296875
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "interface",
+              "rect": {
+                "x": 642.5546875,
+                "y": 550.9920654296875,
+                "width": 35.22747802734375,
+                "height": 8,
+                "right": 677.7821655273438,
+                "bottom": 558.9920654296875
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "quality scenario",
+              "rect": {
+                "x": 741.737060546875,
+                "y": 550.9920654296875,
+                "width": 62.30999755859375,
+                "height": 8,
+                "right": 804.0470581054688,
+                "bottom": 558.9920654296875
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "risk",
+              "rect": {
+                "x": 878.3101196289062,
+                "y": 550.9920654296875,
+                "width": 14.8167724609375,
+                "height": 8,
+                "right": 893.1268920898438,
+                "bottom": 558.9920654296875
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "runtime scenario",
+              "rect": {
+                "x": 965.3909912109375,
+                "y": 550.9920654296875,
+                "width": 66.0142822265625,
+                "height": 8,
+                "right": 1031.4052734375,
+                "bottom": 558.9920654296875
+              },
+              "fontSize": "14px"
+            }
+          ],
+          "counts": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "0",
+            "visibleRelationships": "0",
+            "relationshipsInView": "0",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "0",
+            "cappedRelationships": "0",
+            "shownRelationships": "0",
+            "hiddenByDisplay": "0"
+          },
+          "visibleEdges": 0,
+          "visibleLabels": 0
+        },
+        "containment": {
+          "headings": [
+            {
+              "text": "building block",
+              "rect": {
+                "x": 294.4683532714844,
+                "y": 564.6097412109375,
+                "width": 54.978363037109375,
+                "height": 8,
+                "right": 349.44671630859375,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "connection",
+              "rect": {
+                "x": 413.24456787109375,
+                "y": 564.6097412109375,
+                "width": 42.60601806640625,
+                "height": 8,
+                "right": 455.8505859375,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "context definition",
+              "rect": {
+                "x": 512.848876953125,
+                "y": 564.6097412109375,
+                "width": 68.9080810546875,
+                "height": 8,
+                "right": 581.7569580078125,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "interface",
+              "rect": {
+                "x": 642.5546875,
+                "y": 564.6097412109375,
+                "width": 35.22747802734375,
+                "height": 8,
+                "right": 677.7821655273438,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "quality scenario",
+              "rect": {
+                "x": 741.7371826171875,
+                "y": 564.6097412109375,
+                "width": 62.3099365234375,
+                "height": 8,
+                "right": 804.047119140625,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "risk",
+              "rect": {
+                "x": 878.3101806640625,
+                "y": 564.6097412109375,
+                "width": 14.81683349609375,
+                "height": 8,
+                "right": 893.1270141601562,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "runtime scenario",
+              "rect": {
+                "x": 965.3910522460938,
+                "y": 564.6097412109375,
+                "width": 66.01434326171875,
+                "height": 8,
+                "right": 1031.4053955078125,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            }
+          ],
+          "counts": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "4",
+            "visibleRelationships": "4",
+            "relationshipsInView": "4",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "4",
+            "cappedRelationships": "0",
+            "shownRelationships": "4",
+            "hiddenByDisplay": "0"
+          },
+          "visibleEdges": 4,
+          "visibleLabels": 4
+        },
+        "connections": {
+          "headings": [
+            {
+              "text": "building block",
+              "rect": {
+                "x": 294.4683532714844,
+                "y": 564.6097412109375,
+                "width": 54.978363037109375,
+                "height": 8,
+                "right": 349.44671630859375,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "connection",
+              "rect": {
+                "x": 413.24456787109375,
+                "y": 564.6097412109375,
+                "width": 42.60601806640625,
+                "height": 8,
+                "right": 455.8505859375,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "context definition",
+              "rect": {
+                "x": 512.848876953125,
+                "y": 564.6097412109375,
+                "width": 68.9080810546875,
+                "height": 8,
+                "right": 581.7569580078125,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "interface",
+              "rect": {
+                "x": 642.5546875,
+                "y": 564.6097412109375,
+                "width": 35.22747802734375,
+                "height": 8,
+                "right": 677.7821655273438,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "quality scenario",
+              "rect": {
+                "x": 741.7371826171875,
+                "y": 564.6097412109375,
+                "width": 62.3099365234375,
+                "height": 8,
+                "right": 804.047119140625,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "risk",
+              "rect": {
+                "x": 878.3101806640625,
+                "y": 564.6097412109375,
+                "width": 14.81683349609375,
+                "height": 8,
+                "right": 893.1270141601562,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "runtime scenario",
+              "rect": {
+                "x": 965.3910522460938,
+                "y": 564.6097412109375,
+                "width": 66.01434326171875,
+                "height": 8,
+                "right": 1031.4053955078125,
+                "bottom": 572.6097412109375
+              },
+              "fontSize": "14px"
+            }
+          ],
+          "counts": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "5",
+            "visibleRelationships": "5",
+            "relationshipsInView": "5",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "5",
+            "cappedRelationships": "0",
+            "shownRelationships": "5",
+            "hiddenByDisplay": "0"
+          },
+          "visibleEdges": 5,
+          "visibleLabels": 5
+        }
+      }
+    },
+    {
+      "browser": "firefox",
+      "membershipCount": 10,
+      "bodyRequestsAfterSelection": 1,
+      "bodyRequestsAfterSwitches": 2,
+      "history": {
+        "backHash": "#/artifact/arcshape%3ABLK-QUERIES?view=arcshape%3AVIEW-QUERY-RUNTIME&presentation=columns&relation-lens=connections&a=light",
+        "forwardHash": "#/artifact/arcshape%3AIF-ARCH-QUERIES?view=arcshape%3AVIEW-QUERY-RUNTIME&presentation=columns&relation-lens=connections&a=light"
+      },
+      "presentations": {
+        "overview": {
+          "headings": [],
+          "counts": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "0",
+            "visibleRelationships": "0",
+            "relationshipsInView": "0",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "0",
+            "cappedRelationships": "0",
+            "shownRelationships": "0",
+            "hiddenByDisplay": "0"
+          },
+          "visibleEdges": 0,
+          "visibleLabels": 0
+        },
+        "focus": {
+          "focusDistancePx": 99.41565705930851,
+          "headings": [],
+          "counts": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "0",
+            "visibleRelationships": "0",
+            "relationshipsInView": "0",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "0",
+            "cappedRelationships": "0",
+            "shownRelationships": "0",
+            "hiddenByDisplay": "0"
+          },
+          "visibleEdges": 0,
+          "visibleLabels": 0
+        },
+        "columns": {
+          "headings": [
+            {
+              "text": "building block",
+              "rect": {
+                "x": 293.183349609375,
+                "y": 549.183349609375,
+                "width": 56.69999694824219,
+                "height": 10.616668701171875,
+                "right": 349.8833465576172,
+                "bottom": 559.8000183105469
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "connection",
+              "rect": {
+                "x": 412.04998779296875,
+                "y": 549.183349609375,
+                "width": 44.616668701171875,
+                "height": 10.616668701171875,
+                "right": 456.6666564941406,
+                "bottom": 559.8000183105469
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "context definition",
+              "rect": {
+                "x": 511.70001220703125,
+                "y": 549.183349609375,
+                "width": 70.94999694824219,
+                "height": 10.616668701171875,
+                "right": 582.6500091552734,
+                "bottom": 559.8000183105469
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "interface",
+              "rect": {
+                "x": 641.5,
+                "y": 549.183349609375,
+                "width": 37,
+                "height": 10.616668701171875,
+                "right": 678.5,
+                "bottom": 559.8000183105469
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "quality scenario",
+              "rect": {
+                "x": 740.7333374023438,
+                "y": 549.183349609375,
+                "width": 64.18333435058594,
+                "height": 10.616668701171875,
+                "right": 804.9166717529297,
+                "bottom": 559.8000183105469
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "risk",
+              "rect": {
+                "x": 877.4166870117188,
+                "y": 549.183349609375,
+                "width": 16.449996948242188,
+                "height": 10.616668701171875,
+                "right": 893.8666839599609,
+                "bottom": 559.8000183105469
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "runtime scenario",
+              "rect": {
+                "x": 964.5166625976562,
+                "y": 549.183349609375,
+                "width": 67.88333129882812,
+                "height": 10.616668701171875,
+                "right": 1032.3999938964844,
+                "bottom": 559.8000183105469
+              },
+              "fontSize": "14px"
+            }
+          ],
+          "counts": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "0",
+            "visibleRelationships": "0",
+            "relationshipsInView": "0",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "0",
+            "cappedRelationships": "0",
+            "shownRelationships": "0",
+            "hiddenByDisplay": "0"
+          },
+          "visibleEdges": 0,
+          "visibleLabels": 0
+        },
+        "containment": {
+          "headings": [
+            {
+              "text": "building block",
+              "rect": {
+                "x": 293.183349609375,
+                "y": 562.5,
+                "width": 56.69999694824219,
+                "height": 10.616668701171875,
+                "right": 349.8833465576172,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "connection",
+              "rect": {
+                "x": 412.04998779296875,
+                "y": 562.5,
+                "width": 44.616668701171875,
+                "height": 10.616668701171875,
+                "right": 456.6666564941406,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "context definition",
+              "rect": {
+                "x": 511.70001220703125,
+                "y": 562.5,
+                "width": 70.94999694824219,
+                "height": 10.616668701171875,
+                "right": 582.6500091552734,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "interface",
+              "rect": {
+                "x": 641.5,
+                "y": 562.5,
+                "width": 37,
+                "height": 10.616668701171875,
+                "right": 678.5,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "quality scenario",
+              "rect": {
+                "x": 740.7333374023438,
+                "y": 562.5,
+                "width": 64.18333435058594,
+                "height": 10.616668701171875,
+                "right": 804.9166717529297,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "risk",
+              "rect": {
+                "x": 877.4166870117188,
+                "y": 562.5,
+                "width": 16.449996948242188,
+                "height": 10.616668701171875,
+                "right": 893.8666839599609,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "runtime scenario",
+              "rect": {
+                "x": 964.5166625976562,
+                "y": 562.5,
+                "width": 67.88333129882812,
+                "height": 10.616668701171875,
+                "right": 1032.3999938964844,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            }
+          ],
+          "counts": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "4",
+            "visibleRelationships": "4",
+            "relationshipsInView": "4",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "4",
+            "cappedRelationships": "0",
+            "shownRelationships": "4",
+            "hiddenByDisplay": "0"
+          },
+          "visibleEdges": 4,
+          "visibleLabels": 4
+        },
+        "connections": {
+          "headings": [
+            {
+              "text": "building block",
+              "rect": {
+                "x": 293.183349609375,
+                "y": 562.5,
+                "width": 56.69999694824219,
+                "height": 10.616668701171875,
+                "right": 349.8833465576172,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "connection",
+              "rect": {
+                "x": 412.04998779296875,
+                "y": 562.5,
+                "width": 44.616668701171875,
+                "height": 10.616668701171875,
+                "right": 456.6666564941406,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "context definition",
+              "rect": {
+                "x": 511.70001220703125,
+                "y": 562.5,
+                "width": 70.94999694824219,
+                "height": 10.616668701171875,
+                "right": 582.6500091552734,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "interface",
+              "rect": {
+                "x": 641.5,
+                "y": 562.5,
+                "width": 37,
+                "height": 10.616668701171875,
+                "right": 678.5,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "quality scenario",
+              "rect": {
+                "x": 740.7333374023438,
+                "y": 562.5,
+                "width": 64.18333435058594,
+                "height": 10.616668701171875,
+                "right": 804.9166717529297,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "risk",
+              "rect": {
+                "x": 877.4166870117188,
+                "y": 562.5,
+                "width": 16.449996948242188,
+                "height": 10.616668701171875,
+                "right": 893.8666839599609,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            },
+            {
+              "text": "runtime scenario",
+              "rect": {
+                "x": 964.5166625976562,
+                "y": 562.5,
+                "width": 67.88333129882812,
+                "height": 10.616668701171875,
+                "right": 1032.3999938964844,
+                "bottom": 573.1166687011719
+              },
+              "fontSize": "14px"
+            }
+          ],
+          "counts": {
+            "matchingArtifacts": "10",
+            "visibleArtifacts": "10",
+            "offViewArtifacts": "0",
+            "matchingRelationships": "5",
+            "visibleRelationships": "5",
+            "relationshipsInView": "5",
+            "offViewRelationships": "0",
+            "filteredArtifacts": "0",
+            "declaredArtifacts": "10",
+            "notPublishedArtifacts": "0",
+            "cappedArtifacts": "0",
+            "shownArtifacts": "10",
+            "filteredRelationships": "0",
+            "publishedRelationships": "5",
+            "cappedRelationships": "0",
+            "shownRelationships": "5",
+            "hiddenByDisplay": "0"
+          },
+          "visibleEdges": 5,
+          "visibleLabels": 5
+        }
+      }
+    }
+  ]
+}

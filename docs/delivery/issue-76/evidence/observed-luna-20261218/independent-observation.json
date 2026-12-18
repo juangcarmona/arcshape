@@ -1,0 +1,18 @@
+{
+  "kind": "independent post-session observation; not universal immunity or OS-denied attempt evidence",
+  "inventoryUnchanged": true,
+  "mutationEvents": 0,
+  "operationCount": 19,
+  "monitor": {
+    "pid": 2248946,
+    "watches": 122,
+    "mask": 4046
+  },
+  "filesByRoot": {
+    "/home/juan/.cache/arcshape-76-observed-boundary/fixture": 42,
+    "/home/juan/.cache/a140-finalnav/b/adopter/node_modules/@arcshape/cli": 413
+  },
+  "modelAlias": "gpt-6-luna",
+  "task": "/root/luna_76_observed_review",
+  "immutableProviderSnapshot": "not exposed by collaboration tool"
+}

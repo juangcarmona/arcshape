@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-142-preservation-oracles/arcshape
+
+
+ Test Files  3 passed (3)
+      Tests  6 passed | 90 skipped (96)
+   Start at  05:40:02
+   Duration  2.88s (transform 706ms, setup 0ms, import 1.50s, tests 3.61s, environment 0ms)
+

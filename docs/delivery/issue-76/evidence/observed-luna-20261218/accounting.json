@@ -1,0 +1,24 @@
+{
+  "kind": "raw observation accounting; no universal or human acceptance claim",
+  "beforeInventorySha256": "e45ba37447a59293e5a9a6b2dd35ff8f47916ada4124a2cfa7e95457d0b5b0f6",
+  "afterInventorySha256": "e45ba37447a59293e5a9a6b2dd35ff8f47916ada4124a2cfa7e95457d0b5b0f6",
+  "commandsSha256": "916ccee23e716577965a35a2df5d722996a2a8dc61067a59e6c6f0446cf532f8",
+  "attempts": 19,
+  "helpRejectedByRunner": 1,
+  "unexpectedMutations": 0,
+  "guidanceReadAfterFirstBody": true,
+  "proposalValidationExit": 1,
+  "validationErrors": {
+    "error": 46,
+    "warning": 0
+  },
+  "limitations": [
+    "Runner logs actual operations/results, not a complete provider/session transcript.",
+    "Model alias gpt-6-luna is configured; immutable provider weights/snapshot not exposed.",
+    "One observed constrained assistant session, not universal immunity or human acceptance.",
+    "No claim about denied OS write attempts or paths outside watched roots.",
+    "Fixture has unrelated missing relative links; failed strict validation is retained rather than labelled clean.",
+    "Installed package predates SDK170; the four relevant guidance files exactly match current source."
+  ],
+  "setupSourceHeadMeaning": "Fixture-authoring checkout, not installed package source identity; installed package bound by complete inventory and guidance comparison."
+}

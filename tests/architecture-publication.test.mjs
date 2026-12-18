@@ -3811,10 +3811,14 @@ describe("generated publication contract", () => {
           const bounds = path.getBBox();
           const view = path.ownerSVGElement.viewBox.baseVal;
           const visibleEdgeTitles = [
-            ...document.querySelectorAll(
-              ".explorer-edge:not(.is-hidden) title",
-            ),
-          ].map((title) => title.textContent);
+            ...document.querySelectorAll(".explorer-edge:not(.is-hidden)"),
+          ].map((edge) => ({
+            title: edge.querySelector("title")?.textContent || "",
+            authored: edge.dataset.authored,
+            source: edge.dataset.source,
+            field: edge.dataset.field,
+            line: edge.dataset.line,
+          }));
           return {
             d: path.getAttribute("d"),
             insideSamples,
@@ -3831,7 +3835,14 @@ describe("generated publication contract", () => {
         expect(proof.length).toBeGreaterThan(0);
         expect(proof.clipped).toBe(false);
         expect(
-          proof.visibleEdgeTitles.some((title) => title.endsWith("derived")),
+          proof.visibleEdgeTitles.some(
+            ({ title, authored, source, field, line }) =>
+              authored === "false" &&
+              title.includes(" · derived · ") &&
+              source.length > 0 &&
+              field.length > 0 &&
+              title.endsWith(`${source} · ${field}${line ? `:${line}` : ""}`),
+          ),
         ).toBe(true);
         const beforeHover = proof.d;
         const captionAnchorError = await page.evaluate(() => {
@@ -4674,8 +4685,8 @@ describe("generated publication contract", () => {
       await scope.selectOption("arcshape:VIEW-authored-membership");
       await expect.poll(() => page.locator(".explorer-node").count()).toBe(4);
       await playwrightExpect(
-        page.getByText("Fixed member grid", { exact: true }),
-      ).toBeVisible();
+        page.getByRole("combobox", { name: "Presentation" }),
+      ).toHaveValue("overview");
       await playwrightExpect(
         page.getByRole("combobox", { name: "Layout" }),
       ).toHaveCount(0);
@@ -4725,7 +4736,9 @@ describe("generated publication contract", () => {
         page.getByRole("link", { name: "View purpose, scope and source" }),
       ).toBeVisible();
       await playwrightExpect(
-        page.getByText(/overview does not draw or infer relationships/i),
+        page.getByText(
+          /overview keeps a calm grid; relationships appear only in an explicitly selected perspective/i,
+        ),
       ).toBeVisible();
       await page
         .getByRole("link", { name: "View purpose, scope and source" })
@@ -4815,8 +4828,8 @@ describe("generated publication contract", () => {
         .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sort());
       expect(afterLayout).toEqual(beforeLayout);
       await playwrightExpect(
-        page.getByText("Fixed member grid", { exact: true }),
-      ).toBeVisible();
+        page.getByRole("combobox", { name: "Presentation" }),
+      ).toHaveValue("overview");
 
       await scope.selectOption("arcshape:VIEW-authored-empty");
       await playwrightExpect(page.locator(".explorer-node")).toHaveCount(0);
@@ -4931,6 +4944,616 @@ describe("generated publication contract", () => {
       ).toHaveCount(0);
     } finally {
       await browser.close();
+      await served.close();
+    }
+  }, 180_000);
+
+  it("keeps authored presentation modes and relationship perspectives on the declared members", async () => {
+    const root = await makeFcoreRepository();
+    const artifacts = join(root, "docs/architecture/05-section-05/f-core");
+    await writeFile(
+      join(artifacts, "VIEW-authored-presentations.md"),
+      `---\nid: VIEW-authored-presentations\ntype: architecture-view\ntitle: Reservation boundary\nsummary: Presentation fixture for authored members and links.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nincludes:\n  - BLK-platform\n  - BLK-reservation\n  - IF-RESERVE\n  - CONN-reservation\n  - PTN-client\n  - TERM-idempotency\n  - ADR-0001\n---\n\n# Reservation boundary\n\nPurpose: exercise independent presentations of one authored member set.\n`,
+    );
+    const site = join(root, "authored-presentations");
+    buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      site,
+      "--site-base",
+      "/",
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+    ]);
+    const served = await servePublicationRoutes(site, join(site, "index.html"));
+    const screenshotDirectory = process.env.ARCSHAPE_EXPLORER_SCREENSHOT_DIR;
+    if (screenshotDirectory)
+      await mkdir(screenshotDirectory, { recursive: true });
+    try {
+      for (const browserType of [chromium, firefox]) {
+        const browser = await browserType.launch({
+          headless: true,
+          args: browserType === chromium ? ["--no-sandbox"] : [],
+        });
+        try {
+          const page = await browser.newPage({
+            viewport: { width: 1440, height: 900 },
+          });
+          const unitRequests = [];
+          page.on("request", (request) => {
+            if (request.url().includes("/units/"))
+              unitRequests.push(request.url());
+          });
+          await page.goto(served.baseUrl + "index.html#/explorer");
+          await page
+            .getByRole("combobox", { name: "Relationships" })
+            .selectOption("none");
+          await page
+            .getByRole("combobox", { name: "Labels" })
+            .selectOption("hidden");
+          await page
+            .getByRole("combobox", { name: "Map scope" })
+            .selectOption("arcshape:VIEW-authored-presentations");
+          await playwrightExpect(
+            page.getByRole("combobox", { name: "Relationships" }),
+          ).toHaveCount(0);
+          await playwrightExpect(
+            page.getByRole("combobox", { name: "Labels" }),
+          ).toHaveCount(0);
+          await expect
+            .poll(() => page.locator(".explorer-node").count())
+            .toBe(7);
+          const expectedIds = [
+            "arcshape:ADR-0001",
+            "arcshape:BLK-platform",
+            "arcshape:BLK-reservation",
+            "arcshape:CONN-reservation",
+            "arcshape:IF-RESERVE",
+            "arcshape:PTN-client",
+            "arcshape:TERM-idempotency",
+          ];
+          const visibleIds = () =>
+            page
+              .locator(".explorer-node")
+              .evaluateAll((nodes) => nodes.map((node) => node.dataset.id));
+          expect(await visibleIds()).toEqual(expectedIds);
+          await playwrightExpect(page.locator(".explorer-edge")).toHaveCount(0);
+          await playwrightExpect(
+            page.locator(".explorer-center > .explorer-count"),
+          ).toHaveAttribute("data-declared-artifacts", "7");
+          await playwrightExpect(
+            page.locator(".explorer-center > .explorer-count"),
+          ).toHaveAttribute("data-shown-artifacts", "7");
+          await playwrightExpect(
+            page.locator(".explorer-center > .explorer-count"),
+          ).not.toContainText("Published tuples");
+          await page.getByRole("button", { name: "Fit visible graph" }).click();
+          if (screenshotDirectory)
+            await page.screenshot({
+              path: join(
+                screenshotDirectory,
+                `${browserType.name()}-overview.png`,
+              ),
+              fullPage: true,
+            });
+
+          await page
+            .locator('.explorer-node[data-id="arcshape:BLK-reservation"]')
+            .click();
+          await playwrightExpect(page.locator(".detail-id")).toHaveText(
+            "arcshape:BLK-reservation",
+          );
+          const requestsAfterSelection = unitRequests.length;
+          await page
+            .getByRole("combobox", { name: "Presentation" })
+            .selectOption("focus");
+          await playwrightExpect(page).toHaveURL(/presentation=focus/);
+          expect(await visibleIds()).toEqual(expectedIds);
+          const focusGeometry = await page
+            .locator(".explorer-node")
+            .evaluateAll((nodes) => {
+              const svg = document.querySelector(".explorer-svg");
+              const viewBox = svg.viewBox.baseVal;
+              return nodes.map((node) => {
+                const rect = node.querySelector("rect");
+                const x =
+                  Number(rect.getAttribute("x")) +
+                  Number(rect.getAttribute("width")) / 2;
+                const y =
+                  Number(rect.getAttribute("y")) +
+                  Number(rect.getAttribute("height")) / 2;
+                return {
+                  id: node.dataset.id,
+                  distance: Math.hypot(
+                    x - viewBox.width / 2,
+                    y - viewBox.height / 2,
+                  ),
+                };
+              });
+            });
+          expect(
+            focusGeometry.find((node) => node.id === "arcshape:BLK-reservation")
+              .distance,
+          ).toBe(Math.min(...focusGeometry.map((node) => node.distance)));
+          await playwrightExpect(page.locator(".explorer-edge")).toHaveCount(0);
+          if (screenshotDirectory)
+            await page.screenshot({
+              path: join(
+                screenshotDirectory,
+                `${browserType.name()}-focus.png`,
+              ),
+              fullPage: true,
+            });
+
+          await page
+            .getByRole("combobox", { name: "Presentation" })
+            .selectOption("columns");
+          await playwrightExpect(page).toHaveURL(/presentation=columns/);
+          expect(await visibleIds()).toEqual(expectedIds);
+          const columnKinds = await page
+            .locator(".explorer-node")
+            .evaluateAll((nodes) => {
+              const columnsByKind = new Map();
+              for (const node of nodes) {
+                const kind = node.dataset.kind;
+                const x = Number(node.querySelector("rect").getAttribute("x"));
+                if (!columnsByKind.has(kind))
+                  columnsByKind.set(kind, new Set());
+                columnsByKind.get(kind).add(x);
+              }
+              return Array.from(columnsByKind, ([kind, columns]) => [
+                kind,
+                Array.from(columns),
+              ]);
+            });
+          expect(columnKinds.length).toBeGreaterThan(1);
+          expect(columnKinds.every(([, columns]) => columns.length === 1)).toBe(
+            true,
+          );
+          await page.getByRole("button", { name: "Fit visible graph" }).click();
+          await playwrightExpect(
+            page.locator(".explorer-column-heading"),
+          ).toHaveCount(columnKinds.length);
+          await playwrightExpect(
+            page.locator(".explorer-column-heading").first(),
+          ).toBeVisible();
+          if (screenshotDirectory)
+            await page.screenshot({
+              path: join(
+                screenshotDirectory,
+                `${browserType.name()}-columns.png`,
+              ),
+              fullPage: true,
+            });
+
+          const readEdges = () =>
+            page
+              .locator(".explorer-edge:not(.is-hidden)")
+              .evaluateAll((edges) =>
+                edges
+                  .map((edge) => ({
+                    from: edge.dataset.from,
+                    to: edge.dataset.to,
+                    relation: edge.dataset.relation,
+                    authored: edge.dataset.authored,
+                    field: edge.dataset.field,
+                    source: edge.dataset.source.split("/").at(-1),
+                    line: Number(edge.dataset.line),
+                  }))
+                  .sort((left, right) =>
+                    `${left.from}|${left.relation}|${left.to}`.localeCompare(
+                      `${right.from}|${right.relation}|${right.to}`,
+                    ),
+                  ),
+              );
+          const readVisibleLabels = () =>
+            page
+              .locator(".explorer-edge-label:not(.is-hidden)")
+              .evaluateAll((labels) =>
+                labels
+                  .map((label) => [
+                    label.dataset.from,
+                    label.dataset.relation,
+                    label.dataset.to,
+                  ])
+                  .sort((left, right) =>
+                    left.join("|").localeCompare(right.join("|")),
+                  ),
+              );
+          await page
+            .getByRole("combobox", { name: "Relationship perspective" })
+            .selectOption("containment");
+          expect((await visibleIds()).sort()).toEqual(
+            expectedIds.slice().sort(),
+          );
+          expect(await readEdges()).toEqual([
+            {
+              from: "arcshape:BLK-platform",
+              to: "arcshape:BLK-reservation",
+              relation: "contains",
+              authored: "false",
+              field: "part-of",
+              source: "BLK-reservation.md",
+              line: expect.any(Number),
+            },
+            {
+              from: "arcshape:BLK-reservation",
+              to: "arcshape:BLK-platform",
+              relation: "part-of",
+              authored: "true",
+              field: "part-of",
+              source: "BLK-reservation.md",
+              line: expect.any(Number),
+            },
+          ]);
+          expect(await readVisibleLabels()).toEqual([
+            ["arcshape:BLK-platform", "contains", "arcshape:BLK-reservation"],
+            ["arcshape:BLK-reservation", "part-of", "arcshape:BLK-platform"],
+          ]);
+          await playwrightExpect(
+            page.locator(".explorer-center > .explorer-count"),
+          ).toHaveAttribute("data-published-relationships", "2");
+          await playwrightExpect(
+            page.locator(".explorer-center > .explorer-count"),
+          ).toHaveAttribute("data-shown-relationships", "2");
+          await playwrightExpect(
+            page.locator(".explorer-center > .explorer-count"),
+          ).toHaveAttribute("data-capped-relationships", "0");
+          await playwrightExpect(
+            page.locator(".explorer-center > .explorer-count"),
+          ).toHaveAttribute("data-filtered-relationships", "0");
+          await playwrightExpect(
+            page.locator(".explorer-center > .explorer-count"),
+          ).toHaveAttribute("data-off-view-relationships", "0");
+          await page
+            .getByRole("combobox", { name: "Relationship perspective" })
+            .selectOption("connections");
+          expect(await readEdges()).toEqual([
+            {
+              from: "arcshape:CONN-reservation",
+              to: "arcshape:IF-RESERVE",
+              relation: "destination.interface",
+              authored: "true",
+              field: "destination.interface",
+              source: "CONN-reservation.md",
+              line: expect.any(Number),
+            },
+            {
+              from: "arcshape:CONN-reservation",
+              to: "arcshape:BLK-reservation",
+              relation: "destination",
+              authored: "true",
+              field: "destination",
+              source: "CONN-reservation.md",
+              line: expect.any(Number),
+            },
+            {
+              from: "arcshape:CONN-reservation",
+              to: "arcshape:PTN-client",
+              relation: "source",
+              authored: "true",
+              field: "source",
+              source: "CONN-reservation.md",
+              line: expect.any(Number),
+            },
+          ]);
+          expect(await readVisibleLabels()).toEqual([
+            [
+              "arcshape:CONN-reservation",
+              "destination.interface",
+              "arcshape:IF-RESERVE",
+            ],
+            [
+              "arcshape:CONN-reservation",
+              "destination",
+              "arcshape:BLK-reservation",
+            ],
+            ["arcshape:CONN-reservation", "source", "arcshape:PTN-client"],
+          ]);
+          const relationshipCounts = page.locator(
+            ".explorer-center > .explorer-count",
+          );
+          await playwrightExpect(relationshipCounts).toHaveAttribute(
+            "data-published-relationships",
+            "3",
+          );
+          await playwrightExpect(relationshipCounts).toHaveAttribute(
+            "data-filtered-relationships",
+            "0",
+          );
+          await playwrightExpect(relationshipCounts).toHaveAttribute(
+            "data-off-view-relationships",
+            "0",
+          );
+          await playwrightExpect(relationshipCounts).toHaveAttribute(
+            "data-capped-relationships",
+            "0",
+          );
+          await playwrightExpect(relationshipCounts).toHaveAttribute(
+            "data-shown-relationships",
+            "3",
+          );
+          if (screenshotDirectory)
+            await page.screenshot({
+              path: join(
+                screenshotDirectory,
+                `${browserType.name()}-connection-perspective.png`,
+              ),
+              fullPage: true,
+            });
+          expect(await visibleIds()).toEqual(expectedIds);
+          await page
+            .getByRole("combobox", { name: "Relationship perspective" })
+            .selectOption("none");
+          await playwrightExpect(
+            page.locator(".explorer-edge:not(.is-hidden)"),
+          ).toHaveCount(0);
+          await playwrightExpect(
+            page.locator(".explorer-edge-label:not(.is-hidden)"),
+          ).toHaveCount(0);
+          await page
+            .getByRole("combobox", { name: "Map scope" })
+            .selectOption("");
+          await playwrightExpect(
+            page.getByRole("combobox", { name: "Relationships" }),
+          ).toHaveValue("none");
+          await playwrightExpect(
+            page.getByRole("combobox", { name: "Labels" }),
+          ).toHaveValue("hidden");
+          expect(unitRequests.length).toBe(requestsAfterSelection);
+          await page.close();
+        } finally {
+          await browser.close();
+        }
+      }
+    } finally {
+      await served.close();
+    }
+  }, 180_000);
+
+  it("caps authored connection perspectives at 300 with exact tuple accounting", async () => {
+    const root = await makeFcoreRepository();
+    const artifacts = join(root, "docs/architecture/05-section-05/f-core");
+    const blockIds = ["BLK-CAP-SOURCE", "BLK-CAP-DESTINATION"];
+    const interfaceIds = ["IF-CAP-SOURCE", "IF-CAP-DESTINATION"];
+    const connectionIds = Array.from(
+      { length: 76 },
+      (_, index) => `CONN-CAP-${String(index).padStart(3, "0")}`,
+    );
+    const members = [...blockIds, ...interfaceIds, ...connectionIds].sort();
+
+    for (const [index, id] of blockIds.entries()) {
+      const interfaceId = interfaceIds[index];
+      await writeFile(
+        join(artifacts, `${id}.md`),
+        `---\nid: ${id}\ntype: building-block\ntitle: Cap fixture ${id}\nsummary: Owns one endpoint interface.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nresponsibility: Supplies the authored connection cap fixture.\nimplements-interfaces:\n  - ${interfaceId}\n---\n\n# Cap fixture ${id}\n`,
+      );
+      await writeFile(
+        join(artifacts, `${interfaceId}.md`),
+        `---\nid: ${interfaceId}\ntype: interface\ntitle: Cap fixture ${interfaceId}\nsummary: Owner-bound endpoint interface.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nowner: ${id}\ninterface-contract: A fixture-only connection endpoint.\n---\n\n# Cap fixture ${interfaceId}\n`,
+      );
+    }
+
+    for (const [index, id] of connectionIds.entries()) {
+      await writeFile(
+        join(artifacts, `${id}.md`),
+        `---\nid: ${id}\ntype: connection\ntitle: Cap fixture ${id}\nsummary: Exercises the published endpoint-tuple cap.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nsource:\n  element: ${blockIds[0]}\n  interface: ${interfaceIds[0]}\ndestination:\n  element: ${blockIds[1]}\n  interface: ${interfaceIds[1]}\ninteraction: Fixture connection ${index}.\n---\n\n# Cap fixture ${id}\n`,
+      );
+    }
+
+    await writeFile(
+      join(artifacts, "VIEW-authored-cap.md"),
+      `---\nid: VIEW-authored-cap\ntype: architecture-view\ntitle: Connection cap fixture\nsummary: One bounded member set with many authored endpoints.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nincludes:\n${members.map((id) => `  - ${id}`).join("\n")}\n---\n\n# Connection cap fixture\n`,
+    );
+
+    const expectedIds = members.map((id) => `arcshape:${id}`);
+    const expectedEdges = connectionIds.flatMap((id) => {
+      const from = `arcshape:${id}`;
+      const source = `docs/architecture/05-section-05/f-core/${id}.md`;
+      return [
+        {
+          from,
+          to: "arcshape:BLK-CAP-DESTINATION",
+          relation: "destination",
+          authored: "true",
+          field: "destination",
+          source,
+          line: 12,
+        },
+        {
+          from,
+          to: "arcshape:IF-CAP-DESTINATION",
+          relation: "destination.interface",
+          authored: "true",
+          field: "destination.interface",
+          source,
+          line: 12,
+        },
+        {
+          from,
+          to: "arcshape:BLK-CAP-SOURCE",
+          relation: "source",
+          authored: "true",
+          field: "source",
+          source,
+          line: 9,
+        },
+        {
+          from,
+          to: "arcshape:IF-CAP-SOURCE",
+          relation: "source.interface",
+          authored: "true",
+          field: "source.interface",
+          source,
+          line: 9,
+        },
+      ];
+    });
+    expectedEdges.sort((left, right) =>
+      `${left.from}\0${left.relation}\0${left.to}\0${left.source}\0${left.field}\0${left.authored}`.localeCompare(
+        `${right.from}\0${right.relation}\0${right.to}\0${right.source}\0${right.field}\0${right.authored}`,
+        "en",
+      ),
+    );
+    expect(expectedIds).toHaveLength(80);
+    expect(expectedEdges).toHaveLength(304);
+
+    const site = join(root, "authored-connection-cap");
+    buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      site,
+      "--site-base",
+      "/",
+      "--status",
+      "current",
+    ]);
+    const served = await servePublicationRoutes(site, join(site, "index.html"));
+    try {
+      for (const browserType of [chromium, firefox]) {
+        const browser = await browserType.launch({
+          headless: true,
+          args: browserType === chromium ? ["--no-sandbox"] : [],
+        });
+        try {
+          const page = await browser.newPage({
+            viewport: { width: 1440, height: 900 },
+          });
+          const unitRequests = [];
+          page.on("request", (request) => {
+            if (request.url().includes("/units/"))
+              unitRequests.push(request.url());
+          });
+          await page.goto(served.baseUrl + "index.html#/explorer?a=light");
+          await page.waitForLoadState("networkidle");
+          expect(unitRequests).toEqual([]);
+          await page
+            .getByRole("combobox", { name: "Map scope" })
+            .selectOption("arcshape:VIEW-authored-cap");
+          await expect
+            .poll(() => page.locator(".explorer-node").count())
+            .toBe(80);
+          const visibleIds = () =>
+            page
+              .locator(".explorer-node")
+              .evaluateAll((nodes) =>
+                nodes.map((node) => node.dataset.id).sort(),
+              );
+          expect(await visibleIds()).toEqual(expectedIds);
+          const counts = page.locator(".explorer-center > .explorer-count");
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-declared-artifacts",
+            "80",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-shown-artifacts",
+            "80",
+          );
+
+          await page
+            .getByRole("combobox", { name: "Relationship perspective" })
+            .selectOption("connections");
+          const readVisibleEdges = () =>
+            page
+              .locator(".explorer-edge:not(.is-hidden)")
+              .evaluateAll((edges) =>
+                edges.map((edge) => ({
+                  from: edge.dataset.from,
+                  to: edge.dataset.to,
+                  relation: edge.dataset.relation,
+                  authored: edge.dataset.authored,
+                  field: edge.dataset.field,
+                  source: edge.dataset.source,
+                  line: Number(edge.dataset.line),
+                })),
+              );
+          await expect
+            .poll(() => page.locator(".explorer-edge:not(.is-hidden)").count())
+            .toBe(300);
+          expect(await readVisibleEdges()).toEqual(expectedEdges.slice(0, 300));
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-published-relationships",
+            "304",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-filtered-relationships",
+            "0",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-off-view-relationships",
+            "0",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-capped-relationships",
+            "4",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-shown-relationships",
+            "300",
+          );
+          expect(unitRequests).toEqual([]);
+
+          await page
+            .locator('#explorer-kind-filter input[value="building-block"]')
+            .uncheck();
+          await expect
+            .poll(() => page.locator(".explorer-node").count())
+            .toBe(78);
+          expect(await visibleIds()).toEqual(
+            expectedIds.filter((id) => !id.startsWith("arcshape:BLK-CAP-")),
+          );
+          const expectedInterfaceEdges = expectedEdges.filter((edge) =>
+            edge.relation.endsWith(".interface"),
+          );
+          expect(expectedInterfaceEdges).toHaveLength(152);
+          await expect
+            .poll(() => page.locator(".explorer-edge:not(.is-hidden)").count())
+            .toBe(152);
+          expect(await readVisibleEdges()).toEqual(expectedInterfaceEdges);
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-declared-artifacts",
+            "80",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-filtered-artifacts",
+            "2",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-shown-artifacts",
+            "78",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-published-relationships",
+            "304",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-filtered-relationships",
+            "152",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-off-view-relationships",
+            "0",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-capped-relationships",
+            "0",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-shown-relationships",
+            "152",
+          );
+          expect(unitRequests).toEqual([]);
+        } finally {
+          await browser.close();
+        }
+      }
+    } finally {
       await served.close();
     }
   }, 180_000);
@@ -6646,11 +7269,20 @@ async function verifyExplorerInteractions(
         edges.map((edge) => ({
           identity: [edge.dataset.from, edge.dataset.relation, edge.dataset.to],
           title: edge.querySelector("title")?.textContent || "",
+          authored: edge.dataset.authored,
+          source: edge.dataset.source,
+          field: edge.dataset.field,
+          line: edge.dataset.line,
         })),
       );
     expect(
-      authoredCompositionEdges.every((edge) =>
-        edge.title.endsWith("· authored"),
+      authoredCompositionEdges.every(
+        ({ title, authored, source, field, line }) =>
+          authored === "true" &&
+          title.includes(" · authored · ") &&
+          source.length > 0 &&
+          field.length > 0 &&
+          title.endsWith(`${source} · ${field}${line ? `:${line}` : ""}`),
       ),
     ).toBe(true);
     expect(

@@ -1,0 +1,18 @@
+{
+  "profile": "L",
+  "artifactCount": 10000,
+  "authoredRelationshipCount": 50000,
+  "consumerDocumentCount": 2000,
+  "authoredUtf8Bytes": {
+    "total": 64536604,
+    "architectureArtifacts": 63366413,
+    "consumerDocuments": 1160644,
+    "selectedSourceEvidence": 9547,
+    "artifactFrontmatter": 4767570,
+    "artifactBodies": 58598843,
+    "syntheticEvidenceNoteBytes": 2537364,
+    "syntheticEvidenceNoteIsIncludedInArtifactBodies": true
+  },
+  "inventorySha256": "fcd418a70acfa55e27581ffa5341ab82d8ace1450df71ceba48adbe098db0c46",
+  "manifestPath": "/home/juan/.cache/arcshape-139-publication-532b14d/L/seed/manifest.json"
+}

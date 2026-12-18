@@ -54,7 +54,7 @@
 
 - [x] 5.1 Exercise accepted #135 provider and #136 validator contracts on the isolated candidate; verify optional provider states and shared partial-profile/invalid-graph policy without inventing independent rules, then map actual evidence to A11-AC1 through A11-AC8.
 - [ ] 5.2 Run proper-environment repository checks, actual packed package publication-mode tests and complete S/L publication byte/body/request accounting; verify docs/help and release intent match delivered behavior while final #142 latency/platform/human qualification remains explicitly separate.
-- [ ] 5.3 Refresh current public ProductShape citations, run native strict change validation and current-provider enumeration, and inspect the complete source diff; verify all documents are classified, citations current and no source/acceptance/publication claim exceeds evidence.
+- [x] 5.3 Refresh current public ProductShape citations, run native strict change validation and current-provider enumeration, and inspect the complete source diff; verify all documents are classified, citations current and no source/acceptance/publication claim exceeds evidence. See the [bounded closeout receipt](../../../docs/delivery/issue-139/evidence/publication-closeout-0c7e457/README.md); task 5.2 remains open pending required current-head CI and packed qualification admission.
 
 ## Workflow follow-up
 

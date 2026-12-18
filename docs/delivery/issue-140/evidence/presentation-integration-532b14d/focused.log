@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-140-presentation-integration/arcshape
+
+
+ Test Files  2 passed (2)
+      Tests  9 passed | 21 skipped (30)
+   Start at  04:38:41
+   Duration  55.85s (transform 766ms, setup 0ms, import 2.20s, tests 68.08s, environment 0ms)
+

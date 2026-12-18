@@ -1,0 +1,13 @@
+
+> test
+> vitest run tests/architecture-publication.test.mjs --testNamePattern=keeps authored architecture view membership exact|keeps authored presentation modes and relationship perspectives
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-140-presentation-views-final/arcshape
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 25 skipped (27)
+   Start at  04:20:04
+   Duration  18.04s (transform 623ms, setup 0ms, import 1.61s, tests 16.17s, environment 0ms)
+

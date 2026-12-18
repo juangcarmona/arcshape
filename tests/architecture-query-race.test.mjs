@@ -1,6 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { futimes } from "node:fs";
-import { cp, mkdtemp, mkdir, open, realpath, rm } from "node:fs/promises";
+import {
+  cp,
+  mkdtemp,
+  mkdir,
+  open,
+  readFile,
+  readdir,
+  realpath,
+  rm,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -42,6 +51,24 @@ async function fixture() {
     { recursive: true },
   );
   return root;
+}
+
+async function fileInventory(root, directory = "") {
+  const entries = await readdir(join(root, directory), { withFileTypes: true });
+  const files = [];
+  for (const entry of entries.sort((left, right) =>
+    left.name.localeCompare(right.name),
+  )) {
+    const relative = join(directory, entry.name);
+    if (entry.isDirectory())
+      files.push(...(await fileInventory(root, relative)));
+    else
+      files.push([
+        relative,
+        (await readFile(join(root, relative))).toString("base64"),
+      ]);
+  }
+  return files;
 }
 
 async function run(root) {
@@ -89,6 +116,20 @@ async function sameSizeEdit(path, replacement) {
   }
 }
 
+function recordExpectedSameSizeEdit(inventory, relativePath, replacement) {
+  const entry = inventory.find(([path]) => path === relativePath);
+  if (!entry)
+    throw new Error(`Expected race source is missing: ${relativePath}`);
+  const content = Buffer.from(entry[1], "base64").toString("utf8");
+  const updated = content.replace(
+    /authored (?:synthetic|fictional|imaginary) contract example/,
+    replacement,
+  );
+  if (updated === content)
+    throw new Error("Expected race marker was not found.");
+  entry[1] = Buffer.from(updated).toString("base64");
+}
+
 describe("architecture query source-change protocol", () => {
   beforeEach(() => configureArchitectureQueryRace(undefined));
 
@@ -101,9 +142,15 @@ describe("architecture query source-change protocol", () => {
         "docs/architecture/f-core/artifacts/IF-RESERVE.md",
       );
       try {
+        const expectedInventory = await fileInventory(root);
         configureArchitectureQueryRace(async () => {
           configureArchitectureQueryRace(undefined);
           await sameSizeEdit(path, "authored fictional contract example");
+          recordExpectedSameSizeEdit(
+            expectedInventory,
+            join("docs/architecture/f-core/artifacts", "IF-RESERVE.md"),
+            "authored fictional contract example",
+          );
         });
         const result = await run(root);
         expect(result.exitCode, result.error).toBe(0);
@@ -112,6 +159,7 @@ describe("architecture query source-change protocol", () => {
         expect(item.body).toContain("authored fictional contract example");
         expect(item.body).not.toContain("authored synthetic contract example");
         expect(data.sourceSnapshotFreshness).toBe("verified-before-emission");
+        expect(await fileInventory(root)).toEqual(expectedInventory);
       } finally {
         configureArchitectureQueryRace(undefined);
         await rm(root, { recursive: true, force: true });
@@ -129,15 +177,23 @@ describe("architecture query source-change protocol", () => {
     ];
     let edits = 0;
     try {
+      const expectedInventory = await fileInventory(root);
       configureArchitectureQueryRace(async () => {
         if (edits >= revisions.length) return;
-        await sameSizeEdit(path, revisions[edits++]);
+        const replacement = revisions[edits++];
+        await sameSizeEdit(path, replacement);
+        recordExpectedSameSizeEdit(
+          expectedInventory,
+          join("docs/architecture/f-core/artifacts", "IF-RESERVE.md"),
+          replacement,
+        );
       });
       const result = await run(root);
       expect(edits).toBe(2);
       expect(result.exitCode).toBe(1);
       expect(result.output).toBe("");
       expect(result.error).toContain("SOURCE_CHANGED");
+      expect(await fileInventory(root)).toEqual(expectedInventory);
     } finally {
       configureArchitectureQueryRace(undefined);
       await rm(root, { recursive: true, force: true });

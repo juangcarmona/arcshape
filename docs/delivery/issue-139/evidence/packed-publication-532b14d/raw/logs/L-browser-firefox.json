@@ -1,0 +1,24 @@
+{
+  "profile": "L",
+  "browser": "firefox",
+  "targetId": "arcshape:A14-BUILDING-BLOCK-000007",
+  "initialUnitRequests": 0,
+  "unitRequestsAfterFirstSelection": 1,
+  "unitRequestsAfterReselection": 1,
+  "unitRequests": [
+    {
+      "path": "/units/342dcfdf6d3581a251c60517.js",
+      "bytes": 6971
+    }
+  ],
+  "selectedResourceFileBytes": 6971,
+  "httpResponseBodyBytes": [
+    6971
+  ],
+  "renderedUnitHtmlUtf8Bytes": 6336,
+  "firstSelectionBodyUtf8Bytes": 5856,
+  "expectedBodyTextUtf8Bytes": 5856,
+  "bodyTextMatches": true,
+  "selectedIdMatches": true,
+  "passed": true
+}

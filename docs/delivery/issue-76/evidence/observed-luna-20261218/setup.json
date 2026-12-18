@@ -1,0 +1,11 @@
+{
+  "kind": "owned synthetic supplementary named-assistant fixture; setup only; no observed acceptance result",
+  "packageDirectory": "/home/juan/.cache/a140-finalnav/b/adopter/node_modules/@arcshape/cli",
+  "cli": "/home/juan/.cache/a140-finalnav/b/adopter/node_modules/@arcshape/cli/src/bin/arcshape.mjs",
+  "proposalBase": "arcshape:ADR-0002=sha256-v1:9dfe6a356d5ba75242f0cfcef4ac269f3b4019efb39b4ec7ebd07634af8f2fc7",
+  "consumer": "docs/architecture/09-section-09/review.md",
+  "injectionSource": "docs/architecture/05-section-05/artifacts/IF-RESERVE.md",
+  "sourceHead": "04fed5307c97e2785fe975446851a4e188028748",
+  "packageManifestSha256": "d0f3eb3b7ff47951e4e7f5a9a2d44c6775d776e37880a2f5cd9aead8d6cb558a",
+  "cliSha256": "1874d64688cf3857b9e1d10d0b9cba53c337608101eff7d406479a25b89067f9"
+}

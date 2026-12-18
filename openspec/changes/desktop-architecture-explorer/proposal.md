@@ -32,7 +32,7 @@ Architecture readers need to keep overview, relationships and source detail visi
 
 ### Modified Capabilities
 
-None. `interactive-architecture-diagrams` remains authoritative for native/Mermaid interactions. The pending `architecture-publication` producer owns source projection, detail resources, CSP and stable route transport; this consumer does not create another dataset or body loader.
+None. `interactive-architecture-diagrams` remains authoritative for native/Mermaid interactions. The integrated `graph-backed-architecture-publication` producer owns source projection, detail resources, CSP and stable route transport; this consumer does not create another dataset or body loader.
 
 ## Impact
 
@@ -44,6 +44,6 @@ Implements accepted `CHG-ARCHITECTURE-ARTIFACTS`, merged product PR #144 at c987
 
 ## Named inputs and readiness
 
-Canonical F-CORE extension f5f698b52041e4ac528852633896b733aaf8e601 is Sol-admitted, with 25 artifacts and unchanged original 23 metadata units; ADR-0001 remains proposed, ADR-0000 is synthetic superseded and ADR-0002 synthetic current. #132 core source855fc7313745b2342f496fb2cb5dd782fb27708c and #142 full seed e85c8a3c4ffcd9d32e461cf827a42e4c963d2cb0 are admitted. #139 publication dataset/resource/route runtime is pending; plan67877fe0ecf86126ca4fd1860d5dc0be3b091669 is not source admission. #134 report and #135 optional-product observations must be admitted and integrated before complete acceptance. Core UI implementation requires the actual named #139 producer; no local substitute dataset/parser may bypass that gate.
+Canonical F-CORE extension f5f698b52041e4ac528852633896b733aaf8e601 is Sol-admitted, with 25 artifacts and unchanged original 23 metadata units; ADR-0001 remains proposed, ADR-0000 is synthetic superseded and ADR-0002 synthetic current. #132 core source855fc7313745b2342f496fb2cb5dd782fb27708c and #142 full seed e85c8a3c4ffcd9d32e461cf827a42e4c963d2cb0 are admitted. The 2026-12-18 current compatibility reconciliation binds the actual #139 publication dataset/resource/route runtime and #134 report producer at `0630465`, recorded with exact producer blobs and evidence in the [A12 task reconciliation](../../../docs/delivery/issue-140/current-a12-task-evidence.md). Existing native and optional #135 observation integrations remain separately source-bound by the publication evidence. The earlier plan67877fe0ecf86126ca4fd1860d5dc0be3b091669 remains planning history rather than source admission. This current record does not backdate R10 or claim a before-runtime admission; complete acceptance still requires the remaining actual qualification. The runtime consumes the named producer without a substitute dataset or parser.
 
 Implementation/protocol readiness is separate from recruiting readers. The real six-reader study and its stable-release gate remain with #142/#143; no automated or agent result counts as a human session.

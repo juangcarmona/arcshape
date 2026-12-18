@@ -1,0 +1,27 @@
+{
+  "source": "532b14d337a0c5436e14f26dc15247dc7a29ec81",
+  "argv": [
+    "node_modules/.bin/vitest",
+    "run",
+    "tests/architecture-publication.test.mjs",
+    "tests/architecture-publication-routing.test.mjs",
+    "-t",
+    "keeps authored|restores an owned publication when staged directory replacement fails|preserves an owned snapshot when its staged write fails|reports narrative sections even when the graph has no typed artifacts|retries provider-time source races after observations and preserves prior publication on recurrence|retries one changed-source publication and preserves the prior snapshot after a second race|builds graph and bodies from the selected implicit custom reader root|keeps a moved F-CORE identity routable"
+  ],
+  "exitCode": 0,
+  "seconds": 56.452573504298925,
+  "sourceHashesBefore": {
+    "packages/cli/src/arc42-site/shell.mjs": "05682e373aba837d055eb37e5b74e883664d874e8475c3b17c6bee73f1bad92a",
+    "packages/cli/src/arc42-site/generate.mjs": "937d1a0f76a8b2c5fb857a826ce86be156e6602a45bc25dcc479aaf20d765e1f",
+    "tests/architecture-publication.test.mjs": "4b036318c8959fc0da777c2f16f11a18d1e9a7a1aaf5a5252adad4e31103caea",
+    "tests/architecture-publication-routing.test.mjs": "26041e9f082d996accc11fe6fbc630c3db4d390fd6d6377d777702d995cb1a72"
+  },
+  "sourceHashesAfter": {
+    "packages/cli/src/arc42-site/shell.mjs": "05682e373aba837d055eb37e5b74e883664d874e8475c3b17c6bee73f1bad92a",
+    "packages/cli/src/arc42-site/generate.mjs": "937d1a0f76a8b2c5fb857a826ce86be156e6602a45bc25dcc479aaf20d765e1f",
+    "tests/architecture-publication.test.mjs": "4b036318c8959fc0da777c2f16f11a18d1e9a7a1aaf5a5252adad4e31103caea",
+    "tests/architecture-publication-routing.test.mjs": "26041e9f082d996accc11fe6fbc630c3db4d390fd6d6377d777702d995cb1a72"
+  },
+  "gitStatusAfter": "",
+  "logSha256": "636fcf74daaa91b178417bb76e0d786a4c1d675a1b304d47798d4a16da83a18e"
+}
