@@ -4035,6 +4035,15 @@ describe("generated publication contract", () => {
             .poll(() => page.evaluate(() => location.hash))
             .toContain("IF-MOBILE-LONG-TITLE");
           await search.fill("");
+          const exploreNeighborhood = page.getByRole("button", {
+            name: "Explore this neighborhood",
+          });
+          await playwrightExpect(exploreNeighborhood).toBeVisible();
+          await exploreNeighborhood.click();
+          await playwrightExpect(node).toBeVisible();
+          await playwrightExpect(detailId).toHaveText(
+            "arcshape:IF-MOBILE-LONG-TITLE",
+          );
 
           await page.setViewportSize({ width: 1440, height: 900 });
           const titleGeometry = await page.evaluate((id) => {
@@ -4179,6 +4188,8 @@ describe("generated publication contract", () => {
             .poll(() => page.evaluate(() => location.hash))
             .toContain("IF-MOBILE-LONG-TITLE");
           await search.fill("");
+          await playwrightExpect(exploreNeighborhood).toBeVisible();
+          await exploreNeighborhood.click();
           await playwrightExpect(mobileNode).toBeVisible();
           await page.setViewportSize({ width: 1920, height: 1080 });
           await page
@@ -4550,7 +4561,7 @@ describe("generated publication contract", () => {
                 focus.isGraphEntry &&
                 focus.isRovingEntry &&
                 focus.visibleInViewport &&
-                focus.id !== "arcshape:IF-MOBILE-LONG-TITLE"
+                focus.id === "arcshape:IF-MOBILE-LONG-TITLE"
               );
             })
             .toBe(true);
@@ -4558,9 +4569,14 @@ describe("generated publication contract", () => {
           expect(returnedFocus.isGraphEntry).toBe(true);
           expect(returnedFocus.isRovingEntry).toBe(true);
           expect(returnedFocus.visibleInViewport).toBe(true);
-          expect(returnedFocus.id).not.toBe("arcshape:IF-MOBILE-LONG-TITLE");
-          expect(await page.evaluate(() => location.hash)).not.toContain(
-            "IF-MOBILE-LONG-TITLE",
+          expect(returnedFocus.id).toBe("arcshape:IF-MOBILE-LONG-TITLE");
+          await playwrightExpect(
+            page.locator('.explorer-node[tabindex="0"]'),
+          ).toHaveCount(1);
+          const returnedRoute = await page.evaluate(() => location.hash);
+          expect(returnedRoute).toMatch(/^#\/explorer\?/);
+          expect(decodeURIComponent(returnedRoute)).toContain(
+            "anchor=arcshape:IF-MOBILE-LONG-TITLE",
           );
         } finally {
           await browser.close();
@@ -7340,6 +7356,12 @@ async function verifyExplorerInteractions(
     await playwrightExpect(includedStates).toContainText("proposed 1");
     await playwrightExpect(includedStates).toContainText("superseded 1");
     expect(unitRequests).toBe(0);
+    // Reset restores the authored-only default; this fixture exercises every
+    // canonical tuple, including inverses, for the remaining graph checks.
+    await openExplorerDisclosure(page, ".explorer-advanced-filters");
+    await page
+      .getByRole("combobox", { name: "Relationship source" })
+      .selectOption("all");
     if (!snapshotMode) {
       const unknownUnitKey = "f".repeat(24);
       expect(manifest.resources).not.toHaveProperty(unknownUnitKey);
@@ -7881,7 +7903,7 @@ async function verifyExplorerInteractions(
 
     await page.locator(".explorer-field input").fill("arcshape");
     await page.evaluate(() => {
-      location.hash = "#/explorer?q=arcshape&a=light";
+      location.hash = "#/explorer?q=arcshape&source=all&a=light";
     });
     await expect
       .poll(() => page.locator(".explorer-node").count())
@@ -7900,7 +7922,8 @@ async function verifyExplorerInteractions(
     expect(branchId).toBeTruthy();
     await page.evaluate((id) => {
       location.hash =
-        window.arcshapePublication.artifactRoute(id) + "?q=arcshape&a=light";
+        window.arcshapePublication.artifactRoute(id) +
+        "?q=arcshape&source=all&a=light";
     }, branchId);
     await expect
       .poll(() => page.locator(".explorer-node").count())
@@ -8224,7 +8247,7 @@ async function verifyExplorerInteractions(
       .toBe(oneHopCount);
     expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
     await page.evaluate(() => {
-      location.hash = "#/explorer?a=light";
+      location.hash = "#/explorer?source=all&a=light";
     });
     await expect
       .poll(() => page.locator(".explorer-node").count())
@@ -8266,7 +8289,8 @@ async function verifyExplorerInteractions(
         path: screenshot("1440-light-dimmed"),
       });
     await page.evaluate((id) => {
-      location.hash = window.arcshapePublication.artifactRoute(id) + "?a=light";
+      location.hash =
+        window.arcshapePublication.artifactRoute(id) + "?source=all&a=light";
     }, "arcshape:ADR-0000");
     await playwrightExpect(
       page.locator('.explorer-node[data-id="arcshape:ADR-0000"]'),
@@ -8421,7 +8445,7 @@ async function verifyExplorerInteractions(
     await page.evaluate(() => {
       location.hash =
         window.arcshapePublication.artifactRoute("arcshape:BLK-reservation") +
-        "?a=light";
+        "?source=all&a=light";
     });
     await playwrightExpect(
       page.locator(".explorer-detail .detail-id"),
@@ -9380,7 +9404,7 @@ async function verifyExplorerInteractions(
       "dark",
     );
     await page.evaluate(() => {
-      location.hash = "#/explorer?a=dark";
+      location.hash = "#/explorer?source=all&a=dark";
     });
     await expect
       .poll(() => page.locator(".explorer-node").count())
@@ -9394,7 +9418,8 @@ async function verifyExplorerInteractions(
         path: screenshot("1920-dark-dimmed"),
       });
     await page.evaluate((id) => {
-      location.hash = window.arcshapePublication.artifactRoute(id) + "?a=dark";
+      location.hash =
+        window.arcshapePublication.artifactRoute(id) + "?source=all&a=dark";
     }, "arcshape:ADR-0000");
     await playwrightExpect(
       page.locator('.explorer-node[data-id="arcshape:ADR-0000"]'),
@@ -9426,6 +9451,18 @@ async function verifyExplorerInteractions(
       );
     await selectedNode.focus();
     await page.keyboard.press("ArrowRight");
+    // Choose a preview with a caption leader so forced-color checks cover both
+    // highlighted and ordinary leaders with the current compact layout.
+    const leaderEndpoint = await page.evaluate(() => {
+      const selectedId = document.querySelector(".explorer-node.is-selected")
+        ?.dataset.id;
+      const leader = document.querySelector(".explorer-edge-label-leader");
+      return [leader?.dataset.from, leader?.dataset.to].find(
+        (id) => id && id !== selectedId,
+      );
+    });
+    expect(leaderEndpoint).toBeTruthy();
+    await page.locator(`.explorer-node[data-id="${leaderEndpoint}"]`).focus();
     await page.emulateMedia({ forcedColors: "active" });
     const forcedColors = await page.evaluate(() => {
       const selected = document.querySelector(".explorer-node.is-selected");
