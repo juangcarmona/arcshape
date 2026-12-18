@@ -21,7 +21,7 @@ Building block is a recursive arc42 concept, not a synonym for C4 container. C4 
 
 First replacement delivery: section 05 documentation and a UML component projection from its six canonical components, query interface and two recorded usages. Qualify integrated reading, focused viewing, entity narrative/source and return/history with real browser captures before expanding sections. The inspector must consume the shared canonical publication loader rather than renderer-owned knowledge.
 
-Archify removal is a required owner outcome, tracked in issue 179. Deliver the first Archify-free section before wider migration; preserve notation fidelity, identity/bindings, pan/zoom, accessibility, static/offline output and adopter sources. The pilot uses explicit notation roles in existing Markdown, not a mandatory new language or a copied diagram model. The six proposed product artifacts in CHG-ARCHIFY-RETIREMENT describe the intended new contract; their overlay is not acceptance or evidence that full vendor retirement has happened.
+Archify removal is a required owner outcome, tracked in issue 179. Deliver the first Archify-free section before wider migration; preserve notation fidelity, identity/bindings, pan/zoom, accessibility, static/offline output and adopter sources. The pilot uses explicit notation roles in existing Markdown, not a mandatory new language or a copied diagram model. The seven proposed product artifacts in CHG-ARCHIFY-RETIREMENT describe the intended new contract; their overlay is not acceptance or evidence that full vendor retirement has happened.
 
 Sources: [arc42](https://docs.arc42.org/overview/), [C4 diagrams](https://c4model.com/diagrams), [OMG UML](https://www.omg.org/spec/UML/2.5.1/About-UML).
 
