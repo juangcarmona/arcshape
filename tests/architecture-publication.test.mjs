@@ -5304,6 +5304,248 @@ describe("generated publication contract", () => {
       await served.close();
     }
   }, 180_000);
+
+  it("caps authored connection perspectives at 300 with exact tuple accounting", async () => {
+    const root = await makeFcoreRepository();
+    const artifacts = join(root, "docs/architecture/05-section-05/f-core");
+    const blockIds = ["BLK-CAP-SOURCE", "BLK-CAP-DESTINATION"];
+    const interfaceIds = ["IF-CAP-SOURCE", "IF-CAP-DESTINATION"];
+    const connectionIds = Array.from(
+      { length: 76 },
+      (_, index) => `CONN-CAP-${String(index).padStart(3, "0")}`,
+    );
+    const members = [...blockIds, ...interfaceIds, ...connectionIds].sort();
+
+    for (const [index, id] of blockIds.entries()) {
+      const interfaceId = interfaceIds[index];
+      await writeFile(
+        join(artifacts, `${id}.md`),
+        `---\nid: ${id}\ntype: building-block\ntitle: Cap fixture ${id}\nsummary: Owns one endpoint interface.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nresponsibility: Supplies the authored connection cap fixture.\nimplements-interfaces:\n  - ${interfaceId}\n---\n\n# Cap fixture ${id}\n`,
+      );
+      await writeFile(
+        join(artifacts, `${interfaceId}.md`),
+        `---\nid: ${interfaceId}\ntype: interface\ntitle: Cap fixture ${interfaceId}\nsummary: Owner-bound endpoint interface.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nowner: ${id}\ninterface-contract: A fixture-only connection endpoint.\n---\n\n# Cap fixture ${interfaceId}\n`,
+      );
+    }
+
+    for (const [index, id] of connectionIds.entries()) {
+      await writeFile(
+        join(artifacts, `${id}.md`),
+        `---\nid: ${id}\ntype: connection\ntitle: Cap fixture ${id}\nsummary: Exercises the published endpoint-tuple cap.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nsource:\n  element: ${blockIds[0]}\n  interface: ${interfaceIds[0]}\ndestination:\n  element: ${blockIds[1]}\n  interface: ${interfaceIds[1]}\ninteraction: Fixture connection ${index}.\n---\n\n# Cap fixture ${id}\n`,
+      );
+    }
+
+    await writeFile(
+      join(artifacts, "VIEW-authored-cap.md"),
+      `---\nid: VIEW-authored-cap\ntype: architecture-view\ntitle: Connection cap fixture\nsummary: One bounded member set with many authored endpoints.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nincludes:\n${members.map((id) => `  - ${id}`).join("\n")}\n---\n\n# Connection cap fixture\n`,
+    );
+
+    const expectedIds = members.map((id) => `arcshape:${id}`);
+    const expectedEdges = connectionIds.flatMap((id) => {
+      const from = `arcshape:${id}`;
+      const source = `docs/architecture/05-section-05/f-core/${id}.md`;
+      return [
+        {
+          from,
+          to: "arcshape:BLK-CAP-DESTINATION",
+          relation: "destination",
+          authored: "true",
+          field: "destination",
+          source,
+          line: 12,
+        },
+        {
+          from,
+          to: "arcshape:IF-CAP-DESTINATION",
+          relation: "destination.interface",
+          authored: "true",
+          field: "destination.interface",
+          source,
+          line: 12,
+        },
+        {
+          from,
+          to: "arcshape:BLK-CAP-SOURCE",
+          relation: "source",
+          authored: "true",
+          field: "source",
+          source,
+          line: 9,
+        },
+        {
+          from,
+          to: "arcshape:IF-CAP-SOURCE",
+          relation: "source.interface",
+          authored: "true",
+          field: "source.interface",
+          source,
+          line: 9,
+        },
+      ];
+    });
+    expectedEdges.sort((left, right) =>
+      `${left.from}\0${left.relation}\0${left.to}\0${left.source}\0${left.field}\0${left.authored}`.localeCompare(
+        `${right.from}\0${right.relation}\0${right.to}\0${right.source}\0${right.field}\0${right.authored}`,
+        "en",
+      ),
+    );
+    expect(expectedIds).toHaveLength(80);
+    expect(expectedEdges).toHaveLength(304);
+
+    const site = join(root, "authored-connection-cap");
+    buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      site,
+      "--site-base",
+      "/",
+      "--status",
+      "current",
+    ]);
+    const served = await servePublicationRoutes(site, join(site, "index.html"));
+    try {
+      for (const browserType of [chromium, firefox]) {
+        const browser = await browserType.launch({
+          headless: true,
+          args: browserType === chromium ? ["--no-sandbox"] : [],
+        });
+        try {
+          const page = await browser.newPage({
+            viewport: { width: 1440, height: 900 },
+          });
+          const unitRequests = [];
+          page.on("request", (request) => {
+            if (request.url().includes("/units/"))
+              unitRequests.push(request.url());
+          });
+          await page.goto(served.baseUrl + "index.html#/explorer?a=light");
+          await page.waitForLoadState("networkidle");
+          expect(unitRequests).toEqual([]);
+          await page
+            .getByRole("combobox", { name: "Map scope" })
+            .selectOption("arcshape:VIEW-authored-cap");
+          await expect
+            .poll(() => page.locator(".explorer-node").count())
+            .toBe(80);
+          const visibleIds = () =>
+            page
+              .locator(".explorer-node")
+              .evaluateAll((nodes) =>
+                nodes.map((node) => node.dataset.id).sort(),
+              );
+          expect(await visibleIds()).toEqual(expectedIds);
+          const counts = page.locator(".explorer-center > .explorer-count");
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-declared-artifacts",
+            "80",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-shown-artifacts",
+            "80",
+          );
+
+          await page
+            .getByRole("combobox", { name: "Relationship perspective" })
+            .selectOption("connections");
+          const readVisibleEdges = () =>
+            page
+              .locator(".explorer-edge:not(.is-hidden)")
+              .evaluateAll((edges) =>
+                edges.map((edge) => ({
+                  from: edge.dataset.from,
+                  to: edge.dataset.to,
+                  relation: edge.dataset.relation,
+                  authored: edge.dataset.authored,
+                  field: edge.dataset.field,
+                  source: edge.dataset.source,
+                  line: Number(edge.dataset.line),
+                })),
+              );
+          await expect
+            .poll(() => page.locator(".explorer-edge:not(.is-hidden)").count())
+            .toBe(300);
+          expect(await readVisibleEdges()).toEqual(expectedEdges.slice(0, 300));
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-published-relationships",
+            "304",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-filtered-relationships",
+            "0",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-off-view-relationships",
+            "0",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-capped-relationships",
+            "4",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-shown-relationships",
+            "300",
+          );
+          expect(unitRequests).toEqual([]);
+
+          await page
+            .locator('#explorer-kind-filter input[value="building-block"]')
+            .uncheck();
+          await expect
+            .poll(() => page.locator(".explorer-node").count())
+            .toBe(78);
+          expect(await visibleIds()).toEqual(
+            expectedIds.filter((id) => !id.startsWith("arcshape:BLK-CAP-")),
+          );
+          const expectedInterfaceEdges = expectedEdges.filter((edge) =>
+            edge.relation.endsWith(".interface"),
+          );
+          expect(expectedInterfaceEdges).toHaveLength(152);
+          await expect
+            .poll(() => page.locator(".explorer-edge:not(.is-hidden)").count())
+            .toBe(152);
+          expect(await readVisibleEdges()).toEqual(expectedInterfaceEdges);
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-declared-artifacts",
+            "80",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-filtered-artifacts",
+            "2",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-shown-artifacts",
+            "78",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-published-relationships",
+            "304",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-filtered-relationships",
+            "152",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-off-view-relationships",
+            "0",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-capped-relationships",
+            "0",
+          );
+          await playwrightExpect(counts).toHaveAttribute(
+            "data-shown-relationships",
+            "152",
+          );
+          expect(unitRequests).toEqual([]);
+        } finally {
+          await browser.close();
+        }
+      }
+    } finally {
+      await served.close();
+    }
+  }, 180_000);
 });
 
 async function addDenseOverviewArtifacts(root) {
