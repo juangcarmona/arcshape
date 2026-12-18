@@ -64,7 +64,7 @@ The graph MUST show bounded neighborhoods with typed, labelled, directed edges, 
 #### Scenario: Neon interaction parity
 
 - **WHEN** a reader hovers, focuses, clicks or taps a node
-- **THEN** the same related nodes and edges receive neon plus non-color cues; click/tap persists selection and pointer leave restores the selected scope
+- **THEN** the same related nodes and edges receive neon plus non-color cues; click/tap persists selection with a visible accent outline, `aria-current="true"` and selected-artifact details while a distinct hover/focus preview remains transient, and pointer leave restores the selected scope
 
 #### Scenario: Direct handoff within the current graph
 

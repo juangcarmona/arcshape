@@ -560,7 +560,7 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-node.is-selected rect,.explorer-node.is-preview rect,.explorer-node:focus rect { stroke:var(--accent); stroke-width:3; filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 65%,transparent)); }
 .explorer-node.is-related rect { stroke:color-mix(in srgb,var(--accent) 62%,var(--line-strong)); stroke-width:2; }
 .explorer-node.is-selected.is-related rect,.explorer-node:focus.is-related rect { stroke:var(--accent); stroke-width:3; filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 65%,transparent)); }
-.explorer-svg.has-preview .explorer-node.is-selected:not(.is-preview):not(:focus) rect { stroke:var(--line-strong); stroke-width:1.5; filter:none; }
+.explorer-svg.has-preview .explorer-node.is-selected:not(.is-preview):not(:focus) rect { stroke:var(--accent); stroke-width:3; filter:none; }
 .explorer-node.is-dimmed { filter:saturate(.6); }
 .explorer-legend { display:flex; flex-wrap:wrap; gap:.35rem .85rem; color:var(--muted); font-size:.7rem; }
 .explorer-legend span { display:inline-flex; align-items:center; gap:.3rem; }
@@ -596,6 +596,7 @@ body.explorer-active .skip:focus { z-index:40; }
 @media (forced-colors: active) {
   .explorer-node rect,.explorer-tile,.explorer-actions a,.explorer-actions button { forced-color-adjust:auto; }
   .explorer-node.is-selected rect,.explorer-node.is-preview rect,.explorer-node:focus rect { filter:none; stroke:Highlight; stroke-width:3; }
+  .explorer-svg.has-preview .explorer-node.is-selected:not(.is-preview):not(:focus) rect { filter:none; stroke:Highlight; stroke-width:3; }
   .explorer-edge { stroke:CanvasText; }
   .explorer-edge.is-highlight,.explorer-edge-label-leader.is-highlight,.explorer-edge-label-origin.is-highlight { stroke:Highlight; }
   .explorer-edge-label-leader { stroke:CanvasText; }
@@ -2011,7 +2012,7 @@ const script = String.raw`
         });
         var statusBaseline = typeBaseline + content.kindLines.length * nodeGeometry.typeLineHeight;
         group.appendChild(makeSvg('text', { x: pos.x - nodeGeometry.halfWidth + nodeGeometry.titleInset, y: statusBaseline, class: 'explorer-node-status' }, node.status || 'unrecorded'));
-        if (node.id === selectedId) group.classList.add('is-selected');
+        if (node.id === selectedId) { group.classList.add('is-selected'); group.setAttribute('aria-current', 'true'); }
         group.addEventListener('click', function () { location.hash = explorerHash(node.id, state); });
         group.addEventListener('pointerenter', function () {
           if (!keyboardPreviewActive) preview(node.id);
@@ -2297,7 +2298,7 @@ const script = String.raw`
       } else {
         var selected = nodeById.get(selectedId);
         var unit = PUBLICATION_INDEX.unitByKey.get(selected.unitKey);
-        detail.appendChild(el('span', 'explorer-eyebrow', 'Artifact details'));
+        detail.appendChild(el('span', 'explorer-eyebrow', 'Selected artifact'));
         var breadcrumb = el('nav', 'breadcrumbs'); breadcrumb.setAttribute('aria-label', 'Breadcrumb');
         var crumbList = el('ol');
         var overviewCrumb = el('li'); var overviewLink = doc.createElement('a'); overviewLink.href = '#/'; overviewLink.textContent = 'Overview'; overviewCrumb.appendChild(overviewLink); crumbList.appendChild(overviewCrumb);
