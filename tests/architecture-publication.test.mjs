@@ -2260,6 +2260,73 @@ describe("generated publication contract", () => {
         name.startsWith(".published.html.arcshape-"),
       ),
     ).toEqual([]);
+
+    const collisionToken = "00000000-0000-4000-8000-000000000001";
+    const collisionPath = join(
+      root,
+      `.published.html.arcshape-${collisionToken}.tmp`,
+    );
+    const collisionBytes = Buffer.from("preserve the existing staged file\n");
+    const collisionShim = join(root, "snapshot-collision.mjs");
+    await writeFile(
+      collisionShim,
+      [
+        'import fs from "node:fs";',
+        'import crypto from "node:crypto";',
+        'import { syncBuiltinESMExports } from "node:module";',
+        `const collision = ${JSON.stringify(collisionPath)};`,
+        "fs.writeFileSync(collision, 'preserve the existing staged file\\n', { flag: 'wx' });",
+        `crypto.randomUUID = () => ${JSON.stringify(collisionToken)};`,
+        "syncBuiltinESMExports();",
+        "",
+      ].join("\n"),
+    );
+    const collisionResult = invoke(snapshot, collisionShim);
+    expect(collisionResult.status).toBe(1);
+    expect(collisionResult.stderr).toContain("EEXIST");
+    expect(await readFile(collisionPath)).toEqual(collisionBytes);
+    expect(await readFile(snapshot)).toEqual(previousSnapshot);
+    expect(await readFile(sibling)).toEqual(siblingBytes);
+    expect(await readFileInventory(join(root, "docs/architecture"))).toEqual(
+      authoredTree,
+    );
+
+    const renameTrace = join(root, "snapshot-rename-fault.txt");
+    const renameShim = join(root, "snapshot-rename-fault.mjs");
+    await writeFile(
+      renameShim,
+      [
+        'import fs from "node:fs";',
+        'import { appendFileSync } from "node:fs";',
+        'import { syncBuiltinESMExports } from "node:module";',
+        `const output = ${JSON.stringify(snapshot)};`,
+        `const trace = ${JSON.stringify(renameTrace)};`,
+        "const originalRename = fs.promises.rename;",
+        "fs.promises.rename = async function (source, destination) {",
+        "  if (destination === output && String(source).includes('.published.html.arcshape-')) {",
+        "    appendFileSync(trace, String(source));",
+        "    throw Object.assign(new Error('synthetic snapshot rename collision'), { code: 'EEXIST' });",
+        "  }",
+        "  return originalRename.call(fs.promises, source, destination);",
+        "};",
+        "syncBuiltinESMExports();",
+        "",
+      ].join("\n"),
+    );
+    const renameResult = invoke(snapshot, renameShim);
+    expect(renameResult.status).toBe(1);
+    expect(renameResult.stderr).toContain(
+      "synthetic snapshot rename collision",
+    );
+    const stagedPath = await readFile(renameTrace, "utf8");
+    expect(stagedPath).not.toBe(snapshot);
+    expect(dirname(stagedPath)).toBe(dirname(snapshot));
+    expect(await exists(stagedPath)).toBe(false);
+    expect(await readFile(snapshot)).toEqual(previousSnapshot);
+    expect(await readFile(sibling)).toEqual(siblingBytes);
+    expect(await readFileInventory(join(root, "docs/architecture"))).toEqual(
+      authoredTree,
+    );
   }, 120_000);
 
   // Each browser gets a fresh fixture and independent bounded case. Across

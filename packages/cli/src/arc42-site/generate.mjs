@@ -78,6 +78,21 @@ async function writeSnapshotAtomically(outFile, html) {
   );
   try {
     await writeFile(temporary, html, { encoding: "utf8", flag: "wx" });
+  } catch (error) {
+    // An exclusive-create collision belongs to the existing file, not us.
+    if (error.code === "EEXIST") throw error;
+    try {
+      await rm(temporary, { force: true });
+    } catch (cleanupError) {
+      throw new AggregateError(
+        [error, cleanupError],
+        "Snapshot publication failed and its temporary file could not be removed.",
+        { cause: error },
+      );
+    }
+    throw error;
+  }
+  try {
     await rename(temporary, outFile);
   } catch (error) {
     try {
