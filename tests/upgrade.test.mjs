@@ -842,14 +842,17 @@ describe("native architecture upgrade", () => {
 
   it("runs the actual ProductShape adapter only for an explicit citation request", async () => {
     const root = await adopter();
-    const architecture = resolve(root, "docs/architecture");
-    await rm(architecture, { recursive: true });
-    await cp(new URL("../docs/architecture", import.meta.url), architecture, {
-      recursive: true,
-    });
     const { productId } = await seedCitationStates(root);
 
     const before = await fileInventory(root);
+    const withoutCitationRequest = await runUpgrade(["--format", "json"], {
+      cwd: root,
+      emit: false,
+    });
+    expect(await fileInventory(root)).toEqual(before);
+    expect(withoutCitationRequest.plan.provider).toBe("not-requested");
+    expect(withoutCitationRequest).not.toHaveProperty("providerValidation");
+
     const report = await runUpgrade(["--citations", "--format", "json"], {
       cwd: root,
       emit: false,
@@ -867,6 +870,22 @@ describe("native architecture upgrade", () => {
       report.providerValidation?.result?.checks?.productCitations?.coverage
         ?.checked,
     ).toBeGreaterThan(0);
+    const currentConsumer =
+      "docs/architecture/01-introduction-and-goals/product-current.md";
+    const currentConsumerReport =
+      report.providerValidation?.result?.checks?.productCitations?.coverage?.consumers?.find(
+        ({ consumer }) => consumer === currentConsumer,
+      );
+    expect(currentConsumerReport).toMatchObject({
+      status: "verified",
+      citations: [
+        expect.objectContaining({
+          id: productId,
+          source: currentConsumer,
+          status: "current",
+        }),
+      ],
+    });
     const staleConsumer =
       "docs/architecture/01-introduction-and-goals/product-stale.md";
     const staleConsumerReport =

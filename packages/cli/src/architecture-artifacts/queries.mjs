@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { resolve } from "node:path";
 import {
   createProposalGraph,
   loadFreshArchitectureGraph,
@@ -15,6 +16,7 @@ import {
   ARC42_SECTIONS,
   ARTIFACT_TYPES,
   CURRENT_STATUSES,
+  RELATIONSHIP_ID_PATTERN,
   RELATIONSHIP_FILTERS,
 } from "./registry.mjs";
 import { digestEvidenceBytes } from "./evidence/digest.mjs";
@@ -25,6 +27,7 @@ const IMPACT_EXPANSION_LIMIT = 500;
 const IMPACT_EXPANSION_WORK_LIMIT = IMPACT_EXPANSION_LIMIT * 3;
 const IMPACT_PATH_LIMIT = 4;
 const IMPACT_PRODUCT_REFERENCE_LIMIT = 8;
+const QUALIFIED_ARTIFACT_ID_PATTERN = new RegExp(RELATIONSHIP_ID_PATTERN);
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 const compare = (a, b) => a.localeCompare(b, "en");
 const normalize = (value) => String(value).trim().toLowerCase();
@@ -313,6 +316,363 @@ function buildRelationCounts(edges, selectedIds) {
     }
   }
   return relationCounts;
+}
+
+const SNAPSHOT_SCOPE_OPTION_KEYS = new Set([
+  "roots",
+  "readerDocsDir",
+  "supplementaryRoots",
+  "supplementaryFiles",
+]);
+
+function metadataSnapshotError(code, message, diagnostics = [], extra = {}) {
+  const first = diagnostics[0];
+  const error = new Error(first?.message ?? message);
+  error.code = code;
+  error.diagnostics = diagnostics.map((diagnostic) => ({ ...diagnostic }));
+  Object.assign(error, extra);
+  return error;
+}
+
+function isRecord(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+function ownDataProperties(value, label, allowedKeys) {
+  if (!isRecord(value))
+    throw metadataSnapshotError(
+      "INVALID_QUERY",
+      `${label} must be a plain object.`,
+      [
+        {
+          code: "INVALID_QUERY",
+          field: label,
+          message: `${label} must be a plain object.`,
+        },
+      ],
+    );
+  const properties = Object.getOwnPropertyDescriptors(value);
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key !== "string" || !allowedKeys.has(key))
+      throw metadataSnapshotError(
+        "INVALID_QUERY",
+        `${label} contains an unsupported option '${String(key)}'.`,
+        [
+          {
+            code: "INVALID_QUERY",
+            field: label,
+            message: `${label} contains an unsupported option '${String(key)}'.`,
+          },
+        ],
+      );
+    const descriptor = properties[key];
+    if (!descriptor || !Object.hasOwn(descriptor, "value"))
+      throw metadataSnapshotError(
+        "INVALID_QUERY",
+        `${label}.${key} must be a data property.`,
+        [
+          {
+            code: "INVALID_QUERY",
+            field: `${label}.${key}`,
+            message: `${label}.${key} must be a data property.`,
+          },
+        ],
+      );
+  }
+  return Object.fromEntries(
+    Object.entries(properties).map(([key, descriptor]) => [
+      key,
+      descriptor.value,
+    ]),
+  );
+}
+
+function captureMetadataSnapshotOptions(options) {
+  const values = ownDataProperties(
+    options,
+    "options",
+    new Set(["root", "statuses", "scopeOptions"]),
+  );
+  const root = values.root === undefined ? process.cwd() : values.root;
+  if (typeof root !== "string" || !root.trim())
+    throw metadataSnapshotError(
+      "INVALID_QUERY",
+      "root must be a non-empty path string.",
+      [
+        {
+          code: "INVALID_QUERY",
+          field: "root",
+          message: "root must be a non-empty path string.",
+        },
+      ],
+    );
+
+  const statuses =
+    values.statuses === undefined ? ["current"] : values.statuses;
+  if (
+    !Array.isArray(statuses) ||
+    statuses.length === 0 ||
+    Array.from(statuses).some(
+      (status) =>
+        typeof status !== "string" || !CURRENT_STATUSES.includes(status),
+    )
+  )
+    throw metadataSnapshotError(
+      "INVALID_QUERY",
+      "statuses must be a non-empty list of admitted lifecycle statuses.",
+      [
+        {
+          code: "GRAPH_LIFECYCLE_SELECTION_INVALID",
+          field: "statuses",
+          message: `Lifecycle selection must be a non-empty list of admitted statuses (${CURRENT_STATUSES.join(", ")}).`,
+        },
+      ],
+    );
+  const capturedStatuses = Object.freeze(Array.from(statuses));
+
+  const rawScopeOptions =
+    values.scopeOptions === undefined ? {} : values.scopeOptions;
+  const scopeValues = ownDataProperties(
+    rawScopeOptions,
+    "scopeOptions",
+    SNAPSHOT_SCOPE_OPTION_KEYS,
+  );
+  const capturedScopeOptions = {};
+  for (const [key, value] of Object.entries(scopeValues)) {
+    if (key === "readerDocsDir") {
+      if (typeof value !== "string" || !value.trim())
+        throw metadataSnapshotError(
+          "INVALID_QUERY",
+          "scopeOptions.readerDocsDir must be a non-empty path string.",
+          [
+            {
+              code: "INVALID_QUERY",
+              field: "scopeOptions.readerDocsDir",
+              message:
+                "scopeOptions.readerDocsDir must be a non-empty path string.",
+            },
+          ],
+        );
+      capturedScopeOptions[key] = resolve(value);
+      continue;
+    }
+    if (value === undefined) continue;
+    if (
+      !Array.isArray(value) ||
+      Array.from(value).some(
+        (entry) => typeof entry !== "string" || !entry.trim(),
+      )
+    )
+      throw metadataSnapshotError(
+        "INVALID_QUERY",
+        `scopeOptions.${key} must be an array of non-empty path strings.`,
+        [
+          {
+            code: "INVALID_QUERY",
+            field: `scopeOptions.${key}`,
+            message: `scopeOptions.${key} must be an array of non-empty path strings.`,
+          },
+        ],
+      );
+    capturedScopeOptions[key] = Object.freeze(Array.from(value));
+  }
+
+  return Object.freeze({
+    root: resolve(root),
+    statuses: capturedStatuses,
+    scopeOptions: Object.freeze(capturedScopeOptions),
+  });
+}
+
+function deepFreeze(value) {
+  if (!value || typeof value !== "object" || Object.isFrozen(value))
+    return value;
+  for (const child of Object.values(value)) deepFreeze(child);
+  return Object.freeze(value);
+}
+
+function canonicalMetadataIdentity(id) {
+  if (typeof id !== "string" || !QUALIFIED_ARTIFACT_ID_PATTERN.test(id))
+    throw metadataSnapshotError(
+      "INVALID_QUERY",
+      "id must be a valid local or provider-qualified artifact identity.",
+      [
+        {
+          code: "INVALID_QUERY",
+          field: "id",
+          message:
+            "id must be a valid local or provider-qualified artifact identity.",
+        },
+      ],
+    );
+  return id.includes(":") ? id : `arcshape:${id}`;
+}
+
+function metadataEnvelopeBytes(value) {
+  return Buffer.byteLength(JSON.stringify(value), "utf8");
+}
+
+function makeMetadataLookup(snapshot, metadataById, id, options = {}) {
+  const values = ownDataProperties(
+    options,
+    "lookup options",
+    new Set(["maxBytes"]),
+  );
+  const maxBytes =
+    values.maxBytes === undefined ? DEFAULT_BUDGET : values.maxBytes;
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 1024)
+    throw metadataSnapshotError(
+      "INVALID_QUERY",
+      "maxBytes must be a safe integer of at least 1024.",
+      [
+        {
+          code: "INVALID_QUERY",
+          field: "maxBytes",
+          message: "maxBytes must be a safe integer of at least 1024.",
+        },
+      ],
+    );
+  const identity = canonicalMetadataIdentity(id);
+  const item = metadataById.get(identity);
+  if (!item)
+    throw metadataSnapshotError(
+      "UNKNOWN_ARTIFACT_ID",
+      `Unknown architecture artifact '${identity}'.`,
+      [
+        {
+          code: "UNKNOWN_ARTIFACT_ID",
+          field: "id",
+          identity,
+          message: `Unknown architecture artifact '${identity}'.`,
+        },
+      ],
+    );
+
+  const complete = deepFreeze({
+    kind: "artifact-metadata",
+    freshness: "snapshot-as-of",
+    snapshot,
+    item,
+    omissions: { count: 0, items: [] },
+  });
+  if (metadataEnvelopeBytes(complete) <= maxBytes) return complete;
+
+  const omitted = deepFreeze({
+    kind: "artifact-metadata",
+    freshness: "snapshot-as-of",
+    snapshot,
+    item: null,
+    omissions: {
+      count: 1,
+      items: [{ id: identity, reason: "UNIT_EXCEEDS_BUDGET" }],
+    },
+  });
+  const requiredMinimumBytes = metadataEnvelopeBytes(omitted);
+  if (requiredMinimumBytes > maxBytes)
+    throw metadataSnapshotError(
+      "BUDGET_TOO_SMALL",
+      "The metadata snapshot envelope cannot fit within the requested byte budget.",
+      [
+        {
+          code: "BUDGET_TOO_SMALL",
+          field: "maxBytes",
+          message:
+            "The metadata snapshot envelope cannot fit within the requested byte budget.",
+        },
+      ],
+      { requiredMinimumBytes },
+    );
+  return omitted;
+}
+
+export async function openArchitectureMetadataSnapshot(options = {}) {
+  const captured = captureMetadataSnapshotOptions(options);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const loaded = await loadFreshArchitectureGraph(captured.root, {
+      statuses: captured.statuses,
+      scopeOptions: captured.scopeOptions,
+    });
+    if (!loaded.graph)
+      throw metadataSnapshotError(
+        loaded.diagnostics?.[0]?.code ?? "GRAPH_UNAVAILABLE",
+        "Architecture metadata snapshot could not be loaded.",
+        loaded.diagnostics ?? [],
+      );
+    if (!loaded.scope?.root)
+      throw metadataSnapshotError(
+        "GRAPH_SNAPSHOT_INVALID",
+        "Architecture metadata snapshot has no canonical root.",
+        [
+          {
+            code: "GRAPH_SNAPSHOT_INVALID",
+            field: "scope.root",
+            message: "Architecture metadata snapshot has no canonical root.",
+          },
+        ],
+      );
+
+    const graph = loaded.graph;
+    const snapshot = deepFreeze({
+      root: loaded.scope.root,
+      scopeFingerprint: graph.scopeFingerprint,
+      inventoryFingerprint: graph.inventoryFingerprint,
+      statuses: Array.from(graph.lifecycleSelection.statuses),
+      lifecycleFingerprint: graph.lifecycleSelection.fingerprint,
+      compilerVersion: graph.compilerVersion,
+      contractVersion: graph.contractVersion,
+      freshness: "verified-at-open",
+    });
+    const relationCounts = buildRelationCounts(graph.edges);
+    const metadataById = new Map(
+      graph.nodes.map((node) => [
+        node.id,
+        deepFreeze(structuredClone(nodeMetadata(node, relationCounts))),
+      ]),
+    );
+
+    let verified;
+    try {
+      verified = await verifyArchitectureGraphSnapshot(
+        loaded,
+        loaded.scope.root,
+        captured.scopeOptions,
+      );
+    } catch (error) {
+      if (error.code === "SOURCE_CHANGED" && attempt === 0) continue;
+      throw error;
+    }
+    if (!verified.fresh) {
+      const diagnostics = verified.diagnostics ?? [];
+      const code = diagnostics[0]?.code ?? "GRAPH_SNAPSHOT_INVALID";
+      if (code === "SOURCE_CHANGED" && attempt === 0) continue;
+      throw metadataSnapshotError(
+        code,
+        "Architecture metadata snapshot failed final verification.",
+        diagnostics,
+      );
+    }
+
+    return Object.freeze({
+      snapshot,
+      lookupArtifactMetadata(id, lookupOptions) {
+        return makeMetadataLookup(snapshot, metadataById, id, lookupOptions);
+      },
+    });
+  }
+  throw metadataSnapshotError(
+    "SOURCE_CHANGED",
+    "Architecture sources changed during metadata snapshot preparation; retry after edits settle.",
+    [
+      {
+        code: "SOURCE_CHANGED",
+        field: "source",
+        message:
+          "Architecture sources changed during metadata snapshot preparation; retry after edits settle.",
+      },
+    ],
+  );
 }
 
 function buildAdjacency(graph) {
