@@ -43,6 +43,8 @@ The CLI installs canonical Markdown and optional agent skills into the selected 
 
 ## Typed architecture blocks
 
+The [container view](./VIEW-CLI-CONTAINERS.md) now leads to the [components inside the local application](./VIEW-CLI-COMPONENTS.md). The application and its dispatcher are separate units: the executable application hosts the dispatcher, graph, queries, citations, publisher and upgrades. Their logical composition is independent of file placement and deployment.
+
 The typed records in this section and section 03 describe the implemented CLI boundary and its source/query, citation, reader, and upgrade modules. They are discovered from canonical Markdown by the graph compiler; they do not replace the section narrative or the diagrams above. See [the selected-context runtime scenario](../06-runtime-view/RUN-SELECT-ARCHITECTURE.md) for a bounded query path.
 
 ![ArcShape containers in a project repository](./diagrams/containers.png)

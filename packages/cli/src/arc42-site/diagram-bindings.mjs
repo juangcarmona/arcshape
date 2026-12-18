@@ -1,5 +1,6 @@
 import { dirname, resolve } from "node:path";
 import { parseNativeDiagram } from "./native-diagrams.mjs";
+import { projectViewProfile } from "./publication.mjs";
 
 // A binding is authored by a view and may only name members of that view.
 // Match the source to a diagram already resolved by the reader's safe loader.
@@ -79,6 +80,12 @@ export function resolveDiagramBindings({
           source: node.source,
           fields,
           relations,
+          scopedViews: graph.nodes.flatMap((candidate) => {
+            const profile = projectViewProfile(candidate);
+            return candidate.id !== view.id && profile?.scope === id
+              ? [{ id: candidate.id, title: candidate.title, ...profile }]
+              : [];
+          }),
         };
       }
       bindings.set(path, {

@@ -519,10 +519,11 @@ describe("architecture graph inventory and index", () => {
       expect(diagnostics).toEqual([]);
       expect(graph.nodes).toHaveLength(25);
       expect(graph.edges).toHaveLength(88);
+      // The compiler version also participates in the scope fingerprint.
       expect(
         createHash("sha256").update(JSON.stringify(graph)).digest("hex"),
       ).toBe(
-        "6c75c74632932d3da7c7aec692013f0088617ef14af1063d5f4f5398f909a361",
+        "5e3a165cfb206390dbbfa53e0413978c05c1de35cca8772fb99bbd1bd049a977",
       );
     } finally {
       await rm(root, { recursive: true, force: true });
@@ -576,6 +577,9 @@ describe("architecture graph inventory and index", () => {
       expect(providedReversed.diagnostics).toEqual([]);
 
       const canonicalBytes = JSON.stringify(defaultGraph.graph);
+      expect(defaultGraph.graph.compilerVersion).toBe(
+        expected.expectedCompilerVersion,
+      );
       expect(JSON.stringify(providedReversed.graph)).toBe(canonicalBytes);
       expect(createHash("sha256").update(canonicalBytes).digest("hex")).toBe(
         expected.expectedGraphSha256,
@@ -3706,7 +3710,7 @@ describe("architecture graph inventory and index", () => {
       }).trim();
       const { graph, diagnostics } = await compileArchitectureGraph(root);
       expect(diagnostics).toEqual([]);
-      expect(graph.compilerVersion).toBe("a03-2");
+      expect(graph.compilerVersion).toBe("a03-3");
 
       const scope = await loadProjectScope(root);
       const sourceEntries = new Map();
@@ -3819,7 +3823,7 @@ describe("architecture graph inventory and index", () => {
       await writeFile(cachePath, `${JSON.stringify(cache, null, 2)}\n`);
       const rebuilt = await loadFreshArchitectureGraph(root);
       expect(rebuilt.source).toBe("memory");
-      expect(rebuilt.graph.compilerVersion).toBe("a03-2");
+      expect(rebuilt.graph.compilerVersion).toBe("a03-3");
 
       const malformedRoot = await project();
       try {

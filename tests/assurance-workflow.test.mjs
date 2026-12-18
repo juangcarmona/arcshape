@@ -1,4 +1,7 @@
-import { readFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { load } from "js-yaml";
 import { describe, expect, it } from "vitest";
 
@@ -29,6 +32,82 @@ describe("risk-based assurance workflow", () => {
         name?.includes("pinned passive ZAP"),
       ).run,
     ).toContain("-I -m 1");
+  });
+
+  it("qualifies the same-source walkthrough in Chromium and Firefox before reporting success", () => {
+    const steps = workflow.jobs["end-to-end"].steps;
+    const install = steps.find(({ name }) =>
+      name?.includes("Playwright browsers"),
+    );
+    const preview = steps.find(({ id }) => id === "preview");
+    const main = steps.find(({ id }) => id === "e2e");
+    const firefox = steps.find(({ id }) => id === "firefox");
+    const summary = steps.find(
+      ({ name }) => name === "Write public-safe E2E summary",
+    );
+    expect(install.run).toContain("--with-deps chromium firefox");
+    expect(preview.run).toContain('--source-ref "$GITHUB_SHA"');
+    expect(main.env.ARCSHAPE_PREVIEW_SITE).toContain(
+      "arcshape-walkthrough/site",
+    );
+    expect(firefox.env.ARCSHAPE_PREVIEW_SITE).toBe(
+      main.env.ARCSHAPE_PREVIEW_SITE,
+    );
+    expect(firefox.run).toContain("--browser=firefox");
+    expect(firefox.run).toContain("diagram-entity-walkthrough.playwright.mjs");
+    const artifacts = steps.find(
+      ({ name }) => name === "Retain Playwright reports and traces",
+    );
+    expect(artifacts.with.path).toContain("arcshape-walkthrough/evidence/");
+  });
+
+  it("reports success only when both browser runs succeeded", async () => {
+    const summary = workflow.jobs["end-to-end"].steps.find(
+      ({ name }) => name === "Write public-safe E2E summary",
+    );
+    const script = summary.run
+      .split("\n")
+      .find((line) => line.startsWith("node -e "));
+    const match = /^node -e '([^']+)'$/.exec(script || "");
+    expect(match).not.toBeNull();
+    const dir = await mkdtemp(join(tmpdir(), "arcshape-assurance-"));
+    try {
+      await mkdir(join(dir, "public-e2e-summary"));
+      for (const [main, firefox, result] of [
+        ["success", "success", "success"],
+        ["failure", "success", "failure"],
+        ["success", "failure", "failure"],
+        ["skipped", "success", "failure"],
+        ["success", "skipped", "failure"],
+        ["cancelled", "success", "failure"],
+        ["success", "cancelled", "failure"],
+        ["", "success", "failure"],
+        ["success", "", "failure"],
+      ]) {
+        execFileSync(process.execPath, ["-e", match[1]], {
+          cwd: dir,
+          env: {
+            GITHUB_REPOSITORY: "example/arcshape",
+            GITHUB_RUN_ID: "42",
+            GITHUB_SHA: "fixture-sha",
+            MAIN_RESULT: main,
+            FIREFOX_RESULT: firefox,
+          },
+        });
+        const output = JSON.parse(
+          await readFile(join(dir, "public-e2e-summary/summary.json"), "utf8"),
+        );
+        expect(output).toMatchObject({
+          repository: "example/arcshape",
+          run_id: 42,
+          source_commit: "fixture-sha",
+          result,
+        });
+        expect(Date.parse(output.completed_at)).not.toBeNaN();
+      }
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   it("creates a separate allowlisted summary only after a main branch E2E run", () => {

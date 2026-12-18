@@ -94,7 +94,7 @@ for (const viewport of [
       );
       await native.locator('g[data-node-id="cli"]').click();
       await expect(selector).toHaveValue("cli");
-      await expect(inspector).toContainText("arcshape:BLK-CLI");
+      await expect(inspector).toContainText("arcshape:BLK-CLI-APPLICATION");
       if (evidence)
         await inspector.screenshot({
           path: `${evidence}/${browserName}-${viewport.width}-cli-details.png`,
@@ -105,10 +105,10 @@ for (const viewport of [
         .getByRole("link", { name: "Open in scoped Explorer" })
         .click();
       await expect(page).toHaveURL(
-        /#\/artifact\/arcshape%3ABLK-CLI\?view=arcshape%3AVIEW-CLI-CONTAINERS/,
+        /#\/artifact\/arcshape%3ABLK-CLI-APPLICATION\?view=arcshape%3AVIEW-CLI-CONTAINERS/,
       );
       await expect(page.locator(".explorer-detail")).toContainText(
-        "ArcShape command-line entry point",
+        "arcshape:BLK-CLI-APPLICATION",
       );
       await capture("explorer");
       await page.goBack();
@@ -161,12 +161,217 @@ for (const viewport of [
         .getByRole("link", { name: "Open in scoped Explorer" })
         .click();
       await expect(page.locator(".explorer-detail")).toContainText(
-        "ArcShape command-line entry point",
+        "arcshape:BLK-CLI-APPLICATION",
       );
       await page.getByRole("link", { name: "Return to diagram" }).click();
       await expect(selector).toHaveValue("cli");
     } finally {
       await context.close();
     }
+  });
+  test(`navigate declared C4 levels and perspectives at ${viewport.width}`, async ({
+    browser,
+    browserName,
+  }) => {
+    const context = await browser.newContext({
+      viewport,
+      ...(browserName === "chromium" ? { hasTouch: true } : {}),
+    });
+    const page = await context.newPage();
+    const errors = [];
+    const external = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("request", (request) => {
+      if (
+        /^https?:/.test(request.url()) &&
+        !request.url().startsWith(new URL(base).origin + "/")
+      )
+        external.push(request.url());
+    });
+    const capture = async (name) => {
+      if (evidence)
+        await page.screenshot({
+          path: `${evidence}/${browserName}-${viewport.width}-${name}.png`,
+        });
+    };
+    try {
+      await page.goto(`${base}#/section/03`);
+      const inspector = page.getByRole("region", {
+        name: "Diagram entity inspector",
+      });
+      await inspector.getByRole("combobox").selectOption("arcshape");
+      await expect(inspector).toContainText("arcshape:BLK-ARCSHAPE");
+      await inspector
+        .getByRole("link", { name: "Open in scoped Explorer" })
+        .click();
+      const detail = page.locator(".explorer-detail");
+      await expect(
+        page.getByRole("navigation", { name: "View hierarchy" }),
+      ).toContainText("C4 context");
+      await capture("context-level");
+      await detail
+        .getByRole("link", { name: /Explore container view/ })
+        .click();
+      await expect(page).toHaveURL(/view=arcshape%3AVIEW-CLI-CONTAINERS/);
+      await expect(detail).toContainText("arcshape:BLK-ARCSHAPE");
+      await expect(
+        page.getByRole("navigation", { name: "View hierarchy" }),
+      ).toContainText("ArcShape system context");
+      await capture("container-level");
+      const application = page.locator(
+        '.explorer-node[data-id="arcshape:BLK-CLI-APPLICATION"]',
+      );
+      if (browserName === "chromium") await application.tap();
+      else {
+        await application.focus();
+        await application.press("Enter");
+      }
+      await expect(detail).toContainText("arcshape:BLK-CLI-APPLICATION");
+      await detail
+        .getByRole("link", { name: /Explore component view/ })
+        .click();
+      await expect(page).toHaveURL(/view=arcshape%3AVIEW-CLI-COMPONENTS/);
+      await expect(detail).toContainText("arcshape:BLK-CLI-APPLICATION");
+      await expect(detail).toContainText("outside the active authored view");
+      const trail = page.getByRole("navigation", { name: "View hierarchy" });
+      const expectMapFitted = async () => {
+        await expect
+          .poll(() =>
+            page.locator(".explorer-canvas").evaluate((canvas) => {
+              const bounds = canvas.getBoundingClientRect();
+              return [...canvas.querySelectorAll(".explorer-node rect")].every(
+                (node) => {
+                  const rect = node.getBoundingClientRect();
+                  return (
+                    rect.left >= bounds.left - 1 &&
+                    rect.right <= bounds.right + 1 &&
+                    rect.top >= bounds.top - 1 &&
+                    rect.bottom <= bounds.bottom + 1
+                  );
+                },
+              );
+            }),
+          )
+          .toBe(true);
+      };
+      await expect(trail).toContainText("ArcShape system context");
+      await expect(trail).toContainText("CLI in an adopter repository");
+      await expect(trail).toContainText(
+        "Components inside the CLI application",
+      );
+      await expect(
+        page.locator('.explorer-node[data-id="arcshape:BLK-CLI-APPLICATION"]'),
+      ).toHaveCount(0);
+      await expect(page.locator(".explorer-node")).toHaveCount(6);
+      await expectMapFitted();
+      await expect(detail).not.toContainText("No code view is available");
+      await expect(page.locator(".explorer-map-head")).toContainText(
+        "Inspect the six implementation components",
+      );
+      await capture("component-level");
+      await trail
+        .getByRole("link", { name: "ArcShape system context" })
+        .click();
+      await expect(page).toHaveURL(/view=arcshape%3AVIEW-ARCSHAPE-CONTEXT/);
+      await page.goBack();
+      await expect(page).toHaveURL(/view=arcshape%3AVIEW-CLI-COMPONENTS/);
+      await detail.getByRole("link", { name: /Explore runtime view/ }).click();
+      await expect(page).toHaveURL(/view=arcshape%3AVIEW-QUERY-RUNTIME/);
+      await expect(trail).toContainText("runtime");
+      await expect(trail).not.toContainText("C4");
+      await expectMapFitted();
+      await capture("runtime-perspective");
+      await page.goBack();
+      await expect(page).toHaveURL(/view=arcshape%3AVIEW-CLI-COMPONENTS/);
+      await detail
+        .getByRole("link", { name: /Explore deployment view/ })
+        .click();
+      await expect(page).toHaveURL(/view=arcshape%3AVIEW-CLI-DEPLOYMENT/);
+      await expect(trail).toContainText("deployment");
+      await expect(trail).not.toContainText("C4");
+      await expectMapFitted();
+      await capture("deployment-perspective");
+      await page.goBack();
+      await expect(page).toHaveURL(/view=arcshape%3AVIEW-CLI-COMPONENTS/);
+      const module = page.locator(
+        '.explorer-node[data-id="arcshape:BLK-GRAPH"]',
+      );
+      await module.focus();
+      await module.press("Enter");
+      await expect(detail).toContainText("No code view is available");
+      await capture("missing-code");
+      await detail.getByRole("link", { name: "Return to diagram" }).click();
+      await expect(inspector.getByRole("combobox")).toHaveValue("arcshape");
+      await page.goto(`${base}#/section/05/VIEW-CLI-COMPONENTS`);
+      await page.getByRole("link", { name: "Explore this view" }).click();
+      await expect(
+        page.getByRole("navigation", { name: "View hierarchy" }),
+      ).toContainText("C4 component");
+      await page.goto(
+        `file://${resolve(site, "index.html")}#/section/03?a=dark`,
+      );
+      await inspector.getByRole("combobox").selectOption("arcshape");
+      await inspector
+        .getByRole("link", { name: "Open in scoped Explorer" })
+        .click();
+      await detail
+        .getByRole("link", { name: /Explore container view/ })
+        .click();
+      await page
+        .locator('.explorer-node[data-id="arcshape:BLK-CLI-APPLICATION"]')
+        .click();
+      await detail
+        .getByRole("link", { name: /Explore component view/ })
+        .click();
+      await expect(trail).toContainText("C4 component");
+      await detail.getByRole("link", { name: "Return to diagram" }).click();
+      await expect(inspector.getByRole("combobox")).toHaveValue("arcshape");
+      await expect(page).toHaveURL(/a=dark/);
+      expect(errors).toEqual([]);
+      expect(external).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+  test(`shows an unpublished C4 parent without broadening the view at ${viewport.width}`, async ({
+    page,
+  }) => {
+    await page.route("**/preview/docs/index.html", async (route) => {
+      const response = await route.fetch();
+      const html = await response.text();
+      const body = html.replace(
+        /(<script id="arc42-data" type="application\/json">)([\s\S]*?)(<\/script>)/,
+        (_, open, json, close) => {
+          const data = JSON.parse(json);
+          data.publication.nodes = data.publication.nodes.filter(
+            (node) =>
+              ![
+                "arcshape:VIEW-ARCSHAPE-CONTEXT",
+                "arcshape:VIEW-QUERY-RUNTIME",
+              ].includes(node.id),
+          );
+          return open + JSON.stringify(data).replace(/</g, "\\u003c") + close;
+        },
+      );
+      await route.fulfill({ response, body });
+    });
+    await page.goto(
+      `${base}#/artifact/arcshape%3AVIEW-CLI-COMPONENTS?view=arcshape%3AVIEW-CLI-COMPONENTS`,
+    );
+    const trail = page.getByRole("navigation", { name: "View hierarchy" });
+    await expect(trail).toContainText("VIEW-ARCSHAPE-CONTEXT · not published");
+    await expect(
+      trail.getByRole("link", { name: /VIEW-ARCSHAPE-CONTEXT/ }),
+    ).toHaveCount(0);
+    await expect(page.locator(".explorer-node")).toHaveCount(6);
+    const detail = page.locator(".explorer-detail");
+    await expect(detail).toContainText(
+      "arcshape:VIEW-QUERY-RUNTIME · not published",
+    );
+    await expect(
+      detail
+        .locator(".explorer-view-membership")
+        .getByRole("link", { name: /query runtime/i }),
+    ).toHaveCount(0);
   });
 }

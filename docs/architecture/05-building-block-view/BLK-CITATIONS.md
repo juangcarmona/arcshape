@@ -7,7 +7,7 @@ arc42-section: "05"
 status: current
 schema: arcshape/v1
 responsibility: Keeps repository-owned citation verification separate from explicitly requested optional ProductShape access.
-part-of: BLK-CLI
+part-of: BLK-CLI-APPLICATION
 evidence:
   - path: packages/cli/src/architecture-artifacts/citations/index.mjs
   - path: packages/cli/src/product-provider-v1.mjs

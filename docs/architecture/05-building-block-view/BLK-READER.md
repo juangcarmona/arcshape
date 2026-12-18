@@ -7,7 +7,7 @@ arc42-section: "05"
 status: current
 schema: arcshape/v1
 responsibility: Validates and publishes the selected documentation tree without changing its authored sources.
-part-of: BLK-CLI
+part-of: BLK-CLI-APPLICATION
 evidence:
   - path: packages/cli/src/arc42-site/generate.mjs
   - path: packages/cli/src/arc42-site/publication.mjs

@@ -7,7 +7,7 @@ arc42-section: "05"
 status: current
 schema: arcshape/v1
 responsibility: Selects graph metadata and source units for read-only architecture queries.
-part-of: BLK-CLI
+part-of: BLK-CLI-APPLICATION
 implements-interfaces:
   - IF-ARCH-QUERIES
 evidence:

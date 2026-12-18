@@ -93,7 +93,7 @@ These are the complete v1 kinds. Common fields above apply to every kind. A kind
 | Kind                     | Additional fields                                                                                                                       | Purpose                                                                                                                                           |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `context-definition`     | `category: purpose, capability, quality-goal, domain-term or actor`; exactly one of `definition: text` or `product-ref: {provider, id}` | Small local context citable without ProductShape; a reviewed product-bound context points to one product artifact without copying its definition. |
-| `architecture-view`      | `includes: [artifact-id]`; optional `diagrams`                                                                                          | Selects existing artifacts and can bind native diagram figures to them; never defines included artifacts.                                         |
+| `architecture-view`      | `includes: [artifact-id]`; optional `diagrams`, `view-profile`, `refines`, `related-views`                                                | Selects existing artifacts, binds figures and declares a view's purpose, scope and explicit navigation; never defines included artifacts.            |
 | `stakeholder`            | `concerns: [artifact-id]`                                                                                                               | Person or group with architecture concerns.                                                                                                       |
 | `constraint`             | `statement: text`; optional `applies-to`                                                                                                | Architecture constraint with explicit applicability.                                                                                              |
 | `solution-approach`      | `rationale: text`; optional `motivated-by: [artifact-id]`                                                                               | Chosen architectural strategy.                                                                                                                    |
@@ -122,7 +122,7 @@ An architecture view may declare native architecture-diagram node bindings along
 diagrams:
   - source: ./diagrams/containers.archify.json
     nodes:
-      cli: BLK-CLI
+      cli: BLK-CLI-APPLICATION
       maintainer: STK-MAINTAINER
 ```
 
@@ -133,6 +133,34 @@ Each target identifies an existing artifact. The diagram figure remains a depict
 Publication lifecycle selection still controls available knowledge. A valid target omitted from the selected states is unavailable in that publication; a binding cannot expose its excluded body or silently promote its status. The native selection bridge supplies only local selection; the reader owns canonical resolution, inspection and navigation. Entity and view source attribution remain visible. Canonical bodies keep their existing on-demand loader.
 
 Existing documents need no migration. Update the package before opting into this field: older closed-schema tool versions may reject it. Package updates and guarded adoption upgrades do not invent mappings or rewrite diagrams. The same source retains its ordinary PNG/SVG and static reader representations.
+
+## Optional view profiles and navigation
+
+A view can declare a small profile without changing the existing `includes` membership:
+
+```yaml
+view-profile:
+  purpose: Open the tooling boundary to identify its executable application.
+  perspective: static
+  scope: BLK-ARCSHAPE
+  c4-level: container
+refines: VIEW-ARCSHAPE-CONTEXT
+related-views:
+  - VIEW-QUERY-RUNTIME
+  - VIEW-CLI-DEPLOYMENT
+```
+
+The strict `view-profile` object requires a nonblank purpose of at most 240 characters, a `static`, `runtime` or `deployment` perspective and a resolvable local scope. An optional C4 level is `context`, `container`, `component` or `code`, applies only to a static perspective and requires a building-block scope. Other perspectives may scope any non-view architecture unit. Legacy views without profiles remain valid.
+
+`refines` is one authored parent view, with derived inverse `refined-by`. Both views must declare static C4 profiles and adjacent levels. Context and container views share the software-system scope. A component or code refinement scopes a declared member of its parent view and requires an explicit `part-of` chain to the parent's scope. The declared levels establish C4 intent; composition only checks their consistency and does not infer a view or level. Missing, wrong-kind, self, cyclic or incompatible references receive located diagnostics.
+
+`related-views` records optional directional associations with derived inverse `related-view-from`; runtime and deployment associations do not become C4 refinements. Aliases of the same qualified target are duplicates. A nested profile scope emits the authored `view-scope` edge and inverse `scoped-views`, retaining the field `view-profile.scope` and its source location. These are shared graph relationships, available to existing bounded queries and impact traversal.
+
+The reader derives higher-level breadcrumbs and further-view links from these declarations. It keeps a selected enclosing scope available in details without injecting that scope into a child view's member map. Missing levels and unpublished parents or related views remain explicit. Navigation preserves the source diagram, appearance and browser history; geometric pan/zoom stays independent of the declared level. Profiles do not fetch all narrative bodies or call an optional provider.
+
+The graph compiler advances its semantic version for the new edges, invalidating incompatible derived caches. Updating the package precedes authoring these optional fields; no package update or adoption upgrade invents semantic profiles or changes diagram source assets.
+
+The level/scope terminology follows the [C4 system-context](https://c4model.com/diagrams/system-context), [container](https://c4model.com/diagrams/container) and [component](https://c4model.com/diagrams/component) guidance, published under CC BY 4.0. These Markdown fields are ArcShape's adaptation; no external C4 authoring language is required.
 
 ## Relationship registry
 
@@ -157,6 +185,9 @@ One field on one source is the authored owner of each relationship. Reverse navi
 | `uses-scenario`             | quality-scenario → runtime-scenario                                        | 0..*               | Quality scenario owns behavior reference; inverse `used-by-quality-scenario` is derived.                                                                                                                                      |
 | `affects`                   | risk, technical-debt → architecture unit                                   | 1..*               | Risk/debt owns affected scope; inverse `affected-by-risk` is derived.                                                                                                                                                         |
 | `includes`                  | architecture-view → architecture unit                                      | 0..*               | View owns selection; inverse `included-in-view` is derived.                                                                                                                                                                   |
+| `view-scope`                | architecture-view → non-view architecture unit                            | 1 when profiled    | Authored in `view-profile.scope`; inverse `scoped-views` is derived. C4 scopes are building blocks. |
+| `refines`                   | architecture-view → architecture-view                                     | 0..1               | Child owns its adjacent C4 parent; inverse `refined-by` is derived; self references and cycles are invalid. |
+| `related-views`             | architecture-view → architecture-view                                     | 0..*               | Source owns directional association; inverse `related-view-from` is derived; this is not decomposition. |
 | `external-ref`              | technical-term → provider-qualified product term                           | 0..1               | Local term owns explicit binding; product authority remains with the provider.                                                                                                                                                |
 | `product-ref`               | context-definition → provider-qualified product artifact                   | 0..1               | Context owns the explicit binding; the external edge preserves provider and ID, has no external-owned inverse, and does not check or import the product artifact.                                                             |
 

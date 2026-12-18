@@ -6,6 +6,8 @@ description: The system boundary, its users, and its external interfaces.
 
 # 3. System scope and context
 
+The [system context view](./VIEW-ARCSHAPE-CONTEXT.md) connects this section to the declared container and component refinements. Open its Explorer action or select the system in the existing diagram to start the same traceable path.
+
 ## Business context
 
 The maintainer owns the repository and decides which documentation changes to accept. ArcShape runs locally in that repository: it creates the Markdown workspace, records evidence-session state, validates the documents, and renders the reader. A selected agent provider may use installed skills to inspect evidence and draft changes, but the provider is an external host rather than an ArcShape service. Readers consume the Markdown directly or use the generated static site. Optional sync commands publish to destinations chosen by the maintainer.

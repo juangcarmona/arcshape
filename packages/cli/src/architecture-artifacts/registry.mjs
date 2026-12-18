@@ -5,7 +5,10 @@ export const ARTIFACT_TYPES = Object.freeze({
     required: ["category"],
     optional: ["definition", "product-ref"],
   },
-  "architecture-view": { required: ["includes"], optional: ["diagrams"] },
+  "architecture-view": {
+    required: ["includes"],
+    optional: ["diagrams", "view-profile", "refines", "related-views"],
+  },
   stakeholder: { required: ["concerns"] },
   constraint: { required: ["statement"], optional: ["applies-to"] },
   "solution-approach": { required: ["rationale"], optional: ["motivated-by"] },
@@ -104,6 +107,21 @@ export const FIELD_SCHEMAS = Object.freeze({
   definition: { type: "string", minLength: 1 },
   "product-ref": { $ref: "#/$defs/providerRef" },
   includes: { $ref: "#/$defs/idList" },
+  "view-profile": {
+    type: "object",
+    required: ["purpose", "perspective", "scope"],
+    additionalProperties: false,
+    properties: {
+      purpose: { type: "string", minLength: 1, maxLength: 240, pattern: "\\S" },
+      perspective: { enum: ["static", "runtime", "deployment"] },
+      scope: { $ref: "#/$defs/id" },
+      "c4-level": { enum: ["context", "container", "component", "code"] },
+    },
+    if: { required: ["c4-level"] },
+    then: { properties: { perspective: { const: "static" } } },
+  },
+  refines: { $ref: "#/$defs/id" },
+  "related-views": { $ref: "#/$defs/idList" },
   diagrams: {
     type: "array",
     minItems: 1,
@@ -285,6 +303,27 @@ export const RELATIONSHIPS = Object.freeze({
     targets: ["*"],
     cardinality: "0..*",
     inverse: "included-in-view",
+  },
+  "view-scope": {
+    sources: ["architecture-view"],
+    targets: Object.keys(ARTIFACT_TYPES).filter(
+      (type) => type !== "architecture-view",
+    ),
+    cardinality: "1",
+    inverse: "scoped-views",
+  },
+  refines: {
+    sources: ["architecture-view"],
+    targets: ["architecture-view"],
+    cardinality: "0..1",
+    inverse: "refined-by",
+    acyclic: true,
+  },
+  "related-views": {
+    sources: ["architecture-view"],
+    targets: ["architecture-view"],
+    cardinality: "0..*",
+    inverse: "related-view-from",
   },
   "external-ref": {
     sources: ["technical-term"],

@@ -657,7 +657,7 @@ export function validateRelationship(
     }
     if (
       artifactIdentity(source?.id) === referenceIdentity(targetId) &&
-      ["part-of", "supersedes"].includes(relation)
+      ["part-of", "supersedes", "refines", "related-views"].includes(relation)
     )
       diagnostics.push(
         diagnostic(
@@ -720,7 +720,7 @@ export function validateRelationships(artifacts) {
       byId.set(`arcshape:${artifact.id}`, artifact);
     }
   }
-  const edges = { "part-of": [], supersedes: [] };
+  const edges = { "part-of": [], supersedes: [], refines: [] };
   const relationFields = [
     "part-of",
     "owner",
@@ -731,6 +731,8 @@ export function validateRelationships(artifacts) {
     "uses-scenario",
     "affects",
     "includes",
+    "refines",
+    "related-views",
     "applies-to",
     "decides-for",
     "uses-interfaces",
@@ -746,11 +748,98 @@ export function validateRelationships(artifacts) {
     "uses-scenario",
     "affects",
     "includes",
+    "related-views",
     "applies-to",
     "decides-for",
     "uses-interfaces",
   ]);
   for (const artifact of artifacts) {
+    const profile = artifact["view-profile"];
+    if (
+      artifact.type === "architecture-view" &&
+      profile &&
+      (typeof profile.purpose !== "string" || !profile.purpose.trim())
+    )
+      diagnostics.push(
+        diagnostic(
+          "VIEW_PURPOSE_INVALID",
+          artifact.file,
+          "view-profile.purpose",
+          "View purpose must be non-empty text.",
+        ),
+      );
+    if (artifact.type === "architecture-view" && profile?.scope) {
+      diagnostics.push(
+        ...validateRelationship(artifact, "view-scope", profile.scope, {
+          file: artifact.file,
+          field: "view-profile.scope",
+          artifactById: byId,
+        }),
+      );
+      const scope = resolveRef(profile.scope, byId);
+      if (
+        scope &&
+        (scope.type === "architecture-view" ||
+          (profile["c4-level"] && scope.type !== "building-block"))
+      )
+        diagnostics.push(
+          diagnostic(
+            "VIEW_SCOPE_KIND_INVALID",
+            artifact.file,
+            "view-profile.scope",
+            "A C4 scope must be a building block; other view scopes must be non-view architecture artifacts.",
+          ),
+        );
+    }
+    if (artifact.type === "architecture-view" && artifact.refines) {
+      const parent = resolveRef(artifact.refines, byId);
+      const parentProfile = parent?.["view-profile"];
+      const level = profile?.["c4-level"];
+      const parentLevel = parentProfile?.["c4-level"];
+      if (level || parentLevel) {
+        const levels = ["context", "container", "component", "code"];
+        const childScope = resolveRef(profile?.scope, byId);
+        const sameScope =
+          profile?.scope &&
+          referenceIdentity(profile.scope) ===
+            referenceIdentity(parentProfile?.scope);
+        const scopeInParent =
+          Array.isArray(parent?.includes) &&
+          parent.includes.some(
+            (id) => referenceIdentity(id) === referenceIdentity(profile?.scope),
+          );
+        const compatibleScope =
+          parentLevel === "context"
+            ? sameScope
+            : scopeInParent &&
+              childScope &&
+              isAncestor(parentProfile?.scope, childScope, byId);
+        if (
+          profile?.perspective !== "static" ||
+          parentProfile?.perspective !== "static" ||
+          !levels.includes(level) ||
+          !levels.includes(parentLevel) ||
+          levels.indexOf(level) !== levels.indexOf(parentLevel) + 1 ||
+          !compatibleScope
+        )
+          diagnostics.push(
+            diagnostic(
+              "C4_REFINEMENT_INVALID",
+              artifact.file,
+              "refines",
+              "C4 refinement requires adjacent static levels and an explicitly composed scope in the parent view.",
+            ),
+          );
+      } else
+        diagnostics.push(
+          diagnostic(
+            "VIEW_REFINEMENT_INVALID",
+            artifact.file,
+            "refines",
+            "Refinement requires adjacent static C4 views.",
+          ),
+        );
+    }
     for (const relation of relationFields) {
       if (artifact[relation] === undefined) continue;
       if (
@@ -771,6 +860,20 @@ export function validateRelationships(artifacts) {
         );
         continue;
       }
+      if (
+        relation === "related-views" &&
+        Array.isArray(artifact[relation]) &&
+        new Set(artifact[relation].map(referenceIdentity)).size !==
+          artifact[relation].length
+      )
+        diagnostics.push(
+          diagnostic(
+            "VIEW_REFERENCE_DUPLICATE",
+            artifact.file,
+            relation,
+            "Related views must name distinct artifacts.",
+          ),
+        );
       const values = Array.isArray(artifact[relation])
         ? artifact[relation]
         : [artifact[relation]];
@@ -948,7 +1051,9 @@ export function validateRelationships(artifacts) {
             diagnostic(
               relation === "part-of"
                 ? "COMPOSITION_CYCLE"
-                : "ADR_SUPERSESSION_CYCLE",
+                : relation === "refines"
+                  ? "VIEW_REFINEMENT_CYCLE"
+                  : "ADR_SUPERSESSION_CYCLE",
               edge.file,
               edge.field,
               `Cycle detected in '${relation}' relationships.`,

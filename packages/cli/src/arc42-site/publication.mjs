@@ -71,6 +71,20 @@ export function sourceUnitKey(source) {
   return createHash("sha256").update(String(source)).digest("hex").slice(0, 24);
 }
 
+export function projectViewProfile(node) {
+  const profile =
+    node.type === "architecture-view" && node.metadata?.["view-profile"];
+  if (!profile) return undefined;
+  return {
+    purpose: profile.purpose,
+    perspective: profile.perspective,
+    scope: profile.scope.includes(":")
+      ? profile.scope
+      : `arcshape:${profile.scope}`,
+    ...(profile["c4-level"] ? { c4Level: profile["c4-level"] } : {}),
+  };
+}
+
 /**
  * Select rendered units only when the shared source inventory grants the
  * architecture role. Typed source units must also belong to the selected
@@ -236,6 +250,9 @@ export function createArchitecturePublication({
       sourceDigest: node.sourceDigest,
       tags: Array.isArray(node.metadata?.tags) ? node.metadata.tags : [],
       applicability: node.applicability,
+      ...(projectViewProfile(node)
+        ? { viewProfile: projectViewProfile(node) }
+        : {}),
       unitKey: unitBySource.has(node.source)
         ? sourceUnitKey(node.source)
         : null,

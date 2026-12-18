@@ -108,6 +108,59 @@
     "includes": {
       "$ref": "#/$defs/idList"
     },
+    "view-profile": {
+      "type": "object",
+      "required": [
+        "purpose",
+        "perspective",
+        "scope"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "\\S"
+        },
+        "perspective": {
+          "enum": [
+            "static",
+            "runtime",
+            "deployment"
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/id"
+        },
+        "c4-level": {
+          "enum": [
+            "context",
+            "container",
+            "component",
+            "code"
+          ]
+        }
+      },
+      "if": {
+        "required": [
+          "c4-level"
+        ]
+      },
+      "then": {
+        "properties": {
+          "perspective": {
+            "const": "static"
+          }
+        }
+      }
+    },
+    "refines": {
+      "$ref": "#/$defs/id"
+    },
+    "related-views": {
+      "$ref": "#/$defs/idList"
+    },
     "diagrams": {
       "type": "array",
       "minItems": 1,
@@ -286,6 +339,21 @@
             {
               "required": [
                 "diagrams"
+              ]
+            },
+            {
+              "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
               ]
             },
             {
@@ -656,6 +724,21 @@
             },
             {
               "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
+              ]
+            },
+            {
+              "required": [
                 "statement"
               ]
             },
@@ -839,6 +922,21 @@
             },
             {
               "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -1017,6 +1115,21 @@
             },
             {
               "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -1187,6 +1300,21 @@
             {
               "required": [
                 "diagrams"
+              ]
+            },
+            {
+              "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
               ]
             },
             {
@@ -1374,6 +1502,21 @@
             },
             {
               "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -1544,6 +1687,21 @@
             {
               "required": [
                 "diagrams"
+              ]
+            },
+            {
+              "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
               ]
             },
             {
@@ -1728,6 +1886,21 @@
             },
             {
               "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -1895,6 +2068,21 @@
             {
               "required": [
                 "diagrams"
+              ]
+            },
+            {
+              "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
               ]
             },
             {
@@ -2073,6 +2261,21 @@
             {
               "required": [
                 "diagrams"
+              ]
+            },
+            {
+              "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
               ]
             },
             {
@@ -2260,6 +2463,21 @@
             },
             {
               "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -2440,6 +2658,21 @@
             },
             {
               "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -2609,6 +2842,21 @@
             {
               "required": [
                 "diagrams"
+              ]
+            },
+            {
+              "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
               ]
             },
             {
@@ -2791,6 +3039,21 @@
             },
             {
               "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -2961,6 +3224,21 @@
             },
             {
               "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
+              ]
+            },
+            {
+              "required": [
                 "statement"
               ]
             },
@@ -3126,6 +3404,21 @@
             {
               "required": [
                 "diagrams"
+              ]
+            },
+            {
+              "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
               ]
             },
             {
@@ -3309,6 +3602,21 @@
             },
             {
               "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -3478,6 +3786,21 @@
             {
               "required": [
                 "diagrams"
+              ]
+            },
+            {
+              "required": [
+                "view-profile"
+              ]
+            },
+            {
+              "required": [
+                "refines"
+              ]
+            },
+            {
+              "required": [
+                "related-views"
               ]
             },
             {

@@ -523,6 +523,9 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-map-head.is-authored .explorer-view-details { grid-row:2; justify-self:start; }
 .explorer-map-head.is-authored .detail-note { grid-row:3; margin:.1rem 0 0; }
 .explorer-map-head.is-authored .explorer-reset { grid-column:2; grid-row:1; }
+.explorer-map-head.is-authored .view-trail { grid-column:1 / -1; }
+.view-trail { font-size:.75rem; color:var(--muted); }
+.view-trail a { color:var(--accent); }
 .explorer-map-head h2 { margin:0; font-size:.95rem; }
 .explorer-count { color:var(--muted); font-size:.72rem; }
 .explorer-expand { min-height:2rem; padding:.2rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); cursor:pointer; }
@@ -902,6 +905,15 @@ const script = String.raw`
       renderBreadcrumbs(article, owner, document);
     }
     if (description) article.appendChild(el('p', 'doc-desc', description));
+    if (document && PUBLICATION_INDEX) {
+      var sourceView = PUBLICATION_INDEX.nodes.find(function (node) { return node.source === document.source && node.type === 'architecture-view'; });
+      if (sourceView) {
+        var exploreView = doc.createElement('a');
+        exploreView.href = profileRoute(sourceView.id, sourceView.id);
+        exploreView.textContent = 'Explore this view';
+        article.appendChild(exploreView);
+      }
+    }
     var body = el('div', 'doc-body');
     body.innerHTML = html; /* generator-escaped markdown output only */
     article.appendChild(body);
@@ -1038,6 +1050,103 @@ const script = String.raw`
       /^#\/section\/\d{2}(?:\/[A-Za-z0-9_%./-]+)?\?diagram=[a-f0-9]{20}&node=[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value);
   }
 
+  function profileRoute(id, viewId) {
+    var current = new URLSearchParams(location.hash.split('?')[1] || '');
+    var query = new URLSearchParams();
+    if (viewId) query.set('view', viewId);
+    var origin = current.get('from');
+    if (validDiagramOrigin(origin)) query.set('from', origin);
+    if (['light', 'dark'].indexOf(current.get('a')) >= 0) query.set('a', current.get('a'));
+    var suffix = query.toString();
+    return artifactRoute(id) + (suffix ? '?' + suffix : '');
+  }
+
+  function profileLink(id, viewId, label) {
+    var link = doc.createElement('a');
+    link.href = profileRoute(id, viewId);
+    link.textContent = label;
+    return link;
+  }
+
+  function incidentViewEdges(id) {
+    return (PUBLICATION_INDEX.incidentEdgeIndexesByNode.get(id) || []).map(function (index) { return PUBLICATION_INDEX.edges[index]; });
+  }
+
+  function appendViewProfile(host, view) {
+    if (!view || !view.viewProfile) return;
+    var profile = view.viewProfile;
+    var section = el('section', 'explorer-view-membership');
+    section.appendChild(el('h3', null, 'Declared view'));
+    section.appendChild(el('p', null, profile.purpose));
+    section.appendChild(el('p', 'detail-note', 'Perspective: ' + profile.perspective + (profile.c4Level ? ' · C4 ' + profile.c4Level : '')));
+    var scope = PUBLICATION_INDEX.nodeById.get(profile.scope);
+    var scopeLine = el('p'); scopeLine.appendChild(doc.createTextNode('Scope: '));
+    if (scope) scopeLine.appendChild(profileLink(scope.id, view.id, scope.title));
+    else scopeLine.appendChild(doc.createTextNode(profile.scope + ' · not published'));
+    section.appendChild(scopeLine);
+    var links = incidentViewEdges(view.id).filter(function (edge) {
+      return edge.from === view.id && ['refines', 'refined-by', 'related-views', 'related-view-from'].indexOf(edge.relation) >= 0;
+    });
+    if (links.length) {
+      var list = el('ul');
+      links.forEach(function (edge) {
+        var target = PUBLICATION_INDEX.nodeById.get(edge.to);
+        var item = el('li'); item.appendChild(doc.createTextNode(edge.relation + ': '));
+        if (target) item.appendChild(profileLink(target.id, target.id, target.title));
+        else item.appendChild(doc.createTextNode(edge.to + ' · not published'));
+        list.appendChild(item);
+      });
+      section.appendChild(list);
+    }
+    host.appendChild(section);
+  }
+
+  function appendViewTrail(host, view) {
+    if (!view.viewProfile) return;
+    var trail = [];
+    var seen = new Set();
+    var current = view;
+    while (current && !seen.has(current.id)) {
+      seen.add(current.id);
+      trail.unshift({ id: current.id, title: current.title });
+      var parent = incidentViewEdges(current.id).find(function (edge) { return edge.from === current.id && edge.authored && edge.relation === 'refines'; });
+      if (!parent) break;
+      current = PUBLICATION_INDEX.nodeById.get(parent.to);
+      if (!current) trail.unshift({ id: parent.to, title: parent.to + ' · not published', unavailable: true });
+    }
+    var nav = el('nav', 'view-trail'); nav.setAttribute('aria-label', 'View hierarchy');
+    trail.forEach(function (item, index) {
+      if (index) nav.appendChild(doc.createTextNode(' › '));
+      if (index === trail.length - 1 || item.unavailable) nav.appendChild(el('span', null, item.title));
+      else nav.appendChild(profileLink(item.id, item.id, item.title));
+    });
+    nav.appendChild(doc.createTextNode(' · ' + view.viewProfile.perspective + (view.viewProfile.c4Level ? ' · C4 ' + view.viewProfile.c4Level : '')));
+    var scope = PUBLICATION_INDEX.nodeById.get(view.viewProfile.scope);
+    nav.appendChild(doc.createTextNode(' · Scope: '));
+    if (scope) nav.appendChild(profileLink(scope.id, view.id, scope.title));
+    else nav.appendChild(doc.createTextNode(view.viewProfile.scope + ' · not published'));
+    host.appendChild(nav);
+  }
+
+  function appendScopedViews(host, selected, activeView) {
+    var views = incidentViewEdges(selected.id).filter(function (edge) { return edge.from === selected.id && edge.relation === 'scoped-views'; }).map(function (edge) { return PUBLICATION_INDEX.nodeById.get(edge.to); }).filter(function (node) { return node && node.viewProfile && (!activeView || node.id !== activeView.id); });
+    var isComponentMember = activeView && incidentViewEdges(activeView.id).some(function (edge) {
+      return edge.from === activeView.id && edge.to === selected.id && edge.authored && edge.relation === 'includes';
+    });
+    if (isComponentMember && activeView.viewProfile && activeView.viewProfile.c4Level === 'component' && selected.type === 'building-block' && !views.some(function (view) { return view.viewProfile.c4Level === 'code'; }))
+      host.appendChild(el('p', 'detail-note', 'No code view is available for this scope in this publication.'));
+    if (!views.length) return;
+    var section = el('section', 'explorer-view-membership');
+    section.appendChild(el('h3', null, 'Views of this scope'));
+    var list = el('ul');
+    views.forEach(function (view) {
+      var item = el('li');
+      item.appendChild(profileLink(selected.id, view.id, 'Explore ' + (view.viewProfile.c4Level || view.viewProfile.perspective) + ' view: ' + view.title));
+      list.appendChild(item);
+    });
+    section.appendChild(list); host.appendChild(section);
+  }
+
   function explorerHash(selectedId, state) {
     var params = new URLSearchParams();
     if (state.q) params.set('q', state.q);
@@ -1157,6 +1266,15 @@ const script = String.raw`
       else history.replaceState(null, '', location.pathname + location.search + hash);
     };
     var camera = explorerCameraPreference || { scale: 1, x: 0, y: 0, fitScale: 1, initialized: false, basis: null };
+    var cameraScope = state.viewId || '';
+    if (camera.scopeKey !== cameraScope) {
+      camera.scopeKey = cameraScope;
+      if (camera.profileScope || (activeView && activeView.viewProfile)) {
+        camera.initialized = false;
+        camera.basis = null;
+      }
+    }
+    camera.profileScope = !!(activeView && activeView.viewProfile);
     explorerCameraPreference = camera;
     var svg = null; var canvas = null; var cameraLayer = null; var zoomReadout = null;
     var cameraPointers = new Map(); var cameraGesture = null; var suppressNodeClickUntil = 0;
@@ -1423,13 +1541,14 @@ const script = String.raw`
       mapHead.appendChild(el('h2', null, activeView ? activeView.title : state.viewId ? 'Unavailable authored view' : state.section ? 'Section ' + state.section + ' neighborhood' : 'Typed architecture relationships'));
       if (activeView) {
         var viewDetailLink = doc.createElement('a'); viewDetailLink.className = 'explorer-view-details'; viewDetailLink.href = explorerHash(activeView.id, state); viewDetailLink.textContent = 'View purpose, scope and source'; mapHead.appendChild(viewDetailLink);
+        appendViewTrail(mapHead, activeView);
         var presentationNotes = {
           overview: 'Membership is authored by this view. The overview keeps a calm grid; relationships appear only in an explicitly selected perspective.',
           focus: 'Membership is authored by this view. Focus centers a selected member when it is visible; position does not imply a relationship.',
           columns: 'Membership is authored by this view. Columns group the same members by artifact kind; position is for browsing.',
         };
         var relationNote = state.relationLens === 'none' ? '' : ' The selected relationship perspective shows only published member-to-member tuples with their direction and provenance.';
-        mapHead.appendChild(el('p', 'detail-note', presentationNotes[state.presentation] + relationNote));
+        mapHead.appendChild(el('p', 'detail-note', activeView.viewProfile ? activeView.viewProfile.purpose : presentationNotes[state.presentation] + relationNote));
       }
       var expansion = doc.createElement('button'); expansion.type = 'button'; expansion.className = 'explorer-expand'; expansion.disabled = !selectedId || !!activeView || !!state.viewId; expansion.hidden = !!activeView || !!state.viewId; expansion.textContent = selectedId ? (state.expanded ? 'Show one hop' : 'Expand neighborhood') : 'Select a node to expand';
       expansion.addEventListener('click', function () { state.expanded = !state.expanded; writeState(selectedId, false); render('.explorer-expand'); });
@@ -2396,7 +2515,7 @@ const script = String.raw`
         var breadcrumb = el('nav', 'breadcrumbs'); breadcrumb.setAttribute('aria-label', 'Breadcrumb');
         var crumbList = el('ol');
         var overviewCrumb = el('li'); var overviewLink = doc.createElement('a'); overviewLink.href = '#/'; overviewLink.textContent = 'Overview'; overviewCrumb.appendChild(overviewLink); crumbList.appendChild(overviewCrumb);
-        var explorerCrumb = el('li'); var explorerLink = doc.createElement('a'); explorerLink.href = explorerHash(null, state); explorerLink.textContent = 'Artifacts'; explorerCrumb.appendChild(explorerLink); crumbList.appendChild(explorerCrumb);
+        var explorerCrumb = el('li'); var explorerLink = doc.createElement('a'); explorerLink.href = explorerHash(null, state); explorerLink.textContent = 'Explorer'; explorerCrumb.appendChild(explorerLink); crumbList.appendChild(explorerCrumb);
         var currentCrumb = el('li'); currentCrumb.setAttribute('aria-current', 'page'); currentCrumb.appendChild(el('span', null, selected.title)); crumbList.appendChild(currentCrumb); breadcrumb.appendChild(crumbList); detail.appendChild(breadcrumb);
         detail.appendChild(el('h2', 'detail-title', selected.title));
         detail.appendChild(el('p', 'detail-id', selected.id));
@@ -2413,6 +2532,8 @@ const script = String.raw`
         var meta = el('dl');
         [[ 'Kind', typeLabel(selected.type) ], [ 'Authored lifecycle', selected.status || 'unrecorded' ], [ 'Section', selected.section || 'unclassified' ], [ 'Source', unit ? unit.source : selected.source ], [ 'Source digest', unit && unit.digest ? unit.digest.slice(0, 20) + '…' : 'not published' ], [ 'As-of revision', publication.provenance && publication.provenance.sourceRevision || 'not recorded' ]].forEach(function (row) { meta.appendChild(el('dt', null, row[0])); meta.appendChild(el('dd', null, row[1])); });
         detail.appendChild(meta);
+        appendViewProfile(detail, selected);
+        appendScopedViews(detail, selected, activeView);
         if (activeView && selectedId === activeView.id) {
           var membershipSection = el('section', 'explorer-view-membership');
           membershipSection.appendChild(el('h3', null, 'Authored view membership'));
@@ -2525,7 +2646,10 @@ const script = String.raw`
       updateCameraViewBox();
       if (!camera.initialized) {
         cameraBasisCaptureEnabled = true;
-        fitReadableDefaultCamera();
+        if (activeView && activeView.viewProfile) {
+          fitVisibleCamera();
+          camera.initialized = true;
+        } else fitReadableDefaultCamera();
       } else {
         if (cameraBasisToRestore) {
           var currentSize = viewSize(); var currentMatrix = svg.getScreenCTM();
@@ -3148,7 +3272,7 @@ export function buildSnapshotHtml({
     `<h1><a class="brand-home" href="https://arcshape.dev" target="_blank" rel="noopener noreferrer" aria-label="ArcShape public site">${brandMark}<span class="brand-title">ArcShape</span></a></h1>`,
     `<span class="project-context" title="${esc(stackName)} · arc42">${esc(stackName)} · arc42</span>`,
     revisionShort,
-    `<nav class="primary-nav" aria-label="Primary navigation"><a href="#/" data-route="#/">Overview</a>${publication?.nodes?.length ? ' <a href="#/explorer" data-route="#/explorer">Artifacts</a>' : ""}</nav>`,
+    `<nav class="primary-nav" aria-label="Primary navigation"><a href="#/" data-route="#/">Overview</a>${publication?.nodes?.length ? ' <a href="#/explorer" data-route="#/explorer">Explorer</a>' : ""}</nav>`,
     '<span class="spacer"></span>',
     '<div class="appearance" role="group" aria-label="Appearance">',
     '  <button type="button" data-appearance-set="auto" aria-pressed="true">Auto</button>',
