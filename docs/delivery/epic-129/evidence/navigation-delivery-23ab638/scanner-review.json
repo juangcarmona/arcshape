@@ -1,0 +1,15 @@
+{
+  "kind": "review of exact unverified digest false positive; no broad scanner exclusion",
+  "scanner": "ghcr.io/trufflesecurity/trufflehog:3.99.2",
+  "originalHead": "ed363248d65684c94d25e7fb0b44fd69c8b05f18",
+  "originalIntroduction": "d5fb9963ee4fb575eb247ffb92fe440f81fca25c",
+  "correctedIntroduction": "1876ce86d0a6ba1cba440898d2982bfd6db42e32",
+  "path": "docs/delivery/epic-129/evidence/navigation-diagnostic-22b4f1/series.json",
+  "line": 8,
+  "detector": "ProtocolsIO",
+  "verified": false,
+  "seriesFileSha256": "79595b06f53a88b89c593db867663dfc2ed1cc7f32fec61faba6d1b662c475c6",
+  "digestRole": "protocolSha256 equals already-reviewed browser outcome protocolSha256; immutable historical/current file bytes checked by classifier",
+  "rawReportPath": "/home/juan/.cache/arcshape-171-delivery-checks/findings.jsonl",
+  "rawReportSha256": "2edf1bd27d8a1fa7d3269bc4029aabdc02345b1738c3f9cf179d3592e6051180"
+}
