@@ -14,11 +14,18 @@
  *
  * Default output: <docsDir>/../arc42-snapshot.html  (sibling of the docs folder)
  */
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  readFile,
+  readdir,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { createHash } from "node:crypto";
-import { resolve, join, dirname, relative, sep } from "node:path";
+import { createHash, randomUUID } from "node:crypto";
+import { resolve, join, dirname, relative, sep, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadDocs, Diagnostic } from "./loadDocs.mjs";
 import {
@@ -63,6 +70,43 @@ const generatedMarker =
 const PRODUCT_PUBLICATION_REFERENCE_LIMIT = 20;
 const PRODUCT_PUBLICATION_CONSUMER_LIMIT = 20;
 const PRODUCT_PUBLICATION_DIAGNOSTIC_LIMIT = 5;
+
+async function writeSnapshotAtomically(outFile, html) {
+  const temporary = join(
+    dirname(outFile),
+    `.${basename(outFile)}.arcshape-${randomUUID()}.tmp`,
+  );
+  try {
+    await writeFile(temporary, html, { encoding: "utf8", flag: "wx" });
+  } catch (error) {
+    // An exclusive-create collision belongs to the existing file, not us.
+    if (error.code === "EEXIST") throw error;
+    try {
+      await rm(temporary, { force: true });
+    } catch (cleanupError) {
+      throw new AggregateError(
+        [error, cleanupError],
+        "Snapshot publication failed and its temporary file could not be removed.",
+        { cause: error },
+      );
+    }
+    throw error;
+  }
+  try {
+    await rename(temporary, outFile);
+  } catch (error) {
+    try {
+      await rm(temporary, { force: true });
+    } catch (cleanupError) {
+      throw new AggregateError(
+        [error, cleanupError],
+        "Snapshot publication failed and its temporary file could not be removed.",
+        { cause: error },
+      );
+    }
+    throw error;
+  }
+}
 
 function usage(code = 1) {
   process.stdout.write(
@@ -978,7 +1022,7 @@ async function main(attempt = 0) {
     if (error instanceof Diagnostic) throw error;
     if (error.code !== "ENOENT") throw error;
   }
-  await writeFile(outFile, html, "utf8");
+  await writeSnapshotAtomically(outFile, html);
   process.stdout.write(`arc42-snapshot: snapshot written to ${outFile}\n`);
 }
 

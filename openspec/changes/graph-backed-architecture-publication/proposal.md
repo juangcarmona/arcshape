@@ -15,7 +15,7 @@ The narrative reader and the planned Architecture Explorer must present the same
 
 - Project the admitted architecture graph and citation observations into a versioned, deterministic publication dataset with stable qualified-ID routes and content-bound build provenance.
 - Share allowed source units between narrative routes and artifact detail routes; folder overview loads metadata first, with locally loadable detail resources, and self-contained HTML retains readable artifact/list/detail navigation.
-- Preserve the existing site build modes, source/diagram contracts, base-path behavior, source-safety checks and standalone operation. Record omissions and as-of states explicitly.
+- Preserve the existing site build modes, source/diagram contracts, base-path behavior, source-safety checks, standalone operation and prior outputs on bounded publication failure. Record omissions and as-of states explicitly.
 - Qualify actual folder local-file/non-root static hosting and self-contained local-file/static hosting in Chromium and Firefox, including exact CSP and resource behavior. Safari/WebKit is excluded by owner decision.
 
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->

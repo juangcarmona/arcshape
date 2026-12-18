@@ -61,6 +61,8 @@ Reuse scoped descriptor-safe reads and the graph-owned final snapshot verifier. 
 
 Folder CSP may add `script-src 'self'` alongside the hashed generated bootstrap for generated local data scripts; snapshot keeps hashed bootstrap and inert embedded units. Do not add explicit `file:` scheme, unsafe-inline script or eval unless a concrete required mode cannot work and the reviewed design is revised first. Existing image/frame restrictions and diagram pages must be tested unchanged. Record console/CSP failures and external requests, not only successful DOM text.
 
+For folder replacement, retain the previous owned publication while a staged candidate is validated and published; if the candidate rename fails, restore the previous directory and remove only the owned staging paths. For single-file snapshot replacement, write to a unique same-directory path with exclusive creation, then rename it into place only after the complete write succeeds. A write-time `EEXIST` means that path already belongs to someone else and must not be removed; after successful creation, write or rename failure may clean up that owned temporary while preserving the previous snapshot. These checks cover bounded injected failures, not arbitrary concurrent writers or filesystem/power-loss durability.
+
 <!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->

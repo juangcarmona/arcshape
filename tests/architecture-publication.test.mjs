@@ -2019,6 +2019,314 @@ describe("generated publication contract", () => {
     expect(await readFile(output)).toEqual(previousOutput);
   }, 120_000);
 
+  it("restores an owned publication when staged directory replacement fails", async () => {
+    const root = await createCanonicalTempDirectory(
+      "arcshape-139-publication-rollback-",
+    );
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Rollback fixture");
+    const authoredSource = await readFileInventory(
+      join(root, "docs/architecture"),
+    );
+    expect(authoredSource.size).toBe(13);
+    const output = join(root, "published-folder");
+    buildSite(root, ["--format", "interactive", "--out", output]);
+    expect(await readFileInventory(join(root, "docs/architecture"))).toEqual(
+      authoredSource,
+    );
+
+    const sibling = join(root, "adopter-owned.txt");
+    const siblingBytes = Buffer.from(
+      "keep this unrelated file byte-for-byte\n",
+    );
+    await writeFile(sibling, siblingBytes);
+    const previousPublication = await readFileInventory(output);
+    const authoredTree = await readFileInventory(
+      join(root, "docs/architecture"),
+    );
+    const trace = join(root, "rollback-fault-trace.txt");
+    const shim = join(root, "rollback-fault.mjs");
+    await writeFile(
+      shim,
+      [
+        'import fs from "node:fs";',
+        'import { appendFileSync } from "node:fs";',
+        'import { syncBuiltinESMExports } from "node:module";',
+        'import { basename } from "node:path";',
+        `const output = ${JSON.stringify(output)};`,
+        `const trace = ${JSON.stringify(trace)};`,
+        "const originalRename = fs.promises.rename;",
+        "let priorMoved = false;",
+        "fs.promises.rename = async function (from, to, ...args) {",
+        "  const source = String(from);",
+        "  const destination = String(to);",
+        "  if (priorMoved && basename(source) === 'candidate' && destination === output) {",
+        "    appendFileSync(trace, 'candidate-rename-failed\\n');",
+        "    throw Object.assign(new Error('synthetic staged candidate rename failure'), { code: 'EIO' });",
+        "  }",
+        "  const result = await originalRename.call(fs.promises, from, to, ...args);",
+        "  if (source === output && basename(destination) === 'previous') {",
+        "    priorMoved = true;",
+        "    appendFileSync(trace, 'previous-moved\\n');",
+        "  } else if (priorMoved && basename(source) === 'previous' && destination === output) {",
+        "    priorMoved = false;",
+        "    appendFileSync(trace, 'previous-restored\\n');",
+        "  }",
+        "  return result;",
+        "};",
+        "syncBuiltinESMExports();",
+        "",
+      ].join("\n"),
+    );
+
+    const result = spawnSync(
+      process.execPath,
+      [
+        join(repository, "packages/cli/src/bin/arcshape.mjs"),
+        "site",
+        "build",
+        "--docs",
+        "docs/architecture",
+        "--format",
+        "interactive",
+        "--out",
+        output,
+        "--diagram-engine",
+        "mermaid",
+      ],
+      {
+        cwd: root,
+        env: {
+          ...process.env,
+          GITHUB_ACTIONS: "true",
+          PUPPETEER_SKIP_DOWNLOAD: "true",
+          NODE_OPTIONS: [
+            process.env.NODE_OPTIONS,
+            `--import=${pathToFileURL(shim).href}`,
+          ]
+            .filter(Boolean)
+            .join(" "),
+        },
+        encoding: "utf8",
+        timeout: 120_000,
+      },
+    );
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(
+      "synthetic staged candidate rename failure",
+    );
+    expect((await readFile(trace, "utf8")).trim().split("\n")).toEqual([
+      "previous-moved",
+      "candidate-rename-failed",
+      "previous-restored",
+    ]);
+    expect(await readFileInventory(output)).toEqual(previousPublication);
+    expect(await readFile(sibling)).toEqual(siblingBytes);
+    expect(await readFileInventory(join(root, "docs/architecture"))).toEqual(
+      authoredTree,
+    );
+    expect(
+      (await readdir(root)).filter((name) =>
+        name.startsWith(".arcshape-publish-"),
+      ),
+    ).toEqual([]);
+  }, 120_000);
+
+  it("preserves an owned snapshot when its staged write fails", async () => {
+    const root = await createCanonicalTempDirectory(
+      "arcshape-139-snapshot-rollback-",
+    );
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Snapshot rollback");
+    const authoredSource = await readFileInventory(
+      join(root, "docs/architecture"),
+    );
+    expect(authoredSource.size).toBe(13);
+    const snapshot = join(root, "published.html");
+    buildSite(root, ["--format", "snapshot", "--out", snapshot]);
+    expect(await readFileInventory(join(root, "docs/architecture"))).toEqual(
+      authoredSource,
+    );
+    const previousSnapshot = await readFile(snapshot);
+    const sectionPath = join(root, "docs/architecture/01-section-01/README.md");
+    await writeFile(
+      sectionPath,
+      `${await readFile(sectionPath, "utf8")}\nAuthored update for replacement.\n`,
+    );
+    const authoredTree = await readFileInventory(
+      join(root, "docs/architecture"),
+    );
+    const sibling = join(root, "adopter-owned.txt");
+    const siblingBytes = Buffer.from(
+      "keep this unrelated file byte-for-byte\n",
+    );
+    await writeFile(sibling, siblingBytes);
+
+    const unownedOutput = join(root, "adopter-page.html");
+    const unownedBytes = Buffer.from("This file belongs to the adopter.\n");
+    await writeFile(unownedOutput, unownedBytes);
+    const invoke = (output, shim) =>
+      spawnSync(
+        process.execPath,
+        [
+          join(repository, "packages/cli/src/bin/arcshape.mjs"),
+          "site",
+          "build",
+          "--docs",
+          "docs/architecture",
+          "--format",
+          "snapshot",
+          "--out",
+          output,
+          "--diagram-engine",
+          "mermaid",
+        ],
+        {
+          cwd: root,
+          env: {
+            ...process.env,
+            GITHUB_ACTIONS: "true",
+            PUPPETEER_SKIP_DOWNLOAD: "true",
+            ...(shim
+              ? {
+                  NODE_OPTIONS: [
+                    process.env.NODE_OPTIONS,
+                    `--import=${pathToFileURL(shim).href}`,
+                  ]
+                    .filter(Boolean)
+                    .join(" "),
+                }
+              : {}),
+          },
+          encoding: "utf8",
+          timeout: 120_000,
+        },
+      );
+
+    const unrelatedResult = invoke(unownedOutput);
+    expect(unrelatedResult.status).toBe(2);
+    expect(unrelatedResult.stderr).toContain(
+      "output already exists and is not an ArcShape-generated site",
+    );
+    expect(await readFile(unownedOutput)).toEqual(unownedBytes);
+
+    const trace = join(root, "snapshot-write-fault.txt");
+    const shim = join(root, "snapshot-write-fault.mjs");
+    await writeFile(
+      shim,
+      [
+        'import fs from "node:fs";',
+        'import { appendFileSync } from "node:fs";',
+        'import { syncBuiltinESMExports } from "node:module";',
+        `const trace = ${JSON.stringify(trace)};`,
+        "const originalWriteFile = fs.promises.writeFile;",
+        "let injected = false;",
+        "fs.promises.writeFile = async function (path, data, ...args) {",
+        "  const destination = String(path);",
+        "  const contents = typeof data === 'string' ? data : data.toString('utf8');",
+        "  if (!injected && contents.startsWith('<!-- Generated by ArcShape from canonical Markdown. -->')) {",
+        "    injected = true;",
+        "    appendFileSync(trace, destination);",
+        "    await originalWriteFile.call(fs.promises, path, contents.slice(0, 32), ...args);",
+        "    throw Object.assign(new Error('synthetic snapshot write failure'), { code: 'EIO' });",
+        "  }",
+        "  return originalWriteFile.call(fs.promises, path, data, ...args);",
+        "};",
+        "syncBuiltinESMExports();",
+        "",
+      ].join("\n"),
+    );
+
+    const failedResult = invoke(snapshot, shim);
+    expect(failedResult.status).toBe(1);
+    expect(failedResult.stderr).toContain("synthetic snapshot write failure");
+    const failedWritePath = await readFile(trace, "utf8");
+    expect(failedWritePath).not.toBe(snapshot);
+    expect(dirname(failedWritePath)).toBe(dirname(snapshot));
+    expect(failedWritePath.slice(dirname(snapshot).length + 1)).toMatch(
+      /^\.published\.html\.arcshape-[a-f0-9-]+\.tmp$/,
+    );
+    expect(Buffer.compare(await readFile(snapshot), previousSnapshot)).toBe(0);
+    expect(await exists(failedWritePath)).toBe(false);
+    expect(await readFile(sibling)).toEqual(siblingBytes);
+    expect(await readFileInventory(join(root, "docs/architecture"))).toEqual(
+      authoredTree,
+    );
+    expect(
+      (await readdir(root)).filter((name) =>
+        name.startsWith(".published.html.arcshape-"),
+      ),
+    ).toEqual([]);
+
+    const collisionToken = "00000000-0000-4000-8000-000000000001";
+    const collisionPath = join(
+      root,
+      `.published.html.arcshape-${collisionToken}.tmp`,
+    );
+    const collisionBytes = Buffer.from("preserve the existing staged file\n");
+    const collisionShim = join(root, "snapshot-collision.mjs");
+    await writeFile(
+      collisionShim,
+      [
+        'import fs from "node:fs";',
+        'import crypto from "node:crypto";',
+        'import { syncBuiltinESMExports } from "node:module";',
+        `const collision = ${JSON.stringify(collisionPath)};`,
+        "fs.writeFileSync(collision, 'preserve the existing staged file\\n', { flag: 'wx' });",
+        `crypto.randomUUID = () => ${JSON.stringify(collisionToken)};`,
+        "syncBuiltinESMExports();",
+        "",
+      ].join("\n"),
+    );
+    const collisionResult = invoke(snapshot, collisionShim);
+    expect(collisionResult.status).toBe(1);
+    expect(collisionResult.stderr).toContain("EEXIST");
+    expect(await readFile(collisionPath)).toEqual(collisionBytes);
+    expect(await readFile(snapshot)).toEqual(previousSnapshot);
+    expect(await readFile(sibling)).toEqual(siblingBytes);
+    expect(await readFileInventory(join(root, "docs/architecture"))).toEqual(
+      authoredTree,
+    );
+
+    const renameTrace = join(root, "snapshot-rename-fault.txt");
+    const renameShim = join(root, "snapshot-rename-fault.mjs");
+    await writeFile(
+      renameShim,
+      [
+        'import fs from "node:fs";',
+        'import { appendFileSync } from "node:fs";',
+        'import { syncBuiltinESMExports } from "node:module";',
+        `const output = ${JSON.stringify(snapshot)};`,
+        `const trace = ${JSON.stringify(renameTrace)};`,
+        "const originalRename = fs.promises.rename;",
+        "fs.promises.rename = async function (source, destination) {",
+        "  if (destination === output && String(source).includes('.published.html.arcshape-')) {",
+        "    appendFileSync(trace, String(source));",
+        "    throw Object.assign(new Error('synthetic snapshot rename collision'), { code: 'EEXIST' });",
+        "  }",
+        "  return originalRename.call(fs.promises, source, destination);",
+        "};",
+        "syncBuiltinESMExports();",
+        "",
+      ].join("\n"),
+    );
+    const renameResult = invoke(snapshot, renameShim);
+    expect(renameResult.status).toBe(1);
+    expect(renameResult.stderr).toContain(
+      "synthetic snapshot rename collision",
+    );
+    const stagedPath = await readFile(renameTrace, "utf8");
+    expect(stagedPath).not.toBe(snapshot);
+    expect(dirname(stagedPath)).toBe(dirname(snapshot));
+    expect(await exists(stagedPath)).toBe(false);
+    expect(await readFile(snapshot)).toEqual(previousSnapshot);
+    expect(await readFile(sibling)).toEqual(siblingBytes);
+    expect(await readFileInventory(join(root, "docs/architecture"))).toEqual(
+      authoredTree,
+    );
+  }, 120_000);
+
   // Each browser gets a fresh fixture and independent bounded case. Across
   // both serial cases, all eight rendered journeys and their checks still run.
   it.sequential.each(["chromium", "firefox"])(
@@ -2631,6 +2939,11 @@ describe("generated publication contract", () => {
             const ordinaryTransform = await readCamera();
             await page.mouse.move(wheelPoint.x, wheelPoint.y);
             await page.mouse.wheel(0, 120);
+            await playwrightExpect
+              .poll(() =>
+                page.evaluate(() => window.__cameraOrdinaryWheel !== null),
+              )
+              .toBe(true);
             const ordinaryWheel = await page.evaluate(() => ({
               ...window.__cameraOrdinaryWheel,
               transform: document
@@ -9261,4 +9574,19 @@ async function generatedFileContents(root) {
   }
   await collect(root);
   return values;
+}
+
+async function readFileInventory(root) {
+  const files = new Map();
+  async function collect(directory, prefix = "") {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const path = join(directory, entry.name);
+      const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) await collect(path, relativePath);
+      else if (entry.isFile()) files.set(relativePath, await readFile(path));
+      else throw new Error(`Unexpected file inventory entry: ${path}`);
+    }
+  }
+  await collect(root);
+  return files;
 }
