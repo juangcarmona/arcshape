@@ -550,6 +550,7 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-edge-label-origin { fill:var(--raise); stroke:var(--muted); stroke-width:1.25; pointer-events:none; }
 .explorer-edge-label-origin.is-highlight { stroke:var(--accent); stroke-width:2; }
 .explorer-edge-label { fill:var(--ink); font:600 12px var(--mono); paint-order:stroke; stroke:var(--raise); stroke-width:4px; stroke-linejoin:round; pointer-events:none; }
+.explorer-column-heading { fill:var(--muted); font:600 14px var(--sans); }
 .explorer-node { cursor:pointer; outline:none; }
 .explorer-node rect { fill:var(--panel); stroke:var(--line-strong); stroke-width:1.5; rx:6; }
 .explorer-node[data-kind='building-block'] rect,.explorer-node[data-kind='architecture-decision'] rect { stroke:var(--cat-concepts); }
@@ -1047,6 +1048,8 @@ const script = String.raw`
     if (state.source !== 'all') params.set('source', state.source);
     if (state.layout !== 'neighborhood') params.set('layout', state.layout);
     if (state.viewId) params.set('view', state.viewId);
+    if (state.viewId && state.presentation !== 'overview') params.set('presentation', state.presentation);
+    if (state.viewId && state.relationLens !== 'none') params.set('relation-lens', state.relationLens);
     var appearance = /[?&]a=(light|dark)/.exec(location.hash);
     if (appearance) params.set('a', appearance[1]);
     var base = selectedId ? artifactRoute(selectedId) : '#/explorer';
@@ -1114,6 +1117,8 @@ const script = String.raw`
       family: ['all', 'composition', 'runtime', 'deployment', 'reference'].indexOf(params.get('family')) >= 0 ? params.get('family') : 'all',
       source: ['all', 'authored'].indexOf(params.get('source')) >= 0 ? params.get('source') : 'all',
       layout: ['neighborhood', 'grid'].indexOf(params.get('layout')) >= 0 ? params.get('layout') : 'neighborhood',
+      presentation: ['overview', 'focus', 'columns'].indexOf(params.get('presentation')) >= 0 ? params.get('presentation') : 'overview',
+      relationLens: ['none', 'containment', 'connections'].indexOf(params.get('relation-lens')) >= 0 ? params.get('relation-lens') : 'none',
       viewId: params.get('view') || '',
     };
     if (!PUBLICATION_INDEX.nodeById.has(selectedId)) selectedId = null;
@@ -1411,7 +1416,13 @@ const script = String.raw`
       mapHead.appendChild(el('h2', null, activeView ? activeView.title : state.viewId ? 'Unavailable authored view' : state.section ? 'Section ' + state.section + ' neighborhood' : 'Typed architecture relationships'));
       if (activeView) {
         var viewDetailLink = doc.createElement('a'); viewDetailLink.className = 'explorer-view-details'; viewDetailLink.href = explorerHash(activeView.id, state); viewDetailLink.textContent = 'View purpose, scope and source'; mapHead.appendChild(viewDetailLink);
-        mapHead.appendChild(el('p', 'detail-note', 'Membership is authored by this view. Node positions are for browsing; this overview does not draw or infer relationships.'));
+        var presentationNotes = {
+          overview: 'Membership is authored by this view. The overview keeps a calm grid and draws no relationships.',
+          focus: 'Membership is authored by this view. Focus centers a selected member when it is visible; position does not imply a relationship.',
+          columns: 'Membership is authored by this view. Columns group the same members by artifact kind; position is for browsing.',
+        };
+        var relationNote = state.relationLens === 'none' ? '' : ' The selected relationship perspective shows only published member-to-member tuples with their direction and provenance.';
+        mapHead.appendChild(el('p', 'detail-note', presentationNotes[state.presentation] + relationNote));
       }
       var expansion = doc.createElement('button'); expansion.type = 'button'; expansion.className = 'explorer-expand'; expansion.disabled = !selectedId || !!activeView || !!state.viewId; expansion.hidden = !!activeView || !!state.viewId; expansion.textContent = selectedId ? (state.expanded ? 'Show one hop' : 'Expand neighborhood') : 'Select a node to expand';
       expansion.addEventListener('click', function () { state.expanded = !state.expanded; writeState(selectedId, false); render('.explorer-expand'); });
@@ -1435,7 +1446,10 @@ const script = String.raw`
         addSelect('Relationship source', 'source', [['all','All sources'],['authored','Authored only']]);
       }
       if (!activeView) addSelect('Layout', 'layout', [['neighborhood','Neighborhood'],['grid','Grid']]);
-      else toolbar.appendChild(el('span', 'explorer-camera-help', 'Fixed member grid'));
+      else {
+        addSelect('Presentation', 'presentation', [['overview','Overview'],['focus','Focus'],['columns','Columns by kind']]);
+        addSelect('Relationship perspective', 'relationLens', [['none','None'],['containment','Containment'],['connections','Connection endpoints']]);
+      }
       center.appendChild(toolbar);
       var cameraToolbar = el('div', 'explorer-camera-controls');
       cameraToolbar.setAttribute('role', 'group');
@@ -1484,6 +1498,20 @@ const script = String.raw`
       var sourceEdges = activeView || state.viewId ? [] : PUBLICATION_INDEX.edges;
       var scopedEdges = activeView || state.viewId ? [] : scopedGraph.scopedEdges;
       var scopedNeighbors = activeView || state.viewId ? new Map(filtered.map(function (node) { return [node.id, new Set()]; })) : scopedGraph.scopedNeighbors;
+      if (activeView && state.relationLens !== 'none') {
+        var viewMemberIds = new Set(memberNodes.map(function (node) { return node.id; }));
+        var relationNames = state.relationLens === 'containment'
+          ? ['part-of', 'contains']
+          : ['source', 'destination', 'source.interface', 'destination.interface'];
+        sourceEdges = PUBLICATION_INDEX.edges.filter(function (edge) {
+          return relationNames.indexOf(edge.relation) >= 0 && viewMemberIds.has(edge.from) && viewMemberIds.has(edge.to);
+        });
+        scopedEdges = sourceEdges.filter(function (edge) { return currentSet.has(edge.from) && currentSet.has(edge.to); });
+        scopedEdges.forEach(function (edge) {
+          scopedNeighbors.get(edge.from).add(edge.to);
+          scopedNeighbors.get(edge.to).add(edge.from);
+        });
+      }
       var seed = PUBLICATION_INDEX.nodeById.get(selectedId);
       if (!seed && filtered.length) {
         seed = filtered.slice().sort(function (left, right) {
@@ -1527,7 +1555,7 @@ const script = String.raw`
       }
       if (!activeView && !state.viewId && selectedId && !visibleIds.has(selectedId)) addVisible(PUBLICATION_INDEX.nodeById.get(selectedId));
       fitSelectionButton.disabled = !selectedId || !visibleIds.has(selectedId);
-      var controlScopedEdges = scopedEdges.filter(function (edge) {
+      var controlScopedEdges = activeView ? scopedEdges : scopedEdges.filter(function (edge) {
         return (state.family === 'all' || edgeKind(edge) === state.family) &&
           (state.source !== 'authored' || edge.authored);
       });
@@ -1592,7 +1620,37 @@ const script = String.raw`
       var yStart = (graphHeight - (rows - 1) * rowGap) / 2;
       var positions = {};
       var effectiveLayout = activeView ? 'grid' : state.layout;
-      if (effectiveLayout === 'grid') {
+      if (activeView && state.presentation === 'columns') {
+        var columnGroups = new Map();
+        visible.forEach(function (node) {
+          if (!columnGroups.has(node.type)) columnGroups.set(node.type, []);
+          columnGroups.get(node.type).push(node);
+        });
+        var columnTypes = Array.from(columnGroups.keys()).sort(function (left, right) {
+          return explorerTypes.indexOf(left) - explorerTypes.indexOf(right) || left.localeCompare(right, 'en');
+        });
+        var columnGap = 230;
+        graphWidth = Math.max(1120, (columnTypes.length + 1) * columnGap);
+        graphHeight = Math.max(340, Math.max.apply(null, [1].concat(columnTypes.map(function (type) { return columnGroups.get(type).length; }))) * rowGap + 110);
+        columnTypes.forEach(function (type, columnIndex) {
+          var group = columnGroups.get(type);
+          var groupYStart = (graphHeight - (group.length - 1) * rowGap) / 2;
+          group.forEach(function (node, rowIndex) {
+            positions[node.id] = { x: columnGap * (columnIndex + 1), y: groupYStart + rowIndex * rowGap };
+          });
+        });
+      } else if (activeView && state.presentation === 'focus' && visible.some(function (node) { return node.id === selectedId; })) {
+        var centerColumn = Math.floor((cols - 1) / 2);
+        var centerRow = Math.floor((rows - 1) / 2);
+        var focusSlots = visible.map(function (_node, index) {
+          var column = index % cols; var row = Math.floor(index / cols);
+          return { index: index, x: xStart + column * xGap, y: yStart + row * rowGap, distance: Math.abs(column - centerColumn) + Math.abs(row - centerRow) };
+        }).sort(function (left, right) { return left.distance - right.distance || left.y - right.y || left.x - right.x; });
+        var focusedNode = visible.find(function (node) { return node.id === selectedId; });
+        positions[focusedNode.id] = { x: focusSlots[0].x, y: focusSlots[0].y };
+        var otherNodes = visible.filter(function (node) { return node.id !== selectedId; });
+        otherNodes.forEach(function (node, index) { positions[node.id] = { x: focusSlots[index + 1].x, y: focusSlots[index + 1].y }; });
+      } else if (effectiveLayout === 'grid') {
         visible.forEach(function (node, index) { positions[node.id] = { x: xStart + (index % cols) * xGap, y: yStart + Math.floor(index / cols) * rowGap }; });
       } else {
         var centerId = seed && visibleIds.has(seed.id) ? seed.id : visible[0] && visible[0].id;
@@ -1663,6 +1721,14 @@ const script = String.raw`
         });
         compactPositions[selectedId] = { x: graphWidth / 2, y: graphHeight / 2 };
         positions = compactPositions;
+      }
+      if (activeView && state.presentation === 'columns') {
+        columnTypes.forEach(function (type, columnIndex) {
+          svg.appendChild(makeSvg('text', {
+            x: 230 * (columnIndex + 1), y: 34,
+            class: 'explorer-column-heading', 'text-anchor': 'middle', 'aria-hidden': 'true',
+          }, typeLabel(type)));
+        });
       }
       var nodeById = PUBLICATION_INDEX.nodeById;
       var edgeGroups = new Map();
@@ -1974,8 +2040,8 @@ const script = String.raw`
             traversed += segmentLength;
           }
         }
-        var path = makeSvg('path', { d: pathData, class: 'explorer-edge', 'data-kind': edgeKind(edge), 'data-from': edge.from, 'data-to': edge.to, 'data-relation': edge.relation, 'marker-end': 'url(#explorer-arrow)' });
-        var title = makeSvg('title', {}, edge.from + ' ' + edge.relation + ' ' + edge.to + (edge.authored ? ' · authored' : ' · derived'));
+        var path = makeSvg('path', { d: pathData, class: 'explorer-edge', 'data-kind': edgeKind(edge), 'data-from': edge.from, 'data-to': edge.to, 'data-relation': edge.relation, 'data-source': edge.source, 'data-field': edge.field, 'data-line': edge.line || '', 'data-authored': String(!!edge.authored), 'marker-end': 'url(#explorer-arrow)' });
+        var title = makeSvg('title', {}, edge.from + ' ' + edge.relation + ' ' + edge.to + (edge.authored ? ' · authored' : ' · derived') + ' · ' + edge.source + ' · ' + edge.field + (edge.line ? ':' + edge.line : ''));
         path.appendChild(title); svg.appendChild(path);
         var relationLabel = placeLabel(edge, start, control, end, labelMidpoint, pathPoints);
         if (relationLabel.leader) edgeLabelLeaders.push(relationLabel.leader);
