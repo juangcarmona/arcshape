@@ -24,6 +24,8 @@ The current composition includes PR #173 candidate `0c7e457e5f3c34d5ed0397272a79
 
 The additional [authored-cap regression](../issue-140/evidence/authored-cap-d75f9eb/README.md) passes in both engines: 304 endpoint tuples yield 300 shown/four capped, then 152 interface tuples after filtering with no cap omission or body requests. The integrated standalone guidance contract and its bounded observed authority check are locally complete; remote delivery remains separate. Current native validation covers both active changes and the synchronized guidance/publication specs; all 64 current OpenSpec documents are classified and all 625 product citations are current. Publication task 5.3 is synchronized; task 5.2 still awaits successful current-head CI and final reconciliation. The broader strict run retains the pre-existing diagram-spec long-requirement warnings, separately from the passing configured validation.
 
+The [preservation-oracle follow-up](evidence/preservation-oracles-0343951/README.md) strengthens six existing query/citation cases with full fixture-byte comparisons, including a corrected baseline-before-execution race oracle and explicit Git history/index checks. All six focused cases pass at corrected source `0343951`. This completes the identified local assertion gaps; AC6 remains open until fresh full hosted integration is reconciled with its existing packed stale-provider and interrupted-upgrade evidence.
+
 The checkpoint paragraphs that follow preserve earlier source-specific results and counts; the current counts and delivery state are stated above and under “Remaining qualification and delivery states.” Historical failures and their raw receipts remain intact.
 
 ### Earlier PR and candidate checkpoints
