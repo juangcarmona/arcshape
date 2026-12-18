@@ -4413,7 +4413,7 @@ describe("generated publication contract", () => {
       ).toBeVisible();
       await playwrightExpect(
         page.getByText(
-          /overview keeps a calm grid and draws no relationships/i,
+          /overview keeps a calm grid; relationships appear only in an explicitly selected perspective/i,
         ),
       ).toBeVisible();
       await page
