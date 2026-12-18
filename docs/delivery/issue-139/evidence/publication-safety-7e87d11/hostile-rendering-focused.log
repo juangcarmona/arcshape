@@ -1,0 +1,43 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-139-safe-rendering/arcshape
+
+ ❯ tests/architecture-publication.test.mjs (26 tests | 1 failed | 25 skipped) 10735ms
+     × keeps legacy diagrams readable and hostile Markdown inert across publication routes 10732ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > keeps legacy diagrams readable and hostile Markdown inert across publication routes
+AssertionError: expected '<p>This body belongs to the architect…' to be '<p>This body belongs to the architect…' // Object.is equality
+
+- Expected
++ Received
+
+  <p>This body belongs to the architecture source.</p>
+  &lt;script&gt;window.__arcshapeA11ScriptExecuted = true;&lt;/script&gt;
+
+- &lt;div title=&quot;quoted&quot; onmouseover=&quot;window.__arcshapeA11EventExecuted = true&quot;&gt;quoted content&lt;/div&gt;
++ &lt;div title="quoted" onmouseover="window.__arcshapeA11EventExecuted = true"&gt;quoted content&lt;/div&gt;
+
+  <p><span class="xref-dead">unsafe link <code>javascript:window.__arcshapeA11UrlExecuted=true</code></span></p>
+  &lt;!-- source comment --&gt; --&gt;&lt;script&gt;window.__arcshapeA11CommentExecuted = true;&lt;/script&gt;
+
+
+ ❯ verifyLegacyDiagramJourney tests/architecture-publication.test.mjs:5322:67
+    5320|       }),
+    5321|     ).toHaveCount(0);
+    5322|     expect(await artifactBody.evaluate((body) => body.innerHTML)).toBe(
+       |                                                                   ^
+    5323|       expectedArtifactBody,
+    5324|     );
+ ❯ tests/architecture-publication.test.mjs:743:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 skipped (26)
+   Start at  03:02:13
+   Duration  13.09s (transform 903ms, setup 0ms, import 2.05s, tests 10.74s, environment 0ms)
+
+
+::error file=/home/juan/.codex/worktrees/arcshape-139-safe-rendering/arcshape/tests/architecture-publication.test.mjs,title=tests/architecture-publication.test.mjs > generated publication contract > keeps legacy diagrams readable and hostile Markdown inert across publication routes,line=5322,column=67::AssertionError: expected '<p>This body belongs to the architect…' to be '<p>This body belongs to the architect…' // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A  <p>This body belongs to the architecture source.</p>%0A  &lt;script&gt;window.__arcshapeA11ScriptExecuted = true;&lt;/script&gt;%0A%0A- &lt;div title=&quot;quoted&quot; onmouseover=&quot;window.__arcshapeA11EventExecuted = true&quot;&gt;quoted content&lt;/div&gt;%0A+ &lt;div title="quoted" onmouseover="window.__arcshapeA11EventExecuted = true"&gt;quoted content&lt;/div&gt;%0A%0A  <p><span class="xref-dead">unsafe link <code>javascript:window.__arcshapeA11UrlExecuted=true</code></span></p>%0A  &lt;!-- source comment --&gt; --&gt;&lt;script&gt;window.__arcshapeA11CommentExecuted = true;&lt;/script&gt;%0A%0A%0A ❯ verifyLegacyDiagramJourney tests/architecture-publication.test.mjs:5322:67%0A ❯ tests/architecture-publication.test.mjs:743:13%0A%0A
