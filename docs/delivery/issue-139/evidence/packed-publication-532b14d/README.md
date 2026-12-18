@@ -23,7 +23,7 @@ This binds the measurements to the integrated documentation/test revision while 
 
 ## S/L publication accounting
 
-All byte counts below are UTF-8 bytes unless identified as total output-file bytes. `Unit body` is the concatenated canonical unit-body content. `Folder representations` sums folder unit resources, fallback pages, the no-script index, and the 2-byte snapshot-unit map; it is not the complete output directory size. `Snapshot representations` sums the snapshot unit map and no-script representation; it is not the snapshot file size. Complete folder output bytes include every output file.
+All byte counts below are UTF-8 bytes unless identified as total output-file bytes. `Unit body` counts the concatenated rendered unit HTML, not the authored Markdown source. `Folder representations` sums folder unit resources, fallback pages, the no-script index, and the 2-byte snapshot-unit map; it is not the complete output directory size. `Snapshot representations` sums the snapshot unit map and no-script representation; it is not the snapshot file size. Complete folder output bytes include every output file.
 
 | Measure                                               |                       S |                        L |
 | ----------------------------------------------------- | ----------------------: | -----------------------: |
