@@ -93,7 +93,7 @@ These are the complete v1 kinds. Common fields above apply to every kind. A kind
 | Kind                     | Additional fields                                                                                                                       | Purpose                                                                                                                                           |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `context-definition`     | `category: purpose, capability, quality-goal, domain-term or actor`; exactly one of `definition: text` or `product-ref: {provider, id}` | Small local context citable without ProductShape; a reviewed product-bound context points to one product artifact without copying its definition. |
-| `architecture-view`      | `includes: [artifact-id]`                                                                                                               | Selects existing artifacts for an architecture view; never defines included artifacts.                                                            |
+| `architecture-view`      | `includes: [artifact-id]`; optional `diagrams`                                                                                          | Selects existing artifacts and can bind native diagram figures to them; never defines included artifacts.                                         |
 | `stakeholder`            | `concerns: [artifact-id]`                                                                                                               | Person or group with architecture concerns.                                                                                                       |
 | `constraint`             | `statement: text`; optional `applies-to`                                                                                                | Architecture constraint with explicit applicability.                                                                                              |
 | `solution-approach`      | `rationale: text`; optional `motivated-by: [artifact-id]`                                                                               | Chosen architectural strategy.                                                                                                                    |
@@ -113,6 +113,26 @@ These are the complete v1 kinds. Common fields above apply to every kind. A kind
 | `technical-term`         | `definition: text`; optional `external-ref`                                                                                             | Local architecture vocabulary or explicit reference to product-owned terminology.                                                                 |
 
 Connection endpoints are objects with an `element` reference and optional `interface` reference. An endpoint interface must belong to the endpoint element, or be explicitly implemented by a descendant block whose owner is an ancestor. Each runtime step has a unique positive `order`; its `relationship` references an existing connection and `direction` is `source-to-destination` by default or `destination-to-source`. A runtime scenario declares either `uses-interfaces` or ordered `steps`, never both. `applies-to` and `decides-for` accept local or qualified artifact IDs, or the sole item `"*"` to mean global applicability in the effective scope. A wildcard cannot be mixed with IDs, and is never expanded into an all-to-all relation. An omitted applicability field is unknown, not global.
+
+## Optional diagram bindings
+
+An architecture view may declare native architecture-diagram node bindings alongside its existing `includes` selection:
+
+```yaml
+diagrams:
+  - source: ./diagrams/containers.archify.json
+    nodes:
+      cli: BLK-CLI
+      maintainer: STK-MAINTAINER
+```
+
+The source is relative to the owning view's Markdown file. The registry validates this optional declaration's shape; interactive publication resolves it only against native sources already admitted by the reader's safe documentation loader. Publication validates local node IDs and canonical view membership and rejects an unknown source, unknown entity, nonmember, or ambiguous owning view. Equal diagram bytes at another source location do not transfer a binding. Native source semantics are publication checks in this first slice; ordinary artifact validation does not claim to inspect every native source.
+
+Each target identifies an existing artifact. The diagram figure remains a depiction of that identity; neither its label nor its coordinates defines an entity, software composition or C4 level. Unmapped figures remain readable and are explicitly unbound. The first supported binding family is native architecture nodes; groups, connections, Mermaid families and cross-view refinement are not implicitly supported by this declaration.
+
+Publication lifecycle selection still controls available knowledge. A valid target omitted from the selected states is unavailable in that publication; a binding cannot expose its excluded body or silently promote its status. The native selection bridge supplies only local selection; the reader owns canonical resolution, inspection and navigation. Entity and view source attribution remain visible. Canonical bodies keep their existing on-demand loader.
+
+Existing documents need no migration. Update the package before opting into this field: older closed-schema tool versions may reject it. Package updates and guarded adoption upgrades do not invent mappings or rewrite diagrams. The same source retains its ordinary PNG/SVG and static reader representations.
 
 ## Relationship registry
 

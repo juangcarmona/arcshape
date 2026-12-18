@@ -48,5 +48,7 @@ The typed records in this section and section 03 describe the implemented CLI bo
 ![ArcShape containers in a project repository](./diagrams/containers.png)
 <!-- arcshape-diagram-source: ./diagrams/containers.archify.json -->
 
+The [CLI in an adopter repository view](./VIEW-CLI-CONTAINERS.md) connects the CLI and maintainer figures to their canonical architecture records. In the interactive reader, select one to inspect its knowledge and explore that declared scope. Other figures remain readable without implying an identity that has not been authored.
+
 The reader build owns native-bundle resolution and the compatibility path for existing Mermaid sources. Its parser worker isolates Mermaid's DOM setup from the reader's sanitizer; the deterministic layout adapter passes validated data into the existing native renderer. These build-time modules do not add a runtime service.
 <!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:f39f88a4dd4df9997e4c8f189dc65eb88bd37f85cf2eafc2f612346d4fbdb33e" -->

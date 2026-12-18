@@ -108,6 +108,34 @@
     "includes": {
       "$ref": "#/$defs/idList"
     },
+    "diagrams": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "nodes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "pattern": "^\\./[A-Za-z0-9_./-]+\\.archify\\.json$"
+          },
+          "nodes": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        }
+      }
+    },
     "concerns": {
       "$ref": "#/$defs/idList"
     },
@@ -253,6 +281,11 @@
             {
               "required": [
                 "includes"
+              ]
+            },
+            {
+              "required": [
+                "diagrams"
               ]
             },
             {
@@ -618,6 +651,11 @@
             },
             {
               "required": [
+                "diagrams"
+              ]
+            },
+            {
+              "required": [
                 "statement"
               ]
             },
@@ -796,6 +834,11 @@
             },
             {
               "required": [
+                "diagrams"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -969,6 +1012,11 @@
             },
             {
               "required": [
+                "diagrams"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -1134,6 +1182,11 @@
             {
               "required": [
                 "includes"
+              ]
+            },
+            {
+              "required": [
+                "diagrams"
               ]
             },
             {
@@ -1316,6 +1369,11 @@
             },
             {
               "required": [
+                "diagrams"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -1481,6 +1539,11 @@
             {
               "required": [
                 "includes"
+              ]
+            },
+            {
+              "required": [
+                "diagrams"
               ]
             },
             {
@@ -1660,6 +1723,11 @@
             },
             {
               "required": [
+                "diagrams"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -1822,6 +1890,11 @@
             {
               "required": [
                 "includes"
+              ]
+            },
+            {
+              "required": [
+                "diagrams"
               ]
             },
             {
@@ -1995,6 +2068,11 @@
             {
               "required": [
                 "includes"
+              ]
+            },
+            {
+              "required": [
+                "diagrams"
               ]
             },
             {
@@ -2177,6 +2255,11 @@
             },
             {
               "required": [
+                "diagrams"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -2352,6 +2435,11 @@
             },
             {
               "required": [
+                "diagrams"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -2516,6 +2604,11 @@
             {
               "required": [
                 "includes"
+              ]
+            },
+            {
+              "required": [
+                "diagrams"
               ]
             },
             {
@@ -2693,6 +2786,11 @@
             },
             {
               "required": [
+                "diagrams"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -2858,6 +2956,11 @@
             },
             {
               "required": [
+                "diagrams"
+              ]
+            },
+            {
+              "required": [
                 "statement"
               ]
             },
@@ -3018,6 +3121,11 @@
             {
               "required": [
                 "includes"
+              ]
+            },
+            {
+              "required": [
+                "diagrams"
               ]
             },
             {
@@ -3196,6 +3304,11 @@
             },
             {
               "required": [
+                "diagrams"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -3360,6 +3473,11 @@
             {
               "required": [
                 "includes"
+              ]
+            },
+            {
+              "required": [
+                "diagrams"
               ]
             },
             {
