@@ -181,10 +181,20 @@ describe("architecture publication stable artifact routing", () => {
             "arcshape:%2F..%2Foutside.md",
           ];
           for (const id of invalidIds) {
-            await page.evaluate((artifactId) => {
+            const parsedRoute = await page.evaluate(async (artifactId) => {
+              const routeChanged = new Promise((resolve) => {
+                window.addEventListener("hashchange", resolve, { once: true });
+              });
               location.hash =
                 window.arcshapePublication.artifactRoute(artifactId);
+              await routeChanged;
+              await new Promise(requestAnimationFrame);
+              await new Promise(requestAnimationFrame);
+              return window.arcshapePublication.parseArtifactRoute(
+                location.hash,
+              );
             }, id);
+            expect(parsedRoute).toBeNull();
             await playwrightExpect(
               page.getByRole("heading", { name: "Source unavailable" }),
             ).toBeVisible();
