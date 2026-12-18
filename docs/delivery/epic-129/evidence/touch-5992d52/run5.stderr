@@ -1,0 +1,8 @@
+file:///home/juan/.cache/arcshape-140-touch-input/touch-camera-probe.mjs:146
+  if (Object.values(resultData.checks).some((value) => !value)) throw new Error(`Functional check failed: ${JSON.stringify(resultData.checks)}`);
+                                                                      ^
+
+Error: Functional check failed: {"unzoomedCameraUnchanged":true,"toolbarZoomEnteredZoomedMode":true,"panChangedCamera":true,"pinchChangedZoom":false,"graphAndRoutePreserved":true,"trustedTouchPointersObserved":true,"twoTrustedTouchContactsObserved":true}
+    at file:///home/juan/.cache/arcshape-140-touch-input/touch-camera-probe.mjs:146:71
+
+Node.js v22.22.1
