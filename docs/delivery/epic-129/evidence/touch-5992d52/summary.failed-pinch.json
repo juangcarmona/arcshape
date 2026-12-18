@@ -1,0 +1,268 @@
+{
+  "checks": {
+    "unzoomedCameraUnchanged": true,
+    "toolbarZoomEnteredZoomedMode": true,
+    "panChangedCamera": true,
+    "pinchChangedZoom": false,
+    "graphAndRoutePreserved": true,
+    "trustedTouchPointersObserved": true
+  },
+  "start": {
+    "nodeIds": [
+      "arcshape:BLK-CITATIONS",
+      "arcshape:BLK-CLI",
+      "arcshape:RISK-SOURCE-DRIFT"
+    ],
+    "edgeTuples": [
+      [
+        "arcshape:BLK-CITATIONS",
+        "affected-by-risk",
+        "arcshape:RISK-SOURCE-DRIFT"
+      ],
+      [
+        "arcshape:BLK-CITATIONS",
+        "part-of",
+        "arcshape:BLK-CLI"
+      ],
+      [
+        "arcshape:BLK-CLI",
+        "contains",
+        "arcshape:BLK-CITATIONS"
+      ],
+      [
+        "arcshape:RISK-SOURCE-DRIFT",
+        "affects",
+        "arcshape:BLK-CITATIONS"
+      ]
+    ],
+    "selected": "arcshape:BLK-CITATIONS",
+    "cameraTransform": "translate(-177.14285714285714 67.08915196632853) scale(1.316326530612245)",
+    "zoom": "100%",
+    "zoomed": false,
+    "hash": "#/artifact/arcshape%3ABLK-CITATIONS?relationships=all&a=light",
+    "sourceRoute": null
+  },
+  "unzoomed": {
+    "nodeIds": [
+      "arcshape:BLK-CITATIONS",
+      "arcshape:BLK-CLI",
+      "arcshape:RISK-SOURCE-DRIFT"
+    ],
+    "edgeTuples": [
+      [
+        "arcshape:BLK-CITATIONS",
+        "affected-by-risk",
+        "arcshape:RISK-SOURCE-DRIFT"
+      ],
+      [
+        "arcshape:BLK-CITATIONS",
+        "part-of",
+        "arcshape:BLK-CLI"
+      ],
+      [
+        "arcshape:BLK-CLI",
+        "contains",
+        "arcshape:BLK-CITATIONS"
+      ],
+      [
+        "arcshape:RISK-SOURCE-DRIFT",
+        "affects",
+        "arcshape:BLK-CITATIONS"
+      ]
+    ],
+    "selected": "arcshape:BLK-CITATIONS",
+    "cameraTransform": "translate(-177.14285714285714 67.08915196632853) scale(1.316326530612245)",
+    "zoom": "100%",
+    "zoomed": false,
+    "hash": "#/artifact/arcshape%3ABLK-CITATIONS?relationships=all&a=light",
+    "sourceRoute": null
+  },
+  "zoomed": {
+    "nodeIds": [
+      "arcshape:BLK-CITATIONS",
+      "arcshape:BLK-CLI",
+      "arcshape:RISK-SOURCE-DRIFT"
+    ],
+    "edgeTuples": [
+      [
+        "arcshape:BLK-CITATIONS",
+        "affected-by-risk",
+        "arcshape:RISK-SOURCE-DRIFT"
+      ],
+      [
+        "arcshape:BLK-CITATIONS",
+        "part-of",
+        "arcshape:BLK-CLI"
+      ],
+      [
+        "arcshape:BLK-CLI",
+        "contains",
+        "arcshape:BLK-CITATIONS"
+      ],
+      [
+        "arcshape:RISK-SOURCE-DRIFT",
+        "affects",
+        "arcshape:BLK-CITATIONS"
+      ]
+    ],
+    "selected": "arcshape:BLK-CITATIONS",
+    "cameraTransform": "translate(-361.42857142857144 0.834141984277835) scale(1.6454081632653061)",
+    "zoom": "125%",
+    "zoomed": true,
+    "hash": "#/artifact/arcshape%3ABLK-CITATIONS?relationships=all&a=light",
+    "sourceRoute": null
+  },
+  "pan": {
+    "nodeIds": [
+      "arcshape:BLK-CITATIONS",
+      "arcshape:BLK-CLI",
+      "arcshape:RISK-SOURCE-DRIFT"
+    ],
+    "edgeTuples": [
+      [
+        "arcshape:BLK-CITATIONS",
+        "affected-by-risk",
+        "arcshape:RISK-SOURCE-DRIFT"
+      ],
+      [
+        "arcshape:BLK-CITATIONS",
+        "part-of",
+        "arcshape:BLK-CLI"
+      ],
+      [
+        "arcshape:BLK-CLI",
+        "contains",
+        "arcshape:BLK-CITATIONS"
+      ],
+      [
+        "arcshape:RISK-SOURCE-DRIFT",
+        "affects",
+        "arcshape:BLK-CITATIONS"
+      ]
+    ],
+    "selected": "arcshape:BLK-CITATIONS",
+    "cameraTransform": "translate(-257.21021148136685 67.53389574556934) scale(1.6454081632653061)",
+    "zoom": "125%",
+    "zoomed": true,
+    "hash": "#/artifact/arcshape%3ABLK-CITATIONS?relationships=all&a=light",
+    "sourceRoute": null
+  },
+  "pinch": {
+    "nodeIds": [
+      "arcshape:BLK-CITATIONS",
+      "arcshape:BLK-CLI",
+      "arcshape:RISK-SOURCE-DRIFT"
+    ],
+    "edgeTuples": [
+      [
+        "arcshape:BLK-CITATIONS",
+        "affected-by-risk",
+        "arcshape:RISK-SOURCE-DRIFT"
+      ],
+      [
+        "arcshape:BLK-CITATIONS",
+        "part-of",
+        "arcshape:BLK-CLI"
+      ],
+      [
+        "arcshape:BLK-CLI",
+        "contains",
+        "arcshape:BLK-CITATIONS"
+      ],
+      [
+        "arcshape:RISK-SOURCE-DRIFT",
+        "affects",
+        "arcshape:BLK-CITATIONS"
+      ]
+    ],
+    "selected": "arcshape:BLK-CITATIONS",
+    "cameraTransform": "translate(-221.08117553165982 67.53389574556934) scale(1.6454081632653061)",
+    "zoom": "125%",
+    "zoomed": true,
+    "hash": "#/artifact/arcshape%3ABLK-CITATIONS?relationships=all&a=light",
+    "sourceRoute": null
+  },
+  "events": [
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 2,
+      "x": 266,
+      "y": 394.109375,
+      "target": "explorer-svg"
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 2,
+      "x": 336,
+      "y": 402.109375,
+      "target": "explorer-svg"
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 2,
+      "x": 336,
+      "y": 402.109375,
+      "target": "explorer-svg"
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 3,
+      "x": 266,
+      "y": 394.109375,
+      "target": "explorer-svg"
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 3,
+      "x": 341,
+      "y": 442.109375,
+      "target": "explorer-canvas is-zoomed"
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 3,
+      "x": 341,
+      "y": 442.109375,
+      "target": "explorer-canvas is-zoomed"
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 5,
+      "x": 308,
+      "y": 394.109375,
+      "target": "explorer-svg"
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 5,
+      "x": 334,
+      "y": 394.109375,
+      "target": "explorer-canvas is-zoomed"
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 5,
+      "x": 334,
+      "y": 394.109375,
+      "target": "explorer-canvas is-zoomed"
+    }
+  ]
+}

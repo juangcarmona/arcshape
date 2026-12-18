@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-139-safe-rendering/arcshape
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 25 skipped (26)
+   Start at  03:02:58
+   Duration  25.63s (transform 1.06s, setup 0ms, import 2.01s, tests 23.36s, environment 0ms)
+

@@ -1,0 +1,95 @@
+{
+  "sourceBuildHead": "5992d52a234d5dc4f1ed1cef18a566797d2c71bb",
+  "siteBuildPath": "/home/juan/.cache/arcshape-140-authored-views-root/5992d52/site",
+  "observerCheckout": "054ffb5748dc7017e5af66ba517d8b61527e1a0c",
+  "failedRuns": [
+    {
+      "run": 4,
+      "exit": 1,
+      "reason": "pinchChangedZoom=false",
+      "inputs": [
+        {
+          "id": 3,
+          "x": 224,
+          "y": 394
+        },
+        {
+          "id": 4,
+          "x": 308,
+          "y": 394
+        }
+      ],
+      "targetEvidence": [
+        {
+          "x": 224,
+          "y": 394,
+          "targetTag": "LABEL",
+          "targetClass": "explorer-check",
+          "insideCanvas": false
+        },
+        {
+          "x": 308,
+          "y": 394,
+          "targetTag": "svg",
+          "targetClass": "explorer-svg",
+          "insideCanvas": true
+        }
+      ],
+      "interpretation": "First touch was on the explorer-check LABEL outside canvas; only the second touch started inside the canvas. This was not a two-pointer canvas pinch."
+    },
+    {
+      "run": 5,
+      "exit": 1,
+      "reason": "pinchChangedZoom=false",
+      "inputs": [
+        {
+          "id": 3,
+          "x": 224,
+          "y": 394
+        },
+        {
+          "id": 4,
+          "x": 308,
+          "y": 394
+        }
+      ],
+      "targetEvidence": [
+        {
+          "x": 224,
+          "y": 394,
+          "targetTag": "LABEL",
+          "targetClass": "explorer-check",
+          "insideCanvas": false
+        },
+        {
+          "x": 308,
+          "y": 394,
+          "targetTag": "svg",
+          "targetClass": "explorer-svg",
+          "insideCanvas": true
+        }
+      ],
+      "eventEvidence": "summary.failed-pinch.json records only one canvas pointerdown at x=308; two trusted TouchEvent contacts existed, but first point was outside canvas.",
+      "interpretation": "Input geometry again provided only one canvas pointer; no valid pinch reached camera handler."
+    }
+  ],
+  "successfulRun": {
+    "run": 6,
+    "zoomBefore": "125%",
+    "zoomAfter": "202%",
+    "pointerDowns": [
+      {
+        "x": 304,
+        "y": 474,
+        "target": "explorer-svg inside canvas"
+      },
+      {
+        "x": 388,
+        "y": 474,
+        "target": "explorer-svg inside canvas"
+      }
+    ],
+    "twoTrustedTouchContacts": true,
+    "allChecksPassed": true
+  }
+}

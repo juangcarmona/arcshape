@@ -90,6 +90,14 @@ const graph = {
 
 const repository = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const tempRoots = [];
+const hostileExecutionGlobals = [
+  "__arcshapeA11MetadataExecuted",
+  "__arcshapeA11ScriptExecuted",
+  "__arcshapeA11EventExecuted",
+  "__arcshapeA11UrlExecuted",
+  "__arcshapeA11CommentExecuted",
+];
+const safeHostileBodySentinel = "A11-safe-body-sentinel";
 
 async function createCanonicalTempDirectory(prefix) {
   return realpath(await mkdtemp(join(tmpdir(), prefix)));
@@ -565,7 +573,7 @@ describe("generated publication contract", () => {
     expect(changedHtml).not.toBe(html);
   }, 120_000);
 
-  it("keeps one legacy section with native and Mermaid diagrams readable across publication routes", async () => {
+  it("keeps legacy diagrams readable and hostile Markdown inert across publication routes", async () => {
     const root = await createCanonicalTempDirectory(
       "arcshape-139-legacy-diagrams-",
     );
@@ -574,10 +582,20 @@ describe("generated publication contract", () => {
 
     const architecture = join(root, "docs/architecture");
     const sectionSource = join(architecture, "01-section-01/README.md");
+    const hostileMetadata = `</script><script>window.${hostileExecutionGlobals[0]} = true;</script>`;
+    const hostileBody = [
+      `Visible authored text: ${safeHostileBodySentinel}.`,
+      "<script>window.__arcshapeA11ScriptExecuted = true;</script>",
+      '<div title="quoted" onmouseover="window.__arcshapeA11EventExecuted = true">quoted content</div>',
+      "[unsafe link](javascript:window.__arcshapeA11UrlExecuted=true)",
+      "<!-- source comment --> --><script>window.__arcshapeA11CommentExecuted = true;</script>",
+    ].join("\n\n");
     const legacyMarkdown =
-      '---\ntitle: Section 01\narc42-section: "01"\ndescription: Legacy section with supported diagrams.\n---\n\n' +
+      `---\ntitle: Section 01\narc42-section: "01"\ndescription: ${JSON.stringify(`Legacy section with supported diagrams. ${hostileMetadata}`)}\n---\n\n` +
       "# Section 01\n\n" +
       "This legacy route marker keeps the authored section searchable.\n\n" +
+      hostileBody +
+      "\n\n" +
       "Legacy context is a separately searchable architecture source.\n\n" +
       "```archify\n" +
       (await readFile(
@@ -587,10 +605,14 @@ describe("generated publication contract", () => {
       "\n```\n\n" +
       "```mermaid\nflowchart LR\naccTitle: Legacy reader and shared unit\nReader[Legacy reader] --> Unit[Shared publication unit]\n```\n";
     await writeFile(sectionSource, legacyMarkdown);
-    await writeFile(
-      join(architecture, "01-section-01/CTX-LEGACY.md"),
-      '---\nid: CTX-LEGACY\ntype: context-definition\ntitle: Legacy context\nsummary: A typed source linked from the legacy section.\narc42-section: "01"\nstatus: current\nschema: arcshape/v1\ncategory: capability\ndefinition: A minimal authored context for publication routing.\n---\n\n# Legacy context\n\nThis body belongs to the architecture source.\n',
-    );
+    const authoredSectionBytes = await readFile(sectionSource);
+    const artifactSource = join(architecture, "01-section-01/CTX-LEGACY.md");
+    const authoredArtifact =
+      '---\nid: CTX-LEGACY\ntype: context-definition\ntitle: Legacy context\nsummary: A typed source linked from the legacy section.\narc42-section: "01"\nstatus: current\nschema: arcshape/v1\ncategory: capability\ndefinition: A minimal authored context for publication routing.\n---\n\n# Legacy context\n\nThis body belongs to the architecture source.\n\n' +
+      hostileBody +
+      "\n";
+    await writeFile(artifactSource, authoredArtifact);
+    const authoredArtifactBytes = await readFile(artifactSource);
 
     const folder = join(root, "published-folder");
     const snapshot = join(root, "published-snapshot.html");
@@ -615,7 +637,18 @@ describe("generated publication contract", () => {
       await readFile(join(folder, "publication.json"), "utf8"),
     );
     const snapshotHtml = await readFile(snapshot, "utf8");
+    const folderHtml = await readFile(join(folder, "index.html"), "utf8");
+    const folderData = readSnapshotData(folderHtml);
     const snapshotData = readSnapshotData(snapshotHtml);
+    const expectedDescription = `Legacy section with supported diagrams. ${hostileMetadata}`;
+    for (const generatedPage of [folderHtml, snapshotHtml]) {
+      expect(generatedPage).not.toContain(hostileMetadata);
+    }
+    for (const data of [folderData, snapshotData]) {
+      expect(
+        data.sections.find(({ number }) => number === "01")?.description,
+      ).toBe(expectedDescription);
+    }
     const sourcePath = "docs/architecture/01-section-01/README.md";
     const sectionUnit = folderManifest.units.find(
       (unit) => unit.source === sourcePath,
@@ -642,6 +675,10 @@ describe("generated publication contract", () => {
       expect(body).toContain("Legacy reader and shared unit");
       expect(body).toContain('class="diagram"');
       expect(body).toContain("Renderer: Mermaid");
+      expect(body).toContain(safeHostileBodySentinel);
+      expect(body).not.toContain("<script>");
+      expect(body).not.toContain("<div title=");
+      expect(body).not.toContain('href="javascript:');
     }
     expect(folderBody).toContain('class="native-diagram"');
     expect(folderBody).toContain("data-native-frame");
@@ -668,6 +705,12 @@ describe("generated publication contract", () => {
       expect(publication.nodes[0]).toMatchObject(expectedArtifact);
       expect(publication.edges).toEqual([]);
     }
+    expect(artifactBody).not.toContain("<script>");
+    expect(artifactBody).not.toContain("<div title=");
+    expect(artifactBody).not.toContain('href="javascript:');
+    expect(artifactBody).toContain(safeHostileBodySentinel);
+    expect(await readFile(sectionSource)).toEqual(authoredSectionBytes);
+    expect(await readFile(artifactSource)).toEqual(authoredArtifactBytes);
     expect(snapshotData.publication.nodes[0]).toMatchObject({
       sourceDigest: folderManifest.nodes[0].sourceDigest,
     });
@@ -713,6 +756,7 @@ describe("generated publication contract", () => {
               expectedSectionBody: entry.folderMode ? folderBody : snapshotBody,
               expectedArtifactBody: artifactBody,
               artifactId: expectedArtifact.id,
+              hostileExecutionGlobals,
               openNativeViewer: entry.name === "folder-static",
             });
           }
@@ -2310,6 +2354,839 @@ describe("generated publication contract", () => {
     await verifyDenseOverviewNodeReveal(snapshot);
   }, 120_000);
 
+  it("keeps camera movement independent from the rendered Explorer scope", async () => {
+    const root = await makeFcoreRepository();
+    const output = join(root, "camera-site");
+    buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      output,
+      "--site-base",
+      "/",
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+    ]);
+    const manifest = JSON.parse(
+      await readFile(join(output, "publication.json"), "utf8"),
+    );
+    const server = createServer(async (request, response) => {
+      const requestPath = new URL(request.url, "http://127.0.0.1").pathname;
+      const file = resolve(output, `.${requestPath}`);
+      if (file !== output && !file.startsWith(`${output}${sep}`)) {
+        response.writeHead(404);
+        response.end();
+        return;
+      }
+      try {
+        const body = await readFile(file);
+        const type = file.endsWith(".js")
+          ? "text/javascript"
+          : file.endsWith(".json")
+            ? "application/json"
+            : "text/html";
+        response.writeHead(200, { "Content-Type": `${type}; charset=utf-8` });
+        response.end(body);
+      } catch {
+        response.writeHead(404);
+        response.end();
+      }
+    });
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const pageUrl = `http://127.0.0.1:${server.address().port}/index.html#/explorer`;
+    const screenshotDirectory =
+      process.env.ARCSHAPE_EXPLORER_CAMERA_SCREENSHOTS;
+    if (screenshotDirectory)
+      await mkdir(screenshotDirectory, { recursive: true });
+    try {
+      for (const browserType of [chromium, firefox]) {
+        const browser = await browserType.launch({
+          headless: true,
+          args: browserType === chromium ? ["--no-sandbox"] : [],
+        });
+        try {
+          for (const viewport of [
+            { width: 1440, height: 900 },
+            { width: 1920, height: 1080 },
+          ]) {
+            const page = await browser.newPage({ viewport });
+            const pageErrors = [];
+            const sourceRequests = [];
+            page.on("pageerror", (error) => pageErrors.push(error.message));
+            page.on("request", (request) => {
+              if (/\/units\/[^/]+\.js(?:$|\?)/.test(request.url()))
+                sourceRequests.push(request.url());
+            });
+            await page.goto(pageUrl);
+            await playwrightExpect(page.locator(".explorer-node")).toHaveCount(
+              8,
+            );
+            const initialCounts = await page
+              .locator(".explorer-center > .explorer-count")
+              .evaluate((element) => ({ ...element.dataset }));
+            expect(initialCounts).toMatchObject({
+              matchingArtifacts: String(manifest.nodes.length),
+              visibleArtifacts: "8",
+              matchingRelationships: String(manifest.edges.length),
+              filteredArtifacts: "0",
+              filteredRelationships: "0",
+            });
+
+            await page.evaluate(() => {
+              location.hash =
+                window.arcshapePublication.artifactRoute(
+                  "arcshape:BLK-reservation",
+                ) + "?relationships=all&labels=all&source=authored&a=dark";
+            });
+            await playwrightExpect(
+              page.locator(".explorer-node.is-selected"),
+            ).toHaveAttribute("data-id", "arcshape:BLK-reservation");
+            await playwrightExpect(
+              page.locator(".explorer-detail .detail-body .doc-body"),
+            ).toContainText("The service implements");
+            expect(sourceRequests).toHaveLength(1);
+
+            const readGraph = () =>
+              page.evaluate(() => {
+                const count = document.querySelector(
+                  ".explorer-center > .explorer-count",
+                );
+                const edges = [...document.querySelectorAll(".explorer-edge")]
+                  .map(
+                    (edge) =>
+                      `${edge.dataset.from}\0${edge.dataset.relation}\0${edge.dataset.to}`,
+                  )
+                  .sort();
+                return {
+                  selectedId: document.querySelector(
+                    ".explorer-node.is-selected",
+                  )?.dataset.id,
+                  nodeIds: [...document.querySelectorAll(".explorer-node")].map(
+                    (node) => node.dataset.id,
+                  ),
+                  edges,
+                  counts: { ...count.dataset },
+                  displayedEdges: document.querySelectorAll(
+                    ".explorer-edge:not(.is-hidden)",
+                  ).length,
+                  unitRequests: [...document.scripts].filter((script) =>
+                    script.src.includes("/units/"),
+                  ).length,
+                };
+              });
+            const graphBeforeCamera = await readGraph();
+            const readCamera = () =>
+              page.locator(".explorer-camera-layer").getAttribute("transform");
+
+            await page.getByRole("button", { name: "Fit selection" }).click();
+            const selectedFit = await readCamera();
+            const fitSelectionBounds = await page.evaluate(() => {
+              const canvas = document.querySelector(".explorer-canvas");
+              const selectedId = document.querySelector(
+                ".explorer-node.is-selected",
+              )?.dataset.id;
+              const viewport = canvas.getBoundingClientRect();
+              const inside = (element) => {
+                const rect = element.getBoundingClientRect();
+                return (
+                  rect.left >= viewport.left + canvas.clientLeft - 1 &&
+                  rect.right <=
+                    viewport.left +
+                      canvas.clientLeft +
+                      canvas.clientWidth +
+                      1 &&
+                  rect.top >= viewport.top + canvas.clientTop - 1 &&
+                  rect.bottom <=
+                    viewport.top + canvas.clientTop + canvas.clientHeight + 1
+                );
+              };
+              const neighbors = new Set(
+                [...document.querySelectorAll(".explorer-edge:not(.is-hidden)")]
+                  .filter(
+                    (edge) =>
+                      edge.dataset.from === selectedId ||
+                      edge.dataset.to === selectedId,
+                  )
+                  .flatMap((edge) => [edge.dataset.from, edge.dataset.to])
+                  .filter((id) => id !== selectedId),
+              );
+              return {
+                selectedFits: inside(
+                  document.querySelector(".explorer-node.is-selected"),
+                ),
+                neighborsFit: [...neighbors].every((id) =>
+                  inside(
+                    document.querySelector(`.explorer-node[data-id="${id}"]`),
+                  ),
+                ),
+              };
+            });
+            expect(fitSelectionBounds).toEqual({
+              selectedFits: true,
+              neighborsFit: true,
+            });
+            await page.getByRole("button", { name: "Zoom in" }).click();
+            expect(await readCamera()).not.toBe(selectedFit);
+            const keyboardZoom = await readCamera();
+            const zoomButton = page.getByRole("button", { name: "Zoom in" });
+            await zoomButton.focus();
+            await page.keyboard.press("+");
+            expect(await readCamera()).not.toBe(keyboardZoom);
+            const keyboardPan = await readCamera();
+            await page.keyboard.press("ArrowLeft");
+            expect(await readCamera()).not.toBe(keyboardPan);
+            const keyboardZoomIn = await readCamera();
+            await page.keyboard.press("Shift+=");
+            expect(await readCamera()).not.toBe(keyboardZoomIn);
+            const wheelPoint = await page.evaluate(() => {
+              const svg = document.querySelector(".explorer-svg");
+              const layer = document.querySelector(".explorer-camera-layer");
+              const canvas = document.querySelector(".explorer-canvas");
+              const rect = canvas.getBoundingClientRect();
+              const clientX = rect.left + rect.width * 0.63;
+              const clientY = rect.top + rect.height * 0.42;
+              window.__cameraWheelPlanned = { x: clientX, y: clientY };
+              window.__cameraWheelObservation = null;
+              canvas.addEventListener(
+                "wheel",
+                (event) => {
+                  const delivered = svg.createSVGPoint();
+                  delivered.x = event.clientX;
+                  delivered.y = event.clientY;
+                  const before = delivered.matrixTransform(
+                    layer.getScreenCTM().inverse(),
+                  );
+                  window.__cameraWheelBefore = {
+                    x: before.x,
+                    y: before.y,
+                    clientX: event.clientX,
+                    clientY: event.clientY,
+                  };
+                },
+                { capture: true, once: true },
+              );
+              canvas.addEventListener(
+                "wheel",
+                (event) => {
+                  window.__cameraWheelObservation = {
+                    trusted: event.isTrusted,
+                    prevented: event.defaultPrevented,
+                  };
+                },
+                { once: true },
+              );
+              return { x: clientX, y: clientY };
+            });
+            await page.mouse.move(wheelPoint.x, wheelPoint.y);
+            await page.keyboard.down("Control");
+            await page.mouse.wheel(0, -120);
+            await page.keyboard.up("Control");
+            const wheelResult = await page.evaluate(() => {
+              const svg = document.querySelector(".explorer-svg");
+              const layer = document.querySelector(".explorer-camera-layer");
+              const point = svg.createSVGPoint();
+              point.x = window.__cameraWheelBefore.clientX;
+              point.y = window.__cameraWheelBefore.clientY;
+              const after = point.matrixTransform(
+                layer.getScreenCTM().inverse(),
+              );
+              return {
+                ...window.__cameraWheelObservation,
+                planned: window.__cameraWheelPlanned,
+                delivered: {
+                  x: window.__cameraWheelBefore.clientX,
+                  y: window.__cameraWheelBefore.clientY,
+                },
+                anchorDelta: Math.hypot(
+                  after.x - window.__cameraWheelBefore.x,
+                  after.y - window.__cameraWheelBefore.y,
+                ),
+                transform: layer.getAttribute("transform"),
+              };
+            });
+            expect(wheelResult).toMatchObject({
+              trusted: true,
+              prevented: true,
+            });
+            expect(wheelResult.anchorDelta).toBeLessThan(0.01);
+            await page.evaluate(() => {
+              const canvas = document.querySelector(".explorer-canvas");
+              window.__cameraOrdinaryWheel = null;
+              canvas.addEventListener(
+                "wheel",
+                (event) => {
+                  window.__cameraOrdinaryWheel = {
+                    trusted: event.isTrusted,
+                    prevented: event.defaultPrevented,
+                  };
+                },
+                { once: true },
+              );
+            });
+            const ordinaryTransform = await readCamera();
+            await page.mouse.move(wheelPoint.x, wheelPoint.y);
+            await page.mouse.wheel(0, 120);
+            const ordinaryWheel = await page.evaluate(() => ({
+              ...window.__cameraOrdinaryWheel,
+              transform: document
+                .querySelector(".explorer-camera-layer")
+                .getAttribute("transform"),
+            }));
+            expect(ordinaryWheel).toMatchObject({
+              trusted: true,
+              prevented: false,
+              transform: ordinaryTransform,
+            });
+            await page
+              .getByRole("button", { name: "Fit visible graph" })
+              .click();
+            const fitVisible = await page.evaluate(() => {
+              const canvas = document.querySelector(".explorer-canvas");
+              const canvasRect = canvas.getBoundingClientRect();
+              const inner = {
+                left: canvasRect.left + canvas.clientLeft,
+                top: canvasRect.top + canvas.clientTop,
+                right: canvasRect.left + canvas.clientLeft + canvas.clientWidth,
+                bottom: canvasRect.top + canvas.clientTop + canvas.clientHeight,
+              };
+              return {
+                allNodesFit: [
+                  ...document.querySelectorAll(".explorer-node"),
+                ].every((node) => {
+                  const rect = node.getBoundingClientRect();
+                  return (
+                    rect.left >= inner.left - 1 &&
+                    rect.right <= inner.right + 1 &&
+                    rect.top >= inner.top - 1 &&
+                    rect.bottom <= inner.bottom + 1
+                  );
+                }),
+                touchAction: getComputedStyle(canvas).touchAction,
+              };
+            });
+            expect(fitVisible.allNodesFit).toBe(true);
+            expect(fitVisible.touchAction).toBe("pan-y");
+
+            const focusedId = await page
+              .locator(".explorer-node:not(.is-selected)")
+              .first()
+              .getAttribute("data-id");
+            const focusedNode = page.locator(
+              `.explorer-node[data-id="${focusedId}"]`,
+            );
+            await focusedNode.focus();
+            await playwrightExpect(focusedNode).toBeFocused();
+            const beforeResize = await page.evaluate(() => {
+              const rect = document
+                .querySelector(".explorer-canvas")
+                .getBoundingClientRect();
+              return { width: rect.width, height: rect.height };
+            });
+            const enlargedViewport = {
+              width: Math.min(viewport.width + 180, 1920),
+              height: viewport.height + 80,
+            };
+            await page.setViewportSize(enlargedViewport);
+            await page.waitForFunction(() => {
+              const canvas = document.querySelector(".explorer-canvas");
+              const node = document.activeElement?.matches(".explorer-node")
+                ? document.activeElement
+                : null;
+              if (!canvas || !node) return false;
+              const viewportRect = canvas.getBoundingClientRect();
+              const rect = node.getBoundingClientRect();
+              return (
+                rect.left >= viewportRect.left + canvas.clientLeft - 1 &&
+                rect.right <=
+                  viewportRect.left +
+                    canvas.clientLeft +
+                    canvas.clientWidth +
+                    1 &&
+                rect.top >= viewportRect.top + canvas.clientTop - 1 &&
+                rect.bottom <=
+                  viewportRect.top + canvas.clientTop + canvas.clientHeight + 1
+              );
+            });
+            const afterResize = await page.evaluate(() => {
+              const rect = document
+                .querySelector(".explorer-canvas")
+                .getBoundingClientRect();
+              return { width: rect.width, height: rect.height };
+            });
+            expect(
+              afterResize.width !== beforeResize.width ||
+                afterResize.height !== beforeResize.height,
+            ).toBe(true);
+            await playwrightExpect(focusedNode).toBeFocused();
+            await playwrightExpect(
+              page.locator(".explorer-node.is-selected"),
+            ).toHaveAttribute("data-id", "arcshape:BLK-reservation");
+            await page.setViewportSize(viewport);
+            await page.waitForFunction(() => {
+              const canvas = document.querySelector(".explorer-canvas");
+              const node = document.activeElement?.matches(".explorer-node")
+                ? document.activeElement
+                : null;
+              if (!canvas || !node) return false;
+              const viewportRect = canvas.getBoundingClientRect();
+              const rect = node.getBoundingClientRect();
+              return (
+                rect.left >= viewportRect.left + canvas.clientLeft - 1 &&
+                rect.right <=
+                  viewportRect.left +
+                    canvas.clientLeft +
+                    canvas.clientWidth +
+                    1 &&
+                rect.top >= viewportRect.top + canvas.clientTop - 1 &&
+                rect.bottom <=
+                  viewportRect.top + canvas.clientTop + canvas.clientHeight + 1
+              );
+            });
+            await playwrightExpect(focusedNode).toBeFocused();
+
+            const blankPoint = await page.evaluate(() => {
+              const canvas = document.querySelector(".explorer-canvas");
+              const rect = canvas.getBoundingClientRect();
+              const nodes = [
+                ...document.querySelectorAll(".explorer-node"),
+              ].map((node) => node.getBoundingClientRect());
+              for (let row = 1; row < 8; row += 1) {
+                for (let column = 1; column < 8; column += 1) {
+                  const x = rect.left + (rect.width * column) / 8;
+                  const y = rect.top + (rect.height * row) / 8;
+                  if (
+                    nodes.every(
+                      (node) =>
+                        x < node.left ||
+                        x > node.right ||
+                        y < node.top ||
+                        y > node.bottom,
+                    )
+                  )
+                    return { x, y };
+                }
+              }
+              return null;
+            });
+            expect(blankPoint).not.toBeNull();
+            const beforePan = await readCamera();
+            await page.mouse.move(blankPoint.x, blankPoint.y);
+            await page.mouse.down();
+            await page.mouse.move(blankPoint.x + 44, blankPoint.y + 28, {
+              steps: 4,
+            });
+            await page.mouse.up();
+            expect(await readCamera()).not.toBe(beforePan);
+            expect(await readGraph()).toMatchObject(graphBeforeCamera);
+            const immediatelyClickableId = await page.evaluate(() => {
+              const canvas = document.querySelector(".explorer-canvas");
+              const bounds = canvas.getBoundingClientRect();
+              return [...document.querySelectorAll(".explorer-node")].find(
+                (node) => {
+                  if (node.classList.contains("is-selected")) return false;
+                  const rect = node.getBoundingClientRect();
+                  return (
+                    rect.left >= bounds.left + canvas.clientLeft &&
+                    rect.right <=
+                      bounds.left + canvas.clientLeft + canvas.clientWidth &&
+                    rect.top >= bounds.top + canvas.clientTop &&
+                    rect.bottom <=
+                      bounds.top + canvas.clientTop + canvas.clientHeight
+                  );
+                },
+              )?.dataset.id;
+            });
+            expect(immediatelyClickableId).toBeTruthy();
+            await page
+              .locator(`.explorer-node[data-id="${immediatelyClickableId}"]`)
+              .click();
+            await playwrightExpect(
+              page.locator(".explorer-node.is-selected"),
+            ).toHaveAttribute("data-id", immediatelyClickableId);
+            expect(sourceRequests).toHaveLength(2);
+            await page.evaluate((id) => {
+              location.hash =
+                window.arcshapePublication.artifactRoute(id) +
+                "?relationships=all&labels=all&source=authored&a=dark";
+            }, "arcshape:BLK-reservation");
+            await playwrightExpect(
+              page.locator(".explorer-node.is-selected"),
+            ).toHaveAttribute("data-id", "arcshape:BLK-reservation");
+            await playwrightExpect(
+              page.locator(".explorer-detail .detail-body .doc-body"),
+            ).toContainText("The service implements");
+            expect(await readGraph()).toMatchObject(graphBeforeCamera);
+            expect(sourceRequests).toHaveLength(2);
+            await page.getByRole("button", { name: "Reset camera" }).click();
+            const resetFraming = await page.evaluate(() => {
+              const selected = document.querySelector(
+                '.explorer-node[data-id="arcshape:BLK-reservation"]',
+              );
+              const canvas = document.querySelector(".explorer-canvas");
+              const rect = selected.getBoundingClientRect();
+              const viewport = canvas.getBoundingClientRect();
+              const screenScale = Math.abs(selected.getScreenCTM().a);
+              return {
+                zoom: Number(
+                  document
+                    .querySelector(".explorer-camera-zoom")
+                    .textContent.replace("%", ""),
+                ),
+                titlePixels:
+                  parseFloat(
+                    getComputedStyle(selected.querySelector("text")).fontSize,
+                  ) * screenScale,
+                kindPixels:
+                  parseFloat(
+                    getComputedStyle(
+                      selected.querySelector(".explorer-node-type"),
+                    ).fontSize,
+                  ) * screenScale,
+                statusPixels:
+                  parseFloat(
+                    getComputedStyle(
+                      selected.querySelector(".explorer-node-status"),
+                    ).fontSize,
+                  ) * screenScale,
+                selectedVisible:
+                  rect.left >= viewport.left + canvas.clientLeft - 1 &&
+                  rect.right <=
+                    viewport.left +
+                      canvas.clientLeft +
+                      canvas.clientWidth +
+                      1 &&
+                  rect.top >= viewport.top + canvas.clientTop - 1 &&
+                  rect.bottom <=
+                    viewport.top + canvas.clientTop + canvas.clientHeight + 1,
+              };
+            });
+            expect(resetFraming.zoom).toBeGreaterThanOrEqual(100);
+            expect(resetFraming.titlePixels).toBeGreaterThanOrEqual(12);
+            expect(resetFraming.kindPixels).toBeGreaterThanOrEqual(12);
+            expect(resetFraming.statusPixels).toBeGreaterThanOrEqual(12);
+            expect(resetFraming.selectedVisible).toBe(true);
+            expect(await readGraph()).toMatchObject(graphBeforeCamera);
+
+            await page
+              .getByRole("combobox", { name: "Relationship source" })
+              .selectOption("all");
+            await page
+              .getByRole("button", { name: "Fit visible graph" })
+              .click();
+            if (screenshotDirectory) {
+              await page.screenshot({
+                path: join(
+                  screenshotDirectory,
+                  `${browserType.name()}-${viewport.width}-all.png`,
+                ),
+              });
+            }
+            await page
+              .getByRole("combobox", { name: "Relationship source" })
+              .selectOption("authored");
+            await page
+              .getByRole("button", { name: "Fit visible graph" })
+              .click();
+            if (screenshotDirectory) {
+              await page.screenshot({
+                path: join(
+                  screenshotDirectory,
+                  `${browserType.name()}-${viewport.width}-authored.png`,
+                ),
+              });
+            }
+            expect(await readGraph()).toMatchObject(graphBeforeCamera);
+            expect(sourceRequests).toHaveLength(2);
+            expect(pageErrors).toEqual([]);
+
+            const readSelectedMetadataScale = () =>
+              page.evaluate(() => {
+                const selected = document.querySelector(
+                  ".explorer-node.is-selected",
+                );
+                const metadata = selected.querySelector(".explorer-node-type");
+                const canvas = document.querySelector(".explorer-canvas");
+                const rect = selected.getBoundingClientRect();
+                const viewport = canvas.getBoundingClientRect();
+                const screenScale = Math.abs(selected.getScreenCTM().a);
+                return {
+                  nodeCount: document.querySelectorAll(".explorer-node").length,
+                  worldWidth:
+                    document.querySelector(".explorer-svg").viewBox.baseVal
+                      .width,
+                  worldHeight:
+                    document.querySelector(".explorer-svg").viewBox.baseVal
+                      .height,
+                  metadataPixels:
+                    parseFloat(getComputedStyle(metadata).fontSize) *
+                    screenScale,
+                  effectiveScale: screenScale,
+                  zoomReadout: Number(
+                    document
+                      .querySelector(".explorer-camera-zoom")
+                      .textContent.replace("%", ""),
+                  ),
+                  cameraTransform: document
+                    .querySelector(".explorer-camera-layer")
+                    .getAttribute("transform"),
+                  selectedRect: {
+                    left: rect.left,
+                    top: rect.top,
+                    right: rect.right,
+                    bottom: rect.bottom,
+                  },
+                  viewportRect: {
+                    left: viewport.left + canvas.clientLeft,
+                    top: viewport.top + canvas.clientTop,
+                    right:
+                      viewport.left + canvas.clientLeft + canvas.clientWidth,
+                    bottom:
+                      viewport.top + canvas.clientTop + canvas.clientHeight,
+                  },
+                  selectedVisible:
+                    rect.left >= viewport.left + canvas.clientLeft - 1 &&
+                    rect.right <=
+                      viewport.left +
+                        canvas.clientLeft +
+                        canvas.clientWidth +
+                        1 &&
+                    rect.top >= viewport.top + canvas.clientTop - 1 &&
+                    rect.bottom <=
+                      viewport.top + canvas.clientTop + canvas.clientHeight + 1,
+                  selectedRevealed:
+                    (rect.width > canvas.clientWidth
+                      ? rect.left + rect.width / 2 >=
+                          viewport.left + canvas.clientLeft - 1 &&
+                        rect.left + rect.width / 2 <=
+                          viewport.left +
+                            canvas.clientLeft +
+                            canvas.clientWidth +
+                            1
+                      : rect.left >= viewport.left + canvas.clientLeft - 1 &&
+                        rect.right <=
+                          viewport.left +
+                            canvas.clientLeft +
+                            canvas.clientWidth +
+                            1) &&
+                    (rect.height > canvas.clientHeight
+                      ? rect.top + rect.height / 2 >=
+                          viewport.top + canvas.clientTop - 1 &&
+                        rect.top + rect.height / 2 <=
+                          viewport.top +
+                            canvas.clientTop +
+                            canvas.clientHeight +
+                            1
+                      : rect.top >= viewport.top + canvas.clientTop - 1 &&
+                        rect.bottom <=
+                          viewport.top +
+                            canvas.clientTop +
+                            canvas.clientHeight +
+                            1),
+                };
+              });
+            await page.evaluate(() => {
+              location.hash =
+                window.arcshapePublication.artifactRoute(
+                  "arcshape:IF-RESERVE",
+                ) +
+                "?status=current&relationships=all&labels=all&source=authored&a=dark";
+            });
+            await expect
+              .poll(() => page.locator(".explorer-node").count())
+              .toBeLessThanOrEqual(9);
+            const compactRoute = await readSelectedMetadataScale();
+            expect(compactRoute.nodeCount).toBeLessThanOrEqual(9);
+            let zoomedCompactRoute = compactRoute;
+            for (let step = 0; step < 30; step += 1) {
+              await page.getByRole("button", { name: "Zoom in" }).click();
+              const nextScale = await readSelectedMetadataScale();
+              if (
+                Math.abs(
+                  nextScale.effectiveScale - zoomedCompactRoute.effectiveScale,
+                ) < 0.0001
+              ) {
+                break;
+              }
+              zoomedCompactRoute = nextScale;
+            }
+            expect(zoomedCompactRoute.effectiveScale).toBeCloseTo(8, 3);
+            expect(zoomedCompactRoute.metadataPixels).toBeGreaterThan(
+              compactRoute.metadataPixels,
+            );
+            await page.evaluate(() => {
+              location.hash =
+                window.arcshapePublication.artifactRoute(
+                  "arcshape:IF-RESERVE",
+                ) +
+                "?status=current,proposed,superseded&relationships=all&labels=all&source=authored&a=dark";
+            });
+            await expect
+              .poll(() => page.locator(".explorer-node").count())
+              .toBeGreaterThan(9);
+            const expandedRoute = await readSelectedMetadataScale();
+            expect(
+              expandedRoute.worldWidth !== zoomedCompactRoute.worldWidth ||
+                expandedRoute.worldHeight !== zoomedCompactRoute.worldHeight,
+            ).toBe(true);
+            expect(
+              expandedRoute.selectedRevealed,
+              JSON.stringify(expandedRoute),
+            ).toBe(true);
+            expect(expandedRoute.metadataPixels).toBeCloseTo(
+              zoomedCompactRoute.metadataPixels,
+              1,
+            );
+            expect(expandedRoute.effectiveScale).toBeCloseTo(
+              zoomedCompactRoute.effectiveScale,
+              3,
+            );
+            expect(expandedRoute.zoomReadout).toBe(
+              zoomedCompactRoute.zoomReadout,
+            );
+            await page.evaluate(() => {
+              location.hash =
+                window.arcshapePublication.artifactRoute(
+                  "arcshape:IF-RESERVE",
+                ) +
+                "?status=current&relationships=all&labels=all&source=authored&a=dark";
+            });
+            await expect
+              .poll(() => page.locator(".explorer-node").count())
+              .toBeLessThanOrEqual(9);
+            const returnedCompactRoute = await readSelectedMetadataScale();
+            expect(returnedCompactRoute.selectedRevealed).toBe(true);
+            expect(returnedCompactRoute.metadataPixels).toBeCloseTo(
+              zoomedCompactRoute.metadataPixels,
+              1,
+            );
+            expect(returnedCompactRoute.zoomReadout).toBe(
+              zoomedCompactRoute.zoomReadout,
+            );
+            const compactViewportCenter = await page.evaluate(() => {
+              const canvas = document.querySelector(".explorer-canvas");
+              const rect = canvas.getBoundingClientRect();
+              return {
+                x: rect.left + canvas.clientLeft + canvas.clientWidth / 2,
+                y: rect.top + canvas.clientTop + canvas.clientHeight / 2,
+                zoomOutDelta:
+                  -Math.log(
+                    (canvas.clientWidth - 24) /
+                      document
+                        .querySelector(".explorer-node.is-selected")
+                        .getBoundingClientRect().width,
+                  ) / 0.002,
+              };
+            });
+            await page.mouse.move(
+              compactViewportCenter.x,
+              compactViewportCenter.y,
+            );
+            await page.keyboard.down("Control");
+            await page.mouse.wheel(0, compactViewportCenter.zoomOutDelta);
+            await page.keyboard.up("Control");
+            const nearViewportRoute = await readSelectedMetadataScale();
+            const nearViewportWidth =
+              nearViewportRoute.selectedRect.right -
+              nearViewportRoute.selectedRect.left;
+            const compactViewportWidth =
+              nearViewportRoute.viewportRect.right -
+              nearViewportRoute.viewportRect.left;
+            expect(nearViewportWidth).toBeGreaterThan(
+              compactViewportWidth - 48,
+            );
+            expect(nearViewportWidth).toBeLessThan(compactViewportWidth);
+            await page.evaluate(() => {
+              location.hash =
+                window.arcshapePublication.artifactRoute(
+                  "arcshape:IF-RESERVE",
+                ) +
+                "?status=current,proposed,superseded&relationships=all&labels=all&source=authored&a=dark";
+            });
+            await expect
+              .poll(() => page.locator(".explorer-node").count())
+              .toBeGreaterThan(9);
+            const nearViewportExpandedRoute = await readSelectedMetadataScale();
+            expect(
+              Math.abs(
+                (nearViewportExpandedRoute.selectedRect.left +
+                  nearViewportExpandedRoute.selectedRect.right) /
+                  2 -
+                  (nearViewportExpandedRoute.viewportRect.left +
+                    nearViewportExpandedRoute.viewportRect.right) /
+                    2,
+              ),
+            ).toBeLessThan(1);
+            await page.evaluate(() => {
+              location.hash =
+                window.arcshapePublication.artifactRoute(
+                  "arcshape:IF-RESERVE",
+                ) +
+                "?status=current&relationships=all&labels=all&source=authored&a=dark";
+            });
+            await expect
+              .poll(() => page.locator(".explorer-node").count())
+              .toBeLessThanOrEqual(9);
+            const nearViewportReturnedRoute = await readSelectedMetadataScale();
+            expect(
+              Math.abs(
+                (nearViewportReturnedRoute.selectedRect.left +
+                  nearViewportReturnedRoute.selectedRect.right) /
+                  2 -
+                  (nearViewportReturnedRoute.viewportRect.left +
+                    nearViewportReturnedRoute.viewportRect.right) /
+                    2,
+              ),
+            ).toBeLessThan(1);
+            let minimumCompactRoute = returnedCompactRoute;
+            for (let step = 0; step < 60; step += 1) {
+              await page.getByRole("button", { name: "Zoom out" }).click();
+              const nextScale = await readSelectedMetadataScale();
+              if (
+                Math.abs(
+                  nextScale.effectiveScale - minimumCompactRoute.effectiveScale,
+                ) < 0.0000001
+              ) {
+                break;
+              }
+              minimumCompactRoute = nextScale;
+            }
+            expect(minimumCompactRoute.effectiveScale).toBeCloseTo(0.001, 6);
+            await page.evaluate(() => {
+              location.hash =
+                window.arcshapePublication.artifactRoute(
+                  "arcshape:IF-RESERVE",
+                ) +
+                "?status=current,proposed,superseded&relationships=all&labels=all&source=authored&a=dark";
+            });
+            await expect
+              .poll(() => page.locator(".explorer-node").count())
+              .toBeGreaterThan(9);
+            const minimumExpandedRoute = await readSelectedMetadataScale();
+            expect(minimumExpandedRoute.effectiveScale).toBeCloseTo(
+              minimumCompactRoute.effectiveScale,
+              6,
+            );
+            expect(minimumExpandedRoute.zoomReadout).toBe(
+              minimumCompactRoute.zoomReadout,
+            );
+            expect(pageErrors).toEqual([]);
+            await page.close();
+          }
+        } finally {
+          await browser.close();
+        }
+      }
+    } finally {
+      server.close();
+      await once(server, "close");
+    }
+  }, 120_000);
+
   it("keeps rendered neighborhoods within the node and relationship caps", async () => {
     const root = await makeFcoreRepository();
     await addLargeFcoreNeighborhood(root, 150);
@@ -2410,6 +3287,7 @@ describe("generated publication contract", () => {
           await expect
             .poll(() => page.locator(".explorer-edge").count())
             .toBe(300);
+          await page.getByRole("button", { name: "Fit selection" }).click();
           const bounded = await page.evaluate(() => {
             const count = document.querySelector(
               ".explorer-center > .explorer-count",
@@ -3357,6 +4235,392 @@ describe("generated publication contract", () => {
       await once(server, "close");
     }
   }, 120_000);
+  it("keeps authored architecture view membership exact across filters, caps and route history", async () => {
+    const root = await makeFcoreRepository();
+    const artifacts = join(root, "docs/architecture/05-section-05/f-core");
+    await writeFile(
+      join(artifacts, "VIEW-authored-membership.md"),
+      `---\nid: VIEW-authored-membership\ntype: architecture-view\ntitle: Reservation boundary\nsummary: Explicit member selection for the reader fixture.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nincludes:\n  - BLK-reservation\n  - IF-RESERVE\n  - TERM-idempotency\n  - ADR-0001\n---\n\n# Reservation boundary\n\nPurpose: show a service contract and one isolated glossary member.\n\nScope: this authored fixture makes no claim that membership is containment or runtime flow.\n`,
+    );
+    await writeFile(
+      join(artifacts, "VIEW-authored-empty.md"),
+      `---\nid: VIEW-authored-empty\ntype: architecture-view\ntitle: Empty authored scope\nsummary: An intentionally empty view.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nincludes: []\n---\n\n# Empty authored scope\n`,
+    );
+    await addLargeFcoreNeighborhood(root, 150);
+    await writeFile(
+      join(artifacts, "VIEW-authored-scale.md"),
+      `---\nid: VIEW-authored-scale\ntype: architecture-view\ntitle: Scale member scope\nsummary: Exercises the display cap.\narc42-section: "05"\nstatus: current\nschema: arcshape/v1\nincludes:\n${Array.from({ length: 150 }, (_, index) => `  - BLK-SCALE-${String(index).padStart(3, "0")}`).join("\n")}\n---\n\n# Scale member scope\n`,
+    );
+
+    const currentOnly = join(root, "authored-current-only");
+    buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      currentOnly,
+      "--site-base",
+      "/",
+      "--status",
+      "current",
+    ]);
+    const currentManifest = JSON.parse(
+      await readFile(join(currentOnly, "publication.json"), "utf8"),
+    );
+    const currentMembership = currentManifest.edges.filter(
+      (edge) =>
+        edge.from === "arcshape:VIEW-authored-membership" &&
+        edge.relation === "includes" &&
+        edge.field === "includes" &&
+        edge.authored,
+    );
+    expect(new Set(currentMembership.map((edge) => edge.to)).size).toBe(4);
+    expect(
+      currentMembership.some((edge) => edge.to === "arcshape:ADR-0001"),
+    ).toBe(true);
+    expect(
+      currentMembership.every(
+        (edge) =>
+          edge.source.endsWith("/VIEW-authored-membership.md") &&
+          Number.isInteger(edge.line),
+      ),
+    ).toBe(true);
+
+    const full = join(root, "authored-full");
+    buildSite(root, [
+      "--format",
+      "interactive",
+      "--out",
+      full,
+      "--site-base",
+      "/",
+      "--status",
+      "current",
+      "--status",
+      "proposed",
+      "--status",
+      "superseded",
+    ]);
+    const served = await servePublicationRoutes(full, join(full, "index.html"));
+    const browser = await chromium.launch({
+      headless: true,
+      args: ["--no-sandbox"],
+    });
+    try {
+      const currentPage = await browser.newPage({
+        viewport: { width: 1440, height: 900 },
+      });
+      const currentServed = await servePublicationRoutes(
+        currentOnly,
+        join(currentOnly, "index.html"),
+      );
+      try {
+        await currentPage.goto(currentServed.baseUrl + "index.html#/explorer");
+        await currentPage
+          .getByRole("combobox", { name: "Map scope" })
+          .selectOption("arcshape:VIEW-authored-membership");
+        await expect
+          .poll(() => currentPage.locator(".explorer-node").count())
+          .toBe(3);
+        const currentCounts = currentPage.locator(
+          ".explorer-center > .explorer-count",
+        );
+        await playwrightExpect(currentCounts).toHaveAttribute(
+          "data-declared-artifacts",
+          "4",
+        );
+        await playwrightExpect(currentCounts).toHaveAttribute(
+          "data-not-published-artifacts",
+          "1",
+        );
+        await playwrightExpect(currentCounts).toHaveAttribute(
+          "data-filtered-artifacts",
+          "0",
+        );
+        await playwrightExpect(currentCounts).toHaveAttribute(
+          "data-capped-artifacts",
+          "0",
+        );
+        await playwrightExpect(currentCounts).toHaveAttribute(
+          "data-shown-artifacts",
+          "3",
+        );
+        await playwrightExpect(
+          currentPage.locator(
+            '.explorer-node[data-id="arcshape:TERM-idempotency"]',
+          ),
+        ).toBeVisible();
+      } finally {
+        await currentServed.close();
+      }
+      const page = await browser.newPage({
+        viewport: { width: 1440, height: 900 },
+      });
+      await page.goto(served.baseUrl + "index.html#/explorer");
+      const scope = page.getByRole("combobox", { name: "Map scope" });
+      await page.getByRole("combobox", { name: "Layout" }).selectOption("grid");
+      await scope.selectOption("arcshape:VIEW-authored-membership");
+      await expect.poll(() => page.locator(".explorer-node").count()).toBe(4);
+      await playwrightExpect(
+        page.getByText("Fixed member grid", { exact: true }),
+      ).toBeVisible();
+      await playwrightExpect(
+        page.getByRole("combobox", { name: "Layout" }),
+      ).toHaveCount(0);
+      const membershipColumns = await page
+        .locator(".explorer-node")
+        .evaluateAll(
+          (nodes) =>
+            new Set(
+              nodes.map((node) =>
+                Number(node.querySelector("rect").getAttribute("x")),
+              ),
+            ).size,
+        );
+      expect(membershipColumns).toBeGreaterThan(1);
+      await scope.selectOption("");
+      await playwrightExpect(
+        page.getByRole("combobox", { name: "Layout" }),
+      ).toHaveValue("grid");
+      await scope.selectOption("arcshape:VIEW-authored-membership");
+      await expect.poll(() => page.locator(".explorer-node").count()).toBe(4);
+      await playwrightExpect(page.locator(".explorer-edge")).toHaveCount(0);
+      await playwrightExpect(
+        page.locator('.explorer-node[data-id="arcshape:BLK-platform"]'),
+      ).toHaveCount(0);
+      const counts = page.locator(".explorer-center > .explorer-count");
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-declared-artifacts",
+        "4",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-not-published-artifacts",
+        "0",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-filtered-artifacts",
+        "0",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-capped-artifacts",
+        "0",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-shown-artifacts",
+        "4",
+      );
+      await playwrightExpect(
+        page.getByRole("link", { name: "View purpose, scope and source" }),
+      ).toBeVisible();
+      await playwrightExpect(
+        page.getByText(/overview does not draw or infer relationships/i),
+      ).toBeVisible();
+      await page
+        .getByRole("link", { name: "View purpose, scope and source" })
+        .click();
+      await playwrightExpect(page.locator(".detail-body")).toContainText(
+        "Purpose: show a service contract",
+      );
+      await playwrightExpect(
+        page.locator(".explorer-view-membership"),
+      ).toContainText("VIEW-authored-membership.md");
+      await playwrightExpect(
+        page.locator(".explorer-view-membership"),
+      ).toContainText("includes · line");
+      await page.getByRole("button", { name: "Close details" }).click();
+      await playwrightExpect(page).toHaveURL(
+        /view=arcshape%3AVIEW-authored-membership/,
+      );
+      await page.evaluate(() => {
+        location.hash =
+          window.arcshapePublication.artifactRoute("arcshape:ADR-0001") +
+          "?view=arcshape%3AVIEW-authored-membership";
+      });
+      await playwrightExpect(page).toHaveURL(/artifact\/arcshape%3AADR-0001/);
+      await playwrightExpect(page.locator(".detail-id")).toHaveText(
+        "arcshape:ADR-0001",
+      );
+      await page.getByRole("checkbox", { name: "proposed" }).uncheck();
+      await playwrightExpect(page.locator(".explorer-node")).toHaveCount(3);
+      await playwrightExpect(
+        page.locator('.explorer-node[data-id="arcshape:ADR-0001"]'),
+      ).toHaveCount(0);
+      await playwrightExpect(
+        page.locator(".explorer-detail .detail-note").filter({
+          hasText: "declared member of the active authored view",
+        }),
+      ).toContainText("declared member of the active authored view");
+      await playwrightExpect(
+        page.locator(".explorer-detail .detail-note").filter({
+          hasText: "outside the current filters",
+        }),
+      ).toContainText("outside the current filters");
+      await playwrightExpect(
+        page.getByRole("button", { name: "Fit selection" }),
+      ).toBeDisabled();
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-declared-artifacts",
+        "4",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-filtered-artifacts",
+        "1",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-shown-artifacts",
+        "3",
+      );
+      await page.getByRole("checkbox", { name: "proposed" }).check();
+
+      const scaleView = "arcshape:VIEW-authored-scale";
+      await scope.selectOption(scaleView);
+      await expect.poll(() => page.locator(".explorer-node").count()).toBe(120);
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-declared-artifacts",
+        "150",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-not-published-artifacts",
+        "0",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-filtered-artifacts",
+        "0",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-capped-artifacts",
+        "30",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-shown-artifacts",
+        "120",
+      );
+      const beforeLayout = await page
+        .locator(".explorer-node")
+        .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sort());
+      const afterLayout = await page
+        .locator(".explorer-node")
+        .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sort());
+      expect(afterLayout).toEqual(beforeLayout);
+      await playwrightExpect(
+        page.getByText("Fixed member grid", { exact: true }),
+      ).toBeVisible();
+
+      await scope.selectOption("arcshape:VIEW-authored-empty");
+      await playwrightExpect(page.locator(".explorer-node")).toHaveCount(0);
+      await playwrightExpect(
+        page.getByText("This published authored view declares no members."),
+      ).toBeVisible();
+      await page.evaluate(() => {
+        location.hash = "#/explorer?view=arcshape%3AVIEW-unavailable";
+      });
+      await playwrightExpect(
+        page.getByText(/requested view is unavailable/i),
+      ).toBeVisible();
+      await playwrightExpect(page.locator(".explorer-node")).toHaveCount(0);
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-matching-artifacts",
+        "0",
+      );
+      await playwrightExpect(counts).toHaveAttribute(
+        "data-filtered-artifacts",
+        "0",
+      );
+
+      await page.evaluate(() => {
+        location.hash = "#/explorer?view=arcshape%3AVIEW-authored-membership";
+      });
+      await playwrightExpect(page.locator(".explorer-node")).toHaveCount(4);
+      const selectedMember = page.locator(
+        '.explorer-node[data-id="arcshape:TERM-idempotency"]',
+      );
+      await page.evaluate(() => {
+        const count = document.querySelector(
+          ".explorer-center > .explorer-count",
+        );
+        window.authoredCountMutations = [];
+        window.authoredCountObserver = new MutationObserver((records) => {
+          window.authoredCountMutations.push(...records);
+        });
+        window.authoredCountObserver.observe(count, {
+          attributes: true,
+          childList: true,
+          characterData: true,
+          subtree: true,
+        });
+      });
+      await selectedMember.hover();
+      await playwrightExpect(selectedMember).toHaveClass(/is-preview/);
+      const pointerPreviewId = await page.evaluate(
+        () => document.querySelector(".explorer-node.is-preview")?.dataset.id,
+      );
+      await page.getByRole("button", { name: "Reset camera" }).click();
+      await page.keyboard.press("Tab");
+      const keyboardFocus = page.locator(".explorer-node:focus-visible");
+      await playwrightExpect(keyboardFocus).toHaveCount(1);
+      await playwrightExpect(keyboardFocus).toHaveClass(/is-preview/);
+      const keyboardPreviewId = await page.evaluate(
+        () => document.querySelector(".explorer-node.is-preview")?.dataset.id,
+      );
+      expect(pointerPreviewId).toBe("arcshape:TERM-idempotency");
+      expect(keyboardPreviewId).not.toBe(pointerPreviewId);
+      await page.evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(resolve)),
+      );
+      expect(
+        await page.evaluate(() => window.authoredCountMutations.length),
+      ).toBe(0);
+      await page.evaluate(() => window.authoredCountObserver.disconnect());
+      await page.getByRole("button", { name: "Fit visible graph" }).click();
+      await expect
+        .poll(() =>
+          selectedMember.evaluate((node) => {
+            const nodeBounds = node.getBoundingClientRect();
+            const svgBounds = node.ownerSVGElement.getBoundingClientRect();
+            return (
+              nodeBounds.left >= svgBounds.left &&
+              nodeBounds.right <= svgBounds.right &&
+              nodeBounds.top >= svgBounds.top &&
+              nodeBounds.bottom <= svgBounds.bottom
+            );
+          }),
+        )
+        .toBe(true);
+      await selectedMember.click();
+      await playwrightExpect(
+        page.locator(".explorer-node.is-selected"),
+      ).toHaveAttribute("data-id", "arcshape:TERM-idempotency");
+      await playwrightExpect(page).toHaveURL(
+        /view=arcshape%3AVIEW-authored-membership/,
+      );
+      await page.evaluate(() => {
+        location.hash =
+          window.arcshapePublication.artifactRoute("arcshape:BLK-platform") +
+          "?view=arcshape%3AVIEW-authored-membership";
+      });
+      await playwrightExpect(page.locator(".explorer-node")).toHaveCount(4);
+      await playwrightExpect(
+        page.locator('.explorer-node[data-id="arcshape:BLK-platform"]'),
+      ).toHaveCount(0);
+      await playwrightExpect(page.locator(".detail-title")).toHaveText(
+        "Booking platform",
+      );
+      await page.goBack();
+      await playwrightExpect(
+        page.locator(".explorer-node.is-selected"),
+      ).toHaveAttribute("data-id", "arcshape:TERM-idempotency");
+      await playwrightExpect(page).toHaveURL(
+        /view=arcshape%3AVIEW-authored-membership/,
+      );
+      await page.goForward();
+      await playwrightExpect(page.locator(".explorer-node")).toHaveCount(4);
+      await playwrightExpect(
+        page.locator('.explorer-node[data-id="arcshape:BLK-platform"]'),
+      ).toHaveCount(0);
+    } finally {
+      await browser.close();
+      await served.close();
+    }
+  }, 180_000);
 });
 
 async function addDenseOverviewArtifacts(root) {
@@ -3466,14 +4730,9 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
                 viewport.bottom,
               ) - Math.max(canvasRect.top, centerBounds.top, viewport.top),
             );
-            center.scrollTop = center.scrollHeight;
-            canvas.scrollTop = 0;
-            const visibleAfterScroll = [
+            const initiallyVisibleNodes = [
               ...document.querySelectorAll(".explorer-node"),
             ].filter(visibleAt);
-            center.scrollTop = 0;
-            const target = visibleAfterScroll.find((node) => !visibleAt(node));
-            center.scrollTop = center.scrollHeight;
             return {
               centerScrollHeight: center.scrollHeight,
               centerClientHeight: center.clientHeight,
@@ -3490,8 +4749,7 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
                   .title.includes(tile.textContent),
               })),
               canvasVisibleHeight,
-              visibleAfterScroll: visibleAfterScroll.length,
-              targetId: target?.dataset.id ?? null,
+              initiallyVisibleNodes: initiallyVisibleNodes.length,
             };
           });
           expect(beforeSelection.tileKinds).toBeGreaterThanOrEqual(19);
@@ -3504,13 +4762,11 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
           expect(beforeSelection.canvasVisibleHeight).toBeGreaterThanOrEqual(
             200,
           );
-          expect(
-            beforeSelection.centerScrollHeight -
-              beforeSelection.centerClientHeight,
-          ).toBeGreaterThan(100);
-          expect(beforeSelection.centerScrollTop).toBeGreaterThan(0);
-          expect(beforeSelection.visibleAfterScroll).toBeGreaterThan(0);
-          expect(beforeSelection.targetId).toBeTruthy();
+          expect(beforeSelection.centerScrollHeight).toBeLessThanOrEqual(
+            beforeSelection.centerClientHeight + 1,
+          );
+          expect(beforeSelection.centerScrollTop).toBe(0);
+          expect(beforeSelection.initiallyVisibleNodes).toBeGreaterThan(0);
           const readFocusedNode = () =>
             page.evaluate(() => {
               const node = document.activeElement?.matches(".explorer-node")
@@ -3557,7 +4813,7 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
             });
           await page.getByRole("combobox", { name: "Layout" }).focus();
           let focusedNode = null;
-          for (let tab = 0; tab < 3 && !focusedNode?.id; tab += 1) {
+          for (let tab = 0; tab < 8 && !focusedNode?.id; tab += 1) {
             await page.keyboard.press("Tab");
             await page.evaluate(
               () =>
@@ -3606,18 +4862,13 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
           );
           expect(Number.parseFloat(arrowFocusedNode.strokeWidth)).toBe(3);
           expect(arrowFocusedNode.selected).toBe(false);
-          await page.evaluate(() => {
-            const center = document.querySelector(".explorer-center");
-            const canvas = document.querySelector(".explorer-canvas");
-            center.scrollTop = center.scrollHeight;
-            canvas.scrollTop = 0;
-          });
+          expect(arrowFocusedNode.id).not.toBe(focusedNode.id);
           await page
-            .locator(`.explorer-node[data-id="${beforeSelection.targetId}"]`)
+            .locator(`.explorer-node[data-id="${arrowFocusedNode.id}"]`)
             .click();
           await playwrightExpect(
             page.locator(".explorer-detail .detail-id"),
-          ).toHaveText(beforeSelection.targetId);
+          ).toHaveText(arrowFocusedNode.id);
           await playwrightExpect(
             page.locator(".explorer-detail .detail-body .doc-body"),
           ).toBeVisible();
@@ -3676,7 +4927,7 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
               detailLoaded: true,
             }),
           );
-          expect(selectedBounds.id).toBe(beforeSelection.targetId);
+          expect(selectedBounds.id).toBe(arrowFocusedNode.id);
           expect(selectedBounds.rect.left).toBeGreaterThanOrEqual(
             selectedBounds.visible.left,
           );
@@ -3712,7 +4963,7 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
           ).toBe(0);
           await playwrightExpect(
             page.locator(".explorer-detail .detail-id"),
-          ).toHaveText(beforeSelection.targetId);
+          ).toHaveText(arrowFocusedNode.id);
         } finally {
           await page.close();
         }
@@ -3966,7 +5217,13 @@ async function servePublicationRoutes(folder, snapshot) {
 async function verifyLegacyDiagramJourney(
   browser,
   entry,
-  { expectedSectionBody, expectedArtifactBody, artifactId, openNativeViewer },
+  {
+    expectedSectionBody,
+    expectedArtifactBody,
+    artifactId,
+    hostileExecutionGlobals,
+    openNativeViewer,
+  },
 ) {
   const page = await browser.newPage();
   const pageErrors = [];
@@ -3993,6 +5250,11 @@ async function verifyLegacyDiagramJourney(
     await playwrightExpect(sectionBody).toContainText(
       "This legacy route marker keeps the authored section searchable.",
     );
+    const visibleSectionSentinel = sectionBody
+      .locator("p")
+      .filter({ hasText: safeHostileBodySentinel });
+    await playwrightExpect(visibleSectionSentinel).toBeVisible();
+    await expectHostileContentInert(sectionBody, hostileExecutionGlobals);
     await expectLegacySectionText(page, expectedSectionBody);
     await playwrightExpect(
       page.locator("#content .doc-body figure.native-diagram"),
@@ -4055,14 +5317,23 @@ async function verifyLegacyDiagramJourney(
     await playwrightExpect(artifactBody).toContainText(
       "This body belongs to the architecture source.",
     );
+    const visibleArtifactSentinel = artifactBody
+      .locator("p")
+      .filter({ hasText: safeHostileBodySentinel });
+    await playwrightExpect(visibleArtifactSentinel).toBeVisible();
+    await expectHostileContentInert(artifactBody, hostileExecutionGlobals);
     await playwrightExpect(
       page.locator(".explorer-detail .explorer-actions a").filter({
         hasText: "Open source",
       }),
     ).toHaveCount(0);
-    expect(await artifactBody.evaluate((body) => body.innerHTML)).toBe(
-      expectedArtifactBody,
-    );
+    const [renderedArtifactMarkup, normalizedArtifactMarkup] =
+      await artifactBody.evaluate((body, expected) => {
+        const normalized = body.cloneNode(false);
+        normalized.innerHTML = expected;
+        return [body.innerHTML, normalized.innerHTML];
+      }, expectedArtifactBody);
+    expect(renderedArtifactMarkup).toBe(normalizedArtifactMarkup);
     await page.goBack();
     await playwrightExpect(page.locator("#content .doc-title")).toHaveText(
       "Section 01",
@@ -4073,6 +5344,34 @@ async function verifyLegacyDiagramJourney(
   } finally {
     await page.close();
   }
+}
+
+async function expectHostileContentInert(body, executionGlobals) {
+  const observed = await body.evaluate(
+    (element, globals) => ({
+      activeScripts: [...element.querySelectorAll("script")].map(
+        (script) => script.textContent,
+      ),
+      eventAttributes: [...element.querySelectorAll("*")].flatMap((node) =>
+        [...node.attributes]
+          .filter((attribute) => /^on/i.test(attribute.name))
+          .map((attribute) => attribute.name),
+      ),
+      unsafeLinks: [...element.querySelectorAll("a[href]")]
+        .map((link) => link.getAttribute("href"))
+        .filter((href) => /^\s*javascript:/i.test(href ?? "")),
+      executed: Object.fromEntries(
+        globals.map((name) => [name, window[name] === true]),
+      ),
+    }),
+    executionGlobals,
+  );
+  expect(observed.activeScripts).toEqual([]);
+  expect(observed.eventAttributes).toEqual([]);
+  expect(observed.unsafeLinks).toEqual([]);
+  expect(observed.executed).toEqual(
+    Object.fromEntries(executionGlobals.map((name) => [name, false])),
+  );
 }
 
 async function expectLegacySectionText(page, expectedBody) {
@@ -4709,6 +6008,22 @@ async function verifyExplorerInteractions(
       const counts = document.querySelector(
         ".explorer-center > .explorer-count",
       );
+      const initialAnchor =
+        document.querySelector(".explorer-node.is-selected") ||
+        document.querySelector('.explorer-node[tabindex="0"]');
+      const firstNode = document.querySelector(".explorer-node");
+      const screenScale = Math.abs(firstNode.getScreenCTM().a);
+      const svg = document.querySelector(".explorer-svg");
+      const canvas = document.querySelector(".explorer-canvas");
+      const cameraLayer = document.querySelector(".explorer-camera-layer");
+      const rectObject = (rect) => ({
+        left: rect.left ?? rect.x,
+        top: rect.top ?? rect.y,
+        right: rect.right,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height,
+      });
       return {
         visibleIds: visibleIds.sort(),
         visibleEdges,
@@ -4724,20 +6039,77 @@ async function verifyExplorerInteractions(
                 box.top < other.bottom - 1,
             ),
         ),
-        nodesWithinView: [...document.querySelectorAll(".explorer-node")].every(
-          (node) => {
-            const box = node.getBoundingClientRect();
-            const graph = document
-              .querySelector(".explorer-svg")
-              .getBoundingClientRect();
-            return (
-              box.left >= graph.left &&
-              box.right <= graph.right &&
-              box.top >= graph.top &&
-              box.bottom <= graph.bottom
-            );
-          },
+        nodesWithinWorldBounds: [
+          ...document.querySelectorAll(".explorer-node"),
+        ].every((node) => {
+          const box = node.getBBox();
+          return (
+            box.x >= -1 &&
+            box.y >= -1 &&
+            box.x + box.width <= Number(svg.dataset.worldWidth) + 1 &&
+            box.y + box.height <= Number(svg.dataset.worldHeight) + 1
+          );
+        }),
+        initialAnchorWithinView: (() => {
+          if (!initialAnchor) return false;
+          const box = initialAnchor.getBoundingClientRect();
+          const viewport = canvas.getBoundingClientRect();
+          const left = viewport.left + canvas.clientLeft;
+          const top = viewport.top + canvas.clientTop;
+          return (
+            box.left >= left - 1 &&
+            box.right <= left + canvas.clientWidth + 1 &&
+            box.top >= top - 1 &&
+            box.bottom <= top + canvas.clientHeight + 1
+          );
+        })(),
+        metadataPixels: [
+          ...document.querySelectorAll(".explorer-node"),
+        ].flatMap((node) =>
+          [
+            node.querySelector("text"),
+            node.querySelector(".explorer-node-type"),
+            node.querySelector(".explorer-node-status"),
+          ]
+            .filter(Boolean)
+            .map(
+              (text) =>
+                parseFloat(getComputedStyle(text).fontSize) * screenScale,
+            ),
         ),
+        geometry: {
+          canvas: rectObject(canvas.getBoundingClientRect()),
+          canvasClient: {
+            width: canvas.clientWidth,
+            height: canvas.clientHeight,
+          },
+          workspace: rectObject(
+            document
+              .querySelector(".explorer-workspace")
+              .getBoundingClientRect(),
+          ),
+          svg: rectObject(svg.getBoundingClientRect()),
+          svgViewBox: svg.getAttribute("viewBox"),
+          worldBounds: {
+            width: Number(svg.dataset.worldWidth),
+            height: Number(svg.dataset.worldHeight),
+          },
+          graphWorldBox: rectObject(cameraLayer.getBBox()),
+          screenScale,
+          nodes: [...document.querySelectorAll(".explorer-node")].map(
+            (node) => ({
+              id: node.dataset.id,
+              screen: rectObject(node.getBoundingClientRect()),
+              world: rectObject(node.getBBox()),
+            }),
+          ),
+          anchor: initialAnchor
+            ? {
+                id: initialAnchor.dataset.id,
+                screen: rectObject(initialAnchor.getBoundingClientRect()),
+              }
+            : null,
+        },
         counts: { ...counts.dataset },
         displayedRelationships: document.querySelectorAll(
           ".explorer-edge:not(.is-hidden)",
@@ -4758,7 +6130,67 @@ async function verifyExplorerInteractions(
     expect(initialGraph.visibleIds).toEqual(initialIds);
     expect(initialGraph.labelsOverlap).toBe(false);
     expect(initialGraph.nodeBoxesOverlap).toBe(false);
-    expect(initialGraph.nodesWithinView).toBe(true);
+    if (
+      !initialGraph.nodesWithinWorldBounds ||
+      !initialGraph.initialAnchorWithinView ||
+      !initialGraph.metadataPixels.every((pixels) => pixels >= 12)
+    ) {
+      const screenshotDirectory =
+        process.env.ARCSHAPE_EXPLORER_CAMERA_SCREENSHOTS;
+      if (screenshotDirectory) {
+        await mkdir(screenshotDirectory, { recursive: true });
+        await page.screenshot({
+          path: join(
+            screenshotDirectory,
+            `fcore-initial-${browserLabel}-${journeyName}.png`,
+          ),
+        });
+      }
+    }
+    expect(initialGraph.nodesWithinWorldBounds).toBe(true);
+    expect(initialGraph.initialAnchorWithinView).toBe(true);
+    expect(
+      initialGraph.metadataPixels.every((pixels) => pixels >= 12),
+      JSON.stringify({
+        metadataPixels: initialGraph.metadataPixels,
+        screenScale: initialGraph.geometry.screenScale,
+        canvas: initialGraph.geometry.canvas,
+        worldBounds: initialGraph.geometry.worldBounds,
+      }),
+    ).toBe(true);
+    await page.getByRole("button", { name: "Fit visible graph" }).click();
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector(".explorer-canvas");
+      if (!canvas) return false;
+      const viewport = canvas.getBoundingClientRect();
+      return [...document.querySelectorAll(".explorer-node")].every((node) => {
+        const rect = node.getBoundingClientRect();
+        return (
+          rect.left >= viewport.left + canvas.clientLeft - 1 &&
+          rect.right <=
+            viewport.left + canvas.clientLeft + canvas.clientWidth + 1 &&
+          rect.top >= viewport.top + canvas.clientTop - 1 &&
+          rect.bottom <=
+            viewport.top + canvas.clientTop + canvas.clientHeight + 1
+        );
+      });
+    });
+    const explicitFitVisible = await page.evaluate(() => {
+      const canvas = document.querySelector(".explorer-canvas");
+      const viewport = canvas.getBoundingClientRect();
+      return [...document.querySelectorAll(".explorer-node")].every((node) => {
+        const rect = node.getBoundingClientRect();
+        return (
+          rect.left >= viewport.left + canvas.clientLeft - 1 &&
+          rect.right <=
+            viewport.left + canvas.clientLeft + canvas.clientWidth + 1 &&
+          rect.top >= viewport.top + canvas.clientTop - 1 &&
+          rect.bottom <=
+            viewport.top + canvas.clientTop + canvas.clientHeight + 1
+        );
+      });
+    });
+    expect(explicitFitVisible).toBe(true);
     expect(
       await page.getByRole("combobox", { name: "Relationships" }).inputValue(),
     ).toBe("focused");
@@ -5118,6 +6550,7 @@ async function verifyExplorerInteractions(
       .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sort());
     expect(stableInitialIds).toEqual(initialIds);
     expect(unitRequests).toBe(0);
+    await page.getByRole("button", { name: "Fit visible graph" }).click();
     await page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]').click();
     await playwrightExpect(
       page.locator(".explorer-detail .detail-id"),
@@ -5125,6 +6558,22 @@ async function verifyExplorerInteractions(
     await playwrightExpect(
       page.locator(".explorer-detail .explorer-citation-observation"),
     ).toContainText("stale 1");
+    const selectedNodeInitiallyVisible = await page
+      .locator('.explorer-node[data-id="arcshape:IF-RESERVE"]')
+      .evaluate((node) => {
+        const canvas = document.querySelector(".explorer-canvas");
+        const nodeBounds = node.getBoundingClientRect();
+        const canvasBounds = canvas.getBoundingClientRect();
+        const left = canvasBounds.left + canvas.clientLeft;
+        const top = canvasBounds.top + canvas.clientTop;
+        return (
+          nodeBounds.left >= left - 1 &&
+          nodeBounds.right <= left + canvas.clientWidth + 1 &&
+          nodeBounds.top >= top - 1 &&
+          nodeBounds.bottom <= top + canvas.clientHeight + 1
+        );
+      });
+    expect(selectedNodeInitiallyVisible).toBe(true);
     if (retrySourceUnit) {
       await playwrightExpect(
         page.locator(".explorer-detail .detail-body"),
@@ -5189,6 +6638,7 @@ async function verifyExplorerInteractions(
       );
     const selectedNeighborhoodGeometry = () =>
       page.evaluate(() => {
+        const workspace = document.querySelector(".explorer-workspace");
         const center = document.querySelector(".explorer-center");
         const canvas = document.querySelector(".explorer-canvas");
         const intersect = (first, second) => ({
@@ -5216,6 +6666,7 @@ async function verifyExplorerInteractions(
         ].map((node) => {
           const rect = node.getBoundingClientRect();
           return {
+            id: node.closest(".explorer-node")?.dataset.id ?? null,
             left: rect.left,
             right: rect.right,
             top: rect.top,
@@ -5240,20 +6691,42 @@ async function verifyExplorerInteractions(
           const style = getComputedStyle(label);
           return style.display !== "none" && style.visibility !== "hidden";
         });
-        const labelNodeOverlapCount = visibleLabels.reduce((count, label) => {
+        const labelPaintedBounds = (label) => {
           const rect = label.getBoundingClientRect();
           const stroke = parseFloat(getComputedStyle(label).strokeWidth) || 0;
-          const paintedBounds = {
-            left: rect.left - stroke / 2,
-            right: rect.right + stroke / 2,
-            top: rect.top - stroke / 2,
-            bottom: rect.bottom + stroke / 2,
+          const matrix = label.getScreenCTM();
+          const strokeX = matrix
+            ? (stroke / 2) * Math.hypot(matrix.a, matrix.c)
+            : stroke / 2;
+          const strokeY = matrix
+            ? (stroke / 2) * Math.hypot(matrix.b, matrix.d)
+            : stroke / 2;
+          return {
+            left: rect.left - strokeX,
+            right: rect.right + strokeX,
+            top: rect.top - strokeY,
+            bottom: rect.bottom + strokeY,
           };
+        };
+        const labelNodeOverlapCount = visibleLabels.reduce((count, label) => {
+          const paintedBounds = labelPaintedBounds(label);
           return (
             count +
             rectangles.filter((node) => overlaps(paintedBounds, node)).length
           );
         }, 0);
+        const labelNodeOverlaps = visibleLabels.flatMap((label) => {
+          const paintedBounds = labelPaintedBounds(label);
+          return rectangles
+            .filter((node) => overlaps(paintedBounds, node))
+            .map((node) => ({
+              label: label.textContent,
+              labelId: label.dataset.edgeId ?? null,
+              labelBounds: paintedBounds,
+              nodeId: node.id,
+              nodeBounds: node,
+            }));
+        });
         return {
           nodeCount: rectangles.length,
           selectedId:
@@ -5272,9 +6745,26 @@ async function verifyExplorerInteractions(
           ).length,
           visibleLabelCount: visibleLabels.length,
           labelNodeOverlapCount,
+          diagnostic: {
+            canvas: clientBounds(canvas),
+            workspace: clientBounds(workspace),
+            viewport: { width: innerWidth, height: innerHeight },
+            svgViewBox: document
+              .querySelector(".explorer-svg")
+              .getAttribute("viewBox"),
+            cameraTransform: document
+              .querySelector(".explorer-camera-layer")
+              .getAttribute("transform"),
+            nodes: rectangles,
+            labelNodeOverlaps,
+          },
         };
       });
     const assertSelectedNeighborhoodGeometry = async (viewport) => {
+      // The selected route preserves the reader's existing camera framing.
+      // Fit the now-selected neighborhood explicitly before asserting its full
+      // viewport containment.
+      await page.getByRole("button", { name: "Fit visible graph" }).click();
       await settleExplorerLayout();
       const geometry = await selectedNeighborhoodGeometry();
       expect(
@@ -5288,9 +6778,25 @@ async function verifyExplorerInteractions(
       expect(geometry.selectedId, `${viewport} selected node`).toBe(
         "arcshape:IF-RESERVE",
       );
+      if (
+        !geometry.allNodesInsideVisibleBounds ||
+        geometry.labelNodeOverlapCount > 0
+      ) {
+        const screenshotDirectory =
+          process.env.ARCSHAPE_EXPLORER_CAMERA_SCREENSHOTS;
+        if (screenshotDirectory) {
+          await mkdir(screenshotDirectory, { recursive: true });
+          await page.screenshot({
+            path: join(
+              screenshotDirectory,
+              `fcore-selected-geometry-failure-${browserLabel}-${viewport}.png`,
+            ),
+          });
+        }
+      }
       expect(
         geometry.allNodesInsideVisibleBounds,
-        `${viewport} node clipping`,
+        `${viewport} node clipping: ${JSON.stringify(geometry.diagnostic)}`,
       ).toBe(true);
       expect(geometry.nodeOverlapCount, `${viewport} node overlap`).toBe(0);
       expect(
@@ -5302,7 +6808,7 @@ async function verifyExplorerInteractions(
       );
       expect(
         geometry.labelNodeOverlapCount,
-        `${viewport} label-node overlap`,
+        `${viewport} label-node overlap: ${JSON.stringify(geometry.diagnostic)}`,
       ).toBe(0);
     };
     try {
@@ -5711,6 +7217,7 @@ async function verifyExplorerInteractions(
     await expect
       .poll(() => page.locator(".explorer-node").count())
       .toBe(initialIds.length);
+    await page.getByRole("button", { name: "Fit visible graph" }).click();
     const dimTargetId = await page.evaluate(() => {
       const { nodes, edges } = window.arcshapePublication.manifest;
       const visibleIds = new Set(
@@ -5752,6 +7259,13 @@ async function verifyExplorerInteractions(
     await playwrightExpect(
       page.locator('.explorer-node[data-id="arcshape:ADR-0000"]'),
     ).toHaveClass(/is-selected/);
+    await playwrightExpect(
+      page.locator('.explorer-node[data-id="arcshape:ADR-0000"]'),
+    ).toHaveAttribute("aria-current", "true");
+    await playwrightExpect(
+      page.locator(".explorer-detail .explorer-eyebrow"),
+    ).toHaveText("Selected artifact");
+    await page.getByRole("button", { name: "Fit visible graph" }).click();
     await page.locator('.explorer-node[data-id="arcshape:ADR-0000"]').focus();
     await page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]').hover();
     const hoverHighlight = await highlightState();
@@ -5777,6 +7291,120 @@ async function verifyExplorerInteractions(
     const keyboardHighlight = await highlightState();
     expect(keyboardHighlight.allMatch).toBe(true);
     expect(keyboardHighlight.highlighted).toBeGreaterThan(0);
+
+    await page.getByRole("button", { name: "Fit visible graph" }).click();
+    const selectedA = page.locator(
+      '.explorer-node[data-id="arcshape:ADR-0000"]',
+    );
+    const previewB = page.locator(
+      '.explorer-node[data-id="arcshape:IF-RESERVE"]',
+    );
+    const selectionBeforePreview = await page.evaluate(() => ({
+      ids: [...document.querySelectorAll(".explorer-node")]
+        .map((node) => node.dataset.id)
+        .sort(),
+      edges: [...document.querySelectorAll(".explorer-edge")]
+        .map(
+          (edge) =>
+            `${edge.dataset.from}|${edge.dataset.relation}|${edge.dataset.to}`,
+        )
+        .sort(),
+      route: location.hash,
+      detailId: document.querySelector(".explorer-detail .detail-id")
+        ?.textContent,
+    }));
+    await previewB.hover();
+    await playwrightExpect(previewB).toHaveClass(/is-preview/);
+    const hoveredSelection = await page.evaluate(() => {
+      const selected = document.querySelector(".explorer-node.is-selected");
+      const rect = selected.querySelector("rect");
+      const style = getComputedStyle(rect);
+      const accentProbe = document.createElement("span");
+      accentProbe.style.color = "var(--accent)";
+      document.body.append(accentProbe);
+      const accent = getComputedStyle(accentProbe).color;
+      accentProbe.remove();
+      return {
+        selectedId: selected.dataset.id,
+        selectedCurrent: selected.getAttribute("aria-current"),
+        selectedFocused: selected.matches(":focus"),
+        selectedStroke: style.stroke,
+        selectedWidth: style.strokeWidth,
+        selectedFilter: style.filter,
+        accent,
+        previewIds: [
+          ...document.querySelectorAll(".explorer-node.is-preview"),
+        ].map((node) => node.dataset.id),
+        previewCurrent: document
+          .querySelector(".explorer-node.is-preview")
+          ?.getAttribute("aria-current"),
+        ids: [...document.querySelectorAll(".explorer-node")]
+          .map((node) => node.dataset.id)
+          .sort(),
+        edges: [...document.querySelectorAll(".explorer-edge")]
+          .map(
+            (edge) =>
+              `${edge.dataset.from}|${edge.dataset.relation}|${edge.dataset.to}`,
+          )
+          .sort(),
+        route: location.hash,
+        detailId: document.querySelector(".explorer-detail .detail-id")
+          ?.textContent,
+      };
+    });
+    expect(hoveredSelection).toMatchObject({
+      selectedId: "arcshape:ADR-0000",
+      selectedCurrent: "true",
+      selectedFocused: false,
+      selectedWidth: "3px",
+      selectedFilter: "none",
+      previewIds: ["arcshape:IF-RESERVE"],
+      previewCurrent: null,
+      ids: selectionBeforePreview.ids,
+      edges: selectionBeforePreview.edges,
+      route: selectionBeforePreview.route,
+      detailId: selectionBeforePreview.detailId,
+    });
+    expect(hoveredSelection.selectedStroke).toBe(hoveredSelection.accent);
+    await page.mouse.move(0, 0);
+    await playwrightExpect(page.locator(".explorer-svg")).not.toHaveClass(
+      /has-preview/,
+    );
+    await playwrightExpect(selectedA).toHaveAttribute("aria-current", "true");
+    const restoredSelection = await selectedA
+      .locator("rect")
+      .evaluate((rect) => ({
+        stroke: getComputedStyle(rect).stroke,
+        width: getComputedStyle(rect).strokeWidth,
+        focused: rect.closest(".explorer-node").matches(":focus"),
+      }));
+    expect(restoredSelection.width).toBe("3px");
+    expect(restoredSelection.focused).toBe(false);
+    expect(restoredSelection.stroke).toBe(hoveredSelection.accent);
+
+    await selectedA.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.dataset.id))
+      .not.toBe("arcshape:ADR-0000");
+    const focusedPreview = await page.evaluate(() => ({
+      selectedId: document.querySelector(".explorer-node.is-selected")?.dataset
+        .id,
+      selectedCurrent: document
+        .querySelector(".explorer-node.is-selected")
+        ?.getAttribute("aria-current"),
+      previewId: document.querySelector(".explorer-node.is-preview")?.dataset
+        .id,
+      detailId: document.querySelector(".explorer-detail .detail-id")
+        ?.textContent,
+      route: location.hash,
+    }));
+    expect(focusedPreview.selectedId).toBe("arcshape:ADR-0000");
+    expect(focusedPreview.selectedCurrent).toBe("true");
+    expect(focusedPreview.previewId).toBeTruthy();
+    expect(focusedPreview.previewId).not.toBe(focusedPreview.selectedId);
+    expect(focusedPreview.detailId).toBe(selectionBeforePreview.detailId);
+    expect(focusedPreview.route).toBe(selectionBeforePreview.route);
     expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
     await page.evaluate(() => {
       location.hash =
@@ -5922,6 +7550,7 @@ async function verifyExplorerInteractions(
       // Observe the state marker while moving between two non-selected graph
       // nodes. A clear-and-reapply would mutate the SVG class twice even though
       // the final preview and selected state looked correct.
+      await page.getByRole("button", { name: "Fit visible graph" }).click();
       await page.getByRole("combobox", { name: "Layout" }).focus();
       await page.mouse.move(0, 0);
       const pointerHandoff = await page.evaluate(() => {
@@ -6095,13 +7724,34 @@ async function verifyExplorerInteractions(
         previewIds: [pointerHandoff.selectedId],
       });
 
-      // Keep the fixture vertically scrollable across browser layout differences.
+      // Expose all already-rendered relationships for the stationary-pointer
+      // oracle without changing the graph's node set or selected scope.
+      const focusedModeNodeIds = await page
+        .locator(".explorer-node")
+        .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sort());
+      const focusedModeNodeCount = focusedModeNodeIds.length;
+      await page
+        .getByRole("combobox", { name: "Relationships" })
+        .selectOption("all");
+      await settleExplorerLayout();
+      const allRelationshipsNodeIds = await page
+        .locator(".explorer-node")
+        .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sort());
+      expect(allRelationshipsNodeIds).toEqual(focusedModeNodeIds);
+      expect(allRelationshipsNodeIds).toHaveLength(focusedModeNodeCount);
       await page.evaluate(() => {
         const canvas = document.querySelector(".explorer-canvas");
         window.graphFocusCanvasStyle = canvas.getAttribute("style");
         canvas.style.maxHeight = "300px";
         canvas.style.minHeight = "0";
       });
+      await page.getByRole("button", { name: "Zoom in" }).click();
+      await page.getByRole("button", { name: "Zoom in" }).click();
+      await page.getByRole("button", { name: "Zoom in" }).click();
+      await page.getByRole("button", { name: "Zoom in" }).click();
+      await page.getByRole("button", { name: "Zoom in" }).click();
+      await page.getByRole("button", { name: "Zoom in" }).click();
+      await page.getByRole("button", { name: "Zoom in" }).click();
       await page.getByRole("combobox", { name: "Layout" }).focus();
       let activeGraphId = null;
       for (let tab = 0; tab < 10 && !activeGraphId; tab += 1) {
@@ -6203,6 +7853,15 @@ async function verifyExplorerInteractions(
                 y,
                 hit: document.elementFromPoint(x, y)?.closest(".explorer-node")
                   ?.dataset.id,
+                hasVisibleIncidentEdge: [
+                  ...document.querySelectorAll(
+                    ".explorer-edge:not(.is-hidden)",
+                  ),
+                ].some(
+                  (edge) =>
+                    edge.dataset.from === node.dataset.id ||
+                    edge.dataset.to === node.dataset.id,
+                ),
               };
             })
             .filter((point) => point.hit === point.id),
@@ -6234,9 +7893,47 @@ async function verifyExplorerInteractions(
       const stationaryPoint = calibration.points.find(
         (point) => point.beforeId !== point.id,
       );
+      const stationaryPointDiagnostics = stationaryPoint
+        ? []
+        : await page.evaluate(() => {
+            const canvas = document.querySelector(".explorer-canvas");
+            const canvasRect = canvas.getBoundingClientRect();
+            const edges = [
+              ...document.querySelectorAll(".explorer-edge:not(.is-hidden)"),
+            ];
+            return [...document.querySelectorAll(".explorer-node")].map(
+              (node) => {
+                const bounds = node.getBoundingClientRect();
+                const x = bounds.left + bounds.width / 2;
+                const y = bounds.top + bounds.height / 2;
+                return {
+                  id: node.dataset.id,
+                  bounds: {
+                    left: bounds.left,
+                    top: bounds.top,
+                    right: bounds.right,
+                    bottom: bounds.bottom,
+                  },
+                  hit: document
+                    .elementFromPoint(x, y)
+                    ?.closest(".explorer-node")?.dataset.id,
+                  incidentVisibleEdge: edges.some(
+                    (edge) =>
+                      edge.dataset.from === node.dataset.id ||
+                      edge.dataset.to === node.dataset.id,
+                  ),
+                  withinCanvas:
+                    x >= canvasRect.left &&
+                    x <= canvasRect.right &&
+                    y >= canvasRect.top &&
+                    y <= canvasRect.bottom,
+                };
+              },
+            );
+          });
       expect(
         stationaryPoint,
-        JSON.stringify({ focusPair, calibration }),
+        JSON.stringify({ focusPair, calibration, stationaryPointDiagnostics }),
       ).toBeTruthy();
       await page.mouse.move(stationaryPoint.x, stationaryPoint.y);
       await page.evaluate(
@@ -6247,7 +7944,13 @@ async function verifyExplorerInteractions(
       );
       const scrollBefore = await page.evaluate(() => {
         const canvas = document.querySelector(".explorer-canvas");
-        return { top: canvas.scrollTop, left: canvas.scrollLeft };
+        return {
+          top: canvas.scrollTop,
+          left: canvas.scrollLeft,
+          transform: document
+            .querySelector(".explorer-camera-layer")
+            .getAttribute("transform"),
+        };
       });
       await page.evaluate((pointer) => {
         const svg = document.querySelector(".explorer-svg");
@@ -6349,9 +8052,23 @@ async function verifyExplorerInteractions(
             top: document.querySelector(".explorer-canvas").scrollTop,
             left: document.querySelector(".explorer-canvas").scrollLeft,
           },
+          cameraTransform: document
+            .querySelector(".explorer-camera-layer")
+            .getAttribute("transform"),
           pointerTargetId: document
             .elementFromPoint(focusProbe.pointer.x, focusProbe.pointer.y)
             ?.closest(".explorer-node")?.dataset.id,
+          pointerTargetHasVisibleIncidentEdge: edges.some(
+            (edge) =>
+              edge.dataset.from ===
+                document
+                  .elementFromPoint(focusProbe.pointer.x, focusProbe.pointer.y)
+                  ?.closest(".explorer-node")?.dataset.id ||
+              edge.dataset.to ===
+                document
+                  .elementFromPoint(focusProbe.pointer.x, focusProbe.pointer.y)
+                  ?.closest(".explorer-node")?.dataset.id,
+          ),
           visibleRelationships: count.dataset.visibleRelationships,
           displayedRelationships: edges.length,
           highlightedPairs: edges
@@ -6396,9 +8113,13 @@ async function verifyExplorerInteractions(
         scrollBefore,
         focusHandoffState,
       });
-      expect(focusHandoffState.scrollAfter.top, focusDiagnostic).not.toBe(
-        scrollBefore.top,
+      expect(focusHandoffState.cameraTransform, focusDiagnostic).not.toBe(
+        scrollBefore.transform,
       );
+      expect(focusHandoffState.scrollAfter).toEqual({
+        top: scrollBefore.top,
+        left: scrollBefore.left,
+      });
       expect(focusHandoffState.previewId, focusDiagnostic).toBe(
         focusHandoffState.focusedId,
       );
@@ -6427,7 +8148,9 @@ async function verifyExplorerInteractions(
       expect(focusHandoffState.pointerTargetId).not.toBe(
         focusHandoffState.focusedId,
       );
+      expect(focusHandoffState.pointerTargetHasVisibleIncidentEdge).toBe(false);
 
+      const hoverTargetId = focusHandoffState.pointerTargetId;
       const pointerTargetBounds = await page.evaluate((pointerTargetId) => {
         const node = [...document.querySelectorAll(".explorer-node")].find(
           (item) => item.dataset.id === pointerTargetId,
@@ -6443,10 +8166,8 @@ async function verifyExplorerInteractions(
             )
             ?.closest(".explorer-node")?.dataset.id,
         };
-      }, focusHandoffState.pointerTargetId);
-      expect(pointerTargetBounds.inside).toBe(
-        focusHandoffState.pointerTargetId,
-      );
+      }, hoverTargetId);
+      expect(pointerTargetBounds.inside).toBe(hoverTargetId);
       const pointerEventCountBeforeMotion =
         focusHandoffState.pointerEvents.length;
       await page.mouse.move(pointerTargetBounds.x, pointerTargetBounds.y);
@@ -6493,43 +8214,47 @@ async function verifyExplorerInteractions(
               .sort(),
             highlightedPairs: edges
               .filter((edge) => edge.classList.contains("is-highlight"))
-              .map((edge) => [edge.dataset.from, edge.dataset.to]),
+              .map((edge) => [edge.dataset.from, edge.dataset.to].join(" -> "))
+              .sort(),
+            expectedHighlightedPairs: edges
+              .filter(
+                (edge) =>
+                  edge.dataset.from === pointerTargetId ||
+                  edge.dataset.to === pointerTargetId,
+              )
+              .map((edge) => [edge.dataset.from, edge.dataset.to].join(" -> "))
+              .sort(),
             pointerTargetId,
           };
         },
         {
           pointerEventCountBeforeMotion,
-          pointerTargetId: focusHandoffState.pointerTargetId,
+          pointerTargetId: hoverTargetId,
         },
       );
       expect(pointerMotionState.focusedId).toBe(focusHandoffState.focusedId);
-      expect(pointerMotionState.previewId).toBe(
-        focusHandoffState.pointerTargetId,
-      );
+      expect(pointerMotionState.previewId).toBe(hoverTargetId);
       expect(
         pointerMotionState.events.some(
           (event) =>
             event.type === "pointermove" &&
             event.trusted &&
-            event.id === focusHandoffState.pointerTargetId,
+            event.id === hoverTargetId,
         ),
       ).toBe(true);
       expect(
         pointerMotionState.events.some(
           (event) =>
-            event.type === "pointerenter" &&
-            event.id === focusHandoffState.pointerTargetId,
+            event.type === "pointerenter" && event.id === hoverTargetId,
         ),
       ).toBe(false);
       expect(pointerMotionState.relatedIds).toEqual(
         pointerMotionState.expectedRelatedIds,
       );
-      expect(pointerMotionState.highlightedPairs.length).toBeGreaterThan(0);
-      expect(
-        pointerMotionState.highlightedPairs.every((pair) =>
-          pair.includes(focusHandoffState.pointerTargetId),
-        ),
-      ).toBe(true);
+      expect(pointerMotionState.highlightedPairs).toEqual(
+        pointerMotionState.expectedHighlightedPairs,
+      );
+      expect(pointerMotionState.highlightedPairs).toEqual([]);
       const nextPointerPoint = revealedPoints.find(
         (point) => point.id !== stationaryPoint.id,
       );
@@ -6648,6 +8373,7 @@ async function verifyExplorerInteractions(
     await expect
       .poll(() => page.locator(".explorer-node").count())
       .toBe(initialIds.length);
+    await page.getByRole("button", { name: "Fit visible graph" }).click();
     await dimTarget.hover();
     await dimTarget.focus();
     const darkContrast = await assertExplorerContrast("dark");
@@ -6687,6 +8413,7 @@ async function verifyExplorerInteractions(
         [...new Set(edges.map((edge) => edge.dataset.kind))].sort(),
       );
     await selectedNode.focus();
+    await page.keyboard.press("ArrowRight");
     await page.emulateMedia({ forcedColors: "active" });
     const forcedColors = await page.evaluate(() => {
       const selected = document.querySelector(".explorer-node.is-selected");
@@ -6742,6 +8469,9 @@ async function verifyExplorerInteractions(
       return {
         active: matchMedia("(forced-colors: active)").matches,
         selectedId: selected?.dataset.id,
+        selectedCurrent: selected?.getAttribute("aria-current"),
+        previewId: document.querySelector(".explorer-node.is-preview")?.dataset
+          .id,
         selectedKind: selected?.dataset.kind,
         selectedStroke: rect && getComputedStyle(rect).stroke,
         highlightColor: keyword("Highlight"),
@@ -6791,6 +8521,9 @@ async function verifyExplorerInteractions(
     });
     if (forcedColors.active) {
       expect(forcedColors.selectedId).toBe(selectedIdBeforeModes);
+      expect(forcedColors.selectedCurrent).toBe("true");
+      expect(forcedColors.previewId).toBeTruthy();
+      expect(forcedColors.previewId).not.toBe(forcedColors.selectedId);
       expect(forcedColors.selectedKind).toBeTruthy();
       expect(forcedColors.selectedStroke).toBe(forcedColors.highlightColor);
       expect(forcedColors.filter).toBe("none");

@@ -1,0 +1,10 @@
+{
+  "observedAt": "2026-12-18T02:41:14.432694+00:00",
+  "head": "5992d52a234d5dc4f1ed1cef18a566797d2c71bb",
+  "shellSha256": "b2c46ab8a4a7cc6c09a453a43f4a598caf24c7b09479e6925fea66607c93bf65",
+  "shellAfter": "b2c46ab8a4a7cc6c09a453a43f4a598caf24c7b09479e6925fea66607c93bf65",
+  "canonicalDocsEqualMain9dd": true,
+  "sourceLinkRef": "9dd06b452d6fb01d5629e437a7301633e56050c5",
+  "exitCode": 0,
+  "dependencyLinkTemporary": true
+}

@@ -1,0 +1,50 @@
+{
+  "browser": "156.0.8078.4",
+  "observerCheckout": "054ffb5748dc7017e5af66ba517d8b61527e1a0c",
+  "siteBuildHead": "5992d52a234d5dc4f1ed1cef18a566797d2c71bb",
+  "siteShellSha256": "b2c46ab8a4a7cc6c09a453a43f4a598caf24c7b09479e6925fea66607c93bf65",
+  "publicationSha256": "7920efd6061ecb5d062153e8fbd3017b451bf43e082cd93e48843273cb962f0e",
+  "observed": {
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "canvas": {
+      "left": 256,
+      "top": 384.109375,
+      "right": 1064,
+      "bottom": 864.40625,
+      "touchAction": "pan-y"
+    },
+    "points": [
+      {
+        "x": 224,
+        "y": 394,
+        "targetTag": "LABEL",
+        "targetClass": "explorer-check",
+        "insideCanvas": false
+      },
+      {
+        "x": 308,
+        "y": 394,
+        "targetTag": "svg",
+        "targetClass": "explorer-svg",
+        "insideCanvas": true
+      },
+      {
+        "x": 304,
+        "y": 474,
+        "targetTag": "svg",
+        "targetClass": "explorer-svg",
+        "insideCanvas": true
+      },
+      {
+        "x": 388,
+        "y": 474,
+        "targetTag": "svg",
+        "targetClass": "explorer-svg",
+        "insideCanvas": true
+      }
+    ]
+  }
+}

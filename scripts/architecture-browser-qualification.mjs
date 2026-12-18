@@ -2591,108 +2591,118 @@ try {
             canvasTop: canvas?.scrollTop ?? null,
           };
         });
-      for (const candidateId of [...ids].sort((a, b) =>
-        a.localeCompare(b, "en"),
-      )) {
-        if (candidateId === cap.centerId) continue;
-        await restoreCenter(cap.centerId);
-        const beforeState = await graphState(page);
-        if (!capHasRequiredGraph(beforeState, cap.centerId)) continue;
-        const geometryBefore = await nodeGeometry(page, candidateId);
-        if (!geometryBefore.eligible) {
-          detailGeometryCandidates.push({
-            id: candidateId,
-            status: "ineligible",
-            phase: "center-before-trial",
-            geometry: geometryBefore,
-          });
-          continue;
-        }
-        const scrollBeforeClick = await scrollState();
-        try {
-          const clickGeometry = await nodeGeometry(page, candidateId);
-          if (
-            !clickGeometry.eligible ||
-            JSON.stringify(clickGeometry.scroll) !==
-              JSON.stringify(scrollBeforeClick)
-          ) {
+      let detailTargetQualificationPhase = null;
+      const qualifyDetailTarget = async () => {
+        detailTargetId = null;
+        detailTargetNodeIds = null;
+        detailTargetGeometry = null;
+        detailGeometryCandidates.length = 0;
+        for (const candidateId of [...ids].sort((a, b) =>
+          a.localeCompare(b, "en"),
+        )) {
+          if (candidateId === cap.centerId) continue;
+          await restoreCenter(cap.centerId);
+          const beforeState = await graphState(page);
+          if (!capHasRequiredGraph(beforeState, cap.centerId)) continue;
+          const geometryBefore = await nodeGeometry(page, candidateId);
+          if (!geometryBefore.eligible) {
             detailGeometryCandidates.push({
               id: candidateId,
               status: "ineligible",
-              reason:
-                "pointer target changed or is no longer visible before coordinate click",
-              geometryBefore,
-              clickGeometry,
-              scrollBeforeClick,
+              phase: "center-before-trial",
+              geometry: geometryBefore,
             });
             continue;
           }
-          await page.mouse.click(clickGeometry.point.x, clickGeometry.point.y);
-          await page.waitForFunction(
-            (id) =>
-              document.querySelector(".explorer-node.is-selected")?.dataset
-                .id === id,
-            candidateId,
-            { timeout: 5000 },
-          );
-          await waitForLoadedDetail(candidateId);
-          const selectedState = await graphState(page);
-          const selectedIds = await page
-            .locator(".explorer-node")
-            .evaluateAll((nodes) => nodes.map((node) => node.dataset.id));
-          const selectedGeometry = await nodeGeometry(page, candidateId);
-          const selectedScroll = await scrollState();
-          const capPreserved =
-            capHasRequiredGraph(selectedState, candidateId) &&
-            selectedIds.every((id) =>
-              data.interactiveManifest.nodes.some((node) => node.id === id),
+          const scrollBeforeClick = await scrollState();
+          try {
+            const clickGeometry = await nodeGeometry(page, candidateId);
+            if (
+              !clickGeometry.eligible ||
+              JSON.stringify(clickGeometry.scroll) !==
+                JSON.stringify(scrollBeforeClick)
+            ) {
+              detailGeometryCandidates.push({
+                id: candidateId,
+                status: "ineligible",
+                reason:
+                  "pointer target changed or is no longer visible before coordinate click",
+                geometryBefore,
+                clickGeometry,
+                scrollBeforeClick,
+              });
+              continue;
+            }
+            await page.mouse.click(
+              clickGeometry.point.x,
+              clickGeometry.point.y,
             );
-          await restoreCenter(cap.centerId);
-          const returnState = await graphState(page);
-          const returnGeometry = await nodeGeometry(page, candidateId);
-          const returnScroll = await scrollState();
-          const candidateRecord = {
-            id: candidateId,
-            status:
-              capPreserved &&
-              capHasRequiredGraph(returnState, cap.centerId) &&
-              returnGeometry.eligible
-                ? "eligible"
-                : "ineligible",
-            input: "trusted-coordinate-mouse-click",
-            inputPoint: clickGeometry.point,
-            geometryBefore,
-            geometryWhenSelected: selectedGeometry,
-            selectedScroll,
-            geometryAfterReturnToCenter: returnGeometry,
-            returnScroll,
-            selectedIds,
-            selectedState,
-            returnState,
-            capPreserved,
-          };
-          detailGeometryCandidates.push(candidateRecord);
-          if (candidateRecord.status === "eligible") {
-            detailTargetId = candidateId;
-            detailTargetNodeIds = selectedIds;
-            detailTargetGeometry = candidateRecord;
-            break;
+            await page.waitForFunction(
+              (id) =>
+                document.querySelector(".explorer-node.is-selected")?.dataset
+                  .id === id,
+              candidateId,
+              { timeout: 5000 },
+            );
+            await waitForLoadedDetail(candidateId);
+            const selectedState = await graphState(page);
+            const selectedIds = await page
+              .locator(".explorer-node")
+              .evaluateAll((nodes) => nodes.map((node) => node.dataset.id));
+            const selectedGeometry = await nodeGeometry(page, candidateId);
+            const selectedScroll = await scrollState();
+            const capPreserved =
+              capHasRequiredGraph(selectedState, candidateId) &&
+              selectedIds.every((id) =>
+                data.interactiveManifest.nodes.some((node) => node.id === id),
+              );
+            await restoreCenter(cap.centerId);
+            const returnState = await graphState(page);
+            const returnGeometry = await nodeGeometry(page, candidateId);
+            const returnScroll = await scrollState();
+            const candidateRecord = {
+              id: candidateId,
+              status:
+                capPreserved &&
+                capHasRequiredGraph(returnState, cap.centerId) &&
+                returnGeometry.eligible
+                  ? "eligible"
+                  : "ineligible",
+              input: "trusted-coordinate-mouse-click",
+              inputPoint: clickGeometry.point,
+              geometryBefore,
+              geometryWhenSelected: selectedGeometry,
+              selectedScroll,
+              geometryAfterReturnToCenter: returnGeometry,
+              returnScroll,
+              selectedIds,
+              selectedState,
+              returnState,
+              capPreserved,
+            };
+            detailGeometryCandidates.push(candidateRecord);
+            if (candidateRecord.status === "eligible") {
+              detailTargetId = candidateId;
+              detailTargetNodeIds = selectedIds;
+              detailTargetGeometry = candidateRecord;
+              break;
+            }
+          } catch (error) {
+            detailGeometryCandidates.push({
+              id: candidateId,
+              status: "failed",
+              reason: error.message,
+              geometryBefore,
+              scrollBeforeClick,
+              scrollAfterFailure: await scrollState(),
+            });
+            await restoreCenter(cap.centerId).catch(() => {});
           }
-        } catch (error) {
-          detailGeometryCandidates.push({
-            id: candidateId,
-            status: "failed",
-            reason: error.message,
-            geometryBefore,
-            scrollBeforeClick,
-            scrollAfterFailure: await scrollState(),
-          });
-          await restoreCenter(cap.centerId).catch(() => {});
         }
-      }
-      await restoreCenter(cap.centerId);
-      entry.detailTargetQualification = detailTargetGeometry;
-      entry.detailTargetGeometryCandidates = detailGeometryCandidates;
+        await restoreCenter(cap.centerId);
+        entry.detailTargetQualification = detailTargetGeometry;
+        entry.detailTargetGeometryCandidates = detailGeometryCandidates;
+      };
       const metricSetup = {};
       const screenshotRoot = join(
         runRoot,
@@ -2705,8 +2715,28 @@ try {
       await mkdir(screenshotRoot, { recursive: true });
       const focusPath = async () => {
         await page.getByRole("combobox", { name: "Layout" }).focus();
+        const cameraControlLabels = await page
+          .locator(".explorer-camera-controls button:not(:disabled)")
+          .evaluateAll((buttons) =>
+            buttons.map((button) => button.getAttribute("aria-label")),
+          );
+        entry.focusCameraControls = cameraControlLabels;
+        if (cameraControlLabels.length > 0)
+          assert.deepEqual(
+            cameraControlLabels,
+            [
+              "Zoom out",
+              "Zoom in",
+              "Fit visible graph",
+              "Fit selection",
+              "Reset camera",
+            ],
+            "enabled camera controls changed before the natural Tab path",
+          );
         const path = [];
-        for (let index = 0; index < 5; index += 1) {
+        let nextCameraControl = 0;
+        const tabPressLimit = 5 + cameraControlLabels.length;
+        for (let index = 0; index < tabPressLimit; index += 1) {
           await page.keyboard.press("Tab");
           await twoFrames(page);
           const active = await page.evaluate(() => {
@@ -2720,11 +2750,21 @@ try {
                 null,
               nodeId: element?.dataset?.id ?? null,
               isExplorerNode: Boolean(element?.matches?.(".explorer-node")),
+              cameraControlLabel: element?.matches?.(
+                ".explorer-camera-controls button:not(:disabled)",
+              )
+                ? element.getAttribute("aria-label")
+                : null,
               classes: element?.getAttribute("class") ?? null,
             };
           });
           path.push(active);
           if (active.nodeId) {
+            assert.equal(
+              nextCameraControl,
+              cameraControlLabels.length,
+              "natural Tab reached a graph node before traversing enabled camera controls",
+            );
             assert.equal(
               active.isExplorerNode,
               true,
@@ -2737,6 +2777,13 @@ try {
             );
             return path;
           }
+          if (cameraControlLabels.length === 0) continue;
+          assert.equal(
+            active.cameraControlLabel,
+            cameraControlLabels[nextCameraControl],
+            "natural Layout Tab path stopped or changed order before the selected graph node",
+          );
+          nextCameraControl += 1;
         }
         throw new Error(
           "browser did not reach the selected graph node through the recorded natural Tab path",
@@ -2819,6 +2866,12 @@ try {
                 targetGeometry,
               };
           } else {
+            detailTargetQualificationPhase =
+              "after-focus-before-detail-sampling";
+            entry.detailTargetQualificationPhase =
+              detailTargetQualificationPhase;
+            entry.detailTargetGeometryCandidates = detailGeometryCandidates;
+            await qualifyDetailTarget();
             if (!detailTargetId)
               ineligibility = {
                 reason:
@@ -2851,6 +2904,8 @@ try {
               rawSamples: [],
               status: "ineligible",
               ineligibility,
+              detailTargetQualificationPhase:
+                metric === "detail" ? detailTargetQualificationPhase : null,
               cap: {
                 nodes: cap.nodeCount,
                 edges: cap.edgeCount,
@@ -3113,6 +3168,8 @@ try {
             detailTargetNodeIds,
           },
           detailTargetQualification: detailTargetGeometry,
+          detailTargetQualificationPhase:
+            metric === "detail" ? detailTargetQualificationPhase : null,
           totalRequests: pageRequests.length,
           bodyRequests: unitRequests
             .slice(bodyRequestStart)

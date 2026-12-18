@@ -52,7 +52,7 @@ function evaluate(findings, exitCode, range) {
 }
 
 const reviewedRows = tuples.map(findingFor);
-assert.equal(tuples.length, 5);
+assert.equal(tuples.length, 6);
 assert.equal(
   tuples.find(
     (tuple) =>
@@ -72,7 +72,7 @@ assert.equal(
 assert.deepEqual(evaluate([], 0), { accepted: true, findingCount: 0 });
 assert.deepEqual(evaluate(reviewedRows, 183), {
   accepted: true,
-  findingCount: 5,
+  findingCount: 6,
 });
 
 const commitParent = (commit) =>
@@ -98,6 +98,11 @@ const browserOutcomeRange = {
   base: commitParent(browserOutcomeCommit),
   head: browserOutcomeCommit,
 };
+const navigationDiagnosticCommit = "1876ce86d0a6ba1cba440898d2982bfd6db42e32";
+const navigationDiagnosticRange = {
+  base: commitParent(navigationDiagnosticCommit),
+  head: navigationDiagnosticCommit,
+};
 const oldRows = reviewedRows.filter(
   (row) =>
     row.SourceMetadata.Data.Git.commit ===
@@ -114,10 +119,19 @@ const qualificationRows = reviewedRows.filter(
 const browserOutcomeRows = reviewedRows.filter(
   (row) => row.SourceMetadata.Data.Git.commit === browserOutcomeCommit,
 );
+const navigationDiagnosticRows = reviewedRows.filter(
+  (row) => row.SourceMetadata.Data.Git.commit === navigationDiagnosticCommit,
+);
 assert.equal(oldRows.length, 2);
 assert.equal(protocolRows.length, 1);
 assert.equal(qualificationRows.length, 1);
 assert.equal(browserOutcomeRows.length, 1);
+assert.equal(navigationDiagnosticRows.length, 1);
+assert.equal(
+  navigationDiagnosticRows[0].SourceMetadata.Data.Git.file,
+  "docs/delivery/epic-129/evidence/navigation-diagnostic-22b4f1/series.json",
+);
+assert.equal(navigationDiagnosticRows[0].SourceMetadata.Data.Git.line, 8);
 assert.equal(
   qualificationRows[0].SourceMetadata.Data.Git.file,
   "docs/delivery/epic-129/evidence/browser-7049210/outcome.json",
@@ -144,6 +158,18 @@ assert.deepEqual(evaluate(browserOutcomeRows, 183, browserOutcomeRange), {
   accepted: true,
   findingCount: 1,
 });
+assert.deepEqual(
+  evaluate(navigationDiagnosticRows, 183, navigationDiagnosticRange),
+  { accepted: true, findingCount: 1 },
+);
+assert.equal(
+  evaluate(navigationDiagnosticRows, 183, browserOutcomeRange).accepted,
+  false,
+);
+assert.equal(
+  evaluate(browserOutcomeRows, 183, navigationDiagnosticRange).accepted,
+  false,
+);
 assert.equal(evaluate(reviewedRows, 183, oldRange).accepted, false);
 assert.equal(evaluate(oldRows, 183, protocolRange).accepted, false);
 assert.equal(evaluate(qualificationRows, 183, protocolRange).accepted, false);
@@ -161,6 +187,7 @@ assert.equal(
       reviewedRows[2],
       reviewedRows[2],
       reviewedRows[4],
+      reviewedRows[5],
     ],
     183,
   ).accepted,
@@ -183,6 +210,9 @@ const mutations = [
   (row) => {
     row.SourceMetadata.Data.Git.commit =
       "0000000000000000000000000000000000000000";
+  },
+  (row) => {
+    row.SourceMetadata.Data.Git.line += 1;
   },
   (row) => {
     row.Raw = `${row.Raw}x`;

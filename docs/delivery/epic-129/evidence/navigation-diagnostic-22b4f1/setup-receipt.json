@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-18T02:57:41.400918+00:00",
+  "source": "22b4f11565a0ce70a46501ac89d359f2f659936c",
+  "shellSha256": "b2c46ab8a4a7cc6c09a453a43f4a598caf24c7b09479e6925fea66607c93bf65",
+  "runnerSha256": "8b139233ef49e76d6def63e04388b14e18657651038816bb35f971cc613f2d73",
+  "lockSha256": "f97f15fd412b2136494164bf682dedf70237cae8783d043b2f568ce577ab73a9",
+  "dependencies": "hardlinked existing exact-lock donor; no installer run against source/donor; standard directory ignore; no tracked-ignore override",
+  "donorHead": "c1edc381266cc170749ea2753a58901800c22083",
+  "playwright": "1.64.1",
+  "disk": "Filesystem                         Size  Used Avail Use% Mounted on\n/dev/mapper/ubuntu--vg-ubuntu--lv  935G  886G  2.1G 100% /\n",
+  "otherWork": "shared active host; small native139 browser fixture may overlap; never reference-host qualification",
+  "concurrentWorkDisclosure": "Shared active host: independent #139 fixture work and a separate Chromium native-touch functional probe may overlap this diagnostic. This is not a controlled comparison or reference-host qualification."
+}
