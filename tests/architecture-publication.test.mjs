@@ -2939,6 +2939,11 @@ describe("generated publication contract", () => {
             const ordinaryTransform = await readCamera();
             await page.mouse.move(wheelPoint.x, wheelPoint.y);
             await page.mouse.wheel(0, 120);
+            await playwrightExpect
+              .poll(() =>
+                page.evaluate(() => window.__cameraOrdinaryWheel !== null),
+              )
+              .toBe(true);
             const ordinaryWheel = await page.evaluate(() => ({
               ...window.__cameraOrdinaryWheel,
               transform: document
