@@ -1,0 +1,8 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-139-invalid-routes/arcshape
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  04:20:10
+   Duration  15.59s (transform 45ms, setup 0ms, import 409ms, tests 14.91s, environment 0ms)
