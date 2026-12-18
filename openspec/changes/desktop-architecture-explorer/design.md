@@ -4,7 +4,7 @@
 
 ## Context
 
-See proposal.md and specs/architecture-explorer/spec.md. Use the existing packaged reader shell, light/dark tokens, appearance controller and hash router. `docs/design/DESIGN.md` distinguishes the marketing-site Lighthouse system from the reader; do not import the marketing UI runtime. The #139 projection and unit loader are pending producers. Bind their exact admitted APIs before runtime work instead of inventing a second dataset or body transport. Product Explorer is a visual reference, not a package dependency.
+See proposal.md and specs/architecture-explorer/spec.md. Use the existing packaged reader shell, light/dark tokens, appearance controller and hash router. `docs/design/DESIGN.md` distinguishes the marketing-site Lighthouse system from the reader; do not import the marketing UI runtime. The current #139 projection, unit loader and qualified routes are bound to the shared publication producer recorded in the A12 task reconciliation. The #134 citation report supplies the native observation states. This dated reconciliation verifies current integrated compatibility; it does not backdate the original start admission. The consumer uses those APIs without adding a separate dataset or body transport. Product Explorer is a visual reference, not a package dependency.
 
 <!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
 <!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
