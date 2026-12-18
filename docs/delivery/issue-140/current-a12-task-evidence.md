@@ -32,8 +32,8 @@ The focused 3.7/3.8 logs remain local under
 
 The [real authored-view capture](evidence/authored-presentations-0630465/README.md)
 and [integrated functional check](evidence/presentation-integration-532b14d/README.md)
-record the newer presentation slice separately. Nonzero authored relationship-cap
-execution, full density/latency/platform qualification and owner walkthroughs
-remain outside this reconciliation.
+record the newer presentation slice separately. The nonzero authored relationship
+cap is now covered by the additional regression below. Full density/latency/platform
+qualification and owner walkthroughs remain outside this reconciliation.
 
 The [authored relationship cap regression](evidence/authored-cap-d75f9eb/README.md) independently verifies 304 published endpoint tuples, 300 shown and four capped in both engines, then 152 interface tuples after filtering with zero cap omissions and no body requests. Production CLI bytes are unchanged; this is functional cap accounting, not performance qualification.

@@ -2,10 +2,10 @@
 title: Architecture candidate qualification accounting
 epic: 129
 issue: 142
-source: df80c415be716cad72b8ee820b12430f9b2eca72
-candidate: df80c415be716cad72b8ee820b12430f9b2eca72
+source: 976093e5803ad1c61f692e751ffa95c43b2a12bc
+candidate: 976093e5803ad1c61f692e751ffa95c43b2a12bc
 status: incomplete-qualification
-observed-at: 2026-12-18T05:08:31Z
+observed-at: 2026-12-18T05:13:45.111923+00:00
 ---
 
 # Candidate evidence and outstanding rows
@@ -14,9 +14,11 @@ This accounts for the 19 required rows in the [qualification design](../../../op
 
 ## Current source and qualification status
 
-Remote state was checked against `juangcarmona/arcshape` (repository ID `1421716074`): `main` is `1a6f29d22c56204994c01dc7080ce18a660f6f09`. [PR #171](https://github.com/juangcarmona/arcshape/pull/171) is merged at that commit. Its [post-merge run](https://github.com/juangcarmona/arcshape/actions/runs/50224134600) passed all 18 non-skipped checks. The deployed Chromium/Firefox real-case observation is source-bound to the same commit; its retained local receipt is `/home/juan/.cache/arcshape-171-deployed-1a6/receipt.json` (SHA-256 `0040987aaf1106ac4aaf7ed4e4a4ce4c9e3db861ccead7b7db7ae4c7bddbaa61`). Twenty implementation PRs are merged, eight of fifteen epic children are closed, and stable #146 remains held.
+Remote state was checked against `juangcarmona/arcshape` (repository ID `1421716074`). [PR #172](https://github.com/juangcarmona/arcshape/pull/172) merged at `62ccb596ccb3942c8a6bbbc9e292e57801243fa6` after Sol reviewed head `6c2172817083ef7eb11d66078a2946ae73dccb87` and [all nine required/fourteen non-skipped checks passed](https://github.com/juangcarmona/arcshape/actions/runs/50226941017). Its merged tree `99d7da446f9f6952fa1d5312cd975675c8199d3a` equals the tested tree. Separate [post-merge CI](https://github.com/juangcarmona/arcshape/actions/runs/50230406648) and portal deployment are in progress. Twenty-one implementation PRs are merged, eight of fifteen children are closed, and stable #146 remains held.
 
-[PR #172](https://github.com/juangcarmona/arcshape/pull/172) is still open at `6c2172817083ef7eb11d66078a2946ae73dccb87`; its [exact-head CI run](https://github.com/juangcarmona/arcshape/actions/runs/50226941017) had 13 non-skipped checks passed, including Linux Node 22/24 and Windows Node 24, with Windows Node 22 still in progress at this observation time. No overall pass or merge is attributed to it. The final local UI candidate is `df80c415be716cad72b8ee820b12430f9b2eca72`, independently marked READY by Sol. Its CLI runtime tree is `e5a6a8e73d6ecf726cfb49f2bab16890138be3a9`, matching the retained packed `532b14d` functional integration source. The candidate composes the authored-view chooser, presentation modes and relationship lenses with camera navigation and persistent selection/preview cues. The [current A12 task map](../issue-140/current-a12-task-evidence.md) records bounded implementation-to-evidence admissions; these local results do not make the candidate merged or release-qualified. The final candidate camera test passed one focused case across Chromium/Firefox and both requested viewport sizes; its private log is `/home/juan/.cache/arcshape-140-acceptance-notes/camera-final.log` (SHA-256 `27d52bdf727d773d21f4645335b46d63ccd0d7a467cbf5dc7ff6396c204c0844`).
+The preceding [PR #171 post-merge run](https://github.com/juangcarmona/arcshape/actions/runs/50224134600) passed all 18 non-skipped checks at `1a6f29d22c56204994c01dc7080ce18a660f6f09`. The source-bound deployed Chromium/Firefox real-case receipt is `/home/juan/.cache/arcshape-171-deployed-1a6/receipt.json` (SHA-256 `0040987aaf1106ac4aaf7ed4e4a4ce4c9e3db861ccead7b7db7ae4c7bddbaa61`). That observation does not qualify the next UI candidate.
+
+The local composed candidate `976093e5803ad1c61f692e751ffa95c43b2a12bc` includes merged main with the exact tree already reviewed at `b398cce9e4ed4d72b60db8025d66dec23716bbde`. CLI runtime tree `e5a6a8e73d6ecf726cfb49f2bab16890138be3a9` equals measured packed source `532b14d`. The candidate adds authored-view presentations and relationship perspectives with stable camera, selection and preview behavior. The [current A12 task map](../issue-140/current-a12-task-evidence.md) records bounded implementation-to-evidence admissions. Its final camera test passed one focused case across Chromium/Firefox and both requested viewport sizes; the private log is `/home/juan/.cache/arcshape-140-acceptance-notes/camera-final.log` (SHA-256 `27d52bdf727d773d21f4645335b46d63ccd0d7a467cbf5dc7ff6396c204c0844`). Current-head hosted CI and remote delivery of this composition remain unrun.
 
 The additional [authored-cap regression](../issue-140/evidence/authored-cap-d75f9eb/README.md) passes in both engines: 304 endpoint tuples yield 300 shown/four capped, then 152 interface tuples after filtering with no cap omission or body requests. The integrated standalone guidance contract and its bounded observed authority check are locally complete; remote delivery remains separate. Current native validation passes for both active changes and the synchronized guidance spec; all 63 current OpenSpec documents are classified and all 610 product citations are current.
 
@@ -162,8 +164,8 @@ The older [eight-case HTTP diagnostic](../issue-140/evidence/current-ui-partial-
 Same-size timestamp-restored edits, source races, oversized context, stale/unavailable/deleted citations and ignored/untracked mutations retain their complete final integration obligation. Existing suites cover particular ordinary cases; omitted cases remain unqualified.
 
 - Review: Sol reviewed the PR #162 source and the PR #163 relation-count implementation. Event-handoff functional cases pass in Chromium and Firefox, while its later R3 subset missed all interaction targets. PR #163 CI corrections and the complete final qualification remain separate.
-- CI: PR #171 post-merge run `50224134600` passed all 18 non-skipped checks on `1a6f29d`. PR #172 remains open at `6c21728`; exact-head run `50226941017` was in progress at the observed time. Historical platform failures below retain their original scope and are not overwritten. Qualification, publication and human acceptance remain separate gates.
-- Merge: twenty implementation PRs are merged; eight of the fifteen epic implementation issues are closed. The final composed UI candidate is locally reviewed but not yet merged. Complete final qualification remains open.
+- CI: PR #172 passed all nine required/fourteen non-skipped exact-head checks. Post-merge run `50230406648` on `62ccb59` is in progress; the preceding #171 post-merge run passed all 18 non-skipped checks. Historical platform failures below retain their original scope and are not overwritten. Qualification, publication and human acceptance remain separate gates.
+- Merge: twenty-one implementation PRs are merged; eight of the fifteen epic implementation issues are closed. The final composed UI candidate is locally reviewed but not yet merged. Complete final qualification remains open.
 - Publication: stable Version Packages #146 remains held without auto-merge. No stable npm release of this candidate.
 - Humans: **0/6** real sessions; the five-task protocol is prepared. No human comprehension pass is claimed.
 
