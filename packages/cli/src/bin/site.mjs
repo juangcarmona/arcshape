@@ -5,7 +5,7 @@ export async function runSite(args, { packageRoot }) {
   const options = parseOptions(args);
   if (options.help) {
     process.stdout.write(
-      "Usage: arcshape site build [--docs <directory>] [--format snapshot|interactive] [--status current|proposed|superseded ...] [--include-product] [--diagram-engine auto|mermaid] [--out <html-file|directory>] [--title <name>] [--source-ref <ref>] [--site-base </path/>]\n       arcshape site diagrams [--docs <directory>] [--check]\n       arcshape site previews [--docs <directory>] [--check] (compatibility alias)\n\n",
+      "Usage: arcshape site build [--docs <directory>] [--format snapshot|interactive] [--status current|proposed|superseded ...] [--include-product] [--diagram-engine auto|mermaid|uml] [--out <html-file|directory>] [--title <name>] [--source-ref <ref>] [--site-base </path/>]\n       arcshape site diagrams [--docs <directory>] [--check]\n       arcshape site previews [--docs <directory>] [--check] (compatibility alias)\n\n",
     );
     process.stdout.write(
       "Build a self-contained reader site from the canonical architecture Markdown.\n",

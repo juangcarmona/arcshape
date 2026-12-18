@@ -1,0 +1,36 @@
+<!-- pdac-scope: cited -->
+
+# Tasks
+
+<!-- pdac:cite id="FR-INTERACTIVE-DIAGRAMS" digest="sha256:c3b23d66ee088a457d58ae8bd22645d99e0f0618ff30fa242bd7ddf700a1f7c7" -->
+<!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
+<!-- pdac:cite id="FR-ASSISTED-WORKFLOWS" digest="sha256:dec4833cbf02197877c50ac901357e2a9873069a2be6537f6bf484f1b80e775a" -->
+<!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:f39f88a4dd4df9997e4c8f189dc65eb88bd37f85cf2eafc2f612346d4fbdb33e" -->
+<!-- pdac:cite id="UC-CREATE-ARCHITECTURE-DIAGRAMS" digest="sha256:1ec5f68cf7a73bff2e6d29613b060430717f21a418e0abf353fc9ec349de4e02" -->
+<!-- pdac:cite id="FR-C4-DIAGRAM-WORKFLOWS" digest="sha256:b7ab2591c05d0fbd32176878461e9138773da63aa2fe14a2932da341682495b9" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-ARTIFACTS" digest="sha256:e2e407546e49a081d0e0c4252f284671687152ed272c5f61f6d68459688be0ef" -->
+<!-- pdac:cite id="FR-ARCHITECTURE-GRAPH" digest="sha256:2de3662adbd2ce820797778a561fc0eb242979730cc46d554e05ba458fe0c049" -->
+
+## 0. Review and governance
+
+- [x] 0.1 Review the preserved prototype against six responsibilities, research SVG/ELK primary sources and record bounded canonical-data feasibility evidence and reuse/risks.
+- [x] 0.2 Reconcile proposed Product Change, all delivery deltas and epic/child DoR/prevalence, then verify overlay/citations/specs without changing accepted product authority.
+The design review was presented and the owner explicitly authorized continuing to a complete first vertical with screenshots. Implementation of this bounded slice resumes; the first-vertical human acceptance checkpoint remains task 2.4. This instruction does not admit another diagram family or approve the proposed Product Change.
+
+## 1. First vertical only, after design review
+
+- [ ] 1.1 Admit the slim canonical projection/notation contracts and compatibility/diagnostic cases; reuse shared semantics rather than duplicate model/validation.
+- [ ] 1.2 Extract notation, geometry-only ELK adapter and pure SVG rendering from the prototype; qualify actual text/anchor/routing bounds and normalized reproducibility.
+- [ ] 1.3 Reuse parent knowledge loading, existing routing/C4/related views and common interaction contracts for section05 selection, camera, focused reading and return.
+
+## 2. Qualification and human checkpoint
+
+- [ ] 2.1 Verify six canonical components, one provided interface, two authored usages and located realization facts; preserve IDs/endpoints/provenance through layout changes and Archify-free publication.
+- [ ] 2.2 Cover lifecycle/unavailable data, marker parsing/duplicates, route/cache/race/retry, nested SVG IDs, modal cleanup, touch scrolling, keyboard camera and honest selected legacy preview/provenance.
+- [ ] 2.3 Capture Chromium/Firefox desktop/narrow combined reading, selected knowledge, full-diagram Fit and deliberate zoom separately, plus static/local/no-script behavior; bind evidence to exact source and unchanged inputs.
+- [ ] 2.4 Obtain explicit owner review of notation, legibility, interaction and canonical knowledge navigation before another diagram family. Only the owner can establish this checkpoint.
+
+## 3. Reconcile without expanding scope
+
+- [ ] 3.1 Complete independent review, appropriate checks, product overlay/citation verification and supported documentation; report remaining retirement/migration work under #179 without implementing another family before the human checkpoint. No release/version/tag.

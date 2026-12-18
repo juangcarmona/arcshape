@@ -78,8 +78,8 @@ The two affected native pins below were deliberately regenerated after reviewing
 These links pin the exact architecture records used to prepare the technical route. Reverify them after editing a source. Freshness does not approve a decision or prove runtime conformance.
 
 <!-- prettier-ignore -->
-[Architecture query interface](<../../architecture/05-building-block-view/BLK-QUERIES.md>)
-<!-- arcshape:cite id="BLK-QUERIES" hash="sha256-v1:77226fd778f70f68402efd8a6811d78590b04452d7cbc55149e4449a4b069819" -->
+[Architecture query module](<../../architecture/05-building-block-view/BLK-QUERIES.md>)
+<!-- arcshape:cite id="BLK-QUERIES" hash="sha256-v1:3e93710f12b7b3e08c2e76780f8cf19aae3f7e1da94b9da62315ef9b1451c37e" -->
 
 <!-- prettier-ignore -->
 [Bounded architecture query path](<../../architecture/06-runtime-view/VIEW-QUERY-RUNTIME.md>)

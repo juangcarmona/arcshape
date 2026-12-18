@@ -56,6 +56,18 @@ const base = {
       };
     }),
     {
+      if: { required: ["notation"] },
+      then: {
+        required: ["view-profile"],
+        properties: {
+          "view-profile": {
+            type: "object",
+            properties: { perspective: { const: "static" } },
+          },
+        },
+      },
+    },
+    {
       if: { properties: { type: { const: "context-definition" } } },
       then: {
         properties: {

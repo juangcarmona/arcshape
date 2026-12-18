@@ -70,7 +70,7 @@ for (const viewport of [
         )
           external.push(request.url());
       });
-      await page.goto(`${base}#/section/05`);
+      await page.goto(`${base}#/section/05/VIEW-CLI-CONTAINERS`);
       const inspector = page.getByRole("region", {
         name: "Diagram entity inspector",
       });
@@ -145,7 +145,7 @@ for (const viewport of [
       await expect(selector).toHaveValue("");
       expect(errors).toEqual([]);
       expect(external).toEqual([]);
-      await page.goto(`${base}#/section/05?a=dark`);
+      await page.goto(`${base}#/section/05/VIEW-CLI-CONTAINERS?a=dark`);
       await expect(
         page.getByRole("button", { name: "Dark", exact: true }),
       ).toHaveAttribute("aria-pressed", "true");
@@ -163,7 +163,9 @@ for (const viewport of [
       await page.getByRole("link", { name: "Return to diagram" }).click();
       await expect(selector).toHaveValue("cli");
       await expect(page).toHaveURL(/a=dark/);
-      await page.goto(`file://${resolve(site, "index.html")}#/section/05`);
+      await page.goto(
+        `file://${resolve(site, "index.html")}#/section/05/VIEW-CLI-CONTAINERS`,
+      );
       await expect(inspector).toBeVisible();
       await selector.selectOption("cli");
       await inspector
@@ -271,7 +273,24 @@ for (const viewport of [
       await expect(
         page.locator('.explorer-node[data-id="arcshape:BLK-CLI-APPLICATION"]'),
       ).toHaveCount(0);
-      await expect(page.locator(".explorer-node")).toHaveCount(6);
+      await expect(page.locator(".explorer-node")).toHaveCount(9);
+      expect(
+        await page
+          .locator(".explorer-node")
+          .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sort()),
+      ).toEqual(
+        [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:BLK-CITATIONS",
+          "arcshape:BLK-READER",
+          "arcshape:BLK-UPGRADE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+        ].sort(),
+      );
       await expectMapFitted();
       await expect(detail).not.toContainText("No code view is available");
       await expect(page.locator(".explorer-map-head")).toContainText(
@@ -372,7 +391,24 @@ for (const viewport of [
     await expect(
       trail.getByRole("link", { name: /VIEW-ARCSHAPE-CONTEXT/ }),
     ).toHaveCount(0);
-    await expect(page.locator(".explorer-node")).toHaveCount(6);
+    await expect(page.locator(".explorer-node")).toHaveCount(9);
+    expect(
+      await page
+        .locator(".explorer-node")
+        .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sort()),
+    ).toEqual(
+      [
+        "arcshape:BLK-CLI",
+        "arcshape:BLK-GRAPH",
+        "arcshape:BLK-QUERIES",
+        "arcshape:BLK-CITATIONS",
+        "arcshape:BLK-READER",
+        "arcshape:BLK-UPGRADE",
+        "arcshape:IF-ARCH-QUERIES",
+        "arcshape:CONN-CLI-QUERY",
+        "arcshape:CONN-QUERY-GRAPH",
+      ].sort(),
+    );
     const detail = page.locator(".explorer-detail");
     await expect(detail).toContainText(
       "arcshape:VIEW-QUERY-RUNTIME · not published",

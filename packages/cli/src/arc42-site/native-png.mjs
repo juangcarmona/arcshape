@@ -85,6 +85,11 @@ function inspectPng(png) {
   return { metadata, original: Buffer.concat(original), end };
 }
 
+// Validate raster structure even when an authored PNG has no ArcShape pin.
+export function validatePng(png) {
+  inspectPng(png);
+}
+
 export function bundlePng(png, source, svg) {
   const { metadata, end } = inspectPng(png);
   if (metadata) throw new Error("PNG already has provenance");

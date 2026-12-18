@@ -37,7 +37,7 @@ Narrative pages and artifact details share one allowed-source unit registry. Fol
 <!-- pdac:cite id="FR-READER-VIEW" digest="sha256:673e3a5fb9197cb0d017ce4c37b8152ccfbffc06af99035aa16dd390342fdc37" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-EXPLORER" digest="sha256:417acf95aeeb1488a058b58bf1ea7c898f0871e880aaba10f3f5b969deac092a" -->
 
-## C4 container view
+## Application boundary and decomposition
 
 The CLI installs canonical Markdown and optional agent skills into the selected repository. Agent providers remain external hosts; ArcShape does not host an AI runtime. Local state records evidence sessions, sync baselines, and capability ownership. The diagram separates those responsibilities so the write paths are visible without implying that an agent provider calls an ArcShape server.
 
@@ -45,12 +45,11 @@ The CLI installs canonical Markdown and optional agent skills into the selected 
 
 The [container view](./VIEW-CLI-CONTAINERS.md) now leads to the [components inside the local application](./VIEW-CLI-COMPONENTS.md). The application and its dispatcher are separate units: the executable application hosts the dispatcher, graph, queries, citations, publisher and upgrades. Their logical composition is independent of file placement and deployment.
 
-The typed records in this section and section 03 describe the implemented CLI boundary and its source/query, citation, reader, and upgrade modules. They are discovered from canonical Markdown by the graph compiler; they do not replace the section narrative or the diagrams above. See [the selected-context runtime scenario](../06-runtime-view/RUN-SELECT-ARCHITECTURE.md) for a bounded query path.
+The typed records in this section and section 03 describe the implemented CLI boundary and its source/query, citation, reader, and upgrade modules. They are discovered from canonical Markdown by the graph compiler and supply the shared identities used by this narrative and its diagrams. See [the selected-context runtime scenario](../06-runtime-view/RUN-SELECT-ARCHITECTURE.md) for a bounded query path.
 
-![ArcShape containers in a project repository](./diagrams/containers.png)
-<!-- arcshape-diagram-source: ./diagrams/containers.archify.json -->
+<!-- arcshape-view: VIEW-CLI-COMPONENTS -->
 
-The [CLI in an adopter repository view](./VIEW-CLI-CONTAINERS.md) connects the CLI and maintainer figures to their canonical architecture records. In the interactive reader, select one to inspect its knowledge and explore that declared scope. Other figures remain readable without implying an identity that has not been authored.
+The [components inside the CLI application](./VIEW-CLI-COMPONENTS.md) declare the component-notation projection at this position. It renders from the canonical Markdown records, including the query interface and two recorded usages. Select an element to read its definition and source in this section. The [container view](./VIEW-CLI-CONTAINERS.md) remains available as structural context; its previous diagram bundle is retained unchanged during the renderer transition.
 
 The reader build owns native-bundle resolution and the compatibility path for existing Mermaid sources. Its parser worker isolates Mermaid's DOM setup from the reader's sanitizer; the deterministic layout adapter passes validated data into the existing native renderer. These build-time modules do not add a runtime service.
 <!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:f39f88a4dd4df9997e4c8f189dc65eb88bd37f85cf2eafc2f612346d4fbdb33e" -->

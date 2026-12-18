@@ -127,7 +127,7 @@ describe("packed ArcShape package", () => {
       ).toBe("./src/architecture-artifacts/evidence/digest.mjs");
       const packageFileList = packageMetadata.files.map(({ path }) => path);
       // See docs/engineering/package-budget.md for the finite package allowance.
-      expect(packageFileList.length).toBeLessThan(420);
+      expect(packageFileList.length).toBeLessThan(440);
       expect(packageMetadata.unpackedSize).toBeLessThan(
         packageUnpackedByteBudget,
       );

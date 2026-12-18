@@ -52,3 +52,43 @@ The existing conversion subset includes normal/dashed/thick directed relationshi
 Folder output packages the isolated runtime locally, with no backend, runtime CDN or LLM. The diagram fills the article width in a 260–560px viewport; wheel scrolling stays with the document, while deliberate zoom/pan and keyboard selection remain available. Full-page links retain selection and theme. Dedicated artifacts include SVG, native JSON and the available Mermaid Markdown companion.
 
 Generated output ownership prevents overwriting unrelated or modified exports. Native input cannot provide privileged output paths, resource URLs or repository access. Runtime storage/parent access is sandboxed and generated SVG is sanitized. Native diagrams do not add a viewer or automatic image-upload support to Confluence/Obsidian; configured external publication must retain a readable representation before a migration is accepted.
+
+## Formal Component view preview
+
+The section-05 pilot is a knowledge view over existing typed Markdown. It does
+not require a second diagram source: `VIEW-CLI-COMPONENTS` declares its purpose,
+scope, members and optional `notation` roles. Names, interface ownership,
+implementation and connection endpoints come from the canonical records. The
+current subset draws components, provided interfaces and explicit usage
+connections. Unsupported roles or inconsistent facts fail validation rather
+than becoming guessed shapes. A C4 level describes abstraction; it does not
+supply a UML element type.
+
+A standalone HTML comment places that view alongside the section's prose:
+
+```markdown
+<!-- arcshape-view: VIEW-CLI-COMPONENTS -->
+```
+
+```sh
+arcshape site build --format interactive --diagram-engine uml --out .arcshape/preview
+```
+
+This explicit preview mode builds formal SVG with pinned build-time ELK layout.
+Selecting a glyph or connection opens its canonical knowledge; **Read definition**
+loads only that selected source body. **Read document** and **Open in scoped
+Explorer** retain a return to the diagram. Zoom, pan and focused reading change
+the camera, never the canonical scope or C4 level. Touch scrolls the document
+until explicit zoom or focused reading enables panning.
+
+Other native figures retain the exact PNG/SVG selected in Markdown, without
+running the vendor viewer. The preview labels unverified provenance and reports
+invalid/missing selected assets; it does not silently substitute another image.
+This static bridge preserves readable output, not every legacy interactive
+capability. Default native publication remains available during migration.
+Mermaid remains supported; PlantUML interoperability is planned, not implemented.
+
+The pilot is awaiting owner review before additional diagram families. Full
+Archify retirement remains tracked in #179; no release or accepted product
+baseline change is implied by this preview. See the [design review](delivery/epic-129/architecture-browser-design-review.md)
+and the [canonical view](architecture/05-building-block-view/VIEW-CLI-COMPONENTS.md).

@@ -259,6 +259,7 @@ function createMarked(
   sourceRevision,
   siteBase,
   nativeDiagrams,
+  viewFigures,
 ) {
   const marked = new Marked({ gfm: true });
   const slugger = new GithubSlugger();
@@ -268,6 +269,16 @@ function createMarked(
   marked.use({
     renderer: {
       html({ text }) {
+        const view =
+          /^\s*<!--\s*arcshape-view:\s*([A-Za-z0-9][A-Za-z0-9._:-]*)\s*-->\s*$/.exec(
+            text,
+          );
+        if (view) {
+          const figure = viewFigures?.get(view[1]);
+          if (!figure)
+            throw new Error(`Unknown or unavailable UML view: ${view[1]}`);
+          return figure;
+        }
         // Markdownlint directives and other HTML comments are source metadata, not page content.
         if (/^\s*<!--[\s\S]*-->\s*$/.test(text)) return "";
         return escapeHtml(text);
@@ -491,6 +502,7 @@ export async function renderMarkdown(
     sourceRevision,
     siteBase = "/",
     nativeDiagrams = [],
+    viewFigures = new Map(),
   },
 ) {
   const diagramSources = extractMermaidSources(body);
@@ -512,6 +524,7 @@ export async function renderMarkdown(
     sourceRevision,
     siteBase,
     nativeDiagrams,
+    viewFigures,
   );
   const html = await renderer.marked.parse(stripDuplicateTitle(body, title));
   if (renderer.count() !== svgs.length)

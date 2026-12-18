@@ -1,0 +1,565 @@
+import { createServer } from "node:http";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { extname, resolve, sep } from "node:path";
+import { expect, test } from "@playwright/test";
+
+const site =
+  process.env.ARCSHAPE_FORMAL_PREVIEW_SITE || process.env.ARCSHAPE_PREVIEW_SITE;
+const evidence = process.env.ARCSHAPE_PREVIEW_EVIDENCE;
+const selectedEntity = "arcshape:BLK-QUERIES";
+let server, base;
+test.skip(!site, "Requires the generated real ArcShape architecture");
+test.beforeAll(async () => {
+  const root = resolve(site);
+  if (evidence) await mkdir(evidence, { recursive: true });
+  const types = {
+    ".html": "text/html",
+    ".js": "text/javascript",
+    ".json": "application/json",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+  };
+  server = createServer(async (req, res) => {
+    try {
+      const path = decodeURIComponent(
+        new URL(req.url, "http://local").pathname,
+      );
+      if (!path.startsWith("/preview/docs/")) throw new Error("Outside prefix");
+      const file = resolve(root, "." + path.slice("/preview/docs".length));
+      if (!file.startsWith(root + sep)) throw new Error("Outside site");
+      res.setHeader(
+        "content-type",
+        types[extname(file)] || "application/octet-stream",
+      );
+      res.end(await readFile(file));
+    } catch {
+      res.writeHead(404);
+      res.end();
+    }
+  });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  base = `http://127.0.0.1:${server.address().port}/preview/docs/index.html`;
+});
+test.afterAll(async () => {
+  if (server) await new Promise((done) => server.close(done));
+});
+
+function inspection(page) {
+  const panel = page.getByRole("region", { name: "Diagram entity inspector" });
+  const figure = page
+    .locator("figure[data-uml-diagram]")
+    .filter({ has: panel });
+  return { panel, figure, selector: panel.getByRole("combobox") };
+}
+async function capture(page, name) {
+  if (evidence) await page.screenshot({ path: `${evidence}/${name}.png` });
+}
+
+async function checkNotationGeometry(figure) {
+  const result = await figure.locator(".uml-canvas").evaluate((svg) => {
+    const canvas = svg.getBoundingClientRect();
+    const contained = (inner, outer) =>
+      inner.left >= outer.left - 1 &&
+      inner.top >= outer.top - 1 &&
+      inner.right <= outer.right + 1 &&
+      inner.bottom <= outer.bottom + 1;
+    const intersects = (a, b) =>
+      a.left < b.right &&
+      b.left < a.right &&
+      a.top < b.bottom &&
+      b.top < a.bottom;
+    const labels = [...svg.querySelectorAll(".uml-node")].map((node) => {
+      const text = node.querySelector(".uml-label");
+      const label = text.getBoundingClientRect();
+      const icon = node.querySelector(".uml-icon");
+      const shape = node.querySelector(".uml-shape").getBoundingClientRect();
+      const scale = text.getScreenCTM();
+      return {
+        id: node.dataset.umlElement,
+        role: node.dataset.umlRole,
+        visible: contained(label, canvas) && contained(shape, canvas),
+        insideComponent:
+          node.dataset.umlRole !== "component" || contained(label, shape),
+        iconOverlap: !!icon && intersects(label, icon.getBoundingClientRect()),
+        fontPixels:
+          parseFloat(getComputedStyle(text).fontSize) *
+          Math.hypot(scale.a, scale.b),
+      };
+    });
+    const circle = svg.querySelector('[data-uml-role="interface"] circle');
+    const distance = (path) => {
+      const end = path.getPointAtLength(path.getTotalLength());
+      return Math.hypot(
+        end.x - circle.cx.baseVal.value,
+        end.y - circle.cy.baseVal.value,
+      );
+    };
+    const provided = svg.querySelector(".uml-ownership");
+    const usage = svg.querySelector(
+      '[data-uml-element="arcshape:CONN-CLI-QUERY"] .uml-dependency',
+    );
+    const segments = (path) => {
+      const points = path
+        .getAttribute("d")
+        .split(/[ML]/)
+        .filter(Boolean)
+        .map((text) => text.trim().split(/[ ,]+/).map(Number));
+      return points.slice(1).map((point, i) => [points[i], point]);
+    };
+    let sharedSegments = 0;
+    for (const [a, b] of segments(provided))
+      for (const [c, d] of segments(usage)) {
+        const vertical =
+          Math.abs(a[0] - b[0]) < 0.01 && Math.abs(c[0] - d[0]) < 0.01;
+        const horizontal =
+          Math.abs(a[1] - b[1]) < 0.01 && Math.abs(c[1] - d[1]) < 0.01;
+        if (
+          vertical &&
+          Math.abs(a[0] - c[0]) < 0.01 &&
+          Math.min(Math.max(a[1], b[1]), Math.max(c[1], d[1])) -
+            Math.max(Math.min(a[1], b[1]), Math.min(c[1], d[1])) >
+            0.5
+        )
+          sharedSegments++;
+        if (
+          horizontal &&
+          Math.abs(a[1] - c[1]) < 0.01 &&
+          Math.min(Math.max(a[0], b[0]), Math.max(c[0], d[0])) -
+            Math.max(Math.min(a[0], b[0]), Math.min(c[0], d[0])) >
+            0.5
+        )
+          sharedSegments++;
+      }
+    return {
+      labels,
+      radius: circle.r.baseVal.value,
+      providedDistance: distance(provided),
+      usageDistance: distance(usage),
+      sharedSegments,
+    };
+  });
+  expect(result.labels).toHaveLength(7);
+  for (const label of result.labels) {
+    expect(label.visible, label.id).toBe(true);
+    expect(label.insideComponent, label.id).toBe(true);
+    expect(label.iconOverlap, label.id).toBe(false);
+    expect(label.fontPixels, label.id).toBeGreaterThanOrEqual(12);
+  }
+  expect(result.providedDistance).toBeCloseTo(result.radius, 1);
+  expect(result.usageDistance).toBeCloseTo(result.radius, 1);
+  expect(result.sharedSegments).toBe(0);
+  return result;
+}
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
+]) {
+  test(`read Archify-free section 05 with its UML diagram at ${viewport.width}`, async ({
+    browser,
+    browserName,
+  }) => {
+    const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+    const errors = [],
+      external = [],
+      bodies = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("request", (request) => {
+      const url = request.url();
+      if (/\/units\/[a-f0-9]{24}\.js$/.test(url)) bodies.push(url);
+      if (/^https?:/.test(url) && !url.startsWith(new URL(base).origin + "/"))
+        external.push(url);
+    });
+    const name = `formal-${browserName}-${viewport.width}`;
+    try {
+      await page.goto(`${base}#/section/05`);
+      const { panel, figure, selector } = inspection(page);
+      await expect(panel).toBeVisible();
+      await expect(page.locator(".doc-body")).toContainText(
+        "ArcShape has no server or database",
+      );
+      await expect(figure.locator('[data-uml-role="component"]')).toHaveCount(
+        6,
+      );
+      await expect(figure.locator('[data-uml-role="interface"]')).toHaveCount(
+        1,
+      );
+      await expect(figure.locator(".uml-usage")).toHaveCount(2);
+      await expect(page.locator("iframe")).toHaveCount(0);
+      await figure.scrollIntoViewIfNeeded();
+      const canvas = figure.locator(".uml-canvas");
+      const initialBox = await canvas.getAttribute("viewBox");
+      const notationGeometry = await checkNotationGeometry(figure);
+      const initialBodies = bodies.length;
+      await capture(page, `${name}-combined`);
+      const node = figure.locator(`[data-uml-element="${selectedEntity}"]`);
+      await node.click();
+      await expect(selector).toHaveValue(selectedEntity);
+      await expect(node).toHaveAttribute("aria-pressed", "true");
+      expect(bodies.length).toBe(initialBodies);
+      const missing = await page.evaluate(async () => {
+        try {
+          await window.arcshapeReader.readEntityDefinition(
+            "arcshape:NOT-PUBLISHED",
+          );
+          return false;
+        } catch {
+          return true;
+        }
+      });
+      expect(missing).toBe(true);
+      expect(bodies.length).toBe(initialBodies);
+      await panel
+        .getByRole("button", { name: "Read definition", exact: true })
+        .click();
+      await expect(panel.locator(".native-entity-body")).toContainText(
+        "Context reads selected source units",
+      );
+      expect(bodies.length).toBe(initialBodies + 1);
+      const sourceRoute = await page.evaluate(
+        (id) => window.arcshapeReader.entitySourceRoute(id),
+        selectedEntity,
+      );
+      expect(sourceRoute).toMatch(/^#\/section\/05\//);
+      await capture(page, `${name}-definition`);
+      await figure
+        .getByRole("button", { name: "Zoom in", exact: true })
+        .click();
+      await expect(canvas).not.toHaveAttribute("viewBox", initialBox);
+      await expect(selector).toHaveValue(selectedEntity);
+      const zoomBox = await canvas.getAttribute("viewBox");
+      await canvas.focus();
+      await canvas.press("ArrowRight");
+      await expect(canvas).not.toHaveAttribute("viewBox", zoomBox);
+      const camera = await canvas.getAttribute("viewBox");
+      await canvas.evaluate((svg) => {
+        svg.dataset.focusToken = "same-live-svg";
+      });
+      await figure
+        .getByRole("button", { name: "Focus diagram", exact: true })
+        .click();
+      await expect(figure.locator("dialog:modal")).toBeVisible();
+      expect(await canvas.getAttribute("data-focus-token")).toBe(
+        "same-live-svg",
+      );
+      await expect(canvas).toHaveAttribute("viewBox", camera);
+      await expect(panel.locator(".native-entity-body")).toContainText(
+        "Context reads selected source units",
+      );
+      await capture(page, `${name}-focused`);
+      await figure
+        .getByRole("button", { name: "Back to documentation", exact: true })
+        .click();
+      await expect(figure.locator("dialog:modal")).toHaveCount(0);
+      await expect(
+        figure.getByRole("button", { name: "Focus diagram", exact: true }),
+      ).toBeFocused();
+      await expect(canvas).toHaveAttribute("viewBox", camera);
+      await figure
+        .getByRole("button", { name: "Focus diagram", exact: true })
+        .click();
+      await figure
+        .getByRole("button", { name: "Fit diagram", exact: true })
+        .click();
+      await checkNotationGeometry(figure);
+      await capture(page, `${name}-focused-fit`);
+      await node.focus();
+      await node.press("Escape");
+      await expect(figure.locator("dialog:modal")).toHaveCount(0);
+      await expect(selector).toHaveValue(selectedEntity);
+      await figure
+        .getByRole("button", { name: "Fit diagram", exact: true })
+        .click();
+      await expect(canvas).toHaveAttribute("viewBox", initialBox);
+      const bounds = await canvas.boundingBox();
+      await page.mouse.move(bounds.x + 8, bounds.y + 8);
+      await page.mouse.down();
+      await page.mouse.move(bounds.x + 48, bounds.y + 28, { steps: 5 });
+      await page.mouse.up();
+      await expect(canvas).not.toHaveAttribute("viewBox", initialBox);
+      await expect(selector).toHaveValue(selectedEntity);
+      await figure
+        .getByRole("button", { name: "Fit diagram", exact: true })
+        .click();
+      await panel
+        .getByRole("link", { name: "Read document", exact: true })
+        .click();
+      await expect(page.locator(".doc-title")).toHaveText(
+        "Architecture query module",
+      );
+      await expect(page.locator(".doc > .doc-body")).toContainText(
+        "Context reads selected source units",
+      );
+      await page.goBack();
+      await expect(selector).toHaveValue(selectedEntity);
+      await panel
+        .getByRole("button", { name: "Read definition", exact: true })
+        .click();
+      await expect(panel.locator(".native-entity-body")).toContainText(
+        "Context reads selected source units",
+      );
+      expect(bodies.length).toBe(initialBodies + 1);
+      await panel
+        .getByRole("link", { name: "Open in scoped Explorer" })
+        .click();
+      await expect(page.locator(".explorer-detail")).toContainText(
+        selectedEntity,
+      );
+      await page.getByRole("link", { name: "Return to diagram" }).click();
+      await expect(selector).toHaveValue(selectedEntity);
+      const connection = figure.locator(
+        '[data-uml-element="arcshape:CONN-CLI-QUERY"]',
+      );
+      await connection.focus();
+      await connection.press("Enter");
+      await expect(selector).toHaveValue("arcshape:CONN-CLI-QUERY");
+      await expect(panel).toContainText("CLI query dispatch");
+      await capture(page, `${name}-connection`);
+      await page.goBack();
+      await expect(selector).toHaveValue(selectedEntity);
+      await capture(page, `${name}-returned`);
+      await page.goto(`${base}#/section/05?a=dark`);
+      await expect(
+        page.getByRole("button", { name: "Dark", exact: true }),
+      ).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator(".doc-title")).toHaveText(
+        "Building block view",
+      );
+      await expect(selector).toHaveValue("");
+      await selector.selectOption(selectedEntity);
+      await panel
+        .getByRole("button", { name: "Read definition", exact: true })
+        .click();
+      await expect(panel.locator(".native-entity-body")).toContainText(
+        "Context reads selected source units",
+      );
+      await figure.scrollIntoViewIfNeeded();
+      await capture(page, `${name}-dark`);
+      await page.goto(`file://${resolve(site, "index.html")}#/section/05`);
+      await expect(panel).toBeVisible();
+      await selector.selectOption(selectedEntity);
+      await panel
+        .getByRole("button", { name: "Read definition", exact: true })
+        .click();
+      await expect(panel.locator(".native-entity-body")).toContainText(
+        "Context reads selected source units",
+      );
+      expect(errors).toEqual([]);
+      expect(external).toEqual([]);
+      if (evidence)
+        await writeFile(
+          `${evidence}/${name}-observations.json`,
+          JSON.stringify(
+            {
+              browserName,
+              viewport,
+              initialBodies,
+              bodies,
+              sourceRoute,
+              camera,
+              notationGeometry,
+              errors,
+              external,
+            },
+            null,
+            2,
+          ),
+        );
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test("definition failure can retry without replacing another selected entity", async ({
+  page,
+}) => {
+  await page.goto(`${base}#/section/05`);
+  const { panel, selector } = inspection(page);
+  await expect(panel).toBeVisible();
+  await selector.selectOption(selectedEntity);
+  await page.route("**/units/*.js", (route) => route.abort());
+  await panel
+    .getByRole("button", { name: "Read definition", exact: true })
+    .click();
+  await expect(
+    panel.getByRole("button", { name: "Retry definition", exact: true }),
+  ).toBeVisible();
+  await expect(panel).toContainText("Architecture query module");
+  await page.unroute("**/units/*.js");
+  await panel
+    .getByRole("button", { name: "Retry definition", exact: true })
+    .click();
+  await expect(panel.locator(".native-entity-body")).toContainText(
+    "Context reads selected source units",
+  );
+  await page.reload();
+  await expect(panel).toBeVisible();
+  await selector.selectOption(selectedEntity);
+  let release;
+  const held = new Promise((done) => {
+    release = done;
+  });
+  let requested = false;
+  await page.route("**/units/*.js", async (route) => {
+    requested = true;
+    await held;
+    await route.continue();
+  });
+  await panel
+    .getByRole("button", { name: "Read definition", exact: true })
+    .click();
+  await expect.poll(() => requested).toBe(true);
+  await selector.selectOption("arcshape:BLK-READER");
+  release();
+  await page.evaluate(
+    (id) => window.arcshapeReader.readEntityDefinition(id),
+    selectedEntity,
+  );
+  await expect(panel).toContainText("Architecture reader publisher");
+  await expect(panel).not.toContainText("Context reads selected source units");
+  await page.unroute("**/units/*.js");
+});
+
+test("narrow mixed reading retains diagram, definition and focus controls", async ({
+  browser,
+  browserName,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${base}#/section/05`);
+    const { panel, figure, selector } = inspection(page);
+    await expect(panel).toBeVisible();
+    await selector.selectOption(selectedEntity);
+    await panel
+      .getByRole("button", { name: "Read definition", exact: true })
+      .click();
+    await expect(panel.locator(".native-entity-body")).toContainText(
+      "Context reads selected source units",
+    );
+    const box = await figure.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(391);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(390);
+    await panel.scrollIntoViewIfNeeded();
+    await capture(page, `formal-${browserName}-390-entity`);
+    await figure
+      .getByRole("button", { name: "Focus diagram", exact: true })
+      .click();
+    await expect(figure.locator("dialog:modal")).toBeVisible();
+    await expect(
+      figure.getByRole("button", {
+        name: "Back to documentation",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await capture(page, `formal-${browserName}-390-focused`);
+    await page.keyboard.press("Escape");
+    await expect(figure.locator("dialog:modal")).toHaveCount(0);
+    await page.goto(`${base}#/section/04`);
+    await expect(page.locator(".doc-body")).toContainText("strategy");
+    await expect(
+      page.getByRole("button", { name: "Focus diagram", exact: true }),
+    ).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+});
+
+test("script-free publication retains readable Component notation", async ({
+  browser,
+  browserName,
+}) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 1440, height: 900 },
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto(base);
+    await expect(
+      page.getByRole("navigation", { name: "Static documents" }),
+    ).toBeVisible();
+    await page
+      .getByRole("link", { name: "Read Building block view", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Building block view", exact: true }),
+    ).toBeVisible();
+    const diagram = page.locator("figure.uml-diagram");
+    await expect(diagram.locator('[data-uml-role="component"]')).toHaveCount(6);
+    await expect(diagram.locator('[data-uml-role="interface"]')).toHaveCount(1);
+    await expect(diagram.locator('[tabindex], [role="button"]')).toHaveCount(0);
+    await expect(page.getByRole("button")).toHaveCount(0);
+    await diagram.scrollIntoViewIfNeeded();
+    await capture(page, `formal-${browserName}-1440-no-script`);
+  } finally {
+    await context.close();
+  }
+});
+
+test("touch scrolls the document until deliberate diagram zoom", async ({
+  browser,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "Trusted touch input uses the Chromium CDP protocol; no physical-device claim.",
+  );
+  const context = await browser.newContext({
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${base}#/section/05`);
+    const { figure, panel, selector } = inspection(page);
+    await expect(panel).toBeVisible();
+    await selector.selectOption(selectedEntity);
+    const svg = figure.locator(".uml-canvas");
+    await svg.scrollIntoViewIfNeeded();
+    const cdp = await context.newCDPSession(page);
+    const swipe = async () => {
+      const bounds = await svg.boundingBox();
+      const x = bounds.x + bounds.width / 2;
+      const y = Math.min(bounds.y + bounds.height - 30, 730);
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x, y }],
+      });
+      for (let step = 1; step <= 8; step++) {
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [{ x, y: y - step * 12 }],
+        });
+        await page.waitForTimeout(20);
+      }
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+    };
+    const scrollPosition = () =>
+      page.locator("#main").evaluate((main) => main.scrollTop);
+    const before = await scrollPosition();
+    const original = await svg.getAttribute("viewBox");
+    await swipe();
+    await expect.poll(scrollPosition).toBeGreaterThan(before + 20);
+    await expect(svg).toHaveAttribute("viewBox", original);
+    await figure.getByRole("button", { name: "Zoom in", exact: true }).click();
+    await svg.scrollIntoViewIfNeeded();
+    const zoomed = await svg.getAttribute("viewBox");
+    await swipe();
+    await expect(svg).not.toHaveAttribute("viewBox", zoomed);
+    await expect(selector).toHaveValue(selectedEntity);
+    await cdp.detach();
+  } finally {
+    await context.close();
+  }
+});

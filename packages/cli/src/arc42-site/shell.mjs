@@ -12,6 +12,12 @@ import { createHash } from "node:crypto";
 import { nativeReaderStyle, nativeReaderScript } from "./native-viewer.mjs";
 import { sourceUnitKey } from "./publication.mjs";
 
+const staticDiagramStyle = `
+.uml-controls,.uml-interaction-hint,.uml-diagram .native-workspace-actions { display:none!important; }
+.uml-diagram .native-workspace-head,.uml-diagram .native-workspace-context { display:block!important; }
+.uml-diagram .uml-canvas { height:auto; }
+`;
+
 /* ------------------------------------------------------------------ */
 /* Design tokens: a calm engineering instrument in two appearances.   */
 /* ------------------------------------------------------------------ */
@@ -812,6 +818,27 @@ const script = String.raw`
     try { id = decodeURIComponent(match[1]); } catch (error) { return null; }
     return PUBLICATION_INDEX.nodeById.has(id) ? id : null;
   }
+  // Resolve only published architecture records to the same units used by the
+  // document reader. A source path or diagram label is never a resource URL.
+  var sourceRoutes = new Map();
+  SECTIONS.forEach(function (section) {
+    if (section.source) sourceRoutes.set(section.source, '#/section/' + section.number);
+    (section.supporting || []).forEach(function (document) {
+      if (document.source && document.route) sourceRoutes.set(document.source, document.route);
+    });
+  });
+  function entitySourceRoute(id) {
+    var node = PUBLICATION_INDEX.nodeById.get(id);
+    var unit = node && manifestUnitByKey.get(node.unitKey);
+    return unit && unit.source === node.source ? sourceRoutes.get(node.source) || null : null;
+  }
+  function readEntityDefinition(id) {
+    var route = entitySourceRoute(id);
+    if (!route) return Promise.reject(new Error('This architecture entity is not published.'));
+    var node = PUBLICATION_INDEX.nodeById.get(id);
+    return loadUnit(node.unitKey).then(function (unit) { return { html: unit.html, route: route }; });
+  }
+  window.arcshapeReader = Object.freeze({ entitySourceRoute: entitySourceRoute, readEntityDefinition: readEntityDefinition });
   window.arcshapePublication = {
     manifest: PUBLICATION,
     loadUnit: loadUnit,
@@ -1073,8 +1100,20 @@ const script = String.raw`
   }
 
   function validDiagramOrigin(value) {
-    return typeof value === 'string' && value.length < 500 &&
-      /^#\/section\/\d{2}(?:\/[A-Za-z0-9_%./-]+)?\?diagram=[a-f0-9]{20}&node=[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value);
+    if (typeof value !== 'string' || value.length >= 500) return false;
+    if (/^#\/section\/\d{2}(?:\/[A-Za-z0-9_%./-]+)?\?diagram=[a-f0-9]{20}&node=[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value)) return true;
+    var split = value.indexOf('?');
+    if (split < 0) return false;
+    var route = value.slice(0, split);
+    if (!/^#\/section\/\d{2}(?:\/[A-Za-z0-9_%./-]+)?$/.test(route)) return false;
+    var query = new URLSearchParams(value.slice(split + 1));
+    var keys = Array.from(query.keys());
+    if (keys.length !== 2 || keys.indexOf('diagram') < 0 || keys.indexOf('node') < 0) return false;
+    var view = PUBLICATION_INDEX.nodeById.get(query.get('diagram'));
+    var node = query.get('node');
+    return !!(view && view.type === 'architecture-view' && view.umlDiagram &&
+      view.umlDiagram.origins.indexOf(route) >= 0 &&
+      view.umlDiagram.elements.indexOf(node) >= 0 && PUBLICATION_INDEX.nodeById.has(node));
   }
 
   function profileRoute(id, viewId) {
@@ -3368,7 +3407,8 @@ export function buildSnapshotHtml({
   let staticUnitBodyStore = "";
   if (publication && !interactive) {
     const rawStaticUnitBodyStore = [
-      "<style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe,.native-inspector{display:none!important}</style>",
+      `<style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe,.native-inspector,.native-workspace-head,.native-workspace-context{display:none!important}
+${staticDiagramStyle}</style>`,
       `<nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>`,
       staticDocumentFallback,
       staticArtifactFallback,
@@ -3431,7 +3471,8 @@ export function buildSnapshotHtml({
     '  <div id="content"></div>',
     publication && !interactive
       ? `<noscript id="arcshape-snapshot-unit-bodies">${staticUnitBodyStore}</noscript>`
-      : `<noscript><style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe,.native-inspector{display:none!important}</style><nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>${staticDocumentFallback}</noscript>`,
+      : `<noscript><style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe,.native-inspector,.native-workspace-head,.native-workspace-context{display:none!important}
+${staticDiagramStyle}</style><nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>${staticDocumentFallback}</noscript>`,
     publication && !interactive
       ? ""
       : staticArtifactFallback
@@ -3478,7 +3519,9 @@ export function buildStaticUnitFallbackHtml(unit) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'none'; base-uri 'self'; form-action 'none'">
 <base href="../../index.html">
 <title>${esc(unit.title)} · ArcShape architecture</title>
-<style>body{font-family:system-ui,sans-serif;line-height:1.55;max-width:76rem;margin:2rem auto;padding:0 1rem;color:#1f2430}nav{margin-bottom:2rem}pre{overflow:auto}svg{max-width:100%;height:auto}.native-viewport iframe,.native-inspector{display:none!important}</style>
+<style>body{font-family:system-ui,sans-serif;line-height:1.55;max-width:76rem;margin:2rem auto;padding:0 1rem;color:#1f2430}nav{margin-bottom:2rem}pre{overflow:auto}svg{max-width:100%;height:auto}.native-viewport iframe,.native-inspector,.native-workspace-head,.native-workspace-context{display:none!important}
+${nativeReaderStyle}
+${staticDiagramStyle}</style>
 </head>
 <body>
 <nav aria-label="Publication"><a href="#/">Back to architecture overview</a></nav>

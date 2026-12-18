@@ -108,6 +108,46 @@
     "includes": {
       "$ref": "#/$defs/idList"
     },
+    "notation": {
+      "type": "object",
+      "required": [
+        "language",
+        "diagram",
+        "elements",
+        "relationships"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "const": "uml"
+        },
+        "diagram": {
+          "const": "component"
+        },
+        "elements": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^(?:[a-z][a-z0-9-]*:)?[A-Za-z0-9][A-Za-z0-9._-]*$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "component",
+              "interface"
+            ]
+          }
+        },
+        "relationships": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(?:[a-z][a-z0-9-]*:)?[A-Za-z0-9][A-Za-z0-9._-]*$"
+          },
+          "additionalProperties": {
+            "const": "usage"
+          }
+        }
+      }
+    },
     "view-profile": {
       "type": "object",
       "required": [
@@ -354,6 +394,11 @@
             {
               "required": [
                 "related-views"
+              ]
+            },
+            {
+              "required": [
+                "notation"
               ]
             },
             {
@@ -739,6 +784,11 @@
             },
             {
               "required": [
+                "notation"
+              ]
+            },
+            {
+              "required": [
                 "statement"
               ]
             },
@@ -937,6 +987,11 @@
             },
             {
               "required": [
+                "notation"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -1130,6 +1185,11 @@
             },
             {
               "required": [
+                "notation"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -1315,6 +1375,11 @@
             {
               "required": [
                 "related-views"
+              ]
+            },
+            {
+              "required": [
+                "notation"
               ]
             },
             {
@@ -1517,6 +1582,11 @@
             },
             {
               "required": [
+                "notation"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -1702,6 +1772,11 @@
             {
               "required": [
                 "related-views"
+              ]
+            },
+            {
+              "required": [
+                "notation"
               ]
             },
             {
@@ -1901,6 +1976,11 @@
             },
             {
               "required": [
+                "notation"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -2083,6 +2163,11 @@
             {
               "required": [
                 "related-views"
+              ]
+            },
+            {
+              "required": [
+                "notation"
               ]
             },
             {
@@ -2276,6 +2361,11 @@
             {
               "required": [
                 "related-views"
+              ]
+            },
+            {
+              "required": [
+                "notation"
               ]
             },
             {
@@ -2478,6 +2568,11 @@
             },
             {
               "required": [
+                "notation"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -2673,6 +2768,11 @@
             },
             {
               "required": [
+                "notation"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -2857,6 +2957,11 @@
             {
               "required": [
                 "related-views"
+              ]
+            },
+            {
+              "required": [
+                "notation"
               ]
             },
             {
@@ -3054,6 +3159,11 @@
             },
             {
               "required": [
+                "notation"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -3239,6 +3349,11 @@
             },
             {
               "required": [
+                "notation"
+              ]
+            },
+            {
+              "required": [
                 "statement"
               ]
             },
@@ -3419,6 +3534,11 @@
             {
               "required": [
                 "related-views"
+              ]
+            },
+            {
+              "required": [
+                "notation"
               ]
             },
             {
@@ -3617,6 +3737,11 @@
             },
             {
               "required": [
+                "notation"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -3805,6 +3930,11 @@
             },
             {
               "required": [
+                "notation"
+              ]
+            },
+            {
+              "required": [
                 "concerns"
               ]
             },
@@ -3944,6 +4074,28 @@
               ]
             }
           ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "notation"
+        ]
+      },
+      "then": {
+        "required": [
+          "view-profile"
+        ],
+        "properties": {
+          "view-profile": {
+            "type": "object",
+            "properties": {
+              "perspective": {
+                "const": "static"
+              }
+            }
+          }
         }
       }
     },
