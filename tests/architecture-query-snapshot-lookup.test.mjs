@@ -189,7 +189,7 @@ describe("openArchitectureMetadataSnapshot", () => {
     const handle = await opening;
 
     expect(graphMocks.loadFreshArchitectureGraph).toHaveBeenCalledWith(
-      "/requested/root",
+      resolve("/requested/root"),
       {
         statuses: ["draft", "current"],
         scopeOptions: { roots: ["docs/architecture"] },
