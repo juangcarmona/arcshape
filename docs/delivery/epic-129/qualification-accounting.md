@@ -5,7 +5,7 @@ issue: 142
 source: 9dd06b452d6fb01d5629e437a7301633e56050c5
 candidate: 9dd06b452d6fb01d5629e437a7301633e56050c5
 status: incomplete-qualification
-observed-at: 2026-12-18T03:11:59.346145+00:00
+observed-at: 2026-12-18T03:17:39.487434+00:00
 ---
 
 # Candidate evidence and outstanding rows
@@ -40,6 +40,10 @@ The composed #140 candidate `22b4f11565a0ce70a46501ac89d359f2f659936c` combines 
 The earlier qualification-driver checkpoint traverses the actual five enabled camera controls with trusted Tab before entering the selected graph node; it retains the existing ArrowRight measurement, ArrowLeft reset, two-frame oracle, five warmups, 100 samples and original thresholds. A source-bound S/folder diagnostic at `3d486a09` completed all four browser/transport focus metrics: p95 64.8/59.3/83/93ms. Hover passed one and missed three rows. All four detail metrics were ineligible with no samples: the preceding focus journey left the prequalified detail target outside the visible viewport. The raw report remains at `/home/juan/.cache/a140-tabfix/b/ui-performance.json`, SHA-256 `061ebd9f5bf30d2818b4bb738cc5af1956f6e11c1ad98fa2a51bff60fa95829e`. This shared-host diagnostic used the earlier chooser shell, not the final selection-cue source, and does not qualify the full matrix. That earlier detail setup remained invalid; the subsequent point-of-use correction and actual execution are recorded below.
 
 The [actual integrated S/folder diagnostic](evidence/navigation-diagnostic-22b4f1/README.md) at `22b4f1` completes all twelve series: 1,200 valid measured samples and sixty warmups, with four readiness passes, no ineligible/incomplete series and empty health arrays. All four focus p95s pass; three hover and all four detail series miss their unchanged thresholds. Detail qualification now runs after focus, with original candidate order and visibility/body/cap checks; the complete run selects `A14-INTERFACE-000027`. The raw report SHA-256 is `fca1139af7d341d6c9035f27725c583967ad10907dbdd2435b76feb23da9a81c`; the linked capsule includes derived numeric series and both the initial missing-directory preflight failure and completed execution. Shared-host S/folder observations are not full S/L/mode or reference-host qualification.
+
+The [Chromium touch observation](evidence/touch-5992d52/README.md) independently reviewed by Sol exercises trusted canvas drag and two-contact pinch against the retained `5992d52` publication with the same final shell bytes. Pan and 125%→202% zoom preserve three identities, four relationship tuples, selection, route and source-path metadata. Its corrected provenance distinguishes the publication from the observer dependency checkout; failed attempts with one contact outside the canvas remain recorded. Firefox/physical-device gestures and console cleanliness are not established by this observation.
+
+The supporting #139 rendering slice is reviewed at `7e87d1157151e557bb64f19eb4d3b7c237035f5b`, with the same CLI bytes. Its existing legacy-diagram journey now checks actual visible safe paragraphs and retained decoded metadata alongside inert-content and source-byte assertions in both engines, formats and file/non-root HTTP routes (one selected case passed; twenty-five skipped; 25.04s wall). The [A11 evidence map](../issue-139/current-a11-evidence-map.md) composes this bounded hostile-content observation with existing exclusions/invalid-graph evidence. Broader task 4.2 and complete publication qualification remain open.
 
 Human walkthroughs remain unrun, the review-policy Product Change remains draft and the six-reader baseline remains 0/6. Safari/macOS stay excluded; Linux/Windows Node 22/24 and Chromium/Firefox remain required. These open states prevent a complete qualification claim.
 

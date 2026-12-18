@@ -1,0 +1,389 @@
+{
+  "browser": {
+    "engine": "Chromium",
+    "version": "156.0.8078.4",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "consoleErrors": "not instrumented in successful touch run"
+  },
+  "retainedSite": "/home/juan/.cache/arcshape-140-authored-views-root/5992d52/site/index.html",
+  "selectedId": "arcshape:BLK-CITATIONS",
+  "graphAtStart": {
+    "nodeIds": [
+      "arcshape:BLK-CITATIONS",
+      "arcshape:BLK-CLI",
+      "arcshape:RISK-SOURCE-DRIFT"
+    ],
+    "edgeTuples": [
+      [
+        "arcshape:BLK-CITATIONS",
+        "affected-by-risk",
+        "arcshape:RISK-SOURCE-DRIFT"
+      ],
+      [
+        "arcshape:BLK-CITATIONS",
+        "part-of",
+        "arcshape:BLK-CLI"
+      ],
+      [
+        "arcshape:BLK-CLI",
+        "contains",
+        "arcshape:BLK-CITATIONS"
+      ],
+      [
+        "arcshape:RISK-SOURCE-DRIFT",
+        "affects",
+        "arcshape:BLK-CITATIONS"
+      ]
+    ],
+    "selected": "arcshape:BLK-CITATIONS",
+    "cameraTransform": "translate(-177.14285714285714 67.08915196632853) scale(1.316326530612245)",
+    "zoom": "100%",
+    "zoomed": false,
+    "hash": "#/artifact/arcshape%3ABLK-CITATIONS?relationships=all&a=light",
+    "sourceRoute": "docs/architecture/05-building-block-view/BLK-CITATIONS.md"
+  },
+  "unzoomedAfterGesture": {
+    "nodeIds": [
+      "arcshape:BLK-CITATIONS",
+      "arcshape:BLK-CLI",
+      "arcshape:RISK-SOURCE-DRIFT"
+    ],
+    "edgeTuples": [
+      [
+        "arcshape:BLK-CITATIONS",
+        "affected-by-risk",
+        "arcshape:RISK-SOURCE-DRIFT"
+      ],
+      [
+        "arcshape:BLK-CITATIONS",
+        "part-of",
+        "arcshape:BLK-CLI"
+      ],
+      [
+        "arcshape:BLK-CLI",
+        "contains",
+        "arcshape:BLK-CITATIONS"
+      ],
+      [
+        "arcshape:RISK-SOURCE-DRIFT",
+        "affects",
+        "arcshape:BLK-CITATIONS"
+      ]
+    ],
+    "selected": "arcshape:BLK-CITATIONS",
+    "cameraTransform": "translate(-177.14285714285714 67.08915196632853) scale(1.316326530612245)",
+    "zoom": "100%",
+    "zoomed": false,
+    "hash": "#/artifact/arcshape%3ABLK-CITATIONS?relationships=all&a=light",
+    "sourceRoute": "docs/architecture/05-building-block-view/BLK-CITATIONS.md"
+  },
+  "zoomedBeforeGestures": {
+    "nodeIds": [
+      "arcshape:BLK-CITATIONS",
+      "arcshape:BLK-CLI",
+      "arcshape:RISK-SOURCE-DRIFT"
+    ],
+    "edgeTuples": [
+      [
+        "arcshape:BLK-CITATIONS",
+        "affected-by-risk",
+        "arcshape:RISK-SOURCE-DRIFT"
+      ],
+      [
+        "arcshape:BLK-CITATIONS",
+        "part-of",
+        "arcshape:BLK-CLI"
+      ],
+      [
+        "arcshape:BLK-CLI",
+        "contains",
+        "arcshape:BLK-CITATIONS"
+      ],
+      [
+        "arcshape:RISK-SOURCE-DRIFT",
+        "affects",
+        "arcshape:BLK-CITATIONS"
+      ]
+    ],
+    "selected": "arcshape:BLK-CITATIONS",
+    "cameraTransform": "translate(-361.42857142857144 0.834141984277835) scale(1.6454081632653061)",
+    "zoom": "125%",
+    "zoomed": true,
+    "hash": "#/artifact/arcshape%3ABLK-CITATIONS?relationships=all&a=light",
+    "sourceRoute": "docs/architecture/05-building-block-view/BLK-CITATIONS.md"
+  },
+  "afterPan": {
+    "nodeIds": [
+      "arcshape:BLK-CITATIONS",
+      "arcshape:BLK-CLI",
+      "arcshape:RISK-SOURCE-DRIFT"
+    ],
+    "edgeTuples": [
+      [
+        "arcshape:BLK-CITATIONS",
+        "affected-by-risk",
+        "arcshape:RISK-SOURCE-DRIFT"
+      ],
+      [
+        "arcshape:BLK-CITATIONS",
+        "part-of",
+        "arcshape:BLK-CLI"
+      ],
+      [
+        "arcshape:BLK-CLI",
+        "contains",
+        "arcshape:BLK-CITATIONS"
+      ],
+      [
+        "arcshape:RISK-SOURCE-DRIFT",
+        "affects",
+        "arcshape:BLK-CITATIONS"
+      ]
+    ],
+    "selected": "arcshape:BLK-CITATIONS",
+    "cameraTransform": "translate(-257.21021148136685 67.53389574556934) scale(1.6454081632653061)",
+    "zoom": "125%",
+    "zoomed": true,
+    "hash": "#/artifact/arcshape%3ABLK-CITATIONS?relationships=all&a=light",
+    "sourceRoute": "docs/architecture/05-building-block-view/BLK-CITATIONS.md"
+  },
+  "afterPinch": {
+    "nodeIds": [
+      "arcshape:BLK-CITATIONS",
+      "arcshape:BLK-CLI",
+      "arcshape:RISK-SOURCE-DRIFT"
+    ],
+    "edgeTuples": [
+      [
+        "arcshape:BLK-CITATIONS",
+        "affected-by-risk",
+        "arcshape:RISK-SOURCE-DRIFT"
+      ],
+      [
+        "arcshape:BLK-CITATIONS",
+        "part-of",
+        "arcshape:BLK-CLI"
+      ],
+      [
+        "arcshape:BLK-CLI",
+        "contains",
+        "arcshape:BLK-CITATIONS"
+      ],
+      [
+        "arcshape:RISK-SOURCE-DRIFT",
+        "affects",
+        "arcshape:BLK-CITATIONS"
+      ]
+    ],
+    "selected": "arcshape:BLK-CITATIONS",
+    "cameraTransform": "translate(-492.9946991665754 32.90913843455749) scale(2.663994064109095)",
+    "zoom": "202%",
+    "zoomed": true,
+    "hash": "#/artifact/arcshape%3ABLK-CITATIONS?relationships=all&a=light",
+    "sourceRoute": "docs/architecture/05-building-block-view/BLK-CITATIONS.md"
+  },
+  "pointerEvents": [
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 2,
+      "x": 266,
+      "y": 394.109375,
+      "target": "explorer-svg"
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 2,
+      "x": 336,
+      "y": 402.109375,
+      "target": "explorer-svg"
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 2,
+      "x": 336,
+      "y": 402.109375,
+      "target": "explorer-svg"
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 3,
+      "x": 266,
+      "y": 394.109375,
+      "target": "explorer-svg"
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 3,
+      "x": 341,
+      "y": 442.109375,
+      "target": "explorer-canvas is-zoomed"
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 3,
+      "x": 341,
+      "y": 442.109375,
+      "target": "explorer-canvas is-zoomed"
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 4,
+      "x": 304,
+      "y": 474.109375,
+      "target": "explorer-svg"
+    },
+    {
+      "type": "pointerdown",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 5,
+      "x": 388,
+      "y": 474.109375,
+      "target": "explorer-svg"
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 5,
+      "x": 414,
+      "y": 474.109375,
+      "target": "explorer-canvas is-zoomed"
+    },
+    {
+      "type": "pointermove",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 4,
+      "x": 278,
+      "y": 474.109375,
+      "target": "explorer-canvas is-zoomed"
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 4,
+      "x": 278,
+      "y": 474.109375,
+      "target": "explorer-canvas is-zoomed"
+    },
+    {
+      "type": "pointerup",
+      "trusted": true,
+      "pointerType": "touch",
+      "id": 5,
+      "x": 414,
+      "y": 474.109375,
+      "target": "explorer-canvas is-zoomed"
+    }
+  ],
+  "touchContacts": [
+    {
+      "type": "touchstart",
+      "trusted": true,
+      "active": 1,
+      "changed": 1
+    },
+    {
+      "type": "touchmove",
+      "trusted": true,
+      "active": 1,
+      "changed": 1
+    },
+    {
+      "type": "touchend",
+      "trusted": true,
+      "active": 0,
+      "changed": 1
+    },
+    {
+      "type": "touchstart",
+      "trusted": true,
+      "active": 1,
+      "changed": 1
+    },
+    {
+      "type": "touchmove",
+      "trusted": true,
+      "active": 1,
+      "changed": 1
+    },
+    {
+      "type": "touchend",
+      "trusted": true,
+      "active": 0,
+      "changed": 1
+    },
+    {
+      "type": "touchstart",
+      "trusted": true,
+      "active": 1,
+      "changed": 1
+    },
+    {
+      "type": "touchstart",
+      "trusted": true,
+      "active": 2,
+      "changed": 1
+    },
+    {
+      "type": "touchmove",
+      "trusted": true,
+      "active": 2,
+      "changed": 2
+    },
+    {
+      "type": "touchend",
+      "trusted": true,
+      "active": 1,
+      "changed": 1
+    },
+    {
+      "type": "touchend",
+      "trusted": true,
+      "active": 0,
+      "changed": 1
+    }
+  ],
+  "checks": {
+    "unzoomedCameraUnchanged": true,
+    "toolbarZoomEnteredZoomedMode": true,
+    "panChangedCamera": true,
+    "pinchChangedZoom": true,
+    "graphAndRoutePreserved": true,
+    "trustedTouchPointersObserved": true,
+    "twoTrustedTouchContactsObserved": true
+  },
+  "observerCheckout": {
+    "head": "054ffb5748dc7017e5af66ba517d8b61527e1a0c",
+    "role": "Playwright module lookup only; no application source loaded from this checkout"
+  },
+  "retainedSiteBuild": {
+    "path": "/home/juan/.cache/arcshape-140-authored-views-root/5992d52/site",
+    "head": "5992d52a234d5dc4f1ed1cef18a566797d2c71bb",
+    "observedAt": "2026-12-18T02:41:14.432694+00:00",
+    "shellSha256": "b2c46ab8a4a7cc6c09a453a43f4a598caf24c7b09479e6925fea66607c93bf65",
+    "sourceLinkRef": "9dd06b452d6fb01d5629e437a7301633e56050c5",
+    "buildReceiptSha256": "8eae2ba166164b77b1d8f884b8cd1f1844749b15b00a8606c75f3df9088869b6",
+    "publicationSha256": "7920efd6061ecb5d062153e8fbd3017b451bf43e082cd93e48843273cb962f0e",
+    "indexHtmlSha256": "50639a1a8fe8fcfd3fc2ce24928844b707f53f0d7e40f8af486a1c3b93f4d464"
+  }
+}
