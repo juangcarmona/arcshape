@@ -1,0 +1,21 @@
+ArcShape CLI
+
+Usage: arcshape <command> [options]
+
+Commands:
+  init [--target <directory>] [--no-agents | --providers <ids>] [--capabilities <ids>] [--scope project|user] [--dry-run] [--yes]
+  agents detect|list|install|update|uninstall  Manage packaged agent capabilities
+  site build [--docs <directory>] [--out <file>] [--status <state>] [--include-product]  Render the Markdown reader site
+  validate [--docs <directory>] [--links] [--citations]  Validate docs, links, and citations
+  upgrade [--dry-run] [--format text|json] [--root <directory>] [--docs <directory>] [--section-profile <01,...>] | --apply <plan.json> | --rollback <plan.json>
+  sync obsidian|confluence [options]         Sync Markdown to Obsidian or Confluence
+  session <command>                         Track evidence rounds and resume analysis
+  index [--check]                           Build or check the disposable architecture graph index
+  citations create|verify [options]          Create or verify native architecture content pins
+  artifacts list|show <id>                  Discover or read architecture artifacts
+  graph --id <id> [options]                 Show a bounded relation graph; --bulk exports all metadata as JSON
+  context --id <id> [options]               Read a bounded architecture context
+  impact --id <id> [options]                Explain bounded architecture change reach
+  --help, --version                        Show help or the installed version
+
+Run arcshape init from any repository directory. Agent providers and capabilities are selectable.
