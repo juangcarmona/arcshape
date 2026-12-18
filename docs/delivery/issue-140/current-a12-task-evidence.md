@@ -35,3 +35,5 @@ and [integrated functional check](evidence/presentation-integration-532b14d/READ
 record the newer presentation slice separately. Nonzero authored relationship-cap
 execution, full density/latency/platform qualification and owner walkthroughs
 remain outside this reconciliation.
+
+The [authored relationship cap regression](evidence/authored-cap-d75f9eb/README.md) independently verifies 304 published endpoint tuples, 300 shown and four capped in both engines, then 152 interface tuples after filtering with zero cap omissions and no body requests. Production CLI bytes are unchanged; this is functional cap accounting, not performance qualification.

@@ -1,0 +1,13 @@
+
+> test
+> vitest run --testNamePattern=caps authored connection perspectives at 300 with exact tuple accounting
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-140-authored-cap/arcshape
+
+
+ Test Files  1 passed | 62 skipped (63)
+      Tests  1 passed | 763 skipped (764)
+   Start at  05:06:47
+   Duration  11.56s (transform 20.91s, setup 0ms, import 58.47s, tests 8.32s, environment 16ms)
+
