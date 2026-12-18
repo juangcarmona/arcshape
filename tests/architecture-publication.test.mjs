@@ -3811,10 +3811,14 @@ describe("generated publication contract", () => {
           const bounds = path.getBBox();
           const view = path.ownerSVGElement.viewBox.baseVal;
           const visibleEdgeTitles = [
-            ...document.querySelectorAll(
-              ".explorer-edge:not(.is-hidden) title",
-            ),
-          ].map((title) => title.textContent);
+            ...document.querySelectorAll(".explorer-edge:not(.is-hidden)"),
+          ].map((edge) => ({
+            title: edge.querySelector("title")?.textContent || "",
+            authored: edge.dataset.authored,
+            source: edge.dataset.source,
+            field: edge.dataset.field,
+            line: edge.dataset.line,
+          }));
           return {
             d: path.getAttribute("d"),
             insideSamples,
@@ -3831,7 +3835,14 @@ describe("generated publication contract", () => {
         expect(proof.length).toBeGreaterThan(0);
         expect(proof.clipped).toBe(false);
         expect(
-          proof.visibleEdgeTitles.some((title) => title.endsWith("derived")),
+          proof.visibleEdgeTitles.some(
+            ({ title, authored, source, field, line }) =>
+              authored === "false" &&
+              title.includes(" · derived · ") &&
+              source.length > 0 &&
+              field.length > 0 &&
+              title.endsWith(`${source} · ${field}${line ? `:${line}` : ""}`),
+          ),
         ).toBe(true);
         const beforeHover = proof.d;
         const captionAnchorError = await page.evaluate(() => {
@@ -7258,11 +7269,20 @@ async function verifyExplorerInteractions(
         edges.map((edge) => ({
           identity: [edge.dataset.from, edge.dataset.relation, edge.dataset.to],
           title: edge.querySelector("title")?.textContent || "",
+          authored: edge.dataset.authored,
+          source: edge.dataset.source,
+          field: edge.dataset.field,
+          line: edge.dataset.line,
         })),
       );
     expect(
-      authoredCompositionEdges.every((edge) =>
-        edge.title.endsWith("· authored"),
+      authoredCompositionEdges.every(
+        ({ title, authored, source, field, line }) =>
+          authored === "true" &&
+          title.includes(" · authored · ") &&
+          source.length > 0 &&
+          field.length > 0 &&
+          title.endsWith(`${source} · ${field}${line ? `:${line}` : ""}`),
       ),
     ).toBe(true);
     expect(
