@@ -2,10 +2,25 @@
 title: Architecture artifacts delivery progress
 epic: 129
 status: partial
-observed-at: 2026-12-17T03:45:58Z
+observed-at: 2026-12-18
 ---
 
 # Architecture artifacts delivery
+
+## Current checkpoint — 2026-12-18
+
+[PR #177](https://github.com/juangcarmona/arcshape/pull/177) merged as `82928798dea1b83f59637e5520094ba4a0d4b30f` after all nine required and fourteen non-skipped PR checks passed. The first native diagram-to-entity path is integrated; this does not complete wider Mermaid/group/edge coverage.
+
+The next source, `8bfae1a`, adds explicitly authored context/container/component navigation and related runtime/deployment views while retaining arc42 entry. Its [source-bound evidence](evidence/c4-navigation-8bfae1a/README.md) records 217 affected regression cases and six real journeys per required browser, preserving all 60 original diagram assets. Public integration of this next slice is still pending.
+
+The owner tried port8865 and requested clearer actions, named sections/counts, better use of space and a stable map. That feedback supersedes earlier visual-readiness claims. The `explorer-reading-usability` change on the same focused branch owns these corrections; it is not a new ontology or renderer. New captures and independent review remain required before claiming that correction verified.
+
+PR146 remains held. No package version, tag or release is authorized. Owner acceptance and outstanding CLI/browser latency qualification remain separate from functional checks and merge status.
+
+## Earlier checkpoint
+
+The figures below describe the earlier source revisions named beside each result. They are retained as history and do not replace the current checkpoint above.
+
 
 **Seven of fifteen children are closed:** #130, #131, #132, #134, #135, #136 and #138.
 [PR #151](https://github.com/juangcarmona/arcshape/pull/151),

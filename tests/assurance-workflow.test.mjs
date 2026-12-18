@@ -42,9 +42,6 @@ describe("risk-based assurance workflow", () => {
     const preview = steps.find(({ id }) => id === "preview");
     const main = steps.find(({ id }) => id === "e2e");
     const firefox = steps.find(({ id }) => id === "firefox");
-    const summary = steps.find(
-      ({ name }) => name === "Write public-safe E2E summary",
-    );
     expect(install.run).toContain("--with-deps chromium firefox");
     expect(preview.run).toContain('--source-ref "$GITHUB_SHA"');
     expect(main.env.ARCSHAPE_PREVIEW_SITE).toContain(
