@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-arc42-entity-walkthrough/arcshape
+
+
+ Test Files  9 passed (9)
+      Tests  77 passed (77)
+   Start at  18:35:39
+   Duration  342.07s (transform 3.63s, setup 0ms, import 10.36s, tests 369.27s, environment 1ms)
+

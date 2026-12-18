@@ -25,7 +25,7 @@
 ## 3. Reviewable evidence
 
 - [ ] 3.1 Run affected graph/schema/publication/browser checks and OpenSpec/product citation verification; retain exact results and independently review the combined diff.
-- [ ] 3.2 Capture the actual section -> entity -> scoped Explorer -> return at both desktop sizes in Chromium/Firefox; present screenshots before any expansion.
+- [x] 3.2 Capture the actual section -> entity -> scoped Explorer -> return at both desktop sizes in Chromium/Firefox; present screenshots before any expansion.
 
 ## Workflow follow-up
 
