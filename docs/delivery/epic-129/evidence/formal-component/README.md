@@ -3,12 +3,20 @@
 Status: local qualification complete; owner visual acceptance remains open.
 PR: [#180](https://github.com/juangcarmona/arcshape/pull/180).
 
-The tested source was `ef8106948f962fc8284d681c56ebb43c32c4d583`.
-Commit `5f2ad6b009714a4d2fc76304f3ce294edc6283ef` adds the missing
-`Refs #179` commit-message footer and has exactly the same Git tree:
-`27aa3727d6101f558c41cf08b501b168ac669a75`. No runtime or test bytes changed
-in that correction. Captures and generated publications retain their actual
-source revision; they have not been relabelled as another build.
+The final browser captures and focused checks bind source
+`34baa4801f8ee5dfe8ff030715a76b3d526b2638`. The initial independent review,
+packed installation and existing C4/native journey bind `ef8106948f962fc8284d681c56ebb43c32c4d583`;
+`5f2ad6b` only adds its required issue-reference commit footer, with identical
+Git tree `27aa3727d6101f558c41cf08b501b168ac669a75`.
+
+Visual review of the initial narrow capture found that a globally sticky canvas
+covered the one-column inspector. The strengthened title/body hit-test fails
+against that original publication. Source `34baa48` confines sticky positioning
+to the existing two-column container query; the complete formal browser cases
+were rerun and the captures replaced. Independent Sol Chromium checks confirm
+unobstructed title/body at 390px and 1440px. The receipt distinguishes both
+revisions rather than relabelling earlier results. Hosted CI replays the full
+existing and formal journeys at the final PR revision.
 
 ## What the owner can inspect
 
@@ -44,7 +52,7 @@ inferred.
 | Schema generation, formatting, lint, types and TypeScript build | Passed |
 | Initial full Vitest run | 807 passed; three failed: the old 420-file budget and two 5-second integration timeouts |
 | Corrected affected tests | 55 passed across UML/upgrade; packed installation passed separately through `npm test` |
-| Independent Sol review at tested revision | 32 focused tests passed; ready for bounded owner preview |
+| Independent Sol initial review and visual-fix delta | Initial 32 passed; visual-fix delta approved; current root focused 32 passed |
 | Formal Chromium | 6 passed: 1440/1920, retry/race, 390px, no-script, trusted CDP touch |
 | Formal Firefox | 5 passed; Chromium-specific CDP touch case explicitly skipped |
 | Existing C4/Explorer/native journey | 10 passed in Chromium and 10 in Firefox |
@@ -56,13 +64,13 @@ inferred.
 
 The full-suite failures were not counted as passes. Both affected integration
 tests now allow 30 seconds for their multi-step source/graph setup; no latency
-assertion changed. The package measured 426 files and 5,106,308 unpacked bytes.
+assertion changed. The package measured 426 files and 5,106,358 unpacked bytes.
 Its finite file ceiling is now 440; the 5 MiB limit, API and required-asset checks
 remain. One exploratory rerun through `npx vitest` supplied the wrong
 `npm_execpath` to package smoke; that invocation is excluded. The subsequent
 supported `npm test -- tests/package-smoke.test.mjs` passed.
 
-The browser checks verify actual glyph and label bounds, icon separation,
+The strengthened narrow check verifies that title and source text are not covered by another element after scrolling. The browser checks also verify actual glyph and label bounds, icon separation,
 interface attachment and non-overlapping provided/usage paths. They also cover
 same-live-SVG modal/camera preservation, keyboard and pointer selection, source
 and Explorer return/history, selected-only/cached body loading, local-file and

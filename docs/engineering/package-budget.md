@@ -14,6 +14,6 @@ skill, interactive-output, or publication-output budgets.
 
 The first formal Component view adds separate projection, notation, layout,
 rendering and interaction modules while retaining the legacy preview bridge.
-Its measured tarball contains 426 files and 5,106,308 unpacked bytes. The finite
+Its measured tarball contains 426 files and 5,106,358 unpacked bytes. The finite
 file allowance grows from 420 to 440 for those responsibilities; the 5 MiB size
 limit and the public export and required-asset checks stay in force.
