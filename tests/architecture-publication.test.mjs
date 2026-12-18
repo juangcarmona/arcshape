@@ -7179,6 +7179,12 @@ async function verifyExplorerInteractions(
     await playwrightExpect(
       page.locator('.explorer-node[data-id="arcshape:ADR-0000"]'),
     ).toHaveClass(/is-selected/);
+    await playwrightExpect(
+      page.locator('.explorer-node[data-id="arcshape:ADR-0000"]'),
+    ).toHaveAttribute("aria-current", "true");
+    await playwrightExpect(
+      page.locator(".explorer-detail .explorer-eyebrow"),
+    ).toHaveText("Selected artifact");
     await page.getByRole("button", { name: "Fit visible graph" }).click();
     await page.locator('.explorer-node[data-id="arcshape:ADR-0000"]').focus();
     await page.locator('.explorer-node[data-id="arcshape:IF-RESERVE"]').hover();
@@ -7205,6 +7211,120 @@ async function verifyExplorerInteractions(
     const keyboardHighlight = await highlightState();
     expect(keyboardHighlight.allMatch).toBe(true);
     expect(keyboardHighlight.highlighted).toBeGreaterThan(0);
+
+    await page.getByRole("button", { name: "Fit visible graph" }).click();
+    const selectedA = page.locator(
+      '.explorer-node[data-id="arcshape:ADR-0000"]',
+    );
+    const previewB = page.locator(
+      '.explorer-node[data-id="arcshape:IF-RESERVE"]',
+    );
+    const selectionBeforePreview = await page.evaluate(() => ({
+      ids: [...document.querySelectorAll(".explorer-node")]
+        .map((node) => node.dataset.id)
+        .sort(),
+      edges: [...document.querySelectorAll(".explorer-edge")]
+        .map(
+          (edge) =>
+            `${edge.dataset.from}|${edge.dataset.relation}|${edge.dataset.to}`,
+        )
+        .sort(),
+      route: location.hash,
+      detailId: document.querySelector(".explorer-detail .detail-id")
+        ?.textContent,
+    }));
+    await previewB.hover();
+    await playwrightExpect(previewB).toHaveClass(/is-preview/);
+    const hoveredSelection = await page.evaluate(() => {
+      const selected = document.querySelector(".explorer-node.is-selected");
+      const rect = selected.querySelector("rect");
+      const style = getComputedStyle(rect);
+      const accentProbe = document.createElement("span");
+      accentProbe.style.color = "var(--accent)";
+      document.body.append(accentProbe);
+      const accent = getComputedStyle(accentProbe).color;
+      accentProbe.remove();
+      return {
+        selectedId: selected.dataset.id,
+        selectedCurrent: selected.getAttribute("aria-current"),
+        selectedFocused: selected.matches(":focus"),
+        selectedStroke: style.stroke,
+        selectedWidth: style.strokeWidth,
+        selectedFilter: style.filter,
+        accent,
+        previewIds: [
+          ...document.querySelectorAll(".explorer-node.is-preview"),
+        ].map((node) => node.dataset.id),
+        previewCurrent: document
+          .querySelector(".explorer-node.is-preview")
+          ?.getAttribute("aria-current"),
+        ids: [...document.querySelectorAll(".explorer-node")]
+          .map((node) => node.dataset.id)
+          .sort(),
+        edges: [...document.querySelectorAll(".explorer-edge")]
+          .map(
+            (edge) =>
+              `${edge.dataset.from}|${edge.dataset.relation}|${edge.dataset.to}`,
+          )
+          .sort(),
+        route: location.hash,
+        detailId: document.querySelector(".explorer-detail .detail-id")
+          ?.textContent,
+      };
+    });
+    expect(hoveredSelection).toMatchObject({
+      selectedId: "arcshape:ADR-0000",
+      selectedCurrent: "true",
+      selectedFocused: false,
+      selectedWidth: "3px",
+      selectedFilter: "none",
+      previewIds: ["arcshape:IF-RESERVE"],
+      previewCurrent: null,
+      ids: selectionBeforePreview.ids,
+      edges: selectionBeforePreview.edges,
+      route: selectionBeforePreview.route,
+      detailId: selectionBeforePreview.detailId,
+    });
+    expect(hoveredSelection.selectedStroke).toBe(hoveredSelection.accent);
+    await page.mouse.move(0, 0);
+    await playwrightExpect(page.locator(".explorer-svg")).not.toHaveClass(
+      /has-preview/,
+    );
+    await playwrightExpect(selectedA).toHaveAttribute("aria-current", "true");
+    const restoredSelection = await selectedA
+      .locator("rect")
+      .evaluate((rect) => ({
+        stroke: getComputedStyle(rect).stroke,
+        width: getComputedStyle(rect).strokeWidth,
+        focused: rect.closest(".explorer-node").matches(":focus"),
+      }));
+    expect(restoredSelection.width).toBe("3px");
+    expect(restoredSelection.focused).toBe(false);
+    expect(restoredSelection.stroke).toBe(hoveredSelection.accent);
+
+    await selectedA.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.dataset.id))
+      .not.toBe("arcshape:ADR-0000");
+    const focusedPreview = await page.evaluate(() => ({
+      selectedId: document.querySelector(".explorer-node.is-selected")?.dataset
+        .id,
+      selectedCurrent: document
+        .querySelector(".explorer-node.is-selected")
+        ?.getAttribute("aria-current"),
+      previewId: document.querySelector(".explorer-node.is-preview")?.dataset
+        .id,
+      detailId: document.querySelector(".explorer-detail .detail-id")
+        ?.textContent,
+      route: location.hash,
+    }));
+    expect(focusedPreview.selectedId).toBe("arcshape:ADR-0000");
+    expect(focusedPreview.selectedCurrent).toBe("true");
+    expect(focusedPreview.previewId).toBeTruthy();
+    expect(focusedPreview.previewId).not.toBe(focusedPreview.selectedId);
+    expect(focusedPreview.detailId).toBe(selectionBeforePreview.detailId);
+    expect(focusedPreview.route).toBe(selectionBeforePreview.route);
     expect(unitRequests).toBe(bodyRequestsBeforeGraphCheck);
     await page.evaluate(() => {
       location.hash =
@@ -8213,6 +8333,7 @@ async function verifyExplorerInteractions(
         [...new Set(edges.map((edge) => edge.dataset.kind))].sort(),
       );
     await selectedNode.focus();
+    await page.keyboard.press("ArrowRight");
     await page.emulateMedia({ forcedColors: "active" });
     const forcedColors = await page.evaluate(() => {
       const selected = document.querySelector(".explorer-node.is-selected");
@@ -8268,6 +8389,9 @@ async function verifyExplorerInteractions(
       return {
         active: matchMedia("(forced-colors: active)").matches,
         selectedId: selected?.dataset.id,
+        selectedCurrent: selected?.getAttribute("aria-current"),
+        previewId: document.querySelector(".explorer-node.is-preview")?.dataset
+          .id,
         selectedKind: selected?.dataset.kind,
         selectedStroke: rect && getComputedStyle(rect).stroke,
         highlightColor: keyword("Highlight"),
@@ -8317,6 +8441,9 @@ async function verifyExplorerInteractions(
     });
     if (forcedColors.active) {
       expect(forcedColors.selectedId).toBe(selectedIdBeforeModes);
+      expect(forcedColors.selectedCurrent).toBe("true");
+      expect(forcedColors.previewId).toBeTruthy();
+      expect(forcedColors.previewId).not.toBe(forcedColors.selectedId);
       expect(forcedColors.selectedKind).toBeTruthy();
       expect(forcedColors.selectedStroke).toBe(forcedColors.highlightColor);
       expect(forcedColors.filter).toBe("none");
