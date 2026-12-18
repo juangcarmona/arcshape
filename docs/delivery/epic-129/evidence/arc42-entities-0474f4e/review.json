@@ -1,0 +1,30 @@
+{
+  "source": "0474f4e5de2c9f95ecdf1b10d7651c7cae844cde",
+  "sourceReview": {
+    "reviewer": "Sol",
+    "disposition": "ready for first-slice draft review and owner visual acceptance",
+    "independentTests": {
+      "passed": 21,
+      "files": 4
+    }
+  },
+  "regression": {
+    "passed": 77,
+    "files": 9,
+    "log": "affected-tests.log",
+    "note": "Development-tree regression run; final source-specific focused and browser checks are separately recorded."
+  },
+  "originalDiagramAssets": {
+    "baseline": "00937e2b7a1417c7c0140da48358bc6c1da50aa6",
+    "count": 60,
+    "changed": []
+  },
+  "localVerify": {
+    "status": "interrupted",
+    "exitCode": 143,
+    "note": "No full-suite pass is claimed; rerun by PR CI before merge."
+  },
+  "ownerVisualAcceptance": "pending",
+  "merge": "not merged",
+  "release": "not requested; existing qualification gates remain"
+}

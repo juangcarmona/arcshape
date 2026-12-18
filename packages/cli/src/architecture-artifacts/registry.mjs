@@ -5,7 +5,7 @@ export const ARTIFACT_TYPES = Object.freeze({
     required: ["category"],
     optional: ["definition", "product-ref"],
   },
-  "architecture-view": { required: ["includes"] },
+  "architecture-view": { required: ["includes"], optional: ["diagrams"] },
   stakeholder: { required: ["concerns"] },
   constraint: { required: ["statement"], optional: ["applies-to"] },
   "solution-approach": { required: ["rationale"], optional: ["motivated-by"] },
@@ -104,6 +104,27 @@ export const FIELD_SCHEMAS = Object.freeze({
   definition: { type: "string", minLength: 1 },
   "product-ref": { $ref: "#/$defs/providerRef" },
   includes: { $ref: "#/$defs/idList" },
+  diagrams: {
+    type: "array",
+    minItems: 1,
+    items: {
+      type: "object",
+      required: ["source", "nodes"],
+      additionalProperties: false,
+      properties: {
+        source: {
+          type: "string",
+          pattern: "^\\./[A-Za-z0-9_./-]+\\.archify\\.json$",
+        },
+        nodes: {
+          type: "object",
+          minProperties: 1,
+          propertyNames: { pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
+          additionalProperties: { $ref: "#/$defs/id" },
+        },
+      },
+    },
+  },
   concerns: { $ref: "#/$defs/idList" },
   statement: { type: "string", minLength: 1 },
   "applies-to": { $ref: "#/$defs/wildcardList" },
