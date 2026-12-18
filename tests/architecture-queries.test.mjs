@@ -455,6 +455,9 @@ describe("bounded architecture queries", () => {
             ]),
           ),
         );
+        let expectedRoot = await fileSnapshot(root);
+        const assertRootUnchanged = async () =>
+          expect(await fileSnapshot(root)).toEqual(expectedRoot);
         const assertAuthoredBytesUnchanged = async (
           expected = authoredBytes,
         ) => {
@@ -527,6 +530,7 @@ describe("bounded architecture queries", () => {
           actual: pinnedDigest,
         });
         await assertAuthoredBytesUnchanged();
+        await assertRootUnchanged();
 
         const bounded = await runContext(4096);
         expect(bounded.exitCode, bounded.error).toBe(0);
@@ -547,9 +551,11 @@ describe("bounded architecture queries", () => {
         );
         expect(boundedData.coverage.reviewComplete).toBe(false);
         await assertAuthoredBytesUnchanged();
+        await assertRootUnchanged();
 
         const originalSnapshot = completeData.snapshot;
         await writeFile(evidenceFile, changedEvidence);
+        expectedRoot = await fileSnapshot(root);
         const changed = await runContext();
         expect(changed.exitCode, changed.error).toBe(0);
         const changedData = JSON.parse(changed.output);
@@ -572,6 +578,7 @@ describe("bounded architecture queries", () => {
           });
         expect(await readFile(evidenceFile)).toEqual(changedEvidence);
         await assertAuthoredBytesUnchanged();
+        await assertRootUnchanged();
 
         await writeFile(evidenceFile, initialEvidence);
         const unpinnedSource = longDecisionSource.replace(
@@ -582,6 +589,7 @@ describe("bounded architecture queries", () => {
         await writeFile(decisionFile, unpinnedSource);
         const unpinnedBytes = new Map(authoredBytes);
         unpinnedBytes.set("ADR-0002.md", Buffer.from(unpinnedSource));
+        expectedRoot = await fileSnapshot(root);
         const unpinned = await runContext();
         expect(unpinned.exitCode, unpinned.error).toBe(0);
         const unpinnedData = JSON.parse(unpinned.output);
@@ -605,6 +613,7 @@ describe("bounded architecture queries", () => {
         });
         await assertAuthoredBytesUnchanged(unpinnedBytes);
         expect(await readFile(evidenceFile)).toEqual(initialEvidence);
+        await assertRootUnchanged();
       } finally {
         await rm(root, { recursive: true, force: true });
       }
@@ -2667,6 +2676,7 @@ describe("bounded architecture queries", () => {
         join(root, "docs/architecture/f-core/artifacts/BLK-large.md"),
         `---\nid: BLK-large\ntype: building-block\ntitle: Large source\nsummary: Large body\narc42-section: \"05\"\nstatus: current\nresponsibility: Large source.\n---\n${"é".repeat(2000)}\n`,
       );
+      let expectedRoot = await fileSnapshot(root);
       const result = await query(root, [
         "artifacts",
         "show",
@@ -2684,11 +2694,13 @@ describe("bounded architecture queries", () => {
         omissions: { count: 1, reason: "selected-body-too-large" },
       });
       expect(JSON.parse(result.output).items[0]).not.toHaveProperty("body");
+      expect(await fileSnapshot(root)).toEqual(expectedRoot);
 
       await writeFile(
         join(root, "docs/architecture/f-core/artifacts/BLK-wide.md"),
         `---\nid: BLK-wide\ntype: building-block\ntitle: ${"界".repeat(500)}\nsummary: Wide metadata\narc42-section: \"05\"\nstatus: current\nresponsibility: Wide metadata.\n---\nBody.\n`,
       );
+      expectedRoot = await fileSnapshot(root);
       const tooSmall = await query(root, [
         "artifacts",
         "show",
@@ -2706,6 +2718,7 @@ describe("bounded architecture queries", () => {
         "BUDGET_TOO_SMALL",
       );
       expect(JSON.parse(tooSmall.output).requiredMinimum).toBeGreaterThan(1024);
+      expect(await fileSnapshot(root)).toEqual(expectedRoot);
     } finally {
       await rm(root, { recursive: true, force: true });
     }
@@ -5874,8 +5887,16 @@ describe("bounded architecture queries", () => {
           "--format",
           "json",
         ];
+        const expectedHistoryHead = git(["rev-parse", "HEAD"]);
+        const expectedHistoryIndex = await readFile(join(root, ".git/index"));
+        let expectedHistoryTree = await fileSnapshot(root);
         const changed = await query(root, historyImpactArgs);
         expect(changed.exitCode, changed.error).toBe(0);
+        expect(await fileSnapshot(root)).toEqual(expectedHistoryTree);
+        expect(git(["rev-parse", "HEAD"])).toBe(expectedHistoryHead);
+        expect(await readFile(join(root, ".git/index"))).toEqual(
+          expectedHistoryIndex,
+        );
         const changedReport = JSON.parse(changed.output);
         expect(changedReport.coverage.states).toMatchObject({
           before: { untypedArchitectureSources: 1 },
@@ -5889,8 +5910,14 @@ describe("bounded architecture queries", () => {
 
         await rm(artifact("IF-RESERVE"));
         await rm(join(root, legacyPath));
+        expectedHistoryTree = await fileSnapshot(root);
         const deleted = await query(root, historyImpactArgs);
         expect(deleted.exitCode, deleted.error).toBe(0);
+        expect(await fileSnapshot(root)).toEqual(expectedHistoryTree);
+        expect(git(["rev-parse", "HEAD"])).toBe(expectedHistoryHead);
+        expect(await readFile(join(root, ".git/index"))).toEqual(
+          expectedHistoryIndex,
+        );
         const report = JSON.parse(deleted.output);
         expect(report.coverage.states).toMatchObject({
           before: { untypedArchitectureSources: 1 },

@@ -57,6 +57,24 @@ async function writeTarget(root, id, text) {
   return path;
 }
 
+async function fileInventory(root, directory = "") {
+  const entries = await readdir(join(root, directory), { withFileTypes: true });
+  const files = [];
+  for (const entry of entries.sort((left, right) =>
+    left.name.localeCompare(right.name),
+  )) {
+    const relative = directory ? `${directory}/${entry.name}` : entry.name;
+    if (entry.isDirectory())
+      files.push(...(await fileInventory(root, relative)));
+    else
+      files.push([
+        relative,
+        (await readFile(join(root, relative))).toString("base64"),
+      ]);
+  }
+  return files;
+}
+
 describe("architecture citation verification", () => {
   it("evaluates the same citation state from provided source bytes", async () => {
     const root = await fixture();
@@ -724,6 +742,7 @@ describe("architecture citation verification", () => {
         join(root, "docs/proposals/invalid.md"),
         marker("IF-INVALID-UTF8", computeArchitectureDigestV1(target)),
       );
+      const before = await fileInventory(root);
       const result = await verifyArchitectureCitations({ root });
       expect(result.citations[0]).toMatchObject({
         status: "unavailable",
@@ -734,6 +753,7 @@ describe("architecture citation verification", () => {
         "TARGET_ENCODING_INVALID",
       );
       expect(result.exitCode).toBe(1);
+      expect(await fileInventory(root)).toEqual(before);
     } finally {
       await rm(root, { recursive: true, force: true });
     }

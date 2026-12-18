@@ -1,6 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { futimes } from "node:fs";
-import { cp, mkdtemp, mkdir, open, realpath, rm } from "node:fs/promises";
+import {
+  cp,
+  mkdtemp,
+  mkdir,
+  open,
+  readFile,
+  readdir,
+  realpath,
+  rm,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -42,6 +51,24 @@ async function fixture() {
     { recursive: true },
   );
   return root;
+}
+
+async function fileInventory(root, directory = "") {
+  const entries = await readdir(join(root, directory), { withFileTypes: true });
+  const files = [];
+  for (const entry of entries.sort((left, right) =>
+    left.name.localeCompare(right.name),
+  )) {
+    const relative = join(directory, entry.name);
+    if (entry.isDirectory())
+      files.push(...(await fileInventory(root, relative)));
+    else
+      files.push([
+        relative,
+        (await readFile(join(root, relative))).toString("base64"),
+      ]);
+  }
+  return files;
 }
 
 async function run(root) {
@@ -100,10 +127,12 @@ describe("architecture query source-change protocol", () => {
         root,
         "docs/architecture/f-core/artifacts/IF-RESERVE.md",
       );
+      let expectedInventory;
       try {
         configureArchitectureQueryRace(async () => {
           configureArchitectureQueryRace(undefined);
           await sameSizeEdit(path, "authored fictional contract example");
+          expectedInventory = await fileInventory(root);
         });
         const result = await run(root);
         expect(result.exitCode, result.error).toBe(0);
@@ -112,6 +141,7 @@ describe("architecture query source-change protocol", () => {
         expect(item.body).toContain("authored fictional contract example");
         expect(item.body).not.toContain("authored synthetic contract example");
         expect(data.sourceSnapshotFreshness).toBe("verified-before-emission");
+        expect(await fileInventory(root)).toEqual(expectedInventory);
       } finally {
         configureArchitectureQueryRace(undefined);
         await rm(root, { recursive: true, force: true });
@@ -128,16 +158,19 @@ describe("architecture query source-change protocol", () => {
       "authored imaginary contract example",
     ];
     let edits = 0;
+    let expectedInventory;
     try {
       configureArchitectureQueryRace(async () => {
         if (edits >= revisions.length) return;
         await sameSizeEdit(path, revisions[edits++]);
+        expectedInventory = await fileInventory(root);
       });
       const result = await run(root);
       expect(edits).toBe(2);
       expect(result.exitCode).toBe(1);
       expect(result.output).toBe("");
       expect(result.error).toContain("SOURCE_CHANGED");
+      expect(await fileInventory(root)).toEqual(expectedInventory);
     } finally {
       configureArchitectureQueryRace(undefined);
       await rm(root, { recursive: true, force: true });
