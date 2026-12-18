@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-139-publication-rollback-integration/arcshape
+
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 22 skipped (28)
+   Start at  03:53:36
+   Duration  40.23s (transform 845ms, setup 0ms, import 1.85s, tests 38.11s, environment 0ms)
+
