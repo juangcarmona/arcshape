@@ -1,5 +1,17 @@
 # ArcShape
 
+## In-process architecture metadata
+
+`@arcshape/cli/architecture-artifacts/queries` exports
+`openArchitectureMetadataSnapshot({ root, statuses, scopeOptions })` for callers
+that need repeated metadata lookups from one validated graph. The returned
+handle is immutable and explicitly snapshot-as-of: edits after opening do not
+refresh it. Open a new handle to observe a newly verified source snapshot.
+`lookupArtifactMetadata(id, { maxBytes })` returns bounded metadata without
+artifact bodies; its default serialized UTF-8 budget is 16 KiB. This API is a
+secondary in-process lookup and does not replace the freshness and timing
+contract of the ordinary CLI queries.
+
 ArcShape is an npm-installable deterministic CLI and a separately managed package of agent skills for creating and maintaining Markdown architecture documentation with [arc42](https://arc42.org/). Its generated reader site is designed for technical and non-technical readers.
 
 For an existing repository, start with the [short adoption guide](ADOPTION.md). It keeps package updates, agent capability updates and architecture migration as separate steps.
