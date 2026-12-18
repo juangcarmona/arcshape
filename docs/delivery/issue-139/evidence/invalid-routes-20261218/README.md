@@ -6,8 +6,8 @@ This capsule binds the focused invalid-route run to candidate source commit
 commit range are in `tests/architecture-publication-routing.test.mjs`, SHA-256
 `26041e9f082d996accc11fe6fbc630c3db4d390fd6d6377d777702d995cb1a72`.
 
-The focused command passed in Chromium and Firefox, one test in each browser
-iteration, in 15.59 seconds:
+The focused command passed one Vitest test containing both Chromium and Firefox
+iterations, in 15.59 seconds:
 
 ```sh
 LD_LIBRARY_PATH=/home/juan/.cache/arcshape-browser-libs/extracted/usr/lib/x86_64-linux-gnu \
