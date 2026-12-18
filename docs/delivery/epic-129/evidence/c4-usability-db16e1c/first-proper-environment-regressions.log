@@ -1,0 +1,259 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-c4-navigation/arcshape
+
+ ✓ tests/architecture-publication.test.mjs > architecture publication projection > maps snapshot units to normalized UTF-16 ranges in the shared no-script fallback 13ms
+ ✓ tests/architecture-publication.test.mjs > architecture publication projection > loads normalized snapshot ranges in 'Chromium' and rejects missing local ranges without folder requests 540ms
+ ✓ tests/architecture-publication.test.mjs > architecture publication projection > loads normalized snapshot ranges in 'Firefox' and rejects missing local ranges without folder requests 2413ms
+ ✓ tests/architecture-publication.test.mjs > architecture publication projection > projects only shared-inventory architecture units in the selected graph 28ms
+ ✓ tests/architecture-publication.test.mjs > architecture publication projection > keeps graph identity, separate citation and navigation states, and no source bodies in metadata 6ms
+ ✓ tests/architecture-publication.test.mjs > architecture publication projection > orders canonical metadata deterministically and safely encodes executable unit resources 3ms
+ ✓ tests/architecture-publication.test.mjs > architecture publication projection > uses unique allowlisted resource paths for every publication unit 1ms
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > loads only the sections declared by the shared project profile 1493ms
+ ✓ tests/architecture-publication-routing.test.mjs > architecture publication stable artifact routing > keeps a moved F-CORE identity routable in file and non-root modes with retryable detail loading 14234ms
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > reports narrative sections even when the graph has no typed artifacts 7132ms
+ ✓ tests/architecture-publication-determinism.test.mjs > architecture publication provenance > binds repeatable CLI output to graph, config, toolchain, and exact dirty source bytes 11656ms
+ ✓ tests/assurance-workflow.test.mjs > risk-based assurance workflow > runs bounded E2E and passive DAST jobs for pull requests and main pushes 4ms
+ ✓ tests/assurance-workflow.test.mjs > risk-based assurance workflow > qualifies the same-source walkthrough in Chromium and Firefox before reporting success 1ms
+ ✓ tests/assurance-workflow.test.mjs > risk-based assurance workflow > reports success only when both browser runs succeeded 1365ms
+ ✓ tests/assurance-workflow.test.mjs > risk-based assurance workflow > creates a separate allowlisted summary only after a main branch E2E run 1ms
+ ✓ tests/assurance-workflow.test.mjs > risk-based assurance workflow > scans only the loopback preview with a pinned ZAP image and verified policy 0ms
+ ✓ tests/assurance-workflow.test.mjs > risk-based assurance workflow > runs mutation analysis only on a schedule or manual dispatch with report validation 0ms
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > keeps legacy diagrams readable and hostile Markdown inert across publication routes 23890ms
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > publishes encoded repository source links for artifact details in both build modes 3594ms
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > records explicit body-free ProductShape observations and exact consumer pins 5841ms
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > keeps explicit ProductShape requests disabled without permission and exposes stale pins 10298ms
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > renders as-of citation and provider observations without changing authority 5713ms
+ × tests/architecture-publication.test.mjs > generated publication contract > renders checked-state boundaries across public ProductShape and native observations 17084ms
+   → expect(locator).toContainText(expected) failed
+
+Locator: locator('.explorer-detail').locator('dl')
+Expected substring: "superseded"
+Received string:    "Sourcedocs/architecture/01-section-01/CTX-SUPERSEDED.mdSource digestsha256-v1:c6be3bd14d…As-of revisionnot recorded"
+Timeout: 5000ms
+
+Call log:
+  - Expect "toContainText" locator('.explorer-detail').locator('dl') with timeout 5000ms
+  - waiting for locator('.explorer-detail').locator('dl')
+    13 × locator resolved to <dl>…</dl>
+       - unexpected value "Sourcedocs/architecture/01-section-01/CTX-SUPERSEDED.mdSource digestsha256-v1:c6be3bd14d…As-of revisionnot recorded"
+
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > retries provider-time source races after observations and preserves prior publication on recurrence 5976ms
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > builds graph and bodies from the selected implicit custom reader root 5855ms
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > retries one changed-source publication and preserves the prior snapshot after a second race 4936ms
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > restores an owned publication when staged directory replacement fails 4676ms
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > preserves an owned snapshot when its staged write fails 9160ms
+ × tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium) 15010ms
+   → expected [ 'arcshape:ADR-0001', …(2) ] to deeply equal [ 'arcshape:BLK-reservation', …(7) ]
+ × tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox) 18169ms
+   → expected [ 'arcshape:ADR-0001', …(2) ] to deeply equal [ 'arcshape:BLK-reservation', …(7) ]
+stdout | tests/architecture-publication.test.mjs > generated publication contract > keeps a selected node visible through the tall desktop overview
+[explorer-ancestor-scroll] {"browser":"chromium","browserVersion":"156.0.8078.4","beforeSelection":{"centerScrollHeight":847,"centerClientHeight":847,"centerScrollTop":0,"tileKinds":19,"tileSummaryHeights":[{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true},{"height":25.78125,"maxHeight":25.792,"textLength":365,"titleContainsFullText":true}],"canvasVisibleHeight":435.125,"initiallyVisibleNodes":8},"selectedBounds":{"id":"arcshape:IF-RESERVE","rect":{"left":762.2303466796875,"right":891.345458984375,"top":544.7042236328125,"bottom":612.7703857421875},"visible":{"left":257,"right":1063,"top":384.34375,"bottom":763.34375},"tabStops":1},"detailLoaded":true}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > keeps a selected node visible through the tall desktop overview
+[explorer-ancestor-scroll] {"browser":"firefox","browserVersion":"157.0","beforeSelection":{"centerScrollHeight":847,"centerClientHeight":847,"centerScrollTop":0,"tileKinds":19,"tileSummaryHeights":[{"height":25.800003051757812,"maxHeight":25.7969,"textLength":365,"titleContainsFullText":true},{"height":25.800003051757812,"maxHeight":25.7969,"textLength":365,"titleContainsFullText":true},{"height":25.800003051757812,"maxHeight":25.7969,"textLength":365,"titleContainsFullText":true},{"height":25.800003051757812,"maxHeight":25.7969,"textLength":365,"titleContainsFullText":true},{"height":25.800003051757812,"maxHeight":25.7969,"textLength":365,"titleContainsFullText":true},{"height":25.800003051757812,"maxHeight":25.7969,"textLength":365,"titleContainsFullText":true},{"height":25.800003051757812,"maxHeight":25.7969,"textLength":365,"titleContainsFullText":true},{"height":25.800003051757812,"maxHeight":25.7969,"textLength":365,"titleContainsFullText":true},{"height":25.800003051757812,"maxHeight":25.7969,"textLength":365,"titleContainsFullText":true},{"height":25.800003051757812,"maxHeight":25.7969,"textLength":365,"titleContainsFullText":true},{"height":25.800003051757812,"maxHeight":25.7969,"textLength":365,"titleContainsFullText":true},{"height":25.800003051757812,"maxHeight":25.7969,"textLength":365,"titleContainsFullText":true}],"canvasVisibleHeight":433.41668701171875,"initiallyVisibleNodes":8},"selectedBounds":{"id":"arcshape:IF-RESERVE","rect":{"left":760.5833129882812,"right":890.9833221435547,"top":544.1666870117188,"bottom":613.9000091552734},"visible":{"left":257,"right":1063,"top":385.51666259765625,"bottom":762.5166625976562},"tabStops":1},"detailLoaded":true}
+
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > keeps a selected node visible through the tall desktop overview 8931ms
+ × tests/architecture-publication.test.mjs > generated publication contract > keeps camera movement independent from the rendered Explorer scope 2588ms
+   → expected { matchingArtifacts: '25', …(9) } to match object { matchingArtifacts: '25', …(4) }
+(5 matching properties omitted from actual)
+ × tests/architecture-publication.test.mjs > generated publication contract > keeps rendered neighborhoods within the node and relationship caps 7067ms
+   → expected { matchingArtifacts: '475', …(9) } to match object { matchingArtifacts: '475', …(5) }
+(4 matching properties omitted from actual)
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > routes a compact authored path around an unrelated architecture card 26376ms
+ × tests/architecture-publication.test.mjs > generated publication contract > keeps a synthetic long-title selection and its lifecycle reachable on mobile at enlarged text 8901ms
+   → expect(locator).toContainText(expected) failed
+
+Locator: locator('.explorer-detail dl')
+Expected substring: "current"
+Received string:    "Sourcedocs/architecture/05-section-05/f-core/IF-MOBILE-LONG-TITLE.mdSource digestsha256-v1:331b07ca25…As-of revisionnot recorded"
+Timeout: 5000ms
+
+Call log:
+  - Expect "toContainText" locator('.explorer-detail dl') with timeout 5000ms
+  - waiting for locator('.explorer-detail dl')
+    13 × locator resolved to <dl>…</dl>
+       - unexpected value "Sourcedocs/architecture/05-section-05/f-core/IF-MOBILE-LONG-TITLE.mdSource digestsha256-v1:331b07ca25…As-of revisionnot recorded"
+
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > keeps authored architecture view membership exact across filters, caps and route history 9193ms
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > keeps authored presentation modes and relationship perspectives on the declared members 6272ms
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > caps authored connection perspectives at 300 with exact tuple accounting 7753ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > renders checked-state boundaries across public ProductShape and native observations
+Error: expect(locator).toContainText(expected) failed
+
+Locator: locator('.explorer-detail').locator('dl')
+Expected substring: "superseded"
+Received string:    "Sourcedocs/architecture/01-section-01/CTX-SUPERSEDED.mdSource digestsha256-v1:c6be3bd14d…As-of revisionnot recorded"
+Timeout: 5000ms
+
+Call log:
+  - Expect "toContainText" locator('.explorer-detail').locator('dl') with timeout 5000ms
+  - waiting for locator('.explorer-detail').locator('dl')
+    13 × locator resolved to <dl>…</dl>
+       - unexpected value "Sourcedocs/architecture/01-section-01/CTX-SUPERSEDED.mdSource digestsha256-v1:c6be3bd14d…As-of revisionnot recorded"
+
+ ❯ captureRawStack ../../arcshape-arc42-entity-walkthrough/arcshape/node_modules/playwright/node_modules/playwright-core/lib/coreBundle.js:9282:17
+ ❯ callMatcherAsStep ../../arcshape-arc42-entity-walkthrough/arcshape/node_modules/playwright/lib/matchers/expect.js:13316:57
+ ❯ Object.toContainText ../../arcshape-arc42-entity-walkthrough/arcshape/node_modules/playwright/lib/matchers/expect.js:13308:23
+ ❯ tests/architecture-publication.test.mjs:1761:66
+    1760|           );
+    1761|           await playwrightExpect(
+    1762|             supersededDetail.locator(".explorer-facts"),
+       |                                ^
+    1763|           ).toContainText("superseded");
+    1764|           await playwrightExpect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { matcherResult: { name: 'toContainText', expected: 'superseded', message: 'expect(locator).toContainText(expected) failed\n\nLocator: locator(\'.explorer-detail\').locator(\'dl\')\nExpected substring: "superseded"\nReceived string:    "Sourcedocs/architecture/01-section-01/CTX-SUPERSEDED.mdSource digestsha256-v1:c6be3bd14d…As-of revisionnot recorded"\nTimeout: 5000ms\n\nCall log:\n  - Expect "toContainText" locator(\'.explorer-detail\').locator(\'dl\') with timeout 5000ms\n  - waiting for locator(\'.explorer-detail\').locator(\'dl\')\n    13 × locator resolved to <dl>…</dl>\n       - unexpected value "Sourcedocs/architecture/01-section-01/CTX-SUPERSEDED.mdSource digestsha256-v1:c6be3bd14d…As-of revisionnot recorded"\n', pass: false, actual: 'Sourcedocs/architecture/01-section-01/CTX-SUPERSEDED.mdSource digestsha256-v1:c6be3bd14d…As-of revisionnot recorded', log: [ '  - Expect "toContainText" locator(\'.explorer-detail\').locator(\'dl\') with timeout 5000ms', '  - waiting for locator(\'.explorer-detail\').locator(\'dl\')', '    13 × locator resolved to <dl>…</dl>', '       - unexpected value "Sourcedocs/architecture/01-section-01/CTX-SUPERSEDED.mdSource digestsha256-v1:c6be3bd14d…As-of revisionnot recorded"' ], timeout: 5000, ariaSnapshot: '- link "Skip to content":\n  - /url: "#main"\n- banner:\n  - heading "ArcShape public site" [level=1]:\n    - link "ArcShape public site":\n      - /url: https://arcshape.dev\n      - text: ArcShape\n  - text: arcshape-140-state-matrix-MxSFV8 · arc42 no revision\n  - navigation "Primary navigation":\n    - link "Overview":\n      - /url: "#/"\n    - link "Explorer":\n      - /url: "#/explorer"\n  - group "Appearance":\n    - button "Auto"\n    - button "Light" [pressed]\n    - button "Dark"\n  - button "Search (/)"\n  - button "Keyboard shortcuts (?)": "?"\n- main:\n  - complementary "Explorer filters":\n    - button "Hide filters" [expanded]\n    - text: Architecture map 2 artifacts Map scope\n    - combobox "Map scope":\n      - option "Artifact metadata map" [selected]\n    - text: Search metadata\n    - searchbox "Search artifact metadata": CTX-SUPERSEDED\n    - group: Advanced filters\n  - region "Architecture graph and section overview":\n    - link "Back to arc42":\n      - /url: "#/?a=light"\n    - group: Filter by arc42 section\n    - heading "Architecture map" [level=2]\n    - paragraph: Select a node to inspect its summary and relationships. Use search or section filters to narrow the map.\n    - button "Expand around selected artifact"\n    - button "Reset view"\n    - text: Relationships\n    - combobox "Relationships":\n      - option "Focused" [selected]\n      - option "All"\n      - option "None"\n    - text: Labels\n    - combobox "Labels":\n      - option "On focus" [selected]\n      - option "All"\n      - option "Hidden"\n    - text: Relation family\n    - combobox "Relation family":\n      - option "All families" [selected]\n      - option "Composition"\n      - option "Runtime"\n      - option "Deployment"\n      - option "Reference"\n    - text: Relationship source\n    - combobox "Relationship source":\n      - option "Authored only"\n      - option "All sources" [selected]\n    - text: Layout\n    - combobox "Layout":\n      - option "Neighborhood" [selected]\n      - option "Grid"\n    - group "Map navigation":\n      - button "Zoom out": −\n      - button "Zoom in": +\n      - button "Fit visible graph": Fit visible\n      - button "Fit selection"\n      - button "Reset camera"\n      - text: 100% Arrow keys pan · +/− zoom · F fit · 0 reset\n    - group "Architecture relationship graph. Drag the background to pan; use map navigation buttons or Control or Command plus wheel to zoom. Use arrow keys to move between visible artifacts, Enter to open details, and Escape to close details.":\n      - button "Superseded local context, context definition, superseded, arcshape:CTX-SUPERSEDED": Supersededlocal context context definition superseded\n    - paragraph: Showing 1 of 1 matching artifacts · 0 relationships shown now (0 in this view) · 0 matching artifacts and 0 relationships outside this view · 1 artifacts and 1 relationships filtered out\n    - text: Composition Runtime Deployment Reference Caption locator\n    - group: How to read this map\n  - complementary "Artifact details":\n    - text: Selected artifact\n    - navigation "Breadcrumb":\n      - list:\n        - listitem:\n          - link "Overview":\n            - /url: "#/"\n          - text: ›\n        - listitem:\n          - link "Explorer":\n            - /url: "#/explorer?q=CTX-SUPERSEDED&source=all&anchor=arcshape%3ACTX-SUPERSEDED&anchor-mode=overview&a=light"\n          - text: ›\n        - listitem: Superseded local context\n    - heading "Superseded local context" [level=2]\n    - paragraph: arcshape:CTX-SUPERSEDED\n    - paragraph: This authored architecture context is superseded.\n    - button "Close details"\n    - button "Explore this neighborhood"\n    - paragraph: context definition · superseded · Introduction and Goals\n    - paragraph: This context is owned by its architecture source. No ProductShape definition is linked or substituted.\n    - heading "Authored and derived relationships" [level=3]\n    - paragraph: No typed relationships are recorded for this artifact.\n    - group: Publication and verification details\n    - heading "Source narrative" [level=3]\n    - paragraph: The authored lifecycle is not a citation state.\n    - paragraph: Authored after pin creation.\n- status' } }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+AssertionError: expected [ 'arcshape:ADR-0001', …(2) ] to deeply equal [ 'arcshape:BLK-reservation', …(7) ]
+
+- Expected
++ Received
+
+  [
++   "arcshape:ADR-0001",
+    "arcshape:BLK-reservation",
+-   "arcshape:CONCEPT-idempotency",
+-   "arcshape:CONN-reservation",
+-   "arcshape:DEP-reservation",
+    "arcshape:IF-RESERVE",
+-   "arcshape:VIEW-deployment",
+-   "arcshape:VIEW-runtime",
+-   "arcshape:VIEW-structure",
+  ]
+
+ ❯ verifyExplorerInteractions tests/architecture-publication.test.mjs:7513:30
+    7511|       .locator(".explorer-node")
+    7512|       .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sor…
+    7513|     expect(stableInitialIds).toEqual(initialIds);
+       |                              ^
+    7514|     expect(unitRequests).toBe(0);
+    7515|     await page.getByRole("button", { name: "Fit visible graph" }).clic…
+ ❯ exerciseGeneratedViews tests/architecture-publication.test.mjs:6561:11
+ ❯ tests/architecture-publication.test.mjs:2640:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+AssertionError: expected [ 'arcshape:ADR-0001', …(2) ] to deeply equal [ 'arcshape:BLK-reservation', …(7) ]
+
+- Expected
++ Received
+
+  [
++   "arcshape:ADR-0001",
+    "arcshape:BLK-reservation",
+-   "arcshape:CONCEPT-idempotency",
+-   "arcshape:CONN-reservation",
+-   "arcshape:DEP-reservation",
+    "arcshape:IF-RESERVE",
+-   "arcshape:VIEW-deployment",
+-   "arcshape:VIEW-runtime",
+-   "arcshape:VIEW-structure",
+  ]
+
+ ❯ verifyExplorerInteractions tests/architecture-publication.test.mjs:7513:30
+    7511|       .locator(".explorer-node")
+    7512|       .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sor…
+    7513|     expect(stableInitialIds).toEqual(initialIds);
+       |                              ^
+    7514|     expect(unitRequests).toBe(0);
+    7515|     await page.getByRole("button", { name: "Fit visible graph" }).clic…
+ ❯ exerciseGeneratedViews tests/architecture-publication.test.mjs:6561:11
+ ❯ tests/architecture-publication.test.mjs:2640:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > keeps camera movement independent from the rendered Explorer scope
+AssertionError: expected { matchingArtifacts: '25', …(9) } to match object { matchingArtifacts: '25', …(4) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "filteredArtifacts": "0",
+-   "filteredRelationships": "0",
++   "filteredRelationships": "44",
+    "matchingArtifacts": "25",
+    "matchingRelationships": "88",
+    "visibleArtifacts": "8",
+  }
+
+ ❯ tests/architecture-publication.test.mjs:2746:35
+    2744|               .locator(".explorer-center > .explorer-count")
+    2745|               .evaluate((element) => ({ ...element.dataset }));
+    2746|             expect(initialCounts).toMatchObject({
+       |                                   ^
+    2747|               matchingArtifacts: String(manifest.nodes.length),
+    2748|               visibleArtifacts: "8",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > keeps rendered neighborhoods within the node and relationship caps
+AssertionError: expected { matchingArtifacts: '475', …(9) } to match object { matchingArtifacts: '475', …(5) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "filteredArtifacts": "0",
+-   "filteredRelationships": "0",
++   "filteredRelationships": "872",
+    "matchingArtifacts": "475",
+    "matchingRelationships": "1744",
+    "offViewArtifacts": "467",
+    "visibleArtifacts": "8",
+  }
+
+ ❯ tests/architecture-publication.test.mjs:3576:28
+    3574|             .locator(".explorer-center > .explorer-count")
+    3575|             .evaluate((element) => ({ ...element.dataset }));
+    3576|           expect(overview).toMatchObject({
+       |                            ^
+    3577|             matchingArtifacts: String(manifest.nodes.length),
+    3578|             visibleArtifacts: "8",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > keeps a synthetic long-title selection and its lifecycle reachable on mobile at enlarged text
+Error: expect(locator).toContainText(expected) failed
+
+Locator: locator('.explorer-detail dl')
+Expected substring: "current"
+Received string:    "Sourcedocs/architecture/05-section-05/f-core/IF-MOBILE-LONG-TITLE.mdSource digestsha256-v1:331b07ca25…As-of revisionnot recorded"
+Timeout: 5000ms
+
+Call log:
+  - Expect "toContainText" locator('.explorer-detail dl') with timeout 5000ms
+  - waiting for locator('.explorer-detail dl')
+    13 × locator resolved to <dl>…</dl>
+       - unexpected value "Sourcedocs/architecture/05-section-05/f-core/IF-MOBILE-LONG-TITLE.mdSource digestsha256-v1:331b07ca25…As-of revisionnot recorded"
+
+ ❯ captureRawStack ../../arcshape-arc42-entity-walkthrough/arcshape/node_modules/playwright/node_modules/playwright-core/lib/coreBundle.js:9282:17
+ ❯ callMatcherAsStep ../../arcshape-arc42-entity-walkthrough/arcshape/node_modules/playwright/lib/matchers/expect.js:13316:57
+ ❯ Object.toContainText ../../arcshape-arc42-entity-walkthrough/arcshape/node_modules/playwright/lib/matchers/expect.js:13308:23
+ ❯ tests/architecture-publication.test.mjs:4493:13
+    4491|           await playwrightExpect(
+    4492|             page.locator(".explorer-detail .explorer-facts"),
+    4493|           ).toContainText("current");
+       |             ^
+    4494|           await closeDetails.scrollIntoViewIfNeeded();
+    4495|           await playwrightExpect(closeDetails).toBeVisible();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { matcherResult: { name: 'toContainText', expected: 'current', message: 'expect(locator).toContainText(expected) failed\n\nLocator: locator(\'.explorer-detail dl\')\nExpected substring: "current"\nReceived string:    "Sourcedocs/architecture/05-section-05/f-core/IF-MOBILE-LONG-TITLE.mdSource digestsha256-v1:331b07ca25…As-of revisionnot recorded"\nTimeout: 5000ms\n\nCall log:\n  - Expect "toContainText" locator(\'.explorer-detail dl\') with timeout 5000ms\n  - waiting for locator(\'.explorer-detail dl\')\n    13 × locator resolved to <dl>…</dl>\n       - unexpected value "Sourcedocs/architecture/05-section-05/f-core/IF-MOBILE-LONG-TITLE.mdSource digestsha256-v1:331b07ca25…As-of revisionnot recorded"\n', pass: false, actual: 'Sourcedocs/architecture/05-section-05/f-core/IF-MOBILE-LONG-TITLE.mdSource digestsha256-v1:331b07ca25…As-of revisionnot recorded', log: [ '  - Expect "toContainText" locator(\'.explorer-detail dl\') with timeout 5000ms', '  - waiting for locator(\'.explorer-detail dl\')', '    13 × locator resolved to <dl>…</dl>', '       - unexpected value "Sourcedocs/architecture/05-section-05/f-core/IF-MOBILE-LONG-TITLE.mdSource digestsha256-v1:331b07ca25…As-of revisionnot recorded"' ], timeout: 5000, ariaSnapshot: '- link "Skip to content":\n  - /url: "#main"\n- banner:\n  - heading "ArcShape public site" [level=1]:\n    - link "ArcShape public site":\n      - /url: https://arcshape.dev\n      - text: ArcShape\n  - text: arcshape-139-fcore-V9vCfk · arc42 no revision\n  - navigation "Primary navigation":\n    - link "Overview":\n      - /url: "#/"\n    - link "Explorer":\n      - /url: "#/explorer"\n  - group "Appearance":\n    - button "Auto"\n    - button "Light" [pressed]\n    - button "Dark"\n  - button "Search (/)"\n  - button "Open sections navigation"\n  - button "Keyboard shortcuts (?)": "?"\n- main:\n  - complementary "Explorer filters":\n    - button "Hide filters" [expanded]\n    - text: Architecture map 27 artifacts Map scope\n    - combobox "Map scope":\n      - option "Artifact metadata map" [selected]\n      - option "Reservation deployment"\n      - option "Reservation runtime"\n      - option "Reservation structure"\n    - text: Search metadata\n    - searchbox "Search artifact metadata"\n    - group:\n      - text: Advanced filters\n      - region "Included lifecycle states":\n        - heading "Included lifecycle states" [level=3]\n        - checkbox "proposed" [checked]\n        - text: proposed\n        - checkbox "current" [checked]\n        - text: current\n        - checkbox "superseded" [checked]\n        - text: superseded\n      - region "Artifact kinds":\n        - heading "Artifact kinds" [level=3]\n        - checkbox "architecture decision · 3" [checked]\n        - text: architecture decision · 3\n        - checkbox "building block · 2" [checked]\n        - text: building block · 2\n        - checkbox "crosscutting concept · 2" [checked]\n        - text: crosscutting concept · 2\n        - checkbox "connection · 1" [checked]\n        - text: connection · 1\n        - checkbox "constraint · 1" [checked]\n        - text: constraint · 1\n        - checkbox "context definition · 1" [checked]\n        - text: context definition · 1\n        - checkbox "technical debt · 1" [checked]\n        - text: technical debt · 1\n        - checkbox "deployment · 1" [checked]\n        - text: deployment · 1\n        - checkbox "deployment environment · 1" [checked]\n        - text: deployment environment · 1\n        - checkbox "interface · 3" [checked]\n        - text: interface · 3\n        - checkbox "infrastructure node · 1" [checked]\n        - text: infrastructure node · 1\n        - checkbox "participant · 1" [checked]\n        - text: participant · 1\n        - checkbox "quality scenario · 1" [checked]\n        - text: quality scenario · 1\n        - checkbox "risk · 1" [checked]\n        - text: risk · 1\n        - checkbox "runtime scenario · 1" [checked]\n        - text: runtime scenario · 1\n        - checkbox "solution approach · 1" [checked]\n        - text: solution approach · 1\n        - checkbox "stakeholder · 1" [checked]\n        - text: stakeholder · 1\n        - checkbox "technical term · 1" [checked]\n        - text: technical term · 1\n        - checkbox "architecture view · 3" [checked]\n        - text: architecture view · 3\n      - paragraph: "Included in this publication: 27 typed artifacts · proposed 1 · current 25 · superseded 1"\n  - region "Architecture graph and section overview":\n    - link "Back to arc42":\n      - /url: "#/?a=light"\n    - group: Filter by arc42 section\n    - heading "Architecture map" [level=2]\n    - paragraph: Select a node to inspect its summary and relationships. Use search or section filters to narrow the map.\n    - button "Expand neighborhood"\n    - button "Reset view"\n    - text: Relationships\n    - combobox "Relationships":\n      - option "Focused" [selected]\n      - option "All"\n      - option "None"\n    - text: Labels\n    - combobox "Labels":\n      - option "On focus" [selected]\n      - option "All"\n      - option "Hidden"\n    - text: Relation family\n    - combobox "Relation family":\n      - option "All families" [selected]\n      - option "Composition"\n      - option "Runtime"\n      - option "Deployment"\n      - option "Reference"\n    - text: Relationship source\n    - combobox "Relationship source":\n      - option "Authored only"\n      - option "All sources" [selected]\n    - text: Layout\n    - combobox "Layout":\n      - option "Neighborhood" [selected]\n      - option "Grid"\n    - group "Map navigation":\n      - button "Zoom out": −\n      - button "Zoom in": +\n      - button "Fit visible graph": Fit visible\n      - button "Fit selection"\n      - button "Reset camera"\n      - text: 100% Arrow keys pan · +/− zoom · F fit · 0 reset\n    - group "Architecture relationship graph. Drag the background to pan; use map navigation buttons or Control or Command plus wheel to zoom. Use arrow keys to move between visible artifacts, Enter to open details, and Escape to close details.":\n      - button "Architecture query interface and quality node additional context additional context additional context additional context additional context, interface, current, arcshape:IF-MOBILE-LONG-TITLE": Architecturequery interfaceand quality… interface current\n      - button "Booking platform, building block, current, arcshape:BLK-platform": Bookingplatform building block current\n    - paragraph: Showing 2 of 27 matching artifacts · 2 relationships shown now (2 in this view) · 25 matching artifacts and 90 relationships outside this view · 0 artifacts and 0 relationships filtered out\n    - text: Composition Runtime Deployment Reference Caption locator\n    - group: How to read this map\n  - complementary "Artifact details":\n    - text: Selected artifact\n    - navigation "Breadcrumb":\n      - list:\n        - listitem:\n          - link "Overview":\n            - /url: "#/"\n          - text: ›\n        - listitem:\n          - link "Explorer":\n            - /url: "#/explorer?source=all&anchor=arcshape%3AIF-MOBILE-LONG-TITLE&a=light"\n          - text: ›\n        - listitem: Architecture query interface and quality node additional context additional context additional context additional context additional context\n    - heading "Architecture query interface and quality node additional context additional context additional context additional context additional context" [level=2]\n    - paragraph: arcshape:IF-MOBILE-LONG-TITLE\n    - paragraph: Accepts a reservation request and returns its stable result.\n    - button "Close details"\n    - paragraph: interface · current · Building Block View\n    - heading "Authored and derived relationships" [level=3]\n    - list:\n      - listitem:\n        - link "Incominginterfaces → Booking platform · derived":\n          - /url: "#/artifact/arcshape%3ABLK-platform?source=all&anchor=arcshape%3AIF-MOBILE-LONG-TITLE&a=light"\n      - listitem:\n        - link "Outgoingowner → Booking platform · authored":\n          - /url: "#/artifact/arcshape%3ABLK-platform?source=all&anchor=arcshape%3AIF-MOBILE-LONG-TITLE&a=light"\n    - group: Publication and verification details\n    - heading "Source narrative" [level=3]\n    - paragraph: Accepts a reservation request and returns its stable result.\n    - paragraph: "Evidence: this is an authored synthetic contract example, not a claim about a deployed system. The metadata status is authoritative; ADR-0001 remains proposed."\n    - paragraph:\n      - text: The\n      - link "reservation service":\n        - /url: "#/section/05/f-core/BLK-reservation"\n      - text: implements this platform-owned contract; RUN-retry\n      - code: RUN-retry.md\n      - text: exercises its retry guarantee. ADR-0002\n      - code: ADR-0002.md\n      - text: is a synthetic current decision example for this interface; ADR-0001\n      - code: ADR-0001.md\n      - text: remains proposed.\n    - paragraph: "Inference: the documented relationship and behavior follow from the synthetic contract above."\n    - paragraph: "Uncertainty: the example has no production measurements or external validation."\n- status' } }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  6 failed | 32 passed (38)
+   Start at  19:58:10
+   Duration  222.96s (transform 3.01s, setup 0ms, import 6.29s, tests 246.19s, environment 1ms)
+

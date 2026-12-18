@@ -15,14 +15,14 @@
 
 ## 1. Stable, understandable inspection
 
-- [ ] 1.1 Separate inspected entity and neighborhood anchor; keep visible membership/world positions and camera/scroll stable on visible-node selections, with an explicit re-anchor action and meaningful regression coverage.
-- [ ] 1.2 Fit initial content, explain named section filters/counts and available actions, remove the empty details rail, and disclose advanced filters/provenance while preserving all capabilities and uncertainty labels.
+- [x] 1.1 Separate inspected entity and neighborhood anchor; keep visible membership/world positions and camera/scroll stable on visible-node selections, with an explicit re-anchor action and meaningful regression coverage.
+- [x] 1.2 Fit initial content, explain named section filters/counts and available actions, remove the empty details rail, and disclose advanced filters/provenance while preserving all capabilities and uncertainty labels.
 
 ## 2. Verification and delivery
 
-- [ ] 2.1 Exercise pointer/keyboard inspection, re-anchor, filters/clear, C4 levels, source return, browser history and appearance at both desktop sizes in Chromium and Firefox, including supported file/non-root routes; inspect real captures.
-- [ ] 2.2 Run affected checks, verify product citations and OpenSpec, and independently review the final combined source. Record actual failures and fixes; do not claim owner acceptance or latency qualification.
-- [ ] 2.3 Capture the committed candidate with exact source/build/browser identity and confirm the evidence includes actual checks. Keep one focused public PR, CI/merge status, owner walkthrough and the explicit no-release boundary separate.
+- [x] 2.1 Exercise pointer/keyboard inspection, re-anchor, filters/clear, C4 levels, source return, browser history and appearance at both desktop sizes in Chromium and Firefox, including supported file/non-root routes; inspect real captures.
+- [x] 2.2 Run affected checks, verify product citations and OpenSpec, and independently review the final combined source. Record actual failures and fixes; do not claim owner acceptance or latency qualification.
+- [x] 2.3 Capture the committed candidate with exact source/build/browser identity and confirm the evidence includes actual checks. Keep one focused public PR, CI/merge status, owner walkthrough and the explicit no-release boundary separate.
 
 ## Admission and precedence
 

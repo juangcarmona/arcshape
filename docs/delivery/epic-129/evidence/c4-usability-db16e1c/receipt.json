@@ -1,0 +1,352 @@
+{
+  "source_revision": "db16e1c7f511349867d0934d4ca282790e23ec1d",
+  "source_tree": "ce64a2e6828035855bec744ae73d264b239ad87e",
+  "publication_provenance": {
+    "graphSchema": "arcshape/graph-v1",
+    "compilerVersion": "a03-3",
+    "contractVersion": "arcshape/v1",
+    "graphScopeFingerprint": "afbe4de161fef8af6199a1b541ded50a37f7d9e570fb9cb4e8835c871cbb67f9",
+    "graphInventoryFingerprint": "e108d3c90b968a84e7c9662b471831f1c488a5d81dc1d7d99e87571312b1071e",
+    "sourceRevision": "db16e1c7f511349867d0934d4ca282790e23ec1d",
+    "rendererVersion": "sha256:4e3733d7da4de85dd9d9f41f9a202536be2a1fef1e266f78511abd9fa4b782f6"
+  },
+  "browser_versions": {
+    "chromium": "156.0.8078.4",
+    "firefox": "157.0"
+  },
+  "viewports": [
+    "1440x900",
+    "1920x1080"
+  ],
+  "build_inventory": {
+    "files": 179,
+    "sha256": "0d514cdb2764adb5c45897178e6407ead75503ba2daa05be0e182f9a7745a2ac"
+  },
+  "captures": {
+    "walkthrough/chromium-1440-cli-details.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1440-cli-details.png",
+      "sha256": "d6d6fbe816b24443156a6fb431b64d0553e8a3b034f01c5dc1c69b0d1c29fca0"
+    },
+    "walkthrough/chromium-1440-cli.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1440-cli.png",
+      "sha256": "82d32c4a4fd6fea4da9a3dbe1b509aa04d6da14c885baf945a4e32022544ee6a"
+    },
+    "walkthrough/chromium-1440-component-level.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1440-component-level.png",
+      "sha256": "2880543864bf245cb5bcd1078ca0a923e7d67aa9d526d7cd3faa38dcceecab01"
+    },
+    "walkthrough/chromium-1440-container-level.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1440-container-level.png",
+      "sha256": "23dd1073745123c57192f40e1f2fb12f67fa0879bbad0e915f4849298f61bfaf"
+    },
+    "walkthrough/chromium-1440-context-level.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1440-context-level.png",
+      "sha256": "f09f91c9f6b28a69b35c9f9b4754d29d15406866fc7ee654167d454b92e5c364"
+    },
+    "walkthrough/chromium-1440-deployment-perspective.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1440-deployment-perspective.png",
+      "sha256": "e48963a4c74dae5b6c32dedc4ebbdfb6bd3fdb016ed2f3939c7aded40232ee0b"
+    },
+    "walkthrough/chromium-1440-diagram.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1440-diagram.png",
+      "sha256": "06a11649c3eed8239cce8f40b9a6e7df9b7ab62fff48c4526bbdc12879936fe2"
+    },
+    "walkthrough/chromium-1440-explorer.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1440-explorer.png",
+      "sha256": "c39bd19b7fda032cfcb4854ea24fb1b4699a1a32b2191a8ffebabb0536d0190f"
+    },
+    "walkthrough/chromium-1440-maintainer-details.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1440-maintainer-details.png",
+      "sha256": "3c3543bb02b4916193e9dea2e693ab658d8e899a189c4042f5190e852b3844a5"
+    },
+    "walkthrough/chromium-1440-maintainer.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1440-maintainer.png",
+      "sha256": "dca96555d7c997a1d04b3642d1f77f5c69b0109f37a3cf5aeac9cc2e6075b5d8"
+    },
+    "walkthrough/chromium-1440-missing-code.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1440-missing-code.png",
+      "sha256": "7582224977271c1f754ea2e1428edf8732d206880174eb9c7b3891f0d3fe257c"
+    },
+    "walkthrough/chromium-1440-returned.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1440-returned.png",
+      "sha256": "15be16fcda3c351c5289369857f4fa656fd7fb8fce900660cf50e037c9a67e45"
+    },
+    "walkthrough/chromium-1440-runtime-perspective.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1440-runtime-perspective.png",
+      "sha256": "376c87e3f81b7b53c1e88d89d593f6f3d1380a66d421147d5caa4565c264badd"
+    },
+    "walkthrough/chromium-1440-unbound.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1440-unbound.png",
+      "sha256": "4f2b0c7c8f992005e066194201c2e46bde721b7b3ef446fde163562a37976fb4"
+    },
+    "walkthrough/chromium-1920-cli-details.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1920-cli-details.png",
+      "sha256": "a51f73a25134d9511f4fbbabec5134d51b5795aa01b431da4e794f686d128842"
+    },
+    "walkthrough/chromium-1920-cli.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1920-cli.png",
+      "sha256": "7849a5e736623c90e22acb9da7fb0d14ee82dabbb1405445b582d17734dc249d"
+    },
+    "walkthrough/chromium-1920-component-level.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1920-component-level.png",
+      "sha256": "1b62e419355d2296170ccb1cc29ca0d459bf29ad0807b38d8f8ebd4ec97e8433"
+    },
+    "walkthrough/chromium-1920-container-level.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1920-container-level.png",
+      "sha256": "c4ec3a314a6b6624861b897463a74dda6619588f8732856066aa3a486b7a2fb7"
+    },
+    "walkthrough/chromium-1920-context-level.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1920-context-level.png",
+      "sha256": "277f9dfb5dd3585657d0062dbfa01c0e79828a75e89ed4246a60a3a163ae7d51"
+    },
+    "walkthrough/chromium-1920-deployment-perspective.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1920-deployment-perspective.png",
+      "sha256": "fb2c7fc81300f87cc84b251be7818a4f63d31943c0155b7581060372ab51c376"
+    },
+    "walkthrough/chromium-1920-diagram.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1920-diagram.png",
+      "sha256": "23d3723d3cec55ce74edc6b523ff760ac7e50e94c20828a49416b64f4ddd8cc3"
+    },
+    "walkthrough/chromium-1920-explorer.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1920-explorer.png",
+      "sha256": "1920de175790f8b18e9319b429e74736e200cd1dc98ae0da1c1ca261393f20be"
+    },
+    "walkthrough/chromium-1920-maintainer-details.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1920-maintainer-details.png",
+      "sha256": "87a1d3cfd48271d0f4d8641a744e7d4bad40eb4b488de661dd8e05cf9d308709"
+    },
+    "walkthrough/chromium-1920-maintainer.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1920-maintainer.png",
+      "sha256": "8ff20fa379800c4d1811f09ed69c407726827aad498406fc95623c40f90b445c"
+    },
+    "walkthrough/chromium-1920-missing-code.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1920-missing-code.png",
+      "sha256": "8fdc1f819511036f1fbd4e19513867a37cb882e0f472d6dfe68206cc30b162c2"
+    },
+    "walkthrough/chromium-1920-returned.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1920-returned.png",
+      "sha256": "a41dabb933bb7c06a1cd29854bd2ac75de9f42e0ddc5e0aa0ab08485f287cd81"
+    },
+    "walkthrough/chromium-1920-runtime-perspective.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1920-runtime-perspective.png",
+      "sha256": "dc2bc7c9e34c5cc83d862ef0a44adb276f6b11e3c89f960494a8e94e91e3ad1b"
+    },
+    "walkthrough/chromium-1920-unbound.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/chromium-1920-unbound.png",
+      "sha256": "b2deadbd4027893bd11ebbffd2965ce0767d0dbae0716f1d16ace9489ac27bf5"
+    },
+    "walkthrough/firefox-1440-cli-details.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1440-cli-details.png",
+      "sha256": "bc248e37bb143c65b1c2fce34cf2a9392b26e94243f373ae2cf19b2369c8cf39"
+    },
+    "walkthrough/firefox-1440-cli.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1440-cli.png",
+      "sha256": "dd05987d7895d09801e495fb0e820b74de19cd11119779dbd12ea74d59810edf"
+    },
+    "walkthrough/firefox-1440-component-level.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1440-component-level.png",
+      "sha256": "3f00dbeb5d9307856a7edbd7174393167c721a0932339094b6d60fe4ff8dcb47"
+    },
+    "walkthrough/firefox-1440-container-level.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1440-container-level.png",
+      "sha256": "d7885ee8716c6d8d25d53b641dbd098d4b9062179cc8311731a534d27e416347"
+    },
+    "walkthrough/firefox-1440-context-level.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1440-context-level.png",
+      "sha256": "83fd20b64d888f8a3e64e48cb56f73e8e7b037a0a099f46bc19884e6bcd5cc8a"
+    },
+    "walkthrough/firefox-1440-deployment-perspective.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1440-deployment-perspective.png",
+      "sha256": "57f66159c7536c909969017a7d8c0e72278d282a0c985fb241589c82a8b22f88"
+    },
+    "walkthrough/firefox-1440-diagram.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1440-diagram.png",
+      "sha256": "6401fe28c6d5affc76f19acf7e7144ed1c1234084820c9418c483baeb02e5502"
+    },
+    "walkthrough/firefox-1440-explorer.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1440-explorer.png",
+      "sha256": "ad36a6eb166e0a3559ff06d3006990bd8a16bed83d7679da0d185688cb8f2929"
+    },
+    "walkthrough/firefox-1440-maintainer-details.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1440-maintainer-details.png",
+      "sha256": "515c747b30a6ffde8927dd598152d2499e46c63a811cd7379e37be295f8b3c0a"
+    },
+    "walkthrough/firefox-1440-maintainer.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1440-maintainer.png",
+      "sha256": "b66aee5979213d6035235d5a640133f89a8db726c95b2eae78b212f740effc19"
+    },
+    "walkthrough/firefox-1440-missing-code.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1440-missing-code.png",
+      "sha256": "8f6dcf53e9e266ac1718af8e4ef028261fbe0efefd53632381c0bfcc06aec6d9"
+    },
+    "walkthrough/firefox-1440-returned.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1440-returned.png",
+      "sha256": "b1b809e30b59fba83b2953096255ab605f3d1abfdaba273915ad7b0f1a2cfe0d"
+    },
+    "walkthrough/firefox-1440-runtime-perspective.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1440-runtime-perspective.png",
+      "sha256": "84917cbf2f5b52d6f37b07305b15b1af18ff478498b7865e8001a61d9349ccec"
+    },
+    "walkthrough/firefox-1440-unbound.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1440-unbound.png",
+      "sha256": "6efef246124943b6c47eceacbd0c495361a76ff79641033dc0dfeac34cf10b5b"
+    },
+    "walkthrough/firefox-1920-cli-details.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1920-cli-details.png",
+      "sha256": "ec23cbd6ec1e50fc6e0961405e049994a06a17e02f3f6a1950ac16937a2ab1ff"
+    },
+    "walkthrough/firefox-1920-cli.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1920-cli.png",
+      "sha256": "3914d0cc9de1e462d59f5cdf1ecf6643d27d03d45ab2f1f43c0e4e2617c928fb"
+    },
+    "walkthrough/firefox-1920-component-level.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1920-component-level.png",
+      "sha256": "c9e7481ce7a4145f8a62b6cab3ac01903f52fcb421531a68cc1fc31f9f257f8d"
+    },
+    "walkthrough/firefox-1920-container-level.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1920-container-level.png",
+      "sha256": "0f154aa29a57644f8772659677e3ffcf4709c5cfc3f8691ed49587e579a78128"
+    },
+    "walkthrough/firefox-1920-context-level.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1920-context-level.png",
+      "sha256": "39f981943bc1e02af5c77b51a5b0255b9a631bfee71f42da8b6a0675b76c8f34"
+    },
+    "walkthrough/firefox-1920-deployment-perspective.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1920-deployment-perspective.png",
+      "sha256": "d49ad51301afe7005cfe22697f1e890b26aa844194a1defe19a2138f2cab8a19"
+    },
+    "walkthrough/firefox-1920-diagram.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1920-diagram.png",
+      "sha256": "7dd3ecc50970d9a03eccd00dcace6ddbffa1a293a6ea7273718c25a945e1ee92"
+    },
+    "walkthrough/firefox-1920-explorer.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1920-explorer.png",
+      "sha256": "6ab5dc3cd117fbee5337ea3993b7af2e9300062054a644da238fcc900b175289"
+    },
+    "walkthrough/firefox-1920-maintainer-details.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1920-maintainer-details.png",
+      "sha256": "520602cea5b9acf47bfccf382c5989a67f3603f210efc36081c260bf63505ebd"
+    },
+    "walkthrough/firefox-1920-maintainer.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1920-maintainer.png",
+      "sha256": "68cbee2e78602634d8ef5774dd4e4677435a245dd6c3ff7fbd1dff028d9621c6"
+    },
+    "walkthrough/firefox-1920-missing-code.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1920-missing-code.png",
+      "sha256": "6020b616bb865d489b94a2e5e9a4e26f9c0cc35355a64ba5ad6c260df1d1aabd"
+    },
+    "walkthrough/firefox-1920-returned.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1920-returned.png",
+      "sha256": "41f232510d189257ae919047af6728b03467f9a368600b0b2e952eae662662b6"
+    },
+    "walkthrough/firefox-1920-runtime-perspective.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1920-runtime-perspective.png",
+      "sha256": "5b073d6d7bcec60c1c04187bdfffd94622b2ec399af8997420e94900f7da3aae"
+    },
+    "walkthrough/firefox-1920-unbound.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/evidence-final-camera/firefox-1920-unbound.png",
+      "sha256": "50d80c4f6e4678b878226a7a13cb41763df3621fe951a35c5e56a5d321033e9e"
+    },
+    "usability/1440-dark.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/ux-check-db16/1440-dark.png",
+      "sha256": "04800e06be75ee506ccffa98d3fae11abf7e87ff4229020174d897abbe341b1a"
+    },
+    "usability/1440-map-space.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/ux-check-db16/1440-map-space.png",
+      "sha256": "e399a3e1619939390c4cb792a6abd9ac939f41ec588023b7d3a5ad43388e7a2b"
+    },
+    "usability/1440-overview.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/ux-check-db16/1440-overview.png",
+      "sha256": "a5ddf6f4ad50491bdf86d6d52de2d87be7ec9a4f713caeae1e74e6eb22621c63"
+    },
+    "usability/1440-sections.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/ux-check-db16/1440-sections.png",
+      "sha256": "4a5d7fca1d23656a65bdaf279518867e6c23a4f03cf4f4ff390b4bdad6fba22e"
+    },
+    "usability/1440-selected.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/ux-check-db16/1440-selected.png",
+      "sha256": "79ef47eabdb6dc9d342ea8e15171cee82db982a15dae175179b3b05968e9c482"
+    },
+    "usability/1920-map-space.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/ux-check-db16/1920-map-space.png",
+      "sha256": "6d49b5abcaf9fca0a309930dc0b458fd7acc146da7c88ce3a814c560732c4976"
+    },
+    "usability/1920-overview.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/ux-check-db16/1920-overview.png",
+      "sha256": "5b9bd3d80c55e79a310a9ff983b0afd4ada92b4450800c2bb69c49a22640aea3"
+    },
+    "usability/1920-sections.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/ux-check-db16/1920-sections.png",
+      "sha256": "eab6e8b72bcc282d8a06c1ab600bc65a73cefc65d1d6311b2d336f979e00682a"
+    },
+    "usability/1920-selected.png": {
+      "path": "/home/juan/.cache/arcshape-176-preview/ux-check-db16/1920-selected.png",
+      "sha256": "db700a35cbb5c4ee54333536c27c03b4d0d9d2619db028dcf21910effb7fef9c"
+    }
+  },
+  "outcomes": {
+    "chromium": "10 passed (38.9s)",
+    "firefox": "10 passed (47.8s)",
+    "broader_regression": "38 passed in 4 files (362.50s)"
+  },
+  "original_diagrams": {
+    "baseline": "00937e2b7a1417c7c0140da48358bc6c1da50aa6",
+    "files": 60,
+    "changed": []
+  },
+  "cache": "/home/juan/.cache/arcshape-176-preview",
+  "publication": "not authorized",
+  "owner_acceptance": "pending recheck",
+  "timing_qualification": "not supplied by these functional checks",
+  "independent_review": {
+    "runtime": "db16e1c7f511349867d0934d4ca282790e23ec1d",
+    "final_tests": "55c56ee9cbf519abf0deabef4c9fea5b5d01ba52",
+    "disposition": "ready; final clean broad rerun 38/38 passed",
+    "combined_source_test_diff_sha256": "2790dfeeab922bd8d8ae976a7d7e62a2c232b6ec4cf0dfdf288d062311428dcf"
+  },
+  "commands": {
+    "build": "GITHUB_ACTIONS=true node packages/cli/src/bin/arcshape.mjs site build --format interactive --source-ref HEAD --out /home/juan/.cache/arcshape-176-preview/site-ux-final-camera",
+    "resolved_HEAD": "db16e1c7f511349867d0934d4ca282790e23ec1d",
+    "browser": "ARCSHAPE_PREVIEW_SITE=/home/juan/.cache/arcshape-176-preview/site-ux-final-camera ARCSHAPE_PREVIEW_EVIDENCE=/home/juan/.cache/arcshape-176-preview/evidence-final-camera playwright test e2e/diagram-entity-walkthrough.playwright.mjs --browser=<chromium|firefox> --reporter=list",
+    "local_library_path": "LD_LIBRARY_PATH=/home/juan/.cache/arcshape-browser-libs/extracted/usr/lib/x86_64-linux-gnu"
+  },
+  "live_native_consumers": {
+    "consumers": 2,
+    "current": 4,
+    "stale": 0,
+    "unscoped_negative_fixture": "intentionally retained missing ADR target; not a global verification pass",
+    "captured_build": "earlier as-of observation retained; refreshed pins are a later documentation edit"
+  },
+  "verification_test_source": "55c56ee9cbf519abf0deabef4c9fea5b5d01ba52",
+  "logs": {
+    "anchor-fix-regressions.log": "410328f459fac5361c387f43614cb3590a0f61554b5c816fa36c509b0c8f42a5",
+    "architecture-validation.log": "ae00b3af770a9267d3af88a7827cb137e23ba8ebeb924f5b4b8fed6f763aca18",
+    "build.log": "948c2612259aed126107b3b02ed77a6613a5b19ffeebc75117dbd01c95b8aa86",
+    "chromium-initial-dark-race.log": "556e17498b0c3939de03f203525e6296e777dce4b9320526d2385ca3261dc6f5",
+    "chromium.log": "7e4d61bf2c4a9af437d5c5bde2175daaa4ff1279e26930a6aba21961b7f354a0",
+    "final-regressions.log": "19ca3cbba58d1a85662e016a572a36764395b8f7a635db3cf9741b6c53cde04c",
+    "firefox.log": "254c170a94807af52d0ea8a4ecaf5f90dadb29cc0bf607a43b0a3ffcfaa17729",
+    "first-proper-environment-regressions.log": "f83bb8a7fec79563b7dfd25c760cb1368d9f480231e9c191e6e8810da559a7c9",
+    "focused-fcore.log": "5ec2f29aed8069560f6d04beef1370e3fd46e56c101c2e03e3ca20bd6c39fbd2",
+    "focused-mobile.log": "36d5e8c980778690bda5036360529b6054949de94c07a822437e63a972cac2b7",
+    "format.log": "c8915d3f4623d01f8175f542a978ae386b8ecd1706f286aaea5710bdd14d209a",
+    "initial-regressions.log": "6a5bb7299e112b5e9d4fa88bb3b4638690251d340b12e323da0630848975a118",
+    "initial-repository-native-citations.log": "de5451355d8acf2f8f5c689c41b65ae48ef47998b1da0f45dd629fefcc90914f",
+    "lint.log": "ce9348c21c49ae8b4dc1e1e5a81ac0d268be95a9583e08eb287ba972f0aa8a1f",
+    "live-native-citations.log": "05da44b89ba25b475ffa6e8d5fb2f1fe4f6b5de42ae05eefa3ccfaa7afb51eaf",
+    "openspec-citations.log": "268bb8510a6a8e9591875314b57a406d62aba6907dd5229202ef24b0b9614622",
+    "openspec.log": "8babe958bc1069ffd3f1a81b724e1a21e43f08b548862a6d7875a1948e4a4d7a",
+    "typecheck.log": "8fa1cf5506304e8abac55868e7f1a136c9b1dde57a3981a382da4c21ea129a6f"
+  },
+  "representative_captures": {
+    "components.png": "2880543864bf245cb5bcd1078ca0a923e7d67aa9d526d7cd3faa38dcceecab01",
+    "containers.png": "23dd1073745123c57192f40e1f2fb12f67fa0879bbad0e915f4849298f61bfaf",
+    "context.png": "f09f91c9f6b28a69b35c9f9b4754d29d15406866fc7ee654167d454b92e5c364",
+    "dark.png": "04800e06be75ee506ccffa98d3fae11abf7e87ff4229020174d897abbe341b1a",
+    "deployment.png": "e48963a4c74dae5b6c32dedc4ebbdfb6bd3fdb016ed2f3939c7aded40232ee0b",
+    "more-map-space.png": "e399a3e1619939390c4cb792a6abd9ac939f41ec588023b7d3a5ad43388e7a2b",
+    "overview.png": "a5ddf6f4ad50491bdf86d6d52de2d87be7ec9a4f713caeae1e74e6eb22621c63",
+    "sections.png": "4a5d7fca1d23656a65bdaf279518867e6c23a4f03cf4f4ff390b4bdad6fba22e",
+    "selected.png": "79ef47eabdb6dc9d342ea8e15171cee82db982a15dae175179b3b05968e9c482"
+  }
+}

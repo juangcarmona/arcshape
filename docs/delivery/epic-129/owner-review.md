@@ -55,17 +55,23 @@ Follow the actual path from an authored Markdown change to an inspected architec
 
 The owner supplies these outcomes after using the concrete build. Leave unperformed steps unrun; do not infer acceptance from a screenshot or automated test. Repeat an affected route after correcting a material gap.
 
-| Record                                 | Current value                              |
-| -------------------------------------- | ------------------------------------------ |
-| Walkthrough candidate/build            | Not reviewed                               |
-| Visual feedback                        | Positive; owner explicitly says unfinished |
-| Orientation outcome                    | Unrun                                      |
-| Technical-trace outcome                | Unrun                                      |
-| Documentation/navigation gaps          | Awaiting owner review                      |
-| Corrections and affected-route recheck | Unrun                                      |
-| Accepted review policy                 | Draft proposal only; baseline unchanged    |
+| Record                                 | Current value                                                                      |
+| -------------------------------------- | ---------------------------------------------------------------------------------- |
+| Walkthrough candidate/build            | Earlier port8865 preview tried; final C4/usability candidate pending owner recheck |
+| Visual feedback                        | Positive direction; significant usability gaps reported                            |
+| Orientation outcome                    | Owner found actions, section counts and map movement confusing                     |
+| Technical-trace outcome                | Unrun                                                                              |
+| Documentation/navigation gaps          | Clear actions, stable map and use of space requested; corrections pending recheck  |
+| Corrections and affected-route recheck | Unrun                                                                              |
+| Accepted review policy                 | Draft proposal only; baseline unchanged                                            |
 
 Retain concise findings and build identity here. No recordings or participant data are needed. Performance qualification, platform checks and stable publication remain separate.
+
+## Usability follow-up — 2026-12-18
+
+The owner tried the earlier port8865 preview and reported unclear numeric section/count tiles, empty side space, hard-to-discover actions and excessive map movement. The response preserves arc42 as the entry, adds declared C4 navigation and improves stable inspection, named filters, explicit view entry and detail-on-demand. [Candidate captures](evidence/c4-usability-db16e1c/README.md) identify the exact source and browser checks. These are implementation observations; they do not supply a successful owner recheck or stable-publication acceptance.
+
+The two affected native pins below were deliberately regenerated after reviewing the changed application ownership and runtime-view profile. Verification itself did not refresh them.
 
 ## Pinned architecture sources
 
@@ -73,11 +79,11 @@ These links pin the exact architecture records used to prepare the technical rou
 
 <!-- prettier-ignore -->
 [Architecture query interface](<../../architecture/05-building-block-view/BLK-QUERIES.md>)
-<!-- arcshape:cite id="BLK-QUERIES" hash="sha256-v1:7cdb783a9373be6cb3864f90625094b21507e65e9f39bdcc5f572eaf43f0ce4e" -->
+<!-- arcshape:cite id="BLK-QUERIES" hash="sha256-v1:77226fd778f70f68402efd8a6811d78590b04452d7cbc55149e4449a4b069819" -->
 
 <!-- prettier-ignore -->
 [Bounded architecture query path](<../../architecture/06-runtime-view/VIEW-QUERY-RUNTIME.md>)
-<!-- arcshape:cite id="VIEW-QUERY-RUNTIME" hash="sha256-v1:12e9d64607967ef4df7c5bc8f9313575f606fea35ff5d78ea6dff2e28d90d3d0" -->
+<!-- arcshape:cite id="VIEW-QUERY-RUNTIME" hash="sha256-v1:0af0b93db5d073395ae73408c26695f35ab95a4b6a47b42cb37a90b64a8252ad" -->
 
 <!-- prettier-ignore -->
 [Architecture evidence can drift after review](<../../architecture/11-risks-and-technical-debt/RISK-SOURCE-DRIFT.md>)

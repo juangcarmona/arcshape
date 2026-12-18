@@ -1,0 +1,39 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-c4-navigation/arcshape
+
+ ↓ tests/architecture-publication.test.mjs > architecture publication projection > maps snapshot units to normalized UTF-16 ranges in the shared no-script fallback
+ ↓ tests/architecture-publication.test.mjs > architecture publication projection > loads normalized snapshot ranges in 'Chromium' and rejects missing local ranges without folder requests
+ ↓ tests/architecture-publication.test.mjs > architecture publication projection > loads normalized snapshot ranges in 'Firefox' and rejects missing local ranges without folder requests
+ ↓ tests/architecture-publication.test.mjs > architecture publication projection > projects only shared-inventory architecture units in the selected graph
+ ↓ tests/architecture-publication.test.mjs > architecture publication projection > keeps graph identity, separate citation and navigation states, and no source bodies in metadata
+ ↓ tests/architecture-publication.test.mjs > architecture publication projection > orders canonical metadata deterministically and safely encodes executable unit resources
+ ↓ tests/architecture-publication.test.mjs > architecture publication projection > uses unique allowlisted resource paths for every publication unit
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > loads only the sections declared by the shared project profile
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > reports narrative sections even when the graph has no typed artifacts
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > keeps legacy diagrams readable and hostile Markdown inert across publication routes
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > publishes encoded repository source links for artifact details in both build modes
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > records explicit body-free ProductShape observations and exact consumer pins
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > keeps explicit ProductShape requests disabled without permission and exposes stale pins
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > renders as-of citation and provider observations without changing authority
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > renders checked-state boundaries across public ProductShape and native observations
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > retries provider-time source races after observations and preserves prior publication on recurrence
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > builds graph and bodies from the selected implicit custom reader root
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > retries one changed-source publication and preserves the prior snapshot after a second race
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > restores an owned publication when staged directory replacement fails
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > preserves an owned snapshot when its staged write fails
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > keeps a selected node visible through the tall desktop overview
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > keeps camera movement independent from the rendered Explorer scope
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > keeps rendered neighborhoods within the node and relationship caps
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > routes a compact authored path around an unrelated architecture card
+ ✓ tests/architecture-publication.test.mjs > generated publication contract > keeps a synthetic long-title selection and its lifecycle reachable on mobile at enlarged text 9068ms
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > keeps authored architecture view membership exact across filters, caps and route history
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > keeps authored presentation modes and relationship perspectives on the declared members
+ ↓ tests/architecture-publication.test.mjs > generated publication contract > caps authored connection perspectives at 300 with exact tuple accounting
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 29 skipped (30)
+   Start at  20:15:25
+   Duration  10.76s (transform 594ms, setup 0ms, import 1.48s, tests 9.07s, environment 0ms)
+
