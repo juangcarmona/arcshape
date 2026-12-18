@@ -2019,6 +2019,128 @@ describe("generated publication contract", () => {
     expect(await readFile(output)).toEqual(previousOutput);
   }, 120_000);
 
+  it("restores an owned publication when staged directory replacement fails", async () => {
+    const root = await createCanonicalTempDirectory(
+      "arcshape-139-publication-rollback-",
+    );
+    tempRoots.push(root);
+    await writeReaderFixture(root, "docs/architecture", "Rollback fixture");
+    const output = join(root, "published-folder");
+    buildSite(root, ["--format", "interactive", "--out", output]);
+
+    const sibling = join(root, "adopter-owned.txt");
+    const siblingBytes = Buffer.from(
+      "keep this unrelated file byte-for-byte\n",
+    );
+    await writeFile(sibling, siblingBytes);
+    const readTreeInventory = async (directory) => {
+      const files = new Map();
+      const visit = async (current, prefix = "") => {
+        for (const entry of await readdir(current, { withFileTypes: true })) {
+          const path = join(current, entry.name);
+          const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
+          if (entry.isDirectory()) await visit(path, relativePath);
+          else if (entry.isFile())
+            files.set(relativePath, await readFile(path));
+          else throw new Error(`Unexpected authored fixture entry: ${path}`);
+        }
+      };
+      await visit(directory);
+      return files;
+    };
+    const previousPublication = await readTreeInventory(output);
+    const authoredTree = await readTreeInventory(
+      join(root, "docs/architecture"),
+    );
+    const trace = join(root, "rollback-fault-trace.txt");
+    const shim = join(root, "rollback-fault.mjs");
+    await writeFile(
+      shim,
+      [
+        'import fs from "node:fs";',
+        'import { appendFileSync } from "node:fs";',
+        'import { syncBuiltinESMExports } from "node:module";',
+        'import { basename } from "node:path";',
+        `const output = ${JSON.stringify(output)};`,
+        `const trace = ${JSON.stringify(trace)};`,
+        "const originalRename = fs.promises.rename;",
+        "let priorMoved = false;",
+        "fs.promises.rename = async function (from, to, ...args) {",
+        "  const source = String(from);",
+        "  const destination = String(to);",
+        "  if (priorMoved && basename(source) === 'candidate' && destination === output) {",
+        "    appendFileSync(trace, 'candidate-rename-failed\\n');",
+        "    throw Object.assign(new Error('synthetic staged candidate rename failure'), { code: 'EIO' });",
+        "  }",
+        "  const result = await originalRename.call(fs.promises, from, to, ...args);",
+        "  if (source === output && basename(destination) === 'previous') {",
+        "    priorMoved = true;",
+        "    appendFileSync(trace, 'previous-moved\\n');",
+        "  } else if (priorMoved && basename(source) === 'previous' && destination === output) {",
+        "    priorMoved = false;",
+        "    appendFileSync(trace, 'previous-restored\\n');",
+        "  }",
+        "  return result;",
+        "};",
+        "syncBuiltinESMExports();",
+        "",
+      ].join("\n"),
+    );
+
+    const result = spawnSync(
+      process.execPath,
+      [
+        join(repository, "packages/cli/src/bin/arcshape.mjs"),
+        "site",
+        "build",
+        "--docs",
+        "docs/architecture",
+        "--format",
+        "interactive",
+        "--out",
+        output,
+        "--diagram-engine",
+        "mermaid",
+      ],
+      {
+        cwd: root,
+        env: {
+          ...process.env,
+          GITHUB_ACTIONS: "true",
+          PUPPETEER_SKIP_DOWNLOAD: "true",
+          NODE_OPTIONS: [
+            process.env.NODE_OPTIONS,
+            `--import=${pathToFileURL(shim).href}`,
+          ]
+            .filter(Boolean)
+            .join(" "),
+        },
+        encoding: "utf8",
+        timeout: 120_000,
+      },
+    );
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(
+      "synthetic staged candidate rename failure",
+    );
+    expect((await readFile(trace, "utf8")).trim().split("\n")).toEqual([
+      "previous-moved",
+      "candidate-rename-failed",
+      "previous-restored",
+    ]);
+    expect(await readTreeInventory(output)).toEqual(previousPublication);
+    expect(await readFile(sibling)).toEqual(siblingBytes);
+    expect(await readTreeInventory(join(root, "docs/architecture"))).toEqual(
+      authoredTree,
+    );
+    expect(
+      (await readdir(root)).filter((name) =>
+        name.startsWith(".arcshape-publish-"),
+      ),
+    ).toEqual([]);
+  }, 120_000);
+
   // Each browser gets a fresh fixture and independent bounded case. Across
   // both serial cases, all eight rendered journeys and their checks still run.
   it.sequential.each(["chromium", "firefox"])(
