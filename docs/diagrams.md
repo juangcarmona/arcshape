@@ -135,6 +135,23 @@ Component pilot does not introduce a Deployment diagram.
 
 ### Navigate the architecture
 
+A canonical record is an addressable source of architectural knowledge. Its ID
+keeps an element stable across views, references and revisions; it does not make
+that record a useful standalone chapter. Let arc42 explain the design and use
+purpose-led views to answer particular questions. Structural source definitions
+remain available under **Architecture elements** and through the selected figure.
+
+Write a summary that explains the element's role rather than repeating its name.
+Keep structured facts in frontmatter and use the body for rationale, boundaries,
+failure cases, alternatives and useful links where they matter. A precise atomic
+constraint may be short; empty headings and paragraphs copied from metadata do
+not improve it. Granularity serves retrieval and traceability, not page count.
+
+The inspector exposes responsibility, contract, interaction or boundary directly
+from canonical metadata. Reading the deeper source remains explicit and cached.
+Interfaces link to their providers; connections link to their endpoints. Related
+targets appear once while their authored roles and provenance remain available.
+
 **Documentation** is the arc42 entry, with a collapsible section tree and the
 same documents, embedded figures and source definitions. Expanding a section
 is independent of navigating to it. Direct source links reveal their section

@@ -949,8 +949,10 @@ for (const width of [1440, 390]) {
       const { figure, panel, selector } = inspection(page);
       await selector.selectOption(selectedEntity);
       const responsibility = panel.locator(".native-entity-responsibility");
-      await expect(responsibility.locator("p")).not.toBeVisible();
+      await expect(responsibility.locator("p")).toBeVisible();
       const selectedBodies = bodies.length;
+      await responsibility.getByText("Responsibility", { exact: true }).click();
+      await expect(responsibility.locator("p")).not.toBeVisible();
       await responsibility.getByText("Responsibility", { exact: true }).click();
       await expect(responsibility.locator("p")).toContainText(
         "Selects graph metadata",

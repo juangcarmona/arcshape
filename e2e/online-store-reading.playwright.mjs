@@ -101,6 +101,12 @@ for (const width of [1440, 1920])
       await expect(
         figure.locator(".native-entity-responsibility"),
       ).toContainText("HTTPS POST");
+      await expect(
+        figure.getByRole("link", { name: "Web storefront", exact: true }),
+      ).toBeVisible();
+      await expect(
+        figure.getByRole("link", { name: "Order service", exact: true }),
+      ).toBeVisible();
       expect(sourceBodies).toEqual([]);
       await selector.selectOption("arcshape:BLK-ORDERS");
       await expect(
@@ -108,7 +114,7 @@ for (const width of [1440, 1920])
       ).toHaveAttribute("open", "");
       await expect(
         figure.locator(".native-entity-responsibility"),
-      ).toContainText("pending-payment");
+      ).toContainText("Record orders pending payment");
       expect(sourceBodies).toEqual([]);
       await figure
         .getByRole("button", { name: "Read definition", exact: true })
@@ -163,6 +169,9 @@ for (const width of [1440, 1920])
       await expect(
         figure.locator(".native-entity-responsibility"),
       ).toContainText("Idempotency-Key");
+      await expect(
+        figure.getByRole("link", { name: "Order service", exact: true }),
+      ).toBeVisible();
       expect(sourceBodies.length).toBe(requestedBeforeContract);
       await figure
         .getByRole("button", { name: "Read definition", exact: true })

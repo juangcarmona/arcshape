@@ -169,7 +169,20 @@ export function projectUmlComponentView(view, graph) {
       });
       entity.interfacesAndConnections = entity.relations.flatMap((relation) => {
         const target = nodes.get(relation.to);
-        return target && ["interface", "connection"].includes(target.type)
+        const endpoint =
+          entity.type === "connection" &&
+          ["source", "destination"].includes(relation.relation);
+        const provider =
+          entity.type === "interface" &&
+          ["owner", "implements-interfaces"].includes(relation.relation);
+        const structuralTarget =
+          target &&
+          ["building-block", "participant", "infrastructure-node"].includes(
+            target.type,
+          );
+        return target &&
+          (["interface", "connection"].includes(target.type) ||
+            ((endpoint || provider) && structuralTarget))
           ? [
               {
                 ...relation,

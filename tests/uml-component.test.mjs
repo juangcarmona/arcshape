@@ -180,6 +180,22 @@ describe("canonical UML component projection", () => {
       "implements-interfaces",
     ]);
     expect(
+      projection.entities[q("IF-ARCH-QUERIES")].interfacesAndConnections.map(
+        (item) => item.id,
+      ),
+    ).toContain(q("BLK-QUERIES"));
+    expect(
+      projection.entities[q("CONN-CLI-QUERY")].interfacesAndConnections.map(
+        (item) => item.id,
+      ),
+    ).toEqual(
+      expect.arrayContaining([
+        q("BLK-CLI"),
+        q("BLK-QUERIES"),
+        q("IF-ARCH-QUERIES"),
+      ]),
+    );
+    expect(
       projection.entities[q("BLK-QUERIES")].knowledge.map((k) => k.id),
     ).toContain(q("QSC-SELECTED-ARCHITECTURE"));
     expect(
