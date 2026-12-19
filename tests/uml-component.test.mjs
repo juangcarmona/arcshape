@@ -313,6 +313,42 @@ describe("notation compatibility", () => {
 });
 
 describe("geometry and SVG", () => {
+  it("routes repeated usages to distinct points on the interface circle", async () => {
+    const notation = notationFor(fixture());
+    const usage = notation.connectors.find((edge) => edge.kind === "usage");
+    notation.connectors.push({ ...usage, id: usage.id + "-second" });
+    const geometry = await layoutComponentView(notation);
+    const routes = [usage.id, usage.id + "-second"].map(
+      (id) => geometry.edges.find((edge) => edge.id === id).points,
+    );
+    expect(routes[0][0]).not.toEqual(routes[1][0]);
+    expect(routes[0].at(-1)).not.toEqual(routes[1].at(-1));
+    const target = geometry.nodes.find((node) => node.id === usage.to);
+    const glyph = notation.elements.find((node) => node.id === usage.to).glyph;
+    for (const route of routes) {
+      const end = route.at(-1);
+      expect(
+        Math.hypot(end.x - target.x - glyph.cx, end.y - target.y - glyph.cy),
+      ).toBeCloseTo(glyph.radius, 2);
+    }
+  });
+  it("separates geometric fan-in and fan-out attachments", async () => {
+    const notation = notationFor(fixture());
+    const usage = notation.connectors.find((edge) => edge.kind === "usage");
+    const api = notation.elements.find((node) => node.id === usage.to);
+    const secondApi = api.id + "-second";
+    notation.elements.push({ ...api, id: secondApi });
+    notation.connectors.push(
+      { ...usage, id: usage.id + "-fan-in", from: q("C") },
+      { ...usage, id: usage.id + "-fan-out", to: secondApi },
+    );
+    const geometry = await layoutComponentView(notation);
+    const route = (id) => geometry.edges.find((edge) => edge.id === id).points;
+    expect(route(usage.id).at(-1)).not.toEqual(
+      route(usage.id + "-fan-in").at(-1),
+    );
+    expect(route(usage.id)[0]).not.toEqual(route(usage.id + "-fan-out")[0]);
+  });
   it("replays identical normalized geometry in independent ELK processes", async () => {
     const notation = notationFor(fixture());
     const layoutModule = new URL(

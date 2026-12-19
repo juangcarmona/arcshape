@@ -634,6 +634,7 @@ test("shows authored relationships by default and opens a declared view explicit
     .toBeGreaterThan(0);
   await expect(page).toHaveURL(/source=all/);
   await page.reload();
+  await openDisplayOptions(page);
   await expect(source).toHaveValue("all");
   await expect
     .poll(() => page.locator('.explorer-edge[data-authored="false"]').count())

@@ -50,6 +50,13 @@ export async function layoutComponentView(
   const specs = new Map(
     notation.elements.map((element) => [element.id, element]),
   );
+  const attachments = new Map();
+  const circleTargets = new Map();
+  const attach = (node, id, anchor) => {
+    const key = `${node.id}:${anchor.side}`;
+    if (!attachments.has(key)) attachments.set(key, []);
+    attachments.get(key).push({ node, id, anchor });
+  };
   for (const connector of notation.connectors) {
     const source = nodes.get(connector.from),
       target = nodes.get(connector.to);
@@ -73,19 +80,46 @@ export async function layoutComponentView(
           : specs.get(target.id).anchors.in,
       ],
     ])
-      node.ports.push({
-        id,
-        x: anchor.x,
-        y: anchor.y,
-        width: 0,
-        height: 0,
-        layoutOptions: { "elk.port.side": anchor.side },
-      });
+      attach(node, id, anchor);
     input.edges.push({
       id: connector.id,
       sources: [sourcePort],
       targets: [targetPort],
     });
+  }
+  // Distinct geometric attachments keep independently selectable connectors
+  // from sharing their first or last segment. These are not UML ports.
+  for (const group of attachments.values()) {
+    group.sort((a, b) => a.id.localeCompare(b.id, "en"));
+    for (const [index, { node, id, anchor }] of group.entries()) {
+      let { x, y } = anchor;
+      if (group.length > 1) {
+        const fraction = index / (group.length - 1);
+        const glyph = specs.get(node.id).glyph;
+        if (glyph.kind === "provided-interface" && anchor.side === "NORTH") {
+          const dx = (fraction * 2 - 1) * glyph.radius * 0.7;
+          x = glyph.cx + dx;
+          y = glyph.cy - Math.sqrt(glyph.radius ** 2 - dx ** 2);
+        } else if (anchor.side === "WEST" || anchor.side === "EAST") {
+          y = node.height * (0.18 + 0.64 * fraction);
+        } else {
+          x = node.width * (0.18 + 0.64 * fraction);
+        }
+      }
+      node.ports.push({
+        id,
+        x,
+        y,
+        width: 0,
+        height: 0,
+        layoutOptions: { "elk.port.side": anchor.side },
+      });
+      if (
+        specs.get(node.id).glyph.kind === "provided-interface" &&
+        anchor.side === "NORTH"
+      )
+        circleTargets.set(id, { nodeId: node.id, x, y });
+    }
   }
   const key = createHash("sha256")
     .update(
@@ -100,6 +134,10 @@ export async function layoutComponentView(
     .digest("hex");
   if (cache.has(key)) return cache.get(key);
   const pending = elk.layout(input).then((result) => {
+    const positioned = new Map(result.children.map((node) => [node.id, node]));
+    const targets = new Map(
+      input.edges.map((edge) => [edge.id, circleTargets.get(edge.targets[0])]),
+    );
     const geometry = {
       width: rounded(result.width),
       height: rounded(result.height),
@@ -114,13 +152,20 @@ export async function layoutComponentView(
         if (edge.sections?.length !== 1)
           throw new Error(`Unsupported ELK route for ${edge.id}`);
         const section = edge.sections[0];
+        const circle = targets.get(edge.id);
+        // ELK snaps north ports to the bounding rectangle. Extend the final
+        // segment to the actual circumference of the interface glyph.
+        const end = circle
+          ? {
+              x: positioned.get(circle.nodeId).x + circle.x,
+              y: positioned.get(circle.nodeId).y + circle.y,
+            }
+          : section.endPoint;
         return {
           id: edge.id,
-          points: [
-            section.startPoint,
-            ...(section.bendPoints || []),
-            section.endPoint,
-          ].map(point),
+          points: [section.startPoint, ...(section.bendPoints || []), end].map(
+            point,
+          ),
         };
       }),
     };

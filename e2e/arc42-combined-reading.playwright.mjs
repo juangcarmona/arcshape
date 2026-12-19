@@ -528,6 +528,7 @@ test("script-free publication retains readable Component notation", async ({
     await expect(diagram.locator('[data-uml-role="component"]')).toHaveCount(6);
     await expect(diagram.locator('[data-uml-role="interface"]')).toHaveCount(1);
     await expect(diagram.locator('[tabindex], [role="button"]')).toHaveCount(0);
+    await expect(diagram.locator(".uml-canvas")).toHaveCSS("cursor", "auto");
     await expect(page.getByRole("button")).toHaveCount(0);
     await diagram.scrollIntoViewIfNeeded();
     await capture(page, `formal-${browserName}-1440-no-script`);
@@ -1172,6 +1173,24 @@ test("intermediate-width Component reading keeps the stacked inspector unobscure
     const inspector = await panel.boundingBox();
     expect(drawing.y + drawing.height).toBeLessThanOrEqual(inspector.y + 1);
     await expect(panel).toHaveCSS("border-left-width", "0px");
+    for (const width of [810, 860]) {
+      await figure.evaluate((element, width) => {
+        element.style.width = `${width}px`;
+      }, width);
+      const sizes = await figure
+        .locator(".uml-label")
+        .evaluateAll((labels) =>
+          labels.map(
+            (label) =>
+              parseFloat(getComputedStyle(label).fontSize) *
+              Math.hypot(label.getScreenCTM().a, label.getScreenCTM().b),
+          ),
+        );
+      expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
+      const canvas = await figure.locator(".uml-canvas").boundingBox();
+      const details = await panel.boundingBox();
+      expect(canvas.x + canvas.width).toBeLessThanOrEqual(details.x + 1);
+    }
   } finally {
     await context.close();
   }

@@ -67,6 +67,9 @@ for (const width of [1440, 1920])
           parseFloat(getComputedStyle(s).borderTopWidth),
         ),
       ).toBeGreaterThan(0);
+      const tools = await figure.locator(".uml-controls").boundingBox();
+      const canvas = await svg.boundingBox();
+      expect(Math.abs(tools.width - canvas.width)).toBeLessThan(2);
       const fonts = await svg
         .locator(".uml-label")
         .evaluateAll((labels) =>

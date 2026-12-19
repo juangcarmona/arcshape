@@ -1,4 +1,7 @@
-import { openDisplayOptions } from "./helpers/explorer-controls.mjs";
+import {
+  closeDisplayOptions,
+  openDisplayOptions,
+} from "./helpers/explorer-controls.mjs";
 import { createHash } from "node:crypto";
 import {
   cp,
@@ -5039,7 +5042,7 @@ describe("generated publication contract", () => {
             page.getByRole("combobox", { name: "Relationships" }),
           ).toHaveCount(0);
           await playwrightExpect(
-            (await openDisplayOptions(page)).getByRole("combobox", {
+            page.getByRole("combobox", {
               name: "Labels",
             }),
           ).toHaveCount(0);
@@ -8848,6 +8851,7 @@ async function verifyExplorerInteractions(
       await page.getByRole("button", { name: "Zoom in" }).click();
       await page.getByRole("button", { name: "Zoom in" }).click();
       await page.getByRole("button", { name: "Zoom in" }).click();
+      await closeDisplayOptions(page);
       await page.getByRole("combobox", { name: "Layout" }).focus();
       let activeGraphId = null;
       for (let tab = 0; tab < 10 && !activeGraphId; tab += 1) {

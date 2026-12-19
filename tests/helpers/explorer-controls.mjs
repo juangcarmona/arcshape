@@ -5,3 +5,9 @@ export async function openDisplayOptions(page) {
     await options.locator("summary").click();
   return page;
 }
+
+export async function closeDisplayOptions(page) {
+  const options = page.locator(".explorer-display-options");
+  if (await options.evaluate((element) => element.open))
+    await options.locator("summary").click();
+}
