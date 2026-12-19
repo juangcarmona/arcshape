@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Entity page: Order service</title>
+<style>
+body{margin:0}
+a{color:#1c4fa3;text-decoration:none}a:hover{color:#123a7c;text-decoration:underline}
+</style>
+</head>
+<body>
+<div style="min-height: 960px; background: #ffffff; color: #1f2430; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 12px 32px; border-bottom: 1px solid #dfe3ea">
+<div style="display: flex; align-items: baseline; gap: 12px"><span style="font-weight: 700; font-size: 18px; color: #12161d">ArcShape</span><span style="color: #4f5560; font-size: 14px">Online store</span></div>
+<nav aria-label="Primary" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="b1-home.html" style="padding: 10px 14px; border-radius: 8px; color: #1f2430">Home</a>
+<a href="a-annotated-arc42.html" style="padding: 10px 14px; border-radius: 8px; color: #1f2430">Documents</a>
+<a href="b2-containers.html" style="padding: 10px 14px; border-radius: 8px; color: #1f2430">Views</a>
+<a href="b3-entity-order-service.html" aria-current="page" style="padding: 10px 14px; border-radius: 8px; background: #e8eef8; color: #12161d; font-weight: 600">Entities</a>
+<a href="b6-proposed-change.html" style="padding: 10px 14px; border-radius: 8px; color: #1f2430">Changes</a>
+</nav>
+</header>
+
+<div style="max-width: 1280px; padding: 20px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<nav aria-label="Breadcrumb" style="font-size: 13px; color: #4f5560"><a href="b1-home.html">Online store</a> / <a href="b2-containers.html">Containers</a> / Order service</nav>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.2; color: #12161d">Order service</h1>
+<p style="margin: 6px 0 0; max-width: 760px; font-size: 17px; color: #3b414d">Records orders pending payment, durable idempotency results and event outbox records, then dispatches pending events.</p>
+</div>
+<div style="font-size: 13px; color: #4f5560; text-align: right">Service · part of <a href="b1-home.html">Online store</a> · current<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px">BLK-ORDERS</span> · <a href="a-annotated-arc42.html">source file</a></div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 32px">
+<main style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<section aria-labelledby="ifs" style="border: 1px solid #dfe3ea; border-radius: 12px; padding: 18px 20px">
+<h2 id="ifs" style="margin: 0 0 10px; font-size: 17px; color: #12161d">Contracts</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div><div style="font-size: 12px; color: #4f5560; font-weight: 600">PROVIDES</div><b style="color: #12161d">Order API v1</b><p style="margin: 2px 0 0; font-size: 14px">POST /v1/orders with customerId, email, product IDs, quantities and an Idempotency-Key. Returns 201 with orderId and status; the same key and payload returns the original order.</p></div>
+<div><div style="font-size: 12px; color: #4f5560; font-weight: 600">USES</div>
+<div style="font-size: 14px"><b style="color: #12161d">Catalog API v1</b> to check current prices</div>
+<div style="font-size: 14px"><b style="color: #12161d">Order persistence contract</b> to commit order, idempotency result and outbox row together</div>
+<div style="font-size: 14px"><b style="color: #12161d">Event publication v1</b> to publish OrderPlaced</div></div>
+</div>
+</section>
+
+<section aria-labelledby="rels" style="display: flex; flex-direction: column; gap: 10px">
+<h2 id="rels" style="margin: 0; font-size: 17px; color: #12161d">Related, grouped by what the relation means</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="border: 1px solid #dfe3ea; border-radius: 10px; padding: 12px 14px"><div style="font-size: 12px; color: #4f5560; font-weight: 600">CALLED BY · 1</div><a href="b2-containers.html">Web storefront</a> <span style="font-size: 13px; color: #4f5560">creates order</span></div>
+<div style="border: 1px solid #dfe3ea; border-radius: 10px; padding: 12px 14px"><div style="font-size: 12px; color: #4f5560; font-weight: 600">CALLS · 3</div><a href="b2-containers.html">Catalog service</a> <span style="font-size: 13px; color: #4f5560">checks prices</span><br><a href="b5-data-ownership.html">Order database</a> <span style="font-size: 13px; color: #4f5560">commits orders</span><br><a href="b4-runtime-place-order.html">Message broker</a> <span style="font-size: 13px; color: #4f5560">publishes event</span></div>
+<div style="border: 1px solid #f0d8a8; background: #fffaf0; border-radius: 10px; padding: 12px 14px"><div style="font-size: 12px; color: #8a5a00; font-weight: 600">DECISIONS · 1 PROPOSED</div><a href="a-annotated-arc42.html">Use a transactional outbox for order events</a><p style="margin: 4px 0 0; font-size: 13px; color: #3b414d">Store each order, idempotency result and OrderPlaced row atomically, then publish with retry. Consumers must handle at-least-once delivery. Also decides for the order database, the broker and event publication.</p></div>
+<div style="border: 1px solid #dfe3ea; border-radius: 10px; padding: 12px 14px"><div style="font-size: 12px; color: #4f5560; font-weight: 600">QUALITY · 1</div><a href="a-annotated-arc42.html">Order retries preserve identity</a><p style="margin: 4px 0 0; font-size: 13px; color: #3b414d">Three identical requests within 30 s return the same orderId; one order and one logical event exist. Target, not measured.</p></div>
+<div style="border: 1px dashed #bfc6d1; border-radius: 10px; padding: 12px 14px"><div style="font-size: 12px; color: #4f5560; font-weight: 600">RISKS · NONE DECLARED</div><span style="font-size: 13px; color: #3b414d">No risk names this service. That is not evidence that it has none. Nearby: <a href="b4-runtime-place-order.html">email can repeat after uncertain provider response</a> affects Notification service.</span></div>
+<div style="border: 1px dashed #bfc6d1; border-radius: 10px; padding: 12px 14px"><div style="font-size: 12px; color: #4f5560; font-weight: 600">DEPLOYMENT · NONE DECLARED</div><span style="font-size: 13px; color: #3b414d">No environment assigns this service yet, so deployment views leave it out.</span></div>
+</div>
+</section>
+</main>
+
+<aside aria-labelledby="appears" style="flex: 1 1 300px; max-width: 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<h2 id="appears" style="margin: 0; font-size: 17px; color: #12161d">Appears in</h2>
+<a href="b2-containers.html" style="display: flex; gap: 12px; align-items: center; border: 1px solid #dfe3ea; border-radius: 10px; padding: 10px; color: #1f2430">
+<div aria-hidden="true" style="width: 88px; height: 60px; flex: none; border-radius: 6px; background: #f6f7f9; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 6px; box-sizing: border-box"><div style="background: #dfe3ea; border-radius: 2px"></div><div style="background: #ffffff"></div><div style="background: #dfe3ea; border-radius: 2px"></div><div style="background: #dfe3ea; border-radius: 2px"></div><div style="background: #1c4fa3; border-radius: 2px"></div><div style="background: #dfe3ea; border-radius: 2px"></div></div>
+<span><b style="color: #12161d">Containers</b><br><span style="font-size: 13px; color: #4f5560">C4 container · structure</span></span></a>
+<a href="b4-runtime-place-order.html" style="display: flex; gap: 12px; align-items: center; border: 1px solid #dfe3ea; border-radius: 10px; padding: 10px; color: #1f2430">
+<div aria-hidden="true" style="width: 88px; height: 60px; flex: none; border-radius: 6px; background: #f6f7f9; display: flex; justify-content: space-around; padding: 6px; box-sizing: border-box"><div style="width: 2px; background: #bfc6d1"></div><div style="width: 2px; background: #1c4fa3"></div><div style="width: 2px; background: #bfc6d1"></div><div style="width: 2px; background: #bfc6d1"></div></div>
+<span><b style="color: #12161d">Place order and notify</b><br><span style="font-size: 13px; color: #4f5560">Runtime · 9 steps · steps 1–6</span></span></a>
+<a href="b5-data-ownership.html" style="display: flex; gap: 12px; align-items: center; border: 1px solid #dfe3ea; border-radius: 10px; padding: 10px; color: #1f2430">
+<div aria-hidden="true" style="width: 88px; height: 60px; flex: none; border-radius: 6px; background: #f6f7f9; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; box-sizing: border-box"><div style="border: 1px solid #1c4fa3; border-radius: 2px"></div><div style="border: 1px solid #bfc6d1; border-radius: 2px"></div><div style="border: 1px solid #1c4fa3; border-radius: 2px"></div><div style="border: 1px solid #1c4fa3; border-radius: 2px"></div></div>
+<span><b style="color: #12161d">Data ownership</b><br><span style="font-size: 13px; color: #4f5560">Data · owns 4 entities</span></span></a>
+<h2 style="margin: 12px 0 0; font-size: 17px; color: #12161d">Documented in</h2>
+<div style="font-size: 14px"><a href="a-annotated-arc42.html">arc42 · 5 Building block view</a><br><a href="a-annotated-arc42.html">arc42 · 6 Runtime view</a><br><a href="a-annotated-arc42.html">arc42 · 9 Architecture decisions</a></div>
+<div style="border: 1px dashed #bfc6d1; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #3b414d">No components declared inside this service. Add blocks with <span style="font-family: 'JetBrains Mono', monospace">part-of: BLK-ORDERS</span> and a component view appears here.</div>
+</aside>
+</div>
+</div>
+</div>
+</body>
+</html>
