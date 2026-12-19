@@ -2412,6 +2412,9 @@ function serialize(result, format) {
   if (result.coverage?.view) {
     const view = result.coverage.view;
     lines.push(`View: ${view.id} — ${view.title}`, `  ${view.source}`);
+    lines.push(
+      `Members: ${view.declaredMemberCount} declared; ${view.unavailableMemberCount} unavailable in the selected lifecycle scope.`,
+    );
     if (view.profile)
       lines.push(
         `Purpose: ${view.profile.purpose}`,

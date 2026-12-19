@@ -690,6 +690,41 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
       expect(Buffer.byteLength(list.stdout, "utf8")).toBeLessThanOrEqual(2048);
       expect(JSON.parse(list.stdout)).toMatchObject({ hasMore: true });
 
+      for (const command of ["graph", "context"]) {
+        const selectedView = await runNpm(
+          [
+            "exec",
+            "--offline",
+            "--",
+            "arcshape",
+            command,
+            "--id",
+            "IF-RESERVE",
+            "--view",
+            "VIEW-structure",
+            "--depth",
+            "0",
+            "--format",
+            "json",
+          ],
+          { cwd: queryRepository, timeout: 30_000 },
+        );
+        expect(selectedView.exitCode, selectedView.stderr).toBe(0);
+        const focused = JSON.parse(selectedView.stdout);
+        expect(focused.coverage.view.id).toBe("arcshape:VIEW-structure");
+        expect(focused.items).toHaveLength(1);
+        expect(focused.items[0].inclusion.view).toBe("arcshape:VIEW-structure");
+        if (command === "graph")
+          expect(focused.items[0]).not.toHaveProperty("body");
+        else {
+          expect(focused.items[0].body).toContain("# Reserve a resource");
+          expect(focused.coverage.reviewComplete).toBe(false);
+        }
+        expect(Buffer.byteLength(selectedView.stdout)).toBeLessThanOrEqual(
+          16384,
+        );
+      }
+
       const decision = await runNpm(
         [
           "exec",

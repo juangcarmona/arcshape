@@ -295,6 +295,53 @@ describe("authored-view query boundaries", () => {
     expect(r.output).toBe("");
   });
 
+  it.each([
+    ["graph", false],
+    ["context", false],
+    ["graph", true],
+    ["context", true],
+  ])(
+    "paginates %s with legacy=%s and bounds its text output",
+    async (command, legacy) => {
+      const root = await fixture(legacy);
+      const args = [
+        command,
+        "--id",
+        legacy ? "IF-RESERVE" : "BLK-ORDERS",
+        "--view",
+        legacy ? "VIEW-structure" : checkout,
+        "--depth",
+        "3",
+      ];
+      const first = await query(root, [
+        ...args,
+        "--format",
+        "json",
+        "--limit",
+        "1",
+      ]);
+      expect(first.exitCode, first.error).toBe(0);
+      expect(first.data.hasMore).toBe(true);
+      const second = await query(root, [
+        ...args,
+        "--format",
+        "json",
+        "--limit",
+        "1",
+        "--cursor",
+        first.data.cursor,
+      ]);
+      expect(second.exitCode, second.error).toBe(0);
+      expect(second.data.items[0].id).not.toBe(first.data.items[0].id);
+      const text = await query(root, [...args, "--max-bytes", "1024"]);
+      expect(Buffer.byteLength(text.output || text.error)).toBeLessThanOrEqual(
+        1024,
+      );
+      if (text.exitCode === 0) expect(text.output).toContain("Members:");
+      else expect(text.output || text.error).toContain("BUDGET_TOO_SMALL");
+    },
+  );
+
   it("keeps text and the real CLI source-bound without changing repository bytes", async () => {
     const root = await fixture();
     const before = await inventory(root);
