@@ -168,7 +168,7 @@ for (const width of [1440, 1920])
         .getByRole("button", { name: "Read definition", exact: true })
         .click();
       await expect(figure.locator(".native-entity-body")).toContainText(
-        "Idempotency-Key",
+        "Response lost",
       );
       await figure
         .getByRole("link", { name: "Read document", exact: true })
