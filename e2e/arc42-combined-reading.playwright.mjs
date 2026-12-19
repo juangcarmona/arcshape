@@ -622,9 +622,15 @@ async function renderedColour(element) {
           0,
         );
     const stroke = rgb(style.stroke),
-      fill = rgb(style.fill);
-    const values = [luminance(stroke), luminance(fill)].sort((a, b) => b - a);
-    return { stroke, fill, contrast: (values[0] + 0.05) / (values[1] + 0.05) };
+      fill = style.fill === "none" ? null : rgb(style.fill);
+    const values = fill
+      ? [luminance(stroke), luminance(fill)].sort((a, b) => b - a)
+      : null;
+    return {
+      stroke,
+      fill,
+      contrast: values ? (values[0] + 0.05) / (values[1] + 0.05) : null,
+    };
   });
 }
 const hexRgb = (hex) =>
@@ -670,6 +676,8 @@ test("semantic colours survive selection, hover, camera and knowledge navigation
     );
     const core = usage.locator(".uml-dependency");
     const before = await renderedColour(core);
+    expect(before.fill).toBeNull();
+    expect(before.contrast).toBeNull();
     const pattern = await core.evaluate(
       (path) => getComputedStyle(path).strokeDasharray,
     );
