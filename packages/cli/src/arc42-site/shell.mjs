@@ -331,7 +331,6 @@ aside.nav .supporting-nav li { border:0; }
 aside.nav .supporting-nav a { min-height:2rem; padding:.3rem .4rem; border-left-width:1px; font-size:.82rem; color:var(--muted); }
 aside.nav .supporting-nav a[data-semantic-kind] { border-left-color:var(--semantic-color); }
 aside.nav .supporting-nav a[data-semantic-kind][aria-current='page'] { outline:2px solid var(--accent); outline-offset:2px; }
-aside.nav .supporting-nav a::before { content:'↳'; margin-right:.35rem; color:var(--accent); }
 aside.nav .supporting-tree { margin-left:1.45rem; }
 aside.nav .supporting-tree li { border:0; }
 aside.nav .nav-folder-row { display:flex; align-items:stretch; min-width:0; }
@@ -352,7 +351,6 @@ aside.nav .nav-folder-toggle svg { width:.75rem; height:.75rem; fill:none; strok
 aside.nav .nav-folder-toggle[aria-expanded='true'] svg { transform:rotate(90deg); }
 aside.nav .nav-folder > .supporting-nav { margin:.1rem 0 .25rem 1.35rem; padding-left:.55rem; border-left:1px solid var(--line-strong); }
 aside.nav .supporting-tree .t { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
-aside.nav .supporting-tree a::before { content:'↳'; margin-right:.35rem; color:var(--accent); }
 .nav-foot { margin-top: 1rem; padding-top: 0.6rem; border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--muted); }
 .nav-foot .prevnext { display: flex; justify-content: space-between; gap: 0.5rem; }
 .nav-foot .prevnext a { font-size: 0.78rem; }
@@ -1157,7 +1155,10 @@ const script = String.raw`
         var card = el('section', 'views-card');
         card.setAttribute('data-semantic-kind', view.type);
         card.setAttribute('data-view-id', view.id);
-        card.appendChild(el('h3', null, view.title));
+        var heading = el('h3', null, view.title);
+        heading.id = 'view-title-' + encodeURIComponent(view.id);
+        card.setAttribute('aria-labelledby', heading.id);
+        card.appendChild(heading);
         var profile = view.viewProfile;
         if (profile && profile.purpose || view.summary) card.appendChild(el('p', null, profile && profile.purpose || view.summary));
         if (profile) {
@@ -1171,6 +1172,7 @@ const script = String.raw`
         function addLink(label, href, primary) {
           var link = doc.createElement('a');
           link.href = href; link.textContent = label;
+          link.setAttribute('aria-describedby', heading.id);
           if (primary) link.className = 'views-primary';
           actions.appendChild(link);
         }

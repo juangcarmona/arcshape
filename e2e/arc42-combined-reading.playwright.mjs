@@ -1039,6 +1039,12 @@ test("Documentation, Views and Explorer navigate the same canonical architecture
         await expect(card).toContainText(view.viewProfile.perspective);
         if (view.viewProfile.c4Level)
           await expect(card).toContainText(`C4 ${view.viewProfile.c4Level}`);
+        const scope = publication.nodes.find(
+          (node) => node.id === view.viewProfile.scope,
+        );
+        await expect(card).toContainText(
+          `Scope: ${scope ? scope.title : view.viewProfile.scope + " · not published"}`,
+        );
       }
     }
     expect(bodies).toEqual([]);
@@ -1098,6 +1104,31 @@ test("Documentation, Views and Explorer navigate the same canonical architecture
     ).toHaveAttribute("aria-current", "page");
     await page.goBack();
     await expect(card).toBeVisible();
+    const container = page.locator(
+      '.views-card[data-view-id="arcshape:VIEW-CLI-CONTAINERS"]',
+    );
+    await container
+      .getByRole("link", { name: "Read view", exact: true })
+      .click();
+    await expect(page.locator(".doc-title")).toHaveText(
+      "CLI in an adopter repository",
+    );
+    await expect(page.locator(".doc-body")).toContainText(
+      "Retained legacy representation",
+    );
+    await page.goBack();
+    await container.getByRole("link", { name: "Explore", exact: true }).click();
+    await expect(page.locator(".explorer-detail .detail-id")).toHaveText(
+      "arcshape:VIEW-CLI-CONTAINERS",
+    );
+    await expect(
+      navigation.getByRole("link", { name: "Explorer", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-appearance",
+      "dark",
+    );
+    await page.goBack();
     await navigation
       .getByRole("link", { name: "Documentation", exact: true })
       .click();
