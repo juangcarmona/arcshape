@@ -1,0 +1,13 @@
+
+> test
+> vitest run tests/architecture-publication.test.mjs --maxWorkers=1
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape
+
+
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+   Start at  06:18:06
+   Duration  347.52s (transform 564ms, setup 0ms, import 1.50s, tests 345.76s, environment 0ms)
+

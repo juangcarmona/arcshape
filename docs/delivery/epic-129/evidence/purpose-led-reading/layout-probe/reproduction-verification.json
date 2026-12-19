@@ -1,0 +1,299 @@
+{
+  "checkout-DOWN-baseline.json": {
+    "width": 854.3,
+    "height": 218,
+    "shared": 0,
+    "glyphHits": [],
+    "labelHits": [],
+    "badCircleEndpoints": [],
+    "diagonals": []
+  },
+  "checkout-DOWN-compound.json": {
+    "width": 499.3,
+    "height": 556,
+    "shared": 2,
+    "glyphHits": [
+      [
+        "provided:arcshape:IF-CATALOG",
+        "arcshape:BLK-WEB"
+      ],
+      [
+        "provided:arcshape:IF-ORDERS",
+        "arcshape:BLK-WEB"
+      ],
+      [
+        "provided:arcshape:IF-ORDERS",
+        "arcshape:BLK-WEB"
+      ]
+    ],
+    "labelHits": [],
+    "badCircleEndpoints": [
+      [
+        "provided:arcshape:IF-CATALOG",
+        445.224538856519
+      ],
+      [
+        "provided:arcshape:IF-ORDERS",
+        204.67779557147864
+      ]
+    ],
+    "diagonals": []
+  },
+  "checkout-DOWN-grouped.json": {
+    "width": 483.3,
+    "height": 632,
+    "shared": 0,
+    "glyphHits": [],
+    "labelHits": [],
+    "badCircleEndpoints": [],
+    "diagonals": []
+  },
+  "checkout-RIGHT-baseline.json": {
+    "width": 435,
+    "height": 308,
+    "shared": 0,
+    "glyphHits": [],
+    "labelHits": [],
+    "badCircleEndpoints": [],
+    "diagonals": []
+  },
+  "checkout-RIGHT-compound.json": {
+    "width": 1088,
+    "height": 174,
+    "shared": 0,
+    "glyphHits": [
+      [
+        "provided:arcshape:IF-CATALOG",
+        "arcshape:BLK-WEB"
+      ],
+      [
+        "provided:arcshape:IF-ORDERS",
+        "arcshape:BLK-WEB"
+      ]
+    ],
+    "labelHits": [],
+    "badCircleEndpoints": [
+      [
+        "provided:arcshape:IF-CATALOG",
+        742.8156164217336
+      ],
+      [
+        "provided:arcshape:IF-ORDERS",
+        325.47724958896896
+      ]
+    ],
+    "diagonals": []
+  },
+  "checkout-RIGHT-grouped.json": {
+    "width": 1164,
+    "height": 168.2,
+    "shared": 0,
+    "glyphHits": [],
+    "labelHits": [],
+    "badCircleEndpoints": [],
+    "diagonals": []
+  },
+  "events-DOWN-baseline.json": {
+    "width": 813,
+    "height": 218,
+    "shared": 0,
+    "glyphHits": [],
+    "labelHits": [],
+    "badCircleEndpoints": [],
+    "diagonals": []
+  },
+  "events-DOWN-compound.json": {
+    "width": 636,
+    "height": 340,
+    "shared": 0,
+    "glyphHits": [
+      [
+        "provided:arcshape:IF-CONSUME",
+        "arcshape:BLK-NOTIFICATIONS"
+      ],
+      [
+        "provided:arcshape:IF-PUBLISH",
+        "arcshape:BLK-ORDERS"
+      ],
+      [
+        "provided:arcshape:IF-PUBLISH",
+        "arcshape:BLK-ORDERS"
+      ]
+    ],
+    "labelHits": [],
+    "badCircleEndpoints": [
+      [
+        "provided:arcshape:IF-CONSUME",
+        204.67779557147864
+      ],
+      [
+        "provided:arcshape:IF-PUBLISH",
+        204.67779557147864
+      ]
+    ],
+    "diagonals": []
+  },
+  "events-DOWN-grouped.json": {
+    "width": 632,
+    "height": 370,
+    "shared": 0,
+    "glyphHits": [],
+    "labelHits": [],
+    "badCircleEndpoints": [],
+    "diagonals": []
+  },
+  "events-RIGHT-baseline.json": {
+    "width": 514,
+    "height": 308,
+    "shared": 0,
+    "glyphHits": [],
+    "labelHits": [],
+    "badCircleEndpoints": [],
+    "diagonals": []
+  },
+  "events-RIGHT-compound.json": {
+    "width": 746,
+    "height": 240,
+    "shared": 0,
+    "glyphHits": [
+      [
+        "provided:arcshape:IF-CONSUME",
+        "arcshape:BLK-NOTIFICATIONS"
+      ],
+      [
+        "provided:arcshape:IF-PUBLISH",
+        "arcshape:BLK-NOTIFICATIONS"
+      ]
+    ],
+    "labelHits": [],
+    "badCircleEndpoints": [
+      [
+        "provided:arcshape:IF-CONSUME",
+        325.5103684984551
+      ],
+      [
+        "provided:arcshape:IF-PUBLISH",
+        325.5103684984551
+      ]
+    ],
+    "diagonals": []
+  },
+  "events-RIGHT-grouped.json": {
+    "width": 776,
+    "height": 249,
+    "shared": 0,
+    "glyphHits": [],
+    "labelHits": [],
+    "badCircleEndpoints": [],
+    "diagonals": []
+  },
+  "full-DOWN-baseline.json": {
+    "width": 1310.7,
+    "height": 218,
+    "shared": 0,
+    "glyphHits": [],
+    "labelHits": [],
+    "badCircleEndpoints": [],
+    "diagonals": []
+  },
+  "full-DOWN-compound.json": {
+    "width": 1007,
+    "height": 556,
+    "shared": 3,
+    "glyphHits": [],
+    "labelHits": [],
+    "badCircleEndpoints": [
+      [
+        "provided:arcshape:IF-CATALOG",
+        782.0773619022609
+      ],
+      [
+        "provided:arcshape:IF-CONSUME",
+        419.3006081560102
+      ],
+      [
+        "provided:arcshape:IF-ORDERS",
+        566.9092431774243
+      ],
+      [
+        "provided:arcshape:IF-PUBLISH",
+        419.3006081560102
+      ]
+    ],
+    "diagonals": []
+  },
+  "full-DOWN-grouped.json": {
+    "width": 788.7,
+    "height": 632,
+    "shared": 0,
+    "glyphHits": [],
+    "labelHits": [],
+    "badCircleEndpoints": [],
+    "diagonals": []
+  },
+  "full-RIGHT-baseline.json": {
+    "width": 514,
+    "height": 508,
+    "shared": 0,
+    "glyphHits": [],
+    "labelHits": [],
+    "badCircleEndpoints": [],
+    "diagonals": []
+  },
+  "full-RIGHT-compound.json": {
+    "width": 1167,
+    "height": 368.4,
+    "shared": 0,
+    "glyphHits": [
+      [
+        "provided:arcshape:IF-CATALOG",
+        "arcshape:BLK-WEB"
+      ],
+      [
+        "provided:arcshape:IF-CONSUME",
+        "arcshape:BLK-WEB"
+      ],
+      [
+        "provided:arcshape:IF-ORDERS",
+        "arcshape:BLK-WEB"
+      ],
+      [
+        "provided:arcshape:IF-ORDERS",
+        "arcshape:BLK-WEB"
+      ],
+      [
+        "provided:arcshape:IF-PUBLISH",
+        "arcshape:BLK-WEB"
+      ]
+    ],
+    "labelHits": [],
+    "badCircleEndpoints": [
+      [
+        "provided:arcshape:IF-CATALOG",
+        748.7349597821649
+      ],
+      [
+        "provided:arcshape:IF-CONSUME",
+        781.8420300802458
+      ],
+      [
+        "provided:arcshape:IF-ORDERS",
+        329.240398493259
+      ],
+      [
+        "provided:arcshape:IF-PUBLISH",
+        781.8420300802459
+      ]
+    ],
+    "diagonals": []
+  },
+  "full-RIGHT-grouped.json": {
+    "width": 1243,
+    "height": 270.2,
+    "shared": 0,
+    "glyphHits": [],
+    "labelHits": [],
+    "badCircleEndpoints": [],
+    "diagonals": []
+  }
+}

@@ -1,0 +1,30 @@
+--- baseline/elk-layout.mjs
++++ experiment/elk-layout.mjs
+@@ -50,6 +50,27 @@
+   const specs = new Map(
+     notation.elements.map((element) => [element.id, element]),
+   );
++  // Experimental geometric partitions: owners and their interfaces share a
++  // layer group, ordered by the existing usage dependencies.
++  const owner = new Map(notation.connectors.filter(e => e.kind === "provided-interface").map(e => [e.to,e.from]));
++  const rank = new Map(notation.elements.filter(e => e.role === "component").map(e => [e.id,0]));
++  const usages = notation.connectors.filter(e => e.kind === "usage");
++  for (let pass = 0; pass < rank.size; pass++) {
++    let changed = false;
++    for (const edge of usages) {
++      const provider = owner.get(edge.to);
++      if (!rank.has(provider) || !rank.has(edge.from)) continue;
++      const next = rank.get(edge.from) + 1;
++      if (next > rank.get(provider) && next < rank.size) {
++        rank.set(provider,next); changed = true;
++      }
++    }
++    if (!changed) break;
++  }
++  input.layoutOptions["elk.partitioning.activate"] = "true";
++  for (const node of input.children) {
++    node.layoutOptions["elk.partitioning.partition"] = String(rank.get(owner.get(node.id) || node.id) || 0);
++  }
+   const attachments = new Map();
+   const circleTargets = new Map();
+   const attach = (node, id, anchor) => {
