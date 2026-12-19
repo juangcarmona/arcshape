@@ -84,3 +84,15 @@ remains explicit. Keep purpose, scope, C4 level, relations, camera and source
 return. Desktop controls are compact with comfortable coarse-pointer targets.
 Keyboard operations on native selects must not trigger section shortcuts. This
 refinement changes presentation and navigation, not notation or canonical data.
+
+### Owner three-mode and architecture-description clarification
+
+Desktop is the owner's priority. Use Documentation, Views and Explorer as three
+navigation modes over the existing canonical architecture description. Add the
+metadata-only published view catalog without a second model or another renderer;
+Documentation remains the entry. Purpose, scope, C4 depth and notation retain
+separate roles. The full assessment and delivery order are in
+`docs/delivery/epic-129/architecture-description-and-navigation-review.md`.
+The existing static-only c4-level constraint, view-environment dimension and
+observed/proposed evidence semantics require explicit subsequent contract review;
+do not infer those meanings from a lifecycle label or silently extend the schema.

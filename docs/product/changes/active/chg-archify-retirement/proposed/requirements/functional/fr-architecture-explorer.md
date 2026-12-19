@@ -38,6 +38,8 @@ The first formal-view vertical is a real UML Component view of ArcShape's own se
 
 Semantic colour must remain stable during hover, focus, selection and related-node inspection. Selection and navigation add independent outer emphasis while exact-type labels and shapes preserve meaning without colour alone. Quality, debt, risk, contracts and infrastructure retain their distinct family roles. Relationship direction, arrowheads and line patterns remain readable on neutral base connectors. Light/dark and static output use the corresponding ArcShape-owned tokens; numerical contrast checks do not substitute for usability and colour-vision review.
 
+Documentation, the independent Views catalog and Explorer are complementary navigation modes, not separate architecture models. Editorial structure, software abstraction, perspective, notation and layout keep distinct roles. Current/proposed lifecycle labels do not establish as-designed/as-observed/to-be conformance; revision- and environment-bound observed claims require a separately defined evidence contract.
+
 ## Rationale
 
 A browsable visual model makes reusable architecture units understandable to engineers and stakeholders while retaining direct access to source evidence.

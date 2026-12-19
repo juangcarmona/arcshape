@@ -444,6 +444,8 @@ kbd {
   header.site .mobile-nav-toggle { display:inline-flex; }
   #shell { position:relative; }
   aside.nav { position:absolute; z-index:25; inset:0 auto 0 0; width:min(24rem,86vw); visibility:hidden; transform:translateX(-105%); transition:transform .2s ease; box-shadow:0 12px 36px rgba(0,0,0,.28); }
+  body:not(.mobile-nav-open) aside.nav * { visibility:hidden!important; }
+  body.explorer-active .mobile-nav-toggle, body.views-active .mobile-nav-toggle { display:none!important; }
   body.mobile-nav-open aside.nav { visibility:visible; transform:translateX(0); }
   #nav-close { display:inline-flex; }
   #nav-backdrop { position:absolute; z-index:24; inset:0; display:block; border:0; background:rgba(0,0,0,.48); }
@@ -489,6 +491,17 @@ kbd {
 @media(max-width:650px) { .section-cards { grid-template-columns:1fr; } }
 /* ---- Architecture Explorer ---- */
 body.explorer-active aside.nav { display:none; }
+body.views-active aside.nav { display:none; }
+.views-catalog { max-width:64rem; margin:0 auto; }
+.views-catalog h2 { margin:0 0 .25rem; }
+.views-list { display:grid; gap:.75rem; margin-top:1.25rem; }
+.views-card { border:1px solid var(--line); border-left:3px solid var(--semantic-color); border-radius:5px; background:var(--panel); padding:1rem 1.15rem; }
+.views-card h3 { margin:0 0 .35rem; }
+.views-card p { margin:.3rem 0; }
+.views-meta,.views-actions { display:flex; flex-wrap:wrap; gap:.4rem 1rem; align-items:center; }
+.views-meta { color:var(--muted); font-size:.85rem; }
+.views-actions { margin-top:.7rem; font-size:.9rem; }
+.views-actions .views-primary { font-weight:650; }
 body.explorer-active main#main { min-height:0; overflow:hidden; padding:0; scroll-behavior:auto; }
 body.explorer-active #content { height:100%; min-height:0; }
 .explorer-workspace { display:grid; grid-template-columns:240px minmax(0,1fr); height:100%; min-height:0; background:var(--bg); }
@@ -1121,6 +1134,58 @@ const script = String.raw`
     link.href = profileRoute(id, viewId);
     link.textContent = label;
     return link;
+  }
+
+  function catalogLink(route, params) {
+    var query = new URLSearchParams(params || '');
+    var appearance = new URLSearchParams(location.hash.split('?')[1] || '').get('a');
+    if (appearance === 'light' || appearance === 'dark') query.set('a', appearance);
+    return route + (query.toString() ? '?' + query.toString() : '');
+  }
+
+  function showViews(host) {
+    clear(host);
+    var catalog = el('article', 'views-catalog');
+    catalog.appendChild(el('h2', null, 'Architecture views'));
+    catalog.appendChild(el('p', 'doc-desc', 'Browse the published views by their declared purpose and scope.'));
+    var views = (PUBLICATION_INDEX && PUBLICATION_INDEX.nodes || []).filter(function (node) { return node.type === 'architecture-view'; });
+    if (!views.length) {
+      catalog.appendChild(el('p', null, 'No architecture views are published.'));
+    } else {
+      var list = el('div', 'views-list');
+      views.forEach(function (view) {
+        var card = el('section', 'views-card');
+        card.setAttribute('data-semantic-kind', view.type);
+        card.setAttribute('data-view-id', view.id);
+        card.appendChild(el('h3', null, view.title));
+        var profile = view.viewProfile;
+        if (profile && profile.purpose || view.summary) card.appendChild(el('p', null, profile && profile.purpose || view.summary));
+        if (profile) {
+          var scope = PUBLICATION_INDEX.nodeById.get(profile.scope);
+          var metadata = [profile.perspective, profile.c4Level ? 'C4 ' + profile.c4Level : null, view.umlDiagram ? 'UML Component' : null, scope ? 'Scope: ' + scope.title : profile.scope ? 'Scope: ' + profile.scope + ' (not published)' : null].filter(Boolean);
+          if (metadata.length) card.appendChild(el('p', 'views-meta', metadata.join(' · ')));
+        }
+        var actions = el('div', 'views-actions');
+        var source = entitySourceRoute(view.id);
+        var origin = view.umlDiagram && view.umlDiagram.origins.find(function (route) { return /^#\/section\//.test(route); });
+        function addLink(label, href, primary) {
+          var link = doc.createElement('a');
+          link.href = href; link.textContent = label;
+          if (primary) link.className = 'views-primary';
+          actions.appendChild(link);
+        }
+        if (origin) addLink('Open diagram', catalogLink(origin, { diagram: view.id }), true);
+        else if (source) addLink('Read view', catalogLink(source), true);
+        else actions.appendChild(el('span', 'views-meta', 'View source unavailable'));
+        if (origin && source) addLink('Read definition', catalogLink(source), false);
+        addLink('Explore', profileRoute(view.id, view.id), false);
+        card.appendChild(actions);
+        list.appendChild(card);
+      });
+      catalog.appendChild(list);
+    }
+    host.appendChild(catalog);
+    doc.getElementById('main').scrollTop = 0;
   }
 
   function incidentViewEdges(id) {
@@ -2914,6 +2979,20 @@ const script = String.raw`
   }
 
   var lastNavRoute = null;
+  function syncNavigationAppearance() {
+    var appearance = new URLSearchParams(location.hash.split('?')[1] || '').get('a');
+    var links = doc.querySelectorAll('.primary-nav a[data-route], aside.nav a[data-route], .section-card, .prevnext a');
+    for (var i = 0; i < links.length; i += 1) {
+      var href = links[i].getAttribute('href');
+      if (!href || href.charAt(0) !== '#') continue;
+      var parts = href.split('?');
+      var query = new URLSearchParams(parts[1] || '');
+      query.delete('a');
+      if (appearance === 'light' || appearance === 'dark') query.set('a', appearance);
+      var suffix = query.toString();
+      links[i].setAttribute('href', parts[0] + (suffix ? '?' + suffix : ''));
+    }
+  }
   function syncNav(route, supportingDocument, canonicalRoute) {
     var reveal = lastNavRoute !== canonicalRoute;
     lastNavRoute = canonicalRoute;
@@ -2971,15 +3050,19 @@ const script = String.raw`
     var artifactId = parseArtifactRoute(route);
     var explorerRoute = route === '#/explorer' || !!artifactId;
     if (!explorerRoute) { explorerNeighborhood = null; explorerCameraPreference = null; explorerRenderedMap = null; }
+    if (explorerRoute || route === '#/views') closeMobileNav(false);
     doc.body.classList.toggle('explorer-active', explorerRoute);
+    doc.body.classList.toggle('views-active', route === '#/views');
     var m = /^#\/section\/(\d{2})(?:\/(.*))?$/.exec(route);
     var supportingMatch = m ? findSupporting(byNumber[m[1]], route) : null;
     if (artifactId) showArtifact(host, artifactId);
     else if (route === '#/explorer') showExplorer(host);
+    else if (route === '#/views') showViews(host);
     else if (m) showSection(host, m[1], supportingMatch, m[2] || '');
     else if (route === '#/' || route === '') showOverview(host);
     else showRouteError(host, 'This route is not included in the publication.');
-    syncNav(artifactId || route === '#/explorer' ? '#/explorer' : m ? (supportingMatch ? supportingMatch.document.route : '#/section/' + m[1]) : '#/', supportingMatch ? supportingMatch.document : null, route);
+    syncNav(artifactId || route === '#/explorer' ? '#/explorer' : route === '#/views' ? '#/views' : m ? (supportingMatch ? supportingMatch.document.route : '#/section/' + m[1]) : '#/', supportingMatch ? supportingMatch.document : null, route);
+    syncNavigationAppearance();
     if (!m) {
       var anchor = /^#\/([^/]*)$/.exec(route);
       if (anchor) scrollToAnchor(host, anchor[1]);
@@ -3103,13 +3186,13 @@ const script = String.raw`
     }
   }
 
-  function closeMobileNav() {
+  function closeMobileNav(restoreFocus) {
     var wasOpen = doc.body.classList.contains('mobile-nav-open');
     doc.body.classList.remove('mobile-nav-open');
     var toggle = doc.getElementById('mobile-nav-toggle');
     if (toggle) toggle.setAttribute('aria-expanded', 'false');
     doc.getElementById('nav-backdrop').hidden = true;
-    if (wasOpen && toggle) toggle.focus();
+    if (wasOpen && toggle && restoreFocus !== false) toggle.focus();
   }
 
   /* ---------- Toast ---------- */
@@ -3471,7 +3554,7 @@ ${staticDiagramStyle}</style>`,
     '<div class="header-inner">',
     `<h1><a class="brand-home" href="https://arcshape.dev" target="_blank" rel="noopener noreferrer" aria-label="ArcShape public site">${brandMark}<span class="brand-title">ArcShape</span></a></h1>`,
     `<span class="project-context" title="${esc(stackName)} · arc42">${esc(stackName)} · arc42</span>`,
-    `<nav class="primary-nav" aria-label="Primary navigation"><a href="#/" data-route="#/">arc42</a>${publication?.nodes?.length ? ' <a href="#/explorer" data-route="#/explorer">Explorer</a>' : ""}</nav>`,
+    `<nav class="primary-nav" aria-label="Primary navigation"><a href="#/" data-route="#/">Documentation</a>${publication ? ' <a href="#/views" data-route="#/views">Views</a>' : ""}${publication?.nodes?.length ? ' <a href="#/explorer" data-route="#/explorer">Explorer</a>' : ""}</nav>`,
     '<span class="spacer"></span>',
     '<select class="appearance" id="appearance" aria-label="Appearance"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select>',
     '<button type="button" class="iconbtn" id="ov-find" aria-haspopup="dialog" aria-label="Search (/)" title="Search (/)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.4"/><path d="m10.2 10.2 3 3"/></svg></button>',

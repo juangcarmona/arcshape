@@ -807,7 +807,7 @@ for (const width of [1440, 390]) {
       await page.goto(`${base}#/`);
       const architecture = page
         .getByRole("navigation", { name: "Primary navigation" })
-        .getByRole("link", { name: "arc42", exact: true });
+        .getByRole("link", { name: "Documentation", exact: true });
       await expect(architecture).toHaveAttribute("aria-current", "page");
       await expect(
         page.getByRole("combobox", { name: "Appearance", exact: true }),
@@ -836,9 +836,7 @@ for (const width of [1440, 390]) {
         }
         await opener.focus();
         await opener.press("Enter");
-        await expect(
-          page.getByRole("button", { name: "Close navigation", exact: true }),
-        ).toBeFocused();
+        await expect(page.locator("#nav-close")).toBeFocused();
         await page.keyboard.press("Escape");
         await expect(opener).toBeFocused();
         await expect(page.locator("aside.nav")).toHaveCSS(
@@ -886,6 +884,19 @@ for (const width of [1440, 390]) {
         "false",
       );
       if (width < 900) await page.keyboard.press("Escape");
+      if (width < 900) {
+        await page
+          .getByRole("button", { name: "Open sections navigation" })
+          .focus();
+        for (let tab = 0; tab < 8; tab++) {
+          await page.keyboard.press("Tab");
+          expect(
+            await page.evaluate(
+              () => !!document.activeElement?.closest("aside.nav"),
+            ),
+          ).toBe(false);
+        }
+      }
       const route = () => new URL(page.url()).hash.split("?")[0];
       const sourceRoute = route();
       const appearance = page.getByRole("combobox", {
@@ -906,7 +917,7 @@ for (const width of [1440, 390]) {
         "false",
       );
       // A direct route load must reveal the active source even after manual collapse.
-      await page.goto(`${base}${sourceRoute}?a=dark`);
+      await page.reload();
       await expect(section.locator("[data-section-toggle]")).toHaveAttribute(
         "aria-expanded",
         "true",
@@ -982,3 +993,120 @@ for (const width of [1440, 390]) {
     }
   });
 }
+
+test("Documentation, Views and Explorer navigate the same canonical architecture on desktop", async ({
+  browser,
+  browserName,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+  });
+  const page = await context.newPage();
+  const bodies = [];
+  page.on("request", (request) => {
+    if (/\/units\/[a-f0-9]{24}\.js$/.test(request.url()))
+      bodies.push(request.url());
+  });
+  try {
+    const publication = JSON.parse(
+      await readFile(resolve(site, "publication.json"), "utf8"),
+    );
+    const views = publication.nodes.filter(
+      (node) => node.type === "architecture-view",
+    );
+    await page.goto(`${base}#/views?a=dark`);
+    const navigation = page.getByRole("navigation", {
+      name: "Primary navigation",
+    });
+    await expect(navigation.getByRole("link")).toHaveText([
+      "Documentation",
+      "Views",
+      "Explorer",
+    ]);
+    await expect(
+      navigation.getByRole("link", { name: "Views", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(
+      page.getByRole("heading", { name: "Architecture views", exact: true }),
+    ).toBeVisible();
+    await expect(page.locator("aside.nav")).not.toBeVisible();
+    await expect(page.locator(".views-card")).toHaveCount(views.length);
+    for (const view of views) {
+      const card = page.locator(`.views-card[data-view-id="${view.id}"]`);
+      await expect(card).toContainText(view.title);
+      if (view.viewProfile) {
+        await expect(card).toContainText(view.viewProfile.purpose);
+        await expect(card).toContainText(view.viewProfile.perspective);
+        if (view.viewProfile.c4Level)
+          await expect(card).toContainText(`C4 ${view.viewProfile.c4Level}`);
+      }
+    }
+    expect(bodies).toEqual([]);
+    await capture(page, `navigation-${browserName}-1440-views-dark`);
+    const card = page.locator(
+      '.views-card[data-view-id="arcshape:VIEW-CLI-COMPONENTS"]',
+    );
+    await expect(card).toContainText("UML Component");
+    await card.getByRole("link", { name: "Open diagram", exact: true }).click();
+    const { figure, panel, selector } = inspection(page);
+    await expect(figure).toBeVisible();
+    await expect(
+      navigation.getByRole("link", { name: "Documentation", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-appearance",
+      "dark",
+    );
+    await selector.selectOption(selectedEntity);
+    await panel
+      .getByRole("button", { name: "Read definition", exact: true })
+      .click();
+    await expect(panel.locator(".native-entity-body")).toContainText(
+      "Context reads selected source units",
+    );
+    await panel
+      .getByRole("link", { name: "Open in scoped Explorer", exact: true })
+      .click();
+    await expect(
+      navigation.getByRole("link", { name: "Explorer", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(page.locator(".explorer-detail .detail-id")).toHaveText(
+      selectedEntity,
+    );
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-appearance",
+      "dark",
+    );
+    await page.goBack();
+    await expect(selector).toHaveValue(selectedEntity);
+    const cachedBodies = bodies.length;
+    await navigation.getByRole("link", { name: "Views", exact: true }).click();
+    await expect(page.locator(".views-card")).toHaveCount(views.length);
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-appearance",
+      "dark",
+    );
+    expect(bodies.length).toBe(cachedBodies);
+    await card
+      .getByRole("link", { name: "Read definition", exact: true })
+      .click();
+    await expect(page.locator(".doc-title")).toHaveText(
+      "Components inside the CLI application",
+    );
+    await expect(
+      navigation.getByRole("link", { name: "Documentation", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+    await page.goBack();
+    await expect(card).toBeVisible();
+    await navigation
+      .getByRole("link", { name: "Documentation", exact: true })
+      .click();
+    await expect(page.locator(".section-cards .section-card")).toHaveCount(12);
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-appearance",
+      "dark",
+    );
+  } finally {
+    await context.close();
+  }
+});

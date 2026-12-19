@@ -31,6 +31,8 @@ The reader remains the primary entrance to the architecture knowledge browser. D
 
 Semantic colour families must be consistent across reader artifacts, supported formal views, Explorer and contextual knowledge. Exact artifact types remain explicit through labels, icons and notation. Interaction uses a separate selection/focus treatment rather than replacing semantic colour. The owning editorial section does not redefine an artifact's family. ArcShape owns its tokens and can align visually with ProductShape while remaining independent of it.
 
+The desktop experience separates Documentation, Views and Explorer over the same canonical architecture knowledge. Documentation retains the twelve-section arc42 hierarchy. Views catalogs existing canonical views independently of their embedding locations, showing declared purpose, scope and other supported dimensions without preloading every narrative. The same view may be referenced in multiple documents without duplicating its definition. Explorer provides semantic relationship browsing with the same identities and source access. A catalog entry does not imply support for an unimplemented formal notation.
+
 ## Rationale
 
 The web view makes the architecture documentation shareable with system stakeholders without requiring ArcShape to host it.

@@ -72,3 +72,23 @@ access or presentation-state semantics.
 - **WHEN** a reader inspects a bound entity
 - **THEN** its selected name has one primary visible presentation, its canonical heading remains accessible and a distinct legacy canonical name is not hidden
 - **AND** responsibility remains available on request without loading the source body until the explicit definition action
+
+### Requirement: Documentation, Views and Explorer share canonical knowledge
+
+The desktop reader SHALL separate arc42 documentation, an independent catalog
+of published architecture views and the existing semantic Explorer, using the
+same canonical identities, declared view metadata and allowed source resources.
+
+#### Scenario: Metadata-only view catalog
+- **WHEN** a reader opens Views
+- **THEN** only published architecture-view records are cataloged with declared purpose, scope, perspective and available C4/notation information
+- **AND** opening the catalog does not request the bodies of all view documents or create a separate model
+
+#### Scenario: Open a view and follow its knowledge
+- **WHEN** a reader opens an available Component diagram or its definition from the catalog
+- **THEN** the existing source/diagram and selected canonical entities remain usable, with theme and history preserved
+- **AND** Explorer and Documentation address those same identities without making lifecycle labels into claims of runtime conformance
+
+#### Scenario: No published views or missing dimensions
+- **WHEN** no views are published or a dimension/source is unavailable
+- **THEN** the catalog reports its actual availability without inventing scope, notation, observed evidence or support for another diagram family
