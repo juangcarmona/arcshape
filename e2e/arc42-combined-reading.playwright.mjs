@@ -321,8 +321,8 @@ for (const viewport of [
       await capture(page, `${name}-returned`);
       await page.goto(`${base}#/section/05?a=dark`);
       await expect(
-        page.getByRole("button", { name: "Dark", exact: true }),
-      ).toHaveAttribute("aria-pressed", "true");
+        page.getByRole("combobox", { name: "Appearance", exact: true }),
+      ).toHaveValue("dark");
       await expect(page.locator(".doc-title")).toHaveText(
         "Building block view",
       );
@@ -450,11 +450,15 @@ test("narrow mixed reading retains diagram, definition and focus controls", asyn
     await panel.scrollIntoViewIfNeeded();
     // Visible DOM text may still be covered by a sticky canvas. Verify actual
     // hit-testing after scrolling both the selected title and its source text.
-    for (const target of [
+    await expect(
       panel.getByRole("heading", {
         name: "Architecture query module",
         exact: true,
       }),
+    ).toHaveClass("native-entity-title");
+    await expect(selector).toHaveValue(selectedEntity);
+    for (const target of [
+      selector,
       panel.locator(".native-entity-body p").first(),
     ]) {
       await target.scrollIntoViewIfNeeded();
@@ -784,3 +788,197 @@ test("forced colours retain notation, type labels and a visible selection outlin
   await figure.scrollIntoViewIfNeeded();
   await capture(page, `semantic-${browserName}-forced-colours`);
 });
+
+for (const width of [1440, 390]) {
+  test(`compact reader navigation retains source and keyboard context at ${width}`, async ({
+    browser,
+    browserName,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width, height: 900 },
+    });
+    const page = await context.newPage();
+    const bodies = [];
+    page.on("request", (request) => {
+      if (/\/units\/[a-f0-9]{24}\.js$/.test(request.url()))
+        bodies.push(request.url());
+    });
+    try {
+      await page.goto(`${base}#/`);
+      const architecture = page
+        .getByRole("navigation", { name: "Primary navigation" })
+        .getByRole("link", { name: "arc42", exact: true });
+      await expect(architecture).toHaveAttribute("aria-current", "page");
+      await expect(
+        page.getByRole("combobox", { name: "Appearance", exact: true }),
+      ).toHaveCount(1);
+      await expect(page.locator("header.site .revshort")).toHaveCount(0);
+      await expect(page.locator("aside.nav .nav-section")).toHaveCount(12);
+      await expect(
+        page.locator("[data-section-toggle][aria-expanded=true]"),
+      ).toHaveCount(0);
+      if (width < 900) {
+        const opener = page.getByRole("button", {
+          name: "Open sections navigation",
+        });
+        await expect(page.locator("aside.nav")).toHaveCSS(
+          "visibility",
+          "hidden",
+        );
+        await opener.focus();
+        for (let tab = 0; tab < 5; tab++) {
+          await page.keyboard.press("Tab");
+          expect(
+            await page.evaluate(
+              () => !!document.activeElement?.closest("aside.nav"),
+            ),
+          ).toBe(false);
+        }
+        await opener.focus();
+        await opener.press("Enter");
+        await expect(
+          page.getByRole("button", { name: "Close navigation", exact: true }),
+        ).toBeFocused();
+        await page.keyboard.press("Escape");
+        await expect(opener).toBeFocused();
+        await expect(page.locator("aside.nav")).toHaveCSS(
+          "visibility",
+          "hidden",
+        );
+        await opener.click();
+      }
+      const section = page.locator("#nav-section-05");
+      const toggle = section.getByRole("button", {
+        name: "Expand Building block view",
+        exact: true,
+      });
+      const before = bodies.length;
+      await toggle.focus();
+      await toggle.press("Enter");
+      await expect(section.locator("[data-section-toggle]")).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
+      expect(new URL(page.url()).hash).toBe("#/");
+      expect(bodies.length).toBe(before);
+      await section
+        .getByRole("link", { name: "Architecture query module", exact: true })
+        .click();
+      await expect(page.locator(".doc-title")).toHaveText(
+        "Architecture query module",
+      );
+      await expect(architecture).toHaveAttribute("aria-current", "page");
+      await expect(section.locator("[data-section-toggle]")).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
+      await expect(section.locator('a[aria-current="page"]')).toHaveAttribute(
+        "data-semantic-kind",
+        "building-block",
+      );
+      if (width < 900)
+        await page
+          .getByRole("button", { name: "Open sections navigation" })
+          .click();
+      await section.locator("[data-section-toggle]").click();
+      await expect(section.locator("[data-section-toggle]")).toHaveAttribute(
+        "aria-expanded",
+        "false",
+      );
+      if (width < 900) await page.keyboard.press("Escape");
+      const route = () => new URL(page.url()).hash.split("?")[0];
+      const sourceRoute = route();
+      const appearance = page.getByRole("combobox", {
+        name: "Appearance",
+        exact: true,
+      });
+      await appearance.focus();
+      await appearance.press("ArrowRight");
+      expect(route()).toBe(sourceRoute);
+      await appearance.selectOption("dark");
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-appearance",
+        "dark",
+      );
+      expect(route()).toBe(sourceRoute);
+      await expect(section.locator("[data-section-toggle]")).toHaveAttribute(
+        "aria-expanded",
+        "false",
+      );
+      // A direct route load must reveal the active source even after manual collapse.
+      await page.goto(`${base}${sourceRoute}?a=dark`);
+      await expect(section.locator("[data-section-toggle]")).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
+      const help = page.getByRole("button", {
+        name: "Keyboard shortcuts (?)",
+        exact: true,
+      });
+      await help.click();
+      const dialog = page.getByRole("dialog", {
+        name: "Keyboard shortcuts",
+        exact: true,
+      });
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator(".revshort")).toBeVisible();
+      await dialog
+        .getByRole("button", { name: "Close", exact: true })
+        .press("ArrowRight");
+      expect(route()).toBe(sourceRoute);
+      await page.keyboard.press("Escape");
+      await expect(dialog).not.toBeVisible();
+      await expect(help).toBeFocused();
+      await page.goto(`${base}#/section/05?a=light`);
+      const { figure, panel, selector } = inspection(page);
+      await selector.selectOption(selectedEntity);
+      const responsibility = panel.locator(".native-entity-responsibility");
+      await expect(responsibility.locator("p")).not.toBeVisible();
+      const selectedBodies = bodies.length;
+      await responsibility.getByText("Responsibility", { exact: true }).click();
+      await expect(responsibility.locator("p")).toContainText(
+        "Selects graph metadata",
+      );
+      expect(bodies.length).toBe(selectedBodies);
+      await responsibility.getByText("Responsibility", { exact: true }).click();
+      await panel
+        .getByRole("button", { name: "Read definition", exact: true })
+        .click();
+      await expect(panel.locator(".native-entity-body")).toContainText(
+        "Context reads selected source units",
+      );
+      await capture(page, `navigation-${browserName}-${width}-reading`);
+      if (width === 1440) {
+        await page
+          .getByRole("button", { name: "Collapse navigation", exact: true })
+          .click();
+        await expect(page.locator("aside.nav")).toHaveCSS("width", "68px");
+        const sectionLink = section.getByRole("link", {
+          name: "Building block view",
+          exact: true,
+        });
+        await expect(sectionLink).toBeVisible();
+        await expect(sectionLink.locator(".nav-number")).toBeVisible();
+        await capture(page, `navigation-${browserName}-${width}-collapsed`);
+        await page
+          .getByRole("button", { name: "Expand navigation", exact: true })
+          .click();
+      }
+      await figure
+        .getByRole("button", { name: "Focus diagram", exact: true })
+        .click();
+      await figure
+        .getByRole("button", { name: "Fit diagram", exact: true })
+        .click();
+      await capture(page, `navigation-${browserName}-${width}-focused`);
+      await page.keyboard.press("Escape");
+      await expect(selector).toHaveValue(selectedEntity);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > innerWidth + 1,
+      );
+      expect(overflow).toBe(false);
+    } finally {
+      await context.close();
+    }
+  });
+}

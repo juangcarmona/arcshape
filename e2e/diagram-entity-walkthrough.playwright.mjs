@@ -147,8 +147,8 @@ for (const viewport of [
       expect(external).toEqual([]);
       await page.goto(`${base}#/section/05/VIEW-CLI-CONTAINERS?a=dark`);
       await expect(
-        page.getByRole("button", { name: "Dark", exact: true }),
-      ).toHaveAttribute("aria-pressed", "true");
+        page.getByRole("combobox", { name: "Appearance", exact: true }),
+      ).toHaveValue("dark");
       await expect(inspector).toBeVisible();
       await expect(selector).toHaveValue("");
       await selector.selectOption("cli");

@@ -9423,7 +9423,9 @@ async function verifyExplorerInteractions(
       });
 
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.getByRole("button", { name: "Dark", exact: true }).click();
+    await page
+      .getByRole("combobox", { name: "Appearance", exact: true })
+      .selectOption("dark");
     await playwrightExpect(page.locator("html")).toHaveAttribute(
       "data-appearance",
       "dark",
@@ -9727,7 +9729,9 @@ async function verifyExplorerInteractions(
       .locator(".explorer-node.is-selected text")
       .first()
       .evaluate((label) => getComputedStyle(label).fill);
-    await page.getByRole("button", { name: "Light", exact: true }).click();
+    await page
+      .getByRole("combobox", { name: "Appearance", exact: true })
+      .selectOption("light");
     await playwrightExpect(page.locator("html")).toHaveAttribute(
       "data-appearance",
       "light",
@@ -9756,7 +9760,9 @@ async function verifyExplorerInteractions(
     );
     expect(reducedMotionInteraction.edgeCount).toBe(reducedMotion.edgeCount);
     expect(reducedMotionInteraction.motionReduced).toBe(true);
-    await page.getByRole("button", { name: "Dark", exact: true }).click();
+    await page
+      .getByRole("combobox", { name: "Appearance", exact: true })
+      .selectOption("dark");
     await playwrightExpect(page.locator("html")).toHaveAttribute(
       "data-appearance",
       "dark",

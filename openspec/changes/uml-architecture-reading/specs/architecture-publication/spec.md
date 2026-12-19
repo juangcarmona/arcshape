@@ -51,3 +51,24 @@ The reader SHALL load a bound entity's canonical narrative only on an explicit r
 - **WHEN** a reader inspects the query or graph component
 - **THEN** the knowledge inspector exposes the existing located interface/connection and quality/risk relationships, with canonical source navigation
 - **AND** knowledge annotations do not become UML components/dependencies, and absent bindings are not presented as proof that no decision exists
+
+### Requirement: Section navigation prioritizes reading and progressive disclosure
+
+The reader SHALL offer clear arc42 navigation, genuine independent child-list
+disclosures and compact native controls without losing source context, keyboard
+access or presentation-state semantics.
+
+#### Scenario: Section browsing and direct source return
+- **WHEN** a reader expands a section without navigating or opens a supporting document directly
+- **THEN** expansion is separate from route changes, the active section and folder ancestors are exposed and arc42 remains the current reading destination
+- **AND** unrelated sections begin collapsed while user-opened sections remain usable
+
+#### Scenario: Compact controls retain keyboard and appearance semantics
+- **WHEN** a reader uses the native appearance or entity selector with the keyboard
+- **THEN** the control operates without triggering previous/next section shortcuts and theme changes preserve the existing route/selection contract
+- **AND** help exposes the revision, contains focus and returns it to its opener on dismissal
+
+#### Scenario: Contextual knowledge avoids duplicate presentation
+- **WHEN** a reader inspects a bound entity
+- **THEN** its selected name has one primary visible presentation, its canonical heading remains accessible and a distinct legacy canonical name is not hidden
+- **AND** responsibility remains available on request without loading the source body until the explicit definition action

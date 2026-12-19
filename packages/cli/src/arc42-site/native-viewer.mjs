@@ -343,7 +343,7 @@ export function nativeFigure(diagram, interactive) {
   if (!interactive) return `<figure class="native-diagram">${image}</figure>`;
   const url = `diagrams/${diagram.id}/index.html`;
   const inspector = diagram.inspector
-    ? `<section class="native-inspector" data-diagram-inspector="${escapeAttribute(JSON.stringify(diagram.inspector))}" aria-label="Diagram entity inspector"><label>Inspect diagram component <select><option value="">Choose a component</option>${diagram.inspector.shapes.map((shape) => `<option value="${escapeAttribute(shape.id)}">${escapeAttribute(shape.label)} (${escapeAttribute(shape.id)})</option>`).join("")}</select></label><div class="native-inspector-detail" aria-live="polite"></div></section>`
+    ? `<section class="native-inspector" data-diagram-inspector="${escapeAttribute(JSON.stringify(diagram.inspector))}" aria-label="Diagram entity inspector"><label><span class="native-sr-only">Inspect diagram component</span><select><option value="">Choose a component</option>${diagram.inspector.shapes.map((shape) => `<option value="${escapeAttribute(shape.id)}">${escapeAttribute(shape.label)} (${escapeAttribute(shape.id)})</option>`).join("")}</select></label><div class="native-inspector-detail" aria-live="polite"></div></section>`
     : "";
   if (diagram.inspector) {
     const profile = diagram.inspector.viewProfile;
@@ -393,8 +393,27 @@ export const nativeReaderStyle =
 @media (max-width:600px) {
   .native-workspace:modal .native-viewport { height:45vh!important; }
 }
+.native-sr-only,.native-inspector .native-entity-title { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.native-workspace-title { font-size:.9rem; }
+.native-workspace button { min-height:28px; padding:.2rem .5rem; font-size:.8rem; }
+.native-workspace-context { display:flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .8rem; padding:.4rem .75rem; color:var(--muted,var(--text)); font-size:.78rem; }
+.native-workspace-context details { margin:0; }
+.native-workspace-context details[open] { flex-basis:100%; }
+.native-workspace-context summary { cursor:pointer; }
+.native-workspace-context p { margin:.4rem 0; }
+.native-inspector > label { display:block; }
+.native-inspector > label select { width:100%; max-width:100%; min-width:0; min-height:32px; border-color:transparent; background:transparent; color:var(--ink,var(--text)); font-size:1rem; font-weight:650; padding:.25rem .35rem; }
+.native-inspector > label select:hover { border-color:var(--line-strong); }
+.native-inspector > label select option { background:var(--raise); color:var(--text); }
+.native-inspector .native-entity-kind { margin:.2rem 0 .45rem; font-size:.78rem; }
+.native-inspector .native-entity-summary { font-size:.85rem; }
+.native-inspector .native-entity-responsibility { color:var(--muted,var(--text)); font-size:.8rem; }
+.native-inspector .native-entity-actions { gap:.35rem .7rem; }
+.native-inspector .native-entity-actions a { font-size:.8rem; }
+.native-inspector .native-entity-actions a,.native-inspector summary { display:inline-flex; align-items:center; min-height:28px; }
+.native-inspector details > summary { display:list-item; }
 @media (pointer:coarse) {
-  .native-workspace button,.native-inspector select,.native-inspector summary,.native-workspace .native-open { min-height:44px; }
+  .native-workspace button,.native-inspector select,.native-inspector summary,.native-workspace .native-open,.native-inspector .native-entity-actions a,.native-workspace-context summary { min-height:44px; }
 }
 .uml-viewport { min-width:0; padding:.5rem; color:var(--text,#17243a); }
 .native-workspace:not(:modal) .uml-viewport { background:var(--panel,#fff); }

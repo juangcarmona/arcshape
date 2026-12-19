@@ -65,3 +65,22 @@ Use the correct appearance pair and at most six-percent light tints, with neutra
 First present/review this design. Then admit the shared projection/notation contract and one section-05 ELK/SVG Component browser. Reuse six existing components, IF-ARCH-QUERIES and the two canonical connections. Verify source/identity preservation and browser behavior, produce source-bound combined/definition/full-Fit/deliberate-camera captures, and obtain explicit owner review before another family or broad migration.
 
 Only after that checkpoint, scope the #179 capability/migration matrix and retire vendor/code/tooling with replacement evidence. Preserve original sources and historical records. CHG-ARCHIFY-RETIREMENT stays proposed until product review; do not edit the accepted product model or merge an unreviewed new default. No version/tag/release. ELK integration itself is not implemented by this design revision.
+
+### Owner navigation refinement
+
+The owner requests a simpler and cleaner reader. Continue the same Component
+pilot: one native appearance selector, a genuine section disclosure tree and a
+compact contextual inspector. Keep arc42 visibly current throughout section
+reading; section-title navigation and child expansion are separate actions.
+Open the active source's section and folder ancestors on direct links and return,
+while leaving unrelated sections closed initially. Compact section rows use
+semantic icons, titles and two-digit arc42 numbers instead of acronym boxes.
+Build revision stays discoverable in help rather than occupying the reading bar.
+
+The entity selector doubles as its visible title; retain an accessible canonical
+heading and show a distinct canonical name when a legacy glyph label differs.
+Responsibility is available through a native disclosure; reading the narrative
+remains explicit. Keep purpose, scope, C4 level, relations, camera and source
+return. Desktop controls are compact with comfortable coarse-pointer targets.
+Keyboard operations on native selects must not trigger section shortcuts. This
+refinement changes presentation and navigation, not notation or canonical data.

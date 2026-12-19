@@ -47,3 +47,9 @@ Semantic-colour refinement is qualified for the same first-vertical owner previe
 at source `31100aa`: see docs/delivery/epic-129/evidence/semantic-colours/README.md.
 Current hosted CI is tracked separately on PR #180; the interrupted local replays
 are not green results. Task 2.4 remains the only uncompleted human checkpoint.
+
+## 5. Owner navigation and reading refinement
+
+- [ ] 5.1 Simplify the header and section tree with native appearance selection, truthful independent disclosures, current-route highlighting and deep-link/source-return ancestor reveal; keep compact and coarse-pointer navigation usable.
+- [ ] 5.2 Remove duplicate inspector titles, progressively disclose responsibility and compact diagram controls while retaining accessible canonical identity, purpose/scope, semantic colours, camera and selected-only definition loading.
+- [ ] 5.3 Exercise desktop/narrow keyboard, help focus/return, theme/selection/history, collapsed/mobile navigation and existing source/C4 journeys; capture the real section05 composition, independently review and retain source-bound evidence before another family. No release.

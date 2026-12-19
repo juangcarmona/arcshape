@@ -19,6 +19,10 @@ export function inspectDiagramEntity(figure, { theme, selections }) {
       ? data.nodes[shape.id]
       : null;
     const title = document.createElement("h3");
+    title.className =
+      (binding?.title || shape.label) === shape.label
+        ? "native-entity-title"
+        : "";
     title.textContent = binding?.title || shape.label;
     detail.appendChild(title);
     if (!binding) {
@@ -42,10 +46,16 @@ export function inspectDiagramEntity(figure, { theme, selections }) {
       (field) => field.field === "responsibility",
     );
     if (responsibility) {
+      const responsibilityDetail = document.createElement("details");
+      responsibilityDetail.className = "native-entity-responsibility";
+      const heading = document.createElement("summary");
+      heading.textContent = "Responsibility";
       const text = document.createElement("p");
-      text.className = "native-entity-summary";
-      text.textContent = `Responsibility: ${Array.isArray(responsibility.value) ? responsibility.value.join(", ") : responsibility.value}`;
-      detail.appendChild(text);
+      text.textContent = Array.isArray(responsibility.value)
+        ? responsibility.value.join(", ")
+        : responsibility.value;
+      responsibilityDetail.append(heading, text);
+      detail.appendChild(responsibilityDetail);
     }
     const actions = document.createElement("div");
     actions.className = "native-entity-actions";

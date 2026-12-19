@@ -286,18 +286,12 @@ header.site .spacer { flex: 1; }
 }
 .iconbtn svg { width:1rem; height:1rem; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 .iconbtn:hover { color: var(--ink); border-color: var(--accent); }
-.appearance { display: inline-flex; flex: none; border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; }
-.appearance button {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 2.2rem; min-height: 2.2rem;
-  border: none; background: var(--raise); color: var(--muted); cursor: pointer; font-size: 1rem;
-}
-.appearance button + button { border-left: 1px solid var(--line); }
-.appearance button[aria-pressed='true'] { background: var(--accent-soft); color: var(--ink); }
+.appearance { flex:none; min-height:2.2rem; padding:.25rem .4rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.85rem; }
 
 /* ---- Layout ---- */
 #shell { flex: 1 1 auto; min-height: 0; display: flex; }
 aside.nav {
-  position:relative; flex:none; width:24rem; overflow-y:auto; border-right:1px solid var(--line);
+  position:relative; flex:none; width:20.5rem; overflow-y:auto; border-right:1px solid var(--line);
   background: var(--panel); padding: 0.9rem 0.75rem;
   transition:width .18s ease,padding .18s ease;
 }
@@ -317,14 +311,14 @@ p.doc-owner { margin: 0 0 .7rem; color: var(--muted); font-size: .82rem; }
 aside.nav .nav-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin:0 0 .5rem; }
 aside.nav h2 { margin:0; font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
 aside.nav ol { list-style: none; margin: 0; padding: 0; }
-aside.nav li { margin: 0; border-bottom: 1px solid var(--line); }
+aside.nav li { margin:0; }
 aside.nav a {
-  display:flex; min-height:3.25rem; gap:.5rem; align-items:center; padding:.5rem .4rem;
+  display:flex; min-height:2.5rem; gap:.5rem; align-items:center; padding:.35rem .4rem;
   color: var(--text); border-left: 2px solid transparent;
 }
 aside.nav a:hover { color: var(--ink); text-decoration: none; background: var(--raise); }
 aside.nav a[aria-current='page'] { color: var(--ink); border-left-color: var(--accent); background: var(--raise); }
-aside.nav .nav-kind { display:inline-flex; flex:none; align-items:center; gap:.25rem; min-width:3.9rem; padding:.1rem .3rem; border:1px solid color-mix(in srgb,var(--category) 68%,var(--line)); border-radius:4px; color:var(--category); }
+aside.nav .nav-kind { display:inline-flex; flex:none; align-items:center; color:var(--category); }
 aside.nav .nav-icon { display:inline-flex; flex:none; width:1rem; height:1rem; }
 aside.nav .nav-chevron { display:inline-flex; flex:none; width:.75rem; height:.75rem; color:var(--accent); }
 aside.nav .nav-icon svg, aside.nav .nav-chevron svg, .prevnext svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
@@ -341,6 +335,13 @@ aside.nav .supporting-nav a::before { content:'↳'; margin-right:.35rem; color:
 aside.nav .supporting-tree { margin-left:1.45rem; }
 aside.nav .supporting-tree li { border:0; }
 aside.nav .nav-folder-row { display:flex; align-items:stretch; min-width:0; }
+aside.nav .nav-section-row { display:flex; align-items:center; min-width:0; }
+aside.nav .nav-section-row:not(:has(.nav-section-toggle)) { padding-left:1.75rem; }
+aside.nav .nav-section-row > a { flex:1 1 auto; min-width:0; }
+aside.nav .nav-section-toggle { display:inline-flex; flex:none; align-items:center; justify-content:center; width:1.75rem; min-height:2.5rem; border:0; padding:0; background:transparent; color:var(--muted); cursor:pointer; }
+aside.nav .nav-section-toggle svg { width:.75rem; height:.75rem; fill:none; stroke:currentColor; stroke-width:1.8; transition:transform .15s ease; }
+aside.nav .nav-section-toggle[aria-expanded='true'] svg { transform:rotate(90deg); }
+aside.nav .nav-section-toggle:hover { color:var(--ink); background:var(--raise); }
 aside.nav .nav-folder-row > a { flex:1 1 auto; min-width:0; }
 aside.nav .nav-folder-toggle {
   display:inline-flex; flex:none; align-items:center; justify-content:center; width:1.5rem;
@@ -361,9 +362,11 @@ body.nav-collapsed aside.nav { width:4.25rem; padding:.9rem .55rem; }
 body.nav-collapsed aside.nav .nav-heading { justify-content:center; }
 body.nav-collapsed aside.nav h2, body.nav-collapsed aside.nav .nav-title, body.nav-collapsed aside.nav .nav-foot, body.nav-collapsed aside.nav .supporting-nav, body.nav-collapsed aside.nav .supporting-tree { display:none; }
 body.nav-collapsed aside.nav a { flex-direction:column; gap:.2rem; align-items:center; padding:.5rem .15rem; }
-body.nav-collapsed aside.nav .nav-kind { flex-direction:column; gap:.15rem; min-width:0; padding:.2rem; }
+body.nav-collapsed aside.nav .nav-kind { flex-direction:column; }
 body.nav-collapsed aside.nav .nav-icon { width:1.2rem; height:1.2rem; }
-body.nav-collapsed aside.nav .nav-chevron, body.nav-collapsed aside.nav .nav-number { display:none; }
+body.nav-collapsed aside.nav .nav-section-toggle { display:none; }
+body.nav-collapsed aside.nav .nav-section-row:not(:has(.nav-section-toggle)) { padding-left:0; }
+body.nav-collapsed aside.nav .nav-number { display:block; }
 body.nav-collapsed aside.nav .nav-code { display:block; }
 .mobile-nav-toggle, #nav-close, #nav-backdrop { display:none; }
 
@@ -418,6 +421,10 @@ kbd {
 }
 
 /* ---- Keyboard help ---- */
+.keys-dialog { width:min(28rem,92vw); max-width:92vw; padding:0; border:1px solid var(--line-strong); border-radius:6px; background:var(--raise); color:var(--text); box-shadow:0 12px 40px rgba(0,0,0,.25); }
+.keys-dialog::backdrop { background:rgba(0,0,0,.35); }
+.keys-dialog .keysbox { width:100%; border:0; box-shadow:none; }
+.keysbox h2 { margin:0; padding:.7rem .9rem; font-size:1.05rem; border-bottom:1px solid var(--line); }
 .keysbox { width: min(28rem, 92vw); }
 .keysbox dl { margin: 0; padding: 0.6rem 0.9rem 0.9rem; }
 .keysbox dt { font-weight: 650; color: var(--ink); margin-top: 0.55rem; }
@@ -436,15 +443,18 @@ kbd {
 @media (max-width: 900px) {
   header.site .mobile-nav-toggle { display:inline-flex; }
   #shell { position:relative; }
-  aside.nav { position:absolute; z-index:25; inset:0 auto 0 0; width:min(24rem,86vw); transform:translateX(-105%); transition:transform .2s ease; box-shadow:0 12px 36px rgba(0,0,0,.28); }
-  body.mobile-nav-open aside.nav { transform:translateX(0); }
+  aside.nav { position:absolute; z-index:25; inset:0 auto 0 0; width:min(24rem,86vw); visibility:hidden; transform:translateX(-105%); transition:transform .2s ease; box-shadow:0 12px 36px rgba(0,0,0,.28); }
+  body.mobile-nav-open aside.nav { visibility:visible; transform:translateX(0); }
   #nav-close { display:inline-flex; }
   #nav-backdrop { position:absolute; z-index:24; inset:0; display:block; border:0; background:rgba(0,0,0,.48); }
   body.nav-collapsed aside.nav { width:min(24rem,86vw); padding:.9rem .75rem; }
   body.nav-collapsed aside.nav .nav-heading { justify-content:space-between; }
+  body.nav-collapsed aside.nav .nav-section-toggle { display:inline-flex; }
+  body.nav-collapsed aside.nav .nav-section-row:not(:has(.nav-section-toggle)) { padding-left:1.75rem; }
   body.nav-collapsed aside.nav h2, body.nav-collapsed aside.nav .nav-title, body.nav-collapsed aside.nav .nav-foot { display:block; }
   body.nav-collapsed aside.nav a { flex-direction:row; gap:.5rem; align-items:center; padding:.5rem .4rem; }
-  body.nav-collapsed aside.nav .nav-kind { flex-direction:row; gap:.25rem; min-width:3.9rem; padding:.1rem .3rem; }
+  body.nav-collapsed aside.nav .nav-kind { flex-direction:row; }
+  body.nav-collapsed aside.nav .supporting-nav, body.nav-collapsed aside.nav .supporting-tree { display:block; }
   body.nav-collapsed aside.nav .nav-icon { width:1rem; height:1rem; }
   body.nav-collapsed aside.nav .nav-chevron { display:inline-flex; }
   body.nav-collapsed aside.nav .nav-number { display:inline; }
@@ -2882,22 +2892,31 @@ const script = String.raw`
     children.hidden = !expanded;
   }
 
+  function setSectionOpen(section, expanded) {
+    var toggle = section.querySelector('[data-section-toggle]');
+    var children = toggle ? doc.getElementById(toggle.getAttribute('aria-controls')) : null;
+    if (!toggle || !children) return;
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.setAttribute('aria-label', (expanded ? 'Collapse ' : 'Expand ') + section.getAttribute('data-section-label'));
+    children.hidden = !expanded;
+  }
+
   function openAncestorFolders(document) {
-    if (!document || !document.relativeFile) return;
-    var parts = document.relativeFile.split('/');
-    var folders = parts.slice(0, -1);
-    var nodes = doc.querySelectorAll('.nav-folder[data-folder-path]');
-    for (var i = 0; i < nodes.length; i += 1) {
-      var path = nodes[i].getAttribute('data-folder-path');
-      var ancestor = false;
-      for (var j = 0; j < folders.length; j += 1) {
-        if (folders.slice(0, j + 1).join('/') === path) { ancestor = true; break; }
-      }
-      if (ancestor) setFolderOpen(nodes[i], true);
+    if (!document) return;
+    var links = doc.querySelectorAll('aside.nav a[data-route]');
+    var link = Array.prototype.find.call(links, function (item) { return item.getAttribute('data-route') === document.route; });
+    if (!link) return;
+    var folder = link.parentElement.closest('.nav-folder');
+    while (folder) {
+      setFolderOpen(folder, true);
+      folder = folder.parentElement.closest('.nav-folder');
     }
   }
 
-  function syncNav(route, supportingDocument) {
+  var lastNavRoute = null;
+  function syncNav(route, supportingDocument, canonicalRoute) {
+    var reveal = lastNavRoute !== canonicalRoute;
+    lastNavRoute = canonicalRoute;
     var links = doc.querySelectorAll('aside.nav a[data-route]');
     for (var i = 0; i < links.length; i += 1) {
       var current = links[i].getAttribute('data-route') === route;
@@ -2906,11 +2925,15 @@ const script = String.raw`
     }
     var tabs = doc.querySelectorAll('.primary-nav a[data-route]');
     for (var t = 0; t < tabs.length; t += 1) {
-      if (tabs[t].getAttribute('data-route') === route) tabs[t].setAttribute('aria-current', 'page');
+      if (tabs[t].getAttribute('data-route') === route || (tabs[t].getAttribute('data-route') === '#/' && /^#\/section\//.test(route))) tabs[t].setAttribute('aria-current', 'page');
       else tabs[t].removeAttribute('aria-current');
     }
     var m = /^#\/section\/(\d+)/.exec(route);
     var number = m ? m[1] : null;
+    if (number && reveal) {
+      var section = doc.getElementById('nav-section-' + number);
+      if (section) setSectionOpen(section, true);
+    }
     var prev = doc.getElementById('nav-prev');
     var next = doc.getElementById('nav-next');
     var set = function (a, target, direction) {
@@ -2934,7 +2957,7 @@ const script = String.raw`
     } else {
       set(prev, null); set(next, null);
     }
-    openAncestorFolders(supportingDocument);
+    if (reveal) openAncestorFolders(supportingDocument);
   }
 
   /* ---------- Router ---------- */
@@ -2956,7 +2979,7 @@ const script = String.raw`
     else if (m) showSection(host, m[1], supportingMatch, m[2] || '');
     else if (route === '#/' || route === '') showOverview(host);
     else showRouteError(host, 'This route is not included in the publication.');
-    syncNav(artifactId || route === '#/explorer' ? '#/explorer' : m ? (supportingMatch ? supportingMatch.document.route : '#/section/' + m[1]) : '#/', supportingMatch ? supportingMatch.document : null);
+    syncNav(artifactId || route === '#/explorer' ? '#/explorer' : m ? (supportingMatch ? supportingMatch.document.route : '#/section/' + m[1]) : '#/', supportingMatch ? supportingMatch.document : null, route);
     if (!m) {
       var anchor = /^#\/([^/]*)$/.exec(route);
       if (anchor) scrollToAnchor(host, anchor[1]);
@@ -2969,10 +2992,7 @@ const script = String.raw`
     var choice = m ? m[1] : 'auto';
     if (choice !== 'auto') root.setAttribute('data-appearance', choice);
     else root.removeAttribute('data-appearance');
-    var buttons = doc.querySelectorAll('.appearance button');
-    for (var i = 0; i < buttons.length; i += 1) {
-      buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-appearance-set') === choice));
-    }
+    doc.getElementById('appearance').value = choice;
   }
   function setAppearance(choice) {
     var parts = (location.hash || '#/').split('?');
@@ -3042,10 +3062,20 @@ const script = String.raw`
   }
 
   /* ---------- Keyboard shortcuts ---------- */
+  var helpOpener = null;
+  function openHelp() {
+    var dialog = doc.getElementById('keys');
+    if (dialog.open) return;
+    helpOpener = doc.activeElement;
+    dialog.showModal();
+  }
+  function closeHelp() { doc.getElementById('keys').close(); }
+
   function shortcuts(event) {
     if (event.defaultPrevented) return;
+    if (doc.getElementById('keys').open) return;
     var target = event.target;
-    var typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+    var typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
     var findOpen = !doc.getElementById('find').hidden;
     if (findOpen) {
       if (event.key === 'Escape') { closeFind(); event.preventDefault(); }
@@ -3062,8 +3092,7 @@ const script = String.raw`
     var explorerControl = target && target.closest && target.closest('.explorer-workspace');
     if (typing || explorerControl) return;
     if (event.key === '/') { openFind(); event.preventDefault(); }
-    else if (event.key === '?') { doc.getElementById('keys').hidden = false; event.preventDefault(); }
-    else if (event.key === 'Escape') { doc.getElementById('keys').hidden = true; }
+    else if (event.key === '?') { openHelp(); event.preventDefault(); }
     else if (event.key === 'ArrowRight' || event.key === 'PageDown') {
       var nx = doc.getElementById('nav-next');
       if (nx && nx.style.visibility !== 'hidden') location.hash = nx.getAttribute('href');
@@ -3075,10 +3104,12 @@ const script = String.raw`
   }
 
   function closeMobileNav() {
+    var wasOpen = doc.body.classList.contains('mobile-nav-open');
     doc.body.classList.remove('mobile-nav-open');
     var toggle = doc.getElementById('mobile-nav-toggle');
     if (toggle) toggle.setAttribute('aria-expanded', 'false');
     doc.getElementById('nav-backdrop').hidden = true;
+    if (wasOpen && toggle) toggle.focus();
   }
 
   /* ---------- Toast ---------- */
@@ -3095,9 +3126,12 @@ const script = String.raw`
   window.addEventListener('hashchange', function () { applyAppearance(); go(); });
   doc.addEventListener('keydown', shortcuts);
   doc.getElementById('ov-find').addEventListener('click', openFind);
-  doc.getElementById('keys-open').addEventListener('click', function () { doc.getElementById('keys').hidden = false; });
-  doc.getElementById('keys-close').addEventListener('click', function () { doc.getElementById('keys').hidden = true; });
-  doc.getElementById('keys').addEventListener('click', function (event) { if (event.target === this) this.hidden = true; });
+  doc.getElementById('keys-open').addEventListener('click', openHelp);
+  doc.getElementById('keys-close').addEventListener('click', closeHelp);
+  doc.getElementById('keys').addEventListener('close', function () {
+    if (helpOpener && helpOpener.isConnected) helpOpener.focus();
+    helpOpener = null;
+  });
   doc.getElementById('nav-collapse').addEventListener('click', function () {
     doc.body.classList.toggle('nav-collapsed');
     var expanded = !doc.body.classList.contains('nav-collapsed');
@@ -3108,10 +3142,16 @@ const script = String.raw`
   doc.getElementById('mobile-nav-toggle').addEventListener('click', function () {
     doc.body.classList.add('mobile-nav-open'); this.setAttribute('aria-expanded', 'true');
     doc.getElementById('nav-backdrop').hidden = false;
+    doc.getElementById('nav-close').focus();
   });
   doc.getElementById('nav-close').addEventListener('click', closeMobileNav);
   doc.getElementById('nav-backdrop').addEventListener('click', closeMobileNav);
   doc.querySelector('aside.nav ol').addEventListener('click', function (event) {
+    var sectionToggle = event.target.closest('[data-section-toggle]');
+    if (sectionToggle) {
+      setSectionOpen(sectionToggle.closest('.nav-section'), sectionToggle.getAttribute('aria-expanded') !== 'true');
+      return;
+    }
     var toggle = event.target.closest('[data-folder-toggle]');
     if (toggle) {
       var folder = toggle.closest('.nav-folder');
@@ -3122,10 +3162,7 @@ const script = String.raw`
   });
   var findInput = doc.getElementById('find-input');
   findInput.addEventListener('input', function () { runSearch(findInput.value); });
-  var appearanceButtons = doc.querySelectorAll('.appearance button');
-  for (var b = 0; b < appearanceButtons.length; b += 1) {
-    appearanceButtons[b].addEventListener('click', function () { setAppearance(this.getAttribute('data-appearance-set')); });
-  }
+  doc.getElementById('appearance').addEventListener('change', function () { setAppearance(this.value); });
   applyAppearance();
   go();
 })();
@@ -3278,7 +3315,11 @@ export function buildSnapshotHtml({
           ? supporting
           : `<ol class="supporting-nav">\n${supporting}\n        </ol>`
         : "";
-      return `        <li><a href="#/section/${s.number}" data-route="#/section/${s.number}" data-category="${sectionCategory(s.number)}"><span class="nav-chevron"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 5 5-5 5"/></svg></span><span class="nav-kind"><span class="nav-icon">${sectionIcon(s.number)}</span><span class="nav-code">${SECTION_CODES[Number(s.number) - 1] || "SEC"}</span></span><span class="nav-title t">${esc(s.title)}</span><span class="nav-number">${esc(s.number)}</span></a>${supportingMarkup}</li>`;
+      const sectionId = `nav-section-${s.number}`;
+      const toggle = supportingMarkup
+        ? `<button type="button" class="nav-section-toggle" data-section-toggle aria-controls="${sectionId}-children" aria-expanded="false" aria-label="Expand ${esc(s.title)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 5 5-5 5"/></svg></button>`
+        : "";
+      return `        <li class="nav-section" id="${sectionId}" data-section-label="${esc(s.title)}"><div class="nav-section-row">${toggle}<a href="#/section/${s.number}" data-route="#/section/${s.number}" data-category="${sectionCategory(s.number)}" aria-label="${esc(s.title)}" title="${esc(s.title)}"><span class="nav-kind"><span class="nav-icon">${sectionIcon(s.number)}</span></span><span class="nav-title t">${esc(s.title)}</span><span class="nav-number">${esc(s.number)}</span></a></div>${supportingMarkup ? `<div id="${sectionId}-children" hidden>${supportingMarkup}</div>` : ""}</li>`;
     })
     .join("\n");
 
@@ -3430,14 +3471,9 @@ ${staticDiagramStyle}</style>`,
     '<div class="header-inner">',
     `<h1><a class="brand-home" href="https://arcshape.dev" target="_blank" rel="noopener noreferrer" aria-label="ArcShape public site">${brandMark}<span class="brand-title">ArcShape</span></a></h1>`,
     `<span class="project-context" title="${esc(stackName)} · arc42">${esc(stackName)} · arc42</span>`,
-    revisionShort,
-    `<nav class="primary-nav" aria-label="Primary navigation"><a href="#/" data-route="#/">Overview</a>${publication?.nodes?.length ? ' <a href="#/explorer" data-route="#/explorer">Explorer</a>' : ""}</nav>`,
+    `<nav class="primary-nav" aria-label="Primary navigation"><a href="#/" data-route="#/">arc42</a>${publication?.nodes?.length ? ' <a href="#/explorer" data-route="#/explorer">Explorer</a>' : ""}</nav>`,
     '<span class="spacer"></span>',
-    '<div class="appearance" role="group" aria-label="Appearance">',
-    '  <button type="button" data-appearance-set="auto" aria-pressed="true">Auto</button>',
-    '  <button type="button" data-appearance-set="light" aria-pressed="false">Light</button>',
-    '  <button type="button" data-appearance-set="dark" aria-pressed="false">Dark</button>',
-    "</div>",
+    '<select class="appearance" id="appearance" aria-label="Appearance"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select>',
     '<button type="button" class="iconbtn" id="ov-find" aria-haspopup="dialog" aria-label="Search (/)" title="Search (/)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.4"/><path d="m10.2 10.2 3 3"/></svg></button>',
     '<button type="button" class="iconbtn mobile-nav-toggle" id="mobile-nav-toggle" aria-controls="arc42-nav" aria-expanded="false" aria-label="Open sections navigation" title="Open navigation"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>',
     '<button type="button" class="iconbtn" id="keys-open" aria-haspopup="dialog" aria-label="Keyboard shortcuts (?)" title="Keyboard shortcuts (?)">?</button>',
@@ -3476,18 +3512,19 @@ ${staticDiagramStyle}</style><nav aria-label="Static documents">${[readme, ...pr
     '  <ul id="find-results"></ul>',
     "</div>",
     "</div>",
-    '<div class="dlg" id="keys" role="dialog" aria-modal="true" aria-labelledby="keys-title" hidden>',
+    '<dialog class="keys-dialog" id="keys" aria-labelledby="keys-title">',
     '<div class="dlgbox keysbox">',
-    '  <input type="text" value="Keyboard shortcuts" aria-label="Keyboard shortcuts" readonly>',
+    '  <h2 id="keys-title">Keyboard shortcuts</h2>',
     "  <dl>",
     "    <dt><kbd>/</kbd></dt><dd>Search the overview and all sections</dd>",
     "    <dt><kbd>←</kbd> / <kbd>→</kbd></dt><dd>Previous / next section</dd>",
     "    <dt><kbd>?</kbd></dt><dd>Show this list</dd>",
     "    <dt><kbd>Esc</kbd></dt><dd>Close dialogs</dd>",
     "  </dl>",
+    `  <p class="publication-revision">Publication revision: ${revisionShort}</p>`,
     '  <p style="margin:0; padding:0.6rem 0.9rem 0.9rem; text-align:right;"><button type="button" id="keys-close">Close</button></p>',
     "</div>",
-    "</div>",
+    "</dialog>",
     '<p class="toast" id="toast" role="status" aria-live="polite"></p>',
     `<script id="arc42-data" type="application/json">${stableJson(data)}</script>`,
     `<script>\n${pageScript}\n</script>`,
