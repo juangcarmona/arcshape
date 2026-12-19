@@ -106,3 +106,25 @@ Deliberate zoom SHALL remain available independently of automatic fitting.
 - **WHEN** a reader opens or fits the Component diagram in normal or focused reading
 - **THEN** the SVG uses its natural layout size when space allows and qualified desktop labels remain between 12 and 16 screen pixels
 - **AND** glyphs, interface attachment, labels and usage notation remain inside the existing normalized bounds with selection and source return preserved
+
+### Requirement: Diagram controls expose the actual interaction boundary
+
+The reader SHALL visually distinguish the live canvas from the knowledge panel,
+keep compact camera controls adjacent to it and retain native document scrolling.
+Secondary Explorer display controls SHALL be explicitly discoverable without
+occupying a full tool strip on entry.
+
+#### Scenario: Discover pan and selection
+- **WHEN** a reader inspects the Component drawing
+- **THEN** the actual SVG has a distinct surface/boundary, a pan cursor and a camera percentage
+- **AND** dragging the canvas pans it, scrolling reads the document, and hover/focus/selection remain distinguishable without changing formal notation
+
+#### Scenario: Adjust secondary map options
+- **WHEN** a reader opens Display options and changes labels, relationship family or source
+- **THEN** the same existing URL/filter semantics apply and the disclosure retains its state during the change
+- **AND** active secondary settings remain indicated when the disclosure is closed
+
+#### Scenario: Read a realistic fictional architecture
+- **WHEN** a reader opens the online-store example
+- **THEN** its arc42 documentation embeds two Component views resolved from shared canonical identities
+- **AND** contracts, participants, runtime, proposed decision, quality target and risk are reachable without treating the example as a deployed or measured system

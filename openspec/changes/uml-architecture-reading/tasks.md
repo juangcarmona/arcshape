@@ -68,3 +68,10 @@ and owner acceptance remain separate from this local qualification.
 - [x] 6.1 Use desktop width and compact responsive catalog/section grids; reduce avoidable header, sidebar and document gutters without hiding names or changing canonical knowledge.
 - [x] 6.2 Keep normal/automatic-fit box text readable and compact; preserve Explorer world geometry/typography and cap automatic screen enlargement while preserving deliberate zoom, naturally size the Component SVG and focused workspace without changing its layout or bindings.
 - [x] 6.3 Verify actual screen typography, glyph/label bounds, Fit/manual zoom, selection/history/source return and current navigation; retain measured before/after desktop captures and independent review. No release or another family. Evidence: `docs/delivery/epic-129/evidence/desktop-density/README.md` at `411f1fc`; owner task 2.4 remains open.
+
+## 7. Adversarial usability refinement and realistic example
+
+- [ ] 7.1 Review controls, live-canvas discovery and example semantics independently; record concrete findings and their disposition.
+- [ ] 7.2 Delimit the actual interactive canvas; group compact camera controls, retain manual zoom and source return, label/bound the inspector and disclose secondary Explorer controls with persistent state.
+- [ ] 7.3 Add the fictional online-store architecture as canonical arc42 Markdown, with services, broker, persistence, actors, contracts, runtime, proposed decision, quality target and explicit risk. Reuse identities across two Component views; no additional notation family.
+- [ ] 7.4 Verify desktop reading, interaction, catalog/scope/source navigation, static compatibility, display-option history and canonical example validity. Capture the realistic journey and independently review it before owner preview. Keep task 2.4 open; no release.

@@ -1,3 +1,4 @@
+import { openDisplayOptions } from "./helpers/explorer-controls.mjs";
 import { createHash } from "node:crypto";
 import {
   cp,
@@ -3191,7 +3192,9 @@ describe("generated publication contract", () => {
             expect(resetFraming.selectedVisible).toBe(true);
             expect(await readGraph()).toMatchObject(graphBeforeCamera);
 
-            await page
+            await (
+              await openDisplayOptions(page)
+            )
               .getByRole("combobox", { name: "Relationship source" })
               .selectOption("all");
             await page
@@ -3205,7 +3208,9 @@ describe("generated publication contract", () => {
                 ),
               });
             }
-            await page
+            await (
+              await openDisplayOptions(page)
+            )
               .getByRole("combobox", { name: "Relationship source" })
               .selectOption("authored");
             await page
@@ -5022,7 +5027,9 @@ describe("generated publication contract", () => {
           await page
             .getByRole("combobox", { name: "Relationships" })
             .selectOption("none");
-          await page
+          await (
+            await openDisplayOptions(page)
+          )
             .getByRole("combobox", { name: "Labels" })
             .selectOption("hidden");
           await page
@@ -5032,7 +5039,9 @@ describe("generated publication contract", () => {
             page.getByRole("combobox", { name: "Relationships" }),
           ).toHaveCount(0);
           await playwrightExpect(
-            page.getByRole("combobox", { name: "Labels" }),
+            (await openDisplayOptions(page)).getByRole("combobox", {
+              name: "Labels",
+            }),
           ).toHaveCount(0);
           await expect
             .poll(() => page.locator(".explorer-node").count())
@@ -5332,7 +5341,9 @@ describe("generated publication contract", () => {
             page.getByRole("combobox", { name: "Relationships" }),
           ).toHaveValue("none");
           await playwrightExpect(
-            page.getByRole("combobox", { name: "Labels" }),
+            (await openDisplayOptions(page)).getByRole("combobox", {
+              name: "Labels",
+            }),
           ).toHaveValue("hidden");
           expect(unitRequests.length).toBe(requestsAfterSelection);
           await page.close();
@@ -7169,7 +7180,11 @@ async function verifyExplorerInteractions(
       await page.getByRole("combobox", { name: "Relationships" }).inputValue(),
     ).toBe("focused");
     expect(
-      await page.getByRole("combobox", { name: "Labels" }).inputValue(),
+      await (
+        await openDisplayOptions(page)
+      )
+        .getByRole("combobox", { name: "Labels" })
+        .inputValue(),
     ).toBe("focus");
     expect(
       await page.getByRole("combobox", { name: "Layout" }).inputValue(),
@@ -7248,7 +7263,10 @@ async function verifyExplorerInteractions(
     const relationshipsControl = page.getByRole("combobox", {
       name: "Relationships",
     });
-    const labelsControl = page.getByRole("combobox", { name: "Labels" });
+    const labelsControl = (await openDisplayOptions(page)).getByRole(
+      "combobox",
+      { name: "Labels" },
+    );
     await relationshipsControl.selectOption("all");
     await labelsControl.selectOption("all");
     await expect
@@ -7264,7 +7282,9 @@ async function verifyExplorerInteractions(
           .getAttribute("data-visible-relationships"),
       )
       .toBe("28");
-    await page
+    await (
+      await openDisplayOptions(page)
+    )
       .getByRole("combobox", { name: "Relation family" })
       .selectOption("composition");
     const compositionCount = await page.locator(".explorer-edge").count();
@@ -7298,7 +7318,9 @@ async function verifyExplorerInteractions(
       .map((edge) => [edge.from, edge.relation, edge.to])
       .sort();
     expect(compositionEdges).toEqual(expectedCompositionEdges);
-    await page
+    await (
+      await openDisplayOptions(page)
+    )
       .getByRole("combobox", { name: "Relationship source" })
       .selectOption("authored");
     const authoredCompositionEdges = await page
@@ -7366,7 +7388,9 @@ async function verifyExplorerInteractions(
     // Reset restores the authored-only default; this fixture exercises every
     // canonical tuple, including inverses, for the remaining graph checks.
     await openExplorerDisclosure(page, ".explorer-advanced-filters");
-    await page
+    await (
+      await openDisplayOptions(page)
+    )
       .getByRole("combobox", { name: "Relationship source" })
       .selectOption("all");
     if (!snapshotMode) {
@@ -7618,7 +7642,10 @@ async function verifyExplorerInteractions(
     const relationshipsSelect = page.getByRole("combobox", {
       name: "Relationships",
     });
-    const labelsSelect = page.getByRole("combobox", { name: "Labels" });
+    const labelsSelect = (await openDisplayOptions(page)).getByRole(
+      "combobox",
+      { name: "Labels" },
+    );
     const previousRelationships = await relationshipsSelect.inputValue();
     const previousLabels = await labelsSelect.inputValue();
     const previousStatuses = await page
@@ -8482,11 +8509,19 @@ async function verifyExplorerInteractions(
     await page
       .getByRole("combobox", { name: "Relationships" })
       .selectOption("all");
-    await page.getByRole("combobox", { name: "Labels" }).selectOption("all");
-    await page
+    await (
+      await openDisplayOptions(page)
+    )
+      .getByRole("combobox", { name: "Labels" })
+      .selectOption("all");
+    await (
+      await openDisplayOptions(page)
+    )
       .getByRole("combobox", { name: "Relation family" })
       .selectOption("composition");
-    await page
+    await (
+      await openDisplayOptions(page)
+    )
       .getByRole("combobox", { name: "Relationship source" })
       .selectOption("authored");
     const selectedCanvasVisibility = await page.evaluate(() => {
@@ -9465,7 +9500,11 @@ async function verifyExplorerInteractions(
     await page
       .getByRole("combobox", { name: "Relationships" })
       .selectOption("all");
-    await page.getByRole("combobox", { name: "Labels" }).selectOption("all");
+    await (
+      await openDisplayOptions(page)
+    )
+      .getByRole("combobox", { name: "Labels" })
+      .selectOption("all");
     await expect
       .poll(() => page.locator(".explorer-edge-label.is-hidden").count())
       .toBe(0);

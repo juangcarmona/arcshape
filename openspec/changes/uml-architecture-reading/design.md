@@ -116,3 +116,25 @@ near-fullscreen fixed height. Fit, pan, source return and semantic bindings keep
 their meanings. Do not invent content to fill sparse views or introduce another
 model/notation family. Qualify actual on-screen font sizes, bounds and before/after
 captures at the existing desktop sizes; keep the owner review checkpoint open.
+
+### Adversarial usability review and realistic example
+
+The owner found oversized controls, excess tool strips and an unclear boundary
+between the interactive canvas and its grey knowledge panel. Three independent,
+bounded reviews cover controls, canvas interaction and example semantics. Use
+Taste Skill as a critique input; the existing semantic palette and repository
+contracts retain authority.
+
+Give the actual SVG a distinct surface and border, pan cursors, a camera readout
+and controls beside the canvas. Distinguish hover, keyboard focus and persistent
+selection. Keep documentation scroll and source return intact. Bound inspector
+width, visibly label its selector, combine Explorer tool groups and disclose
+secondary display options without changing their state or URL contracts.
+
+Add a standalone fictional online-store example in canonical Markdown, organized
+by arc42. Two Component views reuse service, broker and persistence identities;
+the graph also includes external participants, runtime, a proposed ADR, quality
+and risk. Usage arrows mean static dependency, never event chronology. Do not
+mislabel independent services as internal C4 components or invent actor/node
+glyphs outside the qualified subset. Payment, stock allocation and shipping are
+excluded; no deployment or measured quality result is claimed.

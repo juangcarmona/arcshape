@@ -556,16 +556,26 @@ body.explorer-active #content { height:100%; min-height:0; }
 .view-trail a { color:var(--accent); }
 .explorer-map-head h2 { margin:0; font-size:.95rem; }
 .explorer-count { color:var(--muted); font-size:.72rem; }
-.explorer-expand { min-height:2rem; padding:.2rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); cursor:pointer; }
-.explorer-toolbar { display:flex; flex-wrap:wrap; gap:.35rem .65rem; align-items:end; padding:.45rem .55rem; border:1px solid var(--line); border-radius:5px; background:var(--panel); }
+.explorer-topline { display:flex; flex-wrap:wrap; align-items:start; gap:.35rem .75rem; }
+.explorer-back { flex:none; line-height:28px; font-size:.75rem; }
+.explorer-topline .explorer-section-browser { flex:1; padding:.2rem .4rem; }
+.explorer-topline .explorer-section-browser[open] { flex-basis:100%; }
+.explorer-expand { min-height:28px; padding:.15rem .4rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; cursor:pointer; }
+.explorer-map-tools { display:flex; flex-wrap:wrap; align-items:end; gap:.5rem 1rem; padding:.35rem 0 .5rem; border-bottom:1px solid var(--line); }
+.explorer-toolbar { display:flex; flex-wrap:wrap; gap:.3rem .5rem; align-items:end; }
+.explorer-display-options { align-self:end; font-size:.75rem; }
+.explorer-display-options > summary { cursor:pointer; padding:.25rem .4rem; min-height:28px; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); }
+.explorer-display-options[open] { flex-basis:100%; }
+.explorer-display-options-body { display:flex; flex-wrap:wrap; gap:.4rem .6rem; padding:.45rem 0 0; }
 .explorer-toolbar label { display:grid; gap:.15rem; color:var(--muted); font-size:.68rem; }
-.explorer-toolbar select { min-height:2rem; max-width:11rem; padding:.2rem .35rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; }
-.explorer-camera-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; padding:.4rem .55rem; border:1px solid var(--line); border-radius:5px; background:var(--panel); }
-.explorer-camera-controls button { min-height:2rem; padding:.25rem .5rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; cursor:pointer; }
+.explorer-toolbar select { min-height:28px; max-width:11rem; padding:.15rem .3rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; }
+.explorer-camera-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem; margin-left:auto; }
+.explorer-camera-controls button { min-height:28px; padding:.15rem .35rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; cursor:pointer; }
 .explorer-camera-controls button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .explorer-camera-controls button:disabled { cursor:not-allowed; opacity:.6; }
 .explorer-camera-zoom { min-width:3.2rem; color:var(--muted); font:600 .72rem var(--mono); text-align:center; }
-.explorer-camera-help { color:var(--muted); font-size:.68rem; }
+.explorer-camera-help { flex-basis:100%; color:var(--muted); font-size:.68rem; }
+@media(pointer:coarse) { .explorer-expand,.explorer-camera-controls button,.explorer-toolbar select { min-height:44px; } }
 .explorer-edge.is-hidden,.explorer-edge-label-leader.is-hidden,.explorer-edge-label-origin.is-hidden,.explorer-edge-label.is-hidden { display:none; }
 .explorer-canvas { position:relative; flex:1 1 16rem; min-height:15rem; overflow:hidden; border:1px solid var(--line); border-radius:5px; background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 5%,var(--raise)),var(--raise) 72%); touch-action:pan-y; }
 .explorer-canvas.is-zoomed { touch-action:none; }
@@ -732,6 +742,7 @@ const script = String.raw`
   var explorerNeighborhood = null;
   var explorerSectionsOpen = false;
   var explorerFiltersOpen = false;
+  var explorerDisplayOptionsOpen = false;
   var explorerRailCollapsed = false;
   try { explorerRailCollapsed = localStorage.getItem('arcshape-explorer-rail-collapsed') === 'true'; } catch {}
   var explorerRenderedMap = null;
@@ -1679,9 +1690,10 @@ const script = String.raw`
           : 'Included in this publication: ' + allNodes.length + ' typed artifacts · ' + Object.keys(stateCounts).map(function (key) { return key + ' ' + stateCounts[key]; }).join(' · '));
       advancedFilters.appendChild(included);
       var center = el('section', 'explorer-center'); center.setAttribute('aria-label', 'Architecture graph and section overview');
+      var topLine = el('div', 'explorer-topline'); center.appendChild(topLine);
       var backToArc42 = doc.createElement('a'); backToArc42.className = 'explorer-back'; backToArc42.textContent = 'Back to arc42';
       var appearance = new URLSearchParams(location.hash.split('?')[1] || '').get('a');
-      backToArc42.href = '#/' + (['light', 'dark'].indexOf(appearance) >= 0 ? '?a=' + appearance : ''); center.appendChild(backToArc42);
+      backToArc42.href = '#/' + (['light', 'dark'].indexOf(appearance) >= 0 ? '?a=' + appearance : ''); topLine.appendChild(backToArc42);
       var sectionBrowser = doc.createElement('details'); sectionBrowser.className = 'explorer-section-browser'; sectionBrowser.open = explorerSectionsOpen;
       var sectionSummary = el('summary', null, 'Filter by arc42 section' + (state.section ? ' · ' + (explorerSectionLabels[state.section] || state.section) : ''));
       sectionBrowser.appendChild(sectionSummary);
@@ -1711,7 +1723,7 @@ const script = String.raw`
         });
         tiles.appendChild(tile);
       });
-      sectionBrowser.appendChild(tiles); center.appendChild(sectionBrowser);
+      sectionBrowser.appendChild(tiles); topLine.appendChild(sectionBrowser);
       var mapHead = el('div', 'explorer-map-head');
       if (activeView) mapHead.classList.add('is-authored');
       mapHead.appendChild(el('h2', null, activeView ? activeView.title : state.viewId ? 'Unavailable authored view' : state.section ? (explorerSectionLabels[state.section] || 'Section ' + state.section) : 'Architecture map'));
@@ -1732,28 +1744,36 @@ const script = String.raw`
       mapHead.appendChild(expansion); center.appendChild(mapHead);
       var resetView = doc.createElement('button'); resetView.type = 'button'; resetView.className = 'explorer-expand explorer-reset'; resetView.textContent = 'Reset view';
       resetView.addEventListener('click', function () { state.q = ''; state.section = ''; state.statuses = explorerStatuses.slice(); state.types = explorerTypes.slice(); state.relationships = 'focused'; state.labels = 'focus'; state.family = 'all'; state.source = 'authored'; if (!activeView) state.layout = 'neighborhood'; state.expanded = false; state.anchor = ''; state.anchorOverview = false; selectedId = null; camera.initialized = false; writeState(null, false); render('.explorer-reset'); });
-      mapHead.appendChild(resetView);
+      var mapTools = el('div', 'explorer-map-tools'); center.appendChild(mapTools);
       var toolbar = el('div', 'explorer-toolbar');
-      var addSelect = function (labelText, key, options) {
+      var addSelect = function (labelText, key, options, target) {
         var label = doc.createElement('label'); label.appendChild(doc.createTextNode(labelText));
         var select = doc.createElement('select'); select.setAttribute('aria-label', labelText);
         options.forEach(function (option) { var item = doc.createElement('option'); item.value = option[0]; item.textContent = option[1]; select.appendChild(item); });
         select.value = state[key];
         select.addEventListener('change', function () { state[key] = select.value; writeState(selectedId, false); render('[aria-label="' + labelText + '"]'); });
-        label.appendChild(select); toolbar.appendChild(label);
+        label.appendChild(select); (target || toolbar).appendChild(label);
       };
       if (!activeView && !state.viewId) {
         addSelect('Relationships', 'relationships', [['focused','Focused'],['all','All'],['none','None']]);
-        addSelect('Labels', 'labels', [['focus','On focus'],['all','All'],['hidden','Hidden']]);
-        addSelect('Relation family', 'family', [['all','All families'],['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference']]);
-        addSelect('Relationship source', 'source', [['authored','Authored only'],['all','All sources']]);
       }
       if (!activeView) addSelect('Layout', 'layout', [['neighborhood','Neighborhood'],['grid','Grid']]);
       else {
         addSelect('Presentation', 'presentation', [['overview','Overview'],['focus','Focus (centers selection)'],['columns','Columns by kind']]);
         addSelect('Relationship perspective', 'relationLens', [['none','None'],['containment','Containment'],['connections','Connection endpoints']]);
       }
-      center.appendChild(toolbar);
+      if (!activeView && !state.viewId) {
+        var displayOptions = doc.createElement('details'); displayOptions.className = 'explorer-display-options'; displayOptions.open = explorerDisplayOptionsOpen;
+        var activeDisplayOptions = Number(state.labels !== 'focus') + Number(state.family !== 'all') + Number(state.source !== 'authored');
+        displayOptions.appendChild(el('summary', null, 'Display options' + (activeDisplayOptions ? ' · ' + activeDisplayOptions + ' active' : '')));
+        var displayOptionsBody = el('div', 'explorer-display-options-body'); displayOptions.appendChild(displayOptionsBody);
+        addSelect('Labels', 'labels', [['focus','On focus'],['all','All'],['hidden','Hidden']], displayOptionsBody);
+        addSelect('Relation family', 'family', [['all','All families'],['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference']], displayOptionsBody);
+        addSelect('Relationship source', 'source', [['authored','Authored only'],['all','All sources']], displayOptionsBody);
+        displayOptions.addEventListener('toggle', function () { if (displayOptions.isConnected) explorerDisplayOptionsOpen = displayOptions.open; });
+        toolbar.appendChild(displayOptions);
+      }
+      mapTools.appendChild(toolbar);
       var cameraToolbar = el('div', 'explorer-camera-controls');
       cameraToolbar.setAttribute('role', 'group');
       cameraToolbar.setAttribute('aria-label', 'Map navigation');
@@ -1775,6 +1795,7 @@ const script = String.raw`
       cameraHelp.id = 'explorer-camera-help';
       cameraToolbar.setAttribute('aria-describedby', cameraHelp.id);
       cameraToolbar.appendChild(cameraHelp);
+      toolbar.appendChild(resetView);
       cameraToolbar.addEventListener('keydown', function (event) {
         if (event.altKey || event.ctrlKey || event.metaKey || (event.shiftKey && event.key !== '+' && event.key !== '=')) return;
         if (event.key === '+' || event.key === '=') { event.preventDefault(); zoomCameraAt(1.25); }
@@ -1792,7 +1813,7 @@ const script = String.raw`
           applyCamera();
         }
       });
-      center.appendChild(cameraToolbar);
+      mapTools.appendChild(cameraToolbar);
       canvas = el('div', 'explorer-canvas');
       svg = makeSvg('svg', { viewBox: '0 0 392 226', class: 'explorer-svg', role: 'group', 'aria-label': 'Architecture relationship graph. Drag the background to pan; use map navigation buttons or Control or Command plus wheel to zoom. Use arrow keys to move between visible artifacts, Enter to open details, and Escape to close details.' });
       var defs = makeSvg('defs'); var marker = makeSvg('marker', { id: 'explorer-arrow', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '9', markerHeight: '9', markerUnits: 'userSpaceOnUse', orient: 'auto' });

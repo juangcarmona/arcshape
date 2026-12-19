@@ -1177,6 +1177,43 @@ test("intermediate-width Component reading keeps the stacked inspector unobscure
   }
 });
 
+test("secondary display controls retain state without filling the desktop toolbar", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${base}#/explorer?a=light`);
+    const options = page.locator(".explorer-display-options");
+    await expect(options).not.toHaveAttribute("open", "");
+    expect(
+      (await page.locator(".explorer-map-tools").boundingBox()).height,
+    ).toBeLessThan(90);
+    await options.locator("summary").click();
+    await page
+      .getByRole("combobox", { name: "Labels", exact: true })
+      .selectOption("all");
+    await expect(options).toHaveAttribute("open", "");
+    await expect(options.locator("summary")).toHaveText(
+      "Display options · 1 active",
+    );
+    await options.locator("summary").click();
+    await page.reload();
+    await expect(options).not.toHaveAttribute("open", "");
+    await expect(options.locator("summary")).toHaveText(
+      "Display options · 1 active",
+    );
+    await options.locator("summary").click();
+    await expect(
+      page.getByRole("combobox", { name: "Labels", exact: true }),
+    ).toHaveValue("all");
+  } finally {
+    await context.close();
+  }
+});
+
 for (const width of [1440, 1920]) {
   test(`desktop density keeps fitted sparse text compact and manual zoom available at ${width}`, async ({
     browser,

@@ -1,3 +1,4 @@
+import { openDisplayOptions } from "../tests/helpers/explorer-controls.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
@@ -620,7 +621,9 @@ test("shows authored relationships by default and opens a declared view explicit
   page,
 }) => {
   await page.goto(`${base}#/explorer`);
-  const source = page.getByRole("combobox", { name: "Relationship source" });
+  const source = (await openDisplayOptions(page)).getByRole("combobox", {
+    name: "Relationship source",
+  });
   await expect(source).toHaveValue("authored");
   await expect(
     page.locator('.explorer-edge[data-authored="false"]'),

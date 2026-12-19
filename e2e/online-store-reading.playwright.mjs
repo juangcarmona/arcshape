@@ -1,0 +1,199 @@
+import { createServer } from "node:http";
+import { mkdir, readFile } from "node:fs/promises";
+import { extname, resolve, sep } from "node:path";
+import { expect, test } from "@playwright/test";
+const site = process.env.ARCSHAPE_STORE_PREVIEW_SITE;
+const evidence = process.env.ARCSHAPE_PREVIEW_EVIDENCE;
+let server, base;
+test.skip(!site, "Requires the generated canonical online-store example");
+test.beforeAll(async () => {
+  const root = resolve(site);
+  if (evidence) await mkdir(evidence, { recursive: true });
+  server = createServer(async (req, res) => {
+    try {
+      const file = resolve(
+        root,
+        "." + decodeURIComponent(new URL(req.url, "http://local").pathname),
+      );
+      if (!file.startsWith(root + sep)) throw Error("Outside site");
+      res.setHeader(
+        "content-type",
+        {
+          ".html": "text/html",
+          ".js": "text/javascript",
+          ".json": "application/json",
+          ".svg": "image/svg+xml",
+          ".png": "image/png",
+        }[extname(file)] || "application/octet-stream",
+      );
+      res.end(await readFile(file));
+    } catch {
+      res.writeHead(404);
+      res.end();
+    }
+  });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  base = `http://127.0.0.1:${server.address().port}/index.html`;
+});
+test.afterAll(async () => {
+  if (server) await new Promise((done) => server.close(done));
+});
+for (const width of [1440, 1920])
+  test(`shop documentation, live Component and source return at ${width}`, async ({
+    browser,
+    browserName,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width, height: 1000 },
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    try {
+      await page.goto(`${base}#/section/05?a=light`);
+      const figures = page.locator("figure[data-uml-diagram]");
+      await expect(figures).toHaveCount(2);
+      const figure = figures.first(),
+        svg = figure.locator(".uml-canvas");
+      await expect(
+        figure.getByRole("combobox", {
+          name: "Inspect diagram element",
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(svg).toHaveCSS("cursor", "grab");
+      expect(
+        await svg.evaluate((s) =>
+          parseFloat(getComputedStyle(s).borderTopWidth),
+        ),
+      ).toBeGreaterThan(0);
+      const fonts = await svg
+        .locator(".uml-label")
+        .evaluateAll((labels) =>
+          labels.map(
+            (t) =>
+              parseFloat(getComputedStyle(t).fontSize) *
+              Math.hypot(t.getScreenCTM().a, t.getScreenCTM().b),
+          ),
+        );
+      expect(Math.min(...fonts)).toBeGreaterThanOrEqual(12);
+      const selector = figure.getByRole("combobox");
+      await selector.selectOption("arcshape:BLK-ORDERS");
+      await figure
+        .getByRole("button", { name: "Read definition", exact: true })
+        .click();
+      await expect(figure.locator(".native-entity-body")).toContainText(
+        "outbox",
+      );
+      if (evidence)
+        await page.screenshot({
+          path: `${evidence}/store-${browserName}-${width}-services.png`,
+        });
+      await figure
+        .getByRole("button", { name: "Zoom in", exact: true })
+        .click();
+      await expect(figure.locator("[data-uml-zoom-readout]")).toHaveText(
+        "125%",
+      );
+      await figure
+        .getByRole("button", { name: "Fit diagram", exact: true })
+        .click();
+      await expect(figure.locator("[data-uml-zoom-readout]")).toHaveText(
+        "100%",
+      );
+      const rect = await svg.boundingBox();
+      await page.mouse.move(rect.x + 8, rect.y + 8);
+      await page.mouse.down();
+      await page.mouse.move(rect.x + 38, rect.y + 28, { steps: 5 });
+      await expect(svg).toHaveAttribute("data-dragging", "");
+      await expect(svg).toHaveCSS("cursor", "grabbing");
+      await page.mouse.up();
+      await expect(svg).not.toHaveAttribute("data-dragging", "");
+      await figure
+        .getByRole("button", { name: "Fit diagram", exact: true })
+        .click();
+      await figure
+        .getByRole("button", { name: "Focus diagram", exact: true })
+        .click();
+      await expect(figure.locator("dialog:modal")).toBeVisible();
+      if (evidence)
+        await page.screenshot({
+          path: `${evidence}/store-${browserName}-${width}-focused.png`,
+        });
+      await figure
+        .getByRole("button", { name: "Back to documentation", exact: true })
+        .click();
+      await expect(selector).toHaveValue("arcshape:BLK-ORDERS");
+      await selector.selectOption("arcshape:IF-ORDERS");
+      await figure
+        .getByRole("button", { name: "Read definition", exact: true })
+        .click();
+      await expect(figure.locator(".native-entity-body")).toContainText(
+        "Idempotency-Key",
+      );
+      await figure
+        .getByRole("link", { name: "Read document", exact: true })
+        .click();
+      await expect(page.locator(".doc-title")).toHaveText("Order API v1");
+      await page.goBack();
+      await expect(figure.getByRole("combobox")).toHaveValue(
+        "arcshape:IF-ORDERS",
+      );
+      const persistence = figures.nth(1);
+      await persistence
+        .getByRole("combobox")
+        .selectOption("arcshape:BLK-ORDERS");
+      await persistence
+        .getByRole("button", { name: "Read definition", exact: true })
+        .click();
+      await expect(persistence.locator(".native-entity-body")).toContainText(
+        "outbox",
+      );
+      if (evidence)
+        await page.screenshot({
+          path: `${evidence}/store-${browserName}-${width}-persistence.png`,
+        });
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+test("shop map preserves semantic families and a visibly proposed decision", async ({
+  page,
+  browserName,
+}) => {
+  await page.goto(
+    `${base}#/artifact/arcshape%3AVIEW-SHOP-MAP?view=arcshape%3AVIEW-SHOP-MAP&a=light`,
+  );
+  for (const kind of [
+    "participant",
+    "interface",
+    "runtime-scenario",
+    "architecture-decision",
+    "quality-scenario",
+    "risk",
+  ])
+    await expect(
+      page.locator(`.explorer-node[data-kind="${kind}"]`).first(),
+    ).toBeVisible();
+  const decision = page.locator(
+    '.explorer-node[data-id="arcshape:ADR-SHOP-0001"]',
+  );
+  await expect(decision.locator(".explorer-node-status")).toHaveText(
+    "proposed",
+  );
+  const colors = await page
+    .locator(".explorer-node")
+    .evaluateAll((nodes) => [
+      ...new Set(
+        nodes.map((n) =>
+          getComputedStyle(n).getPropertyValue("--semantic-color").trim(),
+        ),
+      ),
+    ]);
+  expect(colors.length).toBeGreaterThanOrEqual(6);
+  if (evidence)
+    await page.screenshot({
+      path: `${evidence}/store-${browserName}-knowledge.png`,
+    });
+});

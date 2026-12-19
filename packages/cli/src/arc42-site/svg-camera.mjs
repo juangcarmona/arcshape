@@ -4,6 +4,7 @@ export function setupSvgCamera(figure, panel) {
   figure.dataset.umlInitialized = "true";
   const svg = figure.querySelector(".uml-canvas");
   const select = panel.querySelector("select");
+  const zoomReadout = figure.querySelector("[data-uml-zoom-readout]");
   // Static readers receive a labelled drawing without inactive controls or
   // keyboard stops. Enable interaction only after the runtime is present.
   svg.setAttribute("tabindex", "0");
@@ -21,6 +22,8 @@ export function setupSvgCamera(figure, panel) {
   function update() {
     svg.setAttribute("viewBox", box.join(" "));
     svg.toggleAttribute("data-zoomed", box[2] !== original[2]);
+    if (zoomReadout)
+      zoomReadout.textContent = Math.round((original[2] / box[2]) * 100) + "%";
   }
   function highlight(id) {
     for (const item of svg.querySelectorAll("[data-uml-element]"))
@@ -105,6 +108,7 @@ export function setupSvgCamera(figure, panel) {
       dy = event.clientY - drag.y;
     if (!dragged && Math.hypot(dx, dy) < 5) return;
     dragged = true;
+    svg.setAttribute("data-dragging", "");
     svg.setPointerCapture(event.pointerId);
     const rect = svg.getBoundingClientRect();
     const scale = Math.max(drag.box[2] / rect.width, drag.box[3] / rect.height);
@@ -118,10 +122,12 @@ export function setupSvgCamera(figure, panel) {
   });
   const endDrag = () => {
     drag = null;
+    svg.removeAttribute("data-dragging");
   };
   svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("lostpointercapture", endDrag);
   svg.addEventListener("pointercancel", () => {
-    drag = null;
+    endDrag();
     dragged = false;
   });
 }
