@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Containers view: online store</title>
+<style>
+body{margin:0}
+a{color:#1c4fa3;text-decoration:none}a:hover{color:#123a7c;text-decoration:underline}
+</style>
+</head>
+<body>
+<div style="min-height: 960px; background: #ffffff; color: #1f2430; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 12px 32px; border-bottom: 1px solid #dfe3ea">
+<div style="display: flex; align-items: baseline; gap: 12px"><span style="font-weight: 700; font-size: 18px; color: #12161d">ArcShape</span><span style="color: #4f5560; font-size: 14px">Online store</span></div>
+<nav aria-label="Primary" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="b1-home.html" style="padding: 10px 14px; border-radius: 8px; color: #1f2430">Home</a>
+<a href="a-annotated-arc42.html" style="padding: 10px 14px; border-radius: 8px; color: #1f2430">Documents</a>
+<a href="b2-containers.html" aria-current="page" style="padding: 10px 14px; border-radius: 8px; background: #e8eef8; color: #12161d; font-weight: 600">Views</a>
+<a href="b3-entity-order-service.html" style="padding: 10px 14px; border-radius: 8px; color: #1f2430">Entities</a>
+<a href="b6-proposed-change.html" style="padding: 10px 14px; border-radius: 8px; color: #1f2430">Changes</a>
+</nav>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 20px 32px 40px; box-sizing: border-box">
+<main style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<nav aria-label="Breadcrumb" style="font-size: 13px; color: #4f5560"><a href="b1-home.html">Online store</a> / Containers</nav>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div>
+<h1 style="margin: 0; font-size: 26px; line-height: 1.25; color: #12161d">Containers inside the online store</h1>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4f5560">C4 container viewpoint · 7 parts · lines are the 9 declared connections, none drawn by hand</p>
+</div>
+<div role="group" aria-label="Level" style="display: flex; border: 1px solid #bfc6d1; border-radius: 8px; overflow: hidden">
+<a href="b1-home.html" style="padding: 10px 14px; color: #1f2430; font-size: 14px">Context</a>
+<span aria-current="true" style="padding: 10px 14px; background: #e8eef8; color: #12161d; font-weight: 600; font-size: 14px; border-left: 1px solid #bfc6d1; border-right: 1px solid #bfc6d1">Containers</span>
+<a href="b3-entity-order-service.html" style="padding: 10px 14px; color: #1f2430; font-size: 14px">Components of Order service</a>
+</div>
+</div>
+<div role="group" aria-label="Architecture state" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px">
+<span style="font-size: 13px; color: #4f5560">State</span>
+<button type="button" aria-pressed="true" style="min-height: 40px; padding: 0 14px; border-radius: 20px; font: inherit; border: 1px solid #1c4fa3; background: #e8eef8; color: #12161d">Baseline</button>
+<a href="b6-proposed-change.html" style="min-height: 40px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 20px; border: 1px solid #bfc6d1; color: #1f2430">Target: Payments plan</a>
+<button type="button" aria-pressed="false" disabled style="min-height: 40px; padding: 0 14px; border-radius: 20px; font: inherit; border: 1px solid #dfe3ea; background: #ffffff; color: #5e6470">Observed · no importer</button>
+</div>
+
+<div style="border: 1px solid #dfe3ea; border-radius: 12px; overflow-x: auto">
+<div style="position: relative; width: 960px; height: 648px">
+<div style="position: absolute; left: 120px; top: 112px; width: 760px; height: 516px; box-sizing: border-box; border: 1.5px dashed #8b94a5; border-radius: 16px; background: #fafbfc"></div>
+<div style="position: absolute; left: 300px; top: 122px; width: 260px; font-size: 12px; line-height: 16px; color: #4f5560; font-weight: 600">Online store · software system</div>
+<svg role="img" aria-label="From Customer to Web storefront: places orders" width="8" height="71" viewBox="0 0 8 71" preserveAspectRatio="none" style="position: absolute; left: 226px; top: 80px; width: 8px; height: 71px; overflow: visible; fill: none; stroke: #5b6578; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5b6578" stroke="none" style="stroke: none; fill: #5b6578; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 67" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
+<svg role="img" aria-label="From Notification service to Email provider: sends email" width="8" height="71" viewBox="0 0 8 71" preserveAspectRatio="none" style="position: absolute; left: 766px; top: 81px; width: 8px; height: 71px; overflow: visible; fill: none; stroke: #5b6578; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5b6578" stroke="none" style="stroke: none; fill: #5b6578; fill: context-stroke"/></marker></defs><path d="M 4 71 L 4 4" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>
+<svg role="img" aria-label="From Web storefront to Catalog service: reads catalog" width="8" height="75" viewBox="0 0 8 75" preserveAspectRatio="none" style="position: absolute; left: 226px; top: 228px; width: 8px; height: 75px; overflow: visible; fill: none; stroke: #5b6578; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5b6578" stroke="none" style="stroke: none; fill: #5b6578; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 71" marker-end="url(#dc-arrow-head-filled-3)"></path></svg>
+<svg aria-hidden="true" width="190" height="8" viewBox="0 0 190 8" preserveAspectRatio="none" style="position: absolute; left: 310px; top: 186px; width: 190px; height: 8px; overflow: visible; fill: none; stroke: #5b6578; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 0 4 L 190 4"></path></svg>
+<svg role="img" aria-label="From Web storefront to Order service: creates order" width="8" height="113" viewBox="0 0 8 113" preserveAspectRatio="none" style="position: absolute; left: 496px; top: 190px; width: 8px; height: 113px; overflow: visible; fill: none; stroke: #5b6578; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5b6578" stroke="none" style="stroke: none; fill: #5b6578; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 109" marker-end="url(#dc-arrow-head-filled-4)"></path></svg>
+<svg role="img" aria-label="From Order service to Catalog service: checks prices" width="109" height="8" viewBox="0 0 109 8" preserveAspectRatio="none" style="position: absolute; left: 311px; top: 338px; width: 109px; height: 8px; overflow: visible; fill: none; stroke: #5b6578; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-5" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5b6578" stroke="none" style="stroke: none; fill: #5b6578; fill: context-stroke"/></marker></defs><path d="M 109 4 L 4 4" marker-end="url(#dc-arrow-head-filled-5)"></path></svg>
+<svg role="img" aria-label="From Catalog service to Catalog database: reads products" width="8" height="75" viewBox="0 0 8 75" preserveAspectRatio="none" style="position: absolute; left: 226px; top: 380px; width: 8px; height: 75px; overflow: visible; fill: none; stroke: #5b6578; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-6" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5b6578" stroke="none" style="stroke: none; fill: #5b6578; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 71" marker-end="url(#dc-arrow-head-filled-6)"></path></svg>
+<svg role="img" aria-label="From Order service to Order database: commits orders" width="8" height="75" viewBox="0 0 8 75" preserveAspectRatio="none" style="position: absolute; left: 496px; top: 380px; width: 8px; height: 75px; overflow: visible; fill: none; stroke: #5b6578; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-7" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5b6578" stroke="none" style="stroke: none; fill: #5b6578; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 71" marker-end="url(#dc-arrow-head-filled-7)"></path></svg>
+<svg role="img" aria-label="From Order service to Message broker: publishes event, asynchronous" width="109" height="8" viewBox="0 0 109 8" preserveAspectRatio="none" style="position: absolute; left: 580px; top: 338px; width: 109px; height: 8px; overflow: visible; fill: none; stroke: #5b6578; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 6"><defs><marker id="dc-arrow-head-filled-8" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5b6578" stroke="none" style="stroke: none; stroke-dasharray: none; fill: #5b6578; fill: context-stroke"/></marker></defs><path d="M 0 4 L 105 4" marker-end="url(#dc-arrow-head-filled-8)"></path></svg>
+<svg role="img" aria-label="From Notification service to Message broker: subscribes, asynchronous" width="8" height="75" viewBox="0 0 8 75" preserveAspectRatio="none" style="position: absolute; left: 766px; top: 228px; width: 8px; height: 75px; overflow: visible; fill: none; stroke: #5b6578; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 6"><defs><marker id="dc-arrow-head-filled-9" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#5b6578" stroke="none" style="stroke: none; stroke-dasharray: none; fill: #5b6578; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 71" marker-end="url(#dc-arrow-head-filled-9)"></path></svg>
+
+<div style="position: absolute; left: 150px; top: 16px; width: 160px; height: 64px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center; background: #ffffff; border: 1px solid #5b6578; border-radius: 32px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#12161d" stroke-width="1.6"><circle cx="10" cy="6" r="3.5"></circle><path d="M3.5 18c0-4 3-6 6.5-6s6.5 2 6.5 6"></path></svg><span><b style="color: #12161d">Customer</b><br><span style="font-size: 12px; color: #4f5560">Person</span></span></div>
+<div style="position: absolute; left: 690px; top: 16px; width: 160px; height: 64px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #f3f4f6; border: 1px dashed #6e7781; border-radius: 10px"><span><b style="color: #12161d">Email provider</b><br><span style="font-size: 12px; color: #4f5560">External system</span></span></div>
+<div style="position: absolute; left: 150px; top: 152px; width: 160px; height: 76px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #ffffff; border: 1px solid #5b6578; border-radius: 10px"><span><b style="color: #12161d">Web storefront</b><br><span style="font-size: 12px; color: #4f5560">Web application</span></span></div>
+<div style="position: absolute; left: 690px; top: 152px; width: 160px; height: 76px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #ffffff; border: 1px solid #5b6578; border-radius: 10px"><span><b style="color: #12161d">Notification service</b><br><span style="font-size: 12px; color: #4f5560">Service</span></span></div>
+<div style="position: absolute; left: 150px; top: 304px; width: 160px; height: 76px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #ffffff; border: 1px solid #5b6578; border-radius: 10px"><span><b style="color: #12161d">Catalog service</b><br><span style="font-size: 12px; color: #4f5560">Service</span></span></div>
+<div style="position: absolute; left: 420px; top: 304px; width: 160px; height: 76px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #e8eef8; border: 2px solid #1c4fa3; border-radius: 10px"><span><b style="color: #12161d">Order service</b><br><span style="font-size: 12px; color: #1c4fa3">Service · selected</span></span></div>
+<div style="position: absolute; left: 690px; top: 304px; width: 160px; height: 76px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #ffffff; border: 1px solid #5b6578; border-radius: 10px"><span><b style="color: #12161d">Message broker</b><br><span style="font-size: 12px; color: #4f5560">Broker</span></span></div>
+<div style="position: absolute; left: 150px; top: 456px; width: 160px; height: 76px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #f6f7f9; border: 1px solid #5b6578; border-radius: 10px 10px 24px 24px"><span><b style="color: #12161d">Catalog database</b><br><span style="font-size: 12px; color: #4f5560">Database</span></span></div>
+<div style="position: absolute; left: 420px; top: 456px; width: 160px; height: 76px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #f6f7f9; border: 1px solid #5b6578; border-radius: 10px 10px 24px 24px"><span><b style="color: #12161d">Order database</b><br><span style="font-size: 12px; color: #4f5560">Database</span></span></div>
+
+<div style="position: absolute; left: 242px; top: 88px; width: 100px; font-size: 13px; line-height: 16px; color: #1f2430">places orders</div>
+<div style="position: absolute; left: 782px; top: 88px; width: 90px; font-size: 13px; line-height: 16px; color: #1f2430">sends email</div>
+<div style="position: absolute; left: 242px; top: 258px; width: 100px; font-size: 13px; line-height: 16px; color: #1f2430">reads catalog</div>
+<div style="position: absolute; left: 355px; top: 162px; width: 100px; text-align: center; font-size: 13px; line-height: 16px; color: #1f2430">creates order</div>
+<div style="position: absolute; left: 317px; top: 314px; width: 96px; text-align: center; font-size: 13px; line-height: 16px; color: #1f2430">checks prices</div>
+<div style="position: absolute; left: 242px; top: 410px; width: 108px; font-size: 13px; line-height: 16px; color: #1f2430">reads products</div>
+<div style="position: absolute; left: 512px; top: 410px; width: 112px; font-size: 13px; line-height: 16px; color: #1f2430">commits orders</div>
+<div style="position: absolute; left: 583px; top: 314px; width: 104px; text-align: center; font-size: 13px; line-height: 16px; color: #1f2430">publishes event</div>
+<div style="position: absolute; left: 782px; top: 258px; width: 80px; font-size: 13px; line-height: 16px; color: #1f2430">subscribes</div>
+<div style="position: absolute; left: 144px; top: 572px; width: 712px; font-size: 12px; line-height: 18px; color: #4f5560">Solid: request and response. Dashed: asynchronous message. Grey dashed box: outside the system. Select any box or line to read its definition.</div>
+</div>
+</div>
+</main>
+
+<aside aria-labelledby="sel-title" style="flex: 1 1 320px; max-width: 380px; min-width: 0; border-left: 1px solid #dfe3ea; padding-left: 24px; display: flex; flex-direction: column; gap: 14px">
+<div>
+<div style="font-size: 12px; color: #4f5560; font-weight: 600; letter-spacing: 0.04em">SELECTED</div>
+<h2 id="sel-title" style="margin: 2px 0 0; font-size: 22px; color: #12161d">Order service</h2>
+<div style="font-size: 13px; color: #4f5560">Service in the online store · current</div>
+</div>
+<p style="margin: 0">Records orders pending payment, durable idempotency results and event outbox records, then dispatches pending events.</p>
+<section aria-labelledby="prov-h"><h3 id="prov-h" style="margin: 0 0 4px; font-size: 14px; color: #12161d">Provides</h3>
+<a href="b3-entity-order-service.html">Order API v1</a><span style="color: #4f5560; font-size: 13px"> · POST /v1/orders, idempotent by key</span></section>
+<section aria-labelledby="uses-h"><h3 id="uses-h" style="margin: 0 0 4px; font-size: 14px; color: #12161d">Uses</h3>
+<div><a href="b3-entity-order-service.html">Catalog API v1</a><span style="color: #4f5560; font-size: 13px"> · to check prices</span></div>
+<div><a href="b5-data-ownership.html">Order persistence contract</a><span style="color: #4f5560; font-size: 13px"> · one transaction</span></div>
+<div><a href="b4-runtime-place-order.html">Event publication v1</a><span style="color: #4f5560; font-size: 13px"> · OrderPlaced</span></div></section>
+<section aria-labelledby="why-h"><h3 id="why-h" style="margin: 0 0 4px; font-size: 14px; color: #12161d">Why it is built this way</h3>
+<div><a href="b3-entity-order-service.html">Use a transactional outbox for order events</a></div>
+<div style="font-size: 13px; color: #8a5a00">Decision · proposed, not yet accepted</div></section>
+<section aria-labelledby="q-h"><h3 id="q-h" style="margin: 0 0 4px; font-size: 14px; color: #12161d">Quality it must keep</h3>
+<a href="b3-entity-order-service.html">Order retries preserve identity</a></section>
+<section aria-labelledby="in-h"><h3 id="in-h" style="margin: 0 0 4px; font-size: 14px; color: #12161d">Also appears in</h3>
+<div><a href="b4-runtime-place-order.html">Place order and notify</a> <span style="color: #4f5560; font-size: 13px">· runtime</span></div>
+<div><a href="b5-data-ownership.html">Data ownership</a> <span style="color: #4f5560; font-size: 13px">· data</span></div></section>
+<a href="b3-entity-order-service.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #1c4fa3; border-radius: 8px; width: fit-content; font-weight: 600">Open the Order service page</a>
+</aside>
+</div>
+</div>
+</body>
+</html>

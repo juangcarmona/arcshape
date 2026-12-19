@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Data ownership: online store</title>
+<style>
+body{margin:0}
+a{color:#1c4fa3;text-decoration:none}a:hover{color:#123a7c;text-decoration:underline}
+</style>
+</head>
+<body>
+<div style="min-height: 720px; background: #ffffff; color: #1f2430; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 12px 32px; border-bottom: 1px solid #dfe3ea">
+<div style="display: flex; align-items: baseline; gap: 12px"><span style="font-weight: 700; font-size: 18px; color: #12161d">ArcShape</span><span style="color: #4f5560; font-size: 14px">Online store</span></div>
+<nav aria-label="Primary" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="b1-home.html" style="padding: 10px 14px; border-radius: 8px; color: #1f2430">Home</a>
+<a href="a-annotated-arc42.html" style="padding: 10px 14px; border-radius: 8px; color: #1f2430">Documents</a>
+<a href="b2-containers.html" aria-current="page" style="padding: 10px 14px; border-radius: 8px; background: #e8eef8; color: #12161d; font-weight: 600">Views</a>
+<a href="b3-entity-order-service.html" style="padding: 10px 14px; border-radius: 8px; color: #1f2430">Entities</a>
+<a href="b6-proposed-change.html" style="padding: 10px 14px; border-radius: 8px; color: #1f2430">Changes</a>
+</nav>
+</header>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 20px 32px 40px; box-sizing: border-box">
+<main style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<nav aria-label="Breadcrumb" style="font-size: 13px; color: #4f5560"><a href="b1-home.html">Online store</a> / Data / Ownership</nav>
+<h1 style="margin: 0; font-size: 26px; line-height: 1.25; color: #12161d">Who owns order and catalogue data</h1>
+<p style="margin: 0; font-size: 13px; color: #4f5560">Data viewpoint · crow's-foot cardinality · drawn from data entities, their owning service and their store · attributes are illustrative</p>
+<div style="border: 1px solid #dfe3ea; border-radius: 12px; overflow-x: auto">
+<div style="position: relative; width: 980px; height: 500px">
+<div style="position: absolute; left: 24px; top: 40px; width: 620px; height: 440px; background: #f3f6fb; border: 1px solid #c9d6ec; border-radius: 14px"></div>
+<div style="position: absolute; left: 684px; top: 40px; width: 272px; height: 240px; background: #f4f7f4; border: 1px solid #cddccd; border-radius: 14px"></div>
+<div style="position: absolute; left: 40px; top: 52px; width: 400px; font-size: 12.5px; line-height: 16px; font-weight: 600; color: #1c4fa3">Owned by Order service · stored in Order database</div>
+<div style="position: absolute; left: 700px; top: 52px; width: 240px; font-size: 12.5px; line-height: 16px; font-weight: 600; color: #2f6b34">Owned by Catalog service · Catalog database</div>
+<svg role="img" aria-label="Order has many order lines" width="76" height="8" viewBox="0 0 76 8" preserveAspectRatio="none" style="position: absolute; left: 296px; top: 160px; width: 76px; height: 8px; overflow: visible; fill: none; stroke: #5b6578; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 0 4 L 76 4"></path></svg>
+<svg role="img" aria-label="Order has one idempotency result" width="8" height="80" viewBox="0 0 8 80" preserveAspectRatio="none" style="position: absolute; left: 172px; top: 232px; width: 8px; height: 80px; overflow: visible; fill: none; stroke: #5b6578; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 4 0 L 4 80"></path></svg>
+<svg aria-hidden="true" width="8" height="40" viewBox="0 0 8 40" preserveAspectRatio="none" style="position: absolute; left: 252px; top: 232px; width: 8px; height: 40px; overflow: visible; fill: none; stroke: #5b6578; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 4 0 L 4 40"></path></svg>
+<svg aria-hidden="true" width="236" height="8" viewBox="0 0 236 8" preserveAspectRatio="none" style="position: absolute; left: 256px; top: 268px; width: 236px; height: 8px; overflow: visible; fill: none; stroke: #5b6578; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 0 4 L 236 4"></path></svg>
+<svg role="img" aria-label="Order has outbox events" width="8" height="40" viewBox="0 0 8 40" preserveAspectRatio="none" style="position: absolute; left: 488px; top: 272px; width: 8px; height: 40px; overflow: visible; fill: none; stroke: #5b6578; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 4 0 L 4 40"></path></svg>
+<svg role="img" aria-label="Order line refers to product by ID only, across owners" width="104" height="8" viewBox="0 0 104 8" preserveAspectRatio="none" style="position: absolute; left: 612px; top: 160px; width: 104px; height: 8px; overflow: visible; fill: none; stroke: #5b6578; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 6"><path d="M 0 4 L 104 4"></path></svg>
+<div style="position: absolute; left: 56px; top: 96px; width: 240px; height: 136px; box-sizing: border-box; padding: 10px 14px; display: flex; align-items: flex-start; background: #ffffff; border: 1px solid #1c4fa3; border-radius: 8px; font-size: 13px; line-height: 19px; color: #1f2430"><span><b style="font-size: 15px; color: #12161d">Order</b><br>orderId <span style="color: #4f5560">· key</span><br>customerId<br>email<br>status <span style="color: #4f5560">· pending-payment</span></span></div>
+<div style="position: absolute; left: 372px; top: 96px; width: 240px; height: 136px; box-sizing: border-box; padding: 10px 14px; display: flex; align-items: flex-start; background: #ffffff; border: 1px solid #5b6578; border-radius: 8px; font-size: 13px; line-height: 19px; color: #1f2430"><span><b style="font-size: 15px; color: #12161d">Order line</b><br>orderId <span style="color: #4f5560">· to Order</span><br>productId <span style="color: #4f5560">· to Product</span><br>quantity</span></div>
+<div style="position: absolute; left: 56px; top: 312px; width: 240px; height: 136px; box-sizing: border-box; padding: 10px 14px; display: flex; align-items: flex-start; background: #ffffff; border: 1px solid #5b6578; border-radius: 8px; font-size: 13px; line-height: 19px; color: #1f2430"><span><b style="font-size: 15px; color: #12161d">Idempotency result</b><br>idempotencyKey <span style="color: #4f5560">· key</span><br>request digest<br>orderId <span style="color: #4f5560">· to Order</span></span></div>
+<div style="position: absolute; left: 372px; top: 312px; width: 240px; height: 136px; box-sizing: border-box; padding: 10px 14px; display: flex; align-items: flex-start; background: #ffffff; border: 1px solid #5b6578; border-radius: 8px; font-size: 13px; line-height: 19px; color: #1f2430"><span><b style="font-size: 15px; color: #12161d">Outbox event</b><br>eventId <span style="color: #4f5560">· key</span><br>type <span style="color: #4f5560">· OrderPlaced</span><br>orderId <span style="color: #4f5560">· to Order</span><br>published <span style="color: #4f5560">· yes or no</span></span></div>
+<div style="position: absolute; left: 716px; top: 96px; width: 208px; height: 136px; box-sizing: border-box; padding: 10px 14px; display: flex; align-items: flex-start; background: #ffffff; border: 1px solid #5b6578; border-radius: 8px; font-size: 13px; line-height: 19px; color: #1f2430"><span><b style="font-size: 15px; color: #12161d">Product</b><br>productId <span style="color: #4f5560">· key</span><br>name<br>current price</span></div>
+<div style="position: absolute; left: 302px; top: 136px; width: 12px; font-size: 12.5px; line-height: 16px; color: #3b414d">1</div>
+<div style="position: absolute; left: 358px; top: 136px; width: 12px; font-size: 12.5px; line-height: 16px; color: #3b414d">n</div>
+<div style="position: absolute; left: 184px; top: 236px; width: 12px; font-size: 12.5px; line-height: 16px; color: #3b414d">1</div>
+<div style="position: absolute; left: 184px; top: 290px; width: 12px; font-size: 12.5px; line-height: 16px; color: #3b414d">1</div>
+<div style="position: absolute; left: 264px; top: 236px; width: 12px; font-size: 12.5px; line-height: 16px; color: #3b414d">1</div>
+<div style="position: absolute; left: 500px; top: 290px; width: 12px; font-size: 12.5px; line-height: 16px; color: #3b414d">n</div>
+<div style="position: absolute; left: 624px; top: 132px; width: 80px; text-align: center; font-size: 12.5px; line-height: 16px; color: #3b414d">by ID only</div>
+</div>
+</div>
+</main>
+<aside aria-labelledby="o-title" style="flex: 1 1 300px; max-width: 360px; min-width: 0; border-left: 1px solid #dfe3ea; padding-left: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 id="o-title" style="margin: 0; font-size: 18px; color: #12161d">Ownership rules</h2>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<li>Only Order service writes the order database.</li>
+<li>Order service reads prices through Catalog API v1, never from the catalogue database.</li>
+<li>An order line keeps the product's ID, not a foreign key: the two records live in different stores.</li>
+<li>Order, lines, idempotency result and outbox event commit in one transaction (<a href="b4-runtime-place-order.html">step 4</a>).</li>
+</ul>
+<div style="border-top: 1px solid #dfe3ea; padding-top: 12px; font-size: 13px; color: #3b414d">Today these rules live only in prose and in the persistence contracts. With a <b>data entity</b> type, each rule becomes a relation that validation can check and this view can draw.</div>
+</aside>
+</div>
+</div>
+</body>
+</html>
