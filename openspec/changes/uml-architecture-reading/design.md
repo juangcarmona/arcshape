@@ -100,14 +100,14 @@ do not infer those meanings from a lifecycle label or silently extend the schema
 ### Owner desktop density and typography refinement
 
 The owner found excessive empty margins and oversized text in the actual desktop
-tour. Baseline measurements at1600x1000 show a1024px one-column catalog,35.4px
-text in a two-node fitted graph and23.4px labels in the focused Component view.
+tour. Baseline measurements at 1600x1000 show a 1024px one-column catalog, 35.4px
+text in a two-node fitted graph and 23.4px labels in the focused Component view.
 Use the available desktop width for compact catalog/section grids and reduce
-avoidable gutters. Coordinate Explorer text metrics and glyph sizing:14px
-logical titles and12px metadata, with automatic fit capped at1.1 screen scale.
+avoidable gutters. Coordinate Explorer text metrics and glyph sizing: 14px
+logical titles and 12px metadata, with automatic fit capped at 1.1 screen scale.
 Preserve the existing readable default floor and deliberate manual zoom.
 
-The Component drawing keeps its existing normalized geometry and14px labels.
+The Component drawing keeps its existing normalized geometry and 14px labels.
 Publish its natural size as presentation variables, use a naturally sized SVG
 and content-height focused dialog instead of expanding a small drawing to a
 near-fullscreen fixed height. Fit, pan, source return and semantic bindings keep

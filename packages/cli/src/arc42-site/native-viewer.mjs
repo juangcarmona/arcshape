@@ -440,7 +440,7 @@ export const nativeReaderStyle =
 .uml-canvas:has([data-uml-element]) { touch-action:pan-y pinch-zoom; }
 .uml-canvas[data-zoomed],.native-workspace:modal .uml-canvas { touch-action:none; }
 .uml-legend { font-size:.8rem; margin:.25rem .5rem; }
-.uml-diagram .native-workspace:modal { width:min(calc(var(--uml-natural-width) + 25rem),96vw); height:auto; max-height:94vh; }
+.uml-diagram .native-workspace:modal { width:min(calc(var(--uml-natural-width) + 25rem),96vw); height:fit-content; max-height:94vh; }
 .uml-diagram .native-workspace:modal .uml-canvas { height:auto; max-height:calc(94vh - 8rem); }
 @container (max-width:799px) {
   .uml-diagram .native-workspace-body { grid-template-columns:minmax(0,1fr); }

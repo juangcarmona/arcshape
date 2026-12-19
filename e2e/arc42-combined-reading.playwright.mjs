@@ -1195,7 +1195,6 @@ for (const width of [1440, 1920]) {
       };
       let sizes = await fonts();
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
-      expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
       expect(Math.max(...sizes)).toBeLessThanOrEqual(16);
       await page
         .getByRole("button", { name: "Fit visible graph", exact: true })
