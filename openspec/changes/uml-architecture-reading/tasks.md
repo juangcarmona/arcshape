@@ -39,6 +39,6 @@ Initial qualification and independent review are recorded in docs/delivery/epic-
 
 ## 4. Owner semantic-colour refinement
 
-- [ ] 4.1 Centralize the supplied light/dark palette and complete nineteen-kind presentation mapping, including the confirmed infrastructure/environment and separate quality pairs, without ProductShape or canonical model changes.
-- [ ] 4.2 Apply shared semantic colours to the reader, existing Explorer, supported Component SVG and knowledge inspector; preserve them under hover/focus/selection/related states using independent outer interaction emphasis and neutral relationship notation.
+- [x] 4.1 Centralize the supplied light/dark palette and complete nineteen-kind presentation mapping, including the confirmed infrastructure/environment and separate quality pairs, without ProductShape or canonical model changes.
+- [x] 4.2 Apply shared semantic colours to the reader, existing Explorer, supported Component SVG and knowledge inspector; preserve them under hover/focus/selection/related states using independent outer interaction emphasis and neutral relationship notation.
 - [ ] 4.3 Verify real composite contrast, redundant type/notation meaning and relevant forced-colour, theme, camera, selected-definition and return behaviour; retain current desktop/narrow captures, geometry/source preservation and independent review without asserting unperformed dense-diagram or colour-vision acceptance.
