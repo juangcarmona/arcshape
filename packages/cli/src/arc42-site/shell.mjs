@@ -754,7 +754,16 @@ const script = String.raw`
   var explorerRenderedMap = null;
   var pendingExplorerFocus = null;
   var explorerCameraCleanup = null;
+  function rememberExplorerDisclosures() {
+    var sections = doc.querySelector('.explorer-section-browser');
+    var filters = doc.querySelector('.explorer-advanced-filters');
+    var display = doc.querySelector('.explorer-display-options');
+    if (sections) explorerSectionsOpen = sections.open;
+    if (filters) explorerFiltersOpen = filters.open;
+    if (display) explorerDisplayOptionsOpen = display.open;
+  }
   function disposeExplorerCamera() {
+    rememberExplorerDisclosures();
     if (explorerCameraCleanup) explorerCameraCleanup();
     explorerCameraCleanup = null;
   }
@@ -1592,6 +1601,8 @@ const script = String.raw`
       }, { once: true });
     };
     var render = function (focusSelector, cursor) {
+      // Native toggle events are queued; retain actual state before detaching details.
+      rememberExplorerDisclosures();
       var cameraBasisToRestore = camera.basis ? Object.assign({}, camera.basis) : null;
       cameraBasisCaptureEnabled = false;
       if (cameraResizeObserver) { cameraResizeObserver.disconnect(); cameraResizeObserver = null; }

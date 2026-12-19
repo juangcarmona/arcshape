@@ -7274,7 +7274,23 @@ async function verifyExplorerInteractions(
       "combobox",
       { name: "Labels" },
     );
-    await relationshipsControl.selectOption("all");
+    // Reopen and change in one task, before the queued native toggle can run.
+    await page.evaluate(async () => {
+      const disclosure = document.querySelector(".explorer-display-options");
+      await new Promise((resolve) => {
+        disclosure.addEventListener("toggle", resolve, { once: true });
+        disclosure.open = false;
+      });
+      disclosure.open = true;
+      const select = document.querySelector(
+        'select[aria-label="Relationships"]',
+      );
+      select.value = "all";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await playwrightExpect(
+      page.locator(".explorer-display-options"),
+    ).toHaveAttribute("open", "");
     await labelsControl.selectOption("all");
     await expect
       .poll(() => page.locator(".explorer-edge.is-hidden").count())
