@@ -1,0 +1,106 @@
+{
+  "valid": true,
+  "docs": "/home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/examples/online-store/docs/architecture",
+  "sections": 12,
+  "title": "Architecture Documentation",
+  "diagnostics": [],
+  "schemaVersion": "arcshape/validation-v1",
+  "mode": "compatibility",
+  "checks": {
+    "graph": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": [],
+      "coverage": {
+        "nodes": 35,
+        "edges": 298
+      }
+    },
+    "structure": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "links": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    },
+    "nativeCitations": {
+      "status": "skipped",
+      "required": false,
+      "diagnostics": []
+    },
+    "productCitations": {
+      "status": "not-applicable",
+      "required": false,
+      "diagnostics": [],
+      "coverage": {
+        "liveConsumers": 0,
+        "typedBindings": 0
+      }
+    },
+    "sourceSnapshot": {
+      "status": "verified",
+      "required": true,
+      "diagnostics": []
+    }
+  },
+  "coverage": {
+    "sections": {
+      "profileSource": "legacy-default",
+      "expectedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "observedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "missingSections": [],
+      "unlistedSections": []
+    },
+    "typedArtifacts": {
+      "nodes": 35,
+      "edges": 298
+    },
+    "nativeCitations": {
+      "checked": 0,
+      "empty": true
+    },
+    "productCitations": {
+      "liveConsumers": 0,
+      "typedBindings": 0
+    }
+  },
+  "diagnosticCounts": {
+    "error": 0,
+    "warning": 0
+  },
+  "provenance": {
+    "graph": "arcshape/graph-v1",
+    "nativeCitations": null,
+    "productProvider": null,
+    "proposal": null
+  }
+}

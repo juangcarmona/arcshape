@@ -1,8 +1,12 @@
 import { Marked } from "marked";
-import { nativeReferences, tokenOffsets } from "./native-previews.mjs";
-import { convertMermaid } from "./mermaid-native.mjs";
+import { nativeReferences, tokenOffsets } from "./native-references.mjs";
 
-export async function prepareDiagrams(document, docsDir, deepDiveMode) {
+export async function prepareDiagrams(
+  document,
+  docsDir,
+  deepDiveMode,
+  { validate = true } = {},
+) {
   let body = document.body.replace(/\r\n?/g, "\n");
   const authoredOrigins = [];
   let markerName = "arcshape-reader-origin";
@@ -14,6 +18,7 @@ export async function prepareDiagrams(document, docsDir, deepDiveMode) {
   const references = await nativeReferences(body, {
     docsDir,
     document: document.file,
+    validate,
   });
   for (const reference of [...references].reverse())
     body =
@@ -23,6 +28,7 @@ export async function prepareDiagrams(document, docsDir, deepDiveMode) {
 
   const marked = new Marked({ gfm: true });
   if (deepDiveMode !== "off") {
+    const { convertMermaid } = await import("./mermaid-native.mjs");
     const tokens = marked.lexer(body);
     const offsets = tokenOffsets(tokens, body);
     const blocks = tokens.flatMap((token, index) =>

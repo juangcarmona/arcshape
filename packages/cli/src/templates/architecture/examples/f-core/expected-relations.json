@@ -1,7 +1,7 @@
 {
   "example": "F-CORE",
   "schema": "arcshape/v1",
-  "expectedCompilerVersion": "a03-3",
+  "expectedCompilerVersion": "a03-4",
   "canonicalRoot": "packages/cli/src/templates/architecture/examples/f-core",
   "artifactFiles": [
     "artifacts/CTX-reservation.md",
@@ -59,7 +59,7 @@
   ],
   "expectedAuthoredEdgeCount": 44,
   "expectedDerivedEdgeCount": 44,
-  "expectedGraphSha256": "5e3a165cfb206390dbbfa53e0413978c05c1de35cca8772fb99bbd1bd049a977",
+  "expectedGraphSha256": "3f57402a17f53ee89700743f6961938eecda1ea434223a3786cc6880ae567f44",
   "authoredEdges": [
     ["STK-household", "concerns", "QSC-reservation"],
     ["CONSTRAINT-idempotency", "applies-to", "IF-RESERVE"],

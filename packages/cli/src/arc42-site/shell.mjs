@@ -11,6 +11,16 @@ import { escapeHtml as esc } from "./render.mjs";
 import { createHash } from "node:crypto";
 import { nativeReaderStyle, nativeReaderScript } from "./native-viewer.mjs";
 import { sourceUnitKey } from "./publication.mjs";
+import {
+  SECTION_COLOR_FAMILIES,
+  semanticColorStyle,
+} from "./semantic-colors.mjs";
+
+const staticDiagramStyle = `
+.uml-controls,.uml-interaction-hint,.uml-diagram .native-workspace-actions { display:none!important; }
+.uml-diagram .native-workspace-head,.uml-diagram .native-workspace-context { display:block!important; }
+.uml-diagram .uml-canvas { height:auto; }
+`;
 
 /* ------------------------------------------------------------------ */
 /* Design tokens: a calm engineering instrument in two appearances.   */
@@ -41,17 +51,7 @@ const darkBlock = `  --bg: #0f1216;
   --accent-soft: #1a2640;
   --mark: #5a4a12;
   --code-bg: #141920;
-  --edge: #8e9ab0;
-  --cat-quality: #f27ec2;
-  --cat-views: #43c4da;
-  --cat-concepts: #f79c50;
-  --cat-other: #a9b2c5;`;
-
-const lightBlockWithSectionColors = `${lightBlock}
-  --cat-quality: #b0287a;
-  --cat-views: #0b7285;
-  --cat-concepts: #b54708;
-  --cat-other: #56607a;`;
+  --edge: #8e9ab0;`;
 
 const SECTION_ICONS = [
   '<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2"/><path d="M8 1v2M15 8h-2M8 15v-2M1 8h2"/>',
@@ -84,11 +84,7 @@ const SECTION_CODES = [
 ];
 
 function sectionCategory(number) {
-  const n = Number(number);
-  if (n <= 3 || n === 10) return "quality";
-  if (n >= 5 && n <= 7) return "views";
-  if (n >= 4 && n <= 9) return "concepts";
-  return "other";
+  return SECTION_COLOR_FAMILIES[Number(number) - 1] || "neutral";
 }
 
 function sectionIcon(number) {
@@ -215,7 +211,7 @@ function navigationBreadcrumbs(supporting) {
 
 const style = `
 :root {
-${lightBlockWithSectionColors}
+${lightBlock}
   --sans: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, 'SF Mono', 'Cascadia Mono', Consolas, 'Liberation Mono', Menlo, monospace;
   color-scheme: light;
@@ -265,7 +261,7 @@ header.site {
   flex: none; border-bottom: 1px solid var(--line);
   background: var(--raise);
 }
-.header-inner { width:min(1160px,calc(100% - 2.5rem)); min-height:52px; margin:auto; display:flex; align-items:center; gap:.65rem; }
+.header-inner { width:calc(100% - 2rem); min-height:48px; margin:auto; display:flex; align-items:center; gap:.65rem; }
 header.site h1 { display:flex; align-items:center; gap:.5rem; margin:0; min-width:0; font-size:.95rem; white-space:nowrap; }
 .brand-mark { display:grid; place-items:center; flex:none; width:1.75rem; height:1.75rem; color:var(--accent); }
 .brand-mark svg { display:block; width:100%; height:100%; }
@@ -290,22 +286,16 @@ header.site .spacer { flex: 1; }
 }
 .iconbtn svg { width:1rem; height:1rem; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 .iconbtn:hover { color: var(--ink); border-color: var(--accent); }
-.appearance { display: inline-flex; flex: none; border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; }
-.appearance button {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 2.2rem; min-height: 2.2rem;
-  border: none; background: var(--raise); color: var(--muted); cursor: pointer; font-size: 1rem;
-}
-.appearance button + button { border-left: 1px solid var(--line); }
-.appearance button[aria-pressed='true'] { background: var(--accent-soft); color: var(--ink); }
+.appearance { flex:none; min-height:2.2rem; padding:.25rem .4rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.85rem; }
 
 /* ---- Layout ---- */
 #shell { flex: 1 1 auto; min-height: 0; display: flex; }
 aside.nav {
-  position:relative; flex:none; width:24rem; overflow-y:auto; border-right:1px solid var(--line);
-  background: var(--panel); padding: 0.9rem 0.75rem;
+  position:relative; flex:none; width:18rem; overflow-y:auto; border-right:1px solid var(--line);
+  background: var(--panel); padding: .75rem .5rem;
   transition:width .18s ease,padding .18s ease;
 }
-main#main { flex: 1 1 auto; min-width: 0; overflow-y: auto; padding: 1.4rem 2.2rem 4rem; scroll-behavior: smooth; }
+main#main { flex: 1 1 auto; min-width: 0; overflow-y: auto; padding: 1rem 1rem 3rem; scroll-behavior: smooth; }
 .doc { margin: 0 auto; }
 .doc > h2.doc-title { margin: 0 0 0.2rem; font-size: 1.45rem; }
 p.doc-desc { margin: 0 0 1.2rem; color: var(--muted); font-size: 0.9rem; }
@@ -321,31 +311,36 @@ p.doc-owner { margin: 0 0 .7rem; color: var(--muted); font-size: .82rem; }
 aside.nav .nav-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin:0 0 .5rem; }
 aside.nav h2 { margin:0; font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
 aside.nav ol { list-style: none; margin: 0; padding: 0; }
-aside.nav li { margin: 0; border-bottom: 1px solid var(--line); }
+aside.nav li { margin:0; }
 aside.nav a {
-  display:flex; min-height:3.25rem; gap:.5rem; align-items:center; padding:.5rem .4rem;
+  display:flex; min-height:2.25rem; gap:.4rem; align-items:center; padding:.3rem .35rem;
   color: var(--text); border-left: 2px solid transparent;
 }
 aside.nav a:hover { color: var(--ink); text-decoration: none; background: var(--raise); }
 aside.nav a[aria-current='page'] { color: var(--ink); border-left-color: var(--accent); background: var(--raise); }
-aside.nav .nav-kind { display:inline-flex; flex:none; align-items:center; gap:.25rem; min-width:3.9rem; padding:.1rem .3rem; border:1px solid color-mix(in srgb,var(--category) 68%,var(--line)); border-radius:4px; color:var(--category); }
+aside.nav .nav-kind { display:inline-flex; flex:none; align-items:center; color:var(--category); }
 aside.nav .nav-icon { display:inline-flex; flex:none; width:1rem; height:1rem; }
 aside.nav .nav-chevron { display:inline-flex; flex:none; width:.75rem; height:.75rem; color:var(--accent); }
 aside.nav .nav-icon svg, aside.nav .nav-chevron svg, .prevnext svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
-aside.nav a[data-category="quality"], .prevnext a[data-category="quality"] { --category:var(--cat-quality); }
-aside.nav a[data-category="views"], .prevnext a[data-category="views"] { --category:var(--cat-views); }
-aside.nav a[data-category="concepts"], .prevnext a[data-category="concepts"] { --category:var(--cat-concepts); }
-aside.nav a[data-category="other"], .prevnext a[data-category="other"] { --category:var(--cat-other); }
+aside.nav a[data-category], .prevnext a[data-category], .section-card[data-category], .section-legend [data-category] { --category:var(--semantic-color); }
 aside.nav .nav-code { display:inline-flex; flex:none; font:600 .75rem/1.2 var(--mono); color:inherit; }
-aside.nav .t { flex:1 1 auto; min-width:0; font-size:.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+aside.nav .t { flex:1 1 auto; min-width:0; font-size:.875rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 aside.nav .nav-number { flex:none; color:var(--muted); font: .68rem/1 var(--mono); }
 aside.nav .supporting-nav { list-style:none; margin:0 0 .35rem 2.1rem; padding:0; }
 aside.nav .supporting-nav li { border:0; }
 aside.nav .supporting-nav a { min-height:2rem; padding:.3rem .4rem; border-left-width:1px; font-size:.82rem; color:var(--muted); }
-aside.nav .supporting-nav a::before { content:'↳'; margin-right:.35rem; color:var(--accent); }
+aside.nav .supporting-nav a[data-semantic-kind] { border-left-color:var(--semantic-color); }
+aside.nav .supporting-nav a[data-semantic-kind][aria-current='page'] { outline:2px solid var(--accent); outline-offset:2px; }
 aside.nav .supporting-tree { margin-left:1.45rem; }
 aside.nav .supporting-tree li { border:0; }
 aside.nav .nav-folder-row { display:flex; align-items:stretch; min-width:0; }
+aside.nav .nav-section-row { display:flex; align-items:center; min-width:0; }
+aside.nav .nav-section-row:not(:has(.nav-section-toggle)) { padding-left:1.75rem; }
+aside.nav .nav-section-row > a { flex:1 1 auto; min-width:0; }
+aside.nav .nav-section-toggle { display:inline-flex; flex:none; align-items:center; justify-content:center; width:1.75rem; min-height:2.5rem; border:0; padding:0; background:transparent; color:var(--muted); cursor:pointer; }
+aside.nav .nav-section-toggle svg { width:.75rem; height:.75rem; fill:none; stroke:currentColor; stroke-width:1.8; transition:transform .15s ease; }
+aside.nav .nav-section-toggle[aria-expanded='true'] svg { transform:rotate(90deg); }
+aside.nav .nav-section-toggle:hover { color:var(--ink); background:var(--raise); }
 aside.nav .nav-folder-row > a { flex:1 1 auto; min-width:0; }
 aside.nav .nav-folder-toggle {
   display:inline-flex; flex:none; align-items:center; justify-content:center; width:1.5rem;
@@ -356,7 +351,6 @@ aside.nav .nav-folder-toggle svg { width:.75rem; height:.75rem; fill:none; strok
 aside.nav .nav-folder-toggle[aria-expanded='true'] svg { transform:rotate(90deg); }
 aside.nav .nav-folder > .supporting-nav { margin:.1rem 0 .25rem 1.35rem; padding-left:.55rem; border-left:1px solid var(--line-strong); }
 aside.nav .supporting-tree .t { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
-aside.nav .supporting-tree a::before { content:'↳'; margin-right:.35rem; color:var(--accent); }
 .nav-foot { margin-top: 1rem; padding-top: 0.6rem; border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--muted); }
 .nav-foot .prevnext { display: flex; justify-content: space-between; gap: 0.5rem; }
 .nav-foot .prevnext a { font-size: 0.78rem; }
@@ -366,9 +360,11 @@ body.nav-collapsed aside.nav { width:4.25rem; padding:.9rem .55rem; }
 body.nav-collapsed aside.nav .nav-heading { justify-content:center; }
 body.nav-collapsed aside.nav h2, body.nav-collapsed aside.nav .nav-title, body.nav-collapsed aside.nav .nav-foot, body.nav-collapsed aside.nav .supporting-nav, body.nav-collapsed aside.nav .supporting-tree { display:none; }
 body.nav-collapsed aside.nav a { flex-direction:column; gap:.2rem; align-items:center; padding:.5rem .15rem; }
-body.nav-collapsed aside.nav .nav-kind { flex-direction:column; gap:.15rem; min-width:0; padding:.2rem; }
+body.nav-collapsed aside.nav .nav-kind { flex-direction:column; }
 body.nav-collapsed aside.nav .nav-icon { width:1.2rem; height:1.2rem; }
-body.nav-collapsed aside.nav .nav-chevron, body.nav-collapsed aside.nav .nav-number { display:none; }
+body.nav-collapsed aside.nav .nav-section-toggle { display:none; }
+body.nav-collapsed aside.nav .nav-section-row:not(:has(.nav-section-toggle)) { padding-left:0; }
+body.nav-collapsed aside.nav .nav-number { display:block; }
 body.nav-collapsed aside.nav .nav-code { display:block; }
 .mobile-nav-toggle, #nav-close, #nav-backdrop { display:none; }
 
@@ -423,6 +419,10 @@ kbd {
 }
 
 /* ---- Keyboard help ---- */
+.keys-dialog { width:min(28rem,92vw); max-width:92vw; padding:0; border:1px solid var(--line-strong); border-radius:6px; background:var(--raise); color:var(--text); box-shadow:0 12px 40px rgba(0,0,0,.25); }
+.keys-dialog::backdrop { background:rgba(0,0,0,.35); }
+.keys-dialog .keysbox { width:100%; border:0; box-shadow:none; }
+.keysbox h2 { margin:0; padding:.7rem .9rem; font-size:1.05rem; border-bottom:1px solid var(--line); }
 .keysbox { width: min(28rem, 92vw); }
 .keysbox dl { margin: 0; padding: 0.6rem 0.9rem 0.9rem; }
 .keysbox dt { font-weight: 650; color: var(--ink); margin-top: 0.55rem; }
@@ -441,15 +441,20 @@ kbd {
 @media (max-width: 900px) {
   header.site .mobile-nav-toggle { display:inline-flex; }
   #shell { position:relative; }
-  aside.nav { position:absolute; z-index:25; inset:0 auto 0 0; width:min(24rem,86vw); transform:translateX(-105%); transition:transform .2s ease; box-shadow:0 12px 36px rgba(0,0,0,.28); }
-  body.mobile-nav-open aside.nav { transform:translateX(0); }
+  aside.nav { position:absolute; z-index:25; inset:0 auto 0 0; width:min(24rem,86vw); visibility:hidden; transform:translateX(-105%); transition:transform .2s ease; box-shadow:0 12px 36px rgba(0,0,0,.28); }
+  body:not(.mobile-nav-open) aside.nav * { visibility:hidden!important; }
+  body.explorer-active .mobile-nav-toggle, body.views-active .mobile-nav-toggle { display:none!important; }
+  body.mobile-nav-open aside.nav { visibility:visible; transform:translateX(0); }
   #nav-close { display:inline-flex; }
   #nav-backdrop { position:absolute; z-index:24; inset:0; display:block; border:0; background:rgba(0,0,0,.48); }
   body.nav-collapsed aside.nav { width:min(24rem,86vw); padding:.9rem .75rem; }
   body.nav-collapsed aside.nav .nav-heading { justify-content:space-between; }
+  body.nav-collapsed aside.nav .nav-section-toggle { display:inline-flex; }
+  body.nav-collapsed aside.nav .nav-section-row:not(:has(.nav-section-toggle)) { padding-left:1.75rem; }
   body.nav-collapsed aside.nav h2, body.nav-collapsed aside.nav .nav-title, body.nav-collapsed aside.nav .nav-foot { display:block; }
   body.nav-collapsed aside.nav a { flex-direction:row; gap:.5rem; align-items:center; padding:.5rem .4rem; }
-  body.nav-collapsed aside.nav .nav-kind { flex-direction:row; gap:.25rem; min-width:3.9rem; padding:.1rem .3rem; }
+  body.nav-collapsed aside.nav .nav-kind { flex-direction:row; }
+  body.nav-collapsed aside.nav .supporting-nav, body.nav-collapsed aside.nav .supporting-tree { display:block; }
   body.nav-collapsed aside.nav .nav-icon { width:1rem; height:1rem; }
   body.nav-collapsed aside.nav .nav-chevron { display:inline-flex; }
   body.nav-collapsed aside.nav .nav-number { display:inline; }
@@ -465,46 +470,52 @@ kbd {
   header.site .primary-nav { order:6; flex:1 0 100%; overflow-x:auto; margin:0; border-top:1px solid var(--line); }
   header.site .primary-nav a { min-height:2.5rem; }
 }
-.overview-intro { max-width:72.5rem; margin:0 auto .5rem; }
+.overview-intro { margin:0 0 .5rem; }
 .overview-intro h2 { margin:0 0 .25rem; font-size:1.1rem; }
 .overview-intro p { margin:0; color:var(--muted); font-size:.85rem; }
-.section-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; max-width:72.5rem; margin:auto; }
-.section-card { display:flex; align-items:flex-start; gap:1rem; min-height:7.5rem; padding:1rem 1.125rem; color:var(--ink); border:1px solid color-mix(in srgb,var(--category) 48%,var(--line)); border-radius:5px; background:color-mix(in srgb,var(--category) 9%,var(--raise)); }
+.section-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(18rem,100%),1fr)); gap:.5rem; }
+.section-card { display:flex; align-items:flex-start; gap:.65rem; padding:.7rem; color:var(--ink); border:1px solid color-mix(in srgb,var(--category) 48%,var(--line)); border-radius:5px; background:color-mix(in srgb,var(--category) 6%,var(--raise)); }
 .section-card:hover { border-color:var(--category); text-decoration:none; }
-.section-card[data-category="quality"] { --category:var(--cat-quality); }
-.section-card[data-category="views"] { --category:var(--cat-views); }
-.section-card[data-category="concepts"] { --category:var(--cat-concepts); }
-.section-card[data-category="other"] { --category:var(--cat-other); }
-.section-card .section-icon { display:inline-flex; flex:none; align-items:center; justify-content:center; width:2.625rem; height:2.625rem; margin-top:.1rem; border:1px solid color-mix(in srgb,var(--category) 42%,var(--line)); border-radius:50%; background:color-mix(in srgb,var(--category) 10%,var(--raise)); color:var(--category); }
+.section-card .section-icon { display:inline-flex; flex:none; align-items:center; justify-content:center; width:2rem; height:2rem; border:1px solid color-mix(in srgb,var(--category) 42%,var(--line)); border-radius:50%; background:color-mix(in srgb,var(--category) 6%,var(--raise)); color:var(--category); }
 .section-card .section-icon svg { width:1.25rem; height:1.25rem; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 .section-card .section-copy { flex:1 1 auto; min-width:0; }
 .section-card .section-meta { display:block; margin:0 0 .2rem; color:var(--category); font:600 .75rem/1.4 var(--mono); letter-spacing:.04em; }
-.section-card strong { display:block; color:var(--ink); font-size:1.1rem; line-height:1.35; }
-.section-card small { display:block; margin-top:.25rem; color:var(--muted); font-size:.95rem; }
-.section-legend { display:flex; flex-wrap:wrap; gap:.5rem 1rem; max-width:72.5rem; margin:.5rem auto 0; padding-top:.5rem; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
+.section-card strong { display:block; color:var(--ink); font-size:.9rem; line-height:1.35; }
+.section-card small { display:block; margin-top:.2rem; color:var(--muted); font-size:.8125rem; }
+.section-legend { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin:.5rem 0 0; padding-top:.5rem; border-top:1px solid var(--line); color:var(--muted); font-size:.8125rem; }
 .section-legend span { display:inline-flex; align-items:center; gap:.4rem; }
 .section-legend i { width:.8rem; height:.8rem; border-radius:50%; background:var(--category); }
-.section-legend [data-category="quality"] { --category:var(--cat-quality); }
-.section-legend [data-category="views"] { --category:var(--cat-views); }
-.section-legend [data-category="concepts"] { --category:var(--cat-concepts); }
-.section-legend [data-category="other"] { --category:var(--cat-other); }
+
 @media(max-width:650px) { .section-cards { grid-template-columns:1fr; } }
 /* ---- Architecture Explorer ---- */
 body.explorer-active aside.nav { display:none; }
+body.views-active aside.nav { display:none; }
+.views-catalog { width:100%; }
+.views-catalog h2 { margin:0 0 .25rem; }
+.views-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; margin-top:.85rem; }
+@media(min-width:1800px) { .views-list { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:800px) { .views-list { grid-template-columns:1fr; } }
+.views-card { border:1px solid var(--line); border-left:3px solid var(--semantic-color); border-radius:5px; background:var(--panel); padding:.75rem .85rem; font-size:.8125rem; }
+.views-card h3 { margin:0 0 .25rem; font-size:.9rem; }
+.views-card p { margin:.3rem 0; }
+.views-meta,.views-actions { display:flex; flex-wrap:wrap; gap:.4rem 1rem; align-items:center; }
+.views-meta { color:var(--muted); font-size:.85rem; }
+.views-actions { margin-top:.7rem; font-size:.9rem; }
+.views-actions .views-primary { font-weight:650; }
 body.explorer-active main#main { min-height:0; overflow:hidden; padding:0; scroll-behavior:auto; }
 body.explorer-active #content { height:100%; min-height:0; }
-.explorer-workspace { display:grid; grid-template-columns:240px minmax(0,1fr); height:100%; min-height:0; background:var(--bg); }
-.explorer-workspace.has-selection { grid-template-columns:240px minmax(0,1fr) 360px; }
+.explorer-workspace { display:grid; grid-template-columns:224px minmax(0,1fr); height:100%; min-height:0; background:var(--bg); }
+.explorer-workspace.has-selection { grid-template-columns:224px minmax(0,1fr) 360px; }
 .explorer-rail,.explorer-center,.explorer-detail { min-width:0; min-height:0; overflow:auto; }
-.explorer-rail { padding:.85rem .75rem; border-right:1px solid var(--line); background:var(--panel); }
-.explorer-center { display:flex; flex-direction:column; gap:.65rem; padding:.8rem 1rem; }
-.explorer-detail { padding:1rem; border-left:1px solid var(--line); background:var(--panel); }
-.explorer-workspace.filters-collapsed { grid-template-columns:3.5rem minmax(0,1fr); }
-.explorer-workspace.filters-collapsed.has-selection { grid-template-columns:3.5rem minmax(0,1fr) 360px; }
-.explorer-rail-toggle { min-height:2.2rem; margin-bottom:.65rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); cursor:pointer; }
-.filters-collapsed .explorer-rail { padding:.65rem .35rem; }
-.filters-collapsed .explorer-rail-toggle { width:100%; font-size:.7rem; }
-.explorer-rail-content[hidden] { display:none; }
+.explorer-rail { padding:.65rem .5rem; border-right:1px solid var(--line); background:var(--panel); }
+.explorer-center { display:flex; flex-direction:column; gap:.4rem; padding:.65rem .75rem; }
+.explorer-detail { padding:.75rem; border-left:1px solid var(--line); background:var(--panel); }
+.explorer-workspace.filters-collapsed { grid-template-columns:minmax(0,1fr); }
+.explorer-workspace.filters-collapsed.has-selection { grid-template-columns:minmax(0,1fr) 360px; }
+.explorer-rail-toggle { display:inline-flex; flex:none; align-items:center; justify-content:center; box-sizing:border-box; width:28px; height:28px; padding:5px; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); cursor:pointer; }
+.explorer-rail-toggle svg,.explorer-camera-controls svg { display:block; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.explorer-rail-toggle:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.explorer-rail[hidden],.explorer-rail-content[hidden] { display:none; }
 .explorer-facts { margin:.5rem 0; color:var(--muted); font-size:.78rem; }
 .explorer-advanced-filters,.explorer-section-browser,.explorer-technical-details { border:1px solid var(--line); border-radius:4px; padding:.45rem .55rem; background:var(--panel); }
 .explorer-advanced-filters summary,.explorer-section-browser summary,.explorer-technical-details summary { cursor:pointer; color:var(--text); font-size:.8rem; font-weight:600; }
@@ -513,9 +524,9 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:.5rem; }
 .explorer-heading h2,.explorer-detail h2 { margin:0; font-size:1.05rem; }
 .explorer-eyebrow { color:var(--muted); font:600 .68rem/1.35 var(--mono); letter-spacing:.08em; text-transform:uppercase; }
-.explorer-field { display:grid; gap:.25rem; margin:.65rem 0; color:var(--muted); font-size:.78rem; }
-.explorer-field input[type='search'] { width:100%; min-height:2.55rem; padding:.45rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; }
-.explorer-field select { box-sizing:border-box; width:100%; min-width:0; max-width:100%; min-height:2.55rem; padding:.35rem 1.8rem .35rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; }
+.explorer-field { display:grid; gap:.2rem; margin:.5rem 0; color:var(--muted); font-size:.78rem; }
+.explorer-field input[type='search'] { box-sizing:border-box; width:100%; height:28px; min-height:28px; padding:.15rem .4rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; }
+.explorer-field select { box-sizing:border-box; width:100%; min-width:0; max-width:100%; height:28px; min-height:28px; padding:.15rem 1.4rem .15rem .4rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; }
 .explorer-filter-group { margin:.6rem 0; border-top:1px solid var(--line); padding-top:.55rem; }
 .explorer-filter-group h3 { margin:0 0 .35rem; color:var(--muted); font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; }
 .explorer-checks { display:grid; gap:.15rem; }
@@ -523,8 +534,8 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-check input { width:1rem; height:1rem; margin:0; accent-color:var(--accent); }
 .explorer-included { margin:.7rem 0 0; padding:.6rem; border:1px solid var(--line); border-radius:4px; color:var(--muted); font-size:.76rem; }
 .explorer-tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.35rem; }
-.explorer-tile { min-width:0; min-height:3.3rem; padding:.35rem .4rem; border:1px solid var(--line); border-radius:4px; background:var(--raise); color:var(--text); text-align:left; cursor:pointer; }
-.explorer-tile:hover,.explorer-tile[aria-pressed='true'] { border-color:var(--accent); background:var(--accent-soft); }
+.explorer-tile { min-width:0; min-height:3.3rem; padding:.35rem .4rem; border:1px solid var(--semantic-color); border-radius:4px; background:color-mix(in srgb,var(--semantic-color) 6%,var(--raise)); color:var(--text); text-align:left; cursor:pointer; }
+.explorer-tile:hover,.explorer-tile:focus-visible,.explorer-tile[aria-pressed='true'] { outline:2px solid var(--accent); outline-offset:2px; }
 .explorer-tile strong { display:block; font:600 .78rem/1.3 var(--sans); }
 .explorer-tile span { display:block; color:var(--muted); font-size:.68rem; }
 .explorer-tile small { display:block; max-height:2.6em; overflow:hidden; color:var(--muted); font-size:.62rem; line-height:1.3; overflow-wrap:anywhere; }
@@ -545,16 +556,28 @@ body.explorer-active #content { height:100%; min-height:0; }
 .view-trail a { color:var(--accent); }
 .explorer-map-head h2 { margin:0; font-size:.95rem; }
 .explorer-count { color:var(--muted); font-size:.72rem; }
-.explorer-expand { min-height:2rem; padding:.2rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); cursor:pointer; }
-.explorer-toolbar { display:flex; flex-wrap:wrap; gap:.35rem .65rem; align-items:end; padding:.45rem .55rem; border:1px solid var(--line); border-radius:5px; background:var(--panel); }
+.explorer-topline { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .75rem; }
+.explorer-back { flex:none; line-height:28px; font-size:.75rem; }
+.explorer-topline .explorer-section-browser { flex:0 1 auto; max-width:100%; box-sizing:border-box; padding:0; }
+.explorer-topline .explorer-section-browser > summary { box-sizing:border-box; min-height:28px; padding:4px 6px; font-size:.75rem; line-height:18px; }
+.explorer-topline .explorer-section-browser[open] .explorer-tiles { padding:.4rem; }
+.explorer-topline .explorer-section-browser[open] { flex-basis:100%; }
+.explorer-expand { min-height:28px; padding:.15rem .4rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; cursor:pointer; }
+.explorer-map-tools { display:flex; flex-wrap:wrap; align-items:end; gap:.5rem 1rem; padding:.35rem 0 .5rem; border-bottom:1px solid var(--line); }
+.explorer-toolbar { display:flex; flex-wrap:wrap; gap:.3rem .5rem; align-items:end; }
+.explorer-display-options { align-self:end; font-size:.75rem; }
+.explorer-display-options > summary { box-sizing:border-box; cursor:pointer; padding:4px 6px; height:28px; min-height:28px; line-height:18px; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); }
+.explorer-display-options[open] { flex-basis:100%; }
+.explorer-display-options-body { display:flex; flex-wrap:wrap; gap:.4rem .6rem; padding:.45rem 0 0; }
 .explorer-toolbar label { display:grid; gap:.15rem; color:var(--muted); font-size:.68rem; }
-.explorer-toolbar select { min-height:2rem; max-width:11rem; padding:.2rem .35rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; }
-.explorer-camera-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; padding:.4rem .55rem; border:1px solid var(--line); border-radius:5px; background:var(--panel); }
-.explorer-camera-controls button { min-height:2rem; padding:.25rem .5rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; cursor:pointer; }
+.explorer-toolbar select { min-height:28px; max-width:11rem; padding:.15rem .3rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; }
+.explorer-camera-controls { display:flex; flex:0 0 auto; min-width:0; max-width:100%; flex-wrap:wrap; align-items:center; gap:.25rem; margin-left:auto; }
+.explorer-camera-controls button { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:28px; height:28px; min-height:28px; padding:5px; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; cursor:pointer; }
 .explorer-camera-controls button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .explorer-camera-controls button:disabled { cursor:not-allowed; opacity:.6; }
 .explorer-camera-zoom { min-width:3.2rem; color:var(--muted); font:600 .72rem var(--mono); text-align:center; }
-.explorer-camera-help { color:var(--muted); font-size:.68rem; }
+.explorer-camera-help { flex-basis:100%; color:var(--muted); font-size:.68rem; }
+
 .explorer-edge.is-hidden,.explorer-edge-label-leader.is-hidden,.explorer-edge-label-origin.is-hidden,.explorer-edge-label.is-hidden { display:none; }
 .explorer-canvas { position:relative; flex:1 1 16rem; min-height:15rem; overflow:hidden; border:1px solid var(--line); border-radius:5px; background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 5%,var(--raise)),var(--raise) 72%); touch-action:pan-y; }
 .explorer-canvas.is-zoomed { touch-action:none; }
@@ -564,7 +587,7 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-edge[data-kind='runtime'] { stroke-dasharray:6 4; }
 .explorer-edge[data-kind='deployment'] { stroke-dasharray:2 4; stroke-width:2; }
 .explorer-edge[data-kind='reference'] { stroke-width:1.25; }
-.explorer-edge.is-highlight { stroke:var(--accent); stroke-width:3; }
+.explorer-edge.is-highlight { filter:drop-shadow(0 0 2px var(--accent)); }
 .explorer-edge-label-leader { fill:none; stroke:var(--muted); stroke-width:1; pointer-events:none; }
 .explorer-edge-label-leader.is-highlight { stroke:var(--accent); stroke-width:2; }
 .explorer-edge-label-origin { fill:var(--raise); stroke:var(--muted); stroke-width:1.25; pointer-events:none; }
@@ -572,17 +595,14 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-edge-label { fill:var(--ink); font:600 12px var(--mono); paint-order:stroke; stroke:var(--raise); stroke-width:4px; stroke-linejoin:round; pointer-events:none; }
 .explorer-column-heading { fill:var(--muted); font:600 14px var(--sans); }
 .explorer-node { cursor:pointer; outline:none; }
-.explorer-node rect { fill:var(--panel); stroke:var(--line-strong); stroke-width:1.5; rx:6; }
-.explorer-node[data-kind='building-block'] rect,.explorer-node[data-kind='architecture-decision'] rect { stroke:var(--cat-concepts); }
-.explorer-node[data-kind='risk'] rect,.explorer-node[data-kind='quality-scenario'] rect { stroke:var(--cat-quality); }
-.explorer-node[data-kind='interface'] rect { stroke:var(--cat-views); }
+.explorer-node .explorer-shape { rx:6; fill:color-mix(in srgb,var(--semantic-color) 6%,var(--panel)); stroke:var(--semantic-color); stroke-width:1.5; }
+.explorer-node .semantic-ring { fill:none; stroke:var(--accent); stroke-width:2; opacity:0; pointer-events:none; }
+.explorer-node.is-selected .semantic-ring,.explorer-node.is-preview .semantic-ring,.explorer-node.is-related .semantic-ring,.explorer-node:focus-visible .semantic-ring { opacity:1; }
+.explorer-node.is-related .semantic-ring { stroke-width:1.5; stroke-dasharray:4 3; }
+.explorer-node.is-preview .semantic-ring,.explorer-node:focus-visible .semantic-ring { stroke-width:2; stroke-dasharray:none; }
+.explorer-node.is-selected .semantic-ring { stroke-width:3; stroke-dasharray:none; }
 .explorer-node text { fill:var(--ink); font:600 17.5px var(--sans); pointer-events:none; }
 .explorer-node .explorer-node-type,.explorer-node .explorer-node-status { fill:var(--muted); font:600 16px var(--sans); }
-.explorer-node.is-selected rect,.explorer-node.is-preview rect,.explorer-node:focus rect { stroke:var(--accent); stroke-width:3; filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 65%,transparent)); }
-.explorer-node.is-related rect { stroke:color-mix(in srgb,var(--accent) 62%,var(--line-strong)); stroke-width:2; }
-.explorer-node.is-selected.is-related rect,.explorer-node:focus.is-related rect { stroke:var(--accent); stroke-width:3; filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 65%,transparent)); }
-.explorer-svg.has-preview .explorer-node.is-selected:not(.is-preview):not(:focus) rect { stroke:var(--accent); stroke-width:3; filter:none; }
-.explorer-node.is-dimmed { filter:saturate(.6); }
 .explorer-legend { display:flex; flex-wrap:wrap; gap:.35rem .85rem; color:var(--muted); font-size:.7rem; }
 .explorer-legend span { display:inline-flex; align-items:center; gap:.3rem; }
 .explorer-legend i { width:1.1rem; border-top:2px solid var(--edge); }
@@ -608,17 +628,21 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-detail dt { color:var(--muted); }
 .explorer-detail dd { min-width:0; margin:0; overflow-wrap:anywhere; }
 .explorer-detail .detail-summary { color:var(--text); font-size:.85rem; }
+.explorer-detail .explorer-facts[data-semantic-kind] { border-left:3px solid var(--semantic-color); padding-left:.5rem; }
 .explorer-detail .detail-body { margin-top:.8rem; padding-top:.65rem; border-top:1px solid var(--line); font-size:.83rem; }
 .explorer-detail .detail-body .doc-body { max-height:23rem; overflow:auto; }
 .explorer-detail .detail-note { padding:.5rem; border-left:2px solid var(--accent); background:var(--raise); color:var(--muted); font-size:.75rem; }
 .explorer-actions { display:flex; flex-wrap:wrap; gap:.4rem; margin:.6rem 0; }
-.explorer-actions a,.explorer-actions button,.explorer-detail button { min-height:2.2rem; display:inline-flex; align-items:center; padding:.35rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.78rem; cursor:pointer; }
+.explorer-actions a,.explorer-actions button,.explorer-detail button { box-sizing:border-box; min-height:28px; display:inline-flex; align-items:center; padding:.2rem .4rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.78rem; cursor:pointer; }
 .explorer-actions .explorer-open-view { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); font-weight:600; }
+@media(pointer:coarse) {
+  .explorer-expand,.explorer-camera-controls button,.explorer-toolbar select,.explorer-rail-toggle,.explorer-field select,.explorer-field input[type='search'],.explorer-actions a,.explorer-actions button,.explorer-detail button,.explorer-display-options > summary,.explorer-topline .explorer-section-browser > summary { min-height:44px; height:auto; }
+  .explorer-camera-controls button,.explorer-rail-toggle { width:44px; height:44px; }
+}
 body.explorer-active .skip:focus { z-index:40; }
 @media (forced-colors: active) {
   .explorer-node rect,.explorer-tile,.explorer-actions a,.explorer-actions button { forced-color-adjust:auto; }
-  .explorer-node.is-selected rect,.explorer-node.is-preview rect,.explorer-node:focus rect { filter:none; stroke:Highlight; stroke-width:3; }
-  .explorer-svg.has-preview .explorer-node.is-selected:not(.is-preview):not(:focus) rect { filter:none; stroke:Highlight; stroke-width:3; }
+  .explorer-node .semantic-ring { stroke:Highlight; }
   .explorer-edge { stroke:CanvasText; }
   .explorer-edge.is-highlight,.explorer-edge-label-leader.is-highlight,.explorer-edge-label-origin.is-highlight { stroke:Highlight; }
   .explorer-edge-label-leader { stroke:CanvasText; }
@@ -631,7 +655,7 @@ body.explorer-active .skip:focus { z-index:40; }
 @media (max-width: 1000px) {
   body.explorer-active main#main { overflow:auto; }
   .explorer-workspace,.explorer-workspace.has-selection { height:auto; min-height:100%; grid-template-columns:220px minmax(0,1fr); grid-template-rows:minmax(39rem,auto) auto; }
-  .explorer-workspace.filters-collapsed,.explorer-workspace.filters-collapsed.has-selection { grid-template-columns:3.5rem minmax(0,1fr); }
+  .explorer-workspace.filters-collapsed,.explorer-workspace.filters-collapsed.has-selection { grid-template-columns:minmax(0,1fr); }
   .explorer-detail { grid-column:1 / -1; border-top:1px solid var(--line); border-left:0; }
   .explorer-center { min-height:39rem; }
 }
@@ -724,12 +748,22 @@ const script = String.raw`
   var explorerNeighborhood = null;
   var explorerSectionsOpen = false;
   var explorerFiltersOpen = false;
+  var explorerDisplayOptionsOpen = false;
   var explorerRailCollapsed = false;
   try { explorerRailCollapsed = localStorage.getItem('arcshape-explorer-rail-collapsed') === 'true'; } catch {}
   var explorerRenderedMap = null;
   var pendingExplorerFocus = null;
   var explorerCameraCleanup = null;
+  function rememberExplorerDisclosures() {
+    var sections = doc.querySelector('.explorer-section-browser');
+    var filters = doc.querySelector('.explorer-advanced-filters');
+    var display = doc.querySelector('.explorer-display-options');
+    if (sections) explorerSectionsOpen = sections.open;
+    if (filters) explorerFiltersOpen = filters.open;
+    if (display) explorerDisplayOptionsOpen = display.open;
+  }
   function disposeExplorerCamera() {
+    rememberExplorerDisclosures();
     if (explorerCameraCleanup) explorerCameraCleanup();
     explorerCameraCleanup = null;
   }
@@ -812,6 +846,27 @@ const script = String.raw`
     try { id = decodeURIComponent(match[1]); } catch (error) { return null; }
     return PUBLICATION_INDEX.nodeById.has(id) ? id : null;
   }
+  // Resolve only published architecture records to the same units used by the
+  // document reader. A source path or diagram label is never a resource URL.
+  var sourceRoutes = new Map();
+  SECTIONS.forEach(function (section) {
+    if (section.source) sourceRoutes.set(section.source, '#/section/' + section.number);
+    (section.supporting || []).forEach(function (document) {
+      if (document.source && document.route) sourceRoutes.set(document.source, document.route);
+    });
+  });
+  function entitySourceRoute(id) {
+    var node = PUBLICATION_INDEX.nodeById.get(id);
+    var unit = node && manifestUnitByKey.get(node.unitKey);
+    return unit && unit.source === node.source ? sourceRoutes.get(node.source) || null : null;
+  }
+  function readEntityDefinition(id) {
+    var route = entitySourceRoute(id);
+    if (!route) return Promise.reject(new Error('This architecture entity is not published.'));
+    var node = PUBLICATION_INDEX.nodeById.get(id);
+    return loadUnit(node.unitKey).then(function (unit) { return { html: unit.html, route: route }; });
+  }
+  window.arcshapeReader = Object.freeze({ entitySourceRoute: entitySourceRoute, readEntityDefinition: readEntityDefinition });
   window.arcshapePublication = {
     manifest: PUBLICATION,
     loadUnit: loadUnit,
@@ -971,12 +1026,12 @@ const script = String.raw`
     host.appendChild(cards);
     var legend = el('div', 'section-legend');
     legend.setAttribute('role', 'group');
-    legend.setAttribute('aria-label', 'Section color families');
+    legend.setAttribute('aria-label', 'Section accents');
     [
-      ['quality', 'Requirements & quality'],
-      ['views', 'Structures & views'],
-      ['concepts', 'Concepts, technologies, decisions'],
-      ['other', 'Risks & reference'],
+      ['people', 'Goals and people'], ['restrictions', 'Constraints'],
+      ['context', 'Context and terms'], ['decisions', 'Approaches, concepts and decisions'],
+      ['structure', 'Building blocks'], ['behaviour', 'Runtime'],
+      ['infrastructure', 'Deployment'], ['quality', 'Quality'], ['neutral', 'Risks and debt'],
     ].forEach(function (family) {
       var label = el('span');
       label.setAttribute('data-category', family[0]);
@@ -1073,8 +1128,20 @@ const script = String.raw`
   }
 
   function validDiagramOrigin(value) {
-    return typeof value === 'string' && value.length < 500 &&
-      /^#\/section\/\d{2}(?:\/[A-Za-z0-9_%./-]+)?\?diagram=[a-f0-9]{20}&node=[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value);
+    if (typeof value !== 'string' || value.length >= 500) return false;
+    if (/^#\/section\/\d{2}(?:\/[A-Za-z0-9_%./-]+)?\?diagram=[a-f0-9]{20}&node=[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value)) return true;
+    var split = value.indexOf('?');
+    if (split < 0) return false;
+    var route = value.slice(0, split);
+    if (!/^#\/section\/\d{2}(?:\/[A-Za-z0-9_%./-]+)?$/.test(route)) return false;
+    var query = new URLSearchParams(value.slice(split + 1));
+    var keys = Array.from(query.keys());
+    if (keys.length !== 2 || keys.indexOf('diagram') < 0 || keys.indexOf('node') < 0) return false;
+    var view = PUBLICATION_INDEX.nodeById.get(query.get('diagram'));
+    var node = query.get('node');
+    return !!(view && view.type === 'architecture-view' && view.umlDiagram &&
+      view.umlDiagram.origins.indexOf(route) >= 0 &&
+      view.umlDiagram.elements.indexOf(node) >= 0 && PUBLICATION_INDEX.nodeById.has(node));
   }
 
   function profileRoute(id, viewId) {
@@ -1093,6 +1160,62 @@ const script = String.raw`
     link.href = profileRoute(id, viewId);
     link.textContent = label;
     return link;
+  }
+
+  function catalogLink(route, params) {
+    var query = new URLSearchParams(params || '');
+    var appearance = new URLSearchParams(location.hash.split('?')[1] || '').get('a');
+    if (appearance === 'light' || appearance === 'dark') query.set('a', appearance);
+    return route + (query.toString() ? '?' + query.toString() : '');
+  }
+
+  function showViews(host) {
+    clear(host);
+    var catalog = el('article', 'views-catalog');
+    catalog.appendChild(el('h2', null, 'Architecture views'));
+    catalog.appendChild(el('p', 'doc-desc', 'Browse the published views by their declared purpose and scope.'));
+    var views = (PUBLICATION_INDEX && PUBLICATION_INDEX.nodes || []).filter(function (node) { return node.type === 'architecture-view'; });
+    if (!views.length) {
+      catalog.appendChild(el('p', null, 'No architecture views are published.'));
+    } else {
+      var list = el('div', 'views-list');
+      views.forEach(function (view) {
+        var card = el('section', 'views-card');
+        card.setAttribute('data-semantic-kind', view.type);
+        card.setAttribute('data-view-id', view.id);
+        var heading = el('h3', null, view.title);
+        heading.id = 'view-title-' + encodeURIComponent(view.id);
+        card.setAttribute('aria-labelledby', heading.id);
+        card.appendChild(heading);
+        var profile = view.viewProfile;
+        if (profile && profile.purpose || view.summary) card.appendChild(el('p', null, profile && profile.purpose || view.summary));
+        if (profile) {
+          var scope = PUBLICATION_INDEX.nodeById.get(profile.scope);
+          var metadata = [profile.perspective, profile.c4Level ? 'C4 ' + profile.c4Level : null, view.umlDiagram ? 'UML Component' : null, scope ? 'Scope: ' + scope.title : profile.scope ? 'Scope: ' + profile.scope + ' (not published)' : null].filter(Boolean);
+          if (metadata.length) card.appendChild(el('p', 'views-meta', metadata.join(' · ')));
+        }
+        var actions = el('div', 'views-actions');
+        var source = entitySourceRoute(view.id);
+        var origin = view.umlDiagram && view.umlDiagram.origins.find(function (route) { return /^#\/section\//.test(route); });
+        function addLink(label, href, primary) {
+          var link = doc.createElement('a');
+          link.href = href; link.textContent = label;
+          link.setAttribute('aria-describedby', heading.id);
+          if (primary) link.className = 'views-primary';
+          actions.appendChild(link);
+        }
+        if (origin) addLink('Open diagram', catalogLink(origin, { diagram: view.id }), true);
+        else if (source) addLink('Read view', catalogLink(source), true);
+        else actions.appendChild(el('span', 'views-meta', 'View source unavailable'));
+        if (origin && source) addLink('Read definition', catalogLink(source), false);
+        addLink('Explore', profileRoute(view.id, view.id), false);
+        card.appendChild(actions);
+        list.appendChild(card);
+      });
+      catalog.appendChild(list);
+    }
+    host.appendChild(catalog);
+    doc.getElementById('main').scrollTop = 0;
   }
 
   function incidentViewEdges(id) {
@@ -1319,6 +1442,8 @@ const script = String.raw`
     var cameraLimits = { minScreenScale: 0.001, maxScreenScale: 8 };
     var readableNodePixels = 12;
     var smallestNodeMetadataFontPixels = 16;
+    var nodeTitleFontPixels = 17.5;
+    var maximumFitTitleScreenPixels = 16;
     var viewSize = function () {
       var box = svg && svg.viewBox && svg.viewBox.baseVal;
       return box ? { width: box.width, height: box.height } : { width: 0, height: 0 };
@@ -1363,7 +1488,11 @@ const script = String.raw`
       var size = viewSize(); var padding = 44;
       var fitScale = Math.min((size.width - padding * 2) / bounds.width, (size.height - padding * 2) / bounds.height);
       if (!Number.isFinite(fitScale)) return;
-      var boundedFitScale = Math.max(cameraMinScale(), Math.min(cameraMaxScale(), fitScale));
+      var matrix = svg && svg.getScreenCTM();
+      var screenScale = matrix && Math.abs(matrix.a) > 0 ? Math.abs(matrix.a) : 1;
+      // Automatic fits must not enlarge sparse graphs into oversized cards.
+      var maximumFitScale = maximumFitTitleScreenPixels / (nodeTitleFontPixels * screenScale);
+      var boundedFitScale = Math.max(cameraMinScale(), Math.min(cameraMaxScale(), maximumFitScale, fitScale));
       if (rememberFit) camera.fitScale = boundedFitScale;
       camera.scale = Math.max(boundedFitScale, minimumScale || cameraMinScale());
       camera.scale = Math.min(cameraMaxScale(), camera.scale);
@@ -1472,6 +1601,8 @@ const script = String.raw`
       }, { once: true });
     };
     var render = function (focusSelector, cursor) {
+      // Native toggle events are queued; retain actual state before detaching details.
+      rememberExplorerDisclosures();
       var cameraBasisToRestore = camera.basis ? Object.assign({}, camera.basis) : null;
       cameraBasisCaptureEnabled = false;
       if (cameraResizeObserver) { cameraResizeObserver.disconnect(); cameraResizeObserver = null; }
@@ -1492,11 +1623,19 @@ const script = String.raw`
       rail.setAttribute('aria-label', 'Explorer filters');
       var railToggle = doc.createElement('button'); railToggle.type = 'button'; railToggle.className = 'explorer-rail-toggle';
       var railContent = el('div', 'explorer-rail-content'); railContent.id = 'explorer-filter-controls';
-      railToggle.setAttribute('aria-controls', railContent.id);
+      rail.id = 'explorer-sidebar';
+      railToggle.setAttribute('aria-controls', rail.id);
+      var panelIcon = makeSvg('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });
+      panelIcon.appendChild(makeSvg('rect', { x: 2, y: 2, width: 12, height: 12, rx: 1 }));
+      panelIcon.appendChild(makeSvg('path', { d: 'M6 2v12' }));
+      railToggle.appendChild(panelIcon);
       var updateRail = function () {
         workspace.classList.toggle('filters-collapsed', explorerRailCollapsed);
+        rail.hidden = explorerRailCollapsed;
         railContent.hidden = explorerRailCollapsed;
-        railToggle.textContent = explorerRailCollapsed ? 'Show filters' : 'Hide filters';
+        var railAction = explorerRailCollapsed ? 'Expand Explorer sidebar' : 'Collapse Explorer sidebar';
+        railToggle.setAttribute('aria-label', railAction);
+        railToggle.title = railAction;
         railToggle.setAttribute('aria-expanded', String(!explorerRailCollapsed));
       };
       railToggle.addEventListener('click', function () {
@@ -1504,9 +1643,9 @@ const script = String.raw`
         try { localStorage.setItem('arcshape-explorer-rail-collapsed', String(explorerRailCollapsed)); } catch {}
         updateRail();
       });
-      rail.appendChild(railToggle); rail.appendChild(railContent); updateRail();
+      rail.appendChild(railContent); updateRail();
       var railHead = el('div', 'explorer-heading');
-      railHead.appendChild(el('span', 'explorer-eyebrow', activeView ? 'Authored architecture view' : state.viewId ? 'Unavailable view' : 'Architecture map'));
+      railHead.appendChild(el('span', 'explorer-eyebrow', 'Filters'));
       railHead.appendChild(el('span', 'explorer-count', activeView ? declaredMembership.length + ' declared members' : state.viewId ? '0 in requested scope' : allNodes.length + ' artifacts'));
       railContent.appendChild(railHead);
       var scopeLabel = doc.createElement('label'); scopeLabel.className = 'explorer-field';
@@ -1576,9 +1715,10 @@ const script = String.raw`
           : 'Included in this publication: ' + allNodes.length + ' typed artifacts · ' + Object.keys(stateCounts).map(function (key) { return key + ' ' + stateCounts[key]; }).join(' · '));
       advancedFilters.appendChild(included);
       var center = el('section', 'explorer-center'); center.setAttribute('aria-label', 'Architecture graph and section overview');
+      var topLine = el('div', 'explorer-topline'); center.appendChild(topLine); topLine.appendChild(railToggle);
       var backToArc42 = doc.createElement('a'); backToArc42.className = 'explorer-back'; backToArc42.textContent = 'Back to arc42';
       var appearance = new URLSearchParams(location.hash.split('?')[1] || '').get('a');
-      backToArc42.href = '#/' + (['light', 'dark'].indexOf(appearance) >= 0 ? '?a=' + appearance : ''); center.appendChild(backToArc42);
+      backToArc42.href = '#/' + (['light', 'dark'].indexOf(appearance) >= 0 ? '?a=' + appearance : ''); topLine.appendChild(backToArc42);
       var sectionBrowser = doc.createElement('details'); sectionBrowser.className = 'explorer-section-browser'; sectionBrowser.open = explorerSectionsOpen;
       var sectionSummary = el('summary', null, 'Filter by arc42 section' + (state.section ? ' · ' + (explorerSectionLabels[state.section] || state.section) : ''));
       sectionBrowser.appendChild(sectionSummary);
@@ -1591,6 +1731,9 @@ const script = String.raw`
         var kinds = {};
         sectionNodes.forEach(function (node) { kinds[node.type] = (kinds[node.type] || 0) + 1; });
         var tile = doc.createElement('button'); tile.type = 'button'; tile.className = 'explorer-tile';
+        var tileKinds = Object.keys(kinds);
+        if (tileKinds.length === 1) tile.setAttribute('data-semantic-kind', tileKinds[0]);
+        else tile.setAttribute('data-category', 'neutral');
         tile.setAttribute('aria-pressed', String(state.section === section.number));
         tile.setAttribute('data-explorer-section', section.number);
         var sectionLabel = /^section\s+\d+$/i.test(section.title) ? explorerSectionLabels[section.number] : section.title;
@@ -1605,7 +1748,7 @@ const script = String.raw`
         });
         tiles.appendChild(tile);
       });
-      sectionBrowser.appendChild(tiles); center.appendChild(sectionBrowser);
+      sectionBrowser.appendChild(tiles); topLine.appendChild(sectionBrowser);
       var mapHead = el('div', 'explorer-map-head');
       if (activeView) mapHead.classList.add('is-authored');
       mapHead.appendChild(el('h2', null, activeView ? activeView.title : state.viewId ? 'Unavailable authored view' : state.section ? (explorerSectionLabels[state.section] || 'Section ' + state.section) : 'Architecture map'));
@@ -1626,49 +1769,62 @@ const script = String.raw`
       mapHead.appendChild(expansion); center.appendChild(mapHead);
       var resetView = doc.createElement('button'); resetView.type = 'button'; resetView.className = 'explorer-expand explorer-reset'; resetView.textContent = 'Reset view';
       resetView.addEventListener('click', function () { state.q = ''; state.section = ''; state.statuses = explorerStatuses.slice(); state.types = explorerTypes.slice(); state.relationships = 'focused'; state.labels = 'focus'; state.family = 'all'; state.source = 'authored'; if (!activeView) state.layout = 'neighborhood'; state.expanded = false; state.anchor = ''; state.anchorOverview = false; selectedId = null; camera.initialized = false; writeState(null, false); render('.explorer-reset'); });
-      mapHead.appendChild(resetView);
+      var mapTools = el('div', 'explorer-map-tools'); center.appendChild(mapTools);
       var toolbar = el('div', 'explorer-toolbar');
-      var addSelect = function (labelText, key, options) {
+      var addSelect = function (labelText, key, options, target) {
         var label = doc.createElement('label'); label.appendChild(doc.createTextNode(labelText));
         var select = doc.createElement('select'); select.setAttribute('aria-label', labelText);
         options.forEach(function (option) { var item = doc.createElement('option'); item.value = option[0]; item.textContent = option[1]; select.appendChild(item); });
         select.value = state[key];
         select.addEventListener('change', function () { state[key] = select.value; writeState(selectedId, false); render('[aria-label="' + labelText + '"]'); });
-        label.appendChild(select); toolbar.appendChild(label);
+        label.appendChild(select); (target || toolbar).appendChild(label);
       };
       if (!activeView && !state.viewId) {
         addSelect('Relationships', 'relationships', [['focused','Focused'],['all','All'],['none','None']]);
-        addSelect('Labels', 'labels', [['focus','On focus'],['all','All'],['hidden','Hidden']]);
-        addSelect('Relation family', 'family', [['all','All families'],['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference']]);
-        addSelect('Relationship source', 'source', [['authored','Authored only'],['all','All sources']]);
       }
       if (!activeView) addSelect('Layout', 'layout', [['neighborhood','Neighborhood'],['grid','Grid']]);
       else {
         addSelect('Presentation', 'presentation', [['overview','Overview'],['focus','Focus (centers selection)'],['columns','Columns by kind']]);
         addSelect('Relationship perspective', 'relationLens', [['none','None'],['containment','Containment'],['connections','Connection endpoints']]);
       }
-      center.appendChild(toolbar);
+      if (!activeView && !state.viewId) {
+        var displayOptions = doc.createElement('details'); displayOptions.className = 'explorer-display-options'; displayOptions.open = explorerDisplayOptionsOpen;
+        var activeDisplayOptions = Number(state.labels !== 'focus') + Number(state.family !== 'all') + Number(state.source !== 'authored');
+        displayOptions.appendChild(el('summary', null, 'Display options' + (activeDisplayOptions ? ' · ' + activeDisplayOptions + ' active' : '')));
+        var displayOptionsBody = el('div', 'explorer-display-options-body'); displayOptions.appendChild(displayOptionsBody);
+        addSelect('Labels', 'labels', [['focus','On focus'],['all','All'],['hidden','Hidden']], displayOptionsBody);
+        addSelect('Relation family', 'family', [['all','All families'],['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference']], displayOptionsBody);
+        addSelect('Relationship source', 'source', [['authored','Authored only'],['all','All sources']], displayOptionsBody);
+        displayOptions.addEventListener('toggle', function () { if (displayOptions.isConnected) explorerDisplayOptionsOpen = displayOptions.open; });
+        toolbar.appendChild(displayOptions);
+      }
+      mapTools.appendChild(toolbar);
       var cameraToolbar = el('div', 'explorer-camera-controls');
       cameraToolbar.setAttribute('role', 'group');
       cameraToolbar.setAttribute('aria-label', 'Map navigation');
-      var addCameraButton = function (label, text, action) {
-        var button = doc.createElement('button'); button.type = 'button'; button.textContent = text;
-        button.setAttribute('aria-label', label); button.addEventListener('click', action);
+      var addCameraButton = function (label, text, action, iconPath) {
+        var button = doc.createElement('button'); button.type = 'button';
+        if (iconPath) {
+          var icon = makeSvg('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });
+          icon.appendChild(makeSvg('path', { d: iconPath })); button.appendChild(icon);
+        } else button.textContent = text;
+        button.setAttribute('aria-label', label); button.title = label; button.addEventListener('click', action);
         cameraToolbar.appendChild(button); return button;
       };
       addCameraButton('Zoom out', '−', function () { zoomCameraAt(1 / 1.25); });
       addCameraButton('Zoom in', '+', function () { zoomCameraAt(1.25); });
-      addCameraButton('Fit visible graph', 'Fit visible', function () { fitVisibleCamera(); });
-      var fitSelectionButton = addCameraButton('Fit selection', 'Fit selection', function () { fitSelectionCamera(); });
+      addCameraButton('Fit visible graph', '', function () { fitVisibleCamera(); }, 'M6 2H2v4M10 2h4v4M14 10v4h-4M6 14H2v-4');
+      var fitSelectionButton = addCameraButton('Fit selection', '', function () { fitSelectionCamera(); }, 'M8 1v3M8 12v3M1 8h3M12 8h3M4 4h8v8H4z');
       fitSelectionButton.disabled = !selectedId;
-      addCameraButton('Reset camera', 'Reset camera', function () { resetCamera(); });
+      addCameraButton('Reset camera', '', function () { resetCamera(); }, 'M3 6a5.5 5.5 0 1 1 0 5M3 2v4h4');
       zoomReadout = el('span', 'explorer-camera-zoom', '100%');
       zoomReadout.setAttribute('aria-label', 'Map zoom');
       cameraToolbar.appendChild(zoomReadout);
       var cameraHelp = el('span', 'explorer-camera-help', 'Arrow keys pan · +/− zoom · F fit · 0 reset');
       cameraHelp.id = 'explorer-camera-help';
       cameraToolbar.setAttribute('aria-describedby', cameraHelp.id);
-      cameraToolbar.appendChild(cameraHelp);
+
+      toolbar.appendChild(resetView);
       cameraToolbar.addEventListener('keydown', function (event) {
         if (event.altKey || event.ctrlKey || event.metaKey || (event.shiftKey && event.key !== '+' && event.key !== '=')) return;
         if (event.key === '+' || event.key === '=') { event.preventDefault(); zoomCameraAt(1.25); }
@@ -1686,7 +1842,7 @@ const script = String.raw`
           applyCamera();
         }
       });
-      center.appendChild(cameraToolbar);
+      mapTools.appendChild(cameraToolbar);
       canvas = el('div', 'explorer-canvas');
       svg = makeSvg('svg', { viewBox: '0 0 392 226', class: 'explorer-svg', role: 'group', 'aria-label': 'Architecture relationship graph. Drag the background to pan; use map navigation buttons or Control or Command plus wheel to zoom. Use arrow keys to move between visible artifacts, Enter to open details, and Escape to close details.' });
       var defs = makeSvg('defs'); var marker = makeSvg('marker', { id: 'explorer-arrow', viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '9', markerHeight: '9', markerUnits: 'userSpaceOnUse', orient: 'auto' });
@@ -1785,7 +1941,7 @@ const script = String.raw`
       });
       var candidateEdges = controlScopedEdges.filter(function (edge) { return visibleIds.has(edge.from) && visibleIds.has(edge.to); });
       var visibleEdges = candidateEdges.slice(0, 300);
-      var nodeGeometry = { width: 184, halfWidth: 92, titleInset: 12, titleWidth: 160, titleFontSize: 17.5, titleLineHeight: 21, typeLineHeight: 17, statusLineHeight: 18, verticalPadding: 20, minimumHeight: 86 };
+      var nodeGeometry = { width: 184, halfWidth: 92, titleInset: 12, titleWidth: 160, titleFontSize: nodeTitleFontPixels, titleLineHeight: 21, typeLineHeight: 17, statusLineHeight: 18, verticalPadding: 20, minimumHeight: 86 };
       var titleMeasureCanvas = doc.createElement('canvas');
       var titleMeasureContext = titleMeasureCanvas.getContext && titleMeasureCanvas.getContext('2d');
       if (titleMeasureContext) titleMeasureContext.font = '600 ' + nodeGeometry.titleFontSize + 'px ' + getComputedStyle(doc.documentElement).getPropertyValue('--sans');
@@ -2290,7 +2446,9 @@ const script = String.raw`
       visible.forEach(function (node, index) {
         var pos = positions[node.id]; var content = nodeContent.get(node.id); var group = makeSvg('g', { class: 'explorer-node', 'data-id': node.id, 'data-kind': node.type, tabindex: index === 0 ? '0' : '-1', role: 'button', 'aria-label': node.title + ', ' + typeLabel(node.type) + ', ' + node.status + ', ' + node.id });
         group.appendChild(makeSvg('title', {}, node.title + ' · ' + node.id));
-        group.appendChild(makeSvg('rect', { x: pos.x - nodeGeometry.halfWidth, y: pos.y - content.height / 2, width: nodeGeometry.width, height: content.height }));
+        var left = pos.x - nodeGeometry.halfWidth, top = pos.y - content.height / 2;
+        group.appendChild(makeSvg('rect', { class: 'explorer-shape', x: left, y: top, width: nodeGeometry.width, height: content.height }));
+        group.appendChild(makeSvg('path', { class: 'semantic-ring', d: 'M'+(left-3)+','+(top-3)+'h'+(nodeGeometry.width+6)+'v'+(content.height+6)+'h'+(-nodeGeometry.width-6)+'Z' }));
         var titleBaseline = pos.y - content.stackHeight / 2 + nodeGeometry.titleLineHeight / 2 + nodeGeometry.titleFontSize * 0.35;
         var titleText = makeSvg('text', { x: pos.x - nodeGeometry.halfWidth + nodeGeometry.titleInset, class: 'explorer-node-title' });
         content.titleLines.forEach(function (line, lineIndex) {
@@ -2599,6 +2757,7 @@ const script = String.raw`
       [['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference'],['label-locator','Caption locator']].forEach(function (entry) { var item = el('span'); var sample = el('i'); sample.setAttribute('data-kind', entry[0]); item.appendChild(sample); item.appendChild(doc.createTextNode(entry[1])); legend.appendChild(item); }); center.appendChild(legend);
       var mapHelp = doc.createElement('details'); mapHelp.className = 'explorer-map-help';
       mapHelp.appendChild(el('summary', null, 'How to read this map'));
+      mapHelp.appendChild(cameraHelp);
       mapHelp.appendChild(el('p', null, 'Node positions help you explore and do not encode containment, flow or a C4 level. Edge styles identify declared relation families and arrowheads show direction; authored or derived provenance appears in edge details. A solid line ending in a ring only locates a caption, not another relationship. Pan and zoom move only the currently rendered map; they do not change filters, counts or source loading.'));
       center.appendChild(mapHelp);
       var detail = el('aside', 'explorer-detail'); detail.setAttribute('aria-label', 'Artifact details');
@@ -2634,6 +2793,7 @@ const script = String.raw`
         }
         detail.appendChild(actions);
         var facts = el('p', 'explorer-facts', typeLabel(selected.type) + ' · ' + (selected.status || 'unrecorded') + ' · ' + (explorerSectionLabels[selected.section] || 'Section unclassified'));
+        facts.setAttribute('data-semantic-kind', selected.type);
         detail.appendChild(facts);
         var technical = doc.createElement('details'); technical.className = 'explorer-technical-details';
         technical.appendChild(el('summary', null, 'Publication and verification details'));
@@ -2858,22 +3018,45 @@ const script = String.raw`
     children.hidden = !expanded;
   }
 
+  function setSectionOpen(section, expanded) {
+    var toggle = section.querySelector('[data-section-toggle]');
+    var children = toggle ? doc.getElementById(toggle.getAttribute('aria-controls')) : null;
+    if (!toggle || !children) return;
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.setAttribute('aria-label', (expanded ? 'Collapse ' : 'Expand ') + section.getAttribute('data-section-label'));
+    children.hidden = !expanded;
+  }
+
   function openAncestorFolders(document) {
-    if (!document || !document.relativeFile) return;
-    var parts = document.relativeFile.split('/');
-    var folders = parts.slice(0, -1);
-    var nodes = doc.querySelectorAll('.nav-folder[data-folder-path]');
-    for (var i = 0; i < nodes.length; i += 1) {
-      var path = nodes[i].getAttribute('data-folder-path');
-      var ancestor = false;
-      for (var j = 0; j < folders.length; j += 1) {
-        if (folders.slice(0, j + 1).join('/') === path) { ancestor = true; break; }
-      }
-      if (ancestor) setFolderOpen(nodes[i], true);
+    if (!document) return;
+    var links = doc.querySelectorAll('aside.nav a[data-route]');
+    var link = Array.prototype.find.call(links, function (item) { return item.getAttribute('data-route') === document.route; });
+    if (!link) return;
+    var folder = link.parentElement.closest('.nav-folder');
+    while (folder) {
+      setFolderOpen(folder, true);
+      folder = folder.parentElement.closest('.nav-folder');
     }
   }
 
-  function syncNav(route, supportingDocument) {
+  var lastNavRoute = null;
+  function syncNavigationAppearance() {
+    var appearance = new URLSearchParams(location.hash.split('?')[1] || '').get('a');
+    var links = doc.querySelectorAll('.primary-nav a[data-route], aside.nav a[data-route], .section-card, .prevnext a');
+    for (var i = 0; i < links.length; i += 1) {
+      var href = links[i].getAttribute('href');
+      if (!href || href.charAt(0) !== '#') continue;
+      var parts = href.split('?');
+      var query = new URLSearchParams(parts[1] || '');
+      query.delete('a');
+      if (appearance === 'light' || appearance === 'dark') query.set('a', appearance);
+      var suffix = query.toString();
+      links[i].setAttribute('href', parts[0] + (suffix ? '?' + suffix : ''));
+    }
+  }
+  function syncNav(route, supportingDocument, canonicalRoute) {
+    var reveal = lastNavRoute !== canonicalRoute;
+    lastNavRoute = canonicalRoute;
     var links = doc.querySelectorAll('aside.nav a[data-route]');
     for (var i = 0; i < links.length; i += 1) {
       var current = links[i].getAttribute('data-route') === route;
@@ -2882,11 +3065,15 @@ const script = String.raw`
     }
     var tabs = doc.querySelectorAll('.primary-nav a[data-route]');
     for (var t = 0; t < tabs.length; t += 1) {
-      if (tabs[t].getAttribute('data-route') === route) tabs[t].setAttribute('aria-current', 'page');
+      if (tabs[t].getAttribute('data-route') === route || (tabs[t].getAttribute('data-route') === '#/' && /^#\/section\//.test(route))) tabs[t].setAttribute('aria-current', 'page');
       else tabs[t].removeAttribute('aria-current');
     }
     var m = /^#\/section\/(\d+)/.exec(route);
     var number = m ? m[1] : null;
+    if (number && reveal) {
+      var section = doc.getElementById('nav-section-' + number);
+      if (section) setSectionOpen(section, true);
+    }
     var prev = doc.getElementById('nav-prev');
     var next = doc.getElementById('nav-next');
     var set = function (a, target, direction) {
@@ -2910,7 +3097,7 @@ const script = String.raw`
     } else {
       set(prev, null); set(next, null);
     }
-    openAncestorFolders(supportingDocument);
+    if (reveal) openAncestorFolders(supportingDocument);
   }
 
   /* ---------- Router ---------- */
@@ -2924,15 +3111,19 @@ const script = String.raw`
     var artifactId = parseArtifactRoute(route);
     var explorerRoute = route === '#/explorer' || !!artifactId;
     if (!explorerRoute) { explorerNeighborhood = null; explorerCameraPreference = null; explorerRenderedMap = null; }
+    if (explorerRoute || route === '#/views') closeMobileNav(false);
     doc.body.classList.toggle('explorer-active', explorerRoute);
+    doc.body.classList.toggle('views-active', route === '#/views');
     var m = /^#\/section\/(\d{2})(?:\/(.*))?$/.exec(route);
     var supportingMatch = m ? findSupporting(byNumber[m[1]], route) : null;
     if (artifactId) showArtifact(host, artifactId);
     else if (route === '#/explorer') showExplorer(host);
+    else if (route === '#/views') showViews(host);
     else if (m) showSection(host, m[1], supportingMatch, m[2] || '');
     else if (route === '#/' || route === '') showOverview(host);
     else showRouteError(host, 'This route is not included in the publication.');
-    syncNav(artifactId || route === '#/explorer' ? '#/explorer' : m ? (supportingMatch ? supportingMatch.document.route : '#/section/' + m[1]) : '#/', supportingMatch ? supportingMatch.document : null);
+    syncNav(artifactId || route === '#/explorer' ? '#/explorer' : route === '#/views' ? '#/views' : m ? (supportingMatch ? supportingMatch.document.route : '#/section/' + m[1]) : '#/', supportingMatch ? supportingMatch.document : null, route);
+    syncNavigationAppearance();
     if (!m) {
       var anchor = /^#\/([^/]*)$/.exec(route);
       if (anchor) scrollToAnchor(host, anchor[1]);
@@ -2945,10 +3136,7 @@ const script = String.raw`
     var choice = m ? m[1] : 'auto';
     if (choice !== 'auto') root.setAttribute('data-appearance', choice);
     else root.removeAttribute('data-appearance');
-    var buttons = doc.querySelectorAll('.appearance button');
-    for (var i = 0; i < buttons.length; i += 1) {
-      buttons[i].setAttribute('aria-pressed', String(buttons[i].getAttribute('data-appearance-set') === choice));
-    }
+    doc.getElementById('appearance').value = choice;
   }
   function setAppearance(choice) {
     var parts = (location.hash || '#/').split('?');
@@ -3018,10 +3206,20 @@ const script = String.raw`
   }
 
   /* ---------- Keyboard shortcuts ---------- */
+  var helpOpener = null;
+  function openHelp() {
+    var dialog = doc.getElementById('keys');
+    if (dialog.open) return;
+    helpOpener = doc.activeElement;
+    dialog.showModal();
+  }
+  function closeHelp() { doc.getElementById('keys').close(); }
+
   function shortcuts(event) {
     if (event.defaultPrevented) return;
+    if (doc.getElementById('keys').open) return;
     var target = event.target;
-    var typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+    var typing = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
     var findOpen = !doc.getElementById('find').hidden;
     if (findOpen) {
       if (event.key === 'Escape') { closeFind(); event.preventDefault(); }
@@ -3038,8 +3236,7 @@ const script = String.raw`
     var explorerControl = target && target.closest && target.closest('.explorer-workspace');
     if (typing || explorerControl) return;
     if (event.key === '/') { openFind(); event.preventDefault(); }
-    else if (event.key === '?') { doc.getElementById('keys').hidden = false; event.preventDefault(); }
-    else if (event.key === 'Escape') { doc.getElementById('keys').hidden = true; }
+    else if (event.key === '?') { openHelp(); event.preventDefault(); }
     else if (event.key === 'ArrowRight' || event.key === 'PageDown') {
       var nx = doc.getElementById('nav-next');
       if (nx && nx.style.visibility !== 'hidden') location.hash = nx.getAttribute('href');
@@ -3050,11 +3247,13 @@ const script = String.raw`
     }
   }
 
-  function closeMobileNav() {
+  function closeMobileNav(restoreFocus) {
+    var wasOpen = doc.body.classList.contains('mobile-nav-open');
     doc.body.classList.remove('mobile-nav-open');
     var toggle = doc.getElementById('mobile-nav-toggle');
     if (toggle) toggle.setAttribute('aria-expanded', 'false');
     doc.getElementById('nav-backdrop').hidden = true;
+    if (wasOpen && toggle && restoreFocus !== false) toggle.focus();
   }
 
   /* ---------- Toast ---------- */
@@ -3071,9 +3270,12 @@ const script = String.raw`
   window.addEventListener('hashchange', function () { applyAppearance(); go(); });
   doc.addEventListener('keydown', shortcuts);
   doc.getElementById('ov-find').addEventListener('click', openFind);
-  doc.getElementById('keys-open').addEventListener('click', function () { doc.getElementById('keys').hidden = false; });
-  doc.getElementById('keys-close').addEventListener('click', function () { doc.getElementById('keys').hidden = true; });
-  doc.getElementById('keys').addEventListener('click', function (event) { if (event.target === this) this.hidden = true; });
+  doc.getElementById('keys-open').addEventListener('click', openHelp);
+  doc.getElementById('keys-close').addEventListener('click', closeHelp);
+  doc.getElementById('keys').addEventListener('close', function () {
+    if (helpOpener && helpOpener.isConnected) helpOpener.focus();
+    helpOpener = null;
+  });
   doc.getElementById('nav-collapse').addEventListener('click', function () {
     doc.body.classList.toggle('nav-collapsed');
     var expanded = !doc.body.classList.contains('nav-collapsed');
@@ -3084,10 +3286,16 @@ const script = String.raw`
   doc.getElementById('mobile-nav-toggle').addEventListener('click', function () {
     doc.body.classList.add('mobile-nav-open'); this.setAttribute('aria-expanded', 'true');
     doc.getElementById('nav-backdrop').hidden = false;
+    doc.getElementById('nav-close').focus();
   });
   doc.getElementById('nav-close').addEventListener('click', closeMobileNav);
   doc.getElementById('nav-backdrop').addEventListener('click', closeMobileNav);
   doc.querySelector('aside.nav ol').addEventListener('click', function (event) {
+    var sectionToggle = event.target.closest('[data-section-toggle]');
+    if (sectionToggle) {
+      setSectionOpen(sectionToggle.closest('.nav-section'), sectionToggle.getAttribute('aria-expanded') !== 'true');
+      return;
+    }
     var toggle = event.target.closest('[data-folder-toggle]');
     if (toggle) {
       var folder = toggle.closest('.nav-folder');
@@ -3098,10 +3306,7 @@ const script = String.raw`
   });
   var findInput = doc.getElementById('find-input');
   findInput.addEventListener('input', function () { runSearch(findInput.value); });
-  var appearanceButtons = doc.querySelectorAll('.appearance button');
-  for (var b = 0; b < appearanceButtons.length; b += 1) {
-    appearanceButtons[b].addEventListener('click', function () { setAppearance(this.getAttribute('data-appearance-set')); });
-  }
+  doc.getElementById('appearance').addEventListener('change', function () { setAppearance(this.value); });
   applyAppearance();
   go();
 })();
@@ -3178,7 +3383,7 @@ function buildSnapshotUnitBodyStore(content, publicationUnits) {
  * @param {string} input.brandImage ArcShape lockup WebP encoded as base64
  */
 function supportingLink(document) {
-  return `<a href="${esc(document.route)}" data-route="${esc(document.route)}" data-relative-file="${esc(document.relativeFile || "")}"><span class="nav-title t">${esc(document.title)}</span></a>`;
+  return `<a href="${esc(document.route)}" data-route="${esc(document.route)}" data-relative-file="${esc(document.relativeFile || "")}"${document.semanticKind ? ` data-semantic-kind="${esc(document.semanticKind)}"` : ""}><span class="nav-title t">${esc(document.title)}</span></a>`;
 }
 
 function renderNavigationNodes(nodes, sectionNumber, state) {
@@ -3223,13 +3428,18 @@ export function buildSnapshotHtml({
     ? `<span class="revshort" title="revision ${esc(revision)}">${esc(revision.slice(0, 7))}</span>`
     : '<span class="revshort" title="Not generated from a Git checkout">no revision</span>';
 
-  const preparedSections = sections.map((section) => ({
-    ...section,
-    supporting: navigationBreadcrumbs(section.supporting ?? []),
-  }));
   const typedSourceByPath = new Map(
     (publication?.nodes ?? []).map((node) => [node.source, node]),
   );
+  const preparedSections = sections.map((section) => ({
+    ...section,
+    supporting: navigationBreadcrumbs(section.supporting ?? []).map(
+      (document) => ({
+        ...document,
+        semanticKind: typedSourceByPath.get(document.source)?.type,
+      }),
+    ),
+  }));
   const fallbackUnitHref = (key) =>
     publication?.resources?.[key] === `units/${key}.js`
       ? `fallback/units/${key}.html`
@@ -3237,7 +3447,35 @@ export function buildSnapshotHtml({
 
   const navItems = preparedSections
     .map((s) => {
-      const tree = buildNavigationTree(s.supporting ?? []);
+      // Flat structural records remain addressable, but do not overwhelm the
+      // authored document hierarchy. Nested folders retain their existing shape.
+      const elementKinds = new Set([
+        "building-block",
+        "interface",
+        "connection",
+        "participant",
+        "infrastructure-node",
+        "deployment-environment",
+        "deployment",
+      ]);
+      const elements = (s.supporting ?? []).filter(
+        (document) =>
+          elementKinds.has(document.semanticKind) &&
+          !String(document.relativeFile || "")
+            .replaceAll("\\", "/")
+            .includes("/"),
+      );
+      const elementSet = new Set(elements);
+      const tree = buildNavigationTree(
+        (s.supporting ?? []).filter((document) => !elementSet.has(document)),
+      );
+      if (elements.length)
+        tree.push({
+          kind: "folder",
+          path: "@architecture-elements",
+          label: `Architecture elements (${elements.length})`,
+          children: buildNavigationTree(elements),
+        });
       const hasFolders = tree.some((node) => node.kind === "folder");
       const supporting = hasFolders
         ? `<ol class="supporting-nav supporting-tree">\n${renderNavigationNodes(tree, s.number, { nextFolderId: 0 })}\n        </ol>`
@@ -3249,7 +3487,11 @@ export function buildSnapshotHtml({
           ? supporting
           : `<ol class="supporting-nav">\n${supporting}\n        </ol>`
         : "";
-      return `        <li><a href="#/section/${s.number}" data-route="#/section/${s.number}" data-category="${sectionCategory(s.number)}"><span class="nav-chevron"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 5 5-5 5"/></svg></span><span class="nav-kind"><span class="nav-icon">${sectionIcon(s.number)}</span><span class="nav-code">${SECTION_CODES[Number(s.number) - 1] || "SEC"}</span></span><span class="nav-title t">${esc(s.title)}</span><span class="nav-number">${esc(s.number)}</span></a>${supportingMarkup}</li>`;
+      const sectionId = `nav-section-${s.number}`;
+      const toggle = supportingMarkup
+        ? `<button type="button" class="nav-section-toggle" data-section-toggle aria-controls="${sectionId}-children" aria-expanded="false" aria-label="Expand ${esc(s.title)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 5 5-5 5"/></svg></button>`
+        : "";
+      return `        <li class="nav-section" id="${sectionId}" data-section-label="${esc(s.title)}"><div class="nav-section-row">${toggle}<a href="#/section/${s.number}" data-route="#/section/${s.number}" data-category="${sectionCategory(s.number)}" aria-label="${esc(s.title)}" title="${esc(s.title)}"><span class="nav-kind"><span class="nav-icon">${sectionIcon(s.number)}</span></span><span class="nav-title t">${esc(s.title)}</span><span class="nav-number">${esc(s.number)}</span></a></div>${supportingMarkup ? `<div id="${sectionId}-children" hidden>${supportingMarkup}</div>` : ""}</li>`;
     })
     .join("\n");
 
@@ -3368,7 +3610,8 @@ export function buildSnapshotHtml({
   let staticUnitBodyStore = "";
   if (publication && !interactive) {
     const rawStaticUnitBodyStore = [
-      "<style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe,.native-inspector{display:none!important}</style>",
+      `<style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe,.native-inspector,.native-workspace-head,.native-workspace-context{display:none!important}
+${staticDiagramStyle}</style>`,
       `<nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>`,
       staticDocumentFallback,
       staticArtifactFallback,
@@ -3392,7 +3635,7 @@ export function buildSnapshotHtml({
     `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; ${interactive ? "frame-src 'self'; " : ""}script-src ${interactive ? "'self' " : ""}'sha256-${createHash("sha256").update(`\n${pageScript}\n`).digest("base64")}'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">`,
     '<meta name="color-scheme" content="light dark">',
     `<title>ArcShape — ${esc(stackName)} arc42 Architecture Snapshot</title>`,
-    `<style>\n${style}\n${nativeReaderStyle}\n</style>`,
+    `<style>\n${style}\n${nativeReaderStyle}\n${semanticColorStyle}\n</style>`,
     "</head>",
     "<body>",
     '<a class="skip" href="#main">Skip to content</a>',
@@ -3400,14 +3643,9 @@ export function buildSnapshotHtml({
     '<div class="header-inner">',
     `<h1><a class="brand-home" href="https://arcshape.dev" target="_blank" rel="noopener noreferrer" aria-label="ArcShape public site">${brandMark}<span class="brand-title">ArcShape</span></a></h1>`,
     `<span class="project-context" title="${esc(stackName)} · arc42">${esc(stackName)} · arc42</span>`,
-    revisionShort,
-    `<nav class="primary-nav" aria-label="Primary navigation"><a href="#/" data-route="#/">Overview</a>${publication?.nodes?.length ? ' <a href="#/explorer" data-route="#/explorer">Explorer</a>' : ""}</nav>`,
+    `<nav class="primary-nav" aria-label="Primary navigation"><a href="#/" data-route="#/">Documentation</a>${publication ? ' <a href="#/views" data-route="#/views">Views</a>' : ""}${publication?.nodes?.length ? ' <a href="#/explorer" data-route="#/explorer">Explorer</a>' : ""}</nav>`,
     '<span class="spacer"></span>',
-    '<div class="appearance" role="group" aria-label="Appearance">',
-    '  <button type="button" data-appearance-set="auto" aria-pressed="true">Auto</button>',
-    '  <button type="button" data-appearance-set="light" aria-pressed="false">Light</button>',
-    '  <button type="button" data-appearance-set="dark" aria-pressed="false">Dark</button>',
-    "</div>",
+    '<select class="appearance" id="appearance" aria-label="Appearance"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select>',
     '<button type="button" class="iconbtn" id="ov-find" aria-haspopup="dialog" aria-label="Search (/)" title="Search (/)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.8" cy="6.8" r="4.4"/><path d="m10.2 10.2 3 3"/></svg></button>',
     '<button type="button" class="iconbtn mobile-nav-toggle" id="mobile-nav-toggle" aria-controls="arc42-nav" aria-expanded="false" aria-label="Open sections navigation" title="Open navigation"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>',
     '<button type="button" class="iconbtn" id="keys-open" aria-haspopup="dialog" aria-label="Keyboard shortcuts (?)" title="Keyboard shortcuts (?)">?</button>',
@@ -3431,7 +3669,8 @@ export function buildSnapshotHtml({
     '  <div id="content"></div>',
     publication && !interactive
       ? `<noscript id="arcshape-snapshot-unit-bodies">${staticUnitBodyStore}</noscript>`
-      : `<noscript><style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe,.native-inspector{display:none!important}</style><nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>${staticDocumentFallback}</noscript>`,
+      : `<noscript><style>.site,.nav,#nav-backdrop{display:none!important}html,body,#shell,#main{height:auto!important;overflow:visible!important}.native-viewport iframe,.native-inspector,.native-workspace-head,.native-workspace-context{display:none!important}
+${staticDiagramStyle}</style><nav aria-label="Static documents">${[readme, ...preparedSections].map((document, i) => `<a href="#static-${i}">${esc(document.title)}</a> `).join("")}</nav>${staticDocumentFallback}</noscript>`,
     publication && !interactive
       ? ""
       : staticArtifactFallback
@@ -3445,18 +3684,19 @@ export function buildSnapshotHtml({
     '  <ul id="find-results"></ul>',
     "</div>",
     "</div>",
-    '<div class="dlg" id="keys" role="dialog" aria-modal="true" aria-labelledby="keys-title" hidden>',
+    '<dialog class="keys-dialog" id="keys" aria-labelledby="keys-title">',
     '<div class="dlgbox keysbox">',
-    '  <input type="text" value="Keyboard shortcuts" aria-label="Keyboard shortcuts" readonly>',
+    '  <h2 id="keys-title">Keyboard shortcuts</h2>',
     "  <dl>",
     "    <dt><kbd>/</kbd></dt><dd>Search the overview and all sections</dd>",
     "    <dt><kbd>←</kbd> / <kbd>→</kbd></dt><dd>Previous / next section</dd>",
     "    <dt><kbd>?</kbd></dt><dd>Show this list</dd>",
     "    <dt><kbd>Esc</kbd></dt><dd>Close dialogs</dd>",
     "  </dl>",
+    `  <p class="publication-revision">Publication revision: ${revisionShort}</p>`,
     '  <p style="margin:0; padding:0.6rem 0.9rem 0.9rem; text-align:right;"><button type="button" id="keys-close">Close</button></p>',
     "</div>",
-    "</div>",
+    "</dialog>",
     '<p class="toast" id="toast" role="status" aria-live="polite"></p>',
     `<script id="arc42-data" type="application/json">${stableJson(data)}</script>`,
     `<script>\n${pageScript}\n</script>`,
@@ -3478,7 +3718,10 @@ export function buildStaticUnitFallbackHtml(unit) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'none'; base-uri 'self'; form-action 'none'">
 <base href="../../index.html">
 <title>${esc(unit.title)} · ArcShape architecture</title>
-<style>body{font-family:system-ui,sans-serif;line-height:1.55;max-width:76rem;margin:2rem auto;padding:0 1rem;color:#1f2430}nav{margin-bottom:2rem}pre{overflow:auto}svg{max-width:100%;height:auto}.native-viewport iframe,.native-inspector{display:none!important}</style>
+<style>:root{${lightBlock}}@media(prefers-color-scheme:dark){:root{${darkBlock}}}body{font-family:system-ui,sans-serif;line-height:1.55;max-width:76rem;margin:2rem auto;padding:0 1rem;color:var(--text);background:var(--bg)}nav{margin-bottom:2rem}pre{overflow:auto}svg{max-width:100%;height:auto}.native-viewport iframe,.native-inspector,.native-workspace-head,.native-workspace-context{display:none!important}
+${nativeReaderStyle}
+${semanticColorStyle}
+${staticDiagramStyle}</style>
 </head>
 <body>
 <nav aria-label="Publication"><a href="#/">Back to architecture overview</a></nav>

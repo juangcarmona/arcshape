@@ -43,9 +43,11 @@ jobs:
         run: |
           mkdir -p "$PREVIEW_ROOT/evidence"
           node packages/cli/src/bin/arcshape.mjs site build --format interactive --out "$PREVIEW_ROOT/site" --source-ref "$GITHUB_SHA"
+          node packages/cli/src/bin/arcshape.mjs site build --format interactive --diagram-engine uml --out "$PREVIEW_ROOT/uml-site" --source-ref "$GITHUB_SHA"
       - id: e2e
         env:
           ARCSHAPE_PREVIEW_SITE: ${{ runner.temp }}/arcshape-walkthrough/site
+          ARCSHAPE_FORMAL_PREVIEW_SITE: ${{ runner.temp }}/arcshape-walkthrough/uml-site
           ARCSHAPE_PREVIEW_EVIDENCE: ${{ runner.temp }}/arcshape-walkthrough/evidence
         run: npm run test:e2e
       - id: firefox
@@ -53,8 +55,9 @@ jobs:
         if: always() && steps.preview.outcome == 'success' && steps.e2e.outcome != 'skipped'
         env:
           ARCSHAPE_PREVIEW_SITE: ${{ runner.temp }}/arcshape-walkthrough/site
+          ARCSHAPE_FORMAL_PREVIEW_SITE: ${{ runner.temp }}/arcshape-walkthrough/uml-site
           ARCSHAPE_PREVIEW_EVIDENCE: ${{ runner.temp }}/arcshape-walkthrough/evidence
-        run: npx playwright test e2e/diagram-entity-walkthrough.playwright.mjs --browser=firefox --reporter=list --output="$RUNNER_TEMP/arcshape-walkthrough/firefox-results"
+        run: npx playwright test e2e/diagram-entity-walkthrough.playwright.mjs e2e/arc42-combined-reading.playwright.mjs --browser=firefox --reporter=list --output="$RUNNER_TEMP/arcshape-walkthrough/firefox-results"
       - name: Write public-safe E2E summary
         if: always() && steps.e2e.outcome != '' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:

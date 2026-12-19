@@ -1,0 +1,76 @@
+
+Running 30 tests using 1 worker
+
+(node:486152) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/30] [chromium] › e2e/arc42-combined-reading.playwright.mjs:159:3 › read Archify-free section 05 with its UML diagram at 1440
+[2/30] [chromium] › e2e/arc42-combined-reading.playwright.mjs:159:3 › read Archify-free section 05 with its UML diagram at 1920
+[3/30] [chromium] › e2e/arc42-combined-reading.playwright.mjs:376:1 › definition failure can retry without replacing another selected entity
+[4/30] [chromium] › e2e/arc42-combined-reading.playwright.mjs:426:1 › narrow mixed reading retains diagram, definition and focus controls
+[5/30] [chromium] › e2e/arc42-combined-reading.playwright.mjs:507:1 › script-free publication retains readable Component notation
+[6/30] [chromium] › e2e/arc42-combined-reading.playwright.mjs:540:1 › touch scrolls the document until deliberate diagram zoom
+[7/30] [chromium] › e2e/arc42-combined-reading.playwright.mjs:648:1 › semantic colours survive selection, hover, camera and knowledge navigation
+[8/30] [chromium] › e2e/arc42-combined-reading.playwright.mjs:770:1 › forced colours retain notation, type labels and a visible selection outline
+[9/30] [chromium] › e2e/arc42-combined-reading.playwright.mjs:795:3 › compact reader navigation retains source and keyboard context at 1440
+[10/30] [chromium] › e2e/arc42-combined-reading.playwright.mjs:795:3 › compact reader navigation retains source and keyboard context at 390
+[11/30] [chromium] › e2e/arc42-combined-reading.playwright.mjs:1004:1 › Documentation, Views and Explorer navigate the same canonical architecture on desktop
+[12/30] [chromium] › e2e/arc42-combined-reading.playwright.mjs:1152:1 › intermediate-width Component reading keeps the stacked inspector unobscured
+[13/30] [chromium] › e2e/arc42-combined-reading.playwright.mjs:1204:1 › secondary display controls retain state without filling the desktop toolbar
+[14/30] [chromium] › e2e/arc42-combined-reading.playwright.mjs:1249:3 › desktop density keeps fitted sparse text compact and manual zoom available at 1440
+[15/30] [chromium] › e2e/arc42-combined-reading.playwright.mjs:1249:3 › desktop density keeps fitted sparse text compact and manual zoom available at 1920
+[16/30] [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:51:3 › walk through real container bindings at 1440
+[17/30] [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:184:3 › navigate declared C4 levels and perspectives at 1440
+[18/30] [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:365:3 › shows an unpublished C4 parent without broadening the view at 1440
+[19/30] [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:51:3 › walk through real container bindings at 1920
+[20/30] [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:184:3 › navigate declared C4 levels and perspectives at 1920
+[21/30] [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:365:3 › shows an unpublished C4 parent without broadening the view at 1920
+[22/30] [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:429:3 › inspecting map nodes preserves the neighborhood until explicitly reanchored at 1440
+[23/30] [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:429:3 › inspecting map nodes preserves the neighborhood until explicitly reanchored at 1920
+[24/30] [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:600:1 › clearing filters reveals the inspected artifact as the new anchor
+[25/30] [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:622:1 › shows authored relationships by default and opens a declared view explicitly
+[26/30] [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:653:3 › Explorer controls stay compact and its sidebar really folds at 1440
+[27/30] [chromium] › e2e/diagram-entity-walkthrough.playwright.mjs:653:3 › Explorer controls stay compact and its sidebar really folds at 1920
+[28/30] [chromium] › e2e/online-store-reading.playwright.mjs:42:3 › shop documentation, live Component and source return at 1440
+[29/30] [chromium] › e2e/online-store-reading.playwright.mjs:42:3 › shop documentation, live Component and source return at 1920
+[30/30] [chromium] › e2e/online-store-reading.playwright.mjs:216:1 › shop map preserves semantic families and a visibly proposed decision
+  1) [chromium] › e2e/online-store-reading.playwright.mjs:216:1 › shop map preserves semantic families and a visibly proposed decision 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.explorer-node[data-kind="architecture-decision"]').first()
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.explorer-node[data-kind="architecture-decision"]').first() with timeout 10000ms
+      - waiting for locator('.explorer-node[data-kind="architecture-decision"]').first()
+
+
+      231 |     await expect(
+      232 |       page.locator(`.explorer-node[data-kind="${kind}"]`).first(),
+    > 233 |     ).toBeVisible();
+          |       ^
+      234 |   const decision = page.locator(
+      235 |     '.explorer-node[data-id="arcshape:ADR-SHOP-0001"]',
+      236 |   );
+        at /home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/e2e/online-store-reading.playwright.mjs:233:7
+
+    Error Context: ../../../../../../tmp/arcshape-explorer-final-chromium-results/online-store-reading.playw-9fa4b-a-visibly-proposed-decision-chromium/error-context.md
+
+    Error Context: ../../../../../../tmp/arcshape-explorer-final-chromium-results/online-store-reading.playw-9fa4b-a-visibly-proposed-decision-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../../tmp/arcshape-explorer-final-chromium-results/online-store-reading.playw-9fa4b-a-visibly-proposed-decision-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../../tmp/arcshape-explorer-final-chromium-results/online-store-reading.playw-9fa4b-a-visibly-proposed-decision-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [chromium] › e2e/online-store-reading.playwright.mjs:216:1 › shop map preserves semantic families and a visibly proposed decision 
+  29 passed (1.7m)

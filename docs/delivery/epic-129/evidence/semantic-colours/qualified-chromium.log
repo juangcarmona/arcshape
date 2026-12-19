@@ -1,0 +1,19 @@
+
+> test:e2e
+> playwright test e2e/arc42-combined-reading.playwright.mjs --workers=1
+
+
+Running 8 tests using 1 worker
+
+(node:4165538) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/arc42-combined-reading.playwright.mjs:158:3 › read Archify-free section 05 with its UML diagram at 1440 (7.7s)
+  ✓  2 e2e/arc42-combined-reading.playwright.mjs:158:3 › read Archify-free section 05 with its UML diagram at 1920 (7.6s)
+  ✓  3 e2e/arc42-combined-reading.playwright.mjs:375:1 › definition failure can retry without replacing another selected entity (2.0s)
+  ✓  4 e2e/arc42-combined-reading.playwright.mjs:425:1 › narrow mixed reading retains diagram, definition and focus controls (1.5s)
+  ✓  5 e2e/arc42-combined-reading.playwright.mjs:502:1 › script-free publication retains readable Component notation (791ms)
+  ✓  6 e2e/arc42-combined-reading.playwright.mjs:534:1 › touch scrolls the document until deliberate diagram zoom (1.8s)
+  ✓  7 e2e/arc42-combined-reading.playwright.mjs:642:1 › semantic colours survive selection, hover, camera and knowledge navigation (4.5s)
+  ✓  8 e2e/arc42-combined-reading.playwright.mjs:764:1 › forced colours retain notation, type labels and a visible selection outline (673ms)
+
+  8 passed (28.2s)

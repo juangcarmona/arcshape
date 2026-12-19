@@ -1,0 +1,19 @@
+
+> test
+> vitest run tests/native-diagrams.test.mjs tests/architecture-publication.test.mjs --maxWorkers=1 -t isolates embedded and dedicated runtimes while preserving focus and theme|matches the admitted F-CORE|keeps a selected node visible
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape
+
+[native-diagrams teardown] phase=close-browser status=started
+[native-diagrams teardown] phase=close-browser status=completed elapsedMs=68
+[native-diagrams teardown] phase=close-server status=started
+[native-diagrams teardown] phase=close-server status=completed elapsedMs=1
+[native-diagrams teardown] phase=remove-temporary-directory status=started
+[native-diagrams teardown] phase=remove-temporary-directory status=completed elapsedMs=0
+
+ Test Files  2 passed (2)
+      Tests  4 passed | 42 skipped (46)
+   Start at  01:23:27
+   Duration  160.16s (transform 4.80s, setup 0ms, import 7.03s, tests 152.60s, environment 0ms)
+

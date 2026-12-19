@@ -1,0 +1,22 @@
+
+> test:e2e
+> playwright test e2e/diagram-entity-walkthrough.playwright.mjs --workers=1 --output=/tmp/arcshape-navigation-native-chromium-results --reporter=line
+
+
+Running 10 tests using 1 worker
+
+(node:30605) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/10] e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1440
+[2/10] e2e/diagram-entity-walkthrough.playwright.mjs:183:3 › navigate declared C4 levels and perspectives at 1440
+[3/10] e2e/diagram-entity-walkthrough.playwright.mjs:364:3 › shows an unpublished C4 parent without broadening the view at 1440
+[4/10] e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1920
+[5/10] e2e/diagram-entity-walkthrough.playwright.mjs:183:3 › navigate declared C4 levels and perspectives at 1920
+[6/10] e2e/diagram-entity-walkthrough.playwright.mjs:364:3 › shows an unpublished C4 parent without broadening the view at 1920
+[7/10] e2e/diagram-entity-walkthrough.playwright.mjs:428:3 › inspecting map nodes preserves the neighborhood until explicitly reanchored at 1440
+[8/10] e2e/diagram-entity-walkthrough.playwright.mjs:428:3 › inspecting map nodes preserves the neighborhood until explicitly reanchored at 1920
+[9/10] e2e/diagram-entity-walkthrough.playwright.mjs:597:1 › clearing filters reveals the inspected artifact as the new anchor
+[10/10] e2e/diagram-entity-walkthrough.playwright.mjs:619:1 › shows authored relationships by default and opens a declared view explicitly
+  10 passed (36.0s)

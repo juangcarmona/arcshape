@@ -1,0 +1,100 @@
+
+> test
+> vitest run tests/architecture-publication.test.mjs --maxWorkers=1
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.414110493643437,"edgeMinimum":7.142280627002223,"leaderMinimum":6.930034278574555,"focusMinimum":6.665065619164649,"legendMinimum":6.930034278574555,"focusStrokeWidth":"2px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+[explorer-rendered-contrast] {"appearance":"dark","canvasPaint":["#1a2029","rgb(30.8 38.75 51.699999999999996)"],"textMinimum":6.25826153832535,"edgeMinimum":5.292575786665005,"leaderMinimum":5.905167796980625,"focusMinimum":6.293742529036358,"legendMinimum":5.292575786665005,"focusStrokeWidth":"2px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+[explorer-special-rendered-states] chromium {"forcedColors":{"selectedStroke":"rgba(5, 0, 73, 0.8)","edgeStroke":"rgb(0, 0, 0)","highlightedStroke":"rgba(5, 0, 73, 0.8)","visibleLabels":12,"relationCount":6,"directionCount":6},"reducedMotion":{"longestMotionMs":0.001,"selectedId":"arcshape:ADR-0000","visibleRelations":6,"directionCount":6,"appearanceToggleRetainedSelection":true},"contrast":{"lightText":6.414110493643437,"lightEdge":7.142280627002223,"darkText":6.25826153832535,"darkEdge":5.292575786665005}}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+[explorer-touch-observation] {"journey":"folder-file","browser":"chromium","browserVersion":"156.0.8078.4","requests":2,"responses":[200,200],"consoleErrors":[],"pageErrors":[],"cspMeta":"default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-4YNR3pFj4ghJ6+zzwW/YfJ2xXZ5iq+Qw7JTZAvbNTSA='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+[explorer-6.2-journey] {"journey":"folder-file","transport":"file","browser":"chromium","browserVersion":"156.0.8078.4","nodeVersion":"v22.22.1","manifest":{"schema":"arcshape/publication-v1","nodes":25,"edges":88,"units":38},"viewports":["1440x900","1920x1080","768x1024","360x800"],"touch":"hasTouch context and real tap interaction","requests":4,"unitRequests":3,"responses":[200,200,200,200],"cspMeta":"default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-4YNR3pFj4ghJ6+zzwW/YfJ2xXZ5iq+Qw7JTZAvbNTSA='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0,"consoleErrors":[],"expectedRetryConsoleErrors":[],"pageErrors":[],"timingTargets":"unchanged; not measured by this interaction matrix"}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.414110493643437,"edgeMinimum":7.142280627002223,"leaderMinimum":6.930034278574555,"focusMinimum":6.665065619164649,"legendMinimum":6.930034278574555,"focusStrokeWidth":"2px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.414110493643437,"edgeMinimum":7.142280627002223,"leaderMinimum":6.930034278574555,"focusMinimum":6.665065619164649,"legendMinimum":6.930034278574555,"focusStrokeWidth":"2px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+[explorer-rendered-contrast] {"appearance":"dark","canvasPaint":["#1a2029","rgb(30.8 38.75 51.699999999999996)"],"textMinimum":6.25826153832535,"edgeMinimum":5.292575786665005,"leaderMinimum":5.905167796980625,"focusMinimum":6.293742529036358,"legendMinimum":5.292575786665005,"focusStrokeWidth":"2px","dimmedNodes":5}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+[explorer-special-rendered-states] firefox {"forcedColors":{"selectedStroke":"rgb(51, 153, 255)","edgeStroke":"rgb(0, 0, 0)","highlightedStroke":"rgb(51, 153, 255)","visibleLabels":12,"relationCount":6,"directionCount":6},"reducedMotion":{"longestMotionMs":0.001,"selectedId":"arcshape:ADR-0000","visibleRelations":6,"directionCount":6,"appearanceToggleRetainedSelection":true},"contrast":{"lightText":6.414110493643437,"lightEdge":7.142280627002223,"darkText":6.25826153832535,"darkEdge":5.292575786665005}}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+[explorer-touch-observation] {"journey":"folder-file","browser":"firefox","browserVersion":"157.0","requests":0,"responses":[],"consoleErrors":[],"pageErrors":[],"cspMeta":"default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-4YNR3pFj4ghJ6+zzwW/YfJ2xXZ5iq+Qw7JTZAvbNTSA='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+[explorer-6.2-journey] {"journey":"folder-file","transport":"file","browser":"firefox","browserVersion":"157.0","nodeVersion":"v22.22.1","manifest":{"schema":"arcshape/publication-v1","nodes":25,"edges":88,"units":38},"viewports":["1440x900","1920x1080","768x1024","360x800"],"touch":"hasTouch context and real tap interaction","requests":0,"unitRequests":0,"responses":[],"cspMeta":"default-src 'none'; img-src data:; frame-src 'self'; script-src 'self' 'sha256-4YNR3pFj4ghJ6+zzwW/YfJ2xXZ5iq+Qw7JTZAvbNTSA='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'","externalRequests":0,"consoleErrors":[],"expectedRetryConsoleErrors":[],"pageErrors":[],"timingTargets":"unchanged; not measured by this interaction matrix"}
+
+stdout | tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+[explorer-rendered-contrast] {"appearance":"light","canvasPaint":["#ffffff","rgb(243.65 246.2 250.4)"],"textMinimum":6.414110493643437,"edgeMinimum":7.142280627002223,"leaderMinimum":6.930034278574555,"focusMinimum":6.665065619164649,"legendMinimum":6.930034278574555,"focusStrokeWidth":"2px","dimmedNodes":5}
+
+ ❯ tests/architecture-publication.test.mjs (30 tests | 3 failed) 299824ms
+     × matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium) 29888ms
+     × matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox) 40594ms
+     × keeps authored presentation modes and relationship perspectives on the declared members 32439ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium)
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox)
+AssertionError: expected null to be truthy
+
+- Expected:
+true
+
++ Received:
+null
+
+ ❯ verifyExplorerInteractions tests/architecture-publication.test.mjs:8866:29
+    8864|         });
+    8865|       }
+    8866|       expect(activeGraphId).toBeTruthy();
+       |                             ^
+    8867|       const readOffscreenFocusPair = () =>
+    8868|         page.evaluate((selectedId) => {
+ ❯ exerciseGeneratedViews tests/architecture-publication.test.mjs:6595:11
+ ❯ tests/architecture-publication.test.mjs:2641:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/architecture-publication.test.mjs > generated publication contract > keeps authored presentation modes and relationship perspectives on the declared members
+TimeoutError: locator.evaluate: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('.explorer-display-options')[22m
+
+ ❯ openDisplayOptions tests/helpers/explorer-controls.mjs:4:23
+      2| export async function openDisplayOptions(page) {
+      3|   const options = page.locator(".explorer-display-options");
+      4|   if (!(await options.evaluate((element) => element.open)))
+       |                       ^
+      5|     await options.locator("summary").click();
+      6|   return page;
+ ❯ tests/architecture-publication.test.mjs:5042:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 27 passed (30)
+   Start at  05:31:30
+   Duration  301.54s (transform 568ms, setup 0ms, import 1.51s, tests 299.82s, environment 0ms)
+
+
+::error file=/home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/tests/architecture-publication.test.mjs,title=tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (chromium),line=8866,column=29::AssertionError: expected null to be truthy%0A%0A- Expected:%0Atrue%0A%0A+ Received:%0Anull%0A%0A ❯ verifyExplorerInteractions tests/architecture-publication.test.mjs:8866:29%0A ❯ exerciseGeneratedViews tests/architecture-publication.test.mjs:6595:11%0A ❯ tests/architecture-publication.test.mjs:2641:7%0A%0A
+
+::error file=/home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/tests/architecture-publication.test.mjs,title=tests/architecture-publication.test.mjs > generated publication contract > matches the admitted F-CORE graph and excludes consumer bodies in both build modes (firefox),line=8866,column=29::AssertionError: expected null to be truthy%0A%0A- Expected:%0Atrue%0A%0A+ Received:%0Anull%0A%0A ❯ verifyExplorerInteractions tests/architecture-publication.test.mjs:8866:29%0A ❯ exerciseGeneratedViews tests/architecture-publication.test.mjs:6595:11%0A ❯ tests/architecture-publication.test.mjs:2641:7%0A%0A
+
+::error file=/home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/tests/helpers/explorer-controls.mjs,title=tests/architecture-publication.test.mjs > generated publication contract > keeps authored presentation modes and relationship perspectives on the declared members,line=4,column=23::TimeoutError: locator.evaluate: Timeout 30000ms exceeded.%0ACall log:%0A  - waiting for locator('.explorer-display-options')%0A%0A ❯ openDisplayOptions tests/helpers/explorer-controls.mjs:4:23%0A ❯ tests/architecture-publication.test.mjs:5042:20%0A%0A⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯%0ASerialized Error: { log: [ '  - waiting for locator(\'.explorer-display-options\')' ] }%0A

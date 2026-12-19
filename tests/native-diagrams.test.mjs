@@ -549,7 +549,7 @@ describe("native viewer in a browser", () => {
       document.querySelector(".native-open").hash.includes("focus=api"),
     );
     const previousFrame = await page.$("[data-native-frame]");
-    await page.click('[data-appearance-set="dark"]');
+    await page.select("#appearance", "dark");
     await page.waitForFunction(
       (frame) => !frame.isConnected,
       {},

@@ -7,7 +7,13 @@ export const ARTIFACT_TYPES = Object.freeze({
   },
   "architecture-view": {
     required: ["includes"],
-    optional: ["diagrams", "view-profile", "refines", "related-views"],
+    optional: [
+      "diagrams",
+      "view-profile",
+      "refines",
+      "related-views",
+      "notation",
+    ],
   },
   stakeholder: { required: ["concerns"] },
   constraint: { required: ["statement"], optional: ["applies-to"] },
@@ -107,6 +113,26 @@ export const FIELD_SCHEMAS = Object.freeze({
   definition: { type: "string", minLength: 1 },
   "product-ref": { $ref: "#/$defs/providerRef" },
   includes: { $ref: "#/$defs/idList" },
+  notation: {
+    type: "object",
+    required: ["language", "diagram", "elements", "relationships"],
+    additionalProperties: false,
+    properties: {
+      language: { const: "uml" },
+      diagram: { const: "component" },
+      elements: {
+        type: "object",
+        minProperties: 1,
+        propertyNames: { pattern: RELATIONSHIP_ID_PATTERN },
+        additionalProperties: { enum: ["component", "interface"] },
+      },
+      relationships: {
+        type: "object",
+        propertyNames: { pattern: RELATIONSHIP_ID_PATTERN },
+        additionalProperties: { const: "usage" },
+      },
+    },
+  },
   "view-profile": {
     type: "object",
     required: ["purpose", "perspective", "scope"],

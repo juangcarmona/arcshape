@@ -1,0 +1,213 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "productionSourceRevision": "b1a30c68695d8efbf9c2230b5cb9af79547bcfaf",
+  "testSourceRevision": "ebe42803c2fcdd768e123bf1ad8f9c71946cd100",
+  "status": "local-desktop-preview-owner-review-pending",
+  "preview": {
+    "url": "http://192.168.0.3:8865/shop/index.html#/section/05?a=light",
+    "requires": "LAN or VPN",
+    "service": "arcshape-preview-8865.service"
+  },
+  "checks": {
+    "chromium": {
+      "passed": 28
+    },
+    "firefox": {
+      "passed": 27,
+      "skipped": 1,
+      "reason": "Chromium-only CDP touch"
+    },
+    "contracts": {
+      "passed": 39,
+      "files": 5,
+      "productionSourceRevision": "c0b089575f06b088b8bb2d06124407b29365a2a5",
+      "note": "Later production delta only bounds camera toolbar CSS; final browser replay covers it."
+    },
+    "exampleValidation": {
+      "valid": true,
+      "diagnostics": [],
+      "sections": 12
+    },
+    "independentReview": "Sol approved b1a30c6 and test-only calibration1f27542",
+    "openspec": "strict valid",
+    "citations": {
+      "totalDocuments": 72,
+      "currentDocuments": 72,
+      "bound": 69,
+      "exempt": 3,
+      "unclassified": 0,
+      "totalCitations": 699,
+      "current": 699,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 0,
+      "errors": 0,
+      "warnings": 0
+    },
+    "proposedProductOverlay": {
+      "errors": 0,
+      "warnings": 0,
+      "changes": 1
+    },
+    "static": [
+      "format",
+      "eslint",
+      "typescript",
+      "build",
+      "generated-schema-check",
+      "commitlint"
+    ],
+    "publication": {
+      "passed": 30,
+      "testSourceRevision": "ebe42803c2fcdd768e123bf1ad8f9c71946cd100"
+    },
+    "browserTestRevision": "1f275421f1d5089f3be4217d0d12c05fc062f9bc"
+  },
+  "package": {
+    "files": 427,
+    "unpackedBytes": 5126612,
+    "fileLimit": 440,
+    "unpackedByteLimit": 5242880
+  },
+  "example": {
+    "canonicalArtifacts": 33,
+    "formalViews": 2,
+    "mapDeclaredMembers": 30,
+    "fictional": true,
+    "notClaimed": [
+      "deployed architecture",
+      "observed runtime",
+      "measured quality",
+      "payment",
+      "stock allocation",
+      "shipping"
+    ]
+  },
+  "independentGeometry": {
+    "datasets": [
+      "ArcShape Component",
+      "Shop services",
+      "Shop persistence"
+    ],
+    "sharedCollinearSegments": 0,
+    "diagonalSegments": 0,
+    "maximumCircleEndpointErrorPixels": 0.000204,
+    "limit": "Only the qualified fixtures; many inputs can still require further density work."
+  },
+  "authority": {
+    "acceptedProductAndArchitectureDiff": "none",
+    "productChangeStatus": "proposed",
+    "ownerBeforeFamilyExpansionTask": "2.4 open",
+    "release": "not authorized"
+  },
+  "remaining": [
+    {
+      "issue": 140,
+      "scope": "Default dense overview versus readable camera discovery",
+      "observation": "Full thirty-member overview metadata is approximately 10px at 1600x1000; Reset camera restores above 12px. Not claimed optimal."
+    }
+  ],
+  "supersededAttempts": [
+    {
+      "result": "27/30 publication checks passed",
+      "reason": "Display-options introduction required explicit disclosure and tab-flow setup in the tests."
+    },
+    {
+      "result": "28/30 publication checks passed",
+      "reason": "Pointer-handoff calibration sampled only box centres and missed small real camera reveals. Final test samples interior points, retaining trusted input and all behavior assertions."
+    },
+    {
+      "result": "9/10 native journeys per browser",
+      "reason": "Reload correctly closes secondary options; assertion needed to explicitly reopen the disclosure before reading its controls."
+    },
+    {
+      "result": "28/30 publication checks passed after interior sampling",
+      "reason": "Returning focus did not restore the previous camera if both nodes still fit. Final calibration requires a repeatable reveal, uses real zoom/keyboard controls and preserves every handoff assertion."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "01-arc42-services.png",
+      "sha256": "7ef8bf296ca9bbb4df0d8bd4826165f607151ad434d25fd4c04909683724065d"
+    },
+    {
+      "path": "02-live-contract.png",
+      "sha256": "36d2491c1ceccb76befac6a10d594660b484092c4ab4dff314935fd2e5132377"
+    },
+    {
+      "path": "03-persistence.png",
+      "sha256": "c78d3bc2f92da3213010465593e3fe57b7b825936ffb4f14b3523694b371822d"
+    },
+    {
+      "path": "04-view-catalog.png",
+      "sha256": "4ed904fe9d04a1827e34fd05c3e5b61cc42b5e5cf83136198450482e16443252"
+    },
+    {
+      "path": "05-knowledge-readable.png",
+      "sha256": "147c00a0e7b971d430948d791e22ba5557e4a6cc3a7254a69122a1ece002cf0a"
+    },
+    {
+      "path": "06-map-overview.png",
+      "sha256": "a97ead652d728f67f2083168cf7aec95b61076974bf93d09a86cd3e57c179043"
+    },
+    {
+      "path": "build.log",
+      "sha256": "8fe4571ad4e1c8d99b7bc7e6576a20f57e5d161cc24c4d631421068c0431e2c1"
+    },
+    {
+      "path": "chromium.log",
+      "sha256": "1903138eba9faaad1c69a88d990d299044ff486fbacc7f4093ed996831b59aec"
+    },
+    {
+      "path": "contracts.log",
+      "sha256": "ea393e746097387c5fa0305311df0f27ffeddac4fcc7b9a2f50862baee9ebfe6"
+    },
+    {
+      "path": "example-validation.json",
+      "sha256": "fed744fb353e907b002cd022ef38eeecf7f58311aae0e9c9c2a80fa8842e0b95"
+    },
+    {
+      "path": "firefox.log",
+      "sha256": "345427c75e95c81731910b1b5e8d16b68e75d6bcaad760197a260e6a74b6bc0f"
+    },
+    {
+      "path": "format.log",
+      "sha256": "c8915d3f4623d01f8175f542a978ae386b8ecd1706f286aaea5710bdd14d209a"
+    },
+    {
+      "path": "lint.log",
+      "sha256": "ce9348c21c49ae8b4dc1e1e5a81ac0d268be95a9583e08eb287ba972f0aa8a1f"
+    },
+    {
+      "path": "openspec.log",
+      "sha256": "c9fb253c7b334261191a6dca25dd608ade1b32f3143168ce38d234672a052e20"
+    },
+    {
+      "path": "publication-centre-calibration.log",
+      "sha256": "1ffc2da3a885c6596698d64e59f5337491c9af9af067a79740c301ebba12f490"
+    },
+    {
+      "path": "publication-initial-disclosure.log",
+      "sha256": "4e8293b318eb75abbb308d25ca52805b5d3675ca315556be4acfc3ea5b3e69c6"
+    },
+    {
+      "path": "publication-interior-calibration.log",
+      "sha256": "100ec95dd45e0205571958fcc31c8ce88f68cef4d946c40c9d38d8ef2241c6a8"
+    },
+    {
+      "path": "publication.log",
+      "sha256": "c52d7bc3a57b4627b049beac6c646b3af3e06e8b2356876de64311b286613dae"
+    },
+    {
+      "path": "tour.json",
+      "sha256": "a3df082ca8eef6f76fc89a800dbb2f05325435b3f9633bd3985b513d38f4b7e9"
+    },
+    {
+      "path": "typecheck.log",
+      "sha256": "8fa1cf5506304e8abac55868e7f1a136c9b1dde57a3981a382da4c21ea129a6f"
+    }
+  ]
+}

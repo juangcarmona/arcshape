@@ -71,6 +71,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Install the pinned Chrome for architecture rendering
+        run: npx --no -- puppeteer browsers install chrome
       - run: npm ci --prefix src/public-site
       - name: Build and verify Cloudflare static output (without deployment)
         env:

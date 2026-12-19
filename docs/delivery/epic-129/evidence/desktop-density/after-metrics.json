@@ -1,0 +1,128 @@
+{
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "browser": "156.0.8078.4",
+  "records": [
+    {
+      "name": "catalog",
+      "url": "http://192.168.0.3:8865/index.html#/views?a=light",
+      "catalogColumns": "779.203px 779.203px",
+      "catalog": {
+        "width": 1568,
+        "height": 400.1875
+      }
+    },
+    {
+      "name": "two-nodes",
+      "url": "http://192.168.0.3:8865/index.html#/artifact/arcshape%3AVIEW-CLI-CONTAINERS?view=arcshape%3AVIEW-CLI-CONTAINERS&a=light",
+      "fonts": [
+        {
+          "text": "Local ArcShapeCLI application",
+          "pixels": 16.000000555068254
+        },
+        {
+          "text": "building block",
+          "pixels": 14.628571936062404
+        },
+        {
+          "text": "current",
+          "pixels": 14.628571936062404
+        },
+        {
+          "text": "Repositorymaintainer",
+          "pixels": 16.000000555068254
+        },
+        {
+          "text": "stakeholder",
+          "pixels": 14.628571936062404
+        },
+        {
+          "text": "current",
+          "pixels": 14.628571936062404
+        }
+      ],
+      "canvas": {
+        "width": 974,
+        "height": 529.15625
+      }
+    },
+    {
+      "name": "uml-embedded",
+      "url": "http://192.168.0.3:8865/index.html#/section/05?a=light&diagram=arcshape%3AVIEW-CLI-COMPONENTS&node=arcshape%3ABLK-QUERIES",
+      "fonts": [
+        {
+          "text": "Architecture citation adapters",
+          "pixels": 14
+        },
+        {
+          "text": "ArcShape command-line entrypoint",
+          "pixels": 14
+        },
+        {
+          "text": "Architecture source and graphcompiler",
+          "pixels": 14
+        },
+        {
+          "text": "Architecture query module",
+          "pixels": 14
+        },
+        {
+          "text": "Architecture reader publisher",
+          "pixels": 14
+        },
+        {
+          "text": "Architecture adoption andrecovery",
+          "pixels": 14
+        },
+        {
+          "text": "Local architecture querycommands",
+          "pixels": 14
+        }
+      ],
+      "canvas": {
+        "width": 581,
+        "height": 430.5
+      }
+    },
+    {
+      "name": "uml-focused",
+      "url": "http://192.168.0.3:8865/index.html#/section/05?a=light&diagram=arcshape%3AVIEW-CLI-COMPONENTS&node=arcshape%3ABLK-QUERIES",
+      "fonts": [
+        {
+          "text": "Architecture citation adapters",
+          "pixels": 14
+        },
+        {
+          "text": "ArcShape command-line entrypoint",
+          "pixels": 14
+        },
+        {
+          "text": "Architecture source and graphcompiler",
+          "pixels": 14
+        },
+        {
+          "text": "Architecture query module",
+          "pixels": 14
+        },
+        {
+          "text": "Architecture reader publisher",
+          "pixels": 14
+        },
+        {
+          "text": "Architecture adoption andrecovery",
+          "pixels": 14
+        },
+        {
+          "text": "Local architecture querycommands",
+          "pixels": 14
+        }
+      ],
+      "canvas": {
+        "width": 581,
+        "height": 430.5
+      }
+    }
+  ]
+}

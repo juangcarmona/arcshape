@@ -3954,6 +3954,7 @@ async function findOpenSsl() {
       process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, "Programs"),
     ]) {
       if (root) {
+        candidates.push(join(root, "Git", "ucrt64", "bin", "openssl.exe"));
         candidates.push(join(root, "Git", "usr", "bin", "openssl.exe"));
         candidates.push(join(root, "Git", "mingw64", "bin", "openssl.exe"));
       }

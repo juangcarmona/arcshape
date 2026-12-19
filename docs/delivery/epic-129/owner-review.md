@@ -8,9 +8,21 @@ epic: 129
 
 This case uses the product's actual architecture documentation and source code. It is intended for the owner's requested review from two perspectives. Neither walkthrough has been performed by the owner. Automated checks and screenshots are preparation evidence only.
 
-The proposed review policy is [CHG-OWNER-ARCHITECTURE-REVIEW](../../product/changes/active/chg-owner-architecture-review/change.md). It remains a draft; the accepted six-reader requirement remains unchanged until that Product Change is approved and applied. One owner's two perspectives are not six independent readers.
+## Current first-vertical checkpoint
 
-## Public review case
+Open [arc42 section 05](http://192.168.0.3:8865/#/section/05) on the same LAN or VPN as the review machine. The prepared browser source is `34baa4801f8ee5dfe8ff030715a76b3d526b2638`; [PR #180 and its captures](evidence/formal-component/README.md) record the exact qualification. The owner requested this real-case checkpoint before another diagram family. It is not a statistical reader study or acceptance of the entire epic.
+
+1. Read the section explanation and identify the purpose and scope of its Component view. Can you explain what is being shown without opening source code?
+2. Select the query module and use **Read definition**. Follow **Read document**, then return. Check that the selected knowledge belongs to that component.
+3. Select the provided interface and a usage connection. Explain which component provides the contract and what the dependency means. Missing connectors do not prove architectural independence.
+4. Select the graph compiler and follow its actual quality scenario and source-drift risk. Return to the diagram. Record any explanation or connection you cannot follow.
+5. Use **Focus diagram**, **Fit diagram**, deliberate zoom/pan and keyboard selection. Return to the section. On a narrow viewport, scroll to the definition and check that the diagram does not cover it.
+
+Record clarity, notation, legibility, interaction and knowledge-navigation findings against the displayed revision. All five owner steps remain unrun; automated checks and model review cannot complete them. Another diagram family waits for explicit owner review of this first vertical.
+
+The broader proposed review policy is [CHG-OWNER-ARCHITECTURE-REVIEW](../../product/changes/active/chg-owner-architecture-review/change.md). It remains a draft; one owner's two perspectives are not six independent readers. That wider product-policy question is separate from the owner-requested first-vertical checkpoint above.
+
+## Earlier public review case
 
 [Open ArcShape's real Architecture Explorer](https://juangcarmona.github.io/arcshape/architecture/#/artifact/arcshape%3ABLK-QUERIES?source=authored&a=dark). The published case contains 15 typed artifacts and 62 relations; its initial neighborhood has seven nodes and seven authored relations. Publication was checked at source `1d935616416d66a8f52a8c48a8425b9a51f6a702` in Chromium and Firefox, including source links, hover and keyboard navigation. Record the displayed revision when reviewing: the public site follows later deployments.
 
@@ -57,7 +69,7 @@ The owner supplies these outcomes after using the concrete build. Leave unperfor
 
 | Record                                 | Current value                                                                      |
 | -------------------------------------- | ---------------------------------------------------------------------------------- |
-| Walkthrough candidate/build            | Earlier port8865 preview tried; final C4/usability candidate pending owner recheck |
+| Walkthrough candidate/build            | Section05 Component browser, source34baa48 / PR180; owner recheck pending          |
 | Visual feedback                        | Positive direction; significant usability gaps reported                            |
 | Orientation outcome                    | Owner found actions, section counts and map movement confusing                     |
 | Technical-trace outcome                | Unrun                                                                              |
@@ -78,8 +90,8 @@ The two affected native pins below were deliberately regenerated after reviewing
 These links pin the exact architecture records used to prepare the technical route. Reverify them after editing a source. Freshness does not approve a decision or prove runtime conformance.
 
 <!-- prettier-ignore -->
-[Architecture query interface](<../../architecture/05-building-block-view/BLK-QUERIES.md>)
-<!-- arcshape:cite id="BLK-QUERIES" hash="sha256-v1:77226fd778f70f68402efd8a6811d78590b04452d7cbc55149e4449a4b069819" -->
+[Architecture query module](<../../architecture/05-building-block-view/BLK-QUERIES.md>)
+<!-- arcshape:cite id="BLK-QUERIES" hash="sha256-v1:3e93710f12b7b3e08c2e76780f8cf19aae3f7e1da94b9da62315ef9b1451c37e" -->
 
 <!-- prettier-ignore -->
 [Bounded architecture query path](<../../architecture/06-runtime-view/VIEW-QUERY-RUNTIME.md>)

@@ -11,3 +11,9 @@ key is temporary test data with no production use or authority.
 After running `npm ci` at the repository root, run
 `npm run test:prepare-offline-export-cache` before the first offline packed
 export test. CI runs this cache preparation step before that test.
+
+OpenSSL is resolved from PATH or a standard Git for Windows installation.
+The fallback includes both `ucrt64/bin` and the older `mingw64/bin` location;
+[Git for Windows 2.56 moved its internal runtime to UCRT64](https://github.com/git-for-windows/git/releases/tag/v2.56.0.windows.1).
+The fixture still creates and trusts its own ephemeral certificate; it does not
+disable TLS verification or skip export checks when a prerequisite is missing.

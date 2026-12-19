@@ -1,0 +1,13 @@
+
+> test
+> vitest run tests/online-store-example.test.mjs tests/uml-component.test.mjs tests/diagram-inspector.test.mjs tests/semantic-colors.test.mjs tests/legacy-static-preview.test.mjs --maxWorkers=1
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape
+
+
+ Test Files  5 passed (5)
+      Tests  39 passed (39)
+   Start at  05:40:44
+   Duration  13.57s (transform 3.80s, setup 0ms, import 5.54s, tests 6.78s, environment 1ms)
+

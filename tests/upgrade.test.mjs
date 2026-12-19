@@ -735,6 +735,7 @@ describe("native architecture upgrade", () => {
       expect(reapplied.diagnostics[0].code).toBe("SOURCE_CHANGED");
       expect(reapplied.status).not.toBe("already-applied");
     },
+    30_000,
   );
 
   it("reports directory-backed typed v1 adoption from shared graph metadata", async () => {

@@ -1,0 +1,160 @@
+{
+  "browser": "156.0.8078.4",
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "errors": [],
+  "records": [
+    {
+      "name": "02-compact-expanded",
+      "url": "http://192.168.0.3:8865/shop/index.html#/explorer?a=light",
+      "measurements": {
+        "sidebar": {
+          "x": 0,
+          "y": 49,
+          "width": 224,
+          "height": 951
+        },
+        "camera": {
+          "x": 1376.8125,
+          "y": 172.59375,
+          "width": 211.1875,
+          "height": 28
+        },
+        "tools": {
+          "x": 236,
+          "y": 148.296875,
+          "width": 1352,
+          "height": 61.296875
+        },
+        "canvas": {
+          "x": 236,
+          "y": 215.984375,
+          "width": 1352,
+          "height": 680.09375
+        },
+        "scope": {
+          "x": 8,
+          "y": 106.5625,
+          "width": 207,
+          "height": 28
+        },
+        "search": {
+          "x": 8,
+          "y": 164.46875,
+          "width": 207,
+          "height": 28
+        },
+        "toggle": {
+          "x": 236,
+          "y": 60.390625,
+          "width": 28,
+          "height": 28
+        }
+      }
+    },
+    {
+      "name": "03-compact-collapsed",
+      "url": "http://192.168.0.3:8865/shop/index.html#/artifact/arcshape%3ABLK-ORDERS?anchor=arcshape%3AVIEW-SHOP-MAP&anchor-mode=overview&a=light",
+      "measurements": {
+        "sidebar": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "camera": {
+          "x": 1016.8125,
+          "y": 180.84375,
+          "width": 211.1875,
+          "height": 28
+        },
+        "tools": {
+          "x": 12,
+          "y": 156.546875,
+          "width": 1216,
+          "height": 61.296875
+        },
+        "canvas": {
+          "x": 12,
+          "y": 224.234375,
+          "width": 1216,
+          "height": 671.84375
+        },
+        "scope": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "search": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "toggle": {
+          "x": 12,
+          "y": 60.390625,
+          "width": 28,
+          "height": 28
+        }
+      }
+    },
+    {
+      "name": "04-filtered-expanded",
+      "url": "http://192.168.0.3:8865/shop/index.html#/artifact/arcshape%3ABLK-ORDERS?q=order&anchor=arcshape%3AVIEW-SHOP-MAP&anchor-mode=overview&a=light",
+      "measurements": {
+        "sidebar": {
+          "x": 0,
+          "y": 49,
+          "width": 224,
+          "height": 951
+        },
+        "camera": {
+          "x": 1016.8125,
+          "y": 180.84375,
+          "width": 211.1875,
+          "height": 28
+        },
+        "tools": {
+          "x": 236,
+          "y": 156.546875,
+          "width": 992,
+          "height": 61.296875
+        },
+        "canvas": {
+          "x": 236,
+          "y": 224.234375,
+          "width": 992,
+          "height": 654.578125
+        },
+        "scope": {
+          "x": 8,
+          "y": 106.5625,
+          "width": 207,
+          "height": 28
+        },
+        "search": {
+          "x": 8,
+          "y": 164.46875,
+          "width": 207,
+          "height": 28
+        },
+        "toggle": {
+          "x": 236,
+          "y": 60.390625,
+          "width": 28,
+          "height": 28
+        }
+      }
+    }
+  ],
+  "productionSourceRevision": "bacf71fafd397ffb98d5be82d19345adc4382017",
+  "beforeSourceRevision": "88773e47219023d93e9db09c2a39a4d7e9936c78",
+  "publicationStatuses": [
+    "current"
+  ],
+  "note": "Control measurements use the current-only shop preview. The final owner preview also includes the visibly proposed ADR; this does not change control geometry."
+}

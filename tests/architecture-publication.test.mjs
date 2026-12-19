@@ -1,3 +1,7 @@
+import {
+  closeDisplayOptions,
+  openDisplayOptions,
+} from "./helpers/explorer-controls.mjs";
 import { createHash } from "node:crypto";
 import {
   cp,
@@ -3191,7 +3195,9 @@ describe("generated publication contract", () => {
             expect(resetFraming.selectedVisible).toBe(true);
             expect(await readGraph()).toMatchObject(graphBeforeCamera);
 
-            await page
+            await (
+              await openDisplayOptions(page)
+            )
               .getByRole("combobox", { name: "Relationship source" })
               .selectOption("all");
             await page
@@ -3205,7 +3211,9 @@ describe("generated publication contract", () => {
                 ),
               });
             }
-            await page
+            await (
+              await openDisplayOptions(page)
+            )
               .getByRole("combobox", { name: "Relationship source" })
               .selectOption("authored");
             await page
@@ -4016,7 +4024,11 @@ describe("generated publication contract", () => {
         try {
           const page = await browser.newPage({
             viewport: { width: 768, height: 1024 },
+            hasTouch: true,
           });
+          expect(
+            await page.evaluate(() => matchMedia("(pointer:coarse)").matches),
+          ).toBe(true);
           await page.goto(`${baseUrl}index.html#/explorer?source=all&a=light`);
           const search = page.getByRole("searchbox", {
             name: "Search artifact metadata",
@@ -5022,7 +5034,9 @@ describe("generated publication contract", () => {
           await page
             .getByRole("combobox", { name: "Relationships" })
             .selectOption("none");
-          await page
+          await (
+            await openDisplayOptions(page)
+          )
             .getByRole("combobox", { name: "Labels" })
             .selectOption("hidden");
           await page
@@ -5032,7 +5046,9 @@ describe("generated publication contract", () => {
             page.getByRole("combobox", { name: "Relationships" }),
           ).toHaveCount(0);
           await playwrightExpect(
-            page.getByRole("combobox", { name: "Labels" }),
+            page.getByRole("combobox", {
+              name: "Labels",
+            }),
           ).toHaveCount(0);
           await expect
             .poll(() => page.locator(".explorer-node").count())
@@ -5332,7 +5348,9 @@ describe("generated publication contract", () => {
             page.getByRole("combobox", { name: "Relationships" }),
           ).toHaveValue("none");
           await playwrightExpect(
-            page.getByRole("combobox", { name: "Labels" }),
+            (await openDisplayOptions(page)).getByRole("combobox", {
+              name: "Labels",
+            }),
           ).toHaveValue("hidden");
           expect(unitRequests.length).toBe(requestsAfterSelection);
           await page.close();
@@ -5771,8 +5789,13 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
                   bottom: rect.bottom,
                 },
                 visible,
+                ringOpacity: node
+                  ? getComputedStyle(node.querySelector(".semantic-ring"))
+                      .opacity
+                  : null,
                 strokeWidth: node
-                  ? getComputedStyle(node.querySelector("rect")).strokeWidth
+                  ? getComputedStyle(node.querySelector(".semantic-ring"))
+                      .strokeWidth
                   : null,
                 selected: Boolean(
                   document.querySelector(".explorer-node.is-selected"),
@@ -5804,7 +5827,8 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
           expect(focusedNode.rect.bottom).toBeLessThanOrEqual(
             focusedNode.visible.bottom,
           );
-          expect(Number.parseFloat(focusedNode.strokeWidth)).toBe(3);
+          expect(focusedNode.ringOpacity).toBe("1");
+          expect(Number.parseFloat(focusedNode.strokeWidth)).toBe(2);
           expect(focusedNode.selected).toBe(false);
           await page.keyboard.press("ArrowRight");
           await page.evaluate(
@@ -5828,7 +5852,8 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
           expect(arrowFocusedNode.rect.bottom).toBeLessThanOrEqual(
             arrowFocusedNode.visible.bottom,
           );
-          expect(Number.parseFloat(arrowFocusedNode.strokeWidth)).toBe(3);
+          expect(arrowFocusedNode.ringOpacity).toBe("1");
+          expect(Number.parseFloat(arrowFocusedNode.strokeWidth)).toBe(2);
           expect(arrowFocusedNode.selected).toBe(false);
           expect(arrowFocusedNode.id).not.toBe(focusedNode.id);
           await page
@@ -6687,7 +6712,7 @@ async function verifyExplorerInteractions(
         );
       });
       const selectedNode = document.querySelector(".explorer-node.is-selected");
-      const selectedRect = selectedNode?.querySelector("rect");
+      const selectedRect = selectedNode?.querySelector(".semantic-ring");
       return {
         allMatch: matches.every(Boolean),
         selectedFocus: selectedNode
@@ -6695,6 +6720,7 @@ async function verifyExplorerInteractions(
               focused: document.activeElement === selectedNode,
               stroke: getComputedStyle(selectedRect).stroke,
               strokeWidth: getComputedStyle(selectedRect).strokeWidth,
+              opacity: getComputedStyle(selectedRect).opacity,
               accent: getComputedStyle(document.documentElement)
                 .getPropertyValue("--accent")
                 .trim(),
@@ -6716,23 +6742,19 @@ async function verifyExplorerInteractions(
     });
   const explorerContrast = async () =>
     page.evaluate(() => {
-      const rgb = (value) =>
-        value.trim().startsWith("#")
-          ? (() => {
-              let hex = value.trim().slice(1);
-              if (hex.length === 3)
-                hex = hex
-                  .split("")
-                  .map((channel) => channel + channel)
-                  .join("");
-              return [0, 2, 4].map((index) =>
-                Number.parseInt(hex.slice(index, index + 2), 16),
-              );
-            })()
-          : value
-              .match(/[\d.]+/g)
-              .slice(0, 3)
-              .map(Number);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d");
+      const rgb = (value) => {
+        if (!CSS.supports("color", value))
+          throw new Error(`Invalid paint: ${value}`);
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = value;
+        context.fillRect(0, 0, 1, 1);
+        const pixel = Array.from(context.getImageData(0, 0, 1, 1).data);
+        if (pixel[3] !== 255) throw new Error(`Non-opaque paint: ${value}`);
+        return pixel.slice(0, 3);
+      };
       const luminance = (value) =>
         rgb(value)
           .map((channel) => channel / 255)
@@ -6809,9 +6831,10 @@ async function verifyExplorerInteractions(
           );
       });
       const selected = document.querySelector(".explorer-node:focus");
-      const focusedRect = selected?.querySelector("rect");
+      const focusedRect = selected?.querySelector(".semantic-ring");
       const focusColor = focusedRect && getComputedStyle(focusedRect).stroke;
-      const focusFill = focusedRect && getComputedStyle(focusedRect).fill;
+      const focusFill =
+        selected && getComputedStyle(selected.querySelector("rect")).fill;
       const legendSwatches = [
         ...document.querySelectorAll(".explorer-legend i"),
       ];
@@ -6827,6 +6850,7 @@ async function verifyExplorerInteractions(
               ...canvasPaint.map((paint) => ratio(focusColor, paint)),
             ]
           : [],
+        focusOpacity: focusedRect && getComputedStyle(focusedRect).opacity,
         focusStrokeWidth:
           focusedRect && getComputedStyle(focusedRect).strokeWidth,
         focusMatchesAccent:
@@ -6863,7 +6887,8 @@ async function verifyExplorerInteractions(
       4.5,
     );
     expect(Math.min(...measurements.focusRatios)).toBeGreaterThanOrEqual(3);
-    expect(measurements.focusStrokeWidth).toBe("3px");
+    expect(measurements.focusOpacity).toBe("1");
+    expect(measurements.focusStrokeWidth).toBe("2px");
     expect(measurements.focusMatchesAccent).toBe(true);
     expect(Math.min(...measurements.legendRatios)).toBeGreaterThanOrEqual(3);
     expect(measurements.mutedMatches).toBe(true);
@@ -6935,7 +6960,7 @@ async function verifyExplorerInteractions(
     });
     expect(desktopColumns).toMatchObject({
       display: "grid",
-      rail: 240,
+      rail: 224,
       detail: 0,
     });
     expect(desktopColumns.center).toBeGreaterThan(300);
@@ -7162,7 +7187,11 @@ async function verifyExplorerInteractions(
       await page.getByRole("combobox", { name: "Relationships" }).inputValue(),
     ).toBe("focused");
     expect(
-      await page.getByRole("combobox", { name: "Labels" }).inputValue(),
+      await (
+        await openDisplayOptions(page)
+      )
+        .getByRole("combobox", { name: "Labels" })
+        .inputValue(),
     ).toBe("focus");
     expect(
       await page.getByRole("combobox", { name: "Layout" }).inputValue(),
@@ -7241,8 +7270,27 @@ async function verifyExplorerInteractions(
     const relationshipsControl = page.getByRole("combobox", {
       name: "Relationships",
     });
-    const labelsControl = page.getByRole("combobox", { name: "Labels" });
-    await relationshipsControl.selectOption("all");
+    const labelsControl = (await openDisplayOptions(page)).getByRole(
+      "combobox",
+      { name: "Labels" },
+    );
+    // Reopen and change in one task, before the queued native toggle can run.
+    await page.evaluate(async () => {
+      const disclosure = document.querySelector(".explorer-display-options");
+      await new Promise((resolve) => {
+        disclosure.addEventListener("toggle", resolve, { once: true });
+        disclosure.open = false;
+      });
+      disclosure.open = true;
+      const select = document.querySelector(
+        'select[aria-label="Relationships"]',
+      );
+      select.value = "all";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await playwrightExpect(
+      page.locator(".explorer-display-options"),
+    ).toHaveAttribute("open", "");
     await labelsControl.selectOption("all");
     await expect
       .poll(() => page.locator(".explorer-edge.is-hidden").count())
@@ -7257,7 +7305,9 @@ async function verifyExplorerInteractions(
           .getAttribute("data-visible-relationships"),
       )
       .toBe("28");
-    await page
+    await (
+      await openDisplayOptions(page)
+    )
       .getByRole("combobox", { name: "Relation family" })
       .selectOption("composition");
     const compositionCount = await page.locator(".explorer-edge").count();
@@ -7291,7 +7341,9 @@ async function verifyExplorerInteractions(
       .map((edge) => [edge.from, edge.relation, edge.to])
       .sort();
     expect(compositionEdges).toEqual(expectedCompositionEdges);
-    await page
+    await (
+      await openDisplayOptions(page)
+    )
       .getByRole("combobox", { name: "Relationship source" })
       .selectOption("authored");
     const authoredCompositionEdges = await page
@@ -7359,7 +7411,9 @@ async function verifyExplorerInteractions(
     // Reset restores the authored-only default; this fixture exercises every
     // canonical tuple, including inverses, for the remaining graph checks.
     await openExplorerDisclosure(page, ".explorer-advanced-filters");
-    await page
+    await (
+      await openDisplayOptions(page)
+    )
       .getByRole("combobox", { name: "Relationship source" })
       .selectOption("all");
     if (!snapshotMode) {
@@ -7393,11 +7447,19 @@ async function verifyExplorerInteractions(
       });
     await page.locator(".explorer-node").first().focus();
     const contrast = await page.evaluate(() => {
-      const rgb = (value) =>
-        value
-          .match(/[\d.]+/g)
-          .slice(0, 3)
-          .map(Number);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d");
+      const rgb = (value) => {
+        if (!CSS.supports("color", value))
+          throw new Error(`Invalid paint: ${value}`);
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = value;
+        context.fillRect(0, 0, 1, 1);
+        const pixel = Array.from(context.getImageData(0, 0, 1, 1).data);
+        if (pixel[3] !== 255) throw new Error(`Non-opaque paint: ${value}`);
+        return pixel.slice(0, 3);
+      };
       const luminance = (color) => {
         const [r, g, b] = rgb(color)
           .map((value) => value / 255)
@@ -7417,7 +7479,9 @@ async function verifyExplorerInteractions(
       const screenScale = Math.abs(node.getScreenCTM().a);
       const tile = document.querySelector(".explorer-tile");
       const tileCount = tile.querySelector("small");
-      const focus = getComputedStyle(rect).stroke;
+      const focus = getComputedStyle(
+        node.querySelector(".semantic-ring"),
+      ).stroke;
       return {
         nodeTitle: ratio(
           getComputedStyle(node.querySelector("text")).fill,
@@ -7444,12 +7508,15 @@ async function verifyExplorerInteractions(
           getComputedStyle(tileCount).color,
           getComputedStyle(tile).backgroundColor,
         ),
+        focusOpacity: getComputedStyle(node.querySelector(".semantic-ring"))
+          .opacity,
         focus: ratio(focus, nodeFill),
       };
     });
     expect(contrast.nodeTitle).toBeGreaterThanOrEqual(4.5);
     expect(contrast.nodeKind).toBeGreaterThanOrEqual(4.5);
     expect(contrast.sectionKinds).toBeGreaterThanOrEqual(4.5);
+    expect(contrast.focusOpacity).toBe("1");
     expect(contrast.focus).toBeGreaterThanOrEqual(3);
     expect(contrast.nodeTitlePixels).toBeGreaterThanOrEqual(12);
     expect(contrast.nodeKindPixels).toBeGreaterThanOrEqual(12);
@@ -7598,7 +7665,10 @@ async function verifyExplorerInteractions(
     const relationshipsSelect = page.getByRole("combobox", {
       name: "Relationships",
     });
-    const labelsSelect = page.getByRole("combobox", { name: "Labels" });
+    const labelsSelect = (await openDisplayOptions(page)).getByRole(
+      "combobox",
+      { name: "Labels" },
+    );
     const previousRelationships = await relationshipsSelect.inputValue();
     const previousLabels = await labelsSelect.inputValue();
     const previousStatuses = await page
@@ -7841,7 +7911,7 @@ async function verifyExplorerInteractions(
       };
     });
     expect(selectedColumns).toMatchObject({
-      rail: 240,
+      rail: 224,
       detail: 360,
       ordered: true,
     });
@@ -8311,6 +8381,7 @@ async function verifyExplorerInteractions(
     expect(hoverHighlight.selectedFocus).toMatchObject({
       focused: true,
       strokeWidth: "3px",
+      opacity: "1",
     });
     expect(
       hoverHighlight.highlightedPairs.every((pair) =>
@@ -8353,7 +8424,7 @@ async function verifyExplorerInteractions(
     await playwrightExpect(previewB).toHaveClass(/is-preview/);
     const hoveredSelection = await page.evaluate(() => {
       const selected = document.querySelector(".explorer-node.is-selected");
-      const rect = selected.querySelector("rect");
+      const rect = selected.querySelector(".semantic-ring");
       const style = getComputedStyle(rect);
       const accentProbe = document.createElement("span");
       accentProbe.style.color = "var(--accent)";
@@ -8366,6 +8437,7 @@ async function verifyExplorerInteractions(
         selectedFocused: selected.matches(":focus"),
         selectedStroke: style.stroke,
         selectedWidth: style.strokeWidth,
+        selectedOpacity: style.opacity,
         selectedFilter: style.filter,
         accent,
         previewIds: [
@@ -8393,6 +8465,7 @@ async function verifyExplorerInteractions(
       selectedCurrent: "true",
       selectedFocused: false,
       selectedWidth: "3px",
+      selectedOpacity: "1",
       selectedFilter: "none",
       previewIds: ["arcshape:IF-RESERVE"],
       previewCurrent: null,
@@ -8408,12 +8481,14 @@ async function verifyExplorerInteractions(
     );
     await playwrightExpect(selectedA).toHaveAttribute("aria-current", "true");
     const restoredSelection = await selectedA
-      .locator("rect")
+      .locator(".semantic-ring")
       .evaluate((rect) => ({
         stroke: getComputedStyle(rect).stroke,
         width: getComputedStyle(rect).strokeWidth,
+        opacity: getComputedStyle(rect).opacity,
         focused: rect.closest(".explorer-node").matches(":focus"),
       }));
+    expect(restoredSelection.opacity).toBe("1");
     expect(restoredSelection.width).toBe("3px");
     expect(restoredSelection.focused).toBe(false);
     expect(restoredSelection.stroke).toBe(hoveredSelection.accent);
@@ -8457,11 +8532,19 @@ async function verifyExplorerInteractions(
     await page
       .getByRole("combobox", { name: "Relationships" })
       .selectOption("all");
-    await page.getByRole("combobox", { name: "Labels" }).selectOption("all");
-    await page
+    await (
+      await openDisplayOptions(page)
+    )
+      .getByRole("combobox", { name: "Labels" })
+      .selectOption("all");
+    await (
+      await openDisplayOptions(page)
+    )
       .getByRole("combobox", { name: "Relation family" })
       .selectOption("composition");
-    await page
+    await (
+      await openDisplayOptions(page)
+    )
       .getByRole("combobox", { name: "Relationship source" })
       .selectOption("authored");
     const selectedCanvasVisibility = await page.evaluate(() => {
@@ -8788,6 +8871,7 @@ async function verifyExplorerInteractions(
       await page.getByRole("button", { name: "Zoom in" }).click();
       await page.getByRole("button", { name: "Zoom in" }).click();
       await page.getByRole("button", { name: "Zoom in" }).click();
+      await closeDisplayOptions(page);
       await page.getByRole("combobox", { name: "Layout" }).focus();
       let activeGraphId = null;
       for (let tab = 0; tab < 10 && !activeGraphId; tab += 1) {
@@ -8830,7 +8914,18 @@ async function verifyExplorerInteractions(
               edge.dataset.from === destination.dataset.id ||
               edge.dataset.to === destination.dataset.id,
           );
-          if (!outsideCanvas || !hasIncidentEdge) return null;
+          const sourceBounds = source.getBoundingClientRect();
+          const pairHeight =
+            Math.max(bounds.bottom, sourceBounds.bottom) -
+            Math.min(bounds.top, sourceBounds.top);
+          // Both nodes must not fit together: returning focus then revealing
+          // the destination again must cause a real camera movement.
+          if (
+            !outsideCanvas ||
+            !hasIncidentEdge ||
+            pairHeight <= canvas.clientHeight
+          )
+            return null;
           return {
             sourceId: source.dataset.id,
             destinationId: destination.dataset.id,
@@ -8838,23 +8933,43 @@ async function verifyExplorerInteractions(
           };
         }, pointerHandoff.selectedId);
       let focusPair = await readOffscreenFocusPair();
-      let focusSteps = 0;
       const nodeCount = await page.locator(".explorer-node").count();
-      while (!focusPair && focusSteps < nodeCount) {
-        await page.keyboard.press("ArrowRight");
-        await page.evaluate(
-          () =>
-            new Promise((resolve) =>
-              requestAnimationFrame(() => requestAnimationFrame(resolve)),
-            ),
-        );
-        activeGraphId = await page.evaluate(() =>
-          document.activeElement?.matches(".explorer-node")
-            ? document.activeElement.dataset.id
-            : null,
-        );
-        focusPair = await readOffscreenFocusPair();
-        focusSteps += 1;
+      for (let zoomAttempt = 0; !focusPair && zoomAttempt < 7; zoomAttempt++) {
+        for (
+          let focusStep = 0;
+          !focusPair && focusStep < nodeCount;
+          focusStep++
+        ) {
+          await page.keyboard.press("ArrowRight");
+          await page.evaluate(
+            () =>
+              new Promise((resolve) =>
+                requestAnimationFrame(() => requestAnimationFrame(resolve)),
+              ),
+          );
+          activeGraphId = await page.evaluate(() =>
+            document.activeElement?.matches(".explorer-node")
+              ? document.activeElement.dataset.id
+              : null,
+          );
+          focusPair = await readOffscreenFocusPair();
+        }
+        if (!focusPair && zoomAttempt < 6) {
+          await page.getByRole("button", { name: "Zoom in" }).click();
+          await page
+            .locator(`.explorer-node[data-id="${activeGraphId}"]`)
+            .press("ArrowRight");
+          await page.evaluate(
+            () =>
+              new Promise((resolve) =>
+                requestAnimationFrame(() => requestAnimationFrame(resolve)),
+              ),
+          );
+          activeGraphId = await page.evaluate(
+            () => document.activeElement?.dataset.id,
+          );
+          focusPair = await readOffscreenFocusPair();
+        }
       }
       expect(focusPair).not.toBeNull();
       expect(activeGraphId).toBe(focusPair.sourceId);
@@ -8879,26 +8994,32 @@ async function verifyExplorerInteractions(
                 node.dataset.id !== destinationId &&
                 node.dataset.id !== selectedId,
             )
-            .map((node) => {
+            .flatMap((node) => {
               const bounds = node.getBoundingClientRect();
-              const x = bounds.left + bounds.width / 2;
-              const y = bounds.top + bounds.height / 2;
-              return {
-                id: node.dataset.id,
-                x,
-                y,
-                hit: document.elementFromPoint(x, y)?.closest(".explorer-node")
-                  ?.dataset.id,
-                hasVisibleIncidentEdge: [
-                  ...document.querySelectorAll(
-                    ".explorer-edge:not(.is-hidden)",
-                  ),
-                ].some(
-                  (edge) =>
-                    edge.dataset.from === node.dataset.id ||
-                    edge.dataset.to === node.dataset.id,
-                ),
-              };
+              const hasVisibleIncidentEdge = [
+                ...document.querySelectorAll(".explorer-edge:not(.is-hidden)"),
+              ].some(
+                (edge) =>
+                  edge.dataset.from === node.dataset.id ||
+                  edge.dataset.to === node.dataset.id,
+              );
+              // A minimal reveal can move a box less than half its width.
+              // Sample its interior rather than assuming its centre crosses an edge.
+              return [0.1, 0.5, 0.9].flatMap((fx) =>
+                [0.1, 0.5, 0.9].map((fy) => {
+                  const x = bounds.left + bounds.width * fx;
+                  const y = bounds.top + bounds.height * fy;
+                  return {
+                    id: node.dataset.id,
+                    x,
+                    y,
+                    hasVisibleIncidentEdge,
+                    hit: document
+                      .elementFromPoint(x, y)
+                      ?.closest(".explorer-node")?.dataset.id,
+                  };
+                }),
+              );
             })
             .filter((point) => point.hit === point.id),
         {
@@ -9398,7 +9519,9 @@ async function verifyExplorerInteractions(
       });
 
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.getByRole("button", { name: "Dark", exact: true }).click();
+    await page
+      .getByRole("combobox", { name: "Appearance", exact: true })
+      .selectOption("dark");
     await playwrightExpect(page.locator("html")).toHaveAttribute(
       "data-appearance",
       "dark",
@@ -9438,7 +9561,11 @@ async function verifyExplorerInteractions(
     await page
       .getByRole("combobox", { name: "Relationships" })
       .selectOption("all");
-    await page.getByRole("combobox", { name: "Labels" }).selectOption("all");
+    await (
+      await openDisplayOptions(page)
+    )
+      .getByRole("combobox", { name: "Labels" })
+      .selectOption("all");
     await expect
       .poll(() => page.locator(".explorer-edge-label.is-hidden").count())
       .toBe(0);
@@ -9466,7 +9593,7 @@ async function verifyExplorerInteractions(
     await page.emulateMedia({ forcedColors: "active" });
     const forcedColors = await page.evaluate(() => {
       const selected = document.querySelector(".explorer-node.is-selected");
-      const rect = selected?.querySelector("rect");
+      const rect = selected?.querySelector(".semantic-ring");
       const keyword = (value) => {
         const probe = document.createElement("span");
         probe.style.color = value;
@@ -9526,6 +9653,7 @@ async function verifyExplorerInteractions(
         highlightColor: keyword("Highlight"),
         filter: rect && getComputedStyle(rect).filter,
         strokeWidth: rect && getComputedStyle(rect).strokeWidth,
+        ringOpacity: rect && getComputedStyle(rect).opacity,
         edgeCount: edges.length,
         edgeStroke: normalEdge && getComputedStyle(normalEdge).stroke,
         highlightedEdgeStroke:
@@ -9576,6 +9704,7 @@ async function verifyExplorerInteractions(
       expect(forcedColors.selectedKind).toBeTruthy();
       expect(forcedColors.selectedStroke).toBe(forcedColors.highlightColor);
       expect(forcedColors.filter).toBe("none");
+      expect(forcedColors.ringOpacity).toBe("1");
       expect(forcedColors.strokeWidth).toBe("3px");
       expect(forcedColors.edgeStroke).toBe(forcedColors.canvasText);
       expect(forcedColors.highlightedEdgeStroke).toBe(
@@ -9700,7 +9829,9 @@ async function verifyExplorerInteractions(
       .locator(".explorer-node.is-selected text")
       .first()
       .evaluate((label) => getComputedStyle(label).fill);
-    await page.getByRole("button", { name: "Light", exact: true }).click();
+    await page
+      .getByRole("combobox", { name: "Appearance", exact: true })
+      .selectOption("light");
     await playwrightExpect(page.locator("html")).toHaveAttribute(
       "data-appearance",
       "light",
@@ -9729,7 +9860,9 @@ async function verifyExplorerInteractions(
     );
     expect(reducedMotionInteraction.edgeCount).toBe(reducedMotion.edgeCount);
     expect(reducedMotionInteraction.motionReduced).toBe(true);
-    await page.getByRole("button", { name: "Dark", exact: true }).click();
+    await page
+      .getByRole("combobox", { name: "Appearance", exact: true })
+      .selectOption("dark");
     await playwrightExpect(page.locator("html")).toHaveAttribute(
       "data-appearance",
       "dark",

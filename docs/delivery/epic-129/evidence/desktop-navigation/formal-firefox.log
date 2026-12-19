@@ -1,0 +1,24 @@
+
+> test:e2e
+> playwright test e2e/arc42-combined-reading.playwright.mjs --workers=1 --browser=firefox --output=/tmp/arcshape-navigation-formal-firefox-results --reporter=line
+
+
+Running 11 tests using 1 worker
+
+(node:30501) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/11] [firefox] › e2e/arc42-combined-reading.playwright.mjs:158:3 › read Archify-free section 05 with its UML diagram at 1440
+[2/11] [firefox] › e2e/arc42-combined-reading.playwright.mjs:158:3 › read Archify-free section 05 with its UML diagram at 1920
+[3/11] [firefox] › e2e/arc42-combined-reading.playwright.mjs:375:1 › definition failure can retry without replacing another selected entity
+[4/11] [firefox] › e2e/arc42-combined-reading.playwright.mjs:425:1 › narrow mixed reading retains diagram, definition and focus controls
+[5/11] [firefox] › e2e/arc42-combined-reading.playwright.mjs:506:1 › script-free publication retains readable Component notation
+[6/11] [firefox] › e2e/arc42-combined-reading.playwright.mjs:538:1 › touch scrolls the document until deliberate diagram zoom
+[7/11] [firefox] › e2e/arc42-combined-reading.playwright.mjs:646:1 › semantic colours survive selection, hover, camera and knowledge navigation
+[8/11] [firefox] › e2e/arc42-combined-reading.playwright.mjs:768:1 › forced colours retain notation, type labels and a visible selection outline
+[9/11] [firefox] › e2e/arc42-combined-reading.playwright.mjs:793:3 › compact reader navigation retains source and keyboard context at 1440
+[10/11] [firefox] › e2e/arc42-combined-reading.playwright.mjs:793:3 › compact reader navigation retains source and keyboard context at 390
+[11/11] [firefox] › e2e/arc42-combined-reading.playwright.mjs:997:1 › Documentation, Views and Explorer navigate the same canonical architecture on desktop
+  1 skipped
+  10 passed (42.2s)

@@ -1,0 +1,26 @@
+
+> test:e2e
+> playwright test e2e/diagram-entity-walkthrough.playwright.mjs --workers=1 --grep walk through real container bindings --repeat-each=3 --output=/tmp/arcshape-navigation-native-history-results --reporter=line
+
+
+Running 6 tests using 1 worker
+
+(node:37594) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/6] e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1440
+[2/6] e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1920
+(node:39210) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[3/6] e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1440
+[4/6] e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1920
+(node:40357) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[5/6] e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1440
+[6/6] e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1920
+  6 passed (49.0s)

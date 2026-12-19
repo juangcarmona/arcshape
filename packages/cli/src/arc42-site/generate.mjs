@@ -36,7 +36,6 @@ import {
   githubSourceFileLink,
 } from "./render.mjs";
 import { prepareDiagrams } from "./prepare-diagrams.mjs";
-import { checkPreview } from "./native-previews.mjs";
 import { buildSnapshotHtml, buildStaticUnitFallbackHtml } from "./shell.mjs";
 import {
   buildUnitResource,
@@ -54,12 +53,10 @@ import {
   CURRENT_STATUSES,
   sectionCoverageFor,
 } from "../architecture-artifacts/index.mjs";
-import {
-  parseNativeDiagram,
-  renderNativeDiagrams,
-} from "./native-diagrams.mjs";
 import { nativeFigure, buildNativeViewer } from "./native-viewer.mjs";
-import { resolveDiagramBindings } from "./diagram-bindings.mjs";
+import { renderUmlComponentView } from "./uml-component.mjs";
+import { readLegacyStaticPreview } from "./legacy-static-preview.mjs";
+import { createUmlMarkerResolver } from "./uml-markers.mjs";
 import {
   checkPublicationTarget,
   publishDirectory,
@@ -438,10 +435,11 @@ async function gitSourceContext(docsDir, sourceRefOverride) {
   }
 }
 
-async function rendererFingerprint() {
+async function rendererFingerprint(diagramEngine) {
   const rendererFiles = [
     "generate.mjs",
     "shell.mjs",
+    "semantic-colors.mjs",
     "loadDocs.mjs",
     "render.mjs",
     "publication.mjs",
@@ -449,6 +447,18 @@ async function rendererFingerprint() {
     "native-diagrams.mjs",
     "native-viewer.mjs",
     "diagram-bindings.mjs",
+    "diagram-entities.mjs",
+    "native-references.mjs",
+    "uml-component.mjs",
+    "uml-projection.mjs",
+    "uml-markers.mjs",
+    "uml-component-notation.mjs",
+    "svg-text-metrics.mjs",
+    "elk-layout.mjs",
+    "uml-svg.mjs",
+    "knowledge-inspector.mjs",
+    "svg-camera.mjs",
+    "legacy-static-preview.mjs",
     "native-png.mjs",
     "native-previews.mjs",
     "browser-options.mjs",
@@ -458,14 +468,17 @@ async function rendererFingerprint() {
     "publish-directory.mjs",
   ];
   const hash = createHash("sha256");
+  hash.update(diagramEngine).update("\0");
   for (const file of rendererFiles) {
     hash.update(file).update("\0");
     hash.update(await readFile(new URL(`./${file}`, import.meta.url)));
     hash.update("\0");
   }
-  for (const [label, path] of [
+  const sharedAssets = [
     ["cli-package", new URL("../../package.json", import.meta.url)],
     ["brand-asset", new URL("./arcshape-lockup.webp", import.meta.url)],
+  ];
+  const legacyAssets = [
     [
       "archify-validator",
       new URL(
@@ -477,11 +490,16 @@ async function rendererFingerprint() {
       "archify-cli-renderer",
       new URL("../../assets/archify/renderers/shared/cli.mjs", import.meta.url),
     ],
+  ];
+  for (const [label, path] of [
+    ...sharedAssets,
+    ...(diagramEngine === "uml" ? [] : legacyAssets),
   ]) {
     hash.update(label).update("\0");
     hash.update(await readFile(path));
     hash.update("\0");
   }
+  if (diagramEngine === "uml") return `sha256:${hash.digest("hex")}`;
   const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
   const archifyRoot = join(packageRoot, "assets/archify");
   const rendererAssets = [
@@ -542,8 +560,8 @@ async function main(attempt = 0) {
     throw new Diagnostic("--archify-deep-dives must be auto or off");
   const diagramEngine =
     flags["diagram-engine"] ?? (deepDiveMode === "off" ? "mermaid" : "auto");
-  if (!["auto", "mermaid"].includes(diagramEngine))
-    throw new Diagnostic("--diagram-engine must be auto or mermaid");
+  if (!["auto", "mermaid", "uml"].includes(diagramEngine))
+    throw new Diagnostic("--diagram-engine must be auto, mermaid or uml");
 
   const projectRoot = process.cwd();
   const loaded = await loadFreshArchitectureGraph(projectRoot, {
@@ -623,11 +641,13 @@ async function main(attempt = 0) {
     ...docs.sections.flatMap((section) => [section, ...section.supporting]),
   ];
   const origins = new Map();
+  const umlPreview = diagramEngine === "uml";
   for (const document of documents) {
     const prepared = await prepareDiagrams(
       document,
       docsDir,
-      diagramEngine === "mermaid" ? "off" : "auto",
+      diagramEngine === "mermaid" || umlPreview ? "off" : "auto",
+      { validate: !umlPreview },
     );
     document.body = prepared.body;
     origins.set(document.file, prepared.origins);
@@ -638,39 +658,55 @@ async function main(attempt = 0) {
       extractNativeSources(document.body),
     ]),
   );
+  const legacy = umlPreview ? null : await import("./native-diagrams.mjs");
   for (const [file, sources] of nativeSources)
     sources.forEach((source, i) =>
-      parseNativeDiagram(source, {
+      legacy?.parseNativeDiagram(source, {
         location: `${file}: archify fence ${i + 1}`,
       }),
     );
-  const diagramBindings = resolveDiagramBindings({
-    graph: selected.graph,
-    fullGraph: loaded.graph,
-    projectRoot,
-    references: [...origins.values()].flatMap((items) =>
-      [...items.values()].flatMap((origin) =>
-        origin.reference ? [origin.reference] : [],
-      ),
-    ),
-  });
-  const nativeResults = await renderNativeDiagrams(
-    [...nativeSources.values()].flat(),
-    {
-      locations: [...nativeSources.entries()].flatMap(([file, sources]) =>
-        sources.map((_, i) => `${file}: diagram ${i + 1}`),
-      ),
-    },
-  );
+  const diagramBindings = umlPreview
+    ? new Map()
+    : (await import("./diagram-bindings.mjs")).resolveDiagramBindings({
+        graph: selected.graph,
+        fullGraph: loaded.graph,
+        projectRoot,
+        references: [...origins.values()].flatMap((items) =>
+          [...items.values()].flatMap((origin) =>
+            origin.reference ? [origin.reference] : [],
+          ),
+        ),
+      });
+  const nativeResults = umlPreview
+    ? []
+    : await legacy.renderNativeDiagrams([...nativeSources.values()].flat(), {
+        locations: [...nativeSources.entries()].flatMap(([file, sources]) =>
+          sources.map((_, i) => `${file}: diagram ${i + 1}`),
+        ),
+      });
   const nativeByDocument = new Map();
   const generatedFiles = new Map();
   let nativeCursor = 0;
   for (const document of documents) {
     const figures = [];
     for (const [i, source] of nativeSources.get(document.file).entries()) {
-      const diagram = nativeResults[nativeCursor++];
       const origin = origins.get(document.file).get(i);
-      if (origin?.reference) await checkPreview(origin.reference, diagram);
+      if (umlPreview) {
+        if (!origin?.reference)
+          throw new Diagnostic(
+            `${document.file}: an inline native diagram needs a static preview for the UML reader`,
+          );
+        const preview = await readLegacyStaticPreview(origin.reference);
+        figures.push(preview.html);
+        for (const diagnostic of preview.diagnostics)
+          process.stderr.write(`${document.file}: ${diagnostic}\n`);
+        continue;
+      }
+      const diagram = nativeResults[nativeCursor++];
+      if (origin?.reference)
+        await (
+          await import("./native-previews.mjs")
+        ).checkPreview(origin.reference, diagram);
       diagram.id = createHash("sha256")
         .update(`${document.file}:${i}`)
         .digest("hex")
@@ -722,7 +758,7 @@ async function main(attempt = 0) {
       const binding =
         origin?.reference && diagramBindings.get(origin.reference.sourcePath);
       if (binding) {
-        const native = parseNativeDiagram(source);
+        const native = legacy.parseNativeDiagram(source);
         const section = document.section ?? document.number;
         const route =
           document.route ?? (section ? `#/section/${section}` : "#/");
@@ -769,9 +805,37 @@ async function main(attempt = 0) {
   const toSourceLink = (file) =>
     githubSourceFileLink(sourceContext, toSourcePath(file));
   const readmeMermaid = documentMermaid.get(docs.readme.file);
+  const resolveUmlMarkers = createUmlMarkerResolver(
+    loaded.graph,
+    selected.graph,
+  );
+  const umlOrigins = new Map();
+  async function viewFigures(document, route) {
+    const figures = new Map();
+    for (const { id, view, available } of resolveUmlMarkers(document, route)) {
+      if (!available) {
+        figures.set(
+          id,
+          '<figure class="uml-unavailable"><figcaption>UML view unavailable in this lifecycle selection.</figcaption></figure>',
+        );
+        continue;
+      }
+      if (!umlOrigins.has(view.id)) umlOrigins.set(view.id, new Map());
+      umlOrigins.get(view.id).set(route, repositoryPath(document.file));
+      figures.set(
+        id,
+        await renderUmlComponentView(view, selected.graph, {
+          interactive,
+          returnRoute: route,
+        }),
+      );
+    }
+    return figures;
+  }
 
   const readmeRendered = await renderMarkdown(docs.readme.body, {
     nativeDiagrams: nativeByDocument.get(docs.readme.file),
+    viewFigures: await viewFigures(docs.readme, "#/"),
     fileToRoute,
     svgs: take(readmeMermaid.length),
     title: docs.readme.title,
@@ -786,6 +850,7 @@ async function main(attempt = 0) {
     const section = docs.sections[i];
     const rendered = await renderMarkdown(section.body, {
       nativeDiagrams: nativeByDocument.get(section.file),
+      viewFigures: await viewFigures(section, `#/section/${section.number}`),
       fileToRoute,
       svgs: take(documentMermaid.get(section.file).length),
       currentRoute: `#/section/${section.number}`,
@@ -800,6 +865,7 @@ async function main(attempt = 0) {
     for (const document of section.supporting) {
       const supportRendered = await renderMarkdown(document.body, {
         nativeDiagrams: nativeByDocument.get(document.file),
+        viewFigures: await viewFigures(document, document.route),
         fileToRoute,
         svgs: take(documentMermaid.get(document.file).length),
         currentRoute: document.route,
@@ -907,12 +973,13 @@ async function main(attempt = 0) {
   );
   const publication = createArchitecturePublication({
     graph: selected.graph,
+    umlOrigins,
     citationReport,
     units: unitInputs,
     statuses: selected.graph.lifecycleSelection?.statuses ?? flags.status,
     capability: interactive ? "folder-interactive" : "self-contained",
     sourceRevision: revision,
-    rendererVersion: await rendererFingerprint(),
+    rendererVersion: await rendererFingerprint(diagramEngine),
     coverage,
   });
   const productProvider = await observeProductPublication({

@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape
+
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  06:48:30
+   Duration  14.86s (transform 102ms, setup 0ms, import 872ms, tests 14.62s, environment 0ms)
+

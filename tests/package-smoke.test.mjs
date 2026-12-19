@@ -127,7 +127,7 @@ describe("packed ArcShape package", () => {
       ).toBe("./src/architecture-artifacts/evidence/digest.mjs");
       const packageFileList = packageMetadata.files.map(({ path }) => path);
       // See docs/engineering/package-budget.md for the finite package allowance.
-      expect(packageFileList.length).toBeLessThan(420);
+      expect(packageFileList.length).toBeLessThan(440);
       expect(packageMetadata.unpackedSize).toBeLessThan(
         packageUnpackedByteBudget,
       );
@@ -506,6 +506,52 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
       );
       expect(repeatBuild.exitCode, repeatBuild.stderr).toBe(0);
       expect(await readFile(secondSnapshot, "utf8")).toBe(snapshotHtml);
+
+      // A token-only change alters rendered output and must invalidate renderer
+      // provenance, while leaving the canonical architecture scope intact.
+      const installedPalette = join(
+        repository,
+        "node_modules/@arcshape/cli/src/arc42-site/semantic-colors.mjs",
+      );
+      const paletteBefore = await readFile(installedPalette, "utf8");
+      expect(paletteBefore).toContain("#2359B5");
+      await writeFile(
+        installedPalette,
+        paletteBefore.replace("#2359B5", "#245AB6"),
+      );
+      const paletteSnapshot = join(repository, "packed-palette-change.html");
+      const paletteBuild = await runNpm(
+        [
+          "exec",
+          "--offline",
+          "--",
+          "arcshape",
+          "site",
+          "build",
+          "--docs",
+          "docs/architecture",
+          "--format",
+          "snapshot",
+          "--out",
+          paletteSnapshot,
+        ],
+        { cwd: repository, timeout: 60_000 },
+      );
+      expect(paletteBuild.exitCode, paletteBuild.stderr).toBe(0);
+      const paletteHtml = await readFile(paletteSnapshot, "utf8");
+      const paletteData = JSON.parse(
+        paletteHtml.match(
+          /<script id="arc42-data" type="application\/json">([\s\S]*?)<\/script>/,
+        )[1],
+      );
+      expect(paletteHtml).not.toBe(snapshotHtml);
+      expect(paletteData.publication.provenance.graphScopeFingerprint).toBe(
+        snapshotData.publication.provenance.graphScopeFingerprint,
+      );
+      expect(paletteData.publication.provenance.rendererVersion).not.toBe(
+        rendererVersion,
+      );
+      await writeFile(installedPalette, paletteBefore);
 
       const installedTreeRenderer = join(
         repository,

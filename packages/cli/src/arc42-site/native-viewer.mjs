@@ -1,3 +1,5 @@
+import { inspectDiagramEntity } from "./knowledge-inspector.mjs";
+import { setupSvgCamera } from "./svg-camera.mjs";
 import { createHash } from "node:crypto";
 import { JSDOM } from "jsdom";
 
@@ -21,7 +23,8 @@ html[data-arcshape-compact] .container{height:100%!important;width:100%!importan
 html[data-arcshape-compact] .diagram-container{height:100%!important;min-height:0!important;width:100%!important;padding:12px 12px 42px!important;overflow:hidden!important;border:0!important;border-radius:0!important;box-shadow:none!important;display:flex!important;align-items:center!important;justify-content:center!important}
 html[data-arcshape-compact] .diagram-container>svg{width:100%!important;height:100%!important;min-width:0!important;max-width:none!important;flex:1 1 auto!important}
 html[data-arcshape-compact] .diagram-nav{position:absolute!important;right:8px!important;bottom:6px!important;top:auto!important;transform:none!important}
-html[data-arcshape-compact] .diagram-nav>:not([data-view]){display:none!important}`;
+html[data-arcshape-compact] .diagram-nav>:not([data-view]){display:none!important}
+html[data-arcshape-inspected] .focus-chip{display:none!important}`;
 
 function childBridge() {
   const send = (type, data = {}) =>
@@ -29,6 +32,7 @@ function childBridge() {
   const validId = (value) =>
     typeof value === "string" && value.length <= 200 && !/[<>]/.test(value);
   let compact = false;
+  let focused = false;
   function state() {
     const relation = window.Archify.focus.relationship();
     const focus = window.Archify.focus.active();
@@ -43,10 +47,22 @@ function childBridge() {
   }
   addEventListener("message", (event) => {
     const data = event.data;
+    if (
+      event.source === parent &&
+      data?.v === 1 &&
+      data.type === "focus-mode"
+    ) {
+      focused = data.focused === true;
+      return;
+    }
     if (event.source !== parent || data?.v !== 1 || data.type !== "configure")
       return;
     compact = data.compact === true;
     document.documentElement.toggleAttribute("data-arcshape-compact", compact);
+    document.documentElement.toggleAttribute(
+      "data-arcshape-inspected",
+      data.inspected === true,
+    );
     if (
       typeof data.linkBase === "string" &&
       /^(https?:|file:)\/\//.test(data.linkBase)
@@ -76,6 +92,56 @@ function childBridge() {
       state();
       requestAnimationFrame(() => send("painted"));
     });
+  });
+  document.addEventListener(
+    "keydown",
+    (event) => {
+      if (focused && event.key === "Escape") {
+        event.preventDefault();
+        send("dismiss-focus");
+      }
+    },
+    true,
+  );
+  // Archify dismisses its lens on any outside click, including camera
+  // controls. In the bound reader the inspector owns selection, so retain it
+  // while those controls change only the camera. The window capture runs
+  // before Archify's document capture; restore before reporting state.
+  let cameraSelection = null;
+  window.addEventListener(
+    "click",
+    (event) => {
+      cameraSelection = null;
+      if (
+        !document.documentElement.hasAttribute("data-arcshape-inspected") ||
+        !event.target.closest?.(".diagram-nav")
+      )
+        return;
+      const relation = window.Archify.focus.relationship();
+      const focus = window.Archify.focus.active();
+      const selection = relation?.id
+        ? { kind: "relation", id: relation.id }
+        : typeof focus === "string"
+          ? { kind: "focus", id: focus }
+          : null;
+      if (selection) cameraSelection = { event, selection };
+    },
+    true,
+  );
+  document.addEventListener("click", (event) => {
+    if (cameraSelection?.event !== event) return;
+    const { selection } = cameraSelection;
+    cameraSelection = null;
+    if (selection.kind === "focus")
+      window.Archify.focus.set(selection.id, {
+        updateUrl: false,
+        toggle: false,
+      });
+    else
+      window.Archify.focus.inspectRelationshipById(selection.id, {
+        updateUrl: false,
+        toggle: false,
+      });
   });
   for (const type of ["click", "keyup"])
     document.addEventListener(type, () => requestAnimationFrame(state));
@@ -141,6 +207,7 @@ function wrapperRuntime() {
     v: 1,
     type: "configure",
     compact,
+    inspected: params.get("inspected") === "1",
     linkBase: linkBase.href,
     theme: params.get("theme") === "dark" ? "dark" : "light",
     selection: null,
@@ -152,6 +219,11 @@ function wrapperRuntime() {
     }
   function send() {
     frame.contentWindow.postMessage(configuration, "*");
+    if (configuration.focused)
+      frame.contentWindow.postMessage(
+        { v: 1, type: "focus-mode", focused: true },
+        "*",
+      );
   }
   addEventListener("message", (event) => {
     const message = event.data;
@@ -197,6 +269,12 @@ function wrapperRuntime() {
           history.replaceState(null, "", url);
         }
       } else if (
+        message.type === "dismiss-focus" &&
+        configuration.focused &&
+        parent !== window
+      ) {
+        parent.postMessage({ v: 1, type: "dismiss-focus" }, "*");
+      } else if (
         message.type === "wheel" &&
         compact &&
         Number.isFinite(message.delta) &&
@@ -204,6 +282,14 @@ function wrapperRuntime() {
         parent !== window
       )
         parent.postMessage({ v: 1, type: "wheel", delta: message.delta }, "*");
+    } else if (
+      parent !== window &&
+      event.source === parent &&
+      message.type === "focus-mode" &&
+      typeof message.focused === "boolean"
+    ) {
+      configuration.focused = message.focused;
+      frame.contentWindow.postMessage(message, "*");
     } else if (
       parent !== window &&
       event.source === parent &&
@@ -257,17 +343,212 @@ export function nativeFigure(diagram, interactive) {
   if (!interactive) return `<figure class="native-diagram">${image}</figure>`;
   const url = `diagrams/${diagram.id}/index.html`;
   const inspector = diagram.inspector
-    ? `<section class="native-inspector" data-diagram-inspector="${escapeAttribute(JSON.stringify(diagram.inspector))}" aria-label="Diagram entity inspector"><label>Inspect diagram component <select><option value="">Choose a component</option>${diagram.inspector.shapes.map((shape) => `<option value="${escapeAttribute(shape.id)}">${escapeAttribute(shape.label)} (${escapeAttribute(shape.id)})</option>`).join("")}</select></label><div class="native-inspector-detail" aria-live="polite"></div></section>`
+    ? `<section class="native-inspector" data-diagram-inspector="${escapeAttribute(JSON.stringify(diagram.inspector))}" aria-label="Diagram entity inspector"><label><span class="native-sr-only">Inspect diagram component</span><select><option value="">Choose a component</option>${diagram.inspector.shapes.map((shape) => `<option value="${escapeAttribute(shape.id)}">${escapeAttribute(shape.label)} (${escapeAttribute(shape.id)})</option>`).join("")}</select></label><div class="native-inspector-detail" aria-live="polite"></div></section>`
     : "";
+  if (diagram.inspector) {
+    const profile = diagram.inspector.viewProfile;
+    const context = profile
+      ? `<div class="native-workspace-context"><span>${escapeAttribute(profile.perspective)}${profile.c4Level ? ` · C4 ${escapeAttribute(profile.c4Level)}` : ""} · Scope: ${escapeAttribute(profile.scopeTitle || profile.scope)}</span><details><summary>View purpose</summary><p>${escapeAttribute(profile.purpose)}</p></details></div>`
+      : "";
+    return `<figure class="native-diagram" data-native-diagram id="diagram-${diagram.id}" data-ratio="${diagram.width / diagram.height}"><dialog class="native-workspace" open role="none"><div class="native-workspace-head"><span class="native-workspace-title">${title}</span><div class="native-workspace-actions"><button type="button" class="native-focus">Focus diagram</button><button type="button" class="native-return" hidden>Back to documentation</button><a class="native-open" href="${url}" target="_blank" rel="noopener noreferrer">Open full screen ↗</a></div></div>${context}<div class="native-workspace-body"><div class="native-viewport">${image}<iframe data-native-frame sandbox="allow-scripts" title="${title}" src="${url}?compact=1&amp;inspected=1"></iframe></div>${inspector}</div></dialog></figure>`;
+  }
   return `<figure class="native-diagram" data-native-diagram${diagram.inspector ? ` id="diagram-${diagram.id}"` : ""} data-ratio="${diagram.width / diagram.height}"><div class="native-viewport">${image}<iframe data-native-frame sandbox="allow-scripts" title="${title}" src="${url}?compact=1"></iframe></div><a class="native-open" href="${url}" target="_blank" rel="noopener noreferrer">Open full screen ↗</a>${inspector}</figure>`;
 }
 
-export const nativeReaderStyle = `.native-inspector{border:1px solid var(--line,#dce3ed);border-radius:6px;padding:1rem;margin-top:.75rem}.native-inspector label{display:grid;gap:.35rem;font-weight:600}.native-inspector select{font:inherit;padding:.45rem;background:var(--raise,white);color:var(--text,#17243a);border:1px solid var(--line-strong,#aab5c5);border-radius:4px}.native-inspector dl{display:grid;grid-template-columns:max-content 1fr;gap:.25rem .75rem}.native-inspector dd{margin:0;overflow-wrap:anywhere}.native-inspector h3{margin:.75rem 0 .25rem}.native-diagram{margin:1.5rem 0;width:100%;min-width:0}.native-viewport{position:relative;width:100%;overflow:hidden;border:1px solid var(--line,#dce3ed);border-radius:6px}.native-viewport>img{position:relative;z-index:1;pointer-events:none}.native-viewport iframe{position:absolute;inset:0;border:0;width:100%;height:100%;display:block}.native-viewport iframe[data-ready]{opacity:1;pointer-events:auto}.native-viewport:has(iframe[data-ready])>img{visibility:hidden}.native-open{display:block;width:fit-content;margin:.5rem 0 .5rem auto;font-size:.85rem}`;
+const baseNativeReaderStyle = `.native-inspector{border:1px solid var(--line,#dce3ed);border-radius:6px;padding:1rem;margin-top:.75rem}.native-inspector label{display:grid;gap:.35rem;font-weight:600}.native-inspector select{font:inherit;padding:.45rem;background:var(--raise,white);color:var(--text,#17243a);border:1px solid var(--line-strong,#aab5c5);border-radius:4px}.native-inspector dl{display:grid;grid-template-columns:max-content 1fr;gap:.25rem .75rem}.native-inspector dd{margin:0;overflow-wrap:anywhere}.native-inspector h3{margin:.75rem 0 .25rem}.native-diagram{margin:1.5rem 0;width:100%;min-width:0}.native-viewport{position:relative;width:100%;overflow:hidden;border:1px solid var(--line,#dce3ed);border-radius:6px}.native-viewport>img{position:relative;z-index:1;pointer-events:none}.native-viewport iframe{position:absolute;inset:0;border:0;width:100%;height:100%;display:block}.native-viewport iframe[data-ready]{opacity:1;pointer-events:auto}.native-viewport:has(iframe[data-ready])>img{visibility:hidden}.native-open{display:block;width:fit-content;margin:.5rem 0 .5rem auto;font-size:.85rem}`;
 
-function readerRuntime() {
+export const nativeReaderStyle =
+  baseNativeReaderStyle +
+  `
+.native-diagram:has(.native-workspace) { container-type:inline-size; }
+.native-workspace[open]:not(:modal) { position:static; display:block; width:100%; max-width:none; max-height:none; margin:0; padding:0; overflow:visible; border:1px solid var(--line,#dce3ed); border-radius:6px; background:var(--panel,#fff); color:var(--text,#17243a); }
+.native-workspace-head,.native-workspace-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.45rem .75rem; }
+.native-workspace-head { justify-content:space-between; padding:.55rem .75rem; border-bottom:1px solid var(--line,#dce3ed); }
+.native-workspace-title { font-weight:650; }
+.native-workspace button { font:inherit; font-size:.85rem; color:var(--text,#17243a); background:var(--raise,#fff); border:1px solid var(--line-strong,#aab5c5); border-radius:4px; padding:.3rem .6rem; cursor:pointer; }
+.native-workspace button[hidden] { display:none!important; }
+.native-workspace .native-open { margin:0; }
+.native-workspace-body { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; }
+.native-workspace .native-viewport { border:0; border-radius:0; }
+.native-workspace .native-inspector { margin:0; border:0; border-top:1px solid var(--line,#dce3ed); border-radius:0; padding:.75rem; min-width:0; }
+.native-inspector .native-inspector-detail { overflow-wrap:anywhere; }
+.native-inspector .native-entity-summary { margin:.35rem 0; }
+.native-inspector .native-entity-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:.6rem 0; }
+.native-inspector details { margin:.5rem 0; }
+.native-inspector summary { cursor:pointer; }
+.native-inspector .native-entity-body { border-top:1px solid var(--line,#dce3ed); padding-top:.5rem; }
+.native-workspace:modal { width:min(96vw,1600px); height:min(94vh,1000px); max-width:none; max-height:none; padding:0; border:1px solid var(--line-strong,#aab5c5); border-radius:8px; background:var(--panel,#fff); color:var(--text,#17243a); overflow:auto; }
+.native-workspace:modal::backdrop { background:rgba(15,23,42,.65); }
+.native-workspace:modal .native-viewport { height:min(70vh,800px)!important; }
+.native-workspace:modal .native-focus { display:none; }
+@container (min-width:760px) {
+  .native-workspace-body { grid-template-columns:minmax(0,1.8fr) minmax(15rem,.85fr); }
+  .native-workspace .native-inspector { border-top:0; border-left:1px solid var(--line,#dce3ed); }
+  .native-workspace:not(:modal) .uml-viewport { position:sticky; top:.5rem; align-self:start; }
+}
+@media (min-width:900px) {
+  .native-workspace:modal .native-workspace-body { grid-template-columns:minmax(0,1.8fr) minmax(17rem,.75fr); }
+  .native-workspace:modal .native-inspector { border-top:0; border-left:1px solid var(--line,#dce3ed); max-height:80vh; overflow:auto; }
+}
+@media (max-width:600px) {
+  .native-workspace:modal .native-viewport { height:45vh!important; }
+}
+.native-sr-only,.native-inspector .native-entity-title { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.native-workspace-title { font-size:.9rem; }
+.native-workspace button { min-height:28px; padding:.2rem .5rem; font-size:.8rem; }
+.native-workspace-context { display:flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .8rem; padding:.4rem .75rem; color:var(--muted,var(--text)); font-size:.78rem; }
+.native-workspace-context details { margin:0; }
+.native-workspace-context details[open] { flex-basis:100%; }
+.native-workspace-context summary { cursor:pointer; }
+.native-workspace-context p { margin:.4rem 0; }
+.native-inspector > label { display:block; }
+.native-inspector > label select { width:100%; max-width:100%; min-width:0; min-height:32px; border-color:transparent; background:transparent; color:var(--ink,var(--text)); font-size:.875rem; font-weight:650; padding:.25rem .35rem; }
+.native-inspector > label select:hover { border-color:var(--line-strong); }
+.native-inspector > label select option { background:var(--raise); color:var(--text); }
+.native-inspector .native-entity-kind { margin:.2rem 0 .45rem; font-size:.78rem; }
+.native-inspector .native-entity-summary { font-size:.85rem; }
+.native-reading-group { margin:.75rem 0; border-top:1px solid var(--line); padding-top:.45rem; }
+.native-reading-group h4 { margin:0 0 .3rem; font-size:.82rem; }
+.native-reading-group ul { padding:0; margin:0; list-style:none; }
+.native-reading-group li { margin:.35rem 0 .55rem; font-size:.8rem; }
+.native-reading-group li > a { font-weight:600; }
+.native-reading-group li p { margin:.15rem 0 0; font-size:.76rem; color:var(--muted,var(--text)); }
+.native-read-decision { display:block; font-size:.76rem; margin:.2rem 0; }
+
+.native-inspector .native-entity-responsibility { color:var(--muted,var(--text)); font-size:.8rem; }
+.native-inspector .native-entity-actions { gap:.35rem .7rem; }
+.native-inspector .native-entity-actions a { font-size:.8rem; }
+.native-inspector .native-entity-actions a,.native-inspector summary { display:inline-flex; align-items:center; min-height:28px; }
+.native-inspector details > summary { display:list-item; }
+@media (pointer:coarse) {
+  .native-workspace button,.native-inspector select,.native-inspector summary,.native-workspace .native-open,.native-inspector .native-entity-actions a,.native-workspace-context summary { min-height:44px; }
+}
+.uml-viewport { min-width:0; padding:.5rem; color:var(--text,#17243a); }
+.uml-diagram .native-inspector > label { display:grid; gap:.25rem; font-size:.75rem; color:var(--muted); }
+.uml-diagram .native-inspector select { min-width:0; width:100%; max-width:100%; border-color:var(--line-strong); background:var(--raise); font-weight:500; }
+.uml-diagram:has(.native-workspace) { max-width:calc(var(--uml-natural-width) + 22rem); }
+.uml-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem; width:min(100%,var(--uml-natural-width,100%)); margin-bottom:.4rem; }
+.uml-controls [data-uml-zoom-readout] { min-width:3rem; text-align:center; font:600 .75rem var(--mono,monospace); color:var(--muted); }
+.uml-controls .native-focus { margin-left:auto; }
+.uml-canvas { display:block; width:min(100%,var(--uml-natural-width,100%)); height:auto; background:var(--raise,#fff); border:1px solid var(--line-strong,#aab5c5); border-radius:4px; }
+.uml-diagram[data-uml-initialized=true] .uml-canvas { cursor:grab; }
+.uml-canvas[data-dragging],.uml-canvas[data-dragging] * { cursor:grabbing!important; }
+.uml-node,.native-entity-kind { color:var(--semantic-color); }
+.uml-canvas .uml-shape,.uml-canvas .uml-icon rect { fill:color-mix(in srgb,var(--semantic-color) 6%,var(--panel,#fff)); stroke:var(--semantic-color); stroke-width:1.6; }
+.uml-canvas .uml-label { fill:var(--text,currentColor); font:14px system-ui,sans-serif; }
+.uml-edge-label { fill:var(--text,currentColor); pointer-events:none; }
+.uml-edge-label-bg { fill:var(--raise,#fff); pointer-events:none; }
+.uml-diagram[data-uml-initialized=true] .uml-edge-label-bg { pointer-events:all; }
+.uml-canvas .uml-ownership,.uml-canvas .uml-dependency { fill:none; stroke:currentColor; stroke-width:1.7; }
+.uml-canvas .uml-dependency { stroke-dasharray:7 5; }
+.uml-canvas .uml-hit { fill:none; stroke:transparent; stroke-width:18; }
+.uml-canvas [data-uml-element] { outline:none; }
+.uml-diagram[data-uml-initialized=true] .uml-canvas [data-uml-element] { cursor:pointer; }
+.uml-canvas .semantic-ring { fill:none; stroke:var(--accent); stroke-width:2; opacity:0; pointer-events:none; }
+.uml-canvas [data-uml-element]:hover .semantic-ring,
+.uml-canvas [data-uml-element]:focus-visible .semantic-ring,
+.uml-canvas [data-uml-element][aria-pressed=true] .semantic-ring { opacity:1; }
+.uml-canvas [data-uml-element]:hover .semantic-ring { stroke-dasharray:3 3; }
+.uml-canvas [data-uml-element]:focus-visible .semantic-ring { stroke-width:2.5; stroke-dasharray:5 3; }
+.uml-canvas [data-uml-element][aria-pressed=true] .semantic-ring { stroke-width:3; stroke-dasharray:none; }
+.uml-canvas .uml-usage-ring,.uml-canvas .uml-usage-gap { fill:none; stroke-dasharray:7 5; opacity:0; pointer-events:none; }
+.uml-canvas .uml-usage-ring { stroke:var(--accent); stroke-width:7; }
+.uml-canvas .uml-usage-gap { stroke:var(--panel,#fff); stroke-width:4; }
+.uml-canvas .uml-usage:hover .uml-usage-ring,.uml-canvas .uml-usage:hover .uml-usage-gap,
+.uml-canvas .uml-usage:focus-visible .uml-usage-ring,.uml-canvas .uml-usage:focus-visible .uml-usage-gap,
+.uml-canvas .uml-usage[aria-pressed=true] .uml-usage-ring,.uml-canvas .uml-usage[aria-pressed=true] .uml-usage-gap { opacity:1; }
+.uml-canvas .uml-usage:focus-visible .uml-usage-ring { stroke-width:8; }
+.uml-canvas .uml-usage[aria-pressed=true] .uml-usage-ring { stroke-width:9; }
+.uml-canvas:has([data-uml-element]) { touch-action:pan-y pinch-zoom; }
+.uml-canvas[data-zoomed],.native-workspace:modal .uml-canvas { touch-action:none; }
+.uml-legend,.uml-interaction-hint { font-size:.75rem; margin:.3rem 0 0; color:var(--muted); }
+.uml-diagram .native-workspace:modal { width:min(calc(var(--uml-natural-width) + 22rem),96vw); height:fit-content; max-height:94vh; }
+.uml-diagram .native-workspace:modal .uml-canvas { height:auto; max-height:calc(94vh - 8rem); }
+@container (max-width:799px) {
+  .uml-diagram .native-workspace-body { grid-template-columns:minmax(0,1fr); }
+  .uml-diagram .native-workspace:not(:modal) .uml-viewport { position:static; top:auto; }
+  .uml-diagram .native-workspace:not(:modal) .native-inspector { border-left:0; border-top:1px solid var(--line,#dce3ed); }
+}
+@container (min-width:800px) {
+  .uml-diagram .native-workspace-body { grid-template-columns:minmax(0,calc(var(--uml-natural-width) + 1rem)) minmax(17rem,1fr); }
+}
+@media (min-width:900px) {
+  .uml-diagram .native-workspace:modal .native-workspace-body { grid-template-columns:minmax(0,calc(var(--uml-natural-width) + 1rem)) minmax(17rem,1fr); }
+}
+.uml-diagram[data-uml-stacked] .native-workspace .native-workspace-body { grid-template-columns:minmax(0,1fr); }
+.uml-diagram[data-uml-stacked] .native-workspace:not(:modal) .uml-viewport { position:static; top:auto; }
+.uml-diagram[data-uml-stacked] .native-workspace .native-inspector { border-left:0; border-top:1px solid var(--line,#dce3ed); }
+.legacy-diagram img,.legacy-static-preview img { display:block; max-width:100%; height:auto; }
+`;
+
+function readerRuntime(inspectDiagramEntity, setupSvgCamera) {
   const content = document.getElementById("content");
   const frames = new Map();
+  const umlLayouts = new Map();
   const selections = new Map();
+  let focusedWorkspace = null;
+  function closeWorkspace(restoreFocus) {
+    if (!focusedWorkspace) return;
+    const { dialog, trigger, back, frame } = focusedWorkspace;
+    focusedWorkspace = null;
+    if (dialog.open) dialog.close();
+    dialog.setAttribute("open", "");
+    dialog.setAttribute("role", "none");
+    dialog.removeAttribute("aria-label");
+    back.hidden = true;
+    trigger.hidden = false;
+    frame?.contentWindow?.postMessage(
+      { v: 1, type: "focus-mode", focused: false },
+      "*",
+    );
+    if (restoreFocus && trigger.isConnected) trigger.focus();
+  }
+  function setupWorkspace(figure) {
+    const dialog = figure.querySelector(".native-workspace");
+    if (!dialog || dialog.dataset.initialized) return;
+    dialog.dataset.initialized = "true";
+    const trigger = dialog.querySelector(".native-focus");
+    const back = dialog.querySelector(".native-return");
+    const frame = dialog.querySelector("iframe");
+    trigger.addEventListener("click", () => {
+      if (focusedWorkspace) closeWorkspace(false);
+      // The dialog stays in place. Moving an iframe would recreate its
+      // browsing context and discard the diagram's camera and selection.
+      dialog.removeAttribute("open");
+      dialog.removeAttribute("role");
+      dialog.setAttribute(
+        "aria-label",
+        figure.querySelector(".native-workspace-title").textContent,
+      );
+      try {
+        dialog.showModal();
+      } catch {
+        dialog.setAttribute("open", "");
+        dialog.setAttribute("role", "none");
+        dialog.removeAttribute("aria-label");
+        return;
+      }
+      focusedWorkspace = {
+        dialog,
+        trigger,
+        back,
+        frame,
+        route: location.hash.split("?")[0],
+      };
+      trigger.hidden = true;
+      back.hidden = false;
+      frame?.contentWindow?.postMessage(
+        { v: 1, type: "focus-mode", focused: true },
+        "*",
+      );
+      back.focus();
+    });
+    back.addEventListener("click", () => closeWorkspace(true));
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      closeWorkspace(true);
+    });
+  }
   function selectionHash(selection) {
     const params = new URLSearchParams();
     if (selection) params.set(selection.kind, selection.id);
@@ -277,158 +558,65 @@ function readerRuntime() {
     document.documentElement.dataset.appearance ||
     (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   function inspect(figure) {
-    const panel = figure.querySelector("[data-diagram-inspector]");
-    if (!panel) return null;
-    if (panel.dataset.initialized) return panel;
-    panel.dataset.initialized = "true";
-    const data = JSON.parse(panel.dataset.diagramInspector);
-    const select = panel.querySelector("select");
-    const detail = panel.querySelector(".native-inspector-detail");
-    function show(id) {
-      select.value = data.shapes.some((shape) => shape.id === id) ? id : "";
-      detail.replaceChildren();
-      if (!select.value) return;
-      const shape = data.shapes.find((item) => item.id === select.value);
-      const binding = Object.hasOwn(data.nodes, shape.id)
-        ? data.nodes[shape.id]
-        : null;
-      const title = document.createElement("h3");
-      title.textContent = shape.label;
-      detail.appendChild(title);
-      if (!binding) {
-        const note = document.createElement("p");
-        note.textContent = data.unavailable?.includes(shape.id)
-          ? "The bound architecture entity is outside this publication's lifecycle selection."
-          : "No canonical architecture entity is bound to this component.";
-        detail.appendChild(note);
-        return;
-      }
-      const rows = document.createElement("dl");
-      for (const [label, value] of [
-        ["Entity", binding.title],
-        ["Identifier", binding.id],
-        ["Kind", binding.type],
-        ["Lifecycle", binding.status],
-        ["Source", binding.source],
-        ["View", data.viewTitle],
-        ["View source", data.viewSource],
-      ]) {
-        const term = document.createElement("dt");
-        term.textContent = label;
-        const description = document.createElement("dd");
-        description.textContent = value;
-        rows.append(term, description);
-      }
-      detail.appendChild(rows);
-      const summary = document.createElement("p");
-      summary.textContent = binding.summary;
-      detail.appendChild(summary);
-      for (const field of binding.fields || []) {
-        const term = document.createElement("dt");
-        term.textContent = field.field;
-        const description = document.createElement("dd");
-        description.textContent = Array.isArray(field.value)
-          ? field.value.join(", ")
-          : String(field.value);
-        rows.append(term, description);
-      }
-      if (binding.relations?.length) {
-        const heading = document.createElement("h4");
-        heading.textContent = "Authored relationships";
-        detail.appendChild(heading);
-        const list = document.createElement("ul");
-        for (const relation of binding.relations) {
-          const item = document.createElement("li");
-          item.textContent = `${relation.direction || "outgoing"} ${relation.relation}: ${relation.to} (${relation.source}, ${relation.field}${relation.line ? ":" + relation.line : ""})`;
-          list.appendChild(item);
-        }
-        detail.appendChild(list);
-      }
-      const link = document.createElement("a");
-      const from = data.returnRoute + "&node=" + encodeURIComponent(shape.id);
-      const params = new URLSearchParams({ view: data.viewId, from });
-      const appearance = /[?&]a=(light|dark)/.exec(location.hash);
-      if (appearance) params.set("a", appearance[1]);
-      link.href = "#/artifact/" + encodeURIComponent(binding.id) + "?" + params;
-      link.textContent = "Open in scoped Explorer";
-      detail.appendChild(link);
-      for (const view of binding.scopedViews || []) {
-        const next = document.createElement("a");
-        const query = new URLSearchParams(params);
-        query.set("view", view.id);
-        next.href =
-          "#/artifact/" + encodeURIComponent(binding.id) + "?" + query;
-        next.textContent = `Explore ${view.c4Level || view.perspective} view: ${view.title}`;
-        const item = document.createElement("p");
-        item.appendChild(next);
-        detail.appendChild(item);
-      }
-    }
-    panel.showComponent = show;
-    panel.recordComponent = (id) => {
-      const route = location.hash.split("?")[0];
-      const params = new URLSearchParams(location.hash.split("?")[1] || "");
-      if (!/^#\/section\/\d{2}(?:\/[A-Za-z0-9_%./-]+)?$/.test(route)) return;
-      if (
-        params.get("diagram") === figure.id.slice("diagram-".length) &&
-        (params.get("node") || "") === id
-      )
-        return;
-      params.set("diagram", figure.id.slice("diagram-".length));
-      if (id) params.set("node", id);
-      else params.delete("node");
-      history.pushState(
-        null,
-        "",
-        location.pathname + location.search + route + "?" + params,
+    return inspectDiagramEntity(figure, { theme, selections });
+  }
+  function setupUml(figure) {
+    if (!figure.dataset.umlInitialized) setupSvgCamera(figure, inspect(figure));
+    if (umlLayouts.has(figure)) return;
+    const dialog = figure.querySelector(".native-workspace");
+    const updateLayout = () => {
+      const naturalWidth = parseFloat(
+        figure.style.getPropertyValue("--uml-natural-width"),
       );
+      const rem =
+        parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const font =
+        parseFloat(
+          getComputedStyle(figure.querySelector(".uml-label")).fontSize,
+        ) || 14;
+      const minimum = naturalWidth * Math.min(1, 12 / font) + rem * 18 + 3;
+      figure.toggleAttribute("data-uml-stacked", dialog.clientWidth < minimum);
     };
-    select.addEventListener("change", () => {
-      show(select.value);
-      panel.recordComponent(select.value);
-      const frame = figure.querySelector("iframe");
-      const selection = select.value
-        ? { kind: "focus", id: select.value }
-        : null;
-      selections.set(frame.getAttribute("src"), selection);
-      frame.contentWindow?.postMessage(
-        { v: 1, type: "configure", theme: theme(), selection },
-        "*",
-      );
-    });
-    const frameKey = figure.querySelector("iframe").getAttribute("src");
-    selections.set(frameKey, null);
-    const query = new URLSearchParams(location.hash.split("?")[1] || "");
-    if (query.get("diagram") === figure.id.slice("diagram-".length)) {
-      const id = query.get("node") || "";
-      show(id);
-      if (select.value)
-        selections.set(figure.querySelector("iframe").getAttribute("src"), {
-          kind: "focus",
-          id: select.value,
+    let pendingFrame = 0;
+    const observer = new ResizeObserver(() => {
+      if (!pendingFrame)
+        pendingFrame = requestAnimationFrame(() => {
+          pendingFrame = 0;
+          if (figure.isConnected) updateLayout();
         });
-      requestAnimationFrame(() => {
-        select.focus();
-        figure.scrollIntoView({ block: "start" });
-      });
-    }
-    return panel;
+    });
+    observer.observe(dialog);
+    umlLayouts.set(figure, {
+      disconnect() {
+        observer.disconnect();
+        if (pendingFrame) cancelAnimationFrame(pendingFrame);
+      },
+    });
+    updateLayout();
   }
   function sync() {
+    if (focusedWorkspace && !focusedWorkspace.dialog.isConnected)
+      closeWorkspace(false);
     for (const [frame, observer] of frames)
       if (!frame.isConnected) {
         observer.disconnect();
         frames.delete(frame);
       }
+    for (const [figure, observer] of umlLayouts)
+      if (!figure.isConnected) {
+        observer.disconnect();
+        umlLayouts.delete(figure);
+      }
     for (const figure of content.querySelectorAll("[data-native-diagram]")) {
       const frame = figure.querySelector("iframe"),
         link = figure.querySelector(".native-open");
       inspect(figure);
+      setupWorkspace(figure);
       if (!frames.has(frame)) {
         const observer = new ResizeObserver(() => {
-          frame.parentElement.style.height = `${Math.round(Math.min(560, Math.max(260, (figure.clientWidth - 24) / Number(figure.dataset.ratio) + 54)))}px`;
+          frame.parentElement.style.height = `${Math.round(Math.min(560, Math.max(260, (frame.parentElement.clientWidth - 24) / Number(figure.dataset.ratio) + 54)))}px`;
         });
-        observer.observe(figure);
+        observer.observe(frame.parentElement);
         frames.set(frame, observer);
       }
       const url = new URL(link.href);
@@ -441,6 +629,10 @@ function readerRuntime() {
         "*",
       );
     }
+    for (const figure of content.querySelectorAll("[data-uml-diagram]")) {
+      setupUml(figure);
+      setupWorkspace(figure);
+    }
   }
   addEventListener("message", (event) => {
     const frame = [...frames.keys()].find(
@@ -452,7 +644,14 @@ function readerRuntime() {
       frame.dataset.ready = "true";
       sync();
       frame.parentElement.style.height = `${Math.round(Math.min(560, Math.max(260, (frame.parentElement.clientWidth - 24) / Number(frame.closest("figure").dataset.ratio) + 54)))}px`;
+      if (focusedWorkspace?.frame === frame)
+        frame.contentWindow?.postMessage(
+          { v: 1, type: "focus-mode", focused: true },
+          "*",
+        );
     }
+    if (data.type === "dismiss-focus" && focusedWorkspace?.frame === frame)
+      closeWorkspace(true);
     if (
       data.type === "wheel" &&
       Number.isFinite(data.delta) &&
@@ -487,6 +686,13 @@ function readerRuntime() {
       link.href = url.href;
     }
   });
+  addEventListener("hashchange", () => {
+    if (
+      focusedWorkspace &&
+      location.hash.split("?")[0] !== focusedWorkspace.route
+    )
+      closeWorkspace(false);
+  });
   new MutationObserver(sync).observe(content, { childList: true });
   new MutationObserver(sync).observe(document.documentElement, {
     attributes: true,
@@ -495,4 +701,4 @@ function readerRuntime() {
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", sync);
   sync();
 }
-export const nativeReaderScript = `(${readerRuntime.toString()})();`;
+export const nativeReaderScript = `(${readerRuntime.toString()})(${inspectDiagramEntity.toString()},${setupSvgCamera.toString()});`;

@@ -2,6 +2,11 @@ import { dirname, resolve } from "node:path";
 import { parseNativeDiagram } from "./native-diagrams.mjs";
 import { projectViewProfile } from "./publication.mjs";
 
+import {
+  qualifyArtifactId,
+  projectDiagramEntity,
+} from "./diagram-entities.mjs";
+
 // A binding is authored by a view and may only name members of that view.
 // Match the source to a diagram already resolved by the reader's safe loader.
 export function resolveDiagramBindings({
@@ -15,7 +20,7 @@ export function resolveDiagramBindings({
   );
   const nodes = new Map(graph.nodes.map((node) => [node.id, node]));
   const allNodes = new Map(fullGraph.nodes.map((node) => [node.id, node]));
-  const qualify = (id) => (id.includes(":") ? id : `arcshape:${id}`);
+  const qualify = qualifyArtifactId;
   const bindings = new Map();
   for (const view of graph.nodes.filter(
     (node) => node.type === "architecture-view",
@@ -56,42 +61,21 @@ export function resolveDiagramBindings({
           unavailable.push(shape);
           continue;
         }
-        const fields = ["responsibility", "category", "boundary", "concerns"]
-          .filter((field) => node.metadata?.[field] !== undefined)
-          .map((field) => ({ field, value: node.metadata[field] }));
-        const relations = (graph.edges ?? [])
-          .filter(
-            (edge) => edge.authored && (edge.from === id || edge.to === id),
-          )
-          .map(({ from, relation, to, source, field, line }) => ({
-            relation,
-            direction: from === id ? "outgoing" : "incoming",
-            to: from === id ? to : from,
-            source,
-            field,
-            ...(line ? { line } : {}),
-          }));
-        resolved[shape] = {
-          id,
-          title: node.title,
-          type: node.type,
-          summary: node.summary,
-          status: node.status,
-          source: node.source,
-          fields,
-          relations,
-          scopedViews: graph.nodes.flatMap((candidate) => {
-            const profile = projectViewProfile(candidate);
-            return candidate.id !== view.id && profile?.scope === id
-              ? [{ id: candidate.id, title: candidate.title, ...profile }]
-              : [];
-          }),
-        };
+        resolved[shape] = projectDiagramEntity(node, graph, view.id);
       }
+      const profile = projectViewProfile(view);
       bindings.set(path, {
         viewId: view.id,
         viewTitle: view.title,
         viewSource: view.source,
+        ...(profile
+          ? {
+              viewProfile: {
+                ...profile,
+                scopeTitle: nodes.get(profile.scope)?.title ?? null,
+              },
+            }
+          : {}),
         nodes: resolved,
         unavailable,
       });

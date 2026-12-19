@@ -1,0 +1,52 @@
+{
+  "VIEW-CLI-COMPONENTS-DOWN.json": {
+    "width": 707,
+    "height": 664,
+    "issues": []
+  },
+  "VIEW-CLI-COMPONENTS-RIGHT.json": {
+    "width": 1158,
+    "height": 325,
+    "issues": []
+  },
+  "VIEW-SHOP-CHECKOUT-DOWN.json": {
+    "width": 545.2,
+    "height": 552,
+    "issues": []
+  },
+  "VIEW-SHOP-CHECKOUT-RIGHT.json": {
+    "width": 1063,
+    "height": 307.4,
+    "issues": []
+  },
+  "VIEW-SHOP-COMPONENTS-DOWN.json": {
+    "width": 833.35,
+    "height": 571,
+    "issues": []
+  },
+  "VIEW-SHOP-COMPONENTS-RIGHT.json": {
+    "width": 1299,
+    "height": 399.4,
+    "issues": []
+  },
+  "VIEW-SHOP-EVENTS-DOWN.json": {
+    "width": 633,
+    "height": 349,
+    "issues": []
+  },
+  "VIEW-SHOP-EVENTS-RIGHT.json": {
+    "width": 874,
+    "height": 298,
+    "issues": []
+  },
+  "VIEW-SHOP-PERSISTENCE-DOWN.json": {
+    "width": 431,
+    "height": 632,
+    "issues": []
+  },
+  "VIEW-SHOP-PERSISTENCE-RIGHT.json": {
+    "width": 704,
+    "height": 352,
+    "issues": []
+  }
+}

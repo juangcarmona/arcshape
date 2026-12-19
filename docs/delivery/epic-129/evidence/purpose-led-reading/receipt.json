@@ -1,0 +1,241 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "productionSourceRevision": "4c29cfc9a73fbbf091d335318539a7e7ffd7039c",
+  "publicationRunSourceAtStart": "e9d65a11f721890f1ca0b36acb455bb36f5492ae",
+  "status": "bounded-local-owner-preview",
+  "checks": {
+    "chromium": {
+      "passed": 28
+    },
+    "firefox": {
+      "passed": 27,
+      "skipped": 1,
+      "reason": "Chromium-only CDP touch"
+    },
+    "contracts": {
+      "passed": 41,
+      "files": 5
+    },
+    "publication": {
+      "passed": 30,
+      "scope": "Broad transport/publication replay started at e9d65a1; final UML provider/endpoint delta is covered by final contract/browser checks."
+    },
+    "example": {
+      "valid": true,
+      "diagnostics": [],
+      "sections": 12,
+      "canonicalArtifacts": 35,
+      "formalViews": 4
+    },
+    "independentReview": "Sol approved final4c29cfc within existing family; owner2.4 remains open",
+    "citations": {
+      "totalDocuments": 72,
+      "currentDocuments": 72,
+      "bound": 69,
+      "exempt": 3,
+      "unclassified": 0,
+      "totalCitations": 699,
+      "current": 699,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 0,
+      "errors": 0,
+      "warnings": 0
+    },
+    "productOverlay": {
+      "errors": 0,
+      "warnings": 0,
+      "changes": 1
+    },
+    "static": [
+      "format",
+      "eslint",
+      "typescript",
+      "build",
+      "strict-openspec",
+      "commitlint"
+    ]
+  },
+  "package": {
+    "files": 427,
+    "unpackedBytes": 5129080,
+    "fileLimit": 440,
+    "unpackedByteLimit": 5242880
+  },
+  "preview": {
+    "reader": "http://192.168.0.3:8865/shop/index.html#/section/05?a=light",
+    "layouts": "http://192.168.0.3:8865/experiments/index.html",
+    "requires": "LAN or VPN",
+    "service": "arcshape-preview-8865.service"
+  },
+  "experiments": {
+    "sourceSnapshot": "0ddd0a60f9c059e6e9dab079f3083baf2f29c7bb",
+    "scopes": [
+      "checkout",
+      "events",
+      "full"
+    ],
+    "displayedStrategies": [
+      "compact RIGHT",
+      "landscape DOWN",
+      "provider-partition RIGHT"
+    ],
+    "displayedVariants": 9,
+    "adopted": false,
+    "rejectedCompound": "Invalid experimental geometry; this does not establish that all compound layouts are unsuitable.",
+    "naturalText": "Gallery retains natural SVG size; overflowing width is scrollable."
+  },
+  "authority": {
+    "acceptedProductAndArchitectureDiff": "none",
+    "fictionalShop": true,
+    "ADR": "proposed",
+    "ownerBeforeFamilyExpansion": "task2.4 open",
+    "release": "none"
+  },
+  "remaining": [
+    {
+      "issue": 140,
+      "scope": "Dense metadata graph overview readability remains distinct from purpose-led architecture diagrams."
+    },
+    {
+      "issue": 179,
+      "scope": "Renderer grouping/layout strategy awaits owner comparison; complete Archify retirement remains open."
+    }
+  ],
+  "supersededChecks": [
+    {
+      "scope": "Initial browser replay",
+      "outcome": "24 passed/4 failed Chromium;23 passed/4 failed/1skip Firefox",
+      "reason": "Old closed-responsibility expectation and incorrect pending-payment wording were updated to the intentionally visible fields. The deeper body now asserts Response lost; the exact key is verified in metadata."
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "01-arc42-order.png",
+      "sha256": "ceaa04f7e582d6f0d74c5c83c6826e54a282403e62d3bdef559a806f338d75ae"
+    },
+    {
+      "path": "02-contract-and-rationale.png",
+      "sha256": "c12a0c21a362cab054ba15c17646b5ce80a65ebcb7c21e8293e7fb1229df0d1a"
+    },
+    {
+      "path": "03-useful-source-document.png",
+      "sha256": "fab76ae74652f64311602a5e968c209e31f69a9a9cf96a7f8657575513068df1"
+    },
+    {
+      "path": "04-notification-view.png",
+      "sha256": "2d27e5fc6586ea9466da5c9385259b2de26c3501130bf90bcff1a9fa83279803"
+    },
+    {
+      "path": "05-data-ownership.png",
+      "sha256": "5c36319cdcb4326309cc69c27907eeb749cbde0a8a48eb58da1eed932a874ebb"
+    },
+    {
+      "path": "06-provider-ordering-prototype.png",
+      "sha256": "2f36cae6bcb837937d7171251bf5ff5ebd5ce1e5aa9611fdbd0521bed41719d7"
+    },
+    {
+      "path": "07-landscape-prototype.png",
+      "sha256": "50b427d40ebc44b7387aff1d1fd71a2632fa5f7a930d3b6c19e815d7b14d0e5b"
+    },
+    {
+      "path": "08-notification-layout-prototype.png",
+      "sha256": "8751639799e0d0267531dab3a0feffe57c25da419902c11dfef96e271f7f12e1"
+    },
+    {
+      "path": "README.md",
+      "sha256": "e7a352779332014362080509b0e88b277c4170d3cf41c333b52df1bf9973d5c6"
+    },
+    {
+      "path": "build.log",
+      "sha256": "8fe4571ad4e1c8d99b7bc7e6576a20f57e5d161cc24c4d631421068c0431e2c1"
+    },
+    {
+      "path": "chromium.log",
+      "sha256": "e202f0b2198c1cdbd4ce09c1e0a8690d925561affd394918c7ed65ce1e74875a"
+    },
+    {
+      "path": "contracts.log",
+      "sha256": "0646d612a46460178487429db013ac0ca31854e7b6dcd4fd44c53af706ad70c2"
+    },
+    {
+      "path": "firefox.log",
+      "sha256": "c725c9d17e310654f2cc4cb4f524867efb5ce44b3e362d9415bc20fda9444357"
+    },
+    {
+      "path": "format.log",
+      "sha256": "c8915d3f4623d01f8175f542a978ae386b8ecd1706f286aaea5710bdd14d209a"
+    },
+    {
+      "path": "initial-browser-expectations.log",
+      "sha256": "434ea22594eb8219bd136fb660a5fa7c4bb69d68bf736f3d939245a15ad98fa6"
+    },
+    {
+      "path": "layout-probe/README.md",
+      "sha256": "2cbcbab8dca5fc568e405d38c09b1b0b196d13452befe6892efaac9820298e35"
+    },
+    {
+      "path": "layout-probe/compound.patch",
+      "sha256": "dae2e8e87fcca991514f489c5bfb4e1869daa3b9798811c0f84b35d759b1587e"
+    },
+    {
+      "path": "layout-probe/grouped.patch",
+      "sha256": "5e9033c32ff5e7fcaada6d3c9a64c84aab661c4d605adf389fbd52fd05b2ecb2"
+    },
+    {
+      "path": "layout-probe/index.html",
+      "sha256": "c0cf3d507d754ed9d82afbf556e45554af171de13f3237a97ede815fbef0d41e"
+    },
+    {
+      "path": "layout-probe/measurements.json",
+      "sha256": "3eca606380644100c1b604fad1a831789650cc8cb3307f9b779fee162d009489"
+    },
+    {
+      "path": "layout-probe/reproduce.mjs",
+      "sha256": "89dd7eee6715d518eb5af92cfd7fd17608e853ef5a9eb0bd2904f2c1a7ac7018"
+    },
+    {
+      "path": "layout-probe/reproduction-verification.json",
+      "sha256": "de18de300f74ffbd598860cf83a7b38e043a49329f7553700d8f9b1531f86b1b"
+    },
+    {
+      "path": "layout-probe/verification.json",
+      "sha256": "5d7e087a968204b49c53c507c12a5dc8c0a3d52d1ac52d4bafed07021dc7e96c"
+    },
+    {
+      "path": "layout-probe/verify.py",
+      "sha256": "6cb602e5093616a81d312215d37d23406091f5f2a6983b2ddc82808800d13476"
+    },
+    {
+      "path": "layout-reproduction.log",
+      "sha256": "d7566aa7a58862008afd26d3370f4839a73d49b008428774e1e85340d95b773b"
+    },
+    {
+      "path": "lint.log",
+      "sha256": "ce9348c21c49ae8b4dc1e1e5a81ac0d268be95a9583e08eb287ba972f0aa8a1f"
+    },
+    {
+      "path": "openspec.log",
+      "sha256": "c9fb253c7b334261191a6dca25dd608ade1b32f3143168ce38d234672a052e20"
+    },
+    {
+      "path": "publication.log",
+      "sha256": "ff6b3547002f0234b38809912ec772dc87e827628b332df1b04734223ea811bb"
+    },
+    {
+      "path": "tour.json",
+      "sha256": "ab8b24ceaa70b6f5dd62cf6930c44544e33a6decaf74a861980eefcb5bafe16a"
+    },
+    {
+      "path": "typecheck.log",
+      "sha256": "8fa1cf5506304e8abac55868e7f1a136c9b1dde57a3981a382da4c21ea129a6f"
+    },
+    {
+      "path": "validation.json",
+      "sha256": "107904479350058b17e5bb80288385b9eb7782ce1feb72355a1f82f8d9a9b1fe"
+    }
+  ]
+}

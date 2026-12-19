@@ -1,3 +1,4 @@
+import { openDisplayOptions } from "../tests/helpers/explorer-controls.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
@@ -70,7 +71,7 @@ for (const viewport of [
         )
           external.push(request.url());
       });
-      await page.goto(`${base}#/section/05`);
+      await page.goto(`${base}#/section/05/VIEW-CLI-CONTAINERS`);
       const inspector = page.getByRole("region", {
         name: "Diagram entity inspector",
       });
@@ -145,10 +146,10 @@ for (const viewport of [
       await expect(selector).toHaveValue("");
       expect(errors).toEqual([]);
       expect(external).toEqual([]);
-      await page.goto(`${base}#/section/05?a=dark`);
+      await page.goto(`${base}#/section/05/VIEW-CLI-CONTAINERS?a=dark`);
       await expect(
-        page.getByRole("button", { name: "Dark", exact: true }),
-      ).toHaveAttribute("aria-pressed", "true");
+        page.getByRole("combobox", { name: "Appearance", exact: true }),
+      ).toHaveValue("dark");
       await expect(inspector).toBeVisible();
       await expect(selector).toHaveValue("");
       await selector.selectOption("cli");
@@ -163,7 +164,9 @@ for (const viewport of [
       await page.getByRole("link", { name: "Return to diagram" }).click();
       await expect(selector).toHaveValue("cli");
       await expect(page).toHaveURL(/a=dark/);
-      await page.goto(`file://${resolve(site, "index.html")}#/section/05`);
+      await page.goto(
+        `file://${resolve(site, "index.html")}#/section/05/VIEW-CLI-CONTAINERS`,
+      );
       await expect(inspector).toBeVisible();
       await selector.selectOption("cli");
       await inspector
@@ -271,7 +274,24 @@ for (const viewport of [
       await expect(
         page.locator('.explorer-node[data-id="arcshape:BLK-CLI-APPLICATION"]'),
       ).toHaveCount(0);
-      await expect(page.locator(".explorer-node")).toHaveCount(6);
+      await expect(page.locator(".explorer-node")).toHaveCount(9);
+      expect(
+        await page
+          .locator(".explorer-node")
+          .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sort()),
+      ).toEqual(
+        [
+          "arcshape:BLK-CLI",
+          "arcshape:BLK-GRAPH",
+          "arcshape:BLK-QUERIES",
+          "arcshape:BLK-CITATIONS",
+          "arcshape:BLK-READER",
+          "arcshape:BLK-UPGRADE",
+          "arcshape:IF-ARCH-QUERIES",
+          "arcshape:CONN-CLI-QUERY",
+          "arcshape:CONN-QUERY-GRAPH",
+        ].sort(),
+      );
       await expectMapFitted();
       await expect(detail).not.toContainText("No code view is available");
       await expect(page.locator(".explorer-map-head")).toContainText(
@@ -372,7 +392,24 @@ for (const viewport of [
     await expect(
       trail.getByRole("link", { name: /VIEW-ARCSHAPE-CONTEXT/ }),
     ).toHaveCount(0);
-    await expect(page.locator(".explorer-node")).toHaveCount(6);
+    await expect(page.locator(".explorer-node")).toHaveCount(9);
+    expect(
+      await page
+        .locator(".explorer-node")
+        .evaluateAll((nodes) => nodes.map((node) => node.dataset.id).sort()),
+    ).toEqual(
+      [
+        "arcshape:BLK-CLI",
+        "arcshape:BLK-GRAPH",
+        "arcshape:BLK-QUERIES",
+        "arcshape:BLK-CITATIONS",
+        "arcshape:BLK-READER",
+        "arcshape:BLK-UPGRADE",
+        "arcshape:IF-ARCH-QUERIES",
+        "arcshape:CONN-CLI-QUERY",
+        "arcshape:CONN-QUERY-GRAPH",
+      ].sort(),
+    );
     const detail = page.locator(".explorer-detail");
     await expect(detail).toContainText(
       "arcshape:VIEW-QUERY-RUNTIME · not published",
@@ -430,7 +467,7 @@ for (const viewport of [
       ),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Hide filters" }),
+      page.getByRole("button", { name: "Collapse Explorer sidebar" }),
     ).toBeVisible();
     await expect
       .poll(() =>
@@ -531,14 +568,16 @@ for (const viewport of [
         (await readGeometry()).map(({ id, world }) => ({ id, world })),
       )
       .toEqual(first.map(({ id, world }) => ({ id, world })));
-    await page.getByRole("button", { name: "Hide filters" }).click();
+    await page
+      .getByRole("button", { name: "Collapse Explorer sidebar" })
+      .click();
     await expect(
-      page.getByRole("button", { name: "Show filters" }),
+      page.getByRole("button", { name: "Expand Explorer sidebar" }),
     ).toHaveAttribute("aria-expanded", "false");
     await expect(
       page.getByRole("searchbox", { name: "Search artifact metadata" }),
     ).toBeHidden();
-    await page.getByRole("button", { name: "Show filters" }).click();
+    await page.getByRole("button", { name: "Expand Explorer sidebar" }).click();
     await page.getByText("Filter by arc42 section", { exact: false }).click();
     await page
       .getByRole("button", {
@@ -584,7 +623,9 @@ test("shows authored relationships by default and opens a declared view explicit
   page,
 }) => {
   await page.goto(`${base}#/explorer`);
-  const source = page.getByRole("combobox", { name: "Relationship source" });
+  const source = (await openDisplayOptions(page)).getByRole("combobox", {
+    name: "Relationship source",
+  });
   await expect(source).toHaveValue("authored");
   await expect(
     page.locator('.explorer-edge[data-authored="false"]'),
@@ -595,6 +636,7 @@ test("shows authored relationships by default and opens a declared view explicit
     .toBeGreaterThan(0);
   await expect(page).toHaveURL(/source=all/);
   await page.reload();
+  await openDisplayOptions(page);
   await expect(source).toHaveValue("all");
   await expect
     .poll(() => page.locator('.explorer-edge[data-authored="false"]').count())
@@ -606,3 +648,119 @@ test("shows authored relationships by default and opens a declared view explicit
     page.getByRole("navigation", { name: "View hierarchy" }),
   ).toContainText("C4 component");
 });
+
+for (const width of [1440, 1920]) {
+  test(`Explorer controls stay compact and its sidebar really folds at ${width}`, async ({
+    browser,
+    browserName,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width, height: 1000 },
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    try {
+      await page.goto(`${base}#/explorer?a=light`);
+      const rail = page.getByRole("complementary", {
+        name: "Explorer filters",
+      });
+      const toggle = page.getByRole("button", {
+        name: "Collapse Explorer sidebar",
+        exact: true,
+      });
+      await expect(toggle).toBeVisible();
+      await expect(toggle).toHaveAttribute("aria-controls", "explorer-sidebar");
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      await expect(rail).toBeVisible();
+      const controls = page.locator(
+        ".explorer-field select, .explorer-field input[type='search'], .explorer-map-tools button, .explorer-map-tools select, .explorer-display-options > summary, .explorer-rail-toggle",
+      );
+      const sizes = await controls.evaluateAll((elements) =>
+        elements
+          .map((element) => {
+            const rect = element.getBoundingClientRect();
+            return { width: rect.width, height: rect.height };
+          })
+          .filter((rect) => rect.width && rect.height),
+      );
+      expect(sizes.length).toBeGreaterThan(9);
+      for (const rect of sizes) {
+        expect(rect.height).toBeGreaterThanOrEqual(24);
+        expect(rect.height).toBeLessThanOrEqual(30);
+      }
+      const camera = await page
+        .locator(".explorer-camera-controls")
+        .boundingBox();
+      expect(camera.width).toBeLessThan(240);
+      const sections = await page
+        .locator(".explorer-section-browser")
+        .boundingBox();
+      expect(sections.width).toBeLessThan(320);
+      const search = page.getByRole("searchbox", {
+        name: "Search artifact metadata",
+      });
+      await search.fill("CLI");
+      await expect(page).toHaveURL(/q=CLI/);
+      await page.locator(".explorer-node").first().click();
+      const route = page.url();
+      const selected = await page
+        .locator(".explorer-node.is-selected")
+        .getAttribute("data-id");
+      await page.getByRole("button", { name: "Zoom in", exact: true }).click();
+      const zoom = await page.locator(".explorer-camera-zoom").textContent();
+      const before = await page.locator(".explorer-canvas").boundingBox();
+      await toggle.focus();
+      await page.keyboard.press("Enter");
+      const expand = page.getByRole("button", {
+        name: "Expand Explorer sidebar",
+        exact: true,
+      });
+      await expect(expand).toBeFocused();
+      await expect(expand).toHaveAttribute("aria-expanded", "false");
+      await expect(rail).toBeHidden();
+      const after = await page.locator(".explorer-canvas").boundingBox();
+      expect(after.width - before.width).toBeGreaterThan(200);
+      await expect(page.locator(".explorer-camera-zoom")).toHaveText(zoom);
+      expect(page.url()).toBe(route);
+      await expect(page.locator(".explorer-node.is-selected")).toHaveAttribute(
+        "data-id",
+        selected,
+      );
+      if (evidence)
+        await page.screenshot({
+          path: `${evidence}/compact-explorer-${browserName}-${width}-collapsed.png`,
+        });
+      await page.reload();
+      await expect(
+        page.getByRole("button", {
+          name: "Expand Explorer sidebar",
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(rail).toBeHidden();
+      await expect(page.locator(".explorer-node.is-selected")).toHaveAttribute(
+        "data-id",
+        selected,
+      );
+      await page
+        .getByRole("button", { name: "Expand Explorer sidebar", exact: true })
+        .click();
+      await expect(rail).toBeVisible();
+      await expect(search).toHaveValue("CLI");
+      await expect(
+        page.getByRole("button", {
+          name: "Collapse Explorer sidebar",
+          exact: true,
+        }),
+      ).toBeFocused();
+      if (evidence)
+        await page.screenshot({
+          path: `${evidence}/compact-explorer-${browserName}-${width}-expanded.png`,
+        });
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+}

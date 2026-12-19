@@ -1,0 +1,13 @@
+
+> test
+> vitest run tests/uml-component.test.mjs tests/diagram-inspector.test.mjs tests/semantic-colors.test.mjs tests/legacy-static-preview.test.mjs tests/package-smoke.test.mjs --maxWorkers=1
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape
+
+
+ Test Files  5 passed (5)
+      Tests  37 passed (37)
+   Start at  05:07:53
+   Duration  99.16s (transform 4.53s, setup 0ms, import 6.04s, tests 92.06s, environment 1ms)
+

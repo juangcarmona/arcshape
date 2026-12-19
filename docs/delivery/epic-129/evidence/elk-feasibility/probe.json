@@ -1,0 +1,72 @@
+{
+  "purpose": "Isolated geometry feasibility probe; no renderer integration, legibility or performance qualification",
+  "version": "elkjs 0.9.3 already installed transitively",
+  "sourceSnapshot": "ac5adb3cffa233957ff05634b54b384023c81d60fcad49c83869aecf0762ea36:950a630d1dabfbccfe3417fa9aa9f870d09b038260b4a7d5e5ce9a5236973f8a",
+  "view": "arcshape:VIEW-CLI-COMPONENTS",
+  "sourceDigest": "5ca2f25ea6aadd45b5c200a8004a886636d0b95d4fb5c69839f9b4a91cbd4b55",
+  "canonicalComponents": 6,
+  "canonicalInterfaces": 1,
+  "authoredUsages": 2,
+  "derivedProvidedLines": 1,
+  "repetitions": 5,
+  "identicalOutputs": false,
+  "hashes": [
+    "c97d5efd88592b5fac0134ef6fa136d8d62a0fad157194b1677177f90761a1a0",
+    "57b2ab1718bc162c431e49139f631e4143b28e1a577bdc45d49a1d7aff6a9d64",
+    "9a0790c7babcd873415dfc1d30fe7d701b3eed3f11c27cdf0ed31984acbae9c7",
+    "b6066daaa0a761105dbf657f758ef2ce01e16c180321fc1ddb13a42dbbb0a446",
+    "aaa454cac8884e0ccfce3e27adb190764e8e9399513890d00642bbc4b8b4362d"
+  ],
+  "estimatedNodeBoxOverlaps": 0,
+  "geometry": {
+    "width": 484,
+    "height": 468
+  },
+  "diagnosticMillis": [
+    177.657559,
+    19.352733,
+    36.014148999999975,
+    22.33542,
+    16.403615000000002
+  ],
+  "limits": [
+    "Approximate input label boxes; actual SVG text and glyph geometry not measured.",
+    "No browser rendering, port constraint evaluation, usability acceptance or comparison to Dagre.",
+    "No production dependency, manifest or runtime changed."
+  ],
+  "geometryHashes": [
+    "53bf39dfbc401b81556d5d901a8256f2f120d11485e18ed3e4df6d0836aa5771",
+    "53bf39dfbc401b81556d5d901a8256f2f120d11485e18ed3e4df6d0836aa5771",
+    "53bf39dfbc401b81556d5d901a8256f2f120d11485e18ed3e4df6d0836aa5771",
+    "53bf39dfbc401b81556d5d901a8256f2f120d11485e18ed3e4df6d0836aa5771",
+    "53bf39dfbc401b81556d5d901a8256f2f120d11485e18ed3e4df6d0836aa5771"
+  ],
+  "identicalGeometry": true,
+  "rawHashDifferenceNote": "ELK0.9.3 includes changing internal $H object fields; normalized node/label/edge geometry was identical in five successful runs.",
+  "layoutOptions": {
+    "elk.algorithm": "layered",
+    "elk.direction": "RIGHT",
+    "elk.edgeRouting": "ORTHOGONAL",
+    "elk.randomSeed": "42",
+    "elk.separateConnectedComponents": "true",
+    "elk.aspectRatio": "1.6",
+    "org.eclipse.elk.layered.compaction.connectedComponents": "true"
+  },
+  "inputMetrics": {
+    "component": {
+      "width": 220,
+      "height": 96
+    },
+    "interface": {
+      "width": 200,
+      "height": 76
+    },
+    "label": {
+      "width": 190,
+      "height": 48
+    },
+    "actualBrowserTextMeasured": false
+  },
+  "dependencyChanged": false,
+  "integrationStatus": "isolated-layout-evaluation-only"
+}

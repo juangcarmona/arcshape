@@ -215,6 +215,7 @@ export function createArchitecturePublication({
   sourceRevision,
   rendererVersion = "arcshape-reader-v1",
   coverage = null,
+  umlOrigins = new Map(),
 }) {
   if (!graph || graph.schema !== "arcshape/graph-v1")
     throw new TypeError("Publication requires an arcshape/graph-v1 graph.");
@@ -237,6 +238,7 @@ export function createArchitecturePublication({
   const unitBySource = new Map(allowedUnits.map((unit) => [unit.source, unit]));
   const citationStates = summarizeCitations(citationReport);
   const publishedUnits = new Map(allowedUnits.map((unit) => [unit.key, unit]));
+  const publishedIds = new Set(graph.nodes.map((node) => node.id));
   const nodes = graph.nodes
     .map((node) => ({
       id: node.id,
@@ -252,6 +254,24 @@ export function createArchitecturePublication({
       applicability: node.applicability,
       ...(projectViewProfile(node)
         ? { viewProfile: projectViewProfile(node) }
+        : {}),
+      ...(node.type === "architecture-view" &&
+      node.metadata?.notation?.language === "uml" &&
+      node.metadata.notation.diagram === "component"
+        ? {
+            umlDiagram: {
+              origins: [...(umlOrigins.get(node.id) ?? [])]
+                .filter(([, source]) => unitBySource.has(source))
+                .map(([route]) => route)
+                .sort(),
+              elements: [
+                ...Object.keys(node.metadata.notation.elements),
+                ...Object.keys(node.metadata.notation.relationships),
+              ]
+                .map((id) => (id.includes(":") ? id : `arcshape:${id}`))
+                .filter((id) => publishedIds.has(id)),
+            },
+          }
         : {}),
       unitKey: unitBySource.has(node.source)
         ? sourceUnitKey(node.source)

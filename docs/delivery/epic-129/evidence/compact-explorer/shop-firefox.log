@@ -1,0 +1,11 @@
+
+Running 3 tests using 1 worker
+
+(node:491052) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/3] [firefox] › e2e/online-store-reading.playwright.mjs:42:3 › shop documentation, live Component and source return at 1440
+[2/3] [firefox] › e2e/online-store-reading.playwright.mjs:42:3 › shop documentation, live Component and source return at 1920
+[3/3] [firefox] › e2e/online-store-reading.playwright.mjs:216:1 › shop map preserves semantic families and a visibly proposed decision
+  3 passed (11.3s)

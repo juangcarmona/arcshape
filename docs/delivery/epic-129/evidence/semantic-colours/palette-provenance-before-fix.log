@@ -1,0 +1,32 @@
+
+> test
+> vitest run tests/package-smoke.test.mjs
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape
+
+ ❯ tests/package-smoke.test.mjs (1 test | 1 failed) 36067ms
+     × installs a packed npm tarball and initializes without overwriting authored files 36065ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/package-smoke.test.mjs > packed ArcShape package > installs a packed npm tarball and initializes without overwriting authored files
+AssertionError: expected 'sha256:c435bb2da04c9c2b2fa5af56838cc7…' not to be 'sha256:c435bb2da04c9c2b2fa5af56838cc7…' // Object.is equality
+ ❯ tests/package-smoke.test.mjs:551:70
+    549|         snapshotData.publication.provenance.graphScopeFingerprint,
+    550|       );
+    551|       expect(paletteData.publication.provenance.rendererVersion).not.t…
+       |                                                                      ^
+    552|         rendererVersion,
+    553|       );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  00:29:46
+   Duration  36.43s (transform 92ms, setup 0ms, import 120ms, tests 36.07s, environment 0ms)
+
+
+::error file=/home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/tests/package-smoke.test.mjs,title=tests/package-smoke.test.mjs > packed ArcShape package > installs a packed npm tarball and initializes without overwriting authored files,line=551,column=70::AssertionError: expected 'sha256:c435bb2da04c9c2b2fa5af56838cc7…' not to be 'sha256:c435bb2da04c9c2b2fa5af56838cc7…' // Object.is equality%0A ❯ tests/package-smoke.test.mjs:551:70%0A%0A

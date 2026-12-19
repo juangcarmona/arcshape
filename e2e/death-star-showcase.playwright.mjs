@@ -226,6 +226,10 @@ test("bilingual reader builds, links sources, and works at root and subpath", as
         () => document.activeElement?.tagName,
       );
       expect(firstFocus).not.toBe("BODY");
+      if (page.viewportSize().width < 900)
+        await page
+          .getByRole("button", { name: "Open sections navigation" })
+          .click();
       await page.locator("aside.nav a[href='#/section/12']").focus();
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(/#\/section\/12$/);
@@ -265,6 +269,10 @@ test("bilingual reader builds, links sources, and works at root and subpath", as
       }
 
       const runtimeLink = page.locator("aside.nav a[href='#/section/06']");
+      if (page.viewportSize().width < 900)
+        await page
+          .getByRole("button", { name: "Open sections navigation" })
+          .click();
       await runtimeLink.focus();
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(/#\/section\/06$/);

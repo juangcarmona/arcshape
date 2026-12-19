@@ -755,6 +755,107 @@ export function validateRelationships(artifacts) {
   ]);
   for (const artifact of artifacts) {
     const profile = artifact["view-profile"];
+    if (artifact.type === "architecture-view" && artifact.notation) {
+      const notation = artifact.notation;
+      const members = new Set(
+        (Array.isArray(artifact.includes) ? artifact.includes : []).map(
+          referenceIdentity,
+        ),
+      );
+      const elements =
+        notation.elements && typeof notation.elements === "object"
+          ? Object.entries(notation.elements)
+          : [];
+      const relationships =
+        notation.relationships && typeof notation.relationships === "object"
+          ? Object.entries(notation.relationships)
+          : [];
+      const elementRoles = new Map(
+        elements.map(([id, role]) => [referenceIdentity(id), role]),
+      );
+      const seen = new Set();
+      const invalid = (field, message) =>
+        diagnostics.push(
+          diagnostic("VIEW_NOTATION_INVALID", artifact.file, field, message),
+        );
+      if (profile?.perspective !== "static")
+        invalid(
+          "notation",
+          "UML Component notation requires an explicitly static view profile.",
+        );
+      for (const [id, role] of [...elements, ...relationships]) {
+        const key = referenceIdentity(id);
+        const target = resolveRef(id, byId);
+        const expected =
+          role === "component"
+            ? "building-block"
+            : role === "interface"
+              ? "interface"
+              : role === "usage"
+                ? "connection"
+                : null;
+        if (seen.has(key))
+          invalid("notation", `Duplicate notation target '${id}'.`);
+        seen.add(key);
+        if (!expected || !members.has(key) || target?.type !== expected)
+          invalid(
+            "notation",
+            `'${id}' must be an included ${expected ?? "supported element"}.`,
+          );
+      }
+      for (const [id, role] of elements) {
+        if (role !== "interface") continue;
+        const target = resolveRef(id, byId);
+        const owner = resolveRef(target?.owner, byId);
+        if (
+          !target?.owner ||
+          elementRoles.get(referenceIdentity(target.owner)) !== "component" ||
+          owner?.type !== "building-block" ||
+          !Array.isArray(owner["implements-interfaces"]) ||
+          !owner["implements-interfaces"].some(
+            (ref) => referenceIdentity(ref) === referenceIdentity(id),
+          )
+        )
+          invalid(
+            "notation",
+            `Interface '${id}' must be owned and implemented by an included component.`,
+          );
+      }
+      for (const [id] of relationships) {
+        const connection = resolveRef(id, byId);
+        if (connection?.source?.interface)
+          invalid(
+            "notation",
+            `Connection '${id}' cannot use a source interface in this notation.`,
+          );
+        const destination = connection?.destination;
+        if (destination?.interface) {
+          const owner = resolveRef(destination.interface, byId)?.owner;
+          if (
+            !owner ||
+            referenceIdentity(owner) !== referenceIdentity(destination.element)
+          )
+            invalid(
+              "notation",
+              `Connection '${id}' must target the interface's declaring owner in this notation.`,
+            );
+        }
+        for (const endpoint of [connection?.source, connection?.destination]) {
+          if (
+            !endpoint?.element ||
+            elementRoles.get(referenceIdentity(endpoint.element)) !==
+              "component" ||
+            (endpoint.interface &&
+              elementRoles.get(referenceIdentity(endpoint.interface)) !==
+                "interface")
+          )
+            invalid(
+              "notation",
+              `Connection '${id}' must have its endpoints in the notation.`,
+            );
+        }
+      }
+    }
     if (
       artifact.type === "architecture-view" &&
       profile &&

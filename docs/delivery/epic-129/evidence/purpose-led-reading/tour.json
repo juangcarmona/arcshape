@@ -1,0 +1,49 @@
+{
+  "productionSourceRevision": "4c29cfc9a73fbbf091d335318539a7e7ffd7039c",
+  "layoutPrototypeSourceSnapshot": "0ddd0a60f9c059e6e9dab079f3083baf2f29c7bb",
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "browser": "156.0.8078.4",
+  "errors": [],
+  "external": [],
+  "records": [
+    {
+      "name": "01-arc42-order",
+      "url": "http://192.168.0.3:8865/shop/index.html#/section/05?a=light&diagram=arcshape%3AVIEW-SHOP-CHECKOUT&node=arcshape%3ABLK-ORDERS"
+    },
+    {
+      "name": "02-contract-and-rationale",
+      "url": "http://192.168.0.3:8865/shop/index.html#/section/05?a=light&diagram=arcshape%3AVIEW-SHOP-CHECKOUT&node=arcshape%3AIF-ORDERS"
+    },
+    {
+      "name": "03-useful-source-document",
+      "url": "http://192.168.0.3:8865/shop/index.html#/section/05/IF-ORDERS?a=light"
+    },
+    {
+      "name": "04-notification-view",
+      "url": "http://192.168.0.3:8865/shop/index.html#/section/05/VIEW-SHOP-EVENTS?a=light&diagram=arcshape%3AVIEW-SHOP-EVENTS&node=arcshape%3AIF-CONSUME"
+    },
+    {
+      "name": "05-data-ownership",
+      "url": "http://192.168.0.3:8865/shop/index.html#/section/05/VIEW-SHOP-PERSISTENCE?a=light&diagram=arcshape%3AVIEW-SHOP-PERSISTENCE&node=arcshape%3ABLK-ORDER-DATA"
+    },
+    {
+      "name": "06-provider-ordering-prototype",
+      "url": "http://192.168.0.3:8865/experiments/index.html"
+    },
+    {
+      "name": "07-landscape-prototype",
+      "url": "http://192.168.0.3:8865/experiments/index.html"
+    },
+    {
+      "name": "08-notification-layout-prototype",
+      "url": "http://192.168.0.3:8865/experiments/index.html"
+    },
+    {
+      "name": "prototype-canonical-link-verified",
+      "url": "http://192.168.0.3:8865/shop/index.html#/section/05/BLK-ORDERS"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+
+> test
+> vitest run tests/architecture-publication.test.mjs --maxWorkers=1
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape
+
