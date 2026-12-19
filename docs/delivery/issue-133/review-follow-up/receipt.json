@@ -1,0 +1,25 @@
+{
+  "repository": "juangcarmona/arcshape",
+  "repositoryId": 1421716074,
+  "base": "153f114b350bf1db415d3709c1b485efb92a9353",
+  "candidate": "Working-tree follow-up to H0\u2013H4; source digests bind this evidence across commit creation.",
+  "sources": {
+    "packages/cli/src/architecture-artifacts/queries.mjs": "3bee271a06cedbb47798b66f16330510b09545319a1252c90cb456295c0afaa8",
+    "packages/cli/src/arc42-site/diagram-entities.mjs": "a003163f59a93b53fed6e2bce377fcdab5bf668bcdf1fac0fc21d8de996949df",
+    "packages/cli/src/arc42-site/knowledge-inspector.mjs": "4c9cadd8e52ab8255d9c99f9cb69db068c4671b7a41106d3cda458c1137d3301",
+    "packages/cli/src/arc42-site/native-viewer.mjs": "8df4e7d4fa0a7122a3e0455be518277c05611d31cef9634b54e46dd91e5ed64b",
+    "tests/architecture-view-context.test.mjs": "7ce94e333878e6ff57a9a298bfa5157b46a6c4539940a5ff09b482971076dd62",
+    "tests/uml-component.test.mjs": "a1961e1763fedca95e79a9e1f9c729c295aaf72f608246c621cde8f2af1fe6a8",
+    "tests/diagram-inspector.test.mjs": "21114cc49c9451402d0c1fa8b3ac63df0566e1b5abb33c2ee34b1582aad3bcd0"
+  },
+  "checks": {
+    "queryTests": 102,
+    "inspectorAndProjectionTests": 26,
+    "installedPackageTests": 1,
+    "activeCitations": 699,
+    "openspecChanges": 27,
+    "packageFiles": 427,
+    "packageUnpackedBytes": 5155324
+  },
+  "hostedWindows": "Pending new commit CI; old head failed the three default-timeout cases."
+}

@@ -65,7 +65,7 @@ export function projectComponentReading(node, graph) {
       { key: "used-by", label: "Incoming connections", items: new Map() },
     ],
   ]);
-  const add = (key, id, facts, description) => {
+  const add = (key, id, facts, description, connection) => {
     const target = nodes.get(id);
     if (!target) return;
     const items = groups.get(key).items;
@@ -79,6 +79,20 @@ export function projectComponentReading(node, graph) {
         facts: [],
       });
     const item = items.get(id);
+    if (connection) {
+      item.connections ||= [];
+      if (!item.connections.some((entry) => entry.id === connection.id))
+        item.connections.push({
+          id: connection.id,
+          title: connection.title,
+          source: connection.source,
+        });
+      item.connections.sort(
+        (a, b) =>
+          a.title.localeCompare(b.title, "en") ||
+          a.id.localeCompare(b.id, "en"),
+      );
+    }
     for (const fact of facts) {
       if (
         !item.facts.some(
@@ -126,7 +140,7 @@ export function projectComponentReading(node, graph) {
       (edge) => edge.authored && edge.from === connection.id,
     );
     if (source === node.id) {
-      add("depends-on", destination, facts, connection.title);
+      add("depends-on", destination, facts, connection.title, connection);
       if (connection.metadata.destination.interface)
         add(
           "uses",
@@ -135,7 +149,7 @@ export function projectComponentReading(node, graph) {
         );
     }
     if (destination === node.id)
-      add("used-by", source, facts, connection.title);
+      add("used-by", source, facts, connection.title, connection);
   }
   return [...groups.values()]
     .filter((group) => group.items.size)

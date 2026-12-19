@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   cp,
   mkdtemp,
+  mkdir,
   readdir,
   readFile,
   rm,
@@ -95,7 +96,62 @@ afterEach(async () => {
   );
 });
 
-describe("authored-view query boundaries", () => {
+// Repeated filesystem/CLI integration work uses the existing Windows allowance.
+// This does not change the separately qualified query latency targets.
+const integrationOptions = {
+  timeout: process.platform === "win32" ? 20_000 : 5_000,
+};
+describe("authored-view query boundaries", integrationOptions, () => {
+  it.each(["incoming", "outgoing", "both"])(
+    "counts authored boundary facts once with direction=%s through the real CLI",
+    async (direction) => {
+      const root = await mkdtemp(join(tmpdir(), "arcshape-boundary-facts-"));
+      roots.push(root);
+      const directory = join(root, "docs/architecture/05-building-block-view");
+      await mkdir(directory, { recursive: true });
+      for (const [id, type, fields] of [
+        [
+          "A",
+          "building-block",
+          "responsibility: Entry\npart-of: B\nimplements-interfaces: [API]",
+        ],
+        ["B", "building-block", "responsibility: Owner"],
+        ["API", "interface", "owner: B\ninterface-contract: Read"],
+        ["VIEW", "architecture-view", "includes: [A]"],
+        ["OTHER", "architecture-view", "includes: [A]"],
+      ])
+        await writeFile(
+          join(directory, `${id}.md`),
+          `---\nid: ${id}\ntype: ${type}\ntitle: ${id}\nsummary: ${id} summary\nstatus: current\narc42-section: '05'\n${fields}\n---\n# ${id}\n`,
+        );
+      for (const command of ["graph", "context"]) {
+        const output = execFileSync(
+          process.execPath,
+          [
+            resolve("packages/cli/src/bin/arcshape.mjs"),
+            command,
+            "--id",
+            "A",
+            "--view",
+            "VIEW",
+            "--direction",
+            direction,
+            "--format",
+            "json",
+          ],
+          { cwd: root, encoding: "utf8" },
+        );
+        const result = JSON.parse(output);
+        expect(result.items.map((item) => item.id)).toEqual(["arcshape:A"]);
+        expect(result.coverage.view).toMatchObject({
+          outsideViewRelationshipCount: 2,
+          outsideViewEdgeCount: direction === "both" ? 8 : 4,
+          boundary: "explicit-members-only",
+        });
+        expect(result.coverage.reviewComplete).toBe(false);
+      }
+    },
+  );
   it("keeps metadata reach inside checkout instead of crossing other view memberships", async () => {
     const root = await fixture();
     const r = await query(root, request(), true);
@@ -245,35 +301,66 @@ describe("authored-view query boundaries", () => {
     expect(excluded.error).toContain("VIEW_NOT_FOUND");
   });
 
-  it("binds cursors to qualified views and preserves whole metadata pages", async () => {
-    const root = await fixture();
-    const first = await query(root, [...request(), "--limit", "1"]);
-    expect(first.exitCode).toBe(0);
-    expect(first.data.hasMore).toBe(true);
-    const second = await query(root, [
-      ...request("graph", `arcshape:${checkout}`),
-      "--limit",
-      "1",
-      "--cursor",
-      first.data.cursor,
-    ]);
-    expect(second.exitCode).toBe(0);
-    expect(second.data.items[0].id).not.toBe(first.data.items[0].id);
-    const other = await query(root, [
-      ...request("graph", "VIEW-SHOP-COMPONENTS"),
-      "--limit",
-      "1",
-      "--cursor",
-      first.data.cursor,
-    ]);
-    expect(other.exitCode).toBe(1);
-    expect(other.error).toContain("CURSOR_INVALID");
-    const small = await query(root, [...request(), "--max-bytes", "1024"]);
-    expect(Buffer.byteLength(small.output || small.error)).toBeLessThanOrEqual(
-      1024,
-    );
-    expect(small.data.diagnostics[0].code).toBe("BUDGET_TOO_SMALL");
-  });
+  it.each(["graph", "context"])(
+    "binds %s cursors to qualified views and preserves whole pages",
+    async (command) => {
+      const root = await fixture();
+      const first = await query(root, [...request(command), "--limit", "1"]);
+      expect(first.exitCode).toBe(0);
+      expect(first.data.hasMore).toBe(true);
+      const second = await query(root, [
+        ...request(command, `arcshape:${checkout}`),
+        "--limit",
+        "1",
+        "--cursor",
+        first.data.cursor,
+      ]);
+      expect(second.exitCode).toBe(0);
+      expect(second.data.items[0].id).not.toBe(first.data.items[0].id);
+      const other = await query(root, [
+        ...request(command, "VIEW-SHOP-COMPONENTS"),
+        "--limit",
+        "1",
+        "--cursor",
+        first.data.cursor,
+      ]);
+      expect(other.exitCode).toBe(1);
+      expect(other.error).toContain("CURSOR_INVALID");
+    },
+  );
+
+  it.each(["graph", "context"])(
+    "reports a sufficient retry budget for %s with a view",
+    async (command) => {
+      const root = await fixture();
+      const small = await query(root, [
+        ...request(command),
+        "--max-bytes",
+        "1024",
+      ]);
+      expect(
+        Buffer.byteLength(small.output || small.error),
+      ).toBeLessThanOrEqual(1024);
+      expect(small.data.diagnostics[0].code).toBe("BUDGET_TOO_SMALL");
+      expect(small.data.requiredMinimum).toBeGreaterThan(1024);
+      const retried = await query(root, [
+        ...request(command),
+        "--max-bytes",
+        String(small.data.requiredMinimum),
+      ]);
+      expect(retried.exitCode, retried.output || retried.error).toBe(0);
+      expect(retried.data.items.length).toBeGreaterThan(0);
+      expect(Buffer.byteLength(retried.output)).toBeLessThanOrEqual(
+        small.data.requiredMinimum,
+      );
+      expect(retried.data.coverage.view.id).toBe(`arcshape:${checkout}`);
+      for (const item of retried.data.items) {
+        expect(item.inclusion.view).toBe(`arcshape:${checkout}`);
+        if (command === "context") expect(item.body).toContain("\n");
+        else expect(item).not.toHaveProperty("body");
+      }
+    },
+  );
 
   it.each([
     ["graph", "--bulk", "--view", checkout, "--format", "json"],

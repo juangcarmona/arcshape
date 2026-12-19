@@ -59,6 +59,17 @@ provenance without inferring software levels or decision completeness.
 - **THEN** graph returns only reachable explicit members without bodies, while context reads only its selected bounded member bodies
 - **AND** coverage identifies the view/profile and encountered excluded paths; items carry their original membership source/field/line
 
+#### Scenario: Boundary relationships retain authored identity
+
+- **WHEN** a scoped query encounters a declared fact and its inverse graph arc outside the selected view
+- **THEN** raw graph observations remain explicitly named and the architectural relationship counter counts that located authored fact once
+- **AND** view-owned membership/profile facts do not inflate the architectural relationship count, while distinct endpoint fields and repeated scenario steps retain their identity
+
+#### Scenario: Accepted budget is smaller than the required response
+
+- **WHEN** a view query accepts --max-bytes 1024 but cannot fit a complete response
+- **THEN** it returns a bounded BUDGET_TOO_SMALL diagnostic with the required minimum and can be retried with that budget without clipping a unit
+
 #### Scenario: Unavailable or incompatible selection
 
 - **WHEN** the view is missing, filtered, the wrong kind or does not include the focus

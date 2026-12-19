@@ -114,6 +114,21 @@ membership bridges, missing/excluded/wrong views, outside focus, text/JSON, curs
 view changes, small budgets and real CLI reads without repository mutation.
 Keep S/L performance qualification open; no new renderer, version or release.
 
+Claude review follow-up: retain `outsideViewEdgeCount` as the raw directed-arc
+observation for compatibility. Add `outsideViewRelationshipCount` for distinct
+located authored facts, pairing inverse arcs through original endpoints and
+source/field/line/endpoint/step index. Exclude facts authored by architecture-view
+records from this architectural relationship count; membership is documentation,
+not an outside software dependency. Counts describe encountered work under the
+requested direction/depth, not global semantic completeness or connection totals.
+Text prioritizes the logical count and names the raw graph observation separately.
+
+1024 bytes is the accepted request floor, not a promise that a complete response
+fits. Keep `BUDGET_TOO_SMALL` and its actual `requiredMinimum`, preserve 16KiB by
+default, and verify retry at the reported minimum. Windows integration fixtures
+may use the existing 20-second allowance; no latency target changes. This additive
+CLI feature has a minor pending changeset; no versioning or publication is run.
+
 - Complete byte envelopes and unknown-coverage diagnostics can leave fewer than twenty useful items; explicit continuation and BUDGET_TOO_SMALL preserve truth.
 - Portable content freshness may cost more than proposed latency targets; actual S/L evidence determines optimization, not timestamp assumptions.
 - Evidence paths are untrusted repository data; path/descriptor checks and no outside reads protect the boundary.

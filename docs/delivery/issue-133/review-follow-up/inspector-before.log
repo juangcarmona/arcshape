@@ -1,0 +1,29 @@
+
+> test
+> vitest run tests/uml-component.test.mjs -t retains every parallel connection
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-133-view-context/arcshape
+
+ ❯ tests/uml-component.test.mjs (19 tests | 1 failed | 18 skipped) 21ms
+     × retains every parallel connection title for incoming and outgoing peers 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/uml-component.test.mjs > bounded section-led reading > retains every parallel connection title for incoming and outgoing peers
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ tests/uml-component.test.mjs:613:35
+    611|       expect(items).toHaveLength(1);
+    612|       expect(items[0].id).toBe(q(peer));
+    613|       expect(items[0].connections.map(({ id, title, source }) => ({ id…
+       |                                   ^
+    614|         { id: q("USES"), title: "Read prices", source: "USES.md" },
+    615|         { id: q("USES-SECOND"), title: "Reserve stock", source: "secon…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 skipped (19)
+   Start at  13:23:14
+   Duration  9.09s (transform 7.46s, setup 0ms, import 8.83s, tests 21ms, environment 0ms)

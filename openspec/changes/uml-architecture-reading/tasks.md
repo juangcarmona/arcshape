@@ -112,3 +112,7 @@ Compact Explorer qualification: `docs/delivery/epic-129/evidence/compact-explore
 - [x] 10.2 Keep interfaces near their canonical providers through geometry-only assemblies in the existing ELK/SVG Component pipeline; retain all IDs, glyphs, usages and direct-dependency semantics.
 - [x] 10.3 Present Orders responsibility, provided/used contracts, peers and recorded rationale in the shared inspector from existing metadata, preserving provenance and on-demand body/source return.
 - [x] 10.4 Verify geometry and knowledge contracts, existing compatibility and the actual desktop section05 journey; present before/after captures and a reachable preview. Keep task2.4 open and stop before another family or release.
+
+## 11. Adversarial review follow-up
+
+- [x] 11.1 Resolve Claude H1 by preserving every canonical connection identity/title when multiple connections share a peer. Show each connection as a source link without loading bodies; preserve one peer grouping, all located facts and incoming/outgoing roles. Verify projection, DOM reading and graph immutability. No new notation family. Refs #175/#182.

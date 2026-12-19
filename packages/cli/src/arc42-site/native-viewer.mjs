@@ -412,6 +412,8 @@ export const nativeReaderStyle =
 .native-reading-group ul { padding:0; margin:0; list-style:none; }
 .native-reading-group li { margin:.35rem 0 .55rem; font-size:.8rem; }
 .native-reading-group li > a { font-weight:600; }
+.native-reading-group .native-reading-connections { margin:.15rem 0 0 .6rem; }
+.native-reading-connections li > a { font-weight:400; }
 .native-reading-group li p { margin:.15rem 0 0; font-size:.76rem; color:var(--muted,var(--text)); }
 .native-read-decision { display:block; font-size:.76rem; margin:.2rem 0; }
 

@@ -27,6 +27,8 @@ Historical tasks 1.1–1.3 were delivered by Luna at `95652c`, Sol-approved and 
 
 - [x] 2.6 Complete A04-VIEW-CONTEXT through optional --view on graph/context using current authored membership/profile contracts. Verify metadata-first graph, explicit selected-body context, located inclusion reasons, no outside-view traversal, named missing/wrong/outside diagnostics, legacy compatibility, incompatible decision/bulk invocations, view-bound cursors, whole UTF-8 budgets and source-consistent read-only real CLI behavior. Update exact help/examples; leave performance task4.2 open. Refs #133/#129.
 
+- [ ] 2.7 Resolve Claude review H0/H2/H3/H4: give repeated Windows integration fixtures the existing 20-second test allowance without changing query SLOs; distinguish raw boundary graph arcs from distinct located authored relationships excluding view metadata; clarify the accepted 1024-byte request floor versus required response minimum; declare the additive feature as minor. Verify real CLI direction cases, budget retry and view-specific context failures/continuation. Refs #133/#182.
+
 ## 3. Decision context, evidence and honest coverage
 
 - [x] 3.1 Implement the deterministic decision-purpose profile over applicability/decisions/ancestry and compact globals, with explicit current versus requested historical/proposed states; verify the canonical IF-RESERVE and deployment routes using #131's single F-CORE source and independently authored paths, keeping unrelated views/bodies absent.

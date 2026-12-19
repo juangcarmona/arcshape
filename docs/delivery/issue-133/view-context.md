@@ -44,3 +44,10 @@ The query source above is unchanged; the combined tree 90e7a332 repeats all 96 q
 checks and the installed-package smoke successfully. Adjacent logs now retain that
 replay. The resulting package contains 427 files / 5,152,558 unpacked bytes. Release
 automation explicitly skipped publication of the parent merge.
+
+## Adversarial review follow-up
+
+The [H0–H4 disposition and new evidence](review-follow-up/README.md) supersede the
+96-test/package-size observation for the follow-up source. Earlier logs remain
+historical. Windows qualification must come from the new hosted commit, not the
+previous green Node22 result. No version or release is published.

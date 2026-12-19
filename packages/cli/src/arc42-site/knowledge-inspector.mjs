@@ -253,7 +253,26 @@ export function inspectDiagramEntity(figure, { theme, selections }) {
               select.dispatchEvent(new Event("change", { bubbles: true }));
             });
           row.appendChild(related);
-          if (item.description && item.description !== item.title) {
+          if (item.connections?.length) {
+            const connections = document.createElement("ul");
+            connections.className = "native-reading-connections";
+            for (const connection of item.connections) {
+              const entry = document.createElement("li");
+              const link = document.createElement("a");
+              link.href =
+                reader?.entitySourceRoute(connection.id) ||
+                "#/artifact/" +
+                  encodeURIComponent(connection.id) +
+                  "?" +
+                  params;
+              if (appearance && link.hash && !link.hash.includes("?"))
+                link.href += "?a=" + appearance[1];
+              link.textContent = connection.title;
+              entry.appendChild(link);
+              connections.appendChild(entry);
+            }
+            row.appendChild(connections);
+          } else if (item.description && item.description !== item.title) {
             const description = document.createElement("p");
             description.textContent = item.description;
             row.appendChild(description);

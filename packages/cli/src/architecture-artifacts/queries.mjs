@@ -1553,6 +1553,7 @@ function traverse(graph, roots, query, viewSelection) {
   const visited = new Map();
   const edges = new Map();
   const outsideViewEdges = new Set();
+  const outsideViewRelationships = new Set();
   const queue = roots.map((node) => [node.id, 0]);
   for (const [id] of queue) visited.set(id, 0);
   while (queue.length) {
@@ -1566,6 +1567,22 @@ function traverse(graph, roots, query, viewSelection) {
       const other = edge.from === id ? edge.to : edge.from;
       if (viewSelection && !viewSelection.memberships.has(other)) {
         outsideViewEdges.add(edgeIdentity(edge));
+        // Forward and inverse arcs carry the same authored source location.
+        const origin = edge.authored ? edge.from : edge.to;
+        if (nodes.get(origin)?.type !== "architecture-view")
+          outsideViewRelationships.add(
+            JSON.stringify([
+              origin,
+              edge.authored ? edge.to : edge.from,
+              edge.source,
+              edge.field,
+              edge.line,
+              edge.endpoint,
+              edge.endpointPart,
+              edge.index,
+              edge.order,
+            ]),
+          );
         continue;
       }
       edges.set(edgeIdentity(edge), edge);
@@ -1617,6 +1634,7 @@ function traverse(graph, roots, query, viewSelection) {
                 ...viewSelection.memberships.keys(),
               ].filter((id) => !nodes.has(id)).length,
               outsideViewEdgeCount: outsideViewEdges.size,
+              outsideViewRelationshipCount: outsideViewRelationships.size,
               boundary: "explicit-members-only",
               relationCountsScope: "whole-snapshot",
               warning:
@@ -2421,7 +2439,8 @@ function serialize(result, format) {
         `Perspective: ${view.profile.perspective}; scope: ${view.profile.scope}${view.profile["c4-level"] ? `; C4 ${view.profile["c4-level"]}` : ""}`,
       );
     lines.push(
-      `Outside-view edges not traversed: ${view.outsideViewEdgeCount}`,
+      `Outside-view authored relationships not traversed: ${view.outsideViewRelationshipCount}`,
+      `Boundary graph arcs (including inverse arcs and view metadata): ${view.outsideViewEdgeCount}`,
       view.warning,
     );
   }
