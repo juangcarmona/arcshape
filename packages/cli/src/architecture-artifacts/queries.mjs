@@ -50,6 +50,7 @@ function parseOptions(args, command) {
     "--cursor",
     "--id",
     "--purpose",
+    "--view",
     "--bulk",
     "--acknowledge",
     "--against",
@@ -94,6 +95,7 @@ function parseOptions(args, command) {
     "--cursor",
     "--id",
     "--purpose",
+    "--view",
     "--against",
     "--include-product",
   ];
@@ -137,6 +139,22 @@ function parseOptions(args, command) {
       exitCode: 2,
     });
   const purpose = get("--purpose");
+  if (options.has("--view") && !["graph", "context"].includes(command))
+    throw Object.assign(
+      new Error("--view is supported only by graph and context."),
+      {
+        exitCode: 2,
+      },
+    );
+  if (options.has("--view") && purpose)
+    throw Object.assign(
+      new Error(
+        "A view boundary cannot establish decision completeness; use a separate context --purpose decision query.",
+      ),
+      {
+        exitCode: 2,
+      },
+    );
   if (purpose && purpose !== "decision")
     throw Object.assign(new Error("--purpose must be decision."), {
       exitCode: 2,
@@ -269,6 +287,7 @@ function parseOptions(args, command) {
     limit,
     depth,
     purpose,
+    view: get("--view"),
     search: get("--search"),
     id: get("--id"),
     cursor: get("--cursor"),
@@ -1495,10 +1514,45 @@ function traversalCoverage(visited) {
   };
 }
 
-function traverse(graph, roots, query) {
+function selectAuthoredView(graph, query, focus) {
+  if (!query.view) return undefined;
+  const identity = query.view.includes(":")
+    ? query.view
+    : `arcshape:${query.view}`;
+  const view = graph.nodes.find((node) => node.id === identity);
+  const fail = (code, message) => {
+    throw Object.assign(new Error(message), { code });
+  };
+  if (!view)
+    fail(
+      "VIEW_NOT_FOUND",
+      `View '${query.view}' is not available in the selected lifecycle scope.`,
+    );
+  if (view.type !== "architecture-view")
+    fail("VIEW_EXPECTED", `'${query.view}' is not an architecture view.`);
+  const memberships = new Map(
+    graph.edges
+      .filter(
+        (edge) =>
+          edge.authored &&
+          edge.from === identity &&
+          edge.relation === "includes",
+      )
+      .map((edge) => [edge.to, edge]),
+  );
+  if (!memberships.has(focus.id))
+    fail(
+      "ARTIFACT_OUTSIDE_VIEW",
+      `Artifact '${focus.id}' is not an explicit member of view '${identity}'.`,
+    );
+  return { view, memberships };
+}
+
+function traverse(graph, roots, query, viewSelection) {
   const { nodes, outgoing, incoming } = buildAdjacency(graph);
   const visited = new Map();
   const edges = new Map();
+  const outsideViewEdges = new Set();
   const queue = roots.map((node) => [node.id, 0]);
   for (const [id] of queue) visited.set(id, 0);
   while (queue.length) {
@@ -1510,6 +1564,10 @@ function traverse(graph, roots, query) {
     ];
     for (const edge of filterEdges(candidates, query)) {
       const other = edge.from === id ? edge.to : edge.from;
+      if (viewSelection && !viewSelection.memberships.has(other)) {
+        outsideViewEdges.add(edgeIdentity(edge));
+        continue;
+      }
       edges.set(edgeIdentity(edge), edge);
       if (!nodes.has(other) || visited.has(other)) continue;
       visited.set(other, level + 1);
@@ -1525,9 +1583,48 @@ function traverse(graph, roots, query) {
     selected.map((node) => node.id),
   );
   return {
-    items: selected.map((node) => nodeMetadata(node, relationCounts)),
+    items: selected.map((node) => {
+      const membership = viewSelection?.memberships.get(node.id);
+      return {
+        ...nodeMetadata(node, relationCounts),
+        ...(membership
+          ? {
+              inclusion: {
+                view: membership.from,
+                source: membership.source,
+                field: membership.field,
+                line: membership.line,
+              },
+            }
+          : {}),
+      };
+    }),
     visitedIds: [...visited.keys()],
-    coverage: { traversal: traversalCoverage(visited) },
+    coverage: {
+      traversal: traversalCoverage(visited),
+      ...(viewSelection
+        ? {
+            reviewComplete: false,
+            view: {
+              id: viewSelection.view.id,
+              title: viewSelection.view.title,
+              source: viewSelection.view.source,
+              ...(viewSelection.view.metadata["view-profile"]
+                ? { profile: viewSelection.view.metadata["view-profile"] }
+                : {}),
+              declaredMemberCount: viewSelection.memberships.size,
+              unavailableMemberCount: [
+                ...viewSelection.memberships.keys(),
+              ].filter((id) => !nodes.has(id)).length,
+              outsideViewEdgeCount: outsideViewEdges.size,
+              boundary: "explicit-members-only",
+              relationCountsScope: "whole-snapshot",
+              warning:
+                "View membership is a reading boundary, not complete decision or impact coverage.",
+            },
+          }
+        : {}),
+    },
     edges: [...edges.values()].sort((a, b) =>
       compare(
         `${a.from}\0${a.relation}\0${a.to}`,
@@ -2312,6 +2409,19 @@ function serialize(result, format) {
     `Architecture ${result.kind}: ${result.items.length} item(s)`,
     `Snapshot: ${result.snapshot}`,
   ];
+  if (result.coverage?.view) {
+    const view = result.coverage.view;
+    lines.push(`View: ${view.id} — ${view.title}`, `  ${view.source}`);
+    if (view.profile)
+      lines.push(
+        `Purpose: ${view.profile.purpose}`,
+        `Perspective: ${view.profile.perspective}; scope: ${view.profile.scope}${view.profile["c4-level"] ? `; C4 ${view.profile["c4-level"]}` : ""}`,
+      );
+    lines.push(
+      `Outside-view edges not traversed: ${view.outsideViewEdgeCount}`,
+      view.warning,
+    );
+  }
   for (const item of result.items) {
     lines.push(
       `\n${item.id}  ${item.type}  [${item.status}]`,
@@ -2319,6 +2429,10 @@ function serialize(result, format) {
       `  ${item.source}`,
     );
     if (item.body !== undefined) lines.push(item.body);
+    if (item.inclusion)
+      lines.push(
+        `Included by ${item.inclusion.view}: ${item.inclusion.source}:${item.inclusion.line ?? "?"} (${item.inclusion.field})`,
+      );
     for (const binding of item.productBindings ?? []) {
       lines.push(
         `Product binding ${binding.qualifiedId} at ${binding.source}:${binding.line ?? "?"}: ${binding.pinState}`,
@@ -3346,6 +3460,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
         ],
         exitCode: 1,
       };
+    const viewSelection = selectAuthoredView(graph, query, rootNode);
     const relationCounts = query.bulk
       ? buildRelationCounts(graph.edges)
       : undefined;
@@ -3354,7 +3469,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
           items: graph.nodes.map((node) => nodeMetadata(node, relationCounts)),
           edges: graph.edges,
         }
-      : traverse(graph, [rootNode], query);
+      : traverse(graph, [rootNode], query, viewSelection);
     const { items, edges } = selected;
     const edgeOmissions = {
       count: query.bulk ? 0 : Math.max(0, edges.length - DISCOVERY_LIMIT),
@@ -3378,6 +3493,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
       JSON.stringify({
         command,
         id: rootNode?.id,
+        view: viewSelection?.view.id,
         direction: query.direction,
         depth: query.depth,
         relations: normalizedValues(query.relations),
@@ -3438,10 +3554,11 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
         ],
         exitCode: 1,
       };
+    const viewSelection = selectAuthoredView(graph, query, rootNode);
     const selected =
       query.purpose === "decision"
         ? decisionContext(graph, rootNode, query)
-        : traverse(graph, [rootNode], query);
+        : traverse(graph, [rootNode], query, viewSelection);
     const bindingSourceIds = new Set(
       selected.requiredBindingSourceIds ?? selected.visitedIds ?? [identity],
     );
@@ -3471,6 +3588,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
         command,
         id: identity,
         purpose: query.purpose,
+        view: viewSelection?.view.id,
         direction: query.direction,
         depth: query.depth,
         relations: normalizedValues(query.relations),
@@ -3905,5 +4023,5 @@ export async function runArchitectureQueryForCLI(args, options = {}) {
 }
 
 export function architectureQueryHelp() {
-  return `Architecture queries\n\n  artifacts list [filters]     Discover artifact metadata\n  artifacts show <id>          Read one selected artifact\n  graph [--bulk --format json] Show scoped graph metadata\n  context --id <id> [options]  Read a bounded architecture context\n  impact --id <id> [options]   Explain bounded architecture change reach\n\nOptions: --format text|json --search <text> --type <type> --section <01..12>\n        --tag <tag> --status <status> --relation <name> --direction incoming|outgoing|both\n        --depth <n> --max-bytes <n> --limit <n> --cursor <token>\n        context: --purpose decision --acknowledge <warning-code> --include-product\n        impact: --against <revision> --proposal <path> --remove <id> --expect-base <id=digest> --include-product\n`;
+  return `Architecture queries\n\n  artifacts list [filters]     Discover artifact metadata\n  artifacts show <id>          Read one selected artifact\n  graph [--bulk --format json] Show scoped graph metadata\n  context --id <id> [options]  Read a bounded architecture context\n  impact --id <id> [options]   Explain bounded architecture change reach\n\nOptions: --format text|json --search <text> --type <type> --section <01..12>\n        --tag <tag> --status <status> --relation <name> --direction incoming|outgoing|both\n        --depth <n> --max-bytes <n> --limit <n> --cursor <token>\n        graph/context: --view <view-id> (explicit members only)\n        context: --purpose decision --acknowledge <warning-code> --include-product\n        impact: --against <revision> --proposal <path> --remove <id> --expect-base <id=digest> --include-product\n`;
 }

@@ -90,6 +90,30 @@ Derive the counters from existing visited state instead of rescanning the graph 
 
 ## Risks / Trade-offs
 
+### Authored-view reading boundary (#133 A04-VIEW-CONTEXT)
+
+The owner reviewed the Component journey and authorized continuation of #129.
+Use existing view IDs, authored includes edges and optional view-profile from the
+merged C4 contract. `graph/context --id <focus> --view <view>` requires an available
+architecture-view and explicit membership of the focus; missing/filtered views,
+wrong kinds and outside focus have stable diagnostics. Unknown levels remain
+rejected by the shared compiler/argument parser; never infer a level from arc42.
+
+Restrict the existing traversal to explicit members, preserving direction, depth,
+filters, original edges and whole-snapshot relation counts. Do not copy or compile
+a second graph. Returned items identify their located includes fact; coverage
+names the view/profile and counts encountered outside-view edges without implying
+complete decision/impact coverage. Legacy views need no profile. Metadata-only
+graph precedes optional selected-body context. Reject combining --view with the
+decision-purpose closure or bulk export rather than silently pruning obligations.
+
+Include qualified view identity in the cursor signature, preserve whole-unit
+pagination and actual text/JSON UTF-8 budgets, and use the existing final freshness
+verification/retry. Validate positive shop and F-CORE legacy cases, unrelated
+membership bridges, missing/excluded/wrong views, outside focus, text/JSON, cursor
+view changes, small budgets and real CLI reads without repository mutation.
+Keep S/L performance qualification open; no new renderer, version or release.
+
 - Complete byte envelopes and unknown-coverage diagnostics can leave fewer than twenty useful items; explicit continuation and BUDGET_TOO_SMALL preserve truth.
 - Portable content freshness may cost more than proposed latency targets; actual S/L evidence determines optimization, not timestamp assumptions.
 - Evidence paths are untrusted repository data; path/descriptor checks and no outside reads protect the boundary.

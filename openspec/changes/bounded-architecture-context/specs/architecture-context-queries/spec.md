@@ -47,6 +47,30 @@ Discovery MUST return descriptive metadata and bounded relation summaries withou
 - **WHEN** a caller repeats type, section, tag or status filters
 - **THEN** values within one field are alternatives and different fields combine conjunctively, with deterministic results
 
+### Requirement: Authored-view queries preserve an explicit reading boundary
+
+Graph and ordinary context MAY select one authored view using --view. Selection
+MUST reuse current identities/membership and retain byte bounds, freshness and
+provenance without inferring software levels or decision completeness.
+
+#### Scenario: Focused metadata and selected detail
+
+- **WHEN** a caller queries Orders in the shop checkout view
+- **THEN** graph returns only reachable explicit members without bodies, while context reads only its selected bounded member bodies
+- **AND** coverage identifies the view/profile and encountered excluded paths; items carry their original membership source/field/line
+
+#### Scenario: Unavailable or incompatible selection
+
+- **WHEN** the view is missing, filtered, the wrong kind or does not include the focus
+- **THEN** a named failure replaces any widening or empty success
+- **AND** combining the view boundary with decision-purpose closure or bulk export is rejected as an incompatible invocation
+
+#### Scenario: Continuation and standalone compatibility
+
+- **WHEN** a caller paginates a legacy profileless view or changes the selected view while reusing a cursor
+- **THEN** the former retains source-bound whole-unit omissions and the latter is rejected
+- **AND** text/JSON budgets, selected-source verification and standalone read-only behavior remain intact
+
 ### Requirement: Metadata handles expose captured snapshots
 
 Metadata handles MUST expose detached metadata from one loaded graph only after final verification. Results MUST identify captured data as `snapshot-as-of` and MUST NOT imply current freshness.
