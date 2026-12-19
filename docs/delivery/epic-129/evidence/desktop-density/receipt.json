@@ -1,0 +1,181 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "sourceRevision": "411f1fc6a0db398625e5c2d970429c7f358bbe44",
+  "baselineRevision": "cb35292f2287e1df741690ef4a8f58e2bc46aeee",
+  "status": "locally-qualified-desktop-owner-preview",
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "preview": {
+    "url": "http://192.168.0.3:8865/index.html#/section/05",
+    "requires": "LAN or VPN",
+    "service": "arcshape-preview-8865.service",
+    "indexSha256": "a89bfa2e75728bb106cf47803c5a900eb2df0df21797f854c3591e3997a27201",
+    "generatedIndexMatchesLive": true
+  },
+  "checks": {
+    "formalChromium": {
+      "passed": 14
+    },
+    "formalFirefox": {
+      "passed": 13,
+      "skipped": 1,
+      "reason": "Chromium-only CDP touch"
+    },
+    "nativeC4Chromium": {
+      "passed": 10
+    },
+    "nativeC4Firefox": {
+      "passed": 10
+    },
+    "independentReview": "Sol approved source411f1fc; owner task2.4 remains open",
+    "static": [
+      "format",
+      "lint",
+      "typecheck",
+      "build",
+      "architecture-artifact-schemas"
+    ],
+    "openspec": "strict valid",
+    "productOverlay": {
+      "errors": 0,
+      "warnings": 0,
+      "changes": 1
+    },
+    "citations": {
+      "totalDocuments": 72,
+      "currentDocuments": 72,
+      "bound": 69,
+      "exempt": 3,
+      "unclassified": 0,
+      "totalCitations": 699,
+      "current": 699,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 0,
+      "errors": 0,
+      "warnings": 0
+    },
+    "contractsAndPackedInstall": {
+      "passed": 37,
+      "files": 5,
+      "sourceRevision": "411f1fc6a0db398625e5c2d970429c7f358bbe44"
+    },
+    "broaderPublication": {
+      "passed": 30,
+      "sourceAtStart": "58ac74a8880b3351a76e151690b01a4823e25323",
+      "note": "Started before the final scoped stacked-inspector CSS correction; exact final-source formal/browser and packed-install checks are recorded separately."
+    }
+  },
+  "package": {
+    "files": 427,
+    "unpackedBytes": 5121049,
+    "fileLimit": 440,
+    "unpackedByteLimit": 5242880
+  },
+  "canonicalModelAndRegistryDiff": "none",
+  "boundaries": [
+    "No package version, release or tag",
+    "No accepted product definition changes",
+    "No another diagram family or general UML engine",
+    "Manual zoom retains its range; sparse views keep their actual content"
+  ],
+  "artifacts": [
+    {
+      "path": "after-catalog.png",
+      "sha256": "be4871d1cc16ce7f0e40366ff9436ec02b03c3bd76d02415bbfcdeeb64153215"
+    },
+    {
+      "path": "after-metrics.json",
+      "sha256": "f24b9db2c6b205b921efa37c32a42ddfb8151a5b02a347669dbfd7824839055c"
+    },
+    {
+      "path": "after-two-nodes.png",
+      "sha256": "78f1c3bc59bdeb5eabd34d4814f6f1b6a271b6e3bdd787b1d7fb0b6163dbd5ca"
+    },
+    {
+      "path": "after-uml-focused.png",
+      "sha256": "985cf8c7d6f84003ffeea0ed3e0cb7f6140cb6895e32e3cb78d7ae778cb9aac7"
+    },
+    {
+      "path": "before-catalog.png",
+      "sha256": "3813110826ce28b935ed4be8961762a4e2a7e4e941acfe519beccc8443631398"
+    },
+    {
+      "path": "before-metrics.json",
+      "sha256": "36bf4f996dc80bf6ad4c9671ba893d91e7f3ad3346ae21a11c77f1f8639a3866"
+    },
+    {
+      "path": "before-two-nodes.png",
+      "sha256": "727860d30a2e32be2357c6f6911d6ee8d6c5cb470fc611b06206dd10502a244e"
+    },
+    {
+      "path": "before-uml-focused.png",
+      "sha256": "cfeb9f720b06c6a934416f8fc21e67fbeea41289d419c7e542f82aa10ac0f928"
+    },
+    {
+      "path": "build.log",
+      "sha256": "8fe4571ad4e1c8d99b7bc7e6576a20f57e5d161cc24c4d631421068c0431e2c1"
+    },
+    {
+      "path": "contracts-and-packed-install.log",
+      "sha256": "ddfea5028dadc7e5b0f2e5f67bcbdf60dd80f50767067a742f8be9c920166f5c"
+    },
+    {
+      "path": "formal-chromium.log",
+      "sha256": "8d0e5aacabd2061020a11a48018be5fa01cd12aead71419a1a74d5d04e41b0b4"
+    },
+    {
+      "path": "formal-firefox.log",
+      "sha256": "7f643ecd76b44ab7226080a122ac680551d5bdc871c9a76b0302ded794c70915"
+    },
+    {
+      "path": "format.log",
+      "sha256": "c8915d3f4623d01f8175f542a978ae386b8ecd1706f286aaea5710bdd14d209a"
+    },
+    {
+      "path": "lint.log",
+      "sha256": "ce9348c21c49ae8b4dc1e1e5a81ac0d268be95a9583e08eb287ba972f0aa8a1f"
+    },
+    {
+      "path": "native-chromium.log",
+      "sha256": "060ea28f1cee359ae07e7d54132c72dd9f44756e4bb48a9bf5daae94e130964b"
+    },
+    {
+      "path": "native-firefox.log",
+      "sha256": "e816f702f79c5ffbe9cdb7fd830c66ced86301319b185da5768c54ee6b899be4"
+    },
+    {
+      "path": "openspec.log",
+      "sha256": "c9fb253c7b334261191a6dca25dd608ade1b32f3143168ce38d234672a052e20"
+    },
+    {
+      "path": "publication.log",
+      "sha256": "57a83cd03eb4f98cc6a8642721d401330ca3608632cf22a3d32581b99f26a472"
+    },
+    {
+      "path": "schemas.log",
+      "sha256": "3ea60721a38c563c8076de9adb1fac2561daa6eb018ed3a6d40a03e4e686f1b8"
+    },
+    {
+      "path": "typecheck.log",
+      "sha256": "8fa1cf5506304e8abac55868e7f1a136c9b1dde57a3981a382da4c21ea129a6f"
+    }
+  ],
+  "supersededRuns": [
+    {
+      "scope": "Initial publication exploration",
+      "result": "29 passed, one failed",
+      "reason": "An earlier test expected temporary 14/12 world fonts while the generator had been restored to the original 17.5/16. Final publication check passes all30; final-source browser checks pass."
+    },
+    {
+      "scope": "Initial local build and packed-install attempt",
+      "result": "Chromium launch failed",
+      "reason": "The existing host build environment GITHUB_ACTIONS=true was omitted; corrected invocation passes. No production sandbox behavior changed."
+    }
+  ]
+}

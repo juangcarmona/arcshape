@@ -99,10 +99,10 @@ Deliberate zoom SHALL remain available independently of automatic fitting.
 
 #### Scenario: Sparse graph fitting
 - **WHEN** a reader opens a small authored graph or requests Fit visible or Fit selection
-- **THEN** qualified desktop labels stay readable and automatic fitting does not inflate title text beyond16 screen pixels
+- **THEN** qualified desktop labels stay readable and automatic fitting does not inflate title text beyond 16 screen pixels
 - **AND** deliberate zoom can enlarge the same graph without changing membership, scope or source identity
 
 #### Scenario: Focused Component reading
 - **WHEN** a reader opens or fits the Component diagram in normal or focused reading
-- **THEN** the SVG uses its natural layout size when space allows and qualified desktop labels remain between12 and16 screen pixels
+- **THEN** the SVG uses its natural layout size when space allows and qualified desktop labels remain between 12 and 16 screen pixels
 - **AND** glyphs, interface attachment, labels and usage notation remain inside the existing normalized bounds with selection and source return preserved

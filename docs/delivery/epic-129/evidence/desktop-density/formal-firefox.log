@@ -1,0 +1,23 @@
+
+Running 14 tests using 1 worker
+
+(node:289003) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/14] [firefox] › e2e/arc42-combined-reading.playwright.mjs:159:3 › read Archify-free section 05 with its UML diagram at 1440
+[2/14] [firefox] › e2e/arc42-combined-reading.playwright.mjs:159:3 › read Archify-free section 05 with its UML diagram at 1920
+[3/14] [firefox] › e2e/arc42-combined-reading.playwright.mjs:376:1 › definition failure can retry without replacing another selected entity
+[4/14] [firefox] › e2e/arc42-combined-reading.playwright.mjs:426:1 › narrow mixed reading retains diagram, definition and focus controls
+[5/14] [firefox] › e2e/arc42-combined-reading.playwright.mjs:507:1 › script-free publication retains readable Component notation
+[6/14] [firefox] › e2e/arc42-combined-reading.playwright.mjs:539:1 › touch scrolls the document until deliberate diagram zoom
+[7/14] [firefox] › e2e/arc42-combined-reading.playwright.mjs:647:1 › semantic colours survive selection, hover, camera and knowledge navigation
+[8/14] [firefox] › e2e/arc42-combined-reading.playwright.mjs:769:1 › forced colours retain notation, type labels and a visible selection outline
+[9/14] [firefox] › e2e/arc42-combined-reading.playwright.mjs:794:3 › compact reader navigation retains source and keyboard context at 1440
+[10/14] [firefox] › e2e/arc42-combined-reading.playwright.mjs:794:3 › compact reader navigation retains source and keyboard context at 390
+[11/14] [firefox] › e2e/arc42-combined-reading.playwright.mjs:998:1 › Documentation, Views and Explorer navigate the same canonical architecture on desktop
+[12/14] [firefox] › e2e/arc42-combined-reading.playwright.mjs:1146:1 › intermediate-width Component reading keeps the stacked inspector unobscured
+[13/14] [firefox] › e2e/arc42-combined-reading.playwright.mjs:1181:3 › desktop density keeps fitted sparse text compact and manual zoom available at 1440
+[14/14] [firefox] › e2e/arc42-combined-reading.playwright.mjs:1181:3 › desktop density keeps fitted sparse text compact and manual zoom available at 1920
+  1 skipped
+  13 passed (45.8s)
