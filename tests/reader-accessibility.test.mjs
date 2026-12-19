@@ -149,6 +149,7 @@ describe("generated architecture reader", () => {
 
   it("renders nested supporting documents with breadcrumbs and route-driven expansion", async () => {
     const page = await browser.newPage();
+    await page.setViewport({ width: 1440, height: 900 });
     await page.setContent(createNestedReader());
     await page.evaluate(() => {
       location.hash = "#/section/09/decisions/sql/query";
@@ -196,6 +197,12 @@ describe("generated architecture reader", () => {
       ),
     ).toBe("false");
     await page.focus(toggleSelector);
+    expect(
+      await page.$eval(
+        toggleSelector,
+        (button) => document.activeElement === button,
+      ),
+    ).toBe(true);
     await page.keyboard.press("Enter");
     expect(
       await page.$eval(toggleSelector, (button) =>

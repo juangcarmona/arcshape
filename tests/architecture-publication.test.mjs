@@ -4024,7 +4024,11 @@ describe("generated publication contract", () => {
         try {
           const page = await browser.newPage({
             viewport: { width: 768, height: 1024 },
+            hasTouch: true,
           });
+          expect(
+            await page.evaluate(() => matchMedia("(pointer:coarse)").matches),
+          ).toBe(true);
           await page.goto(`${baseUrl}index.html#/explorer?source=all&a=light`);
           const search = page.getByRole("searchbox", {
             name: "Search artifact metadata",
@@ -6956,7 +6960,7 @@ async function verifyExplorerInteractions(
     });
     expect(desktopColumns).toMatchObject({
       display: "grid",
-      rail: 240,
+      rail: 224,
       detail: 0,
     });
     expect(desktopColumns.center).toBeGreaterThan(300);
@@ -7891,7 +7895,7 @@ async function verifyExplorerInteractions(
       };
     });
     expect(selectedColumns).toMatchObject({
-      rail: 240,
+      rail: 224,
       detail: 360,
       ordered: true,
     });
