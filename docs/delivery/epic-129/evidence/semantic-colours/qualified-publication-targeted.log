@@ -1,0 +1,13 @@
+
+> test
+> vitest run tests/architecture-publication.test.mjs --maxWorkers=1 -t matches the admitted F-CORE|keeps a selected node visible
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed | 27 skipped (30)
+   Start at  00:50:53
+   Duration  142.86s (transform 671ms, setup 0ms, import 1.67s, tests 140.86s, environment 0ms)
+

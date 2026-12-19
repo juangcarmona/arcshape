@@ -1,0 +1,21 @@
+
+> test:e2e
+> playwright test e2e/diagram-entity-walkthrough.playwright.mjs --workers=1
+
+
+Running 10 tests using 1 worker
+
+(node:4168060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1440 (7.1s)
+  ✓   2 e2e/diagram-entity-walkthrough.playwright.mjs:183:3 › navigate declared C4 levels and perspectives at 1440 (5.2s)
+  ✓   3 e2e/diagram-entity-walkthrough.playwright.mjs:364:3 › shows an unpublished C4 parent without broadening the view at 1440 (530ms)
+  ✓   4 e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1920 (7.2s)
+  ✓   5 e2e/diagram-entity-walkthrough.playwright.mjs:183:3 › navigate declared C4 levels and perspectives at 1920 (4.9s)
+  ✓   6 e2e/diagram-entity-walkthrough.playwright.mjs:364:3 › shows an unpublished C4 parent without broadening the view at 1920 (503ms)
+  ✓   7 e2e/diagram-entity-walkthrough.playwright.mjs:428:3 › inspecting map nodes preserves the neighborhood until explicitly reanchored at 1440 (2.7s)
+  ✓   8 e2e/diagram-entity-walkthrough.playwright.mjs:428:3 › inspecting map nodes preserves the neighborhood until explicitly reanchored at 1920 (2.9s)
+  ✓   9 e2e/diagram-entity-walkthrough.playwright.mjs:597:1 › clearing filters reveals the inspected artifact as the new anchor (428ms)
+  ✓  10 e2e/diagram-entity-walkthrough.playwright.mjs:619:1 › shows authored relationships by default and opens a declared view explicitly (976ms)
+
+  10 passed (33.9s)

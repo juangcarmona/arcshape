@@ -1,0 +1,4 @@
+
+> check:architecture-artifact-schemas
+> node packages/cli/scripts/generate-architecture-artifact-schemas.mjs --check
+

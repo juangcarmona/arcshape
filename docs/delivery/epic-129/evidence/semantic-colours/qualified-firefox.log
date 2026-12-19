@@ -1,0 +1,20 @@
+
+> test:e2e
+> playwright test e2e/arc42-combined-reading.playwright.mjs --workers=1 --browser=firefox
+
+
+Running 8 tests using 1 worker
+
+(node:4166651) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [firefox] › e2e/arc42-combined-reading.playwright.mjs:158:3 › read Archify-free section 05 with its UML diagram at 1440 (9.0s)
+  ✓  2 [firefox] › e2e/arc42-combined-reading.playwright.mjs:158:3 › read Archify-free section 05 with its UML diagram at 1920 (8.1s)
+  ✓  3 [firefox] › e2e/arc42-combined-reading.playwright.mjs:375:1 › definition failure can retry without replacing another selected entity (1.5s)
+  ✓  4 [firefox] › e2e/arc42-combined-reading.playwright.mjs:425:1 › narrow mixed reading retains diagram, definition and focus controls (2.2s)
+  ✓  5 [firefox] › e2e/arc42-combined-reading.playwright.mjs:502:1 › script-free publication retains readable Component notation (1.1s)
+  -  6 [firefox] › e2e/arc42-combined-reading.playwright.mjs:534:1 › touch scrolls the document until deliberate diagram zoom
+  ✓  7 [firefox] › e2e/arc42-combined-reading.playwright.mjs:642:1 › semantic colours survive selection, hover, camera and knowledge navigation (5.1s)
+  ✓  8 [firefox] › e2e/arc42-combined-reading.playwright.mjs:764:1 › forced colours retain notation, type labels and a visible selection outline (771ms)
+
+  1 skipped
+  7 passed (29.7s)

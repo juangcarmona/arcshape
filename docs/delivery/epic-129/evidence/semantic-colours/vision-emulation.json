@@ -1,0 +1,35 @@
+{
+  "sourceRevision": "31100aaabb9d4b392d112109acba35fc24bc9d0a",
+  "browser": "156.0.8078.4",
+  "method": "Chromium CDP vision-deficiency emulation; heuristic only, not human or dense-diagram acceptance",
+  "records": [
+    {
+      "type": "deuteranopia",
+      "components": 6,
+      "interfaces": 1,
+      "selected": "arcshape:BLK-QUERIES",
+      "viewBox": "0 0 581 430.5"
+    },
+    {
+      "type": "protanopia",
+      "components": 6,
+      "interfaces": 1,
+      "selected": "arcshape:BLK-QUERIES",
+      "viewBox": "0 0 581 430.5"
+    },
+    {
+      "type": "tritanopia",
+      "components": 6,
+      "interfaces": 1,
+      "selected": "arcshape:BLK-QUERIES",
+      "viewBox": "0 0 581 430.5"
+    },
+    {
+      "type": "achromatopsia",
+      "components": 6,
+      "interfaces": 1,
+      "selected": "arcshape:BLK-QUERIES",
+      "viewBox": "0 0 581 430.5"
+    }
+  ]
+}

@@ -41,4 +41,9 @@ Initial qualification and independent review are recorded in docs/delivery/epic-
 
 - [x] 4.1 Centralize the supplied light/dark palette and complete nineteen-kind presentation mapping, including the confirmed infrastructure/environment and separate quality pairs, without ProductShape or canonical model changes.
 - [x] 4.2 Apply shared semantic colours to the reader, existing Explorer, supported Component SVG and knowledge inspector; preserve them under hover/focus/selection/related states using independent outer interaction emphasis and neutral relationship notation.
-- [ ] 4.3 Verify real composite contrast, redundant type/notation meaning and relevant forced-colour, theme, camera, selected-definition and return behaviour; retain current desktop/narrow captures, geometry/source preservation and independent review without asserting unperformed dense-diagram or colour-vision acceptance.
+- [x] 4.3 Verify real composite contrast, redundant type/notation meaning and relevant forced-colour, theme, camera, selected-definition and return behaviour; retain current desktop/narrow captures, geometry/source preservation and independent review without asserting unperformed dense-diagram or colour-vision acceptance.
+
+Semantic-colour refinement is qualified for the same first-vertical owner preview
+at source `31100aa`: see docs/delivery/epic-129/evidence/semantic-colours/README.md.
+Current hosted CI is tracked separately on PR #180; the interrupted local replays
+are not green results. Task 2.4 remains the only uncompleted human checkpoint.

@@ -1,0 +1,7 @@
+
+> test
+> vitest run tests/semantic-colors.test.mjs tests/uml-component.test.mjs tests/diagram-inspector.test.mjs tests/legacy-static-preview.test.mjs tests/package-smoke.test.mjs --maxWorkers=1
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape
+
