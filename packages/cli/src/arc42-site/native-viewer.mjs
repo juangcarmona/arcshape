@@ -444,6 +444,8 @@ export const nativeReaderStyle =
 .uml-diagram .native-workspace:modal .uml-canvas { height:auto; max-height:calc(94vh - 8rem); }
 @container (max-width:799px) {
   .uml-diagram .native-workspace-body { grid-template-columns:minmax(0,1fr); }
+  .uml-diagram .native-workspace:not(:modal) .uml-viewport { position:static; top:auto; }
+  .uml-diagram .native-workspace:not(:modal) .native-inspector { border-left:0; border-top:1px solid var(--line,#dce3ed); }
 }
 @container (min-width:800px) {
   .uml-diagram .native-workspace-body { grid-template-columns:minmax(0,calc(var(--uml-natural-width) + 1rem)) minmax(17rem,1fr); }

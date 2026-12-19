@@ -1143,6 +1143,40 @@ test("Documentation, Views and Explorer navigate the same canonical architecture
   }
 });
 
+test("intermediate-width Component reading keeps the stacked inspector unobscured", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${base}#/section/05`);
+    const { figure, panel, selector } = inspection(page);
+    await figure.evaluate((element) => {
+      element.style.width = "780px";
+    });
+    await selector.selectOption(selectedEntity);
+    await panel
+      .getByRole("button", { name: "Read definition", exact: true })
+      .click();
+    await expect(panel.locator(".native-entity-body")).toContainText(
+      "Context reads selected source units",
+    );
+    await panel.locator(".native-entity-body").scrollIntoViewIfNeeded();
+    await expect(figure.locator(".uml-viewport")).toHaveCSS(
+      "position",
+      "static",
+    );
+    const drawing = await figure.locator(".uml-viewport").boundingBox();
+    const inspector = await panel.boundingBox();
+    expect(drawing.y + drawing.height).toBeLessThanOrEqual(inspector.y + 1);
+    await expect(panel).toHaveCSS("border-left-width", "0px");
+  } finally {
+    await context.close();
+  }
+});
+
 for (const width of [1440, 1920]) {
   test(`desktop density keeps fitted sparse text compact and manual zoom available at ${width}`, async ({
     browser,
