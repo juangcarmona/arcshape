@@ -37,3 +37,10 @@ Qualification at the source above:
 Task 4.2 and spawned-process S/L targets remain open. No new performance claim,
 notation family, inferred C4 level, second graph, backend or provider dependency
 is introduced. Raw query and installed-package logs are adjacent.
+
+Integration: PR180 merged at `9b2f0cf7a24b27c6040b62505cda73cb3934482f`
+after all 14 applicable checks passed. Its tree equals the reviewed 076b8ef tree.
+The query source above is unchanged; the combined tree 90e7a332 repeats all 96 query
+checks and the installed-package smoke successfully. Adjacent logs now retain that
+replay. The resulting package contains 427 files / 5,152,558 unpacked bytes. Release
+automation explicitly skipped publication of the parent merge.

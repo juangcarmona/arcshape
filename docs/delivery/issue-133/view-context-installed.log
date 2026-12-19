@@ -8,6 +8,6 @@
 
  Test Files  1 passed (1)
       Tests  1 passed (1)
-   Start at  09:14:39
-   Duration  97.94s (transform 122ms, setup 0ms, import 181ms, tests 97.39s, environment 0ms)
+   Start at  09:46:32
+   Duration  89.75s (transform 437ms, setup 0ms, import 471ms, tests 89.01s, environment 0ms)
 
