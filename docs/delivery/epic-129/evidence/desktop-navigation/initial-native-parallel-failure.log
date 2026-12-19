@@ -1,0 +1,91 @@
+
+> test:e2e
+> playwright test e2e/diagram-entity-walkthrough.playwright.mjs --workers=1
+
+
+Running 10 tests using 1 worker
+
+(node:27514) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1440 (14.9s)
+(node:28590) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   2 e2e/diagram-entity-walkthrough.playwright.mjs:183:3 › navigate declared C4 levels and perspectives at 1440 (4.9s)
+  ✓   3 e2e/diagram-entity-walkthrough.playwright.mjs:364:3 › shows an unpublished C4 parent without broadening the view at 1440 (672ms)
+  ✘   4 e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1920 (6.5s)
+(node:29233) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   5 e2e/diagram-entity-walkthrough.playwright.mjs:183:3 › navigate declared C4 levels and perspectives at 1920 (5.4s)
+  ✓   6 e2e/diagram-entity-walkthrough.playwright.mjs:364:3 › shows an unpublished C4 parent without broadening the view at 1920 (591ms)
+  ✓   7 e2e/diagram-entity-walkthrough.playwright.mjs:428:3 › inspecting map nodes preserves the neighborhood until explicitly reanchored at 1440 (2.8s)
+  ✓   8 e2e/diagram-entity-walkthrough.playwright.mjs:428:3 › inspecting map nodes preserves the neighborhood until explicitly reanchored at 1920 (3.0s)
+  ✓   9 e2e/diagram-entity-walkthrough.playwright.mjs:597:1 › clearing filters reveals the inspected artifact as the new anchor (481ms)
+  ✓  10 e2e/diagram-entity-walkthrough.playwright.mjs:619:1 › shows authored relationships by default and opens a declared view explicitly (1.1s)
+
+
+  1) e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1440 
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByRole('region', { name: 'Diagram entity inspector' }).getByRole('combobox')
+    Expected: "provider"
+    Received: ""
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toHaveValue" getByRole('region', { name: 'Diagram entity inspector' }).getByRole('combobox') with timeout 10000ms
+      - waiting for getByRole('region', { name: 'Diagram entity inspector' }).getByRole('combobox')
+        23 × locator resolved to <select>…</select>
+           - unexpected value ""
+
+
+      141 |       await selector.selectOption("");
+      142 |       await page.goBack();
+    > 143 |       await expect(selector).toHaveValue("provider");
+          |                              ^
+      144 |       await page.goForward();
+      145 |       await expect(selector).toHaveValue("");
+      146 |       expect(errors).toEqual([]);
+        at /home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/e2e/diagram-entity-walkthrough.playwright.mjs:143:30
+
+    Error Context: test-results/diagram-entity-walkthrough-bde5e--container-bindings-at-1440/error-context.md
+
+    Error Context: test-results/diagram-entity-walkthrough-bde5e--container-bindings-at-1440/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/diagram-entity-walkthrough-bde5e--container-bindings-at-1440/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/diagram-entity-walkthrough-bde5e--container-bindings-at-1440/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1920 
+
+    Error: apiRequestContext._wrapApiCall: ENOENT: no such file or directory, copyfile '/home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/test-results/.playwright-artifacts-1/traces/ab0789f2171ad3c517a6-9dd382872d0452dc606a-recording5.network' -> '/home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/test-results/.playwright-artifacts-1/traces/ab0789f2171ad3c517a6-9dd382872d0452dc606a-recording5-pwnetcopy-1.network'
+
+      178 |       await expect(selector).toHaveValue("cli");
+      179 |     } finally {
+    > 180 |       await context.close();
+          |                     ^
+      181 |     }
+      182 |   });
+      183 |   test(`navigate declared C4 levels and perspectives at ${viewport.width}`, async ({
+        at /home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/e2e/diagram-entity-walkthrough.playwright.mjs:180:21
+
+    Error: browserContext._wrapApiCall: ENOENT: no such file or directory, open '/home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/test-results/.playwright-artifacts-1/traces/ab0789f2171ad3c517a6-9dd382872d0452dc606a-recording4.trace'
+
+    Error: browserContext._wrapApiCall: ENOENT: no such file or directory, copyfile '/home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/test-results/.playwright-artifacts-1/traces/ab0789f2171ad3c517a6-9dd382872d0452dc606a-recording4.network' -> '/home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/test-results/.playwright-artifacts-1/traces/ab0789f2171ad3c517a6-9dd382872d0452dc606a-recording6.network'
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/diagram-entity-walkthrough-03c9a--container-bindings-at-1920/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/diagram-entity-walkthrough-03c9a--container-bindings-at-1920/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1440 
+    e2e/diagram-entity-walkthrough.playwright.mjs:50:3 › walk through real container bindings at 1920 
+  8 passed (45.7s)

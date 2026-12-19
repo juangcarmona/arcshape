@@ -14,6 +14,6 @@ skill, interactive-output, or publication-output budgets.
 
 The first formal Component view adds separate projection, notation, layout,
 rendering and interaction modules while retaining the legacy preview bridge.
-With the shared semantic palette, its measured tarball contains 427 files and 5,110,224 unpacked bytes. The finite
+With the shared palette and desktop navigation, its measured tarball contains 427 files and 5,119,563 unpacked bytes. The finite
 file allowance grows from 420 to 440 for those responsibilities; the 5 MiB size
 limit and the public export and required-asset checks stay in force.

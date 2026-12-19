@@ -1,0 +1,24 @@
+⧗   --- input ---
+fix(reader): clarify view actions and source navigation
+
+Associate catalog actions with their view titles and remove decorative arrows
+from document link names. Verify declared scopes and direct catalog actions.
+
+Refs #140, #142, #175
+✔   found 0 problems, 0 warnings
+⧗   --- input ---
+feat(reader): browse canonical views alongside documentation and Explorer
+
+Reuse published view metadata and source identities for a desktop catalog.
+Record the remaining orthogonal-view and evidence contract decisions.
+
+Refs #129, #140, #174, #175, #176, #179
+✔   found 0 problems, 0 warnings
+⧗   --- input ---
+feat(reader): simplify arc42 navigation and contextual reading
+
+Use a real section tree and native appearance control. Retain source context,
+keyboard focus and canonical knowledge while reducing repeated inspector text.
+
+Refs #129, #140, #142, #175
+✔   found 0 problems, 0 warnings

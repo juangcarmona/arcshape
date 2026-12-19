@@ -132,3 +132,24 @@ keep their neutral core and notation while a separate underlay provides emphasis
 Palette changes participate in the renderer fingerprint without changing the
 graph scope. The infrastructure mapping documents presentation policy; this
 Component pilot does not introduce a Deployment diagram.
+
+### Navigate the architecture
+
+**Documentation** is the arc42 entry, with a collapsible section tree and the
+same documents, embedded figures and source definitions. Expanding a section
+is independent of navigating to it. Direct source links reveal their section
+and folder ancestors. The appearance selector uses the browser's native control;
+keyboard help also exposes the generated revision.
+
+**Views** catalogs the published architecture-view artifacts by their declared
+purpose, perspective, scope and optional C4 level. A supported UML Component
+entry can open its existing diagram origin; other entries open their current
+view documentation. Read definition and Explore reuse the same canonical IDs.
+Cataloging a view does not add a renderer or load every source body.
+
+**Explorer** remains the semantic relationship workspace. Diagram notation,
+software depth, document organization and the knowledge graph keep their distinct
+roles. The current schema's further orthogonal-dimension and observed-evidence
+work is documented in the [model review](delivery/epic-129/architecture-description-and-navigation-review.md).
+Desktop navigation is the current owner priority. The first-vertical review and
+release hold remain in force.

@@ -1,0 +1,270 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "sourceRevision": "cb35292f2287e1df741690ef4a8f58e2bc46aeee",
+  "baseRevision": "39adad8ffdef0abb327b4e4fb16aa4cec9a704fe",
+  "status": "qualified-local-desktop-preview-awaiting-current-hosted-ci-and-owner-review",
+  "preview": {
+    "documentation": "http://192.168.0.3:8865/index.html#/section/05",
+    "views": "http://192.168.0.3:8865/index.html#/views",
+    "requires": "LAN or VPN"
+  },
+  "environment": {
+    "node": "22.22.1",
+    "platform": "Linux x64",
+    "playwright": "1.64.1",
+    "browserSandbox": "GITHUB_ACTIONS=true for this host site build",
+    "testOutputs": "Final replay uses unique output directories and line reporter; no shared trace folder.",
+    "browsers": {
+      "chromium": "156.0.8078.4",
+      "firefox": "157.0"
+    }
+  },
+  "publicationModes": {
+    "uml-site": {
+      "graphSchema": "arcshape/graph-v1",
+      "compilerVersion": "a03-4",
+      "contractVersion": "arcshape/v1",
+      "graphScopeFingerprint": "ac5adb3cffa233957ff05634b54b384023c81d60fcad49c83869aecf0762ea36",
+      "graphInventoryFingerprint": "1634ff07db22d93bff3e8629e611909ee7374af19a1b49bd6ccca47fdfe3263e",
+      "sourceRevision": "cb35292f2287e1df741690ef4a8f58e2bc46aeee",
+      "rendererVersion": "sha256:e92dad5263f928e2208bb3d60e04e38cf3ac501f2fefe6cf3e2c7cd69637a065"
+    },
+    "site": {
+      "graphSchema": "arcshape/graph-v1",
+      "compilerVersion": "a03-4",
+      "contractVersion": "arcshape/v1",
+      "graphScopeFingerprint": "ac5adb3cffa233957ff05634b54b384023c81d60fcad49c83869aecf0762ea36",
+      "graphInventoryFingerprint": "1634ff07db22d93bff3e8629e611909ee7374af19a1b49bd6ccca47fdfe3263e",
+      "sourceRevision": "cb35292f2287e1df741690ef4a8f58e2bc46aeee",
+      "rendererVersion": "sha256:1bee1f8fdf8a743a5b2c7e49aba0d01778a846086e1c62d77c7ccb68e2a4c835"
+    }
+  },
+  "canonicalAndRegistryByteDiff": "",
+  "inventoryNote": "Consumer guidance, proposed overlays, delivery specs and the model-gap record changed. Inventory is expected to change; canonical graph scope and identities do not.",
+  "checks": {
+    "formalChromium": {
+      "passed": 11
+    },
+    "formalFirefox": {
+      "passed": 10,
+      "skipped": 1,
+      "reason": "trusted-touch uses Chromium-only CDP"
+    },
+    "nativeC4Chromium": {
+      "passed": 10
+    },
+    "nativeC4Firefox": {
+      "passed": 10
+    },
+    "focusedPublicationAndLegacyTheme": {
+      "passed": 4,
+      "skipped": 42
+    },
+    "initialFocusedUnit": {
+      "passed": 36,
+      "scope": "earlier navigation implementation; later catalog lives in shell and is covered by final browser/publication tests"
+    },
+    "legacyDesktopHistoryRepeats": {
+      "passed": 6,
+      "scope": "three repeats at each desktop size after initial isolated full replay"
+    },
+    "showcase": {
+      "passed": 2
+    },
+    "staticChecks": [
+      "format",
+      "lint",
+      "typecheck",
+      "build",
+      "architecture-artifact-schemas"
+    ],
+    "openspec": "strict valid",
+    "productOverlay": {
+      "status": "proposed",
+      "errors": 0,
+      "warnings": 0
+    },
+    "citations": {
+      "current": 699,
+      "stale": 0,
+      "tampered": 0,
+      "unresolved": 0
+    },
+    "package": {
+      "files": 427,
+      "unpackedBytes": 5119563,
+      "limits": {
+        "files": 440,
+        "unpackedBytes": 5242880
+      }
+    },
+    "hostedCI": "Pending the updated PR head; older39adad8 checks are separate."
+  },
+  "independentReview": {
+    "reviewer": "Sol",
+    "revision": "cb35292f2287e1df741690ef4a8f58e2bc46aeee",
+    "verdict": "approved for desktop first-vertical owner preview"
+  },
+  "initialAttemptNotes": [
+    "Two parallel Playwright invocations shared the default trace folder and produced ENOENT output failures; final runs isolate output directories.",
+    "An initial parallel legacy run also reported a provider Back-selection mismatch. Final isolated full runs and six targeted desktop repeats passed; no production fix or established root cause is claimed.",
+    "An earlier superseded candidate had decorative arrows in accessible document-link names; actual browser probe reproduced it and the arrows were removed."
+  ],
+  "remaining": [
+    "Owner task2.4 before another diagram family.",
+    "Current contract still binds c4-level to static; environment and observed/proposed semantics need the reviewed follow-up.",
+    "Current lifecycle is not as-designed/as-observed/to-be.",
+    "Full Archify retirement and accepted product baseline approval remain open.",
+    "No version, tag or release."
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 5186,
+      "sha256": "85b76a32c1d79ba4a90ed7dec79bd4abb8f084d0df419669cec5aecf5577883a"
+    },
+    {
+      "path": "build.log",
+      "bytes": 16,
+      "sha256": "8fe4571ad4e1c8d99b7bc7e6576a20f57e5d161cc24c4d631421068c0431e2c1"
+    },
+    {
+      "path": "citations.json",
+      "bytes": 226976,
+      "sha256": "c4e32e4615cd704bc02bf766a716eabc302a0030229d9cdd6b712326cce3c5b4"
+    },
+    {
+      "path": "commitlint.log",
+      "bytes": 911,
+      "sha256": "b3a6bd2b0c96cce1e7cdd478d5a0431c7363079bbf9830372c5359af91abaa77"
+    },
+    {
+      "path": "desktop-catalog-dark.png",
+      "bytes": 116438,
+      "sha256": "2f2aebfe925a314d3d9ea75595059e96630ca28840293d98bd1a1c0ea5255c6b"
+    },
+    {
+      "path": "desktop-catalog-light.png",
+      "bytes": 120900,
+      "sha256": "5192cf8e4a2b8421798b12e0f4f868ffdfb27d25c8c2d462c066f0c5a72f5ba5"
+    },
+    {
+      "path": "formal-chromium-1440-observations.json",
+      "bytes": 2246,
+      "sha256": "2fae9c9fea1a4e516f66ea446b57332e5fc26817c218b0a973ee62297ce77dce"
+    },
+    {
+      "path": "formal-chromium-1920-combined.png",
+      "bytes": 259785,
+      "sha256": "ffab25376874c21c2c42b8ebe097d06cddf7c03b2aff153ece9be85255b80dd1"
+    },
+    {
+      "path": "formal-chromium.log",
+      "bytes": 1813,
+      "sha256": "d8ead2102025760836ae3a33ed05317004e0d8b27b85750e2224cb6c867f5a85"
+    },
+    {
+      "path": "formal-firefox-1920-dark.png",
+      "bytes": 375001,
+      "sha256": "ef9c1faa4a631c3233a19537e89d20fdc1aca4ccb041f4ae8a51fef014e8d4d6"
+    },
+    {
+      "path": "formal-firefox-1920-observations.json",
+      "bytes": 2047,
+      "sha256": "a62d60d81c275108998497867c8c6462e68e837bd93444df1ab930fe8dc615d5"
+    },
+    {
+      "path": "formal-firefox.log",
+      "bytes": 1961,
+      "sha256": "62cece4647ece2f76390474816acff63fabdb6d69663c03d25836e7f815b6855"
+    },
+    {
+      "path": "format.log",
+      "bytes": 290,
+      "sha256": "c8915d3f4623d01f8175f542a978ae386b8ecd1706f286aaea5710bdd14d209a"
+    },
+    {
+      "path": "initial-firefox-output-collision.log",
+      "bytes": 4644,
+      "sha256": "100bb0cf9c47763a1342898fe3659ec64f29043b657a406c41e59f87f37d5573"
+    },
+    {
+      "path": "initial-focused-unit.log",
+      "bytes": 417,
+      "sha256": "3f2453e0f1747d7d39a176c68350214b65578f1d56607bc835b743e8b69b1642"
+    },
+    {
+      "path": "initial-native-parallel-failure.log",
+      "bytes": 6697,
+      "sha256": "f318ecc91dd58cc7d15f5370fca6ca7dc64d65ae5feb654548518f542b11013e"
+    },
+    {
+      "path": "lint.log",
+      "bytes": 92,
+      "sha256": "ce9348c21c49ae8b4dc1e1e5a81ac0d268be95a9583e08eb287ba972f0aa8a1f"
+    },
+    {
+      "path": "native-chromium.log",
+      "bytes": 1653,
+      "sha256": "f430857545ecd3c12ffdf131fd43187f723eb89b5ab58397242d94c51616c384"
+    },
+    {
+      "path": "native-firefox.log",
+      "bytes": 1810,
+      "sha256": "66e96d2b131b0c5a86a35ca2fb43bf7ebba48f911819debaf48c98116a4dbec1"
+    },
+    {
+      "path": "native-history-repeats.log",
+      "bytes": 1408,
+      "sha256": "eeeb7b6c34f2adbc0e058fd2cf0245e68149b52e38072e82d74c1346eec08cb5"
+    },
+    {
+      "path": "navigation-chromium-1440-collapsed.png",
+      "bytes": 192813,
+      "sha256": "8e1f4139e233b75b3e6558efc32e44e49d4ecefda1698e84ede60d08f48892d5"
+    },
+    {
+      "path": "navigation-chromium-1440-focused.png",
+      "bytes": 153677,
+      "sha256": "a0b45d0af48b43e98dc1b9a3ddf9f0fef1a1673fc5234cd43e3189a0cdcc0aa5"
+    },
+    {
+      "path": "navigation-chromium-1440-reading.png",
+      "bytes": 251234,
+      "sha256": "8b84cf9fef54c7ab5708339f17fa12f558bc601582adca5081612123df4522ed"
+    },
+    {
+      "path": "openspec.log",
+      "bytes": 43,
+      "sha256": "c9fb253c7b334261191a6dca25dd608ade1b32f3143168ce38d234672a052e20"
+    },
+    {
+      "path": "product-overlay.json",
+      "bytes": 160,
+      "sha256": "100c7e10a69834ad7b8b7c443535197b7cdc9b98843240e91614af5f1335a121"
+    },
+    {
+      "path": "publication-regressions.log",
+      "bytes": 948,
+      "sha256": "54c9f572a412f17f1e11eb8699cf0918bacea196b49e346b01c201a474d7cb83"
+    },
+    {
+      "path": "schema.log",
+      "bytes": 119,
+      "sha256": "3ea60721a38c563c8076de9adb1fac2561daa6eb018ed3a6d40a03e4e686f1b8"
+    },
+    {
+      "path": "showcase.log",
+      "bytes": 631,
+      "sha256": "9ce97f40b7883cc66ea174a99a3ecd6256bc216a619d5e857907c793dddb1c2b"
+    },
+    {
+      "path": "types.log",
+      "bytes": 29,
+      "sha256": "8fa1cf5506304e8abac55868e7f1a136c9b1dde57a3981a382da4c21ea129a6f"
+    }
+  ]
+}

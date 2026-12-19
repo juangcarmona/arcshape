@@ -50,9 +50,15 @@ are not green results. Task 2.4 remains the only uncompleted human checkpoint.
 
 ## 5. Owner navigation and reading refinement
 
-- [ ] 5.1 Simplify the header into Documentation / Views / Explorer and the section tree with native appearance selection, truthful independent disclosures, current-route highlighting and deep-link/source-return ancestor reveal; keep compact and coarse-pointer navigation usable.
-- [ ] 5.2 Remove duplicate inspector titles, progressively disclose responsibility and compact diagram controls while retaining accessible canonical identity, purpose/scope, semantic colours, camera and selected-only definition loading.
-- [ ] 5.3 Exercise desktop/narrow keyboard, help focus/return, theme/selection/history, collapsed/mobile navigation and existing source/C4 journeys; capture the real section05 composition, independently review and retain source-bound evidence before another family. No release.
+- [x] 5.1 Simplify the header into Documentation / Views / Explorer and the section tree with native appearance selection, truthful independent disclosures, current-route highlighting and deep-link/source-return ancestor reveal; keep compact and coarse-pointer navigation usable.
+- [x] 5.2 Remove duplicate inspector titles, progressively disclose responsibility and compact diagram controls while retaining accessible canonical identity, purpose/scope, semantic colours, camera and selected-only definition loading.
+- [x] 5.3 Exercise desktop/narrow keyboard, help focus/return, theme/selection/history, collapsed/mobile navigation and existing source/C4 journeys; capture the real section05 composition, independently review and retain source-bound evidence before another family. No release.
 
-- [ ] 5.4 Add the independent catalog of existing published views using canonical metadata/routes, without body preloads, unsupported notation promises or model changes; qualify Documentation/Views/Explorer identity, theme and return navigation on desktop.
-- [ ] 5.5 Record the ISO42010/C4 responsibility and model-gap assessment, refine affected issue ownership/DoR and preserve explicit contract and before-family-expansion review for remaining dimensions and observed evidence.
+- [x] 5.4 Add the independent catalog of existing published views using canonical metadata/routes, without body preloads, unsupported notation promises or model changes; qualify Documentation/Views/Explorer identity, theme and return navigation on desktop.
+- [x] 5.5 Record the ISO42010/C4 responsibility and model-gap assessment, refine affected issue ownership/DoR and preserve explicit contract and before-family-expansion review for remaining dimensions and observed evidence.
+
+Desktop navigation qualification is recorded at source `cb35292` in
+`docs/delivery/epic-129/evidence/desktop-navigation/README.md`. The related issue
+refinement separates remaining contract/evidence design from the implemented
+three-mode reader. Task 2.4 remains open before another family; current hosted CI
+and owner acceptance remain separate from this local qualification.

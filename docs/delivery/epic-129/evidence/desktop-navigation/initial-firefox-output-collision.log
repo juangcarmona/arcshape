@@ -1,0 +1,53 @@
+
+> test:e2e
+> playwright test e2e/arc42-combined-reading.playwright.mjs --workers=1 --browser=firefox
+
+
+Running 11 tests using 1 worker
+
+(node:26337) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [firefox] › e2e/arc42-combined-reading.playwright.mjs:158:3 › read Archify-free section 05 with its UML diagram at 1440 (8.0s)
+  ✓   2 [firefox] › e2e/arc42-combined-reading.playwright.mjs:158:3 › read Archify-free section 05 with its UML diagram at 1920 (6.8s)
+  ✓   3 [firefox] › e2e/arc42-combined-reading.playwright.mjs:375:1 › definition failure can retry without replacing another selected entity (1.7s)
+  ✓   4 [firefox] › e2e/arc42-combined-reading.playwright.mjs:425:1 › narrow mixed reading retains diagram, definition and focus controls (2.6s)
+  ✓   5 [firefox] › e2e/arc42-combined-reading.playwright.mjs:506:1 › script-free publication retains readable Component notation (1.1s)
+  -   6 [firefox] › e2e/arc42-combined-reading.playwright.mjs:538:1 › touch scrolls the document until deliberate diagram zoom
+  ✓   7 [firefox] › e2e/arc42-combined-reading.playwright.mjs:646:1 › semantic colours survive selection, hover, camera and knowledge navigation (5.4s)
+  ✓   8 [firefox] › e2e/arc42-combined-reading.playwright.mjs:768:1 › forced colours retain notation, type labels and a visible selection outline (907ms)
+  ✓   9 [firefox] › e2e/arc42-combined-reading.playwright.mjs:793:3 › compact reader navigation retains source and keyboard context at 1440 (3.8s)
+  ✘  10 [firefox] › e2e/arc42-combined-reading.playwright.mjs:793:3 › compact reader navigation retains source and keyboard context at 390 (3.4s)
+(node:28720) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  11 [firefox] › e2e/arc42-combined-reading.playwright.mjs:997:1 › Documentation, Views and Explorer navigate the same canonical architecture on desktop (4.4s)
+
+
+  1) [firefox] › e2e/arc42-combined-reading.playwright.mjs:793:3 › compact reader navigation retains source and keyboard context at 390 
+
+    Error: apiRequestContext._wrapApiCall: ENOENT: no such file or directory, copyfile '/home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/test-results/.playwright-artifacts-0/traces/7666fff7b166f09e847f-7be5620ced4dcff4cec9-recording17.network' -> '/home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/test-results/.playwright-artifacts-0/traces/7666fff7b166f09e847f-7be5620ced4dcff4cec9-recording17-pwnetcopy-1.network'
+
+      990 |       expect(overflow).toBe(false);
+      991 |     } finally {
+    > 992 |       await context.close();
+          |                     ^
+      993 |     }
+      994 |   });
+      995 | }
+        at /home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/e2e/arc42-combined-reading.playwright.mjs:992:21
+
+    Error: browserContext._wrapApiCall: ENOENT: no such file or directory, open '/home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/test-results/.playwright-artifacts-0/traces/7666fff7b166f09e847f-7be5620ced4dcff4cec9-recording16.trace'
+
+    Error: browserContext._wrapApiCall: ENOENT: no such file or directory, copyfile '/home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/test-results/.playwright-artifacts-0/traces/7666fff7b166f09e847f-7be5620ced4dcff4cec9-recording16.network' -> '/home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/test-results/.playwright-artifacts-0/traces/7666fff7b166f09e847f-7be5620ced4dcff4cec9-recording18.network'
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/arc42-combined-reading.pla-9b363-and-keyboard-context-at-390-firefox/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/arc42-combined-reading.pla-9b363-and-keyboard-context-at-390-firefox/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [firefox] › e2e/arc42-combined-reading.playwright.mjs:793:3 › compact reader navigation retains source and keyboard context at 390 
+  1 skipped
+  9 passed (42.1s)

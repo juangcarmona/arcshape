@@ -1,0 +1,14 @@
+
+> test:e2e
+> playwright test e2e/death-star-showcase.playwright.mjs --workers=1 --output=/tmp/arcshape-navigation-showcase-results --reporter=line
+
+
+Running 2 tests using 1 worker
+
+(node:34061) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/2] e2e/death-star-showcase.playwright.mjs:205:1 › bilingual reader builds, links sources, and works at root and subpath
+[2/2] e2e/death-star-showcase.playwright.mjs:316:1 › Archify artifact preserves accessible identity and revision provenance at both bases
+  2 passed (1.6m)
