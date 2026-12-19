@@ -402,7 +402,7 @@ export const nativeReaderStyle =
 .native-workspace-context summary { cursor:pointer; }
 .native-workspace-context p { margin:.4rem 0; }
 .native-inspector > label { display:block; }
-.native-inspector > label select { width:100%; max-width:100%; min-width:0; min-height:32px; border-color:transparent; background:transparent; color:var(--ink,var(--text)); font-size:1rem; font-weight:650; padding:.25rem .35rem; }
+.native-inspector > label select { width:100%; max-width:100%; min-width:0; min-height:32px; border-color:transparent; background:transparent; color:var(--ink,var(--text)); font-size:.875rem; font-weight:650; padding:.25rem .35rem; }
 .native-inspector > label select:hover { border-color:var(--line-strong); }
 .native-inspector > label select option { background:var(--raise); color:var(--text); }
 .native-inspector .native-entity-kind { margin:.2rem 0 .45rem; font-size:.78rem; }
@@ -419,7 +419,7 @@ export const nativeReaderStyle =
 .native-workspace:not(:modal) .uml-viewport { background:var(--panel,#fff); }
 .uml-diagram .native-inspector select { min-width:0; width:100%; max-width:100%; }
 .uml-controls { display:flex; flex-wrap:wrap; gap:.3rem; justify-content:flex-end; }
-.uml-canvas { display:block; width:100%; height:clamp(280px,38vw,540px); }
+.uml-canvas { display:block; width:min(100%,var(--uml-natural-width,100%)); height:auto; }
 .uml-node,.native-entity-kind { color:var(--semantic-color); }
 .uml-canvas .uml-shape,.uml-canvas .uml-icon rect { fill:color-mix(in srgb,var(--semantic-color) 6%,var(--panel,#fff)); stroke:var(--semantic-color); stroke-width:1.6; }
 .uml-canvas .uml-label { fill:var(--text,currentColor); font:14px system-ui,sans-serif; }
@@ -440,7 +440,14 @@ export const nativeReaderStyle =
 .uml-canvas:has([data-uml-element]) { touch-action:pan-y pinch-zoom; }
 .uml-canvas[data-zoomed],.native-workspace:modal .uml-canvas { touch-action:none; }
 .uml-legend { font-size:.8rem; margin:.25rem .5rem; }
-.native-workspace:modal .uml-canvas { height:min(72vh,900px); }
+.uml-diagram .native-workspace:modal { width:min(calc(var(--uml-natural-width) + 25rem),96vw); height:auto; max-height:94vh; }
+.uml-diagram .native-workspace:modal .uml-canvas { height:auto; max-height:calc(94vh - 8rem); }
+@container (min-width:760px) {
+  .uml-diagram .native-workspace-body { grid-template-columns:minmax(0,calc(var(--uml-natural-width) + 1rem)) minmax(17rem,1fr); }
+}
+@media (min-width:900px) {
+  .uml-diagram .native-workspace:modal .native-workspace-body { grid-template-columns:minmax(0,calc(var(--uml-natural-width) + 1rem)) minmax(17rem,1fr); }
+}
 .legacy-diagram img,.legacy-static-preview img { display:block; max-width:100%; height:auto; }
 `;
 

@@ -62,3 +62,9 @@ Desktop navigation qualification is recorded at source `cb35292` in
 refinement separates remaining contract/evidence design from the implemented
 three-mode reader. Task 2.4 remains open before another family; current hosted CI
 and owner acceptance remain separate from this local qualification.
+
+## 6. Owner desktop density and typography refinement
+
+- [ ] 6.1 Use desktop width and compact responsive catalog/section grids; reduce avoidable header, sidebar and document gutters without hiding names or changing canonical knowledge.
+- [ ] 6.2 Keep normal/automatic-fit box text readable and compact; coordinate Explorer geometry/typography and cap auto enlargement while preserving deliberate zoom, naturally size the Component SVG and focused workspace without changing its layout or bindings.
+- [ ] 6.3 Verify actual screen typography, glyph/label bounds, Fit/manual zoom, selection/history/source return and current navigation; retain measured before/after desktop captures and independent review. No release or another family.

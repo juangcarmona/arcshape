@@ -144,6 +144,7 @@ async function checkNotationGeometry(figure) {
     expect(label.insideComponent, label.id).toBe(true);
     expect(label.iconOverlap, label.id).toBe(false);
     expect(label.fontPixels, label.id).toBeGreaterThanOrEqual(12);
+    expect(label.fontPixels, label.id).toBeLessThanOrEqual(16);
   }
   expect(result.providedDistance).toBeCloseTo(result.radius, 1);
   expect(result.usageDistance).toBeCloseTo(result.radius, 1);
@@ -1141,3 +1142,70 @@ test("Documentation, Views and Explorer navigate the same canonical architecture
     await context.close();
   }
 });
+
+for (const width of [1440, 1920]) {
+  test(`desktop density keeps fitted sparse text compact and manual zoom available at ${width}`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width, height: 1000 },
+    });
+    const page = await context.newPage();
+    try {
+      await page.goto(`${base}#/views?a=light`);
+      await expect(page.locator(".views-card")).toHaveCount(5);
+      const catalog = await page.locator(".views-list").evaluate((list) => ({
+        width: list.getBoundingClientRect().width,
+        available: document.querySelector("#main").clientWidth,
+        columns: getComputedStyle(list).gridTemplateColumns.split(" ").length,
+      }));
+      expect(catalog.width).toBeGreaterThan(catalog.available * 0.9);
+      expect(catalog.columns).toBeGreaterThanOrEqual(2);
+      await page.goto(
+        `${base}#/artifact/arcshape%3AVIEW-CLI-CONTAINERS?view=arcshape%3AVIEW-CLI-CONTAINERS&a=light`,
+      );
+      await expect(page.locator(".explorer-node")).toHaveCount(2);
+      const fonts = () =>
+        page
+          .locator(".explorer-node text")
+          .evaluateAll((labels) =>
+            labels.map(
+              (label) =>
+                parseFloat(getComputedStyle(label).fontSize) *
+                Math.hypot(label.getScreenCTM().a, label.getScreenCTM().b),
+            ),
+          );
+      let sizes = await fonts();
+      expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
+      expect(Math.max(...sizes)).toBeLessThanOrEqual(16);
+      await page
+        .getByRole("button", { name: "Fit visible graph", exact: true })
+        .click();
+      sizes = await fonts();
+      expect(Math.max(...sizes)).toBeLessThanOrEqual(16);
+      const member = page.locator(
+        '.explorer-node[data-id="arcshape:BLK-CLI-APPLICATION"]',
+      );
+      await member.focus();
+      await member.press("Enter");
+      await expect(page.locator(".explorer-detail .detail-id")).toHaveText(
+        "arcshape:BLK-CLI-APPLICATION",
+      );
+      await page
+        .getByRole("button", { name: "Fit selection", exact: true })
+        .click();
+      sizes = await fonts();
+      expect(Math.max(...sizes)).toBeLessThanOrEqual(16);
+      const normal = Math.max(...sizes);
+      await page.getByRole("button", { name: "Zoom in", exact: true }).click();
+      expect(Math.max(...(await fonts()))).toBeGreaterThan(normal * 1.2);
+      await page
+        .getByRole("button", { name: "Fit visible graph", exact: true })
+        .click();
+      expect(Math.max(...(await fonts()))).toBeLessThanOrEqual(16);
+      await expect(page.locator(".explorer-node")).toHaveCount(2);
+    } finally {
+      await context.close();
+    }
+  });
+}

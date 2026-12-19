@@ -96,3 +96,21 @@ separate roles. The full assessment and delivery order are in
 The existing static-only c4-level constraint, view-environment dimension and
 observed/proposed evidence semantics require explicit subsequent contract review;
 do not infer those meanings from a lifecycle label or silently extend the schema.
+
+### Owner desktop density and typography refinement
+
+The owner found excessive empty margins and oversized text in the actual desktop
+tour. Baseline measurements at1600x1000 show a1024px one-column catalog,35.4px
+text in a two-node fitted graph and23.4px labels in the focused Component view.
+Use the available desktop width for compact catalog/section grids and reduce
+avoidable gutters. Coordinate Explorer text metrics and glyph sizing:14px
+logical titles and12px metadata, with automatic fit capped at1.1 screen scale.
+Preserve the existing readable default floor and deliberate manual zoom.
+
+The Component drawing keeps its existing normalized geometry and14px labels.
+Publish its natural size as presentation variables, use a naturally sized SVG
+and content-height focused dialog instead of expanding a small drawing to a
+near-fullscreen fixed height. Fit, pan, source return and semantic bindings keep
+their meanings. Do not invent content to fill sparse views or introduce another
+model/notation family. Qualify actual on-screen font sizes, bounds and before/after
+captures at the existing desktop sizes; keep the owner review checkpoint open.
