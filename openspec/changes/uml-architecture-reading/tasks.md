@@ -71,7 +71,9 @@ and owner acceptance remain separate from this local qualification.
 
 ## 7. Adversarial usability refinement and realistic example
 
-- [ ] 7.1 Review controls, live-canvas discovery and example semantics independently; record concrete findings and their disposition.
-- [ ] 7.2 Delimit the actual interactive canvas; group compact camera controls, retain manual zoom and source return, label/bound the inspector and disclose secondary Explorer controls with persistent state.
-- [ ] 7.3 Add the fictional online-store architecture as canonical arc42 Markdown, with services, broker, persistence, actors, contracts, runtime, proposed decision, quality target and explicit risk. Reuse identities across two Component views; no additional notation family.
-- [ ] 7.4 Verify desktop reading, interaction, catalog/scope/source navigation, static compatibility, display-option history and canonical example validity. Capture the realistic journey and independently review it before owner preview. Keep task 2.4 open; no release.
+- [x] 7.1 Review controls, live-canvas discovery and example semantics independently; record concrete findings and their disposition.
+- [x] 7.2 Delimit the actual interactive canvas; group compact camera controls, retain manual zoom and source return, label/bound the inspector and disclose secondary Explorer controls with persistent state.
+- [x] 7.3 Add the fictional online-store architecture as canonical arc42 Markdown, with services, broker, persistence, actors, contracts, runtime, proposed decision, quality target and explicit risk. Reuse identities across two Component views; no additional notation family.
+- [x] 7.4 Verify desktop reading, interaction, catalog/scope/source navigation, static compatibility, display-option history and canonical example validity. Capture the realistic journey and independently review it before owner preview. Keep task 2.4 open; no release.
+
+Usability/example qualification: `docs/delivery/epic-129/evidence/usability-store/README.md`. Production `b1a30c6`, final publication tests `ebe4280`. Owner task 2.4 remains open.
