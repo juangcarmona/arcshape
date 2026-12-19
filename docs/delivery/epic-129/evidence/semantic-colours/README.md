@@ -82,3 +82,7 @@ or complete WCAG conformance.
 
 Owner task 2.4 remains open before another family. No release, tag, version,
 approved product baseline change or complete Archify retirement is claimed.
+
+The captured source is retained on `codex/evidence-semantic-colours-31100aa`.
+Commit-message wrapping on the delivery branch changed commit identities only;
+the receipt records the identical source tree and its rewritten counterpart.

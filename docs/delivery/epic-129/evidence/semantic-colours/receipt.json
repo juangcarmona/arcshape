@@ -110,8 +110,8 @@
   "files": [
     {
       "path": "README.md",
-      "bytes": 4974,
-      "sha256": "cb7b9de2e003f1ed46e8da7efad3711f290b4a3903b881c1e4601932257ff090"
+      "bytes": 5209,
+      "sha256": "333b141c79a17c834988dca434a23f8e450e11cd1f6569cad21f4429e5468726"
     },
     {
       "path": "formal-chromium-1440-combined.png",
@@ -268,5 +268,12 @@
     "url": "http://192.168.0.3:8865/index.html#/section/05?a=light",
     "requires": "LAN or VPN access",
     "verified": "HTTP response contains source31100aa and both distinct infrastructure/quality tokens"
+  },
+  "sourceSnapshotRef": "refs/heads/codex/evidence-semantic-colours-31100aa",
+  "sourceTree": "cda65ed0a3abbcec93a5940c83cf7c54a874859d",
+  "metadataOnlyRewordedCounterpart": {
+    "revision": "4bdb633a1017c3121fc224e8625d4a88eec3505a",
+    "tree": "cda65ed0a3abbcec93a5940c83cf7c54a874859d",
+    "reason": "Wrap commit message body lines to the repository maximum; no source changes."
   }
 }
