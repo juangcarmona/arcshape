@@ -1,51 +1,50 @@
 ---
 title: Building block view
 arc42-section: '05'
-description: 'Illustrative online-store architecture: building block view.'
+description: How the shop separates interactive ordering, durable data and asynchronous notification.
 ---
 
 # 5. Building block view
 
-These drawings project the same canonical Markdown identities. They are static UML Component views of software responsibilities and contract dependencies, not runtime message-flow diagrams or deployment drawings. The services are independently deployable units; they are not labelled as components inside a single C4 container. Persistence blocks represent software stores, not physical UML nodes.
+The shop separates work that must succeed before recording an order from work
+that can retry afterwards. The catalog owns product information and prices;
+orders owns the accepted order and its outbox; notifications owns the request
+for customer email. The message broker decouples notification delivery from
+order acceptance.
 
-## Services and contracts
+## Record an order
 
-<!-- arcshape-view: VIEW-SHOP-COMPONENTS -->
+The storefront can browse products without creating an order. On submission,
+the order service validates current catalog prices and records a pending-payment
+order. It must not trust the browser's calculated total. A failed catalog read
+prevents acceptance; a temporarily unavailable notification service does not.
 
-Select a shape to inspect its responsibility, contracts and related knowledge. Read [the order API](./IF-ORDERS.md) for retry behavior and the [runtime scenario](../06-runtime-view/RUN-PLACE-ORDER.md) for chronological delivery.
+<!-- arcshape-view: VIEW-SHOP-CHECKOUT -->
 
-## Persistence ownership
+Select **Order service** to inspect its boundary, then **Order API v1** for the
+retry and conflict contract. The [runtime scenario](../06-runtime-view/RUN-PLACE-ORDER.md)
+explains the order of the calls and the transaction commit.
 
-<!-- arcshape-view: VIEW-SHOP-PERSISTENCE -->
+## Deliver the notification
 
-These services and stores reuse their identities from the first view. Their dependencies do not introduce new definitions. The [architecture map](./VIEW-SHOP-MAP.md) also includes the customer, email provider, runtime, proposal, quality target and risk.
+After the transaction commits, the outbox dispatcher retries event publication.
+The notification service consumes through a separate subscription contract.
+Publication, subscription and email delivery are independent failure points;
+none of them is silently treated as an exactly-once operation.
 
-## Canonical records
+<!-- arcshape-view: VIEW-SHOP-EVENTS -->
 
-- [Tienda web](./BLK-SHOP.md)
-- [Web storefront](./BLK-WEB.md)
-- [Catalog service](./BLK-CATALOG.md)
-- [Order service](./BLK-ORDERS.md)
-- [Notification service](./BLK-NOTIFICATIONS.md)
-- [Message broker](./BLK-BUS.md)
-- [Order database](./BLK-ORDER-DATA.md)
-- [Catalog database](./BLK-CATALOG-DATA.md)
-- [Storefront HTTPS](./IF-WEB.md)
-- [Catalog API v1](./IF-CATALOG.md)
-- [Order API v1](./IF-ORDERS.md)
-- [Event publication v1](./IF-PUBLISH.md)
-- [Order event subscription v1](./IF-CONSUME.md)
-- [Order persistence contract](./IF-ORDER-DATA.md)
-- [Catalog persistence contract](./IF-CATALOG-DATA.md)
-- [Customer opens storefront](./CONN-CUSTOMER-WEB.md)
-- [Storefront reads catalog](./CONN-WEB-CATALOG.md)
-- [Storefront creates order](./CONN-WEB-ORDERS.md)
-- [Orders validates prices](./CONN-ORDERS-CATALOG.md)
-- [Orders commits transaction](./CONN-ORDERS-DATA.md)
-- [Catalog reads product data](./CONN-CATALOG-DATA.md)
-- [Order dispatcher publishes event](./CONN-ORDERS-PUBLISH.md)
-- [Notifications subscribes to orders](./CONN-NOTIFICATIONS-CONSUME.md)
-- [Notifications requests email](./CONN-NOTIFICATIONS-EMAIL.md)
-- [Shop services and messaging contracts](./VIEW-SHOP-COMPONENTS.md)
-- [Shop data ownership and persistence contracts](./VIEW-SHOP-PERSISTENCE.md)
-- [Shop architecture map](./VIEW-SHOP-MAP.md)
+The arrows show which software depends on which contract. Event delivery runs
+from broker to consumer during runtime. The [risk of repeated email](../11-risks-and-technical-debt/RISK-DUPLICATE-EMAIL.md)
+explains the failure window that this small design leaves unresolved.
+
+## Follow a different concern
+
+- [Data ownership and persistence](./VIEW-SHOP-PERSISTENCE.md): which service owns each store and what commits atomically.
+- [Complete service contract view](./VIEW-SHOP-COMPONENTS.md): review all internal service dependencies together.
+- [Outbox decision](../09-architecture-decisions/ADR-SHOP-0001.md): proposed choice, alternatives and consequences.
+
+This is a fictional design. Payment processing, inventory allocation and shipping
+are outside scope. Physical deployment is not defined. The service and store
+identities remain the same across these views; selecting a shape opens its
+knowledge in place, with a source document available for deeper explanation.

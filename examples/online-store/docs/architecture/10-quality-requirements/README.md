@@ -8,6 +8,4 @@ description: 'Illustrative online-store architecture: quality requirements.'
 
 The retry scenario is a design target with explicit stimulus and response, not a measured result. Follow its canonical record to inspect the order component and the runtime scenario it concerns.
 
-## Canonical records
-
-- [Order retries preserve identity](./QSC-ORDER-RETRY.md)
+[Order retries preserve identity](./QSC-ORDER-RETRY.md) defines the stimulus, response and scenario needed to assess that target.

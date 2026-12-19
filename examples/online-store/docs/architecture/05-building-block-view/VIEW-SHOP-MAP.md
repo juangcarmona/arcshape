@@ -2,7 +2,9 @@
 id: VIEW-SHOP-MAP
 type: architecture-view
 title: Shop architecture map
-summary: Shop architecture map
+summary: >-
+  Inspect traceability between shop services, contracts, participants, runtime, decision, quality
+  target and risk.
 arc42-section: '05'
 status: current
 schema: arcshape/v1
@@ -47,4 +49,8 @@ view-profile:
 
 # Shop architecture map
 
-Navigate actors, components, contracts, usage records, runtime, proposal, quality and risk using their canonical identities.
+Use this knowledge map when asking what a change might affect. It includes contracts, participants and explanatory records as well as software blocks. Its node positions are navigation aids, not deployment locations or a C4 decomposition.
+
+For example, a change to the order retry contract should lead to the [order service](./BLK-ORDERS.md), [order API](./IF-ORDERS.md), [retry quality scenario](../10-quality-requirements/QSC-ORDER-RETRY.md) and [runtime](../06-runtime-view/RUN-PLACE-ORDER.md). Changing notification acknowledgement should instead prompt review of the [delivery risk](../11-risks-and-technical-debt/RISK-DUPLICATE-EMAIL.md).
+
+Start with a [focused order view](./VIEW-SHOP-CHECKOUT.md), [notification dependencies](./VIEW-SHOP-EVENTS.md) or [persistence ownership](./VIEW-SHOP-PERSISTENCE.md) when explaining the architecture itself. The map complements those views; its full collection of records is not a substitute for their purpose or grouping.

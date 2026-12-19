@@ -2,7 +2,7 @@
 id: CONN-ORDERS-PUBLISH
 type: connection
 title: Order dispatcher publishes event
-summary: Order dispatcher publishes event
+summary: Moves committed outbox intent to the broker while leaving room for uncertain acceptance and retries.
 arc42-section: '05'
 status: current
 schema: arcshape/v1
@@ -16,4 +16,8 @@ interaction: Asynchronous broker publication from the outbox; durable publisher 
 
 # Order dispatcher publishes event
 
-Asynchronous broker publication from the outbox; durable publisher confirmation and retries.
+Publication follows the [order transaction](IF-ORDER-DATA.md). The static usage
+points toward the broker; it does not make publication synchronous with the
+customer response. Broker failure leaves work pending. Losing a durable
+confirmation can repeat an already accepted event, as allowed by
+[publication v1](IF-PUBLISH.md). Neither case should create another order.

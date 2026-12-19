@@ -34,9 +34,9 @@ const diagram = {
     },
   },
 };
-function reader(hash, readerApi) {
+function reader(hash, readerApi, fixture = diagram) {
   const dom = new JSDOM(
-    `<main id="main"><div id="content">${nativeFigure(diagram, true)}</div></main>`,
+    `<main id="main"><div id="content">${nativeFigure(fixture, true)}</div></main>`,
     {
       url: `https://example.test/index.html${hash}`,
       runScripts: "outside-only",
@@ -55,6 +55,97 @@ function reader(hash, readerApi) {
   return dom;
 }
 describe("diagram inspector navigation", () => {
+  it.each([
+    [
+      "interface",
+      "interface-contract",
+      "Contract",
+      "Retry the same request key without creating another order.",
+    ],
+    [
+      "connection",
+      "interaction",
+      "Interaction",
+      "Send the order request using the declared HTTP contract.",
+    ],
+  ])(
+    "exposes %s knowledge without loading a source body",
+    (type, field, label, value) => {
+      const fixture = structuredClone(diagram);
+      fixture.inspector.nodes.cli = {
+        ...fixture.inspector.nodes.cli,
+        title: "CLI",
+        summary: "CLI",
+        type,
+        fields: [{ field, value }],
+        interfacesAndConnections: [
+          {
+            id: "arcshape:PROVIDER",
+            title: "Provider",
+            type: "building-block",
+            direction: "outgoing",
+            relation: "owner",
+          },
+          {
+            id: "arcshape:PROVIDER",
+            title: "Provider",
+            type: "building-block",
+            direction: "incoming",
+            relation: "implements-interfaces",
+          },
+        ],
+        relations: [
+          {
+            direction: "outgoing",
+            relation: "owner",
+            to: "arcshape:PROVIDER",
+            source: "contract.md",
+            field: "owner",
+            line: 8,
+          },
+          {
+            direction: "incoming",
+            relation: "implements-interfaces",
+            to: "arcshape:PROVIDER",
+            source: "provider.md",
+            field: "implements-interfaces",
+            line: 12,
+          },
+        ],
+      };
+      const requests = [];
+      const dom = reader(
+        "#/section/05",
+        {
+          entitySourceRoute: () => "#/section/05/contract",
+          readEntityDefinition: (id) => {
+            requests.push(id);
+            return Promise.resolve({ html: "" });
+          },
+        },
+        fixture,
+      );
+      const select = dom.window.document.querySelector("select");
+      select.value = "cli";
+      select.dispatchEvent(new dom.window.Event("change"));
+      const detail = dom.window.document.querySelector(
+        ".native-inspector-detail",
+      );
+      const primary = detail.querySelector(".native-entity-responsibility");
+      expect(primary.open).toBe(true);
+      expect(primary.querySelector("summary").textContent).toBe(label);
+      expect(primary.textContent).toContain(value);
+      expect(detail.querySelector(".native-entity-summary")).toBeNull();
+      expect(detail.querySelectorAll(":scope > section a")).toHaveLength(1);
+      expect(detail.textContent).toContain("Provided by; Implemented by");
+      expect(detail.textContent).toContain("contract.md, owner:8");
+      expect(detail.textContent).toContain(
+        "provider.md, implements-interfaces:12",
+      );
+      expect(requests).toEqual([]);
+      dom.window.close();
+    },
+  );
   it("keeps the existing frame in place when focused viewing closes or the route changes", () => {
     const dom = reader("#/section/05");
     const { document, Event, MessageEvent } = dom.window;

@@ -77,3 +77,11 @@ and owner acceptance remain separate from this local qualification.
 - [x] 7.4 Verify desktop reading, interaction, catalog/scope/source navigation, static compatibility, display-option history and canonical example validity. Capture the realistic journey and independently review it before owner preview. Keep task 2.4 open; no release.
 
 Usability/example qualification: `docs/delivery/epic-129/evidence/usability-store/README.md`. Production `b1a30c6`, final publication tests `ebe4280`. Owner task 2.4 remains open.
+
+## 8. Purpose-led views and substantive architecture reading
+
+- [ ] 8.1 Replace the shop's Canonical records indexes with architecture explanations and focused synchronous, notification, persistence and complete-service views. Preserve identities, contractual fields and explicit fictional/proposed status.
+- [ ] 8.2 Enrich selected records with useful rationale, boundaries, error/retry behavior and evidence limits. Use meaningful summaries rather than repeated titles; do not impose word-count rules on valid atomic knowledge.
+- [ ] 8.3 Present core facts immediately from the selected figure without body requests; consolidate repeated related targets while retaining all facts/provenance. Group flat structural source links in navigation without changing source routes or authored nested folders.
+- [ ] 8.4 Compare compact, horizontal and provider-grouped layout experiments using the same canonical projection and record geometric/readability tradeoffs. Do not silently adopt a failed or less readable candidate.
+- [ ] 8.5 Verify block/interface/connection inspection, disclosure/source return, four purpose-led views, source-body cache/retry, static compatibility and representative existing browser journeys. Capture actual reading paths and obtain bounded independent review. Owner task 2.4 remains open; no release.

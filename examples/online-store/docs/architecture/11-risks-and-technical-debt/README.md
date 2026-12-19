@@ -8,6 +8,4 @@ description: 'Illustrative online-store architecture: risks and technical debt.'
 
 The declared risk is duplicate email after redelivery. The example leaves that failure visible rather than claiming exactly-once effects. No notification deduplication store is silently assumed.
 
-## Canonical records
-
-- [Email can repeat after uncertain provider response](./RISK-DUPLICATE-EMAIL.md)
+[Email can repeat after uncertain delivery](./RISK-DUPLICATE-EMAIL.md) explains the ambiguous outcome, consequences and remaining verification questions.

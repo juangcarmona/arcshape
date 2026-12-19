@@ -3417,7 +3417,35 @@ export function buildSnapshotHtml({
 
   const navItems = preparedSections
     .map((s) => {
-      const tree = buildNavigationTree(s.supporting ?? []);
+      // Flat structural records remain addressable, but do not overwhelm the
+      // authored document hierarchy. Nested folders retain their existing shape.
+      const elementKinds = new Set([
+        "building-block",
+        "interface",
+        "connection",
+        "participant",
+        "infrastructure-node",
+        "deployment-environment",
+        "deployment",
+      ]);
+      const elements = (s.supporting ?? []).filter(
+        (document) =>
+          elementKinds.has(document.semanticKind) &&
+          !String(document.relativeFile || "")
+            .replaceAll("\\", "/")
+            .includes("/"),
+      );
+      const elementSet = new Set(elements);
+      const tree = buildNavigationTree(
+        (s.supporting ?? []).filter((document) => !elementSet.has(document)),
+      );
+      if (elements.length)
+        tree.push({
+          kind: "folder",
+          path: "@architecture-elements",
+          label: `Architecture elements (${elements.length})`,
+          children: buildNavigationTree(elements),
+        });
       const hasFolders = tree.some((node) => node.kind === "folder");
       const supporting = hasFolders
         ? `<ol class="supporting-nav supporting-tree">\n${renderNavigationNodes(tree, s.number, { nextFolderId: 0 })}\n        </ol>`

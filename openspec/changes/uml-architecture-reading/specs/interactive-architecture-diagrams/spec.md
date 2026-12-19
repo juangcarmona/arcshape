@@ -128,3 +128,24 @@ occupying a full tool strip on entry.
 - **WHEN** a reader opens the online-store example
 - **THEN** its arc42 documentation embeds two Component views resolved from shared canonical identities
 - **AND** contracts, participants, runtime, proposed decision, quality target and risk are reachable without treating the example as a deployed or measured system
+
+### Requirement: Selected knowledge answers architectural questions
+
+Canonical identity SHALL preserve cross-view knowledge without forcing every
+reader through a flat record index. Documentation SHALL explain the architecture;
+structural source links remain available through contextual inspection and a
+secondary navigation disclosure.
+
+#### Scenario: Inspect before loading narrative
+- **WHEN** a reader selects a block, interface or connection
+- **THEN** its canonical responsibility, contract or interaction is visible without requesting its source body
+- **AND** identical title/summary text is not repeated, related targets retain every authored role, and deeper narrative remains on demand
+
+#### Scenario: Navigate a source definition
+- **WHEN** a reader opens a structural record's existing source route
+- **THEN** its section and element disclosure reveal the selected source without changing its identity, permalink, search or fallback representation
+
+#### Scenario: Compare focused architecture views
+- **WHEN** a reader examines the fictional shop's order, notification, persistence and complete-service views
+- **THEN** each view states its question and exclusions and reuses the same canonical entities and facts
+- **AND** layout experiments are distinguished from accepted renderer behavior and do not manufacture semantic groups or another notation family

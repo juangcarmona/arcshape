@@ -138,3 +138,30 @@ and risk. Usage arrows mean static dependency, never event chronology. Do not
 mislabel independent services as internal C4 components or invent actor/node
 glyphs outside the qualified subset. Payment, stock allocation and shipping are
 excluded; no deployment or measured quality result is claimed.
+
+### Purpose-led views and useful canonical knowledge
+
+The owner rejected the undifferentiated box map and thin canonical-record pages.
+Keep identity and source retrieval, but do not equate an index of files with an
+architecture explanation. Documentation remains arc42-led. Flat structural
+records move behind an Architecture elements disclosure; narrative hierarchy,
+direct source routes, search, static fallback and ADR navigation remain intact.
+Direct source navigation reveals the existing disclosure ancestors.
+
+The selected element exposes its canonical responsibility, contract, interaction
+or boundary before any body request. A summary equal to its title is omitted.
+Related targets appear once with all roles retained, while raw authored facts
+and provenance remain available. Deeper narrative stays explicitly on demand.
+
+The fictional shop has four Component views organized around synchronous order
+dependencies, asynchronous notification, persistence ownership and complete
+service contracts. All reuse existing component/interface/connection identities.
+The chapter explains boundaries and failure consequences instead of listing
+Canonical records. Individual records add rationale, examples, limits and open
+questions without manufacturing observed evidence or changing their contracts.
+
+Layout alternatives are experiments on the same projection. Compare compact,
+horizontal and provider-grouped arrangements at natural text size; retain failed
+geometry checks and extent/readability tradeoffs. A geometrically valid but
+over-wide alternative is not automatically an implementation improvement. No new
+notation family or second authored model follows from the comparison.

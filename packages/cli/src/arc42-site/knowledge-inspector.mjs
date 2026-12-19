@@ -38,18 +38,32 @@ export function inspectDiagramEntity(figure, { theme, selections }) {
     kind.dataset.semanticKind = binding.type;
     kind.textContent = `${binding.type.replace(/-/g, " ")} · ${binding.status}`;
     detail.appendChild(kind);
-    const summary = document.createElement("p");
-    summary.className = "native-entity-summary";
-    summary.textContent = binding.summary;
-    detail.appendChild(summary);
+    if (
+      binding.summary?.trim() &&
+      binding.summary?.trim().toLowerCase() !==
+        binding.title?.trim().toLowerCase()
+    ) {
+      const summary = document.createElement("p");
+      summary.className = "native-entity-summary";
+      summary.textContent = binding.summary;
+      detail.appendChild(summary);
+    }
+    const primaryFields = {
+      "building-block": ["responsibility", "Responsibility"],
+      interface: ["interface-contract", "Contract"],
+      connection: ["interaction", "Interaction"],
+      participant: ["boundary", "Boundary"],
+    };
+    const [primaryField, primaryLabel] = primaryFields[binding.type] || [];
     const responsibility = (binding.fields || []).find(
-      (field) => field.field === "responsibility",
+      (field) => field.field === primaryField,
     );
     if (responsibility) {
       const responsibilityDetail = document.createElement("details");
       responsibilityDetail.className = "native-entity-responsibility";
+      responsibilityDetail.open = true;
       const heading = document.createElement("summary");
-      heading.textContent = "Responsibility";
+      heading.textContent = primaryLabel;
       const text = document.createElement("p");
       text.textContent = Array.isArray(responsibility.value)
         ? responsibility.value.join(", ")
@@ -219,28 +233,37 @@ export function inspectDiagramEntity(figure, { theme, selections }) {
         section.appendChild(note);
       } else {
         const list = document.createElement("ul");
+        const byIdentity = new Map();
         for (const item of items) {
+          if (!byIdentity.has(item.id)) byIdentity.set(item.id, []);
+          byIdentity.get(item.id).push(item);
+        }
+        for (const facts of byIdentity.values()) {
+          const item = facts[0];
           const row = document.createElement("li");
           const related = document.createElement("a");
           related.href =
             "#/artifact/" + encodeURIComponent(item.id) + "?" + params;
           related.textContent = item.title;
           row.appendChild(related);
-          const meaning = {
-            "incoming:concerns": "Quality scenario concerns this element",
-            "incoming:affects": "Risk or debt affects this element",
-            "outgoing:implements-interfaces": "Implements this interface",
-            "incoming:owner": "Interface owned by this element",
-            "incoming:source": "Connection starts here",
-            "incoming:destination": "Connection ends here",
-            "outgoing:source": "Connection source",
-            "outgoing:destination": "Connection destination",
-          }[item.direction + ":" + item.relation];
+          const meanings = facts.map(
+            (fact) =>
+              ({
+                "incoming:concerns": "Quality scenario concerns this element",
+                "incoming:affects": "Risk or debt affects this element",
+                "outgoing:implements-interfaces": "Implements this interface",
+                "incoming:owner": "Interface owned by this element",
+                "incoming:source": "Connection starts here",
+                "incoming:destination": "Connection ends here",
+                "outgoing:source": "Connection source",
+                "outgoing:destination": "Connection destination",
+                "outgoing:owner": "Provided by",
+                "incoming:implements-interfaces": "Implemented by",
+              })[fact.direction + ":" + fact.relation] ||
+              `${fact.type.replace(/-/g, " ")} · ${fact.direction} ${fact.relation}`,
+          );
           const description = document.createElement("small");
-          description.textContent =
-            " · " +
-            (meaning ||
-              `${item.type.replace(/-/g, " ")} · ${item.direction} ${item.relation}`);
+          description.textContent = " · " + [...new Set(meanings)].join("; ");
           row.appendChild(description);
           list.appendChild(row);
         }

@@ -862,6 +862,9 @@ for (const width of [1440, 390]) {
       expect(new URL(page.url()).hash).toBe("#/");
       expect(bodies.length).toBe(before);
       await section
+        .getByRole("button", { name: /^Expand Architecture elements/ })
+        .click();
+      await section
         .getByRole("link", { name: "Architecture query module", exact: true })
         .click();
       await expect(page.locator(".doc-title")).toHaveText(

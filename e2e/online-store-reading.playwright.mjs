@@ -53,6 +53,14 @@ for (const width of [1440, 1920])
       await page.goto(`${base}#/section/05?a=light`);
       const figures = page.locator("figure[data-uml-diagram]");
       await expect(figures).toHaveCount(2);
+      await expect(page.locator(".doc > .doc-body")).not.toContainText(
+        "Canonical records",
+      );
+      await expect(
+        page
+          .locator("#nav-section-05")
+          .getByRole("button", { name: /^Expand Architecture elements/ }),
+      ).toHaveAttribute("aria-expanded", "false");
       const figure = figures.first(),
         svg = figure.locator(".uml-canvas");
       await expect(
@@ -62,6 +70,11 @@ for (const width of [1440, 1920])
         }),
       ).toBeVisible();
       await expect(svg).toHaveCSS("cursor", "grab");
+      const sourceBodies = [];
+      page.on("request", (request) => {
+        if (/\/units\/[a-f0-9]{24}\.js$/.test(request.url()))
+          sourceBodies.push(request.url());
+      });
       expect(
         await svg.evaluate((s) =>
           parseFloat(getComputedStyle(s).borderTopWidth),
@@ -81,7 +94,22 @@ for (const width of [1440, 1920])
         );
       expect(Math.min(...fonts)).toBeGreaterThanOrEqual(12);
       const selector = figure.getByRole("combobox");
+      await selector.selectOption("arcshape:CONN-WEB-ORDERS");
+      await expect(
+        figure.locator(".native-entity-responsibility summary"),
+      ).toHaveText("Interaction");
+      await expect(
+        figure.locator(".native-entity-responsibility"),
+      ).toContainText("HTTPS POST");
+      expect(sourceBodies).toEqual([]);
       await selector.selectOption("arcshape:BLK-ORDERS");
+      await expect(
+        figure.locator(".native-entity-responsibility"),
+      ).toHaveAttribute("open", "");
+      await expect(
+        figure.locator(".native-entity-responsibility"),
+      ).toContainText("pending-payment");
+      expect(sourceBodies).toEqual([]);
       await figure
         .getByRole("button", { name: "Read definition", exact: true })
         .click();
@@ -127,7 +155,15 @@ for (const width of [1440, 1920])
         .getByRole("button", { name: "Back to documentation", exact: true })
         .click();
       await expect(selector).toHaveValue("arcshape:BLK-ORDERS");
+      const requestedBeforeContract = sourceBodies.length;
       await selector.selectOption("arcshape:IF-ORDERS");
+      await expect(
+        figure.locator(".native-entity-responsibility summary"),
+      ).toHaveText("Contract");
+      await expect(
+        figure.locator(".native-entity-responsibility"),
+      ).toContainText("Idempotency-Key");
+      expect(sourceBodies.length).toBe(requestedBeforeContract);
       await figure
         .getByRole("button", { name: "Read definition", exact: true })
         .click();
@@ -138,11 +174,18 @@ for (const width of [1440, 1920])
         .getByRole("link", { name: "Read document", exact: true })
         .click();
       await expect(page.locator(".doc-title")).toHaveText("Order API v1");
+      await expect(page.locator(".doc > .doc-body")).toContainText("409");
+      await expect(
+        page
+          .locator("#nav-section-05")
+          .getByRole("button", { name: /^Collapse Architecture elements/ }),
+      ).toHaveAttribute("aria-expanded", "true");
       await page.goBack();
       await expect(figure.getByRole("combobox")).toHaveValue(
         "arcshape:IF-ORDERS",
       );
-      const persistence = figures.nth(1);
+      await page.goto(`${base}#/section/05/VIEW-SHOP-PERSISTENCE?a=light`);
+      const persistence = page.locator("figure[data-uml-diagram]");
       await persistence
         .getByRole("combobox")
         .selectOption("arcshape:BLK-ORDERS");

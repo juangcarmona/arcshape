@@ -2,7 +2,7 @@
 id: VIEW-SHOP-COMPONENTS
 type: architecture-view
 title: Shop services and messaging contracts
-summary: Shop services and messaging contracts
+summary: Review internal services and their declared API, publication and subscription dependencies.
 arc42-section: '05'
 status: current
 schema: arcshape/v1
@@ -29,6 +29,8 @@ view-profile:
   scope: BLK-SHOP
 related-views:
   - VIEW-SHOP-PERSISTENCE
+  - VIEW-SHOP-CHECKOUT
+  - VIEW-SHOP-EVENTS
 notation:
   language: uml
   diagram: component
@@ -52,4 +54,10 @@ notation:
 
 # Shop services and messaging contracts
 
-Inspect internal software components and declared usage dependencies; messaging arrows describe usage, not event flow.
+This overview combines the storefront, catalog, orders, notification service and message broker. It is useful for reviewing the complete set of internal service contracts; for a particular change, start with the smaller [synchronous order](./VIEW-SHOP-CHECKOUT.md) or [notification](./VIEW-SHOP-EVENTS.md) view.
+
+The two store components are omitted here to keep service communication readable. They have their own [persistence ownership view](./VIEW-SHOP-PERSISTENCE.md), reusing the catalog and order service identities.
+
+These are UML software components and provided interfaces. Independent deployability does not make them internal C4 components of one container. The view does not describe physical hosts, chronological event delivery or runtime observations.
+
+<!-- arcshape-view: VIEW-SHOP-COMPONENTS -->
