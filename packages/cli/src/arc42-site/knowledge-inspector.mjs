@@ -31,6 +31,7 @@ export function inspectDiagramEntity(figure, { theme, selections }) {
     }
     const kind = document.createElement("p");
     kind.className = "native-entity-kind";
+    kind.dataset.semanticKind = binding.type;
     kind.textContent = `${binding.type.replace(/-/g, " ")} · ${binding.status}`;
     detail.appendChild(kind);
     const summary = document.createElement("p");

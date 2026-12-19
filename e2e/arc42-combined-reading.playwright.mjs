@@ -590,3 +590,143 @@ test("touch scrolls the document until deliberate diagram zoom", async ({
     await context.close();
   }
 });
+
+async function renderedColour(element) {
+  return element.evaluate((node) => {
+    const style = getComputedStyle(node);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext("2d");
+    const rgb = (colour) => {
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = colour === "currentcolor" ? style.color : colour;
+      context.fillRect(0, 0, 1, 1);
+      return Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3);
+    };
+    const luminance = (channels) =>
+      channels
+        .map((channel) => channel / 255)
+        .map((channel) =>
+          channel <= 0.04045
+            ? channel / 12.92
+            : ((channel + 0.055) / 1.055) ** 2.4,
+        )
+        .reduce(
+          (sum, channel, index) =>
+            sum + channel * [0.2126, 0.7152, 0.0722][index],
+          0,
+        );
+    const stroke = rgb(style.stroke),
+      fill = rgb(style.fill);
+    const values = [luminance(stroke), luminance(fill)].sort((a, b) => b - a);
+    return { stroke, fill, contrast: (values[0] + 0.05) / (values[1] + 0.05) };
+  });
+}
+const hexRgb = (hex) =>
+  hex
+    .slice(1)
+    .match(/../g)
+    .map((part) => parseInt(part, 16));
+
+test("semantic colours survive selection, hover, camera and knowledge navigation", async ({
+  page,
+  browserName,
+}) => {
+  for (const [appearance, block, contract, quality, risk] of [
+    ["light", "#0B7285", "#18794E", "#56607A", "#B42318"],
+    ["dark", "#43C4DA", "#4FCB8C", "#A9B2C5", "#F7776C"],
+  ]) {
+    await page.goto(`${base}#/section/05?a=${appearance}`);
+    const { figure, panel, selector } = inspection(page);
+    await expect(panel).toBeVisible();
+    const node = figure.locator(`[data-uml-element="${selectedEntity}"]`);
+    const shape = node.locator(".uml-shape");
+    const initial = await renderedColour(shape);
+    expect(initial.stroke).toEqual(hexRgb(block));
+    expect(initial.contrast).toBeGreaterThanOrEqual(3);
+    await node.hover();
+    expect(await renderedColour(shape)).toEqual(initial);
+    await node.focus();
+    await node.press("Enter");
+    await expect(selector).toHaveValue(selectedEntity);
+    await expect(node.locator(".semantic-ring")).toHaveCSS("opacity", "1");
+    expect(await renderedColour(shape)).toEqual(initial);
+    await figure.getByRole("button", { name: "Zoom in", exact: true }).click();
+    expect(await renderedColour(shape)).toEqual(initial);
+    await figure
+      .getByRole("button", { name: "Fit diagram", exact: true })
+      .click();
+    const intf = figure.locator('[data-uml-role="interface"]');
+    expect((await renderedColour(intf.locator(".uml-shape"))).stroke).toEqual(
+      hexRgb(contract),
+    );
+    const usage = figure.locator(
+      '[data-uml-element="arcshape:CONN-CLI-QUERY"]',
+    );
+    const core = usage.locator(".uml-dependency");
+    const before = await renderedColour(core);
+    const pattern = await core.evaluate(
+      (path) => getComputedStyle(path).strokeDasharray,
+    );
+    await usage.focus();
+    await usage.press("Enter");
+    await expect(usage.locator(".uml-usage-ring")).toHaveCSS("opacity", "1");
+    expect(await renderedColour(core)).toEqual(before);
+    expect(
+      await core.evaluate((path) => getComputedStyle(path).strokeDasharray),
+    ).toBe(pattern);
+    await selector.selectOption(selectedEntity);
+    await capture(page, `semantic-${browserName}-${appearance}-component`);
+    for (const [id, kind, expected] of [
+      ["QSC-SELECTED-ARCHITECTURE", "quality-scenario", quality],
+      ["RISK-SOURCE-DRIFT", "risk", risk],
+    ]) {
+      await page.goto(
+        `${base}#/artifact/${encodeURIComponent(`arcshape:${id}`)}?source=authored&a=${appearance}`,
+      );
+      const graphNode = page.locator(
+        `.explorer-node[data-id="arcshape:${id}"]`,
+      );
+      await expect(graphNode).toBeVisible();
+      const rectangle = graphNode.locator(".explorer-shape");
+      const colour = await renderedColour(rectangle);
+      expect(colour.stroke).toEqual(hexRgb(expected));
+      expect(colour.contrast).toBeGreaterThanOrEqual(3);
+      await graphNode.hover();
+      await graphNode.focus();
+      expect(await renderedColour(rectangle)).toEqual(colour);
+      await expect(graphNode.locator(".semantic-ring")).toHaveCSS(
+        "opacity",
+        "1",
+      );
+      await expect(
+        page.locator(`.explorer-detail [data-semantic-kind="${kind}"]`),
+      ).toBeVisible();
+      await capture(page, `semantic-${browserName}-${appearance}-${kind}`);
+    }
+  }
+});
+
+test("forced colours retain notation, type labels and a visible selection outline", async ({
+  page,
+  browserName,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto(`${base}#/section/05`);
+  expect(
+    await page.evaluate(() => matchMedia("(forced-colors: active)").matches),
+  ).toBe(true);
+  const { figure, panel, selector } = inspection(page);
+  await expect(panel).toBeVisible();
+  await selector.selectOption(selectedEntity);
+  const selected = figure.locator(`[data-uml-element="${selectedEntity}"]`);
+  await expect(selected).toHaveAttribute("aria-pressed", "true");
+  await expect(selected.locator(".semantic-ring")).toHaveCSS("opacity", "1");
+  await expect(panel.locator(".native-entity-kind")).toContainText(
+    "building block",
+  );
+  await expect(figure.locator('[data-uml-role="component"]')).toHaveCount(6);
+  await expect(figure.locator('[data-uml-role="interface"]')).toHaveCount(1);
+  await figure.scrollIntoViewIfNeeded();
+  await capture(page, `semantic-${browserName}-forced-colours`);
+});

@@ -35,4 +35,10 @@ The design review was presented and the owner explicitly authorized continuing t
 
 - [x] 3.1 Complete independent review, appropriate checks, product overlay/citation verification and supported documentation; report remaining retirement/migration work under #179 without implementing another family before the human checkpoint. No release/version/tag.
 
-Local qualification and independent review are recorded in docs/delivery/epic-129/evidence/formal-component/README.md and receipt.json. Hosted CI is tracked on PR #180. Only task 2.4 remains open; no other family is admitted and the Product Change remains proposed.
+Initial qualification and independent review are recorded in docs/delivery/epic-129/evidence/formal-component/README.md and receipt.json. Hosted CI is tracked on PR #180. The owner subsequently supplied the semantic-colour refinement below; initial captures do not qualify that refinement. Task 2.4 remains open, no other diagram family is admitted and the Product Change remains proposed.
+
+## 4. Owner semantic-colour refinement
+
+- [ ] 4.1 Centralize the supplied light/dark palette and complete nineteen-kind presentation mapping, including the confirmed infrastructure/environment and separate quality pairs, without ProductShape or canonical model changes.
+- [ ] 4.2 Apply shared semantic colours to the reader, existing Explorer, supported Component SVG and knowledge inspector; preserve them under hover/focus/selection/related states using independent outer interaction emphasis and neutral relationship notation.
+- [ ] 4.3 Verify real composite contrast, redundant type/notation meaning and relevant forced-colour, theme, camera, selected-definition and return behaviour; retain current desktop/narrow captures, geometry/source preservation and independent review without asserting unperformed dense-diagram or colour-vision acceptance.

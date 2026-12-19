@@ -36,6 +36,8 @@ Formal architecture views are knowledge-browsing surfaces within the same arc42 
 
 The first formal-view vertical is a real UML Component view of ArcShape's own section05. Its scope and supported subset are explicit. The owner reviews notation, legibility, interaction and canonical knowledge navigation before another diagram family is admitted. Interoperability with existing Mermaid and possible PlantUML representations preserves supported meaning and sources; neither must become a new canonical architecture authority or mandatory interactive-renderer foundation.
 
+Semantic colour must remain stable during hover, focus, selection and related-node inspection. Selection and navigation add independent outer emphasis while exact-type labels and shapes preserve meaning without colour alone. Quality, debt, risk, contracts and infrastructure retain their distinct family roles. Relationship direction, arrowheads and line patterns remain readable on neutral base connectors. Light/dark and static output use the corresponding ArcShape-owned tokens; numerical contrast checks do not substitute for usability and colour-vision review.
+
 ## Rationale
 
 A browsable visual model makes reusable architecture units understandable to engineers and stakeholders while retaining direct access to source evidence.

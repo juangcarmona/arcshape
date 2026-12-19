@@ -11,6 +11,10 @@ import { escapeHtml as esc } from "./render.mjs";
 import { createHash } from "node:crypto";
 import { nativeReaderStyle, nativeReaderScript } from "./native-viewer.mjs";
 import { sourceUnitKey } from "./publication.mjs";
+import {
+  SECTION_COLOR_FAMILIES,
+  semanticColorStyle,
+} from "./semantic-colors.mjs";
 
 const staticDiagramStyle = `
 .uml-controls,.uml-interaction-hint,.uml-diagram .native-workspace-actions { display:none!important; }
@@ -47,17 +51,7 @@ const darkBlock = `  --bg: #0f1216;
   --accent-soft: #1a2640;
   --mark: #5a4a12;
   --code-bg: #141920;
-  --edge: #8e9ab0;
-  --cat-quality: #f27ec2;
-  --cat-views: #43c4da;
-  --cat-concepts: #f79c50;
-  --cat-other: #a9b2c5;`;
-
-const lightBlockWithSectionColors = `${lightBlock}
-  --cat-quality: #b0287a;
-  --cat-views: #0b7285;
-  --cat-concepts: #b54708;
-  --cat-other: #56607a;`;
+  --edge: #8e9ab0;`;
 
 const SECTION_ICONS = [
   '<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2"/><path d="M8 1v2M15 8h-2M8 15v-2M1 8h2"/>',
@@ -90,11 +84,7 @@ const SECTION_CODES = [
 ];
 
 function sectionCategory(number) {
-  const n = Number(number);
-  if (n <= 3 || n === 10) return "quality";
-  if (n >= 5 && n <= 7) return "views";
-  if (n >= 4 && n <= 9) return "concepts";
-  return "other";
+  return SECTION_COLOR_FAMILIES[Number(number) - 1] || "neutral";
 }
 
 function sectionIcon(number) {
@@ -221,7 +211,7 @@ function navigationBreadcrumbs(supporting) {
 
 const style = `
 :root {
-${lightBlockWithSectionColors}
+${lightBlock}
   --sans: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif;
   --mono: ui-monospace, SFMono-Regular, 'SF Mono', 'Cascadia Mono', Consolas, 'Liberation Mono', Menlo, monospace;
   color-scheme: light;
@@ -338,16 +328,14 @@ aside.nav .nav-kind { display:inline-flex; flex:none; align-items:center; gap:.2
 aside.nav .nav-icon { display:inline-flex; flex:none; width:1rem; height:1rem; }
 aside.nav .nav-chevron { display:inline-flex; flex:none; width:.75rem; height:.75rem; color:var(--accent); }
 aside.nav .nav-icon svg, aside.nav .nav-chevron svg, .prevnext svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
-aside.nav a[data-category="quality"], .prevnext a[data-category="quality"] { --category:var(--cat-quality); }
-aside.nav a[data-category="views"], .prevnext a[data-category="views"] { --category:var(--cat-views); }
-aside.nav a[data-category="concepts"], .prevnext a[data-category="concepts"] { --category:var(--cat-concepts); }
-aside.nav a[data-category="other"], .prevnext a[data-category="other"] { --category:var(--cat-other); }
+aside.nav a[data-category], .prevnext a[data-category], .section-card[data-category], .section-legend [data-category] { --category:var(--semantic-color); }
 aside.nav .nav-code { display:inline-flex; flex:none; font:600 .75rem/1.2 var(--mono); color:inherit; }
 aside.nav .t { flex:1 1 auto; min-width:0; font-size:.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 aside.nav .nav-number { flex:none; color:var(--muted); font: .68rem/1 var(--mono); }
 aside.nav .supporting-nav { list-style:none; margin:0 0 .35rem 2.1rem; padding:0; }
 aside.nav .supporting-nav li { border:0; }
 aside.nav .supporting-nav a { min-height:2rem; padding:.3rem .4rem; border-left-width:1px; font-size:.82rem; color:var(--muted); }
+aside.nav .supporting-nav a[data-semantic-kind] { border-left-color:var(--semantic-color); }
 aside.nav .supporting-nav a::before { content:'↳'; margin-right:.35rem; color:var(--accent); }
 aside.nav .supporting-tree { margin-left:1.45rem; }
 aside.nav .supporting-tree li { border:0; }
@@ -475,13 +463,9 @@ kbd {
 .overview-intro h2 { margin:0 0 .25rem; font-size:1.1rem; }
 .overview-intro p { margin:0; color:var(--muted); font-size:.85rem; }
 .section-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; max-width:72.5rem; margin:auto; }
-.section-card { display:flex; align-items:flex-start; gap:1rem; min-height:7.5rem; padding:1rem 1.125rem; color:var(--ink); border:1px solid color-mix(in srgb,var(--category) 48%,var(--line)); border-radius:5px; background:color-mix(in srgb,var(--category) 9%,var(--raise)); }
+.section-card { display:flex; align-items:flex-start; gap:1rem; min-height:7.5rem; padding:1rem 1.125rem; color:var(--ink); border:1px solid color-mix(in srgb,var(--category) 48%,var(--line)); border-radius:5px; background:color-mix(in srgb,var(--category) 6%,var(--raise)); }
 .section-card:hover { border-color:var(--category); text-decoration:none; }
-.section-card[data-category="quality"] { --category:var(--cat-quality); }
-.section-card[data-category="views"] { --category:var(--cat-views); }
-.section-card[data-category="concepts"] { --category:var(--cat-concepts); }
-.section-card[data-category="other"] { --category:var(--cat-other); }
-.section-card .section-icon { display:inline-flex; flex:none; align-items:center; justify-content:center; width:2.625rem; height:2.625rem; margin-top:.1rem; border:1px solid color-mix(in srgb,var(--category) 42%,var(--line)); border-radius:50%; background:color-mix(in srgb,var(--category) 10%,var(--raise)); color:var(--category); }
+.section-card .section-icon { display:inline-flex; flex:none; align-items:center; justify-content:center; width:2.625rem; height:2.625rem; margin-top:.1rem; border:1px solid color-mix(in srgb,var(--category) 42%,var(--line)); border-radius:50%; background:color-mix(in srgb,var(--category) 6%,var(--raise)); color:var(--category); }
 .section-card .section-icon svg { width:1.25rem; height:1.25rem; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 .section-card .section-copy { flex:1 1 auto; min-width:0; }
 .section-card .section-meta { display:block; margin:0 0 .2rem; color:var(--category); font:600 .75rem/1.4 var(--mono); letter-spacing:.04em; }
@@ -490,10 +474,7 @@ kbd {
 .section-legend { display:flex; flex-wrap:wrap; gap:.5rem 1rem; max-width:72.5rem; margin:.5rem auto 0; padding-top:.5rem; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
 .section-legend span { display:inline-flex; align-items:center; gap:.4rem; }
 .section-legend i { width:.8rem; height:.8rem; border-radius:50%; background:var(--category); }
-.section-legend [data-category="quality"] { --category:var(--cat-quality); }
-.section-legend [data-category="views"] { --category:var(--cat-views); }
-.section-legend [data-category="concepts"] { --category:var(--cat-concepts); }
-.section-legend [data-category="other"] { --category:var(--cat-other); }
+
 @media(max-width:650px) { .section-cards { grid-template-columns:1fr; } }
 /* ---- Architecture Explorer ---- */
 body.explorer-active aside.nav { display:none; }
@@ -529,8 +510,8 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-check input { width:1rem; height:1rem; margin:0; accent-color:var(--accent); }
 .explorer-included { margin:.7rem 0 0; padding:.6rem; border:1px solid var(--line); border-radius:4px; color:var(--muted); font-size:.76rem; }
 .explorer-tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.35rem; }
-.explorer-tile { min-width:0; min-height:3.3rem; padding:.35rem .4rem; border:1px solid var(--line); border-radius:4px; background:var(--raise); color:var(--text); text-align:left; cursor:pointer; }
-.explorer-tile:hover,.explorer-tile[aria-pressed='true'] { border-color:var(--accent); background:var(--accent-soft); }
+.explorer-tile { min-width:0; min-height:3.3rem; padding:.35rem .4rem; border:1px solid var(--semantic-color); border-radius:4px; background:color-mix(in srgb,var(--semantic-color) 6%,var(--raise)); color:var(--text); text-align:left; cursor:pointer; }
+.explorer-tile:hover,.explorer-tile:focus-visible,.explorer-tile[aria-pressed='true'] { outline:2px solid var(--accent); outline-offset:2px; }
 .explorer-tile strong { display:block; font:600 .78rem/1.3 var(--sans); }
 .explorer-tile span { display:block; color:var(--muted); font-size:.68rem; }
 .explorer-tile small { display:block; max-height:2.6em; overflow:hidden; color:var(--muted); font-size:.62rem; line-height:1.3; overflow-wrap:anywhere; }
@@ -570,7 +551,7 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-edge[data-kind='runtime'] { stroke-dasharray:6 4; }
 .explorer-edge[data-kind='deployment'] { stroke-dasharray:2 4; stroke-width:2; }
 .explorer-edge[data-kind='reference'] { stroke-width:1.25; }
-.explorer-edge.is-highlight { stroke:var(--accent); stroke-width:3; }
+.explorer-edge.is-highlight { filter:drop-shadow(0 0 2px var(--accent)); }
 .explorer-edge-label-leader { fill:none; stroke:var(--muted); stroke-width:1; pointer-events:none; }
 .explorer-edge-label-leader.is-highlight { stroke:var(--accent); stroke-width:2; }
 .explorer-edge-label-origin { fill:var(--raise); stroke:var(--muted); stroke-width:1.25; pointer-events:none; }
@@ -578,17 +559,11 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-edge-label { fill:var(--ink); font:600 12px var(--mono); paint-order:stroke; stroke:var(--raise); stroke-width:4px; stroke-linejoin:round; pointer-events:none; }
 .explorer-column-heading { fill:var(--muted); font:600 14px var(--sans); }
 .explorer-node { cursor:pointer; outline:none; }
-.explorer-node rect { fill:var(--panel); stroke:var(--line-strong); stroke-width:1.5; rx:6; }
-.explorer-node[data-kind='building-block'] rect,.explorer-node[data-kind='architecture-decision'] rect { stroke:var(--cat-concepts); }
-.explorer-node[data-kind='risk'] rect,.explorer-node[data-kind='quality-scenario'] rect { stroke:var(--cat-quality); }
-.explorer-node[data-kind='interface'] rect { stroke:var(--cat-views); }
+.explorer-node .explorer-shape { fill:color-mix(in srgb,var(--semantic-color) 6%,var(--panel)); stroke:var(--semantic-color); stroke-width:1.5; }
+.explorer-node .semantic-ring { fill:none; stroke:var(--accent); stroke-width:2; opacity:0; pointer-events:none; }
+.explorer-node.is-selected .semantic-ring,.explorer-node.is-preview .semantic-ring,.explorer-node.is-related .semantic-ring,.explorer-node:focus-visible .semantic-ring { opacity:1; }
 .explorer-node text { fill:var(--ink); font:600 17.5px var(--sans); pointer-events:none; }
 .explorer-node .explorer-node-type,.explorer-node .explorer-node-status { fill:var(--muted); font:600 16px var(--sans); }
-.explorer-node.is-selected rect,.explorer-node.is-preview rect,.explorer-node:focus rect { stroke:var(--accent); stroke-width:3; filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 65%,transparent)); }
-.explorer-node.is-related rect { stroke:color-mix(in srgb,var(--accent) 62%,var(--line-strong)); stroke-width:2; }
-.explorer-node.is-selected.is-related rect,.explorer-node:focus.is-related rect { stroke:var(--accent); stroke-width:3; filter:drop-shadow(0 0 5px color-mix(in srgb,var(--accent) 65%,transparent)); }
-.explorer-svg.has-preview .explorer-node.is-selected:not(.is-preview):not(:focus) rect { stroke:var(--accent); stroke-width:3; filter:none; }
-.explorer-node.is-dimmed { filter:saturate(.6); }
 .explorer-legend { display:flex; flex-wrap:wrap; gap:.35rem .85rem; color:var(--muted); font-size:.7rem; }
 .explorer-legend span { display:inline-flex; align-items:center; gap:.3rem; }
 .explorer-legend i { width:1.1rem; border-top:2px solid var(--edge); }
@@ -614,6 +589,7 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-detail dt { color:var(--muted); }
 .explorer-detail dd { min-width:0; margin:0; overflow-wrap:anywhere; }
 .explorer-detail .detail-summary { color:var(--text); font-size:.85rem; }
+.explorer-detail .explorer-facts[data-semantic-kind] { border-left:3px solid var(--semantic-color); padding-left:.5rem; }
 .explorer-detail .detail-body { margin-top:.8rem; padding-top:.65rem; border-top:1px solid var(--line); font-size:.83rem; }
 .explorer-detail .detail-body .doc-body { max-height:23rem; overflow:auto; }
 .explorer-detail .detail-note { padding:.5rem; border-left:2px solid var(--accent); background:var(--raise); color:var(--muted); font-size:.75rem; }
@@ -623,8 +599,7 @@ body.explorer-active #content { height:100%; min-height:0; }
 body.explorer-active .skip:focus { z-index:40; }
 @media (forced-colors: active) {
   .explorer-node rect,.explorer-tile,.explorer-actions a,.explorer-actions button { forced-color-adjust:auto; }
-  .explorer-node.is-selected rect,.explorer-node.is-preview rect,.explorer-node:focus rect { filter:none; stroke:Highlight; stroke-width:3; }
-  .explorer-svg.has-preview .explorer-node.is-selected:not(.is-preview):not(:focus) rect { filter:none; stroke:Highlight; stroke-width:3; }
+  .explorer-node .semantic-ring { stroke:Highlight; }
   .explorer-edge { stroke:CanvasText; }
   .explorer-edge.is-highlight,.explorer-edge-label-leader.is-highlight,.explorer-edge-label-origin.is-highlight { stroke:Highlight; }
   .explorer-edge-label-leader { stroke:CanvasText; }
@@ -1000,10 +975,10 @@ const script = String.raw`
     legend.setAttribute('role', 'group');
     legend.setAttribute('aria-label', 'Section color families');
     [
-      ['quality', 'Requirements & quality'],
-      ['views', 'Structures & views'],
-      ['concepts', 'Concepts, technologies, decisions'],
-      ['other', 'Risks & reference'],
+      ['people', 'Goals and people'], ['restrictions', 'Constraints'],
+      ['context', 'Context and terms'], ['decisions', 'Approaches, concepts and decisions'],
+      ['structure', 'Building blocks'], ['behaviour', 'Runtime'],
+      ['infrastructure', 'Deployment'], ['quality', 'Quality'], ['neutral', 'Risks and debt'],
     ].forEach(function (family) {
       var label = el('span');
       label.setAttribute('data-category', family[0]);
@@ -1630,6 +1605,9 @@ const script = String.raw`
         var kinds = {};
         sectionNodes.forEach(function (node) { kinds[node.type] = (kinds[node.type] || 0) + 1; });
         var tile = doc.createElement('button'); tile.type = 'button'; tile.className = 'explorer-tile';
+        var tileKinds = Object.keys(kinds);
+        if (tileKinds.length === 1) tile.setAttribute('data-semantic-kind', tileKinds[0]);
+        else tile.setAttribute('data-category', 'neutral');
         tile.setAttribute('aria-pressed', String(state.section === section.number));
         tile.setAttribute('data-explorer-section', section.number);
         var sectionLabel = /^section\s+\d+$/i.test(section.title) ? explorerSectionLabels[section.number] : section.title;
@@ -2329,7 +2307,9 @@ const script = String.raw`
       visible.forEach(function (node, index) {
         var pos = positions[node.id]; var content = nodeContent.get(node.id); var group = makeSvg('g', { class: 'explorer-node', 'data-id': node.id, 'data-kind': node.type, tabindex: index === 0 ? '0' : '-1', role: 'button', 'aria-label': node.title + ', ' + typeLabel(node.type) + ', ' + node.status + ', ' + node.id });
         group.appendChild(makeSvg('title', {}, node.title + ' · ' + node.id));
-        group.appendChild(makeSvg('rect', { x: pos.x - nodeGeometry.halfWidth, y: pos.y - content.height / 2, width: nodeGeometry.width, height: content.height }));
+        var left = pos.x - nodeGeometry.halfWidth, top = pos.y - content.height / 2;
+        group.appendChild(makeSvg('rect', { class: 'explorer-shape', x: left, y: top, width: nodeGeometry.width, height: content.height }));
+        group.appendChild(makeSvg('path', { class: 'semantic-ring', d: 'M'+(left-3)+','+(top-3)+'h'+(nodeGeometry.width+6)+'v'+(content.height+6)+'h'+(-nodeGeometry.width-6)+'Z' }));
         var titleBaseline = pos.y - content.stackHeight / 2 + nodeGeometry.titleLineHeight / 2 + nodeGeometry.titleFontSize * 0.35;
         var titleText = makeSvg('text', { x: pos.x - nodeGeometry.halfWidth + nodeGeometry.titleInset, class: 'explorer-node-title' });
         content.titleLines.forEach(function (line, lineIndex) {
@@ -2673,6 +2653,7 @@ const script = String.raw`
         }
         detail.appendChild(actions);
         var facts = el('p', 'explorer-facts', typeLabel(selected.type) + ' · ' + (selected.status || 'unrecorded') + ' · ' + (explorerSectionLabels[selected.section] || 'Section unclassified'));
+        facts.setAttribute('data-semantic-kind', selected.type);
         detail.appendChild(facts);
         var technical = doc.createElement('details'); technical.className = 'explorer-technical-details';
         technical.appendChild(el('summary', null, 'Publication and verification details'));
@@ -3217,7 +3198,7 @@ function buildSnapshotUnitBodyStore(content, publicationUnits) {
  * @param {string} input.brandImage ArcShape lockup WebP encoded as base64
  */
 function supportingLink(document) {
-  return `<a href="${esc(document.route)}" data-route="${esc(document.route)}" data-relative-file="${esc(document.relativeFile || "")}"><span class="nav-title t">${esc(document.title)}</span></a>`;
+  return `<a href="${esc(document.route)}" data-route="${esc(document.route)}" data-relative-file="${esc(document.relativeFile || "")}"${document.semanticKind ? ` data-semantic-kind="${esc(document.semanticKind)}"` : ""}><span class="nav-title t">${esc(document.title)}</span></a>`;
 }
 
 function renderNavigationNodes(nodes, sectionNumber, state) {
@@ -3262,13 +3243,18 @@ export function buildSnapshotHtml({
     ? `<span class="revshort" title="revision ${esc(revision)}">${esc(revision.slice(0, 7))}</span>`
     : '<span class="revshort" title="Not generated from a Git checkout">no revision</span>';
 
-  const preparedSections = sections.map((section) => ({
-    ...section,
-    supporting: navigationBreadcrumbs(section.supporting ?? []),
-  }));
   const typedSourceByPath = new Map(
     (publication?.nodes ?? []).map((node) => [node.source, node]),
   );
+  const preparedSections = sections.map((section) => ({
+    ...section,
+    supporting: navigationBreadcrumbs(section.supporting ?? []).map(
+      (document) => ({
+        ...document,
+        semanticKind: typedSourceByPath.get(document.source)?.type,
+      }),
+    ),
+  }));
   const fallbackUnitHref = (key) =>
     publication?.resources?.[key] === `units/${key}.js`
       ? `fallback/units/${key}.html`
@@ -3432,7 +3418,7 @@ ${staticDiagramStyle}</style>`,
     `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; ${interactive ? "frame-src 'self'; " : ""}script-src ${interactive ? "'self' " : ""}'sha256-${createHash("sha256").update(`\n${pageScript}\n`).digest("base64")}'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">`,
     '<meta name="color-scheme" content="light dark">',
     `<title>ArcShape — ${esc(stackName)} arc42 Architecture Snapshot</title>`,
-    `<style>\n${style}\n${nativeReaderStyle}\n</style>`,
+    `<style>\n${style}\n${nativeReaderStyle}\n${semanticColorStyle}\n</style>`,
     "</head>",
     "<body>",
     '<a class="skip" href="#main">Skip to content</a>',
@@ -3519,8 +3505,9 @@ export function buildStaticUnitFallbackHtml(unit) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'none'; base-uri 'self'; form-action 'none'">
 <base href="../../index.html">
 <title>${esc(unit.title)} · ArcShape architecture</title>
-<style>body{font-family:system-ui,sans-serif;line-height:1.55;max-width:76rem;margin:2rem auto;padding:0 1rem;color:#1f2430}nav{margin-bottom:2rem}pre{overflow:auto}svg{max-width:100%;height:auto}.native-viewport iframe,.native-inspector,.native-workspace-head,.native-workspace-context{display:none!important}
+<style>:root{${lightBlock}}@media(prefers-color-scheme:dark){:root{${darkBlock}}}body{font-family:system-ui,sans-serif;line-height:1.55;max-width:76rem;margin:2rem auto;padding:0 1rem;color:var(--text);background:var(--bg)}nav{margin-bottom:2rem}pre{overflow:auto}svg{max-width:100%;height:auto}.native-viewport iframe,.native-inspector,.native-workspace-head,.native-workspace-context{display:none!important}
 ${nativeReaderStyle}
+${semanticColorStyle}
 ${staticDiagramStyle}</style>
 </head>
 <body>

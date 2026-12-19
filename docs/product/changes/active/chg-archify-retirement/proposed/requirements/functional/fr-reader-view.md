@@ -29,6 +29,8 @@ The full folder Explorer uses a dedicated workspace linked from the narrative re
 
 The reader remains the primary entrance to the architecture knowledge browser. Documentation, formal views and contextual definitions share canonical identities and source units. A change to notation, layout or rendering cannot introduce another authored graph or discard existing supported reading/navigation capabilities.
 
+Semantic colour families must be consistent across reader artifacts, supported formal views, Explorer and contextual knowledge. Exact artifact types remain explicit through labels, icons and notation. Interaction uses a separate selection/focus treatment rather than replacing semantic colour. The owning editorial section does not redefine an artifact's family. ArcShape owns its tokens and can align visually with ProductShape while remaining independent of it.
+
 ## Rationale
 
 The web view makes the architecture documentation shareable with system stakeholders without requiring ArcShape to host it.

@@ -50,6 +50,18 @@ Mermaid/PlantUML interoperability preserves declared sources and semantics with 
 
 ## Migration Plan and human checkpoints
 
+### Owner semantic-colour refinement
+
+The owner supplied a definitive light/dark semantic palette and then explicitly assigned infrastructure-node and deployment-environment to blue slate (`#47536B` / `#8E9AB0`). Quality remains distinct slate grey (`#56607A` / `#A9B2C5`); debt retains magenta. This is a refinement of the same Component pilot and existing metadata Explorer, not admission of a Deployment or other notation family, nor completion of the human checkpoint.
+
+Implement one small ArcShape-owned presentation-token module. Map all nineteen registered canonical kinds explicitly to the eleven supplied families; shared normative crosscutting concepts use the decision/strategy family. Type-to-family is presentation policy, not a second ontology. Section accents describe editorial purpose; mixed risks/debt remain editorially neutral and individual artifacts keep their own kind. ProductShape's correspondence is visual only, without an import or runtime dependency.
+
+Semantic hue belongs to the artifact. UML/C4 glyph, exact-type label and icon retain their separate meanings. Hover, focus, selection and related-node inspection add an outer blue ring/emphasis instead of replacing semantic border/fill or desaturating neighbours. Relationships retain neutral base paths and their original direction/arrow/dash notation under any interaction emphasis. Decorations do not affect ELK inputs or canonical endpoints.
+
+Use the correct appearance pair and at most six-percent light tints, with neutral descriptive text. Recomputed sRGB-composite minima on the existing surfaces are 5.407:1 on white and 4.657:1 on the six-percent tinted `#F6F7F9` panel. The newly supplied infrastructure pair gives approximately 5.77:1 on `#1A2029`, lower than the original ten-family minimum but above normal-text contrast. Verify actual rendered styles, selected/dimmed states, force-colour meaning, keyboard and source/history behaviour. This does not claim colour-vision usability or complete WCAG conformance from arithmetic alone.
+
+### Retirement sequence
+
 First present/review this design. Then admit the shared projection/notation contract and one section-05 ELK/SVG Component browser. Reuse six existing components, IF-ARCH-QUERIES and the two canonical connections. Verify source/identity preservation and browser behavior, produce source-bound combined/definition/full-Fit/deliberate-camera captures, and obtain explicit owner review before another family or broad migration.
 
 Only after that checkpoint, scope the #179 capability/migration matrix and retire vendor/code/tooling with replacement evidence. Preserve original sources and historical records. CHG-ARCHIFY-RETIREMENT stays proposed until product review; do not edit the accepted product model or merge an unreviewed new default. No version/tag/release. ELK integration itself is not implemented by this design revision.

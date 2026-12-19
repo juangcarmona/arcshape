@@ -401,16 +401,23 @@ export const nativeReaderStyle =
 .uml-diagram .native-inspector select { min-width:0; width:100%; max-width:100%; }
 .uml-controls { display:flex; flex-wrap:wrap; gap:.3rem; justify-content:flex-end; }
 .uml-canvas { display:block; width:100%; height:clamp(280px,38vw,540px); }
-.uml-canvas .uml-shape,.uml-canvas .uml-icon rect { fill:var(--panel,#fff); stroke:currentColor; stroke-width:1.6; }
-.uml-canvas .uml-label { fill:currentColor; font:14px system-ui,sans-serif; }
+.uml-node,.native-entity-kind { color:var(--semantic-color); }
+.uml-canvas .uml-shape,.uml-canvas .uml-icon rect { fill:color-mix(in srgb,var(--semantic-color) 6%,var(--panel,#fff)); stroke:var(--semantic-color); stroke-width:1.6; }
+.uml-canvas .uml-label { fill:var(--text,currentColor); font:14px system-ui,sans-serif; }
 .uml-canvas .uml-ownership,.uml-canvas .uml-dependency { fill:none; stroke:currentColor; stroke-width:1.7; }
 .uml-canvas .uml-dependency { stroke-dasharray:7 5; }
 .uml-canvas .uml-hit { fill:none; stroke:transparent; stroke-width:18; }
 .uml-canvas [data-uml-element] { cursor:pointer; outline:none; }
-.uml-canvas [data-uml-element]:focus-visible .uml-shape,
-.uml-canvas [data-uml-element][aria-pressed=true] .uml-shape { stroke:#1680cf; stroke-width:3; }
-.uml-canvas .uml-usage:focus-visible .uml-dependency,
-.uml-canvas .uml-usage[aria-pressed=true] .uml-dependency { stroke:#1680cf; stroke-width:3; }
+.uml-canvas .semantic-ring { fill:none; stroke:var(--accent); stroke-width:2; opacity:0; pointer-events:none; }
+.uml-canvas [data-uml-element]:hover .semantic-ring,
+.uml-canvas [data-uml-element]:focus-visible .semantic-ring,
+.uml-canvas [data-uml-element][aria-pressed=true] .semantic-ring { opacity:1; }
+.uml-canvas .uml-usage-ring,.uml-canvas .uml-usage-gap { fill:none; stroke-dasharray:7 5; opacity:0; pointer-events:none; }
+.uml-canvas .uml-usage-ring { stroke:var(--accent); stroke-width:7; }
+.uml-canvas .uml-usage-gap { stroke:var(--panel,#fff); stroke-width:4; }
+.uml-canvas .uml-usage:hover .uml-usage-ring,.uml-canvas .uml-usage:hover .uml-usage-gap,
+.uml-canvas .uml-usage:focus-visible .uml-usage-ring,.uml-canvas .uml-usage:focus-visible .uml-usage-gap,
+.uml-canvas .uml-usage[aria-pressed=true] .uml-usage-ring,.uml-canvas .uml-usage[aria-pressed=true] .uml-usage-gap { opacity:1; }
 .uml-canvas:has([data-uml-element]) { touch-action:pan-y pinch-zoom; }
 .uml-canvas[data-zoomed],.native-workspace:modal .uml-canvas { touch-action:none; }
 .uml-legend { font-size:.8rem; margin:.25rem .5rem; }

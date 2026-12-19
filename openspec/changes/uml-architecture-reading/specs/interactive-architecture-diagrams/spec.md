@@ -61,3 +61,28 @@ Another diagram family SHALL require explicit owner review of the first real Com
 - **WHEN** section05 evidence is presented
 - **THEN** notation, legibility, interaction and canonical knowledge navigation are reviewed by the owner before another family is admitted
 - **AND** automated tests, a heuristic review or an isolated layout probe do not themselves establish that approval
+
+### Requirement: Semantic colour and interaction have separate roles
+
+The reader, existing Explorer, supported formal views and knowledge inspector SHALL use one ArcShape-owned semantic colour policy, visually aligned with ProductShape without a dependency on that product. Canonical artifact kind determines family; editorial section, C4 level and transient interaction state do not redefine it. Notation, exact-type labels and icons SHALL carry meaning independently of colour.
+
+#### Scenario: Selection preserves the artifact family
+- **WHEN** a reader hovers, focuses, selects or follows related elements in a supported view
+- **THEN** semantic border/fill colours remain stable and interaction uses a separate outer blue outline or emphasis
+- **AND** geometric layout, canonical identity, scope and selected-only definition loading remain unchanged
+
+#### Scenario: Distinct kinds have explicit presentation roles
+- **WHEN** quality, debt, risk, interfaces, infrastructure or environments are presented
+- **THEN** quality uses its slate-grey pair, debt magenta, risk/constraints red and interfaces green
+- **AND** infrastructure-node and deployment-environment use the owner-confirmed blue-slate pair; a deployment artifact stays structural turquoise while its connector retains neutral notation
+- **AND** an unknown or untyped item stays neutral rather than inheriting an invented type from its section
+
+#### Scenario: Relationship notation remains readable
+- **WHEN** a connection is inspected or selected
+- **THEN** its neutral base path, direction, arrowhead and line pattern remain intact under the separate interaction emphasis
+
+#### Scenario: Palette is qualified against actual surfaces
+- **WHEN** light/dark, focused, static or narrow views are checked
+- **THEN** each appearance uses its corresponding palette, light tints are at most six percent and descriptions remain neutral
+- **AND** relevant text/background and meaningful graphic/adjacent-colour pairs meet the applicable contrast thresholds without rounding a failure into a pass
+- **AND** type labels and notation remain understandable in forced-colour or monochrome presentation; calculated contrast alone is not reported as full accessibility or colour-vision acceptance
