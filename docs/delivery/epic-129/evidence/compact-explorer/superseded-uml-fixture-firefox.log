@@ -1,0 +1,98 @@
+
+Running 30 tests using 1 worker
+
+(node:479937) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/30] [firefox] › e2e/arc42-combined-reading.playwright.mjs:159:3 › read Archify-free section 05 with its UML diagram at 1440
+[2/30] [firefox] › e2e/arc42-combined-reading.playwright.mjs:159:3 › read Archify-free section 05 with its UML diagram at 1920
+[3/30] [firefox] › e2e/arc42-combined-reading.playwright.mjs:376:1 › definition failure can retry without replacing another selected entity
+[4/30] [firefox] › e2e/arc42-combined-reading.playwright.mjs:426:1 › narrow mixed reading retains diagram, definition and focus controls
+[5/30] [firefox] › e2e/arc42-combined-reading.playwright.mjs:507:1 › script-free publication retains readable Component notation
+[6/30] [firefox] › e2e/arc42-combined-reading.playwright.mjs:540:1 › touch scrolls the document until deliberate diagram zoom
+[7/30] [firefox] › e2e/arc42-combined-reading.playwright.mjs:648:1 › semantic colours survive selection, hover, camera and knowledge navigation
+[8/30] [firefox] › e2e/arc42-combined-reading.playwright.mjs:770:1 › forced colours retain notation, type labels and a visible selection outline
+[9/30] [firefox] › e2e/arc42-combined-reading.playwright.mjs:795:3 › compact reader navigation retains source and keyboard context at 1440
+[10/30] [firefox] › e2e/arc42-combined-reading.playwright.mjs:795:3 › compact reader navigation retains source and keyboard context at 390
+[11/30] [firefox] › e2e/arc42-combined-reading.playwright.mjs:1004:1 › Documentation, Views and Explorer navigate the same canonical architecture on desktop
+[12/30] [firefox] › e2e/arc42-combined-reading.playwright.mjs:1152:1 › intermediate-width Component reading keeps the stacked inspector unobscured
+[13/30] [firefox] › e2e/arc42-combined-reading.playwright.mjs:1204:1 › secondary display controls retain state without filling the desktop toolbar
+[14/30] [firefox] › e2e/arc42-combined-reading.playwright.mjs:1249:3 › desktop density keeps fitted sparse text compact and manual zoom available at 1440
+[15/30] [firefox] › e2e/arc42-combined-reading.playwright.mjs:1249:3 › desktop density keeps fitted sparse text compact and manual zoom available at 1920
+[16/30] [firefox] › e2e/diagram-entity-walkthrough.playwright.mjs:51:3 › walk through real container bindings at 1440
+  1) [firefox] › e2e/diagram-entity-walkthrough.playwright.mjs:51:3 › walk through real container bindings at 1440 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('region', { name: 'Diagram entity inspector' })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('region', { name: 'Diagram entity inspector' }) with timeout 10000ms
+      - waiting for getByRole('region', { name: 'Diagram entity inspector' })
+
+
+      76 |         name: "Diagram entity inspector",
+      77 |       });
+    > 78 |       await expect(inspector).toBeVisible();
+         |                               ^
+      79 |       const selector = inspector.getByRole("combobox");
+      80 |       const figure = page
+      81 |         .locator("figure[data-native-diagram]")
+        at /home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/e2e/diagram-entity-walkthrough.playwright.mjs:78:31
+
+    Error Context: ../../../../../../tmp/arcshape-explorer-compact-firefox-results/diagram-entity-walkthrough-bde5e--container-bindings-at-1440-firefox/error-context.md
+
+    Error Context: ../../../../../../tmp/arcshape-explorer-compact-firefox-results/diagram-entity-walkthrough-bde5e--container-bindings-at-1440-firefox/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../../tmp/arcshape-explorer-compact-firefox-results/diagram-entity-walkthrough-bde5e--container-bindings-at-1440-firefox/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../../tmp/arcshape-explorer-compact-firefox-results/diagram-entity-walkthrough-bde5e--container-bindings-at-1440-firefox/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+(node:482338) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[17/30] [firefox] › e2e/diagram-entity-walkthrough.playwright.mjs:184:3 › navigate declared C4 levels and perspectives at 1440
+  2) [firefox] › e2e/diagram-entity-walkthrough.playwright.mjs:184:3 › navigate declared C4 levels and perspectives at 1440 
+
+    Test was interrupted.
+
+    Error: locator.selectOption: Test ended.
+    Call log:
+      - waiting for getByRole('region', { name: 'Diagram entity inspector' }).getByRole('combobox')
+
+
+      212 |         name: "Diagram entity inspector",
+      213 |       });
+    > 214 |       await inspector.getByRole("combobox").selectOption("arcshape");
+          |                                             ^
+      215 |       await expect(inspector).toContainText("arcshape:BLK-ARCSHAPE");
+      216 |       await inspector
+      217 |         .getByRole("link", { name: "Open in scoped Explorer" })
+        at /home/juan/.codex/worktrees/arcshape-compact-workspace/arcshape/e2e/diagram-entity-walkthrough.playwright.mjs:214:45
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../../tmp/arcshape-explorer-compact-firefox-results/diagram-entity-walkthrough-fbfbd-ls-and-perspectives-at-1440-firefox/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../../tmp/arcshape-explorer-compact-firefox-results/diagram-entity-walkthrough-fbfbd-ls-and-perspectives-at-1440-firefox/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [firefox] › e2e/diagram-entity-walkthrough.playwright.mjs:51:3 › walk through real container bindings at 1440 
+  1 interrupted
+    [firefox] › e2e/diagram-entity-walkthrough.playwright.mjs:184:3 › navigate declared C4 levels and perspectives at 1440 
+  1 skipped
+  13 did not run
+  14 passed (2.5m)

@@ -170,3 +170,13 @@ roles. The current schema's further orthogonal-dimension and observed-evidence
 work is documented in the [model review](delivery/epic-129/architecture-description-and-navigation-review.md).
 Desktop navigation is the current owner priority. The first-vertical review and
 release hold remain in force.
+
+
+### Explorer workspace controls
+
+Explorer has its own filter sidebar. Use the panel button beside **Back to arc42**
+to collapse or restore it; folding releases the whole left column and remembers
+the preference. Filters, selection and camera zoom remain intact. Camera icons
+expose their action names on hover and to assistive technology; keyboard shortcuts
+remain available under **How to read this map**. Desktop controls are compact,
+with larger targets for coarse pointers.

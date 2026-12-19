@@ -1,0 +1,205 @@
+{
+  "rail": "<aside class=\"explorer-rail\" aria-label=\"Explorer filters\"><button type=\"button\" class=\"explorer-rail-toggle\" aria-controls=\"explorer-filter-controls\" aria-expanded=\"true\">Hide filters</button><div class=\"explorer-rail-content\" id=\"explorer-filter-controls\"><div class=\"explorer-heading\"><span class=\"explorer-eyebrow\">Architecture map</span><span class=\"explorer-count\">35 artifacts</span></div><label class=\"explorer-field\"><span>Map scope</span><select aria-label=\"Map scope\"><option value=\"\">Artifact metadata map</option><option value=\"arcshape:VIEW-SHOP-CHECKOUT\">Create an order — synchronous dependencies</option><option value=\"arcshape:VIEW-SHOP-EVENTS\">Notify a customer — asynchronous dependencies</option><option value=\"arcshape:VIEW-SHOP-MAP\">Shop architecture map</option><option value=\"arcshape:VIEW-SHOP-PERSISTENCE\">Shop data ownership and persistence contracts</option><option value=\"arcshape:VIEW-SHOP-COMPONENTS\">Shop services and messaging contracts</option></select></label><label class=\"explorer-field\"><span>Search metadata</span><input type=\"search\" placeholder=\"Title, ID, kind, summary, tags\" aria-label=\"Search artifact metadata\" style=\"\"></label><details class=\"explorer-advanced-filters\"><summary>Advanced filters</summary><section class=\"explorer-filter-group\" id=\"explorer-status-filter\" aria-label=\"Included lifecycle states\"><h3>Included lifecycle states</h3><div class=\"explorer-checks\"><label class=\"explorer-check\" for=\"explorer-status-0\"><input type=\"checkbox\" value=\"proposed\" id=\"explorer-status-0\" style=\"\"><span>proposed</span></label><label class=\"explorer-check\" for=\"explorer-status-1\"><input type=\"checkbox\" value=\"current\" id=\"explorer-status-1\" style=\"\"><span>current</span></label></div></section><section class=\"explorer-filter-group\" id=\"explorer-kind-filter\" aria-label=\"Artifact kinds\"><h3>Artifact kinds</h3><div class=\"explorer-checks\"><label class=\"explorer-check\" for=\"explorer-kind-0\"><input type=\"checkbox\" value=\"architecture-decision\" id=\"explorer-kind-0\" style=\"\"><span>architecture decision · 1</span></label><label class=\"explorer-check\" for=\"explorer-kind-1\"><input type=\"checkbox\" value=\"building-block\" id=\"explorer-kind-1\" style=\"\"><span>building block · 8</span></label><label class=\"explorer-check\" for=\"explorer-kind-2\"><input type=\"checkbox\" value=\"connection\" id=\"explorer-kind-2\" style=\"\"><span>connection · 9</span></label><label class=\"explorer-check\" for=\"explorer-kind-3\"><input type=\"checkbox\" value=\"interface\" id=\"explorer-kind-3\" style=\"\"><span>interface · 7</span></label><label class=\"explorer-check\" for=\"explorer-kind-4\"><input type=\"checkbox\" value=\"participant\" id=\"explorer-kind-4\" style=\"\"><span>participant · 2</span></label><label class=\"explorer-check\" for=\"explorer-kind-5\"><input type=\"checkbox\" value=\"quality-scenario\" id=\"explorer-kind-5\" style=\"\"><span>quality scenario · 1</span></label><label class=\"explorer-check\" for=\"explorer-kind-6\"><input type=\"checkbox\" value=\"risk\" id=\"explorer-kind-6\" style=\"\"><span>risk · 1</span></label><label class=\"explorer-check\" for=\"explorer-kind-7\"><input type=\"checkbox\" value=\"runtime-scenario\" id=\"explorer-kind-7\" style=\"\"><span>runtime scenario · 1</span></label><label class=\"explorer-check\" for=\"explorer-kind-8\"><input type=\"checkbox\" value=\"architecture-view\" id=\"explorer-kind-8\" style=\"\"><span>architecture view · 5</span></label></div></section><p class=\"explorer-included\">Included in this publication: 35 typed artifacts · proposed 1 · current 34</p></details></div></aside>",
+  "controls": [
+    {
+      "text": "Hide filters",
+      "className": "explorer-rail-toggle",
+      "w": 90.234375,
+      "h": 35.1875,
+      "font": "14px",
+      "display": "inline-block"
+    },
+    {
+      "text": "Map scope",
+      "className": "",
+      "w": 215,
+      "h": 40.796875,
+      "font": "12.48px",
+      "display": "block"
+    },
+    {
+      "text": "Search artifact metadata",
+      "className": "",
+      "w": 215,
+      "h": 40.796875,
+      "font": "12.48px",
+      "display": "block"
+    },
+    {
+      "text": "Advanced filters",
+      "className": "",
+      "w": 195.40625,
+      "h": 19.1875,
+      "font": "12.8px",
+      "display": "list-item"
+    },
+    {
+      "text": "Filter by arc42 section",
+      "className": "",
+      "w": 1226.515625,
+      "h": 19.1875,
+      "font": "12.8px",
+      "display": "list-item"
+    },
+    {
+      "text": "System scope and contextSection 03 · 2 artifacts2 participant",
+      "className": "explorer-tile",
+      "w": 302.421875,
+      "h": 71.5,
+      "font": "14px",
+      "display": "block"
+    },
+    {
+      "text": "Building block viewSection 05 · 29 artifacts8 building block · 9 connection · 7 interface · 5 archit",
+      "className": "explorer-tile",
+      "w": 302.4375,
+      "h": 71.5,
+      "font": "14px",
+      "display": "block"
+    },
+    {
+      "text": "Runtime viewSection 06 · 1 artifact1 runtime scenario",
+      "className": "explorer-tile",
+      "w": 302.4375,
+      "h": 71.5,
+      "font": "14px",
+      "display": "block"
+    },
+    {
+      "text": "Architecture decisionsSection 09 · 1 artifact1 architecture decision",
+      "className": "explorer-tile",
+      "w": 302.4375,
+      "h": 71.5,
+      "font": "14px",
+      "display": "block"
+    },
+    {
+      "text": "Quality requirementsSection 10 · 1 artifact1 quality scenario",
+      "className": "explorer-tile",
+      "w": 302.421875,
+      "h": 58.609375,
+      "font": "14px",
+      "display": "block"
+    },
+    {
+      "text": "Risks and technical debtSection 11 · 1 artifact1 risk",
+      "className": "explorer-tile",
+      "w": 302.4375,
+      "h": 58.609375,
+      "font": "14px",
+      "display": "block"
+    },
+    {
+      "text": "Expand around selected artifact",
+      "className": "explorer-expand",
+      "w": 0,
+      "h": 0,
+      "font": "12px",
+      "display": "none"
+    },
+    {
+      "text": "Relationships",
+      "className": "",
+      "w": 81.59375,
+      "h": 28,
+      "font": "12px",
+      "display": "block"
+    },
+    {
+      "text": "Layout",
+      "className": "",
+      "w": 116.59375,
+      "h": 28,
+      "font": "12px",
+      "display": "block"
+    },
+    {
+      "text": "Display options",
+      "className": "",
+      "w": 119.734375,
+      "h": 28,
+      "font": "12px",
+      "display": "list-item"
+    },
+    {
+      "text": "Labels",
+      "className": "",
+      "w": 84.59375,
+      "h": 28,
+      "font": "12px",
+      "display": "block"
+    },
+    {
+      "text": "Relation family",
+      "className": "",
+      "w": 106.59375,
+      "h": 28,
+      "font": "12px",
+      "display": "block"
+    },
+    {
+      "text": "Relationship source",
+      "className": "",
+      "w": 116.59375,
+      "h": 28,
+      "font": "12px",
+      "display": "block"
+    },
+    {
+      "text": "Reset view",
+      "className": "explorer-expand explorer-reset",
+      "w": 79.75,
+      "h": 28,
+      "font": "12px",
+      "display": "block"
+    },
+    {
+      "text": "Zoom out",
+      "className": "",
+      "w": 23.25,
+      "h": 28,
+      "font": "12px",
+      "display": "block"
+    },
+    {
+      "text": "Zoom in",
+      "className": "",
+      "w": 23.25,
+      "h": 28,
+      "font": "12px",
+      "display": "block"
+    },
+    {
+      "text": "Fit visible graph",
+      "className": "",
+      "w": 69.4375,
+      "h": 28,
+      "font": "12px",
+      "display": "block"
+    },
+    {
+      "text": "Fit selection",
+      "className": "",
+      "w": 85.015625,
+      "h": 28,
+      "font": "12px",
+      "display": "block"
+    },
+    {
+      "text": "Reset camera",
+      "className": "",
+      "w": 95.84375,
+      "h": 28,
+      "font": "12px",
+      "display": "block"
+    },
+    {
+      "text": "How to read this map",
+      "className": "",
+      "w": 136.046875,
+      "h": 17.265625,
+      "font": "11.52px",
+      "display": "list-item"
+    }
+  ]
+}

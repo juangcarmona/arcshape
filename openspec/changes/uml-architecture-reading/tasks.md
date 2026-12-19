@@ -91,6 +91,8 @@ Purpose-led reading qualification: `docs/delivery/epic-129/evidence/purpose-led-
 
 ## 9. Compact Explorer workspace
 
-- [ ] 9.1 Move the sidebar toggle outside the filters rail, give it an explicit panel icon/name and release the entire left column on collapse. Preserve preference, focus, selection, filters, route and camera zoom.
-- [ ] 9.2 Compact desktop scope/search/map/inspector controls and camera actions; retain accessible names, help and coarse-pointer targets. Avoid a full-width closed section-filter bar.
-- [ ] 9.3 Verify actual control dimensions and collapse/reload/restore behavior at desktop widths in Chromium and Firefox, rerun affected journeys and capture the actual Explorer. No release or notation-family expansion.
+- [x] 9.1 Move the sidebar toggle outside the filters rail, give it an explicit panel icon/name and release the entire left column on collapse. Preserve preference, focus, selection, filters, route and camera zoom.
+- [x] 9.2 Compact desktop scope/search/map/inspector controls and camera actions; retain accessible names, help and coarse-pointer targets. Avoid a full-width closed section-filter bar.
+- [x] 9.3 Verify actual control dimensions and collapse/reload/restore behavior at desktop widths in Chromium and Firefox, rerun affected journeys and capture the actual Explorer. No release or notation-family expansion.
+
+Compact Explorer qualification: `docs/delivery/epic-129/evidence/compact-explorer/README.md`. Production `bacf71f`; task 2.4 remains open.

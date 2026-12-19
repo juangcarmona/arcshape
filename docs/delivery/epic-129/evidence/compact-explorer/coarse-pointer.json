@@ -1,0 +1,37 @@
+{
+  "coarse": true,
+  "controls": [
+    {
+      "label": "Map scope",
+      "height": 44
+    },
+    {
+      "label": "Search artifact metadata",
+      "height": 44
+    },
+    {
+      "label": "Collapse Explorer sidebar",
+      "height": 44
+    },
+    {
+      "label": "Zoom out",
+      "height": 44
+    },
+    {
+      "label": "Zoom in",
+      "height": 44
+    },
+    {
+      "label": "Fit visible graph",
+      "height": 44
+    },
+    {
+      "label": "Fit selection",
+      "height": 44
+    },
+    {
+      "label": "Reset camera",
+      "height": 44
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "productionSourceRevision": "bacf71fafd397ffb98d5be82d19345adc4382017",
+  "checks": {
+    "chromium": {
+      "formal": 15,
+      "legacyAndExplorer": 12,
+      "shop": 3,
+      "uniquePassingJourneys": 30
+    },
+    "firefox": {
+      "formal": 14,
+      "legacyAndExplorer": 12,
+      "shop": 3,
+      "uniquePassingJourneys": 29,
+      "skipped": 1,
+      "reason": "Chromium CDP-only touch"
+    },
+    "contracts": {
+      "files": 2,
+      "passed": 7
+    },
+    "coarsePointer": "8 controls >=44px; sidebar folding passed",
+    "static": [
+      "format",
+      "lint",
+      "typescript",
+      "build",
+      "strict-openspec",
+      "commitlint"
+    ]
+  },
+  "scopeProvenance": {
+    "formal": "ARCSHAPE_FORMAL_PREVIEW_SITE=/home/juan/.cache/arcshape-explorer-compact/uml-site",
+    "legacyAndExplorer": "ARCSHAPE_PREVIEW_SITE=/home/juan/.cache/arcshape-explorer-compact/site",
+    "shop": "ARCSHAPE_STORE_PREVIEW_SITE=/home/juan/.cache/arcshape-explorer-compact/shop-proposed; statuses current,proposed",
+    "explanation": "The broad run passed all formal/legacy cases and the first two shop cases, but failed the proposed-ADR case against a current-only shop. The final shop rerun passed all three cases per browser. Counts aggregate distinct final cases, not a single all-green broad run."
+  },
+  "measurements": {
+    "desktopControlHeightPx": 28,
+    "oldScopeSearchHeightPx": 40.796875,
+    "oldCameraGroupWidthPx": 376,
+    "cameraGroupWidthPx": 211.1875,
+    "sidebarExpandedWidthPx": 224,
+    "sidebarCollapsedWidthPx": 0,
+    "oldCollapsedGutterPx": 56,
+    "viewport": {
+      "width": 1600,
+      "height": 1000
+    }
+  },
+  "package": {
+    "files": 427,
+    "unpackedBytes": 5130862,
+    "fileLimit": 440,
+    "unpackedByteLimit": 5242880
+  },
+  "preview": {
+    "url": "http://192.168.0.3:8865/shop/index.html#/explorer?a=light",
+    "requires": "LAN or VPN",
+    "statuses": [
+      "current",
+      "proposed"
+    ]
+  },
+  "authority": {
+    "release": "none",
+    "ownerBeforeFamilyExpansion": "task2.4 open",
+    "acceptedProductArchitecture": "unchanged",
+    "modelRendererDependencies": "unchanged"
+  },
+  "artifacts": [
+    {
+      "path": "01-before.png",
+      "sha256": "3ec9afff9e0404407a3f0bc4d5b2afb8872b587f5862415e1730aeb28a102c72"
+    },
+    {
+      "path": "02-compact-expanded.png",
+      "sha256": "5ab28776f6e16dca62147d2f7d6ef724979aadaf0e1d6f19157a426e67a26885"
+    },
+    {
+      "path": "03-compact-collapsed.png",
+      "sha256": "02b7ebdd223d15a4f75423c51280cfeb4ee7e618cbbfa196331e1ccbd14ffb76"
+    },
+    {
+      "path": "04-filtered-expanded.png",
+      "sha256": "fc915c6dcf62a04618bc90db65b243b9bd62a3c521c16631021b3dbce4474177"
+    },
+    {
+      "path": "README.md",
+      "sha256": "00392ba944a9a486c9843ac97ca89430d149facff458f25a0b156b6a47b23029"
+    },
+    {
+      "path": "before-geometry.json",
+      "sha256": "8b43db7ed0d7cc4a1e374c830c657b3b8218fd6bb3ef4bfab4b7d195ffb30a1b"
+    },
+    {
+      "path": "before.json",
+      "sha256": "b9577fbfa58630806073844992b5e44446c52c4d2ee58525fae98f1e23e4b6d2"
+    },
+    {
+      "path": "build.log",
+      "sha256": "8fe4571ad4e1c8d99b7bc7e6576a20f57e5d161cc24c4d631421068c0431e2c1"
+    },
+    {
+      "path": "chromium.log",
+      "sha256": "f6e92b19887a4e03f66ed5319f752b6eeef7a0d6aab140acefcb2423e7bf7fe1"
+    },
+    {
+      "path": "coarse-pointer.json",
+      "sha256": "5115b85860daad27f423d968c0bf207b6c38aa9a34c4293d9489763ba8023e11"
+    },
+    {
+      "path": "contracts.log",
+      "sha256": "b84d986bb80da0192bb5c955964c673c167ab1792f828ad6a359856b368a739a"
+    },
+    {
+      "path": "firefox.log",
+      "sha256": "bcf77236d84fb6f3e93460092d8b4a4d99d0af828a0c19d2d96f8931b747f928"
+    },
+    {
+      "path": "format.log",
+      "sha256": "c8915d3f4623d01f8175f542a978ae386b8ecd1706f286aaea5710bdd14d209a"
+    },
+    {
+      "path": "lint.log",
+      "sha256": "ce9348c21c49ae8b4dc1e1e5a81ac0d268be95a9583e08eb287ba972f0aa8a1f"
+    },
+    {
+      "path": "openspec.log",
+      "sha256": "c9fb253c7b334261191a6dca25dd608ade1b32f3143168ce38d234672a052e20"
+    },
+    {
+      "path": "shop-chromium.log",
+      "sha256": "4f74e093694fa802516e49950c44ec0bb4fcd73266d24a720b90e6506eab99d5"
+    },
+    {
+      "path": "shop-firefox.log",
+      "sha256": "f418d11d0b58c1f583ffb3d63d23b621ee7d67735d9c923044b2c1437c61ab55"
+    },
+    {
+      "path": "superseded-uml-fixture-chromium.log",
+      "sha256": "97a5ee290db8a56b7315df9bf0092857ac795d779c2a95088f1e57cfab4e9b0c"
+    },
+    {
+      "path": "superseded-uml-fixture-firefox.log",
+      "sha256": "8bf0cc9b40a5a814d110b4aab63fbe88ea69f261e8b7478b6a74a413c2800b45"
+    },
+    {
+      "path": "tour.json",
+      "sha256": "90cc347c230add88ee717785e9daa92881ed100d37a1f165e5b2ef4ef01cdda6"
+    },
+    {
+      "path": "typecheck.log",
+      "sha256": "8fa1cf5506304e8abac55868e7f1a136c9b1dde57a3981a382da4c21ea129a6f"
+    }
+  ]
+}
