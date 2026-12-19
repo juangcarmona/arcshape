@@ -165,3 +165,19 @@ horizontal and provider-grouped arrangements at natural text size; retain failed
 geometry checks and extent/readability tradeoffs. A geometrically valid but
 over-wide alternative is not automatically an implementation improvement. No new
 notation family or second authored model follows from the comparison.
+
+
+### Compact Explorer controls and persistent sidebar folding
+
+Explorer has its own filters rail, independent of arc42 document navigation.
+Keep its panel toggle in the map's top line, outside the rail: collapsing hides
+the entire sidebar and releases the grid column, while the same keyboard-focusable
+button remains available to restore it. Preserve the existing stored preference,
+filter values, selection, route and camera zoom across folding and rerenders.
+
+Desktop search, scope, map controls and inspector actions use a 28px control
+height; camera actions use 28px square buttons with distinct icons, accessible
+names and native tooltips. Coarse-pointer targets retain 44px. Keep the section
+filter disclosure at its content width and camera shortcuts inside map help,
+rather than consuming a permanent second toolbar row. This is a bounded shell
+correction over the existing graph, not another navigation model or renderer.

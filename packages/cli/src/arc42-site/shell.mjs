@@ -504,18 +504,18 @@ body.views-active aside.nav { display:none; }
 .views-actions .views-primary { font-weight:650; }
 body.explorer-active main#main { min-height:0; overflow:hidden; padding:0; scroll-behavior:auto; }
 body.explorer-active #content { height:100%; min-height:0; }
-.explorer-workspace { display:grid; grid-template-columns:240px minmax(0,1fr); height:100%; min-height:0; background:var(--bg); }
-.explorer-workspace.has-selection { grid-template-columns:240px minmax(0,1fr) 360px; }
+.explorer-workspace { display:grid; grid-template-columns:224px minmax(0,1fr); height:100%; min-height:0; background:var(--bg); }
+.explorer-workspace.has-selection { grid-template-columns:224px minmax(0,1fr) 360px; }
 .explorer-rail,.explorer-center,.explorer-detail { min-width:0; min-height:0; overflow:auto; }
-.explorer-rail { padding:.85rem .75rem; border-right:1px solid var(--line); background:var(--panel); }
+.explorer-rail { padding:.65rem .5rem; border-right:1px solid var(--line); background:var(--panel); }
 .explorer-center { display:flex; flex-direction:column; gap:.4rem; padding:.65rem .75rem; }
-.explorer-detail { padding:1rem; border-left:1px solid var(--line); background:var(--panel); }
-.explorer-workspace.filters-collapsed { grid-template-columns:3.5rem minmax(0,1fr); }
-.explorer-workspace.filters-collapsed.has-selection { grid-template-columns:3.5rem minmax(0,1fr) 360px; }
-.explorer-rail-toggle { min-height:2.2rem; margin-bottom:.65rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); cursor:pointer; }
-.filters-collapsed .explorer-rail { padding:.65rem .35rem; }
-.filters-collapsed .explorer-rail-toggle { width:100%; font-size:.7rem; }
-.explorer-rail-content[hidden] { display:none; }
+.explorer-detail { padding:.75rem; border-left:1px solid var(--line); background:var(--panel); }
+.explorer-workspace.filters-collapsed { grid-template-columns:minmax(0,1fr); }
+.explorer-workspace.filters-collapsed.has-selection { grid-template-columns:minmax(0,1fr) 360px; }
+.explorer-rail-toggle { display:inline-flex; flex:none; align-items:center; justify-content:center; box-sizing:border-box; width:28px; height:28px; padding:5px; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); cursor:pointer; }
+.explorer-rail-toggle svg,.explorer-camera-controls svg { display:block; width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.explorer-rail-toggle:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.explorer-rail[hidden],.explorer-rail-content[hidden] { display:none; }
 .explorer-facts { margin:.5rem 0; color:var(--muted); font-size:.78rem; }
 .explorer-advanced-filters,.explorer-section-browser,.explorer-technical-details { border:1px solid var(--line); border-radius:4px; padding:.45rem .55rem; background:var(--panel); }
 .explorer-advanced-filters summary,.explorer-section-browser summary,.explorer-technical-details summary { cursor:pointer; color:var(--text); font-size:.8rem; font-weight:600; }
@@ -524,9 +524,9 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:.5rem; }
 .explorer-heading h2,.explorer-detail h2 { margin:0; font-size:1.05rem; }
 .explorer-eyebrow { color:var(--muted); font:600 .68rem/1.35 var(--mono); letter-spacing:.08em; text-transform:uppercase; }
-.explorer-field { display:grid; gap:.25rem; margin:.65rem 0; color:var(--muted); font-size:.78rem; }
-.explorer-field input[type='search'] { width:100%; min-height:2.55rem; padding:.45rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; }
-.explorer-field select { box-sizing:border-box; width:100%; min-width:0; max-width:100%; min-height:2.55rem; padding:.35rem 1.8rem .35rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; }
+.explorer-field { display:grid; gap:.2rem; margin:.5rem 0; color:var(--muted); font-size:.78rem; }
+.explorer-field input[type='search'] { box-sizing:border-box; width:100%; height:28px; min-height:28px; padding:.15rem .4rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; }
+.explorer-field select { box-sizing:border-box; width:100%; min-width:0; max-width:100%; height:28px; min-height:28px; padding:.15rem 1.4rem .15rem .4rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; }
 .explorer-filter-group { margin:.6rem 0; border-top:1px solid var(--line); padding-top:.55rem; }
 .explorer-filter-group h3 { margin:0 0 .35rem; color:var(--muted); font-size:.7rem; letter-spacing:.07em; text-transform:uppercase; }
 .explorer-checks { display:grid; gap:.15rem; }
@@ -556,26 +556,28 @@ body.explorer-active #content { height:100%; min-height:0; }
 .view-trail a { color:var(--accent); }
 .explorer-map-head h2 { margin:0; font-size:.95rem; }
 .explorer-count { color:var(--muted); font-size:.72rem; }
-.explorer-topline { display:flex; flex-wrap:wrap; align-items:start; gap:.35rem .75rem; }
+.explorer-topline { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .75rem; }
 .explorer-back { flex:none; line-height:28px; font-size:.75rem; }
-.explorer-topline .explorer-section-browser { flex:1; padding:.2rem .4rem; }
+.explorer-topline .explorer-section-browser { flex:0 1 auto; max-width:100%; box-sizing:border-box; padding:0; }
+.explorer-topline .explorer-section-browser > summary { box-sizing:border-box; min-height:28px; padding:4px 6px; font-size:.75rem; line-height:18px; }
+.explorer-topline .explorer-section-browser[open] .explorer-tiles { padding:.4rem; }
 .explorer-topline .explorer-section-browser[open] { flex-basis:100%; }
 .explorer-expand { min-height:28px; padding:.15rem .4rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; cursor:pointer; }
 .explorer-map-tools { display:flex; flex-wrap:wrap; align-items:end; gap:.5rem 1rem; padding:.35rem 0 .5rem; border-bottom:1px solid var(--line); }
 .explorer-toolbar { display:flex; flex-wrap:wrap; gap:.3rem .5rem; align-items:end; }
 .explorer-display-options { align-self:end; font-size:.75rem; }
-.explorer-display-options > summary { cursor:pointer; padding:.25rem .4rem; min-height:28px; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); }
+.explorer-display-options > summary { box-sizing:border-box; cursor:pointer; padding:4px 6px; height:28px; min-height:28px; line-height:18px; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); }
 .explorer-display-options[open] { flex-basis:100%; }
 .explorer-display-options-body { display:flex; flex-wrap:wrap; gap:.4rem .6rem; padding:.45rem 0 0; }
 .explorer-toolbar label { display:grid; gap:.15rem; color:var(--muted); font-size:.68rem; }
 .explorer-toolbar select { min-height:28px; max-width:11rem; padding:.15rem .3rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; }
-.explorer-camera-controls { display:flex; flex:0 1 23.5rem; min-width:0; max-width:100%; flex-wrap:wrap; align-items:center; gap:.25rem; margin-left:auto; }
-.explorer-camera-controls button { min-height:28px; padding:.15rem .35rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; cursor:pointer; }
+.explorer-camera-controls { display:flex; flex:0 0 auto; min-width:0; max-width:100%; flex-wrap:wrap; align-items:center; gap:.25rem; margin-left:auto; }
+.explorer-camera-controls button { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:28px; height:28px; min-height:28px; padding:5px; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; cursor:pointer; }
 .explorer-camera-controls button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .explorer-camera-controls button:disabled { cursor:not-allowed; opacity:.6; }
 .explorer-camera-zoom { min-width:3.2rem; color:var(--muted); font:600 .72rem var(--mono); text-align:center; }
 .explorer-camera-help { flex-basis:100%; color:var(--muted); font-size:.68rem; }
-@media(pointer:coarse) { .explorer-expand,.explorer-camera-controls button,.explorer-toolbar select { min-height:44px; } }
+
 .explorer-edge.is-hidden,.explorer-edge-label-leader.is-hidden,.explorer-edge-label-origin.is-hidden,.explorer-edge-label.is-hidden { display:none; }
 .explorer-canvas { position:relative; flex:1 1 16rem; min-height:15rem; overflow:hidden; border:1px solid var(--line); border-radius:5px; background:radial-gradient(ellipse at center,color-mix(in srgb,var(--accent) 5%,var(--raise)),var(--raise) 72%); touch-action:pan-y; }
 .explorer-canvas.is-zoomed { touch-action:none; }
@@ -631,8 +633,12 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-detail .detail-body .doc-body { max-height:23rem; overflow:auto; }
 .explorer-detail .detail-note { padding:.5rem; border-left:2px solid var(--accent); background:var(--raise); color:var(--muted); font-size:.75rem; }
 .explorer-actions { display:flex; flex-wrap:wrap; gap:.4rem; margin:.6rem 0; }
-.explorer-actions a,.explorer-actions button,.explorer-detail button { min-height:2.2rem; display:inline-flex; align-items:center; padding:.35rem .55rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.78rem; cursor:pointer; }
+.explorer-actions a,.explorer-actions button,.explorer-detail button { box-sizing:border-box; min-height:28px; display:inline-flex; align-items:center; padding:.2rem .4rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.78rem; cursor:pointer; }
 .explorer-actions .explorer-open-view { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); font-weight:600; }
+@media(pointer:coarse) {
+  .explorer-expand,.explorer-camera-controls button,.explorer-toolbar select,.explorer-rail-toggle,.explorer-field select,.explorer-field input[type='search'],.explorer-actions a,.explorer-actions button,.explorer-detail button,.explorer-display-options > summary,.explorer-topline .explorer-section-browser > summary { min-height:44px; height:auto; }
+  .explorer-camera-controls button,.explorer-rail-toggle { width:44px; height:44px; }
+}
 body.explorer-active .skip:focus { z-index:40; }
 @media (forced-colors: active) {
   .explorer-node rect,.explorer-tile,.explorer-actions a,.explorer-actions button { forced-color-adjust:auto; }
@@ -649,7 +655,7 @@ body.explorer-active .skip:focus { z-index:40; }
 @media (max-width: 1000px) {
   body.explorer-active main#main { overflow:auto; }
   .explorer-workspace,.explorer-workspace.has-selection { height:auto; min-height:100%; grid-template-columns:220px minmax(0,1fr); grid-template-rows:minmax(39rem,auto) auto; }
-  .explorer-workspace.filters-collapsed,.explorer-workspace.filters-collapsed.has-selection { grid-template-columns:3.5rem minmax(0,1fr); }
+  .explorer-workspace.filters-collapsed,.explorer-workspace.filters-collapsed.has-selection { grid-template-columns:minmax(0,1fr); }
   .explorer-detail { grid-column:1 / -1; border-top:1px solid var(--line); border-left:0; }
   .explorer-center { min-height:39rem; }
 }
@@ -1606,11 +1612,19 @@ const script = String.raw`
       rail.setAttribute('aria-label', 'Explorer filters');
       var railToggle = doc.createElement('button'); railToggle.type = 'button'; railToggle.className = 'explorer-rail-toggle';
       var railContent = el('div', 'explorer-rail-content'); railContent.id = 'explorer-filter-controls';
-      railToggle.setAttribute('aria-controls', railContent.id);
+      rail.id = 'explorer-sidebar';
+      railToggle.setAttribute('aria-controls', rail.id);
+      var panelIcon = makeSvg('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });
+      panelIcon.appendChild(makeSvg('rect', { x: 2, y: 2, width: 12, height: 12, rx: 1 }));
+      panelIcon.appendChild(makeSvg('path', { d: 'M6 2v12' }));
+      railToggle.appendChild(panelIcon);
       var updateRail = function () {
         workspace.classList.toggle('filters-collapsed', explorerRailCollapsed);
+        rail.hidden = explorerRailCollapsed;
         railContent.hidden = explorerRailCollapsed;
-        railToggle.textContent = explorerRailCollapsed ? 'Show filters' : 'Hide filters';
+        var railAction = explorerRailCollapsed ? 'Expand Explorer sidebar' : 'Collapse Explorer sidebar';
+        railToggle.setAttribute('aria-label', railAction);
+        railToggle.title = railAction;
         railToggle.setAttribute('aria-expanded', String(!explorerRailCollapsed));
       };
       railToggle.addEventListener('click', function () {
@@ -1618,9 +1632,9 @@ const script = String.raw`
         try { localStorage.setItem('arcshape-explorer-rail-collapsed', String(explorerRailCollapsed)); } catch {}
         updateRail();
       });
-      rail.appendChild(railToggle); rail.appendChild(railContent); updateRail();
+      rail.appendChild(railContent); updateRail();
       var railHead = el('div', 'explorer-heading');
-      railHead.appendChild(el('span', 'explorer-eyebrow', activeView ? 'Authored architecture view' : state.viewId ? 'Unavailable view' : 'Architecture map'));
+      railHead.appendChild(el('span', 'explorer-eyebrow', 'Filters'));
       railHead.appendChild(el('span', 'explorer-count', activeView ? declaredMembership.length + ' declared members' : state.viewId ? '0 in requested scope' : allNodes.length + ' artifacts'));
       railContent.appendChild(railHead);
       var scopeLabel = doc.createElement('label'); scopeLabel.className = 'explorer-field';
@@ -1690,7 +1704,7 @@ const script = String.raw`
           : 'Included in this publication: ' + allNodes.length + ' typed artifacts · ' + Object.keys(stateCounts).map(function (key) { return key + ' ' + stateCounts[key]; }).join(' · '));
       advancedFilters.appendChild(included);
       var center = el('section', 'explorer-center'); center.setAttribute('aria-label', 'Architecture graph and section overview');
-      var topLine = el('div', 'explorer-topline'); center.appendChild(topLine);
+      var topLine = el('div', 'explorer-topline'); center.appendChild(topLine); topLine.appendChild(railToggle);
       var backToArc42 = doc.createElement('a'); backToArc42.className = 'explorer-back'; backToArc42.textContent = 'Back to arc42';
       var appearance = new URLSearchParams(location.hash.split('?')[1] || '').get('a');
       backToArc42.href = '#/' + (['light', 'dark'].indexOf(appearance) >= 0 ? '?a=' + appearance : ''); topLine.appendChild(backToArc42);
@@ -1777,24 +1791,28 @@ const script = String.raw`
       var cameraToolbar = el('div', 'explorer-camera-controls');
       cameraToolbar.setAttribute('role', 'group');
       cameraToolbar.setAttribute('aria-label', 'Map navigation');
-      var addCameraButton = function (label, text, action) {
-        var button = doc.createElement('button'); button.type = 'button'; button.textContent = text;
-        button.setAttribute('aria-label', label); button.addEventListener('click', action);
+      var addCameraButton = function (label, text, action, iconPath) {
+        var button = doc.createElement('button'); button.type = 'button';
+        if (iconPath) {
+          var icon = makeSvg('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });
+          icon.appendChild(makeSvg('path', { d: iconPath })); button.appendChild(icon);
+        } else button.textContent = text;
+        button.setAttribute('aria-label', label); button.title = label; button.addEventListener('click', action);
         cameraToolbar.appendChild(button); return button;
       };
       addCameraButton('Zoom out', '−', function () { zoomCameraAt(1 / 1.25); });
       addCameraButton('Zoom in', '+', function () { zoomCameraAt(1.25); });
-      addCameraButton('Fit visible graph', 'Fit visible', function () { fitVisibleCamera(); });
-      var fitSelectionButton = addCameraButton('Fit selection', 'Fit selection', function () { fitSelectionCamera(); });
+      addCameraButton('Fit visible graph', '', function () { fitVisibleCamera(); }, 'M6 2H2v4M10 2h4v4M14 10v4h-4M6 14H2v-4');
+      var fitSelectionButton = addCameraButton('Fit selection', '', function () { fitSelectionCamera(); }, 'M8 1v3M8 12v3M1 8h3M12 8h3M4 4h8v8H4z');
       fitSelectionButton.disabled = !selectedId;
-      addCameraButton('Reset camera', 'Reset camera', function () { resetCamera(); });
+      addCameraButton('Reset camera', '', function () { resetCamera(); }, 'M3 6a5.5 5.5 0 1 1 0 5M3 2v4h4');
       zoomReadout = el('span', 'explorer-camera-zoom', '100%');
       zoomReadout.setAttribute('aria-label', 'Map zoom');
       cameraToolbar.appendChild(zoomReadout);
       var cameraHelp = el('span', 'explorer-camera-help', 'Arrow keys pan · +/− zoom · F fit · 0 reset');
       cameraHelp.id = 'explorer-camera-help';
       cameraToolbar.setAttribute('aria-describedby', cameraHelp.id);
-      cameraToolbar.appendChild(cameraHelp);
+
       toolbar.appendChild(resetView);
       cameraToolbar.addEventListener('keydown', function (event) {
         if (event.altKey || event.ctrlKey || event.metaKey || (event.shiftKey && event.key !== '+' && event.key !== '=')) return;
@@ -2728,6 +2746,7 @@ const script = String.raw`
       [['composition','Composition'],['runtime','Runtime'],['deployment','Deployment'],['reference','Reference'],['label-locator','Caption locator']].forEach(function (entry) { var item = el('span'); var sample = el('i'); sample.setAttribute('data-kind', entry[0]); item.appendChild(sample); item.appendChild(doc.createTextNode(entry[1])); legend.appendChild(item); }); center.appendChild(legend);
       var mapHelp = doc.createElement('details'); mapHelp.className = 'explorer-map-help';
       mapHelp.appendChild(el('summary', null, 'How to read this map'));
+      mapHelp.appendChild(cameraHelp);
       mapHelp.appendChild(el('p', null, 'Node positions help you explore and do not encode containment, flow or a C4 level. Edge styles identify declared relation families and arrowheads show direction; authored or derived provenance appears in edge details. A solid line ending in a ring only locates a caption, not another relationship. Pan and zoom move only the currently rendered map; they do not change filters, counts or source loading.'));
       center.appendChild(mapHelp);
       var detail = el('aside', 'explorer-detail'); detail.setAttribute('aria-label', 'Artifact details');

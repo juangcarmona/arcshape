@@ -92,3 +92,10 @@ same canonical identities, declared view metadata and allowed source resources.
 #### Scenario: No published views or missing dimensions
 - **WHEN** no views are published or a dimension/source is unavailable
 - **THEN** the catalog reports its actual availability without inventing scope, notation, observed evidence or support for another diagram family
+
+
+#### Scenario: Explorer controls and sidebar folding
+- **WHEN** a desktop reader opens Explorer and folds its filter sidebar
+- **THEN** a compact, labeled panel toggle remains reachable beside the map, the hidden rail releases its entire grid column and its fields leave keyboard navigation
+- **AND** selection, route, filters and camera zoom remain intact; reloading preserves the folding preference and the same control restores the sidebar
+- **AND** search, scope and map controls use compact desktop targets, with accessible camera names and larger targets for coarse pointers

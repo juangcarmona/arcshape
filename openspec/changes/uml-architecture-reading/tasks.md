@@ -87,3 +87,10 @@ Usability/example qualification: `docs/delivery/epic-129/evidence/usability-stor
 - [x] 8.5 Verify block/interface/connection inspection, disclosure/source return, four purpose-led views, source-body cache/retry, static compatibility and representative existing browser journeys. Capture actual reading paths and obtain bounded independent review. Owner task 2.4 remains open; no release.
 
 Purpose-led reading qualification: `docs/delivery/epic-129/evidence/purpose-led-reading/README.md`. Production `4c29cfc`; broader publication replay began at `e9d65a1`. Owner task 2.4 remains open.
+
+
+## 9. Compact Explorer workspace
+
+- [ ] 9.1 Move the sidebar toggle outside the filters rail, give it an explicit panel icon/name and release the entire left column on collapse. Preserve preference, focus, selection, filters, route and camera zoom.
+- [ ] 9.2 Compact desktop scope/search/map/inspector controls and camera actions; retain accessible names, help and coarse-pointer targets. Avoid a full-width closed section-filter bar.
+- [ ] 9.3 Verify actual control dimensions and collapse/reload/restore behavior at desktop widths in Chromium and Firefox, rerun affected journeys and capture the actual Explorer. No release or notation-family expansion.
