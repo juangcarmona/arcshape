@@ -8894,7 +8894,18 @@ async function verifyExplorerInteractions(
               edge.dataset.from === destination.dataset.id ||
               edge.dataset.to === destination.dataset.id,
           );
-          if (!outsideCanvas || !hasIncidentEdge) return null;
+          const sourceBounds = source.getBoundingClientRect();
+          const pairHeight =
+            Math.max(bounds.bottom, sourceBounds.bottom) -
+            Math.min(bounds.top, sourceBounds.top);
+          // Both nodes must not fit together: returning focus then revealing
+          // the destination again must cause a real camera movement.
+          if (
+            !outsideCanvas ||
+            !hasIncidentEdge ||
+            pairHeight <= canvas.clientHeight
+          )
+            return null;
           return {
             sourceId: source.dataset.id,
             destinationId: destination.dataset.id,
@@ -8902,23 +8913,43 @@ async function verifyExplorerInteractions(
           };
         }, pointerHandoff.selectedId);
       let focusPair = await readOffscreenFocusPair();
-      let focusSteps = 0;
       const nodeCount = await page.locator(".explorer-node").count();
-      while (!focusPair && focusSteps < nodeCount) {
-        await page.keyboard.press("ArrowRight");
-        await page.evaluate(
-          () =>
-            new Promise((resolve) =>
-              requestAnimationFrame(() => requestAnimationFrame(resolve)),
-            ),
-        );
-        activeGraphId = await page.evaluate(() =>
-          document.activeElement?.matches(".explorer-node")
-            ? document.activeElement.dataset.id
-            : null,
-        );
-        focusPair = await readOffscreenFocusPair();
-        focusSteps += 1;
+      for (let zoomAttempt = 0; !focusPair && zoomAttempt < 7; zoomAttempt++) {
+        for (
+          let focusStep = 0;
+          !focusPair && focusStep < nodeCount;
+          focusStep++
+        ) {
+          await page.keyboard.press("ArrowRight");
+          await page.evaluate(
+            () =>
+              new Promise((resolve) =>
+                requestAnimationFrame(() => requestAnimationFrame(resolve)),
+              ),
+          );
+          activeGraphId = await page.evaluate(() =>
+            document.activeElement?.matches(".explorer-node")
+              ? document.activeElement.dataset.id
+              : null,
+          );
+          focusPair = await readOffscreenFocusPair();
+        }
+        if (!focusPair && zoomAttempt < 6) {
+          await page.getByRole("button", { name: "Zoom in" }).click();
+          await page
+            .locator(`.explorer-node[data-id="${activeGraphId}"]`)
+            .press("ArrowRight");
+          await page.evaluate(
+            () =>
+              new Promise((resolve) =>
+                requestAnimationFrame(() => requestAnimationFrame(resolve)),
+              ),
+          );
+          activeGraphId = await page.evaluate(
+            () => document.activeElement?.dataset.id,
+          );
+          focusPair = await readOffscreenFocusPair();
+        }
       }
       expect(focusPair).not.toBeNull();
       expect(activeGraphId).toBe(focusPair.sourceId);
