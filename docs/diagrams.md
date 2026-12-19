@@ -92,3 +92,43 @@ The pilot is awaiting owner review before additional diagram families. Full
 Archify retirement remains tracked in #179; no release or accepted product
 baseline change is implied by this preview. See the [design review](delivery/epic-129/architecture-browser-design-review.md)
 and the [canonical view](architecture/05-building-block-view/VIEW-CLI-COMPONENTS.md).
+
+### Semantic colour and interaction
+
+ArcShape owns one light/dark palette shared by the reader, Explorer, supported
+Component figures and knowledge inspector. The visual correspondence with
+ProductShape does not imply metamodel equivalence or add a dependency. The
+complete mapping lives in `packages/cli/src/arc42-site/semantic-colors.mjs`.
+
+| Family | Canonical kinds | Light | Dark |
+| --- | --- | --- | --- |
+| People | stakeholder, participant | `#2359B5` | `#80A9FF` |
+| Structure | building-block, connection, deployment | `#0B7285` | `#43C4DA` |
+| Interfaces | interface | `#18794E` | `#4FCB8C` |
+| Views | architecture-view | `#6941C6` | `#AB8FFA` |
+| Behaviour | runtime-scenario | `#466C10` | `#A5D05A` |
+| Decisions | solution-approach, architecture-decision, crosscutting-concept | `#B54708` | `#F79C50` |
+| Context | context-definition, technical-term | `#8A6100` | `#E3B544` |
+| Quality | quality-scenario | `#56607A` | `#A9B2C5` |
+| Restrictions | constraint, risk | `#B42318` | `#F7776C` |
+| Debt | technical-debt | `#B0287A` | `#F27EC2` |
+| Infrastructure | infrastructure-node, deployment-environment | `#47536B` | `#8E9AB0` |
+
+The decisions family groups normative and justificatory knowledge; it does not
+turn a crosscutting concept into a decision. A deployment artifact retains the
+structure colour, while infrastructure nodes and environments use their own
+slate blue. Quality uses a separate slate pair. Mixed section tiles and unknown
+types use neutral markers rather than inventing a family.
+
+Colour identifies a semantic family. UML symbols and exact type labels identify
+the element; connector arrows, endings and dash patterns identify relations.
+Descriptions and diagram labels use neutral text. Light surface tints are limited
+to six percent. Section accents describe editorial purpose, not artifact type.
+
+Hover, keyboard focus, related elements and selection retain the semantic fill
+and border. Separate blue outer contours distinguish those interaction states;
+selected contours are strongest and related contours are dashed. Usage connectors
+keep their neutral core and notation while a separate underlay provides emphasis.
+Palette changes participate in the renderer fingerprint without changing the
+graph scope. The infrastructure mapping documents presentation policy; this
+Component pilot does not introduce a Deployment diagram.

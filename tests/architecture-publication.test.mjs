@@ -5771,8 +5771,13 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
                   bottom: rect.bottom,
                 },
                 visible,
+                ringOpacity: node
+                  ? getComputedStyle(node.querySelector(".semantic-ring"))
+                      .opacity
+                  : null,
                 strokeWidth: node
-                  ? getComputedStyle(node.querySelector("rect")).strokeWidth
+                  ? getComputedStyle(node.querySelector(".semantic-ring"))
+                      .strokeWidth
                   : null,
                 selected: Boolean(
                   document.querySelector(".explorer-node.is-selected"),
@@ -5804,7 +5809,8 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
           expect(focusedNode.rect.bottom).toBeLessThanOrEqual(
             focusedNode.visible.bottom,
           );
-          expect(Number.parseFloat(focusedNode.strokeWidth)).toBe(3);
+          expect(focusedNode.ringOpacity).toBe("1");
+          expect(Number.parseFloat(focusedNode.strokeWidth)).toBe(2);
           expect(focusedNode.selected).toBe(false);
           await page.keyboard.press("ArrowRight");
           await page.evaluate(
@@ -5828,7 +5834,8 @@ async function verifyDenseOverviewNodeReveal(snapshot) {
           expect(arrowFocusedNode.rect.bottom).toBeLessThanOrEqual(
             arrowFocusedNode.visible.bottom,
           );
-          expect(Number.parseFloat(arrowFocusedNode.strokeWidth)).toBe(3);
+          expect(arrowFocusedNode.ringOpacity).toBe("1");
+          expect(Number.parseFloat(arrowFocusedNode.strokeWidth)).toBe(2);
           expect(arrowFocusedNode.selected).toBe(false);
           expect(arrowFocusedNode.id).not.toBe(focusedNode.id);
           await page
@@ -6687,7 +6694,7 @@ async function verifyExplorerInteractions(
         );
       });
       const selectedNode = document.querySelector(".explorer-node.is-selected");
-      const selectedRect = selectedNode?.querySelector("rect");
+      const selectedRect = selectedNode?.querySelector(".semantic-ring");
       return {
         allMatch: matches.every(Boolean),
         selectedFocus: selectedNode
@@ -6695,6 +6702,7 @@ async function verifyExplorerInteractions(
               focused: document.activeElement === selectedNode,
               stroke: getComputedStyle(selectedRect).stroke,
               strokeWidth: getComputedStyle(selectedRect).strokeWidth,
+              opacity: getComputedStyle(selectedRect).opacity,
               accent: getComputedStyle(document.documentElement)
                 .getPropertyValue("--accent")
                 .trim(),
@@ -6716,23 +6724,19 @@ async function verifyExplorerInteractions(
     });
   const explorerContrast = async () =>
     page.evaluate(() => {
-      const rgb = (value) =>
-        value.trim().startsWith("#")
-          ? (() => {
-              let hex = value.trim().slice(1);
-              if (hex.length === 3)
-                hex = hex
-                  .split("")
-                  .map((channel) => channel + channel)
-                  .join("");
-              return [0, 2, 4].map((index) =>
-                Number.parseInt(hex.slice(index, index + 2), 16),
-              );
-            })()
-          : value
-              .match(/[\d.]+/g)
-              .slice(0, 3)
-              .map(Number);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d");
+      const rgb = (value) => {
+        if (!CSS.supports("color", value))
+          throw new Error(`Invalid paint: ${value}`);
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = value;
+        context.fillRect(0, 0, 1, 1);
+        const pixel = Array.from(context.getImageData(0, 0, 1, 1).data);
+        if (pixel[3] !== 255) throw new Error(`Non-opaque paint: ${value}`);
+        return pixel.slice(0, 3);
+      };
       const luminance = (value) =>
         rgb(value)
           .map((channel) => channel / 255)
@@ -6809,9 +6813,10 @@ async function verifyExplorerInteractions(
           );
       });
       const selected = document.querySelector(".explorer-node:focus");
-      const focusedRect = selected?.querySelector("rect");
+      const focusedRect = selected?.querySelector(".semantic-ring");
       const focusColor = focusedRect && getComputedStyle(focusedRect).stroke;
-      const focusFill = focusedRect && getComputedStyle(focusedRect).fill;
+      const focusFill =
+        selected && getComputedStyle(selected.querySelector("rect")).fill;
       const legendSwatches = [
         ...document.querySelectorAll(".explorer-legend i"),
       ];
@@ -6827,6 +6832,7 @@ async function verifyExplorerInteractions(
               ...canvasPaint.map((paint) => ratio(focusColor, paint)),
             ]
           : [],
+        focusOpacity: focusedRect && getComputedStyle(focusedRect).opacity,
         focusStrokeWidth:
           focusedRect && getComputedStyle(focusedRect).strokeWidth,
         focusMatchesAccent:
@@ -6863,7 +6869,8 @@ async function verifyExplorerInteractions(
       4.5,
     );
     expect(Math.min(...measurements.focusRatios)).toBeGreaterThanOrEqual(3);
-    expect(measurements.focusStrokeWidth).toBe("3px");
+    expect(measurements.focusOpacity).toBe("1");
+    expect(measurements.focusStrokeWidth).toBe("2px");
     expect(measurements.focusMatchesAccent).toBe(true);
     expect(Math.min(...measurements.legendRatios)).toBeGreaterThanOrEqual(3);
     expect(measurements.mutedMatches).toBe(true);
@@ -7393,11 +7400,19 @@ async function verifyExplorerInteractions(
       });
     await page.locator(".explorer-node").first().focus();
     const contrast = await page.evaluate(() => {
-      const rgb = (value) =>
-        value
-          .match(/[\d.]+/g)
-          .slice(0, 3)
-          .map(Number);
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      const context = canvas.getContext("2d");
+      const rgb = (value) => {
+        if (!CSS.supports("color", value))
+          throw new Error(`Invalid paint: ${value}`);
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = value;
+        context.fillRect(0, 0, 1, 1);
+        const pixel = Array.from(context.getImageData(0, 0, 1, 1).data);
+        if (pixel[3] !== 255) throw new Error(`Non-opaque paint: ${value}`);
+        return pixel.slice(0, 3);
+      };
       const luminance = (color) => {
         const [r, g, b] = rgb(color)
           .map((value) => value / 255)
@@ -7417,7 +7432,9 @@ async function verifyExplorerInteractions(
       const screenScale = Math.abs(node.getScreenCTM().a);
       const tile = document.querySelector(".explorer-tile");
       const tileCount = tile.querySelector("small");
-      const focus = getComputedStyle(rect).stroke;
+      const focus = getComputedStyle(
+        node.querySelector(".semantic-ring"),
+      ).stroke;
       return {
         nodeTitle: ratio(
           getComputedStyle(node.querySelector("text")).fill,
@@ -7444,12 +7461,15 @@ async function verifyExplorerInteractions(
           getComputedStyle(tileCount).color,
           getComputedStyle(tile).backgroundColor,
         ),
+        focusOpacity: getComputedStyle(node.querySelector(".semantic-ring"))
+          .opacity,
         focus: ratio(focus, nodeFill),
       };
     });
     expect(contrast.nodeTitle).toBeGreaterThanOrEqual(4.5);
     expect(contrast.nodeKind).toBeGreaterThanOrEqual(4.5);
     expect(contrast.sectionKinds).toBeGreaterThanOrEqual(4.5);
+    expect(contrast.focusOpacity).toBe("1");
     expect(contrast.focus).toBeGreaterThanOrEqual(3);
     expect(contrast.nodeTitlePixels).toBeGreaterThanOrEqual(12);
     expect(contrast.nodeKindPixels).toBeGreaterThanOrEqual(12);
@@ -8311,6 +8331,7 @@ async function verifyExplorerInteractions(
     expect(hoverHighlight.selectedFocus).toMatchObject({
       focused: true,
       strokeWidth: "3px",
+      opacity: "1",
     });
     expect(
       hoverHighlight.highlightedPairs.every((pair) =>
@@ -8353,7 +8374,7 @@ async function verifyExplorerInteractions(
     await playwrightExpect(previewB).toHaveClass(/is-preview/);
     const hoveredSelection = await page.evaluate(() => {
       const selected = document.querySelector(".explorer-node.is-selected");
-      const rect = selected.querySelector("rect");
+      const rect = selected.querySelector(".semantic-ring");
       const style = getComputedStyle(rect);
       const accentProbe = document.createElement("span");
       accentProbe.style.color = "var(--accent)";
@@ -8366,6 +8387,7 @@ async function verifyExplorerInteractions(
         selectedFocused: selected.matches(":focus"),
         selectedStroke: style.stroke,
         selectedWidth: style.strokeWidth,
+        selectedOpacity: style.opacity,
         selectedFilter: style.filter,
         accent,
         previewIds: [
@@ -8393,6 +8415,7 @@ async function verifyExplorerInteractions(
       selectedCurrent: "true",
       selectedFocused: false,
       selectedWidth: "3px",
+      selectedOpacity: "1",
       selectedFilter: "none",
       previewIds: ["arcshape:IF-RESERVE"],
       previewCurrent: null,
@@ -8408,12 +8431,14 @@ async function verifyExplorerInteractions(
     );
     await playwrightExpect(selectedA).toHaveAttribute("aria-current", "true");
     const restoredSelection = await selectedA
-      .locator("rect")
+      .locator(".semantic-ring")
       .evaluate((rect) => ({
         stroke: getComputedStyle(rect).stroke,
         width: getComputedStyle(rect).strokeWidth,
+        opacity: getComputedStyle(rect).opacity,
         focused: rect.closest(".explorer-node").matches(":focus"),
       }));
+    expect(restoredSelection.opacity).toBe("1");
     expect(restoredSelection.width).toBe("3px");
     expect(restoredSelection.focused).toBe(false);
     expect(restoredSelection.stroke).toBe(hoveredSelection.accent);
@@ -9466,7 +9491,7 @@ async function verifyExplorerInteractions(
     await page.emulateMedia({ forcedColors: "active" });
     const forcedColors = await page.evaluate(() => {
       const selected = document.querySelector(".explorer-node.is-selected");
-      const rect = selected?.querySelector("rect");
+      const rect = selected?.querySelector(".semantic-ring");
       const keyword = (value) => {
         const probe = document.createElement("span");
         probe.style.color = value;
@@ -9526,6 +9551,7 @@ async function verifyExplorerInteractions(
         highlightColor: keyword("Highlight"),
         filter: rect && getComputedStyle(rect).filter,
         strokeWidth: rect && getComputedStyle(rect).strokeWidth,
+        ringOpacity: rect && getComputedStyle(rect).opacity,
         edgeCount: edges.length,
         edgeStroke: normalEdge && getComputedStyle(normalEdge).stroke,
         highlightedEdgeStroke:
@@ -9576,6 +9602,7 @@ async function verifyExplorerInteractions(
       expect(forcedColors.selectedKind).toBeTruthy();
       expect(forcedColors.selectedStroke).toBe(forcedColors.highlightColor);
       expect(forcedColors.filter).toBe("none");
+      expect(forcedColors.ringOpacity).toBe("1");
       expect(forcedColors.strokeWidth).toBe("3px");
       expect(forcedColors.edgeStroke).toBe(forcedColors.canvasText);
       expect(forcedColors.highlightedEdgeStroke).toBe(

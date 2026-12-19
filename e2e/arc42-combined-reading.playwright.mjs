@@ -598,10 +598,15 @@ async function renderedColour(element) {
     canvas.width = canvas.height = 1;
     const context = canvas.getContext("2d");
     const rgb = (colour) => {
+      const paint = colour === "currentcolor" ? style.color : colour;
+      if (!CSS.supports("color", paint))
+        throw new Error(`Invalid paint: ${paint}`);
       context.clearRect(0, 0, 1, 1);
-      context.fillStyle = colour === "currentcolor" ? style.color : colour;
+      context.fillStyle = paint;
       context.fillRect(0, 0, 1, 1);
-      return Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3);
+      const pixel = Array.from(context.getImageData(0, 0, 1, 1).data);
+      if (pixel[3] !== 255) throw new Error(`Non-opaque paint: ${paint}`);
+      return pixel.slice(0, 3);
     };
     const luminance = (channels) =>
       channels
