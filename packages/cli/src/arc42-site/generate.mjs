@@ -439,6 +439,7 @@ async function rendererFingerprint(diagramEngine) {
   const rendererFiles = [
     "generate.mjs",
     "shell.mjs",
+    "semantic-colors.mjs",
     "loadDocs.mjs",
     "render.mjs",
     "publication.mjs",

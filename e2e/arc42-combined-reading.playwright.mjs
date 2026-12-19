@@ -676,6 +676,23 @@ test("semantic colours survive selection, hover, camera and knowledge navigation
       await core.evaluate((path) => getComputedStyle(path).strokeDasharray),
     ).toBe(pattern);
     await selector.selectOption(selectedEntity);
+    await panel
+      .getByRole("link", { name: "Read document", exact: true })
+      .click();
+    await expect(page.locator(".doc-title")).toHaveText(
+      "Architecture query module",
+    );
+    const activeSource = page.locator(
+      'aside.nav a[data-semantic-kind="building-block"][aria-current="page"]',
+    );
+    await expect(activeSource).toBeVisible();
+    await expect(activeSource).not.toHaveCSS("outline-style", "none");
+    const sourceBorder = await activeSource.evaluate(
+      (link) => getComputedStyle(link).borderLeftColor,
+    );
+    expect(sourceBorder).toBe(`rgb(${hexRgb(block).join(", ")})`);
+    await page.goBack();
+    await expect(selector).toHaveValue(selectedEntity);
     await capture(page, `semantic-${browserName}-${appearance}-component`);
     for (const [id, kind, expected] of [
       ["QSC-SELECTED-ARCHITECTURE", "quality-scenario", quality],
@@ -695,6 +712,25 @@ test("semantic colours survive selection, hover, camera and knowledge navigation
       await graphNode.hover();
       await graphNode.focus();
       expect(await renderedColour(rectangle)).toEqual(colour);
+      const allShapes = () =>
+        page.locator(".explorer-node").evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const style = getComputedStyle(
+              node.querySelector(".explorer-shape"),
+            );
+            return {
+              id: node.dataset.id,
+              stroke: style.stroke,
+              fill: style.fill,
+            };
+          }),
+        );
+      const beforeHover = await allShapes();
+      await page
+        .locator(`.explorer-node:not([data-id="arcshape:${id}"])`)
+        .first()
+        .hover();
+      expect(await allShapes()).toEqual(beforeHover);
       await expect(graphNode.locator(".semantic-ring")).toHaveCSS(
         "opacity",
         "1",

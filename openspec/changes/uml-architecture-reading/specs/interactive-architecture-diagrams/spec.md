@@ -86,3 +86,7 @@ The reader, existing Explorer, supported formal views and knowledge inspector SH
 - **THEN** each appearance uses its corresponding palette, light tints are at most six percent and descriptions remain neutral
 - **AND** relevant text/background and meaningful graphic/adjacent-colour pairs meet the applicable contrast thresholds without rounding a failure into a pass
 - **AND** type labels and notation remain understandable in forced-colour or monochrome presentation; calculated contrast alone is not reported as full accessibility or colour-vision acceptance
+
+#### Scenario: Palette-only changes have truthful provenance
+- **WHEN** only the owned semantic palette changes while canonical architecture stays identical
+- **THEN** generated output and renderer provenance change together while canonical graph scope and identities remain unchanged

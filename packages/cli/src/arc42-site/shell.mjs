@@ -336,6 +336,7 @@ aside.nav .supporting-nav { list-style:none; margin:0 0 .35rem 2.1rem; padding:0
 aside.nav .supporting-nav li { border:0; }
 aside.nav .supporting-nav a { min-height:2rem; padding:.3rem .4rem; border-left-width:1px; font-size:.82rem; color:var(--muted); }
 aside.nav .supporting-nav a[data-semantic-kind] { border-left-color:var(--semantic-color); }
+aside.nav .supporting-nav a[data-semantic-kind][aria-current='page'] { outline:2px solid var(--accent); outline-offset:-2px; }
 aside.nav .supporting-nav a::before { content:'↳'; margin-right:.35rem; color:var(--accent); }
 aside.nav .supporting-tree { margin-left:1.45rem; }
 aside.nav .supporting-tree li { border:0; }
@@ -559,9 +560,12 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-edge-label { fill:var(--ink); font:600 12px var(--mono); paint-order:stroke; stroke:var(--raise); stroke-width:4px; stroke-linejoin:round; pointer-events:none; }
 .explorer-column-heading { fill:var(--muted); font:600 14px var(--sans); }
 .explorer-node { cursor:pointer; outline:none; }
-.explorer-node .explorer-shape { fill:color-mix(in srgb,var(--semantic-color) 6%,var(--panel)); stroke:var(--semantic-color); stroke-width:1.5; }
+.explorer-node .explorer-shape { rx:6; fill:color-mix(in srgb,var(--semantic-color) 6%,var(--panel)); stroke:var(--semantic-color); stroke-width:1.5; }
 .explorer-node .semantic-ring { fill:none; stroke:var(--accent); stroke-width:2; opacity:0; pointer-events:none; }
 .explorer-node.is-selected .semantic-ring,.explorer-node.is-preview .semantic-ring,.explorer-node.is-related .semantic-ring,.explorer-node:focus-visible .semantic-ring { opacity:1; }
+.explorer-node.is-related .semantic-ring { stroke-width:1.5; stroke-dasharray:4 3; }
+.explorer-node.is-preview .semantic-ring,.explorer-node:focus-visible .semantic-ring { stroke-width:2; stroke-dasharray:none; }
+.explorer-node.is-selected .semantic-ring { stroke-width:3; stroke-dasharray:none; }
 .explorer-node text { fill:var(--ink); font:600 17.5px var(--sans); pointer-events:none; }
 .explorer-node .explorer-node-type,.explorer-node .explorer-node-status { fill:var(--muted); font:600 16px var(--sans); }
 .explorer-legend { display:flex; flex-wrap:wrap; gap:.35rem .85rem; color:var(--muted); font-size:.7rem; }
@@ -973,7 +977,7 @@ const script = String.raw`
     host.appendChild(cards);
     var legend = el('div', 'section-legend');
     legend.setAttribute('role', 'group');
-    legend.setAttribute('aria-label', 'Section color families');
+    legend.setAttribute('aria-label', 'Section accents');
     [
       ['people', 'Goals and people'], ['restrictions', 'Constraints'],
       ['context', 'Context and terms'], ['decisions', 'Approaches, concepts and decisions'],
