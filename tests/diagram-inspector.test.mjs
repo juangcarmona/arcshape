@@ -55,6 +55,58 @@ function reader(hash, readerApi, fixture = diagram) {
   return dom;
 }
 describe("diagram inspector navigation", () => {
+  it("links every parallel connection without repeating its peer or loading bodies", () => {
+    const fixture = structuredClone(diagram);
+    fixture.inspector.nodes.cli.readingGroups = [
+      {
+        key: "depends-on",
+        label: "Outgoing connections",
+        items: [
+          {
+            id: "arcshape:PROVIDER",
+            title: "Provider",
+            description: "Read prices",
+            connections: [
+              { id: "arcshape:READ", title: "Read prices", source: "read.md" },
+              {
+                id: "arcshape:RESERVE",
+                title: "Reserve stock",
+                source: "reserve.md",
+              },
+            ],
+            facts: [],
+          },
+        ],
+      },
+    ];
+    const requests = [];
+    const dom = reader(
+      "#/section/05?a=dark",
+      {
+        entitySourceRoute: (id) => "#/section/05/" + encodeURIComponent(id),
+        readEntityDefinition: (id) => {
+          requests.push(id);
+          return Promise.resolve({ html: "" });
+        },
+      },
+      fixture,
+    );
+    const select = dom.window.document.querySelector("select");
+    select.value = "cli";
+    select.dispatchEvent(new dom.window.Event("change"));
+    const group = dom.window.document.querySelector(
+      '[data-reading-group="depends-on"]',
+    );
+    expect(group.querySelectorAll(":scope > ul > li")).toHaveLength(1);
+    const links = [...group.querySelectorAll(".native-reading-connections a")];
+    expect(links.map((link) => [link.textContent, link.hash])).toEqual([
+      ["Read prices", "#/section/05/arcshape%3AREAD?a=dark"],
+      ["Reserve stock", "#/section/05/arcshape%3ARESERVE?a=dark"],
+    ]);
+    expect(group.querySelectorAll("p")).toHaveLength(0);
+    expect(requests).toEqual([]);
+    dom.window.close();
+  });
   it.each([
     [
       "interface",

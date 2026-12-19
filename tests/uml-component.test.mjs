@@ -597,6 +597,50 @@ it("publishes return origins only for allowed source units", () => {
 });
 
 describe("bounded section-led reading", () => {
+  it("retains every parallel connection title for incoming and outgoing peers", () => {
+    const { graph } = fixture();
+    const first = graph.nodes.find((node) => node.id === q("USES"));
+    first.title = "Read prices";
+    const second = {
+      ...first,
+      id: q("USES-SECOND"),
+      title: "Reserve stock",
+      source: "second.md",
+    };
+    graph.nodes.push(second);
+    graph.edges.push(
+      ...graph.edges
+        .filter((edge) => edge.from === first.id)
+        .map((edge) => ({ ...edge, from: second.id, source: second.source })),
+    );
+    const before = structuredClone(graph);
+    for (const [id, key, peer] of [
+      ["A", "depends-on", "B"],
+      ["B", "used-by", "A"],
+    ]) {
+      const groups = projectComponentReading(
+        graph.nodes.find((node) => node.id === q(id)),
+        graph,
+      );
+      const items = groups.find((group) => group.key === key).items;
+      expect(items).toHaveLength(1);
+      expect(items[0].id).toBe(q(peer));
+      expect(
+        items[0].connections.map(({ id, title, source }) => ({
+          id,
+          title,
+          source,
+        })),
+      ).toEqual([
+        { id: q("USES"), title: "Read prices", source: "USES.md" },
+        { id: q("USES-SECOND"), title: "Reserve stock", source: "second.md" },
+      ]);
+      expect(new Set(items[0].facts.map((fact) => fact.from))).toEqual(
+        new Set([first.id, second.id]),
+      );
+    }
+    expect(graph).toEqual(before);
+  });
   it("derives provided/used contracts and peers from the real shop without changing its graph", async () => {
     const { graph, diagnostics } = await compileArchitectureGraph(
       "examples/online-store",

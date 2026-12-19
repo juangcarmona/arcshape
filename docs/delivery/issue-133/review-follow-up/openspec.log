@@ -1,0 +1,37 @@
+✓ change/adopt-changesets-release-flow
+  ℹ [INFO] file: skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted
+✓ spec/agent-capability-distribution
+✓ change/align-arcshape-public-site-with-productshape
+✓ spec/arc42-section-guidance
+✓ spec/architecture-adoption-upgrade
+✓ spec/architecture-artifact-contract
+✓ spec/architecture-citations
+✓ spec/architecture-content-digest
+✓ change/architecture-final-qualification
+  ℹ [INFO] file: skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted
+✓ spec/architecture-publication
+✓ spec/architecture-validation
+✓ spec/architecture-view-navigation
+✓ change/bounded-architecture-context
+✓ change/compile-architecture-artifact-graph
+✓ change/desktop-architecture-explorer
+✓ change/explainable-architecture-impact
+✓ spec/graph-assisted-authoring
+✓ change/graph-backed-architecture-publication
+✓ change/hierarchical-reader-navigation
+✓ change/improve-reader-readability-public-site-header
+  ℹ [INFO] file: skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted
+✓ spec/interactive-architecture-diagrams
+  ⚠ [WARNING] requirements[0]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+  ⚠ [WARNING] requirements[6]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+  ⚠ [WARNING] requirements[8]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+  ⚠ [WARNING] requirements[10]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+✓ spec/optional-product-provider
+✓ change/preserve-canonical-export-provenance
+✓ change/publish-arcshape-public-site-and-engineering-portal
+✓ change/qualified-architecture-adoption-rollout
+  ℹ [INFO] file: skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted
+✓ change/uml-architecture-reading
+✓ change/visual-architecture-reader
+  ℹ [INFO] file: skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted
+Totals: 27 passed, 0 failed (27 items)

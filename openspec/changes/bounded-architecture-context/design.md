@@ -90,6 +90,45 @@ Derive the counters from existing visited state instead of rescanning the graph 
 
 ## Risks / Trade-offs
 
+### Authored-view reading boundary (#133 A04-VIEW-CONTEXT)
+
+The owner reviewed the Component journey and authorized continuation of #129.
+Use existing view IDs, authored includes edges and optional view-profile from the
+merged C4 contract. `graph/context --id <focus> --view <view>` requires an available
+architecture-view and explicit membership of the focus; missing/filtered views,
+wrong kinds and outside focus have stable diagnostics. Unknown levels remain
+rejected by the shared compiler/argument parser; never infer a level from arc42.
+
+Restrict the existing traversal to explicit members, preserving direction, depth,
+filters, original edges and whole-snapshot relation counts. Do not copy or compile
+a second graph. Returned items identify their located includes fact; coverage
+names the view/profile and counts encountered outside-view edges without implying
+complete decision/impact coverage. Legacy views need no profile. Metadata-only
+graph precedes optional selected-body context. Reject combining --view with the
+decision-purpose closure or bulk export rather than silently pruning obligations.
+
+Include qualified view identity in the cursor signature, preserve whole-unit
+pagination and actual text/JSON UTF-8 budgets, and use the existing final freshness
+verification/retry. Validate positive shop and F-CORE legacy cases, unrelated
+membership bridges, missing/excluded/wrong views, outside focus, text/JSON, cursor
+view changes, small budgets and real CLI reads without repository mutation.
+Keep S/L performance qualification open; no new renderer, version or release.
+
+Claude review follow-up: retain `outsideViewEdgeCount` as the raw directed-arc
+observation for compatibility. Add `outsideViewRelationshipCount` for distinct
+located authored facts, pairing inverse arcs through original endpoints and
+source/field/line/endpoint/step index. Exclude facts authored by architecture-view
+records from this architectural relationship count; membership is documentation,
+not an outside software dependency. Counts describe encountered work under the
+requested direction/depth, not global semantic completeness or connection totals.
+Text prioritizes the logical count and names the raw graph observation separately.
+
+1024 bytes is the accepted request floor, not a promise that a complete response
+fits. Keep `BUDGET_TOO_SMALL` and its actual `requiredMinimum`, preserve 16KiB by
+default, and verify retry at the reported minimum. Windows integration fixtures
+may use the existing 20-second allowance; no latency target changes. This additive
+CLI feature has a minor pending changeset; no versioning or publication is run.
+
 - Complete byte envelopes and unknown-coverage diagnostics can leave fewer than twenty useful items; explicit continuation and BUDGET_TOO_SMALL preserve truth.
 - Portable content freshness may cost more than proposed latency targets; actual S/L evidence determines optimization, not timestamp assumptions.
 - Evidence paths are untrusted repository data; path/descriptor checks and no outside reads protect the boundary.

@@ -141,7 +141,14 @@ secondary navigation disclosure.
 - **THEN** its canonical responsibility, contract or interaction is visible without requesting its source body
 - **AND** identical title/summary text is not repeated, related targets retain every authored role, and deeper narrative remains on demand
 
+#### Scenario: Parallel connections retain their distinct meanings
+
+- **WHEN** several canonical connections link the selected component and the same peer
+- **THEN** the peer appears once in its direction group and every connection title links to its own canonical source
+- **AND** all located relationship facts remain available without initial narrative requests or canonical graph mutation
+
 #### Scenario: Navigate a source definition
+
 - **WHEN** a reader opens a structural record's existing source route
 - **THEN** its section and element disclosure reveal the selected source without changing its identity, permalink, search or fallback representation
 

@@ -212,3 +212,9 @@ Provided contracts sit in an attachment row above each provider; these are
 geometric assemblies, not new semantic nodes. RIGHT remains an allowed layout
 setting. Arrows retain static usage meaning, not event chronology. Section05
 embeds the existing complete-service view before linking the focused order view.
+
+Claude H1 follow-up: peer grouping must not collapse parallel connection titles.
+Retain a stable list of canonical connection IDs, titles and source records on
+each outgoing/incoming peer. The shared inspector renders every connection as a
+canonical source link while retaining all existing technical facts. This changes
+the reading projection only, not the canonical graph, notation or view membership.
