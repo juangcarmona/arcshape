@@ -8943,26 +8943,32 @@ async function verifyExplorerInteractions(
                 node.dataset.id !== destinationId &&
                 node.dataset.id !== selectedId,
             )
-            .map((node) => {
+            .flatMap((node) => {
               const bounds = node.getBoundingClientRect();
-              const x = bounds.left + bounds.width / 2;
-              const y = bounds.top + bounds.height / 2;
-              return {
-                id: node.dataset.id,
-                x,
-                y,
-                hit: document.elementFromPoint(x, y)?.closest(".explorer-node")
-                  ?.dataset.id,
-                hasVisibleIncidentEdge: [
-                  ...document.querySelectorAll(
-                    ".explorer-edge:not(.is-hidden)",
-                  ),
-                ].some(
-                  (edge) =>
-                    edge.dataset.from === node.dataset.id ||
-                    edge.dataset.to === node.dataset.id,
-                ),
-              };
+              const hasVisibleIncidentEdge = [
+                ...document.querySelectorAll(".explorer-edge:not(.is-hidden)"),
+              ].some(
+                (edge) =>
+                  edge.dataset.from === node.dataset.id ||
+                  edge.dataset.to === node.dataset.id,
+              );
+              // A minimal reveal can move a box less than half its width.
+              // Sample its interior rather than assuming its centre crosses an edge.
+              return [0.1, 0.5, 0.9].flatMap((fx) =>
+                [0.1, 0.5, 0.9].map((fy) => {
+                  const x = bounds.left + bounds.width * fx;
+                  const y = bounds.top + bounds.height * fy;
+                  return {
+                    id: node.dataset.id,
+                    x,
+                    y,
+                    hasVisibleIncidentEdge,
+                    hit: document
+                      .elementFromPoint(x, y)
+                      ?.closest(".explorer-node")?.dataset.id,
+                  };
+                }),
+              );
             })
             .filter((point) => point.hit === point.id),
         {
