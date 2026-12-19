@@ -25,7 +25,7 @@ Historical tasks 1.1–1.3 were delivered by Luna at `95652c`, Sol-approved and 
 <!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:f39f88a4dd4df9997e4c8f189dc65eb88bd37f85cf2eafc2f612346d4fbdb33e" -->
 <!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
 
-- [ ] 2.6 Complete A04-VIEW-CONTEXT through optional --view on graph/context using current authored membership/profile contracts. Verify metadata-first graph, explicit selected-body context, located inclusion reasons, no outside-view traversal, named missing/wrong/outside diagnostics, legacy compatibility, incompatible decision/bulk invocations, view-bound cursors, whole UTF-8 budgets and source-consistent read-only real CLI behavior. Update exact help/examples; leave performance task4.2 open. Refs #133/#129.
+- [x] 2.6 Complete A04-VIEW-CONTEXT through optional --view on graph/context using current authored membership/profile contracts. Verify metadata-first graph, explicit selected-body context, located inclusion reasons, no outside-view traversal, named missing/wrong/outside diagnostics, legacy compatibility, incompatible decision/bulk invocations, view-bound cursors, whole UTF-8 budgets and source-consistent read-only real CLI behavior. Update exact help/examples; leave performance task4.2 open. Refs #133/#129.
 
 ## 3. Decision context, evidence and honest coverage
 
