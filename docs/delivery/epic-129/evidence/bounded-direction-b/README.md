@@ -31,10 +31,20 @@ The section embeds the existing five-component/four-interface service view first
 Raw browser/contract logs are adjacent. Geometry reproduction uses the current workspace and existing Chromium label-measurement environment:
 
 ```sh
-GITHUB_ACTIONS=true node docs/delivery/epic-129/evidence/bounded-direction-b/geometry-probe.mjs /tmp/arcshape-bounded-geometry
-python3 docs/delivery/epic-129/evidence/bounded-direction-b/verify-geometry.py /tmp/arcshape-bounded-geometry
+GITHUB_ACTIONS=true node docs/delivery/epic-129/evidence/bounded-direction-b/geometry-probe.mjs
+# Pass the actual private output directory printed by the probe:
+python3 docs/delivery/epic-129/evidence/bounded-direction-b/verify-geometry.py /path/printed/by/probe
 ```
 
 The probe writes disposable SVG/JSON outside the repository. No new dependency or authored model is created. The first adapter attempt rejected an unowned synthetic interface in the geometry test; it was corrected to keep semantic validation in projection. Tests were not weakened. No new CLI benchmark was run and existing latency misses remain open.
 
 Owner comprehension/notation acceptance is pending. OpenSpec task2.4 remains unchecked; R6 does not admit roll-up implementation, schema v2/type mergers, new global modes, a new notation family, server, adapters, complete Archify retirement or a release. Evidence qualifies this bounded candidate only.
+
+Integration update, 2026-12-19: after seeing these captures, the owner requested
+completion of PR180 checks, merge if successful and continuation of the epic with
+arc42 as entry and no release. Task2.4 now records that review of this Component
+journey. The production source above is unchanged. The two reproduction scripts
+now create private, unique temporary directories and exclusively create outputs;
+this corrects the four CodeQL temporary-file findings without an exception or a
+weakened gate. An optional argument is an output-directory prefix, not an existing
+directory to overwrite. Older captures, logs and recorded hashes remain historical.

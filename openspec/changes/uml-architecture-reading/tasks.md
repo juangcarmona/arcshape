@@ -29,7 +29,15 @@ The design review was presented and the owner explicitly authorized continuing t
 - [x] 2.1 Verify six canonical components, one provided interface, two authored usages and located realization facts; preserve IDs/endpoints/provenance through layout changes and Archify-free publication.
 - [x] 2.2 Cover lifecycle/unavailable data, marker parsing/duplicates, route/cache/race/retry, nested SVG IDs, modal cleanup, touch scrolling, keyboard camera and honest selected legacy preview/provenance.
 - [x] 2.3 Capture Chromium/Firefox desktop/narrow combined reading, selected knowledge, full-diagram Fit and deliberate zoom separately, plus static/local/no-script behavior; bind evidence to exact source and unchanged inputs.
-- [ ] 2.4 Obtain explicit owner review of notation, legibility, interaction and canonical knowledge navigation before another diagram family. Only the owner can establish this checkpoint.
+- [x] 2.4 Obtain explicit owner review of notation, legibility, interaction and canonical knowledge navigation before another diagram family. Only the owner can establish this checkpoint.
+
+Owner review recorded on 2026-12-19 after the bounded Direction B captures:
+“Esto ya va en la dirección que quería. Termina las comprobaciones del PR #180 y
+fusiónalo si está todo bien. Después sigue con lo pendiente de la épica,
+manteniendo arc42 como entrada y sin publicar versión.” This accepts the current
+Component journey for integration after checks; it does not approve the proposed
+Product Change, complete retirement or a release. Further notation families still
+need their own scoped design and qualification.
 
 ## 3. Reconcile without expanding scope
 

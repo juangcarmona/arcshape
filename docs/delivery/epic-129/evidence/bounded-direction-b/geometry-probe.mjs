@@ -1,6 +1,7 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdtemp, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
+import { tmpdir } from "node:os";
 const base = resolve(process.cwd(), "packages/cli/src");
 const load = (p) => import(pathToFileURL(base + "/" + p));
 const { compileArchitectureGraph } = await load(
@@ -15,8 +16,10 @@ const { layoutComponentView, DEFAULT_LAYOUT_OPTIONS } = await load(
   "arc42-site/elk-layout.mjs",
 );
 const { renderUmlSvg } = await load("arc42-site/uml-svg.mjs");
-const out = resolve(process.argv[2] || "/tmp/arcshape-bounded-geometry");
-await mkdir(out, { recursive: true });
+const out = await mkdtemp(
+  resolve(process.argv[2] || resolve(tmpdir(), "arcshape-bounded-geometry-")),
+);
+console.log("Output directory:", out);
 for (const root of ["examples/online-store", "."]) {
   const { graph, diagnostics } = await compileArchitectureGraph(root);
   if (diagnostics.length) throw Error(JSON.stringify(diagnostics));
@@ -47,10 +50,12 @@ for (const root of ["examples/online-store", "."]) {
           null,
           2,
         ),
+        { flag: "wx" },
       );
       await writeFile(
         out + "/" + name + ".svg",
         renderUmlSvg(n, geometry, { interactive: false }),
+        { flag: "wx" },
       );
       console.log(name, geometry.width, geometry.height);
     }

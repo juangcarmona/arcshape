@@ -2,16 +2,19 @@
 import {
   readFile,
   writeFile,
-  mkdir,
+  mkdtemp,
   copyFile,
   symlink,
 } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
 const repo = process.cwd();
-const output = resolve(process.argv[2] || "/tmp/arcshape-layout-proof");
-await mkdir(output, { recursive: true });
+const output = await mkdtemp(
+  resolve(process.argv[2] || resolve(tmpdir(), "arcshape-layout-proof-")),
+);
+console.log("Output directory:", output);
 try {
   await symlink(
     resolve(repo, "node_modules"),
@@ -143,6 +146,7 @@ for (const [name, id, ids, edges] of cases) {
         await writeFile(
           resolve(output, stem + ".svg"),
           renderUmlSvg(n, geometry, { interactive: false }),
+          { flag: "wx" },
         );
         await writeFile(
           resolve(output, stem + ".json"),
@@ -156,6 +160,7 @@ for (const [name, id, ids, edges] of cases) {
             null,
             2,
           ),
+          { flag: "wx" },
         );
         console.log(
           stem,
