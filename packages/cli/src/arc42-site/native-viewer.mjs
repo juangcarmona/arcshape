@@ -442,7 +442,10 @@ export const nativeReaderStyle =
 .uml-legend { font-size:.8rem; margin:.25rem .5rem; }
 .uml-diagram .native-workspace:modal { width:min(calc(var(--uml-natural-width) + 25rem),96vw); height:auto; max-height:94vh; }
 .uml-diagram .native-workspace:modal .uml-canvas { height:auto; max-height:calc(94vh - 8rem); }
-@container (min-width:760px) {
+@container (max-width:799px) {
+  .uml-diagram .native-workspace-body { grid-template-columns:minmax(0,1fr); }
+}
+@container (min-width:800px) {
   .uml-diagram .native-workspace-body { grid-template-columns:minmax(0,calc(var(--uml-natural-width) + 1rem)) minmax(17rem,1fr); }
 }
 @media (min-width:900px) {

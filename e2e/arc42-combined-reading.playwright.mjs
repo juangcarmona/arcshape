@@ -1175,14 +1175,35 @@ for (const width of [1440, 1920]) {
                 Math.hypot(label.getScreenCTM().a, label.getScreenCTM().b),
             ),
           );
+      const expectVisibleNodes = async () => {
+        expect(
+          await page.locator(".explorer-canvas").evaluate((canvas) => {
+            const box = canvas.getBoundingClientRect();
+            return [...canvas.querySelectorAll(".explorer-node")].every(
+              (node) => {
+                const r = node.getBoundingClientRect();
+                return (
+                  r.left >= box.left - 1 &&
+                  r.right <= box.right + 1 &&
+                  r.top >= box.top - 1 &&
+                  r.bottom <= box.bottom + 1
+                );
+              },
+            );
+          }),
+        ).toBe(true);
+      };
       let sizes = await fonts();
+      expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
       expect(Math.max(...sizes)).toBeLessThanOrEqual(16);
       await page
         .getByRole("button", { name: "Fit visible graph", exact: true })
         .click();
       sizes = await fonts();
+      expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
       expect(Math.max(...sizes)).toBeLessThanOrEqual(16);
+      await expectVisibleNodes();
       const member = page.locator(
         '.explorer-node[data-id="arcshape:BLK-CLI-APPLICATION"]',
       );
@@ -1195,6 +1216,7 @@ for (const width of [1440, 1920]) {
         .getByRole("button", { name: "Fit selection", exact: true })
         .click();
       sizes = await fonts();
+      expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
       expect(Math.max(...sizes)).toBeLessThanOrEqual(16);
       const normal = Math.max(...sizes);
       await page.getByRole("button", { name: "Zoom in", exact: true }).click();
@@ -1202,7 +1224,10 @@ for (const width of [1440, 1920]) {
       await page
         .getByRole("button", { name: "Fit visible graph", exact: true })
         .click();
-      expect(Math.max(...(await fonts()))).toBeLessThanOrEqual(16);
+      sizes = await fonts();
+      expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
+      expect(Math.max(...sizes)).toBeLessThanOrEqual(16);
+      await expectVisibleNodes();
       await expect(page.locator(".explorer-node")).toHaveCount(2);
     } finally {
       await context.close();

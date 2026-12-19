@@ -33,7 +33,7 @@ export async function renderUmlComponentView(
     interactive,
     occurrenceKey: returnRoute,
   });
-  const canvasStyle = `--uml-natural-width:${geometry.width}px;--uml-natural-height:${geometry.height}px`;
+  const canvasStyle = `--uml-natural-width:${geometry.width}px`;
   const legend = `<p class="uml-legend">UML component diagram · ▣ Component · ○ Provided interface · ⇢ «use» Usage dependency${interactive ? '<span class="uml-interaction-hint"> · Drag to pan · Touch: focus or zoom first · Arrow keys to move · Tab/Enter to inspect</span>' : ""}</p>`;
   if (!interactive)
     return `<figure class="uml-diagram" style="${canvasStyle}"><figcaption>${escape(view.title)}</figcaption>${svg}${legend}</figure>`;
