@@ -336,7 +336,7 @@ aside.nav .supporting-nav { list-style:none; margin:0 0 .35rem 2.1rem; padding:0
 aside.nav .supporting-nav li { border:0; }
 aside.nav .supporting-nav a { min-height:2rem; padding:.3rem .4rem; border-left-width:1px; font-size:.82rem; color:var(--muted); }
 aside.nav .supporting-nav a[data-semantic-kind] { border-left-color:var(--semantic-color); }
-aside.nav .supporting-nav a[data-semantic-kind][aria-current='page'] { outline:2px solid var(--accent); outline-offset:-2px; }
+aside.nav .supporting-nav a[data-semantic-kind][aria-current='page'] { outline:2px solid var(--accent); outline-offset:2px; }
 aside.nav .supporting-nav a::before { content:'↳'; margin-right:.35rem; color:var(--accent); }
 aside.nav .supporting-tree { margin-left:1.45rem; }
 aside.nav .supporting-tree li { border:0; }

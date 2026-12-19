@@ -687,6 +687,11 @@ test("semantic colours survive selection, hover, camera and knowledge navigation
     );
     await expect(activeSource).toBeVisible();
     await expect(activeSource).not.toHaveCSS("outline-style", "none");
+    expect(
+      await activeSource.evaluate((link) =>
+        parseFloat(getComputedStyle(link).outlineOffset),
+      ),
+    ).toBeGreaterThanOrEqual(1);
     const sourceBorder = await activeSource.evaluate(
       (link) => getComputedStyle(link).borderLeftColor,
     );
