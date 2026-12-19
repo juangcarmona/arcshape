@@ -407,6 +407,14 @@ export const nativeReaderStyle =
 .native-inspector > label select option { background:var(--raise); color:var(--text); }
 .native-inspector .native-entity-kind { margin:.2rem 0 .45rem; font-size:.78rem; }
 .native-inspector .native-entity-summary { font-size:.85rem; }
+.native-reading-group { margin:.75rem 0; border-top:1px solid var(--line); padding-top:.45rem; }
+.native-reading-group h4 { margin:0 0 .3rem; font-size:.82rem; }
+.native-reading-group ul { padding:0; margin:0; list-style:none; }
+.native-reading-group li { margin:.35rem 0 .55rem; font-size:.8rem; }
+.native-reading-group li > a { font-weight:600; }
+.native-reading-group li p { margin:.15rem 0 0; font-size:.76rem; color:var(--muted,var(--text)); }
+.native-read-decision { display:block; font-size:.76rem; margin:.2rem 0; }
+
 .native-inspector .native-entity-responsibility { color:var(--muted,var(--text)); font-size:.8rem; }
 .native-inspector .native-entity-actions { gap:.35rem .7rem; }
 .native-inspector .native-entity-actions a { font-size:.8rem; }
@@ -428,6 +436,9 @@ export const nativeReaderStyle =
 .uml-node,.native-entity-kind { color:var(--semantic-color); }
 .uml-canvas .uml-shape,.uml-canvas .uml-icon rect { fill:color-mix(in srgb,var(--semantic-color) 6%,var(--panel,#fff)); stroke:var(--semantic-color); stroke-width:1.6; }
 .uml-canvas .uml-label { fill:var(--text,currentColor); font:14px system-ui,sans-serif; }
+.uml-edge-label { fill:var(--text,currentColor); pointer-events:none; }
+.uml-edge-label-bg { fill:var(--raise,#fff); pointer-events:none; }
+.uml-diagram[data-uml-initialized=true] .uml-edge-label-bg { pointer-events:all; }
 .uml-canvas .uml-ownership,.uml-canvas .uml-dependency { fill:none; stroke:currentColor; stroke-width:1.7; }
 .uml-canvas .uml-dependency { stroke-dasharray:7 5; }
 .uml-canvas .uml-hit { fill:none; stroke:transparent; stroke-width:18; }
@@ -464,12 +475,16 @@ export const nativeReaderStyle =
 @media (min-width:900px) {
   .uml-diagram .native-workspace:modal .native-workspace-body { grid-template-columns:minmax(0,calc(var(--uml-natural-width) + 1rem)) minmax(17rem,1fr); }
 }
+.uml-diagram[data-uml-stacked] .native-workspace .native-workspace-body { grid-template-columns:minmax(0,1fr); }
+.uml-diagram[data-uml-stacked] .native-workspace:not(:modal) .uml-viewport { position:static; top:auto; }
+.uml-diagram[data-uml-stacked] .native-workspace .native-inspector { border-left:0; border-top:1px solid var(--line,#dce3ed); }
 .legacy-diagram img,.legacy-static-preview img { display:block; max-width:100%; height:auto; }
 `;
 
 function readerRuntime(inspectDiagramEntity, setupSvgCamera) {
   const content = document.getElementById("content");
   const frames = new Map();
+  const umlLayouts = new Map();
   const selections = new Map();
   let focusedWorkspace = null;
   function closeWorkspace(restoreFocus) {
@@ -546,8 +561,38 @@ function readerRuntime(inspectDiagramEntity, setupSvgCamera) {
     return inspectDiagramEntity(figure, { theme, selections });
   }
   function setupUml(figure) {
-    if (figure.dataset.umlInitialized) return;
-    setupSvgCamera(figure, inspect(figure));
+    if (!figure.dataset.umlInitialized) setupSvgCamera(figure, inspect(figure));
+    if (umlLayouts.has(figure)) return;
+    const dialog = figure.querySelector(".native-workspace");
+    const updateLayout = () => {
+      const naturalWidth = parseFloat(
+        figure.style.getPropertyValue("--uml-natural-width"),
+      );
+      const rem =
+        parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const font =
+        parseFloat(
+          getComputedStyle(figure.querySelector(".uml-label")).fontSize,
+        ) || 14;
+      const minimum = naturalWidth * Math.min(1, 12 / font) + rem * 18 + 3;
+      figure.toggleAttribute("data-uml-stacked", dialog.clientWidth < minimum);
+    };
+    let pendingFrame = 0;
+    const observer = new ResizeObserver(() => {
+      if (!pendingFrame)
+        pendingFrame = requestAnimationFrame(() => {
+          pendingFrame = 0;
+          if (figure.isConnected) updateLayout();
+        });
+    });
+    observer.observe(dialog);
+    umlLayouts.set(figure, {
+      disconnect() {
+        observer.disconnect();
+        if (pendingFrame) cancelAnimationFrame(pendingFrame);
+      },
+    });
+    updateLayout();
   }
   function sync() {
     if (focusedWorkspace && !focusedWorkspace.dialog.isConnected)
@@ -556,6 +601,11 @@ function readerRuntime(inspectDiagramEntity, setupSvgCamera) {
       if (!frame.isConnected) {
         observer.disconnect();
         frames.delete(frame);
+      }
+    for (const [figure, observer] of umlLayouts)
+      if (!figure.isConnected) {
+        observer.disconnect();
+        umlLayouts.delete(figure);
       }
     for (const figure of content.querySelectorAll("[data-native-diagram]")) {
       const frame = figure.querySelector("iframe"),

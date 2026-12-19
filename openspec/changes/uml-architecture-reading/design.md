@@ -181,3 +181,34 @@ names and native tooltips. Coarse-pointer targets retain 44px. Keep the section
 filter disclosure at its content width and camera shortcuts inside map help,
 rather than consuming a permanent second toolbar row. This is a bounded shell
 correction over the existing graph, not another navigation model or renderer.
+
+
+### Bounded Direction B: provider grouping and useful relations
+
+Reuse B2's grouping and B3's contracts-first reading inside the existing arc42
+Component vertical. Follow `docs/delivery/epic-129/bounded-direction-b.md`.
+Translate already validated provided-interface relationships into geometric
+provider assemblies for ELK; preserve original component/interface glyphs and
+usage IDs in normalized output. An assembly is disposable geometry, not an
+authored group, UML Package/Port or a claimed C4 level. Attach each interface to
+its canonical provider and retain multiple-consumer circle endpoints, direct
+component dependencies and long-label bounds. Membership is never reduced to
+obtain a cleaner picture.
+
+The shared inspector exposes meaningful provided/used contract and peer groups
+from located canonical relationships before requesting any body. Rationale,
+quality, risk and other views retain explicit source links and provenance;
+missing links do not establish absence. Body loading, retry, selection race,
+source return, theme and camera reuse their existing contracts. Desktop controls
+remain compact. The shop is fictional and its outbox ADR remains proposed.
+
+No ontology/schema migration or additional family is required for this slice.
+Capture section05, selected Orders/contract, rationale source and return before
+extension. The owner checkpoint is not supplied by heuristic or automated tests.
+
+Usage labels are measured from canonical connection titles and placed by ELK.
+The comparison favors DOWN and compact layer gaps for the admitted reader.
+Provided contracts sit in an attachment row above each provider; these are
+geometric assemblies, not new semantic nodes. RIGHT remains an allowed layout
+setting. Arrows retain static usage meaning, not event chronology. Section05
+embeds the existing complete-service view before linking the focused order view.

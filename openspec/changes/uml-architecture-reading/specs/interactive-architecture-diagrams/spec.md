@@ -149,3 +149,19 @@ secondary navigation disclosure.
 - **WHEN** a reader examines the fictional shop's order, notification, persistence and complete-service views
 - **THEN** each view states its question and exclusions and reuses the same canonical entities and facts
 - **AND** layout experiments are distinguished from accepted renderer behavior and do not manufacture semantic groups or another notation family
+
+
+### Requirement: Provider grouping preserves formal identity and meaning
+
+The existing Component renderer SHALL keep provided interfaces visibly near
+their validated providers while retaining every declared glyph and usage.
+
+#### Scenario: Provider assemblies
+- **WHEN** a view contains components with one or several provided interfaces
+- **THEN** layout groups those glyphs using their existing ownership facts and returns their original canonical IDs and connectors
+- **AND** geometric assemblies and routing anchors create no canonical entity, UML Package/Port, containment claim or C4 level
+
+#### Scenario: Repeated consumers and direct dependencies
+- **WHEN** several usages reach one interface or a usage directly targets a component
+- **THEN** endpoints, direction, neutral notation, label bounds and independently selectable routes remain valid without dropping members
+- **AND** source, selection and history use the same canonical identities

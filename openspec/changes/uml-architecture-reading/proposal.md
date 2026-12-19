@@ -17,6 +17,20 @@ The owner defines ArcShape's opportunity as an architecture knowledge browser wi
 - Keep Archify retirement mandatory under #179 while preserving current capabilities, original sources and verified migration outcomes. A static legacy bridge is not complete interactive parity.
 - Present this design before extending implementation. Require explicit human review of the first real vertical before another diagram family. No version/tag/release.
 
+## Owner-approved bounded Direction B refinement
+
+The owner authorizes a B2/B3-inspired section05 journey within the existing
+Component family. Keep arc42 as entry and reuse the canonical model, published
+sources and three navigation modes. Improve provider/interface proximity,
+relationships and contracts-first contextual reading before any broader change.
+The shared delivery order and readiness are in
+`docs/delivery/epic-129/bounded-direction-b.md` and #129 R6.
+
+This does not admit schema v2, type mergers, a replacement Explorer, new global
+navigation, cross-level roll-up, a new notation family, server or adapters.
+CHG-ARCHIFY-RETIREMENT remains proposed. Present actual screenshots and retain
+task2.4 before extension; no version/tag/release.
+
 ## Capabilities
 
 ### New Capabilities

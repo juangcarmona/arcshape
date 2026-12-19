@@ -1178,10 +1178,13 @@ test("intermediate-width Component reading keeps the stacked inspector unobscure
     const inspector = await panel.boundingBox();
     expect(drawing.y + drawing.height).toBeLessThanOrEqual(inspector.y + 1);
     await expect(panel).toHaveCSS("border-left-width", "0px");
-    for (const width of [810, 860]) {
+    for (const width of [810, 860, 930]) {
       await figure.evaluate((element, width) => {
         element.style.width = `${width}px`;
       }, width);
+      if (width < 900)
+        await expect(figure).toHaveAttribute("data-uml-stacked", "");
+      else await expect(figure).not.toHaveAttribute("data-uml-stacked", "");
       const sizes = await figure
         .locator(".uml-label")
         .evaluateAll((labels) =>
@@ -1194,7 +1197,13 @@ test("intermediate-width Component reading keeps the stacked inspector unobscure
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
       const canvas = await figure.locator(".uml-canvas").boundingBox();
       const details = await panel.boundingBox();
-      expect(canvas.x + canvas.width).toBeLessThanOrEqual(details.x + 1);
+      if (width < 900) {
+        expect(canvas.y + canvas.height).toBeLessThanOrEqual(details.y + 1);
+        await expect(figure.locator(".uml-viewport")).toHaveCSS(
+          "position",
+          "static",
+        );
+      } else expect(canvas.x + canvas.width).toBeLessThanOrEqual(details.x + 1);
     }
   } finally {
     await context.close();

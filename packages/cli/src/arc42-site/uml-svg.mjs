@@ -41,7 +41,14 @@ export function renderUmlSvg(
       if (connector.kind !== "usage")
         throw new Error(`Unsupported connector ${connector.kind}`);
       const title = notation.entities[connector.id].title;
-      return `<g class="uml-usage"${selectable(connector.id, "Usage dependency: " + title)}><title>${escape(title)}</title><path class="uml-usage-ring" d="${path}"/><path class="uml-usage-gap" d="${path}"/><path class="uml-hit" d="${path}"/><path class="uml-dependency" d="${path}" marker-end="url(#${marker})"/></g>`;
+      const labelBox = geometry.edges.find(
+        (edge) => edge.id === connector.id,
+      )?.label;
+      const label =
+        connector.label && labelBox
+          ? `<rect class="uml-edge-label-bg" x="${labelBox.x}" y="${labelBox.y}" width="${labelBox.width}" height="${labelBox.height}" rx="2"/><text class="uml-edge-label" style="font:${UML_FONT}">${connector.label.lines.map((line, index) => `<tspan x="${labelBox.x + 5}" y="${labelBox.y + 4 + connector.label.ascent + index * connector.label.lineHeight}">${escape(line)}</tspan>`).join("")}</text>`
+          : "";
+      return `<g class="uml-usage"${selectable(connector.id, "Usage dependency: " + title)}><title>${escape(title)}</title><path class="uml-usage-ring" d="${path}"/><path class="uml-usage-gap" d="${path}"/><path class="uml-hit" d="${path}"/><path class="uml-dependency" d="${path}" marker-end="url(#${marker})"/>${label}</g>`;
     })
     .join("");
   const elements = notation.elements

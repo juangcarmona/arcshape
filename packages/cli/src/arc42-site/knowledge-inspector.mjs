@@ -218,9 +218,92 @@ export function inspectDiagramEntity(figure, { theme, selections }) {
       detail.appendChild(item);
     }
     detail.appendChild(body);
+    if (binding.readingGroups) {
+      for (const group of binding.readingGroups) {
+        const section = document.createElement("section");
+        section.className = "native-reading-group";
+        section.dataset.readingGroup = group.key;
+        const heading = document.createElement("h4");
+        heading.textContent = group.label;
+        const list = document.createElement("ul");
+        for (const item of group.items) {
+          const row = document.createElement("li");
+          const related = document.createElement("a");
+          related.href =
+            reader?.entitySourceRoute(item.id) ||
+            "#/artifact/" + encodeURIComponent(item.id) + "?" + params;
+          if (appearance && related.hash && !related.hash.includes("?"))
+            related.href += "?a=" + appearance[1];
+          related.textContent = item.title;
+          const bound = data.shapes.find(
+            (shape) => data.nodes[shape.id]?.id === item.id,
+          );
+          if (bound)
+            related.addEventListener("click", (event) => {
+              if (
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button
+              )
+                return;
+              event.preventDefault();
+              select.value = bound.id;
+              select.dispatchEvent(new Event("change", { bubbles: true }));
+            });
+          row.appendChild(related);
+          if (item.description && item.description !== item.title) {
+            const description = document.createElement("p");
+            description.textContent = item.description;
+            row.appendChild(description);
+          }
+          list.appendChild(row);
+        }
+        section.append(heading, list);
+        detail.appendChild(section);
+      }
+    }
+    const knowledgeGroups =
+      binding.readingGroups && binding.knowledge?.length
+        ? [
+            [
+              "Decisions",
+              binding.knowledge.filter(
+                (item) => item.type === "architecture-decision",
+              ),
+            ],
+            [
+              "Quality",
+              binding.knowledge.filter(
+                (item) => item.type === "quality-scenario",
+              ),
+            ],
+            [
+              "Risks and debt",
+              binding.knowledge.filter((item) =>
+                ["risk", "technical-debt"].includes(item.type),
+              ),
+            ],
+            [
+              "Other knowledge",
+              binding.knowledge.filter(
+                (item) =>
+                  ![
+                    "architecture-decision",
+                    "quality-scenario",
+                    "risk",
+                    "technical-debt",
+                  ].includes(item.type),
+              ),
+            ],
+          ].filter(([, items]) => items.length)
+        : [["Related knowledge", binding.knowledge]];
     for (const [label, items] of [
-      ["Interfaces and connections", binding.interfacesAndConnections],
-      ["Related knowledge", binding.knowledge],
+      ...(!binding.readingGroups
+        ? [["Interfaces and connections", binding.interfacesAndConnections]]
+        : []),
+      ...knowledgeGroups,
     ]) {
       if (!Array.isArray(items)) continue;
       const section = document.createElement("section");
@@ -249,6 +332,8 @@ export function inspectDiagramEntity(figure, { theme, selections }) {
           const meanings = facts.map(
             (fact) =>
               ({
+                "incoming:decides-for": "Decision affecting this element",
+                "outgoing:motivated-by": "Rationale",
                 "incoming:concerns": "Quality scenario concerns this element",
                 "incoming:affects": "Risk or debt affects this element",
                 "outgoing:implements-interfaces": "Implements this interface",
@@ -263,8 +348,25 @@ export function inspectDiagramEntity(figure, { theme, selections }) {
               `${fact.type.replace(/-/g, " ")} · ${fact.direction} ${fact.relation}`,
           );
           const description = document.createElement("small");
-          description.textContent = " · " + [...new Set(meanings)].join("; ");
+          description.textContent =
+            " · " +
+            [...new Set(meanings)].join("; ") +
+            (item.status && item.status !== "current"
+              ? " · " + item.status
+              : "");
           row.appendChild(description);
+          if (
+            item.type === "architecture-decision" &&
+            reader?.entitySourceRoute(item.id)
+          ) {
+            const readDecision = document.createElement("a");
+            readDecision.className = "native-read-decision";
+            readDecision.href =
+              reader.entitySourceRoute(item.id) +
+              (appearance ? "?a=" + appearance[1] : "");
+            readDecision.textContent = "Read decision";
+            row.appendChild(readDecision);
+          }
           list.appendChild(row);
         }
         section.appendChild(list);
@@ -295,6 +397,16 @@ export function inspectDiagramEntity(figure, { theme, selections }) {
       const description = document.createElement("dd");
       description.textContent = value;
       rows.append(term, description);
+    }
+    for (const group of binding.readingGroups || []) {
+      for (const item of group.items)
+        for (const fact of item.facts) {
+          const key = document.createElement("dt");
+          key.textContent = group.label + " · " + item.title;
+          const value = document.createElement("dd");
+          value.textContent = `${fact.from} → ${fact.to} · ${fact.source}, ${fact.field}${fact.line ? ":" + fact.line : ""}`;
+          rows.append(key, value);
+        }
     }
     technical.appendChild(rows);
     if (binding.relations?.length) {

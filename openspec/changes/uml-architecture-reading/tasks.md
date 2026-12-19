@@ -96,3 +96,11 @@ Purpose-led reading qualification: `docs/delivery/epic-129/evidence/purpose-led-
 - [x] 9.3 Verify actual control dimensions and collapse/reload/restore behavior at desktop widths in Chromium and Firefox, rerun affected journeys and capture the actual Explorer. No release or notation-family expansion.
 
 Compact Explorer qualification: `docs/delivery/epic-129/evidence/compact-explorer/README.md`. Production `bacf71f`; task 2.4 remains open.
+
+
+## 10. Bounded Direction B: first section-led journey
+
+- [x] 10.1 Refine epic129 and every pending native child with R6 ownership, precedence, readiness and the owner-before-expansion/no-release boundary. Retain existing contracts and unmet qualification targets.
+- [ ] 10.2 Keep interfaces near their canonical providers through geometry-only assemblies in the existing ELK/SVG Component pipeline; retain all IDs, glyphs, usages and direct-dependency semantics.
+- [ ] 10.3 Present Orders responsibility, provided/used contracts, peers and recorded rationale in the shared inspector from existing metadata, preserving provenance and on-demand body/source return.
+- [ ] 10.4 Verify geometry and knowledge contracts, existing compatibility and the actual desktop section05 journey; present before/after captures and a reachable preview. Keep task2.4 open and stop before another family or release.

@@ -5,6 +5,7 @@ import {
   validateArtifact,
   validateRelationships,
 } from "../packages/cli/src/architecture-artifacts/index.mjs";
+import { projectComponentReading } from "../packages/cli/src/arc42-site/diagram-entities.mjs";
 import { projectUmlComponentView } from "../packages/cli/src/arc42-site/uml-projection.mjs";
 import { componentNotation } from "../packages/cli/src/arc42-site/uml-component-notation.mjs";
 import {
@@ -425,13 +426,13 @@ describe("geometry and SVG", () => {
     const before = structuredClone(notation);
     const first = await layoutComponentView(notation);
     const again = await layoutComponentView(notation);
-    const down = await layoutComponentView(notation, {
+    const alternative = await layoutComponentView(notation, {
       ...DEFAULT_LAYOUT_OPTIONS,
-      "elk.direction": "DOWN",
+      "elk.direction": "RIGHT",
     });
     expect(first).toEqual(again);
     expect(JSON.stringify(first)).not.toContain("$H");
-    expect(down).not.toEqual(first);
+    expect(alternative).not.toEqual(first);
     expect(notation).toEqual(before);
     expect(first.nodes.map((n) => n.id).sort()).toEqual(
       notation.elements.map((e) => e.id).sort(),
@@ -593,4 +594,208 @@ it("publishes return origins only for allowed source units", () => {
     publication.manifest.nodes.find((node) => node.id === view.id).umlDiagram
       .origins,
   ).toEqual(["#/section/05"]);
+});
+
+describe("bounded section-led reading", () => {
+  it("derives provided/used contracts and peers from the real shop without changing its graph", async () => {
+    const { graph, diagnostics } = await compileArchitectureGraph(
+      "examples/online-store",
+    );
+    expect(diagnostics).toEqual([]);
+    const before = structuredClone(graph);
+    const view = graph.nodes.find(
+      (node) => node.id === q("VIEW-SHOP-CHECKOUT"),
+    );
+    const projection = projectUmlComponentView(view, graph);
+    const entity = projection.entities[q("BLK-ORDERS")];
+    const groups = new Map(
+      entity.readingGroups.map((group) => [group.key, group.items]),
+    );
+    expect(groups.get("provides").map((item) => item.id)).toEqual([
+      q("IF-ORDERS"),
+    ]);
+    expect(
+      groups
+        .get("uses")
+        .map((item) => item.id)
+        .sort(),
+    ).toEqual(["IF-CATALOG", "IF-ORDER-DATA", "IF-PUBLISH"].map(q).sort());
+    expect(
+      groups
+        .get("depends-on")
+        .map((item) => item.id)
+        .sort(),
+    ).toEqual(["BLK-CATALOG", "BLK-ORDER-DATA", "BLK-BUS"].map(q).sort());
+    expect(groups.get("used-by").map((item) => item.id)).toEqual([
+      q("BLK-WEB"),
+    ]);
+    expect(
+      groups
+        .get("provides")[0]
+        .facts.map((fact) => fact.field)
+        .sort(),
+    ).toEqual(["implements-interfaces", "owner"]);
+    for (const group of groups.values())
+      for (const item of group) {
+        expect(item.facts.length).toBeGreaterThan(0);
+        for (const fact of item.facts) {
+          expect(fact.source).toMatch(/\.md$/);
+          expect(fact.line).toBeGreaterThan(0);
+        }
+      }
+    expect(
+      entity.knowledge.find((item) => item.type === "architecture-decision")
+        .status,
+    ).toBe("proposed");
+    expect(graph).toEqual(before);
+  }, 30_000);
+
+  it("keeps measured usage labels and canonical providers in normalized geometry", async () => {
+    const { view, graph } = fixture();
+    const projection = projectUmlComponentView(view, graph);
+    const usages = projection.connectors.filter(
+      (edge) => edge.kind === "usage",
+    );
+    const notation = componentNotation(
+      projection,
+      measurements(projection.elements.map((e) => e.title)),
+      measurements(usages.map((edge) => projection.entities[edge.id].title)),
+    );
+    const geometry = await layoutComponentView(notation);
+    const owner = geometry.nodes.find((node) => node.id === q("B"));
+    const contract = geometry.nodes.find((node) => node.id === q("API"));
+    expect(contract.y + contract.height).toBeLessThan(owner.y);
+    const label = geometry.edges.find((edge) => edge.id === q("USES")).label;
+    expect(label.width).toBeGreaterThan(0);
+    expect(label.height).toBeGreaterThan(0);
+    expect(label.x).toBeGreaterThanOrEqual(0);
+    expect(label.y).toBeGreaterThanOrEqual(0);
+    expect(label.x + label.width).toBeLessThanOrEqual(geometry.width);
+    expect(label.y + label.height).toBeLessThanOrEqual(geometry.height);
+    const svg = new JSDOM(renderUmlSvg(notation, geometry)).window.document;
+    expect(svg.querySelector(".uml-edge-label").textContent).toBe(
+      projection.entities[q("USES")].title,
+    );
+    expect(svg.querySelectorAll(".uml-node")).toHaveLength(
+      projection.elements.length,
+    );
+    expect(geometry.nodes.map((node) => node.id).sort()).toEqual(
+      projection.elements.map((node) => node.id).sort(),
+    );
+    expect(geometry.edges.map((edge) => edge.id).sort()).toEqual(
+      projection.connectors.map((edge) => edge.id).sort(),
+    );
+  });
+});
+
+it("distinguishes contract ownership from implementation without inferring provides", () => {
+  const owner = {
+    id: q("OWNER"),
+    title: "Owner",
+    type: "building-block",
+    metadata: {},
+    status: "current",
+  };
+  const implementation = {
+    id: q("IMPLEMENTATION"),
+    title: "Implementation",
+    type: "building-block",
+    metadata: {},
+    status: "current",
+  };
+  const contract = {
+    id: q("CONTRACT"),
+    title: "Contract",
+    type: "interface",
+    metadata: {},
+    status: "current",
+  };
+  const graph = {
+    nodes: [owner, implementation, contract],
+    edges: [
+      {
+        from: contract.id,
+        to: owner.id,
+        relation: "owner",
+        authored: true,
+        source: "contract.md",
+        field: "owner",
+        line: 8,
+      },
+      {
+        from: implementation.id,
+        to: contract.id,
+        relation: "implements-interfaces",
+        authored: true,
+        source: "implementation.md",
+        field: "implements-interfaces",
+        line: 9,
+      },
+    ],
+  };
+  const owned = projectComponentReading(owner, graph);
+  expect(owned.map((group) => group.label)).toEqual(["Owns contracts"]);
+  expect(owned[0].items[0].facts[0].field).toBe("owner");
+  const implemented = projectComponentReading(implementation, graph);
+  expect(implemented.map((group) => group.label)).toEqual([
+    "Implements contracts",
+  ]);
+  expect(implemented[0].items[0].facts[0].field).toBe("implements-interfaces");
+});
+
+it("reserves ownership routing clearance for six provided interfaces", async () => {
+  const notation = notationFor(fixture());
+  const iface = notation.elements.find((node) => node.role === "interface");
+  const provider = notation.connectors.find(
+    (edge) => edge.kind === "provided-interface",
+  );
+  for (let index = 1; index < 6; index++) {
+    const id = iface.id + "-" + index;
+    notation.elements.push({ ...iface, id });
+    notation.connectors.push({
+      ...provider,
+      id: provider.id + "-" + index,
+      to: id,
+    });
+  }
+  const geometry = await layoutComponentView(notation);
+  const nodes = new Map(geometry.nodes.map((node) => [node.id, node]));
+  const hits = (a, b, x, y, width, height) => {
+    if (Math.abs(a.x - b.x) < 0.01)
+      return (
+        a.x > x + 0.01 &&
+        a.x < x + width - 0.01 &&
+        Math.min(Math.max(a.y, b.y), y + height - 0.01) >
+          Math.max(Math.min(a.y, b.y), y + 0.01)
+      );
+    if (Math.abs(a.y - b.y) < 0.01)
+      return (
+        a.y > y + 0.01 &&
+        a.y < y + height - 0.01 &&
+        Math.min(Math.max(a.x, b.x), x + width - 0.01) >
+          Math.max(Math.min(a.x, b.x), x + 0.01)
+      );
+    throw new Error("Non-orthogonal route");
+  };
+  for (const edge of geometry.edges) {
+    for (let index = 1; index < edge.points.length; index++) {
+      const a = edge.points[index - 1],
+        b = edge.points[index];
+      for (const element of notation.elements.filter(
+        (node) => node.role === "interface",
+      )) {
+        const box = nodes.get(element.id);
+        expect(
+          hits(
+            a,
+            b,
+            box.x + element.label.x,
+            box.y,
+            box.width - element.label.x,
+            box.height,
+          ),
+        ).toBe(false);
+      }
+    }
+  }
 });

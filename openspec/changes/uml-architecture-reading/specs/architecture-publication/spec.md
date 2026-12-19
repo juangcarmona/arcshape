@@ -99,3 +99,10 @@ same canonical identities, declared view metadata and allowed source resources.
 - **THEN** a compact, labeled panel toggle remains reachable beside the map, the hidden rail releases its entire grid column and its fields leave keyboard navigation
 - **AND** selection, route, filters and camera zoom remain intact; reloading preserves the folding preference and the same control restores the sidebar
 - **AND** search, scope and map controls use compact desktop targets, with accessible camera names and larger targets for coarse pointers
+
+
+#### Scenario: Bounded Direction B section journey
+- **WHEN** the owner enters arc42 05 and selects the existing Orders component
+- **THEN** responsibility, provided/used contracts, connected peers and recorded rationale are understandable beside the Component drawing without preloading narrative
+- **AND** explicit definition/ADR source navigation returns to the same section, diagram, selected entity and appearance
+- **AND** unrecorded risks/deployments stay unknown rather than being reported absent, with compact controls and no new global navigation mode

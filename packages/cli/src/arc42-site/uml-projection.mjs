@@ -1,6 +1,7 @@
 import {
   qualifyArtifactId,
   projectDiagramEntity,
+  projectComponentReading,
 } from "./diagram-entities.mjs";
 
 const knowledgeTypes = new Set([
@@ -154,6 +155,7 @@ export function projectUmlComponentView(view, graph) {
   const entities = Object.fromEntries(
     ids.map((id) => {
       const entity = projectDiagramEntity(nodes.get(id), graph, view.id);
+      entity.readingGroups = projectComponentReading(nodes.get(id), graph);
       entity.knowledge = entity.relations.flatMap((relation) => {
         const target = nodes.get(relation.to);
         return target && knowledgeTypes.has(target.type)
@@ -163,6 +165,7 @@ export function projectUmlComponentView(view, graph) {
                 id: target.id,
                 title: target.title,
                 type: target.type,
+                status: target.status,
               },
             ]
           : [];
@@ -189,6 +192,7 @@ export function projectUmlComponentView(view, graph) {
                 id: target.id,
                 title: target.title,
                 type: target.type,
+                status: target.status,
               },
             ]
           : [];

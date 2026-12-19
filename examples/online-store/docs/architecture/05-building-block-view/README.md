@@ -12,6 +12,16 @@ orders owns the accepted order and its outbox; notifications owns the request
 for customer email. The message broker decouples notification delivery from
 order acceptance.
 
+## How the services fit together
+
+The overview shows five software components and their provided contracts. A
+solid attachment identifies a provider; a labelled dashed arrow identifies a
+usage dependency. It does not show message chronology or physical deployment.
+Select Orders to inspect its API, the contracts it uses and the proposed outbox
+decision without leaving the explanation.
+
+<!-- arcshape-view: VIEW-SHOP-COMPONENTS -->
+
 ## Record an order
 
 The storefront can browse products without creating an order. On submission,
@@ -19,7 +29,7 @@ the order service validates current catalog prices and records a pending-payment
 order. It must not trust the browser's calculated total. A failed catalog read
 prevents acceptance; a temporarily unavailable notification service does not.
 
-<!-- arcshape-view: VIEW-SHOP-CHECKOUT -->
+For just this synchronous path, open the [focused order view](./VIEW-SHOP-CHECKOUT.md).
 
 Select **Order service** to inspect its boundary, then **Order API v1** for the
 retry and conflict contract. The [runtime scenario](../06-runtime-view/RUN-PLACE-ORDER.md)

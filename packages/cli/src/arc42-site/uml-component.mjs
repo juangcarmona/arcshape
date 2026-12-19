@@ -24,10 +24,16 @@ export async function renderUmlComponentView(
   } = {},
 ) {
   const projection = projectUmlComponentView(view, graph);
-  const metrics = await measureLabels(
-    projection.elements.map((element) => element.title),
+  const usages = projection.connectors.filter((edge) => edge.kind === "usage");
+  const metrics = await measureLabels([
+    ...projection.elements.map((element) => element.title),
+    ...usages.map((edge) => projection.entities[edge.id].title),
+  ]);
+  const notation = componentNotation(
+    projection,
+    metrics.slice(0, projection.elements.length),
+    metrics.slice(projection.elements.length),
   );
-  const notation = componentNotation(projection, metrics);
   const geometry = await layoutComponentView(notation, layoutOptions);
   const svg = renderUmlSvg(notation, geometry, {
     interactive,

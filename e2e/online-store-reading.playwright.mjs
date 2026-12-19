@@ -252,3 +252,110 @@ test("shop map preserves semantic families and a visibly proposed decision", asy
       path: `${evidence}/store-${browserName}-knowledge.png`,
     });
 });
+
+for (const width of [1440, 1920]) {
+  test(`B2/B3-inspired arc42 journey preserves canonical contracts and return at ${width}`, async ({
+    browser,
+    browserName,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width, height: 1000 },
+    });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    try {
+      await page.goto(`${base}#/section/05?a=light`);
+      await expect(
+        page.locator('.primary-nav [aria-current="page"]'),
+      ).toHaveText("Documentation");
+      const figure = page.locator("figure[data-uml-diagram]").first();
+      await expect(figure.locator(".uml-node")).toHaveCount(9);
+      await expect(figure.locator(".uml-edge-label")).toHaveCount(5);
+      await expect(figure.locator(".uml-edge-label")).toContainText([
+        "Notifications subscribes to",
+        "Orders validates prices",
+        "Order dispatcher publishes",
+        "Storefront reads catalog",
+        "Storefront creates order",
+      ]);
+      const requests = [];
+      page.on("request", (request) => {
+        if (/\/units\/[a-f0-9]{24}\.js$/.test(request.url()))
+          requests.push(request.url());
+      });
+      const select = figure.getByRole("combobox");
+      await select.selectOption("arcshape:BLK-ORDERS");
+      const provides = figure.locator('[data-reading-group="provides"]');
+      await expect(provides).toContainText("Order API v1");
+      await expect(figure.locator('[data-reading-group="uses"]')).toContainText(
+        "Catalog API v1",
+      );
+      await expect(
+        figure.locator('[data-reading-group="depends-on"]'),
+      ).toContainText("Message broker");
+      await expect(
+        figure.locator('[data-reading-group="used-by"]'),
+      ).toContainText("Web storefront");
+      await expect(figure.locator(".native-inspector-detail")).toContainText(
+        "proposed",
+      );
+      expect(requests).toEqual([]);
+      await figure
+        .locator(
+          '[data-uml-element="arcshape:CONN-WEB-ORDERS"] .uml-edge-label-bg',
+        )
+        .click();
+      await expect(select).toHaveValue("arcshape:CONN-WEB-ORDERS");
+      await expect(
+        figure.locator(".native-entity-responsibility"),
+      ).toContainText("HTTPS POST");
+      expect(requests).toEqual([]);
+      await select.selectOption("arcshape:BLK-ORDERS");
+      await provides
+        .getByRole("link", { name: "Order API v1", exact: true })
+        .click();
+      await expect(select).toHaveValue("arcshape:IF-ORDERS");
+      await expect(
+        figure.locator(".native-entity-responsibility"),
+      ).toContainText("Idempotency-Key");
+      expect(requests).toEqual([]);
+      await select.selectOption("arcshape:BLK-ORDERS");
+      await figure
+        .getByRole("button", { name: "Focus diagram", exact: true })
+        .click();
+      await expect(figure.locator(".native-workspace")).toHaveJSProperty(
+        "open",
+        true,
+      );
+      if (evidence)
+        await page.screenshot({
+          path: `${evidence}/bounded-${browserName}-${width}-contracts.png`,
+        });
+      await figure
+        .getByRole("button", { name: "Back to documentation", exact: true })
+        .click();
+      await figure
+        .getByRole("link", { name: "Read decision", exact: true })
+        .click();
+      await expect(page.locator(".doc-title")).toHaveText(
+        "Use a transactional outbox for order events",
+      );
+      await expect(page).toHaveURL(/section\/09/);
+      await page.goBack();
+      await expect(page.locator(".doc-title")).toHaveText(
+        "Building block view",
+      );
+      await expect(select).toHaveValue("arcshape:BLK-ORDERS");
+      await expect(
+        figure.locator('[data-uml-element="arcshape:BLK-ORDERS"]'),
+      ).toHaveAttribute("aria-pressed", "true");
+      await expect(
+        page.locator('.primary-nav [aria-current="page"]'),
+      ).toHaveText("Documentation");
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+}
