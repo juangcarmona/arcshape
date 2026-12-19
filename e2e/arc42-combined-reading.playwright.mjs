@@ -1210,6 +1210,13 @@ test("secondary display controls retain state without filling the desktop toolba
     expect(
       (await page.locator(".explorer-map-tools").boundingBox()).height,
     ).toBeLessThan(90);
+    const member = page.locator(".explorer-node").first();
+    await member.focus();
+    await member.press("Enter");
+    await expect(page.locator(".explorer-detail")).toBeVisible();
+    expect(
+      (await page.locator(".explorer-map-tools").boundingBox()).height,
+    ).toBeLessThan(90);
     await options.locator("summary").click();
     await page
       .getByRole("combobox", { name: "Labels", exact: true })

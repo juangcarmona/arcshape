@@ -569,7 +569,7 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-display-options-body { display:flex; flex-wrap:wrap; gap:.4rem .6rem; padding:.45rem 0 0; }
 .explorer-toolbar label { display:grid; gap:.15rem; color:var(--muted); font-size:.68rem; }
 .explorer-toolbar select { min-height:28px; max-width:11rem; padding:.15rem .3rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; }
-.explorer-camera-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem; margin-left:auto; }
+.explorer-camera-controls { display:flex; flex:0 1 23.5rem; min-width:0; max-width:100%; flex-wrap:wrap; align-items:center; gap:.25rem; margin-left:auto; }
 .explorer-camera-controls button { min-height:28px; padding:.15rem .35rem; border:1px solid var(--line-strong); border-radius:4px; background:var(--raise); color:var(--text); font:inherit; font-size:.75rem; cursor:pointer; }
 .explorer-camera-controls button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .explorer-camera-controls button:disabled { cursor:not-allowed; opacity:.6; }
