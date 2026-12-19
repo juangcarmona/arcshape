@@ -1165,6 +1165,8 @@ for (const width of [1440, 1920]) {
         `${base}#/artifact/arcshape%3AVIEW-CLI-CONTAINERS?view=arcshape%3AVIEW-CLI-CONTAINERS&a=light`,
       );
       await expect(page.locator(".explorer-node")).toHaveCount(2);
+      // SVG screen matrices have small floating-point round-trip differences.
+      const maximumFittedFontPixels = 16.001;
       const fonts = () =>
         page
           .locator(".explorer-node text")
@@ -1195,13 +1197,13 @@ for (const width of [1440, 1920]) {
       };
       let sizes = await fonts();
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
-      expect(Math.max(...sizes)).toBeLessThanOrEqual(16);
+      expect(Math.max(...sizes)).toBeLessThanOrEqual(maximumFittedFontPixels);
       await page
         .getByRole("button", { name: "Fit visible graph", exact: true })
         .click();
       sizes = await fonts();
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
-      expect(Math.max(...sizes)).toBeLessThanOrEqual(16);
+      expect(Math.max(...sizes)).toBeLessThanOrEqual(maximumFittedFontPixels);
       await expectVisibleNodes();
       const member = page.locator(
         '.explorer-node[data-id="arcshape:BLK-CLI-APPLICATION"]',
@@ -1216,7 +1218,7 @@ for (const width of [1440, 1920]) {
         .click();
       sizes = await fonts();
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
-      expect(Math.max(...sizes)).toBeLessThanOrEqual(16);
+      expect(Math.max(...sizes)).toBeLessThanOrEqual(maximumFittedFontPixels);
       const normal = Math.max(...sizes);
       await page.getByRole("button", { name: "Zoom in", exact: true }).click();
       expect(Math.max(...(await fonts()))).toBeGreaterThan(normal * 1.2);
@@ -1225,7 +1227,7 @@ for (const width of [1440, 1920]) {
         .click();
       sizes = await fonts();
       expect(Math.min(...sizes)).toBeGreaterThanOrEqual(12);
-      expect(Math.max(...sizes)).toBeLessThanOrEqual(16);
+      expect(Math.max(...sizes)).toBeLessThanOrEqual(maximumFittedFontPixels);
       await expectVisibleNodes();
       await expect(page.locator(".explorer-node")).toHaveCount(2);
     } finally {

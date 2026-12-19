@@ -589,8 +589,8 @@ body.explorer-active #content { height:100%; min-height:0; }
 .explorer-node.is-related .semantic-ring { stroke-width:1.5; stroke-dasharray:4 3; }
 .explorer-node.is-preview .semantic-ring,.explorer-node:focus-visible .semantic-ring { stroke-width:2; stroke-dasharray:none; }
 .explorer-node.is-selected .semantic-ring { stroke-width:3; stroke-dasharray:none; }
-.explorer-node text { fill:var(--ink); font:600 14px var(--sans); pointer-events:none; }
-.explorer-node .explorer-node-type,.explorer-node .explorer-node-status { fill:var(--muted); font:600 12px var(--sans); }
+.explorer-node text { fill:var(--ink); font:600 17.5px var(--sans); pointer-events:none; }
+.explorer-node .explorer-node-type,.explorer-node .explorer-node-status { fill:var(--muted); font:600 16px var(--sans); }
 .explorer-legend { display:flex; flex-wrap:wrap; gap:.35rem .85rem; color:var(--muted); font-size:.7rem; }
 .explorer-legend span { display:inline-flex; align-items:center; gap:.3rem; }
 .explorer-legend i { width:1.1rem; border-top:2px solid var(--edge); }
@@ -1415,7 +1415,9 @@ const script = String.raw`
     var cameraBasisCaptureEnabled = false;
     var cameraLimits = { minScreenScale: 0.001, maxScreenScale: 8 };
     var readableNodePixels = 12;
-    var smallestNodeMetadataFontPixels = 12;
+    var smallestNodeMetadataFontPixels = 16;
+    var nodeTitleFontPixels = 17.5;
+    var maximumFitTitleScreenPixels = 16;
     var viewSize = function () {
       var box = svg && svg.viewBox && svg.viewBox.baseVal;
       return box ? { width: box.width, height: box.height } : { width: 0, height: 0 };
@@ -1463,7 +1465,8 @@ const script = String.raw`
       var matrix = svg && svg.getScreenCTM();
       var screenScale = matrix && Math.abs(matrix.a) > 0 ? Math.abs(matrix.a) : 1;
       // Automatic fits must not enlarge sparse graphs into oversized cards.
-      var boundedFitScale = Math.max(cameraMinScale(), Math.min(cameraMaxScale(), 1.1 / screenScale, fitScale));
+      var maximumFitScale = maximumFitTitleScreenPixels / (nodeTitleFontPixels * screenScale);
+      var boundedFitScale = Math.max(cameraMinScale(), Math.min(cameraMaxScale(), maximumFitScale, fitScale));
       if (rememberFit) camera.fitScale = boundedFitScale;
       camera.scale = Math.max(boundedFitScale, minimumScale || cameraMinScale());
       camera.scale = Math.min(cameraMaxScale(), camera.scale);
@@ -1888,7 +1891,7 @@ const script = String.raw`
       });
       var candidateEdges = controlScopedEdges.filter(function (edge) { return visibleIds.has(edge.from) && visibleIds.has(edge.to); });
       var visibleEdges = candidateEdges.slice(0, 300);
-      var nodeGeometry = { width: 168, halfWidth: 84, titleInset: 10, titleWidth: 148, titleFontSize: 14, titleLineHeight: 17, typeLineHeight: 14, statusLineHeight: 15, verticalPadding: 16, minimumHeight: 68 };
+      var nodeGeometry = { width: 184, halfWidth: 92, titleInset: 12, titleWidth: 160, titleFontSize: nodeTitleFontPixels, titleLineHeight: 21, typeLineHeight: 17, statusLineHeight: 18, verticalPadding: 20, minimumHeight: 86 };
       var titleMeasureCanvas = doc.createElement('canvas');
       var titleMeasureContext = titleMeasureCanvas.getContext && titleMeasureCanvas.getContext('2d');
       if (titleMeasureContext) titleMeasureContext.font = '600 ' + nodeGeometry.titleFontSize + 'px ' + getComputedStyle(doc.documentElement).getPropertyValue('--sans');

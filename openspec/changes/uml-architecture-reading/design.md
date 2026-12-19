@@ -103,9 +103,11 @@ The owner found excessive empty margins and oversized text in the actual desktop
 tour. Baseline measurements at 1600x1000 show a 1024px one-column catalog, 35.4px
 text in a two-node fitted graph and 23.4px labels in the focused Component view.
 Use the available desktop width for compact catalog/section grids and reduce
-avoidable gutters. Coordinate Explorer text metrics and glyph sizing: 14px
-logical titles and 12px metadata, with automatic fit capped at 1.1 screen scale.
-Preserve the existing readable default floor and deliberate manual zoom.
+avoidable gutters. Preserve the existing coordinated Explorer world geometry
+and text metrics. Cap automatic screen scaling using the existing logical title
+font so fitted titles stay at 16 CSS pixels maximum, with the existing 12px node
+metadata floor. This avoids enlarging dense nodes merely to shrink their logical
+font. Deliberate manual zoom retains its range.
 
 The Component drawing keeps its existing normalized geometry and 14px labels.
 Publish its natural size as presentation variables, use a naturally sized SVG

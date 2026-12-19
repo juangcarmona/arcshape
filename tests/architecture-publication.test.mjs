@@ -4305,9 +4305,9 @@ describe("generated publication contract", () => {
           await openExplorerDisclosure(page, ".explorer-advanced-filters");
           const baselineTypography = await readTypography();
           expect(baselineTypography.graph).toEqual({
-            nodeTitle: "14px",
-            nodeType: "12px",
-            nodeStatus: "12px",
+            nodeTitle: "17.5px",
+            nodeType: "16px",
+            nodeStatus: "16px",
             relationLabel: "12px",
           });
           await page.evaluate(() => {
