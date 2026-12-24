@@ -5,6 +5,8 @@ on:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -19,12 +21,12 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - name: Check branch name
@@ -37,62 +39,158 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: npx --no -- commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
 
-  quality:
-    name: Quality / ${{ matrix.os }} / Node ${{ matrix.node }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-        node: [22, 24]
+  # Pull requests run Linux only. Windows runs on main, nightly and on demand:
+  # nobody develops on Windows, and its suite takes about three times longer.
+  # Skipped Windows jobs count as passing for the required checks.
+  static:
+    name: Static checks / ubuntu-latest
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node }}
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run build
+
+  tests-linux:
+    name: Tests / ubuntu-latest / shard ${{ matrix.shard }}/3
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install Chromium and Firefox for browser-backed tests
+        run: npx --no -- playwright install --with-deps chromium firefox
+      - name: Cache pinned peer package for offline packed-export test
+        run: npm run test:prepare-offline-export-cache
+      - name: Run this shard without the packed-export fixture
+        run: >-
+          npm test -- --maxWorkers=2 --shard=${{ matrix.shard }}/3
+          --exclude tests/export-compatibility-packed.test.mjs
+
+  packed-linux:
+    name: Packed export / ubuntu-latest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Cache pinned peer package for offline packed-export test
+        run: npm run test:prepare-offline-export-cache
+      - name: Run the packed-export fixture
+        run: npm test -- tests/export-compatibility-packed.test.mjs --maxWorkers=1
+
+  quality-ubuntu:
+    name: Quality / ubuntu-latest / Node 24
+    if: always()
+    needs: [static, tests-linux, packed-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every Linux quality job to pass
+        run: |
+          test "${{ needs.static.result }}" = success
+          test "${{ needs.tests-linux.result }}" = success
+          test "${{ needs.packed-linux.result }}" = success
+
+  static-windows:
+    name: Static checks / windows-latest
+    if: github.event_name != 'pull_request'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
       - name: Run bounded Windows source-retry regressions
-        if: runner.os == 'Windows'
         run: >-
           npm test -- tests/architecture-graph.test.mjs
           tests/architecture-queries.test.mjs --maxWorkers=1
           -t 'keeps CLI sync inventory observations byte-identical and detects replacement|retries atomic replacements during the initial inventory and preserves the cache on exhaustion|retries atomic file and directory replacements before emitting a result|retries a source-derived not-found when snapshot B changes|retries when config or consumer inventory changes between observations|rechecks selected external evidence after snapshot B and retries once|retries capture fallback when the verified loader cannot return an A/B scope'
+
+  tests-windows:
+    name: Tests / windows-latest / shard ${{ matrix.shard }}/4
+    if: github.event_name != 'pull_request'
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - name: Install Chromium and Firefox for browser-backed tests
-        if: runner.os == 'Linux'
-        run: npx --no -- playwright install --with-deps chromium firefox
-      - name: Install Chromium and Firefox for browser-backed tests
-        if: runner.os != 'Linux'
         run: npx --no -- playwright install chromium firefox
       - name: Cache pinned peer package for offline packed-export test
         run: npm run test:prepare-offline-export-cache
+      - name: Run this shard without the packed-export fixture
+        run: >-
+          npm test -- --maxWorkers=2 --shard=${{ matrix.shard }}/4
+          --exclude tests/export-compatibility-packed.test.mjs
+
+  packed-windows:
+    name: Packed export / windows-latest
+    if: github.event_name != 'pull_request'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Cache pinned peer package for offline packed-export test
+        run: npm run test:prepare-offline-export-cache
       - name: Run the packed-export fixture alone on Windows
-        if: runner.os == 'Windows'
         env:
           TEMP: ${{ runner.temp }}
           TMP: ${{ runner.temp }}
         run: |
           node -e "const os = require('node:os'); console.log(JSON.stringify({ osTmpdir: os.tmpdir(), TEMP: process.env.TEMP, TMP: process.env.TMP }))"
           npm test -- tests/export-compatibility-packed.test.mjs --maxWorkers=1
-      - name: Run the test suite outside Windows
-        if: runner.os != 'Windows'
-        run: npm test -- --maxWorkers=2
-      - name: Run the Windows test suite except the packed-export fixture
-        if: runner.os == 'Windows'
-        run: npm test -- --maxWorkers=2 --exclude tests/export-compatibility-packed.test.mjs
-      - run: npm run build
+
+  quality-windows:
+    name: Quality / windows-latest / Node 24
+    if: github.event_name != 'pull_request' && always()
+    needs: [static-windows, tests-windows, packed-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every Windows quality job to pass
+        run: |
+          test "${{ needs.static-windows.result }}" = success
+          test "${{ needs.tests-windows.result }}" = success
+          test "${{ needs.packed-windows.result }}" = success
 
   product-model:
     name: Product model
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run build

@@ -8,7 +8,7 @@ description: Technical, organizational, and convention constraints that shape th
 
 ## Technical constraints
 
-- The package targets Node.js 22 or newer and uses npm packaging.
+- The package targets Node.js 24 or newer and uses npm packaging.
 - Architecture documentation, ADRs, and diagram sources use Markdown as their canonical form.
 - Agent workflows use portable Agent Skills with provider adapters. Codex, Cursor, Windsurf/Cascade, Gemini CLI, OpenCode, and GitHub Copilot share `.agents/skills/`; Claude Code uses `.claude/skills/`.
 - Provider compatibility follows each provider's documented discovery paths; ArcShape does not claim runtime testing inside provider applications.
