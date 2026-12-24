@@ -43,7 +43,7 @@ jobs:
 
       - name: Check out the workflow and runner revision
         id: harness
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           path: harness
@@ -59,7 +59,7 @@ jobs:
 
       - name: Check out the requested candidate separately
         id: candidate
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.candidate_sha }}
           path: candidate
@@ -67,7 +67,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up candidate Node version
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -143,7 +143,7 @@ jobs:
 
       - name: Retain raw browser qualification evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: architecture-browser-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/arcshape-browser-qualification/

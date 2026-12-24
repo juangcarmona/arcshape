@@ -43,7 +43,7 @@ jobs:
 
       - name: Check out the workflow and qualification gate
         id: harness
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           path: harness
@@ -59,7 +59,7 @@ jobs:
 
       - name: Check out the requested candidate
         id: candidate
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.candidate_sha }}
           path: candidate
@@ -75,7 +75,7 @@ jobs:
 
       - name: Set up candidate Node version
         id: node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -158,7 +158,7 @@ jobs:
 
       - name: Retain raw CLI performance evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: architecture-cli-performance-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/arcshape-performance-qualification/
