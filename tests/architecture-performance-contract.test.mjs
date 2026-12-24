@@ -546,7 +546,7 @@ describe("architecture performance acceptance contract", () => {
     const base = {
       platform: "linux",
       architecture: "x64",
-      nodeVersion: "v22.22.1",
+      nodeVersion: "v24.0.0",
       availableLogicalCpus: 20,
       totalMemoryBytes: 16 * 1024 ** 3,
       storage: { localSsdVerified: true },
@@ -567,6 +567,13 @@ describe("architecture performance acceptance contract", () => {
       minimumReferenceResourcesVerified({
         ...base,
         cpuQuota: { state: "limited", cores: 2 },
+      }),
+    ).toBe(false);
+    expect(
+      minimumReferenceResourcesVerified({
+        ...base,
+        nodeVersion: "v22.22.1",
+        cpuQuota: { state: "unlimited" },
       }),
     ).toBe(false);
   });

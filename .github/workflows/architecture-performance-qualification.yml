@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   qualify:
-    name: CLI performance qualification / Linux x64 / Node 22
+    name: CLI performance qualification / Linux x64 / Node 24
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
@@ -35,7 +35,7 @@ jobs:
       ARCSHAPE_CANDIDATE_SHA: ${{ inputs.candidate_sha }}
       ARCSHAPE_HARNESS_SHA: ${{ github.sha }}
       ARCSHAPE_WORKFLOW_PATH: .github/workflows/architecture-performance-qualification.yml
-      ARCSHAPE_JOB_NAME: CLI performance qualification / Linux x64 / Node 22
+      ARCSHAPE_JOB_NAME: CLI performance qualification / Linux x64 / Node 24
     steps:
       - name: Prepare evidence directory
         if: always()
@@ -77,7 +77,7 @@ jobs:
         id: node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: candidate/package-lock.json
 

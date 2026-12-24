@@ -20,7 +20,7 @@ const expected = {
   candidateSha: "30f57f41452d3d0ba48db3324dd22fc5d4771bb0",
   harnessSha: "30f57f41452d3d0ba48db3324dd22fc5d4771bb0",
   workflowPath: ".github/workflows/architecture-browser-qualification.yml",
-  jobName: "Browser qualification / Linux x64 / Node 22",
+  jobName: "Browser qualification / Linux x64 / Node 24",
 };
 const contract = {
   sha256: "67e6a09de7018a0877f7fdc7bc253a6473f2ed883e556098b59432fcb3b4f674",

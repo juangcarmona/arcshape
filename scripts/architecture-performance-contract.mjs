@@ -764,7 +764,7 @@ export function minimumReferenceResourcesVerified(facts) {
     facts.platform === "linux" &&
     facts.architecture === "x64" &&
     typeof facts.nodeVersion === "string" &&
-    /^v?22\./.test(facts.nodeVersion) &&
+    /^v?24\./.test(facts.nodeVersion) &&
     Number.isFinite(facts.availableLogicalCpus) &&
     facts.availableLogicalCpus >= 4 &&
     quotaSatisfiesMinimum &&
