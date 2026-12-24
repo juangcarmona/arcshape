@@ -7,11 +7,13 @@ date: 2026-12-19
 
 # ArcShape independent architecture, design and usability review
 
-Prepared with Claude (Anthropic) at the maintainer's request, as an independent and adversarial review of Epic #129 and PR #180.
+An independent and adversarial review of Epic #129 and PR #180, prepared at the maintainer's request.
 
 > **For agents and reviewers.** This is analysis, not accepted authority. Product intent stays in `docs/product/` and accepted architecture in `docs/architecture/` (see `AGENTS.md` and the precedence rules in Epic #129). Use this review as input to a Product Change or an OpenSpec change; do not implement from it directly.
 >
 > Mockups are in [`mockups/`](mockups/) as PNG captures and standalone HTML. Figures and diagrams are in [`figures/`](figures/).
+
+> **Status on 2026-12-24.** The review was written at `0ddd0a6`, while PR #180 was still open. #180 merged afterwards (`9b2f0cf`), so findings about the reader and navigation may already be superseded; they were not re-checked against `main`. The owner adopted a bounded part of Direction B in refinement R6 of Epic #129: one section-led reading journey (arc42 section 05, the Component view, select Orders, return to the same point), described in `docs/delivery/epic-129/bounded-direction-b.md`. Excluded from that delivery: schema v2, type mergers, new Home, Entities and Changes modes, an MCP server or federation, and a release. The recommendation in section 7 is therefore a proposal, not a decision.
 
 ## Scope and method
 
