@@ -1,0 +1,59 @@
+diff --git a/packages/cli/src/arc42-site/shell.mjs b/packages/cli/src/arc42-site/shell.mjs
+index 96470ff..87da318 100644
+--- a/packages/cli/src/arc42-site/shell.mjs
++++ b/packages/cli/src/arc42-site/shell.mjs
+@@ -754,7 +754,16 @@ const script = String.raw`
+   var explorerRenderedMap = null;
+   var pendingExplorerFocus = null;
+   var explorerCameraCleanup = null;
++  function rememberExplorerDisclosures() {
++    var sections = doc.querySelector('.explorer-section-browser');
++    var filters = doc.querySelector('.explorer-advanced-filters');
++    var display = doc.querySelector('.explorer-display-options');
++    if (sections) explorerSectionsOpen = sections.open;
++    if (filters) explorerFiltersOpen = filters.open;
++    if (display) explorerDisplayOptionsOpen = display.open;
++  }
+   function disposeExplorerCamera() {
++    rememberExplorerDisclosures();
+     if (explorerCameraCleanup) explorerCameraCleanup();
+     explorerCameraCleanup = null;
+   }
+@@ -1592,6 +1601,8 @@ const script = String.raw`
+       }, { once: true });
+     };
+     var render = function (focusSelector, cursor) {
++      // Native toggle events are queued; retain actual state before detaching details.
++      rememberExplorerDisclosures();
+       var cameraBasisToRestore = camera.basis ? Object.assign({}, camera.basis) : null;
+       cameraBasisCaptureEnabled = false;
+       if (cameraResizeObserver) { cameraResizeObserver.disconnect(); cameraResizeObserver = null; }
+diff --git a/tests/architecture-publication.test.mjs b/tests/architecture-publication.test.mjs
+index 619c487..779fca2 100644
+--- a/tests/architecture-publication.test.mjs
++++ b/tests/architecture-publication.test.mjs
+@@ -7274,7 +7274,23 @@ async function verifyExplorerInteractions(
+       "combobox",
+       { name: "Labels" },
+     );
+-    await relationshipsControl.selectOption("all");
++    // Reopen and change in one task, before the queued native toggle can run.
++    await page.evaluate(async () => {
++      const disclosure = document.querySelector(".explorer-display-options");
++      await new Promise((resolve) => {
++        disclosure.addEventListener("toggle", resolve, { once: true });
++        disclosure.open = false;
++      });
++      disclosure.open = true;
++      const select = document.querySelector(
++        'select[aria-label="Relationships"]',
++      );
++      select.value = "all";
++      select.dispatchEvent(new Event("change", { bubbles: true }));
++    });
++    await playwrightExpect(
++      page.locator(".explorer-display-options"),
++    ).toHaveAttribute("open", "");
+     await labelsControl.selectOption("all");
+     await expect
+       .poll(() => page.locator(".explorer-edge.is-hidden").count())

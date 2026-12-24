@@ -1,0 +1,135 @@
+{
+  "snapshotAtUtc": "2026-12-19T09:50:48Z",
+  "repository": {
+    "fullName": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "prs": [
+    {
+      "number": 180,
+      "url": "https://github.com/juangcarmona/arcshape/pull/180",
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "head": "076b8efddcca36c15d9786b58ae5e55c2a7f16ca",
+      "base": "92ca26a95d2aca4c8cbef02ede3d82f9e1833e00",
+      "merge": "9b2f0cf7a24b27c6040b62505cda73cb3934482f"
+    },
+    {
+      "number": 182,
+      "url": "https://github.com/juangcarmona/arcshape/pull/182",
+      "state": "open",
+      "merged": false,
+      "draft": false,
+      "head": "153f114b350bf1db415d3709c1b485efb92a9353",
+      "base": "9b2f0cf7a24b27c6040b62505cda73cb3934482f",
+      "merge": "191b2f3bd6b81c516f49e64b3b9d70b3ba537663"
+    }
+  ],
+  "candidateWorkflows": [
+    {
+      "name": "Publish ArcShape engineering portal",
+      "id": 50472722164,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/50472722164"
+    },
+    {
+      "name": "Assurance",
+      "id": 50472722135,
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/50472722135"
+    },
+    {
+      "name": "CodeQL",
+      "id": 50472722149,
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/50472722149"
+    },
+    {
+      "name": "CI",
+      "id": 50472722152,
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/50472722152"
+    },
+    {
+      "name": "Security",
+      "id": 50472722144,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/juangcarmona/arcshape/actions/runs/50472722144"
+    }
+  ],
+  "pendingIssues": [
+    {
+      "number": 129,
+      "state": "open",
+      "title": "Epic: traceable Markdown architecture artifacts, safe upgrades and Architecture Explorer",
+      "url": "https://github.com/juangcarmona/arcshape/issues/129"
+    },
+    {
+      "number": 133,
+      "state": "open",
+      "title": "Add artifact inspection, metadata discovery and bounded context commands",
+      "url": "https://github.com/juangcarmona/arcshape/issues/133"
+    },
+    {
+      "number": 137,
+      "state": "open",
+      "title": "Add explainable impact and architecture revision comparison",
+      "url": "https://github.com/juangcarmona/arcshape/issues/137"
+    },
+    {
+      "number": 139,
+      "state": "open",
+      "title": "Build the Architecture Explorer data pipeline and reader navigation",
+      "url": "https://github.com/juangcarmona/arcshape/issues/139"
+    },
+    {
+      "number": 140,
+      "state": "open",
+      "title": "Design the Architecture Explorer tiles, details and neon relationship interactions",
+      "url": "https://github.com/juangcarmona/arcshape/issues/140"
+    },
+    {
+      "number": 142,
+      "state": "open",
+      "title": "Qualify clean installs, adopter migrations and the complete architecture workflow",
+      "url": "https://github.com/juangcarmona/arcshape/issues/142"
+    },
+    {
+      "number": 143,
+      "state": "open",
+      "title": "Publish adoption guidance and prepare a versioned rollout",
+      "url": "https://github.com/juangcarmona/arcshape/issues/143"
+    },
+    {
+      "number": 174,
+      "state": "open",
+      "title": "Define entity profiles and canonical view/notation contracts",
+      "url": "https://github.com/juangcarmona/arcshape/issues/174"
+    },
+    {
+      "number": 175,
+      "state": "open",
+      "title": "Bind formal architecture views to canonical knowledge",
+      "url": "https://github.com/juangcarmona/arcshape/issues/175"
+    },
+    {
+      "number": 176,
+      "state": "open",
+      "title": "Navigate declared C4 refinements and related architecture views",
+      "url": "https://github.com/juangcarmona/arcshape/issues/176"
+    },
+    {
+      "number": 179,
+      "state": "open",
+      "title": "Retire Archify through a formal architecture knowledge browser",
+      "url": "https://github.com/juangcarmona/arcshape/issues/179"
+    }
+  ],
+  "note": "Snapshot of read-only GitHub observations; refresh CI before any integration verdict. Issue states were verified again during handoff preparation."
+}

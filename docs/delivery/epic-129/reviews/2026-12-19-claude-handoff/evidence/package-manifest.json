@@ -1,0 +1,19 @@
+{
+  "files": {
+    "PROMPT.md": "d2bd06f673a5ea33df0d3bcc64bcf5e042f2d113083ca88157e0e0bfcf5c552f",
+    "README.md": "ee2c58ac85c8ec1a88f3486441894367cf7c73f60c26f7fbaebccf407727f8f9",
+    "evidence/geometry.json": "9af0599790975967ac45ea0bc70720b3f95e5586eb60a4c9889ed26df374465c",
+    "evidence/github-state.json": "1030647db986f3e67f0add0a01fc37e8a7d59d283fd1af1f2298d02f30704071",
+    "evidence/installed-package.log": "baac4c4d285e66e5fcbb6661f23429ab5185b6c9da508deff50366eaf9a83870",
+    "evidence/query-tests.log": "88d1d790710667f274cba039bf8ae582ea97489f6eb259e6aec29c378d1f5b63",
+    "evidence/reader-final-tests.log": "212527473102849fc010d361d64d2f40d9a0b9d2206ef9ce27524bd58bc50329",
+    "evidence/tour.json": "89e8f9e37857e44e31fe5a063aad1289517bed932ed72c1db11bed1e9c48cde6",
+    "images/actual-component.png": "63b178f645c89b948baaf665881a3e40f7f6f19abd16ed8f25ba1dec91737c04",
+    "images/actual-explorer.png": "fd61eb5b2fa2fb3e604a02ea44f335eb7ece18db3f1e4000272814762688d282",
+    "images/reference-b2.png": "016b371eafb3ac24cb9cb3deb2f44760de12907e001ee4fd64954fb8bba2846d",
+    "images/reference-b3.png": "60db23eba1012558d454d15cef971cfa46e7d238fa6cfc33574687a6ff4f8022",
+    "patches/pr182.patch": "a3a8b574f4e89c774d1db0f19fb3582f5c15bfce276cffd564325d158f9ee57b",
+    "patches/reader-final-fix.patch": "cf694200f95340039f6880349b7161507280fe107692a6ddddee5b5c4a1eab9b"
+  },
+  "note": "Digests identify this handoff only; they are not source-review or approval signatures."
+}

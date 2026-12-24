@@ -1,0 +1,914 @@
+diff --git a/.changeset/tidy-authored-view-context.md b/.changeset/tidy-authored-view-context.md
+new file mode 100644
+index 0000000..71bcb0f
+--- /dev/null
++++ b/.changeset/tidy-authored-view-context.md
+@@ -0,0 +1,5 @@
++---
++"@arcshape/cli": patch
++---
++
++Scope graph and context queries to an authored view with explicit membership reasons and bounded output.
+diff --git a/docs/delivery/issue-133/view-context-installed.log b/docs/delivery/issue-133/view-context-installed.log
+new file mode 100644
+index 0000000..e7bb392
+--- /dev/null
++++ b/docs/delivery/issue-133/view-context-installed.log
+@@ -0,0 +1,13 @@
++
++> test
++> vitest run tests/package-smoke.test.mjs
++
++
++ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-133-view-context/arcshape
++
++
++ Test Files  1 passed (1)
++      Tests  1 passed (1)
++   Start at  09:46:32
++   Duration  89.75s (transform 437ms, setup 0ms, import 471ms, tests 89.01s, environment 0ms)
++
+diff --git a/docs/delivery/issue-133/view-context-queries.log b/docs/delivery/issue-133/view-context-queries.log
+new file mode 100644
+index 0000000..5ceab04
+--- /dev/null
++++ b/docs/delivery/issue-133/view-context-queries.log
+@@ -0,0 +1,29 @@
++
++> test
++> vitest run tests/architecture-view-context.test.mjs tests/architecture-queries.test.mjs --maxWorkers=2
++
++
++ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-133-view-context/arcshape
++
++[impact-readonly-phase] {"phase":"fixture-copy","event":"start"}
++[impact-readonly-phase] {"phase":"fixture-copy","event":"end","status":"ok","elapsedMs":16}
++[impact-readonly-phase] {"phase":"git-fixture-setup","event":"start"}
++[impact-readonly-phase] {"phase":"git-fixture-setup","event":"end","status":"ok","elapsedMs":79}
++[impact-readonly-phase] {"phase":"current-impact","event":"start"}
++[impact-readonly-phase] {"phase":"current-impact","event":"end","status":"ok","elapsedMs":230}
++[impact-readonly-phase] {"phase":"head-impact","event":"start"}
++[impact-readonly-phase] {"phase":"head-impact","event":"end","status":"ok","elapsedMs":325}
++[impact-readonly-phase] {"phase":"proposal-impact","event":"start"}
++[impact-readonly-phase] {"phase":"proposal-impact","event":"end","status":"ok","elapsedMs":403}
++[impact-readonly-phase] {"phase":"missing-history-impact","event":"start"}
++[impact-readonly-phase] {"phase":"missing-history-impact","event":"end","status":"ok","elapsedMs":287}
++[impact-readonly-phase] {"phase":"non-git-fixture-copy","event":"start"}
++[impact-readonly-phase] {"phase":"non-git-fixture-copy","event":"end","status":"ok","elapsedMs":7}
++[impact-readonly-phase] {"phase":"non-git-impact-and-snapshot","event":"start"}
++[impact-readonly-phase] {"phase":"non-git-impact-and-snapshot","event":"end","status":"ok","elapsedMs":235}
++
++ Test Files  2 passed (2)
++      Tests  96 passed (96)
++   Start at  09:46:32
++   Duration  73.05s (transform 1.41s, setup 0ms, import 1.97s, tests 79.22s, environment 0ms)
++
+diff --git a/docs/delivery/issue-133/view-context.md b/docs/delivery/issue-133/view-context.md
+new file mode 100644
+index 0000000..2a402b6
+--- /dev/null
++++ b/docs/delivery/issue-133/view-context.md
+@@ -0,0 +1,46 @@
++# Authored-view context qualification
++
++Repository: `juangcarmona/arcshape` (1421716074). Source: `c456a3cd0ca134b52263dc2f7d9069e9adf340b1`.
++This completes the bounded A04-VIEW-CONTEXT slice of #133/#129. Existing view
++profiles came from merged PR178; no canonical schema or product change is needed.
++Arc42 remains the reader entry. No version, tag or release is published.
++
++From a repository containing the shop example:
++
++```sh
++arcshape graph --id BLK-ORDERS --view VIEW-SHOP-CHECKOUT --format json
++arcshape context --id BLK-ORDERS --view VIEW-SHOP-CHECKOUT --depth 0
++```
++
++Graph returns metadata first; context deliberately reads selected member bodies.
++Both reuse authored includes facts and return located membership reasons. Paths
++cannot bridge unrelated views. Coverage names the view/profile, counts unavailable
++members and encountered outside-view edges, and keeps relation counts bound to
++the whole snapshot. This boundary cannot establish decision/impact completeness;
++decision-purpose closure is a separate request. Default output stays within 16 KiB.
++
++Qualification at the source above:
++
++- 96 query regressions pass: 18 authored-view cases plus 78 existing query cases.
++  Cases include shop/profileless graph/context pagination, qualified view-bound
++  cursors, 1024-byte text/JSON bounds, missing/wrong/filtered views, outside focus,
++  lifecycle-unavailable members, relation/direction/type filters and read-only CLI.
++- The actual npm tarball installs and runs graph/context --view without ProductShape;
++  body/metadata, membership, reviewComplete and byte assertions pass in the existing
++  installed-package smoke. The earlier smoke invocation used npx incorrectly;
++  the final run uses the fixture's required `npm test` command.
++- Format, lint, types, build, strict OpenSpec and all 699 current citations pass.
++  Package observation: 427 files / 5,151,982 unpacked bytes, below unchanged ceilings.
++- Independent Sol review approved the source and confirmed the continuation/text
++  and installed-package checks. Hosted CI and integration remain separate.
++
++Task 4.2 and spawned-process S/L targets remain open. No new performance claim,
++notation family, inferred C4 level, second graph, backend or provider dependency
++is introduced. Raw query and installed-package logs are adjacent.
++
++Integration: PR180 merged at `9b2f0cf7a24b27c6040b62505cda73cb3934482f`
++after all 14 applicable checks passed. Its tree equals the reviewed 076b8ef tree.
++The query source above is unchanged; the combined tree 90e7a332 repeats all 96 query
++checks and the installed-package smoke successfully. Adjacent logs now retain that
++replay. The resulting package contains 427 files / 5,152,558 unpacked bytes. Release
++automation explicitly skipped publication of the parent merge.
+diff --git a/docs/engineering/package-budget.md b/docs/engineering/package-budget.md
+index de95374..53a3cff 100644
+--- a/docs/engineering/package-budget.md
++++ b/docs/engineering/package-budget.md
+@@ -15,6 +15,6 @@ skill, interactive-output, or publication-output budgets.
+ The first formal Component view adds separate projection, notation, layout,
+ rendering and interaction modules while retaining the legacy preview bridge.
+ With the shared palette, desktop navigation and density refinement, its measured
+-tarball contains 427 files and 5,146,966 unpacked bytes. The finite
++tarball with bounded authored-view queries contains 427 files and 5,152,558 unpacked bytes. The finite
+ file allowance grows from 420 to 440 for those responsibilities; the 5 MiB size
+ limit and the public export and required-asset checks stay in force.
+diff --git a/openspec/changes/bounded-architecture-context/design.md b/openspec/changes/bounded-architecture-context/design.md
+index 4153e20..37413f6 100644
+--- a/openspec/changes/bounded-architecture-context/design.md
++++ b/openspec/changes/bounded-architecture-context/design.md
+@@ -90,6 +90,30 @@ Derive the counters from existing visited state instead of rescanning the graph
+ 
+ ## Risks / Trade-offs
+ 
++### Authored-view reading boundary (#133 A04-VIEW-CONTEXT)
++
++The owner reviewed the Component journey and authorized continuation of #129.
++Use existing view IDs, authored includes edges and optional view-profile from the
++merged C4 contract. `graph/context --id <focus> --view <view>` requires an available
++architecture-view and explicit membership of the focus; missing/filtered views,
++wrong kinds and outside focus have stable diagnostics. Unknown levels remain
++rejected by the shared compiler/argument parser; never infer a level from arc42.
++
++Restrict the existing traversal to explicit members, preserving direction, depth,
++filters, original edges and whole-snapshot relation counts. Do not copy or compile
++a second graph. Returned items identify their located includes fact; coverage
++names the view/profile and counts encountered outside-view edges without implying
++complete decision/impact coverage. Legacy views need no profile. Metadata-only
++graph precedes optional selected-body context. Reject combining --view with the
++decision-purpose closure or bulk export rather than silently pruning obligations.
++
++Include qualified view identity in the cursor signature, preserve whole-unit
++pagination and actual text/JSON UTF-8 budgets, and use the existing final freshness
++verification/retry. Validate positive shop and F-CORE legacy cases, unrelated
++membership bridges, missing/excluded/wrong views, outside focus, text/JSON, cursor
++view changes, small budgets and real CLI reads without repository mutation.
++Keep S/L performance qualification open; no new renderer, version or release.
++
+ - Complete byte envelopes and unknown-coverage diagnostics can leave fewer than twenty useful items; explicit continuation and BUDGET_TOO_SMALL preserve truth.
+ - Portable content freshness may cost more than proposed latency targets; actual S/L evidence determines optimization, not timestamp assumptions.
+ - Evidence paths are untrusted repository data; path/descriptor checks and no outside reads protect the boundary.
+diff --git a/openspec/changes/bounded-architecture-context/proposal.md b/openspec/changes/bounded-architecture-context/proposal.md
+index 57f3ef8..ab77ff0 100644
+--- a/openspec/changes/bounded-architecture-context/proposal.md
++++ b/openspec/changes/bounded-architecture-context/proposal.md
+@@ -9,6 +9,7 @@ Engineers and assistants need to find architecture from concise metadata, retrie
+ ## What Changes
+ 
+ - Add `artifacts list`, `artifacts show <id>`, `graph`, and `context --id <id>` with text/JSON output, explicit relation filters/direction/depth, total UTF-8 byte bounds and snapshot-bound continuation.
++- Complete #133 A04-VIEW-CONTEXT using optional `--view <id>` on graph/context. Reuse authored membership and existing profiles, expose inclusion provenance and prevent traversal through unrelated views. Graph is metadata-first; context deliberately reads selected bodies. No schema, renderer or product-model change.
+ - Add the decision-purpose profile over declared applicability, decisions and ancestry, reporting unknown legacy coverage and omitted/stale/unverified evidence honestly.
+ - Consume the admitted optional canonical `evidence` carrier and raw-byte helper from the completed `architecture-evidence-references` support cycle; actual selected-file I/O remains part of these queries.
+ - Keep native queries read only, model-independent and standalone. Product-provider expansion is a separate explicit opt-in integration owned by #135.
+diff --git a/openspec/changes/bounded-architecture-context/specs/architecture-context-queries/spec.md b/openspec/changes/bounded-architecture-context/specs/architecture-context-queries/spec.md
+index 755f4cf..4fa64e9 100644
+--- a/openspec/changes/bounded-architecture-context/specs/architecture-context-queries/spec.md
++++ b/openspec/changes/bounded-architecture-context/specs/architecture-context-queries/spec.md
+@@ -47,6 +47,30 @@ Discovery MUST return descriptive metadata and bounded relation summaries withou
+ - **WHEN** a caller repeats type, section, tag or status filters
+ - **THEN** values within one field are alternatives and different fields combine conjunctively, with deterministic results
+ 
++### Requirement: Authored-view queries preserve an explicit reading boundary
++
++Graph and ordinary context MAY select one authored view using --view. Selection
++MUST reuse current identities/membership and retain byte bounds, freshness and
++provenance without inferring software levels or decision completeness.
++
++#### Scenario: Focused metadata and selected detail
++
++- **WHEN** a caller queries Orders in the shop checkout view
++- **THEN** graph returns only reachable explicit members without bodies, while context reads only its selected bounded member bodies
++- **AND** coverage identifies the view/profile and encountered excluded paths; items carry their original membership source/field/line
++
++#### Scenario: Unavailable or incompatible selection
++
++- **WHEN** the view is missing, filtered, the wrong kind or does not include the focus
++- **THEN** a named failure replaces any widening or empty success
++- **AND** combining the view boundary with decision-purpose closure or bulk export is rejected as an incompatible invocation
++
++#### Scenario: Continuation and standalone compatibility
++
++- **WHEN** a caller paginates a legacy profileless view or changes the selected view while reusing a cursor
++- **THEN** the former retains source-bound whole-unit omissions and the latter is rejected
++- **AND** text/JSON budgets, selected-source verification and standalone read-only behavior remain intact
++
+ ### Requirement: Metadata handles expose captured snapshots
+ 
+ Metadata handles MUST expose detached metadata from one loaded graph only after final verification. Results MUST identify captured data as `snapshot-as-of` and MUST NOT imply current freshness.
+diff --git a/openspec/changes/bounded-architecture-context/tasks.md b/openspec/changes/bounded-architecture-context/tasks.md
+index 21888e6..f28cbcc 100644
+--- a/openspec/changes/bounded-architecture-context/tasks.md
++++ b/openspec/changes/bounded-architecture-context/tasks.md
+@@ -25,6 +25,8 @@ Historical tasks 1.1–1.3 were delivered by Luna at `95652c`, Sol-approved and
+ <!-- pdac:cite id="FR-CLI-COMMANDS" digest="sha256:f39f88a4dd4df9997e4c8f189dc65eb88bd37f85cf2eafc2f612346d4fbdb33e" -->
+ <!-- pdac:cite id="FR-ARCHITECTURE-CONTEXT" digest="sha256:3ee3243c9c702fbf893ab471d51e408c03bdf02b0ed2f9044b6c161682a077e7" -->
+ 
++- [x] 2.6 Complete A04-VIEW-CONTEXT through optional --view on graph/context using current authored membership/profile contracts. Verify metadata-first graph, explicit selected-body context, located inclusion reasons, no outside-view traversal, named missing/wrong/outside diagnostics, legacy compatibility, incompatible decision/bulk invocations, view-bound cursors, whole UTF-8 budgets and source-consistent read-only real CLI behavior. Update exact help/examples; leave performance task4.2 open. Refs #133/#129.
++
+ ## 3. Decision context, evidence and honest coverage
+ 
+ - [x] 3.1 Implement the deterministic decision-purpose profile over applicability/decisions/ancestry and compact globals, with explicit current versus requested historical/proposed states; verify the canonical IF-RESERVE and deployment routes using #131's single F-CORE source and independently authored paths, keeping unrelated views/bodies absent.
+diff --git a/packages/cli/README.md b/packages/cli/README.md
+index 9f1ea47..1d67957 100644
+--- a/packages/cli/README.md
++++ b/packages/cli/README.md
+@@ -66,6 +66,17 @@ npx arcshape graph --bulk --format json
+ 
+ Discovery returns at most twenty items by default. Larger results use a snapshot-bound `--cursor`; raise `--max-bytes` (minimum 1024) when whole results do not fit. Decision context reports unknown legacy coverage and unresolved evidence without treating caller acknowledgement as completeness.
+ 
++Use `graph --id <entity> --view <view-id>` to inspect metadata within one authored
++view, then `context --id <entity> --view <view-id>` to read selected bodies. For
++the online-store example, select `BLK-ORDERS` in `VIEW-SHOP-CHECKOUT`. Both commands
++follow only paths between explicit members and retain direction/depth, filters,
++byte limits and continuation. Each item cites its membership source; coverage
++names the view and encountered outside-view edges. Relation counts still describe
++the full snapshot. This boundary cannot establish complete decision or impact
++coverage: request decision context separately. Missing/filtered/wrong-kind views
++and a focus outside the view fail explicitly. Legacy views need no profile; no
++software level or relation is inferred from folders, labels or camera zoom.
++
+ `impact` explains bounded structural review candidates through typed graph paths and separates current, historical, and proposal states. It defaults to incoming paths at depth two and returns at most four shortest meaningful paths per candidate. Historical reads use objects already present locally and return unavailable when objects, selected source contracts, or configured roots cannot be read safely. `--proposal` accepts an existing repository-relative Markdown source; `--remove` selects an artifact for removal; `--expect-base ID=digest` guards a proposal against its recorded base; `--against` resolves one commit once. Proposals remain overlays and are never written or promoted. The 500 distinct qualified identity-admission and 1,500 path/state expansion-work limits are shared across compared states. Candidate truncation reports an honest lower bound when remaining neighbors were not enumerated; truncated paths, changes, or report units are also reported in coverage. Output is bounded to 16 KiB by default and uses the same snapshot-bound cursor behavior as other queries. Impact candidates are review guidance, not approval, completeness, semantic validation, or a ProductShape certification.
+ 
+ `--include-product` is an additional explicit request. It resolves only already-qualified ProductShape references on the current state through the public metadata adapter and the repository's separate `.arcshape/config.yaml` permission. Product history and proposal references are labeled unavailable or not evaluated; they are not inferred from today's model. Without that flag, impact does not load the provider.
+diff --git a/packages/cli/src/architecture-artifacts/queries.mjs b/packages/cli/src/architecture-artifacts/queries.mjs
+index 0a7ce5f..e05ffea 100644
+--- a/packages/cli/src/architecture-artifacts/queries.mjs
++++ b/packages/cli/src/architecture-artifacts/queries.mjs
+@@ -50,6 +50,7 @@ function parseOptions(args, command) {
+     "--cursor",
+     "--id",
+     "--purpose",
++    "--view",
+     "--bulk",
+     "--acknowledge",
+     "--against",
+@@ -94,6 +95,7 @@ function parseOptions(args, command) {
+     "--cursor",
+     "--id",
+     "--purpose",
++    "--view",
+     "--against",
+     "--include-product",
+   ];
+@@ -137,6 +139,22 @@ function parseOptions(args, command) {
+       exitCode: 2,
+     });
+   const purpose = get("--purpose");
++  if (options.has("--view") && !["graph", "context"].includes(command))
++    throw Object.assign(
++      new Error("--view is supported only by graph and context."),
++      {
++        exitCode: 2,
++      },
++    );
++  if (options.has("--view") && purpose)
++    throw Object.assign(
++      new Error(
++        "A view boundary cannot establish decision completeness; use a separate context --purpose decision query.",
++      ),
++      {
++        exitCode: 2,
++      },
++    );
+   if (purpose && purpose !== "decision")
+     throw Object.assign(new Error("--purpose must be decision."), {
+       exitCode: 2,
+@@ -269,6 +287,7 @@ function parseOptions(args, command) {
+     limit,
+     depth,
+     purpose,
++    view: get("--view"),
+     search: get("--search"),
+     id: get("--id"),
+     cursor: get("--cursor"),
+@@ -1495,10 +1514,45 @@ function traversalCoverage(visited) {
+   };
+ }
+ 
+-function traverse(graph, roots, query) {
++function selectAuthoredView(graph, query, focus) {
++  if (!query.view) return undefined;
++  const identity = query.view.includes(":")
++    ? query.view
++    : `arcshape:${query.view}`;
++  const view = graph.nodes.find((node) => node.id === identity);
++  const fail = (code, message) => {
++    throw Object.assign(new Error(message), { code });
++  };
++  if (!view)
++    fail(
++      "VIEW_NOT_FOUND",
++      `View '${query.view}' is not available in the selected lifecycle scope.`,
++    );
++  if (view.type !== "architecture-view")
++    fail("VIEW_EXPECTED", `'${query.view}' is not an architecture view.`);
++  const memberships = new Map(
++    graph.edges
++      .filter(
++        (edge) =>
++          edge.authored &&
++          edge.from === identity &&
++          edge.relation === "includes",
++      )
++      .map((edge) => [edge.to, edge]),
++  );
++  if (!memberships.has(focus.id))
++    fail(
++      "ARTIFACT_OUTSIDE_VIEW",
++      `Artifact '${focus.id}' is not an explicit member of view '${identity}'.`,
++    );
++  return { view, memberships };
++}
++
++function traverse(graph, roots, query, viewSelection) {
+   const { nodes, outgoing, incoming } = buildAdjacency(graph);
+   const visited = new Map();
+   const edges = new Map();
++  const outsideViewEdges = new Set();
+   const queue = roots.map((node) => [node.id, 0]);
+   for (const [id] of queue) visited.set(id, 0);
+   while (queue.length) {
+@@ -1510,6 +1564,10 @@ function traverse(graph, roots, query) {
+     ];
+     for (const edge of filterEdges(candidates, query)) {
+       const other = edge.from === id ? edge.to : edge.from;
++      if (viewSelection && !viewSelection.memberships.has(other)) {
++        outsideViewEdges.add(edgeIdentity(edge));
++        continue;
++      }
+       edges.set(edgeIdentity(edge), edge);
+       if (!nodes.has(other) || visited.has(other)) continue;
+       visited.set(other, level + 1);
+@@ -1525,9 +1583,48 @@ function traverse(graph, roots, query) {
+     selected.map((node) => node.id),
+   );
+   return {
+-    items: selected.map((node) => nodeMetadata(node, relationCounts)),
++    items: selected.map((node) => {
++      const membership = viewSelection?.memberships.get(node.id);
++      return {
++        ...nodeMetadata(node, relationCounts),
++        ...(membership
++          ? {
++              inclusion: {
++                view: membership.from,
++                source: membership.source,
++                field: membership.field,
++                line: membership.line,
++              },
++            }
++          : {}),
++      };
++    }),
+     visitedIds: [...visited.keys()],
+-    coverage: { traversal: traversalCoverage(visited) },
++    coverage: {
++      traversal: traversalCoverage(visited),
++      ...(viewSelection
++        ? {
++            reviewComplete: false,
++            view: {
++              id: viewSelection.view.id,
++              title: viewSelection.view.title,
++              source: viewSelection.view.source,
++              ...(viewSelection.view.metadata["view-profile"]
++                ? { profile: viewSelection.view.metadata["view-profile"] }
++                : {}),
++              declaredMemberCount: viewSelection.memberships.size,
++              unavailableMemberCount: [
++                ...viewSelection.memberships.keys(),
++              ].filter((id) => !nodes.has(id)).length,
++              outsideViewEdgeCount: outsideViewEdges.size,
++              boundary: "explicit-members-only",
++              relationCountsScope: "whole-snapshot",
++              warning:
++                "View membership is a reading boundary, not complete decision or impact coverage.",
++            },
++          }
++        : {}),
++    },
+     edges: [...edges.values()].sort((a, b) =>
+       compare(
+         `${a.from}\0${a.relation}\0${a.to}`,
+@@ -2312,6 +2409,22 @@ function serialize(result, format) {
+     `Architecture ${result.kind}: ${result.items.length} item(s)`,
+     `Snapshot: ${result.snapshot}`,
+   ];
++  if (result.coverage?.view) {
++    const view = result.coverage.view;
++    lines.push(`View: ${view.id} — ${view.title}`, `  ${view.source}`);
++    lines.push(
++      `Members: ${view.declaredMemberCount} declared; ${view.unavailableMemberCount} unavailable in the selected lifecycle scope.`,
++    );
++    if (view.profile)
++      lines.push(
++        `Purpose: ${view.profile.purpose}`,
++        `Perspective: ${view.profile.perspective}; scope: ${view.profile.scope}${view.profile["c4-level"] ? `; C4 ${view.profile["c4-level"]}` : ""}`,
++      );
++    lines.push(
++      `Outside-view edges not traversed: ${view.outsideViewEdgeCount}`,
++      view.warning,
++    );
++  }
+   for (const item of result.items) {
+     lines.push(
+       `\n${item.id}  ${item.type}  [${item.status}]`,
+@@ -2319,6 +2432,10 @@ function serialize(result, format) {
+       `  ${item.source}`,
+     );
+     if (item.body !== undefined) lines.push(item.body);
++    if (item.inclusion)
++      lines.push(
++        `Included by ${item.inclusion.view}: ${item.inclusion.source}:${item.inclusion.line ?? "?"} (${item.inclusion.field})`,
++      );
+     for (const binding of item.productBindings ?? []) {
+       lines.push(
+         `Product binding ${binding.qualifiedId} at ${binding.source}:${binding.line ?? "?"}: ${binding.pinState}`,
+@@ -3346,6 +3463,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
+         ],
+         exitCode: 1,
+       };
++    const viewSelection = selectAuthoredView(graph, query, rootNode);
+     const relationCounts = query.bulk
+       ? buildRelationCounts(graph.edges)
+       : undefined;
+@@ -3354,7 +3472,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
+           items: graph.nodes.map((node) => nodeMetadata(node, relationCounts)),
+           edges: graph.edges,
+         }
+-      : traverse(graph, [rootNode], query);
++      : traverse(graph, [rootNode], query, viewSelection);
+     const { items, edges } = selected;
+     const edgeOmissions = {
+       count: query.bulk ? 0 : Math.max(0, edges.length - DISCOVERY_LIMIT),
+@@ -3378,6 +3496,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
+       JSON.stringify({
+         command,
+         id: rootNode?.id,
++        view: viewSelection?.view.id,
+         direction: query.direction,
+         depth: query.depth,
+         relations: normalizedValues(query.relations),
+@@ -3438,10 +3557,11 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
+         ],
+         exitCode: 1,
+       };
++    const viewSelection = selectAuthoredView(graph, query, rootNode);
+     const selected =
+       query.purpose === "decision"
+         ? decisionContext(graph, rootNode, query)
+-        : traverse(graph, [rootNode], query);
++        : traverse(graph, [rootNode], query, viewSelection);
+     const bindingSourceIds = new Set(
+       selected.requiredBindingSourceIds ?? selected.visitedIds ?? [identity],
+     );
+@@ -3471,6 +3591,7 @@ async function executeAttempt(root, command, query, internalOptions = {}) {
+         command,
+         id: identity,
+         purpose: query.purpose,
++        view: viewSelection?.view.id,
+         direction: query.direction,
+         depth: query.depth,
+         relations: normalizedValues(query.relations),
+@@ -3905,5 +4026,5 @@ export async function runArchitectureQueryForCLI(args, options = {}) {
+ }
+ 
+ export function architectureQueryHelp() {
+-  return `Architecture queries\n\n  artifacts list [filters]     Discover artifact metadata\n  artifacts show <id>          Read one selected artifact\n  graph [--bulk --format json] Show scoped graph metadata\n  context --id <id> [options]  Read a bounded architecture context\n  impact --id <id> [options]   Explain bounded architecture change reach\n\nOptions: --format text|json --search <text> --type <type> --section <01..12>\n        --tag <tag> --status <status> --relation <name> --direction incoming|outgoing|both\n        --depth <n> --max-bytes <n> --limit <n> --cursor <token>\n        context: --purpose decision --acknowledge <warning-code> --include-product\n        impact: --against <revision> --proposal <path> --remove <id> --expect-base <id=digest> --include-product\n`;
++  return `Architecture queries\n\n  artifacts list [filters]     Discover artifact metadata\n  artifacts show <id>          Read one selected artifact\n  graph [--bulk --format json] Show scoped graph metadata\n  context --id <id> [options]  Read a bounded architecture context\n  impact --id <id> [options]   Explain bounded architecture change reach\n\nOptions: --format text|json --search <text> --type <type> --section <01..12>\n        --tag <tag> --status <status> --relation <name> --direction incoming|outgoing|both\n        --depth <n> --max-bytes <n> --limit <n> --cursor <token>\n        graph/context: --view <view-id> (explicit members only)\n        context: --purpose decision --acknowledge <warning-code> --include-product\n        impact: --against <revision> --proposal <path> --remove <id> --expect-base <id=digest> --include-product\n`;
+ }
+diff --git a/tests/architecture-view-context.test.mjs b/tests/architecture-view-context.test.mjs
+new file mode 100644
+index 0000000..7508dfc
+--- /dev/null
++++ b/tests/architecture-view-context.test.mjs
+@@ -0,0 +1,369 @@
++import { afterEach, describe, expect, it } from "vitest";
++import {
++  cp,
++  mkdtemp,
++  readdir,
++  readFile,
++  rm,
++  writeFile,
++} from "node:fs/promises";
++import { execFileSync } from "node:child_process";
++import { join, resolve } from "node:path";
++import { tmpdir } from "node:os";
++import {
++  runArchitectureQuery,
++  runArchitectureQueryForCLI,
++} from "../packages/cli/src/architecture-artifacts/queries.mjs";
++
++const roots = [];
++const checkout = "VIEW-SHOP-CHECKOUT";
++const pathFor = (root, id) =>
++  join(root, "docs/architecture/05-building-block-view", `${id}.md`);
++async function fixture(legacy = false) {
++  const root = await mkdtemp(join(tmpdir(), "arcshape-view-query-"));
++  roots.push(root);
++  await cp(
++    legacy
++      ? resolve(
++          "packages/cli/src/templates/architecture/examples/f-core/artifacts",
++        )
++      : resolve("examples/online-store/docs"),
++    legacy
++      ? join(root, "docs/architecture/f-core/artifacts")
++      : join(root, "docs"),
++    {
++      recursive: true,
++    },
++  );
++  return root;
++}
++async function query(root, args, cli = false) {
++  let output = "",
++    error = "";
++  const result = await (
++    cli ? runArchitectureQueryForCLI : runArchitectureQuery
++  )(args, {
++    root,
++    stdout: {
++      write: (value) => {
++        output += value;
++      },
++    },
++    stderr: {
++      write: (value) => {
++        error += value;
++      },
++    },
++  });
++  return {
++    ...result,
++    output,
++    error,
++    data: output.startsWith("{") ? JSON.parse(output) : undefined,
++  };
++}
++const request = (command = "graph", view = checkout) => [
++  command,
++  "--id",
++  "BLK-ORDERS",
++  "--view",
++  view,
++  "--format",
++  "json",
++  "--depth",
++  "3",
++];
++async function inventory(root) {
++  const files = [];
++  async function visit(path) {
++    for (const entry of await readdir(path, { withFileTypes: true })) {
++      const next = join(path, entry.name);
++      if (entry.isDirectory()) await visit(next);
++      else
++        files.push([
++          next.slice(root.length),
++          (await readFile(next)).toString("base64"),
++        ]);
++    }
++  }
++  await visit(root);
++  return files.sort(([a], [b]) => a.localeCompare(b));
++}
++afterEach(async () => {
++  await Promise.all(
++    roots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
++  );
++});
++
++describe("authored-view query boundaries", () => {
++  it("keeps metadata reach inside checkout instead of crossing other view memberships", async () => {
++    const root = await fixture();
++    const r = await query(root, request(), true);
++    expect(r.exitCode).toBe(0);
++    expect(r.data.items.map((n) => n.id)).toEqual([
++      "arcshape:BLK-CATALOG",
++      "arcshape:BLK-ORDERS",
++      "arcshape:BLK-WEB",
++      "arcshape:CONN-ORDERS-CATALOG",
++      "arcshape:CONN-WEB-CATALOG",
++      "arcshape:CONN-WEB-ORDERS",
++      "arcshape:IF-CATALOG",
++      "arcshape:IF-ORDERS",
++    ]);
++    expect(r.data.coverage.view).toMatchObject({
++      id: `arcshape:${checkout}`,
++      boundary: "explicit-members-only",
++      declaredMemberCount: 8,
++      relationCountsScope: "whole-snapshot",
++    });
++    expect(r.data.coverage.view.profile).toMatchObject({
++      perspective: "static",
++      scope: "BLK-SHOP",
++    });
++    expect(r.data.coverage.view.outsideViewEdgeCount).toBeGreaterThan(0);
++    const members = new Set(r.data.items.map((n) => n.id));
++    for (const edge of r.data.edges)
++      expect(members.has(edge.from) && members.has(edge.to)).toBe(true);
++    for (const item of r.data.items) {
++      expect(item).not.toHaveProperty("body");
++      expect(item.inclusion).toEqual({
++        view: `arcshape:${checkout}`,
++        source: `docs/architecture/05-building-block-view/${checkout}.md`,
++        field: "includes",
++        line: 9,
++      });
++    }
++    expect(Buffer.byteLength(r.output)).toBeLessThanOrEqual(16384);
++  });
++
++  it("reads selected bodies on demand without claiming complete decision coverage", async () => {
++    const root = await fixture();
++    const r = await query(root, [...request("context"), "--depth", "0"]);
++    // Singleton depth must never be silently overwritten.
++    expect(r.exitCode).toBe(2);
++    const selected = await query(
++      root,
++      [
++        "context",
++        "--id",
++        "BLK-ORDERS",
++        "--view",
++        checkout,
++        "--depth",
++        "0",
++        "--format",
++        "json",
++      ],
++      true,
++    );
++    expect(selected.exitCode).toBe(0);
++    expect(selected.data.items).toHaveLength(1);
++    expect(selected.data.items[0].body).toContain("# Order service");
++    expect(selected.data.coverage.reviewComplete).toBe(false);
++  });
++
++  it("retains direction and type filters while exposing unavailable declared members", async () => {
++    const root = await fixture();
++    const filtered = await query(root, [
++      "graph",
++      "--id",
++      "BLK-ORDERS",
++      "--view",
++      checkout,
++      "--direction",
++      "incoming",
++      "--relation",
++      "owner",
++      "--type",
++      "interface",
++      "--format",
++      "json",
++    ]);
++    expect(filtered.exitCode).toBe(0);
++    expect(filtered.data.items.map((n) => n.id)).toEqual([
++      "arcshape:IF-ORDERS",
++    ]);
++    const file = pathFor(root, "BLK-CATALOG");
++    await writeFile(
++      file,
++      (await readFile(file, "utf8")).replace(
++        "status: current",
++        "status: proposed",
++      ),
++    );
++    const selected = await query(root, request(), true);
++    expect(selected.exitCode).toBe(0);
++    expect(selected.data.coverage.view).toMatchObject({
++      declaredMemberCount: 8,
++      unavailableMemberCount: 1,
++    });
++    expect(selected.data.items.map((n) => n.id)).not.toContain(
++      "arcshape:BLK-CATALOG",
++    );
++  });
++
++  it.each([
++    ["NO-SUCH-VIEW", "BLK-ORDERS", "VIEW_NOT_FOUND"],
++    ["BLK-ORDERS", "BLK-ORDERS", "VIEW_EXPECTED"],
++    [checkout, "BLK-BUS", "ARTIFACT_OUTSIDE_VIEW"],
++  ])("rejects %s with focus %s explicitly", async (view, id, code) => {
++    const root = await fixture();
++    for (const command of ["graph", "context"]) {
++      const r = await query(
++        root,
++        [command, "--id", id, "--view", view, "--format", "json"],
++        true,
++      );
++      expect(r.exitCode).toBe(1);
++      expect(r.output).toBe("");
++      expect(JSON.parse(r.error).diagnostics[0].code).toBe(code);
++    }
++  });
++
++  it("supports profileless views and reports lifecycle-filtered views as unavailable", async () => {
++    const legacyRoot = await fixture(true);
++    const legacy = await query(legacyRoot, [
++      "graph",
++      "--id",
++      "IF-RESERVE",
++      "--view",
++      "VIEW-structure",
++      "--format",
++      "json",
++    ]);
++    expect(legacy.exitCode, legacy.error).toBe(0);
++    expect(legacy.data.coverage.view).not.toHaveProperty("profile");
++    const root = await fixture();
++    const file = pathFor(root, checkout);
++    const source = await readFile(file, "utf8");
++    await writeFile(
++      file,
++      source.replace("status: current", "status: proposed"),
++    );
++    const excluded = await query(root, request(), true);
++    expect(excluded.exitCode).toBe(1);
++    expect(excluded.error).toContain("VIEW_NOT_FOUND");
++  });
++
++  it("binds cursors to qualified views and preserves whole metadata pages", async () => {
++    const root = await fixture();
++    const first = await query(root, [...request(), "--limit", "1"]);
++    expect(first.exitCode).toBe(0);
++    expect(first.data.hasMore).toBe(true);
++    const second = await query(root, [
++      ...request("graph", `arcshape:${checkout}`),
++      "--limit",
++      "1",
++      "--cursor",
++      first.data.cursor,
++    ]);
++    expect(second.exitCode).toBe(0);
++    expect(second.data.items[0].id).not.toBe(first.data.items[0].id);
++    const other = await query(root, [
++      ...request("graph", "VIEW-SHOP-COMPONENTS"),
++      "--limit",
++      "1",
++      "--cursor",
++      first.data.cursor,
++    ]);
++    expect(other.exitCode).toBe(1);
++    expect(other.error).toContain("CURSOR_INVALID");
++    const small = await query(root, [...request(), "--max-bytes", "1024"]);
++    expect(Buffer.byteLength(small.output || small.error)).toBeLessThanOrEqual(
++      1024,
++    );
++    expect(small.data.diagnostics[0].code).toBe("BUDGET_TOO_SMALL");
++  });
++
++  it.each([
++    ["graph", "--bulk", "--view", checkout, "--format", "json"],
++    [
++      "context",
++      "--id",
++      "BLK-ORDERS",
++      "--view",
++      checkout,
++      "--purpose",
++      "decision",
++    ],
++    ["artifacts", "list", "--view", checkout],
++    ["impact", "--id", "BLK-ORDERS", "--view", checkout],
++    ["graph", "--id", "BLK-ORDERS", "--view", checkout, "--view", checkout],
++  ])("rejects incompatible view arguments: %j", async (...args) => {
++    const r = await query("/does-not-exist", args);
++    expect(r.exitCode).toBe(2);
++    expect(r.output).toBe("");
++  });
++
++  it.each([
++    ["graph", false],
++    ["context", false],
++    ["graph", true],
++    ["context", true],
++  ])(
++    "paginates %s with legacy=%s and bounds its text output",
++    async (command, legacy) => {
++      const root = await fixture(legacy);
++      const args = [
++        command,
++        "--id",
++        legacy ? "IF-RESERVE" : "BLK-ORDERS",
++        "--view",
++        legacy ? "VIEW-structure" : checkout,
++        "--depth",
++        "3",
++      ];
++      const first = await query(root, [
++        ...args,
++        "--format",
++        "json",
++        "--limit",
++        "1",
++      ]);
++      expect(first.exitCode, first.error).toBe(0);
++      expect(first.data.hasMore).toBe(true);
++      const second = await query(root, [
++        ...args,
++        "--format",
++        "json",
++        "--limit",
++        "1",
++        "--cursor",
++        first.data.cursor,
++      ]);
++      expect(second.exitCode, second.error).toBe(0);
++      expect(second.data.items[0].id).not.toBe(first.data.items[0].id);
++      const text = await query(root, [...args, "--max-bytes", "1024"]);
++      expect(Buffer.byteLength(text.output || text.error)).toBeLessThanOrEqual(
++        1024,
++      );
++      if (text.exitCode === 0) expect(text.output).toContain("Members:");
++      else expect(text.output || text.error).toContain("BUDGET_TOO_SMALL");
++    },
++  );
++
++  it("keeps text and the real CLI source-bound without changing repository bytes", async () => {
++    const root = await fixture();
++    const before = await inventory(root);
++    const text = await query(root, [
++      "graph",
++      "--id",
++      "BLK-ORDERS",
++      "--view",
++      checkout,
++    ]);
++    expect(text.exitCode).toBe(0);
++    expect(text.output).toContain(`View: arcshape:${checkout}`);
++    expect(text.output).toContain("Included by arcshape:VIEW-SHOP-CHECKOUT");
++    expect(text.output).toContain("not complete decision or impact coverage");
++    const output = execFileSync(
++      process.execPath,
++      [resolve("packages/cli/src/bin/arcshape.mjs"), ...request()],
++      { cwd: root, encoding: "utf8" },
++    );
++    expect(JSON.parse(output).sourceSnapshotFreshness).toBe(
++      "verified-before-emission",
++    );
++    expect(await inventory(root)).toEqual(before);
++  });
++});
+diff --git a/tests/package-smoke.test.mjs b/tests/package-smoke.test.mjs
+index 7dc9f18..a250e62 100644
+--- a/tests/package-smoke.test.mjs
++++ b/tests/package-smoke.test.mjs
+@@ -690,6 +690,41 @@ if (!ARTIFACT_TYPES["context-definition"] || !RELATIONSHIPS.owner.inverse || dia
+       expect(Buffer.byteLength(list.stdout, "utf8")).toBeLessThanOrEqual(2048);
+       expect(JSON.parse(list.stdout)).toMatchObject({ hasMore: true });
+ 
++      for (const command of ["graph", "context"]) {
++        const selectedView = await runNpm(
++          [
++            "exec",
++            "--offline",
++            "--",
++            "arcshape",
++            command,
++            "--id",
++            "IF-RESERVE",
++            "--view",
++            "VIEW-structure",
++            "--depth",
++            "0",
++            "--format",
++            "json",
++          ],
++          { cwd: queryRepository, timeout: 30_000 },
++        );
++        expect(selectedView.exitCode, selectedView.stderr).toBe(0);
++        const focused = JSON.parse(selectedView.stdout);
++        expect(focused.coverage.view.id).toBe("arcshape:VIEW-structure");
++        expect(focused.items).toHaveLength(1);
++        expect(focused.items[0].inclusion.view).toBe("arcshape:VIEW-structure");
++        if (command === "graph")
++          expect(focused.items[0]).not.toHaveProperty("body");
++        else {
++          expect(focused.items[0].body).toContain("# Reserve a resource");
++          expect(focused.coverage.reviewComplete).toBe(false);
++        }
++        expect(Buffer.byteLength(selectedView.stdout)).toBeLessThanOrEqual(
++          16384,
++        );
++      }
++
+       const decision = await runNpm(
+         [
+           "exec",
