@@ -1,0 +1,88 @@
+{
+  "experiment": "Architecture methodology research: synthetic inputs, no repository mutation",
+  "realSourceContext": "ArcShape 00937e2b7a1417c7c0140da48358bc6c1da50aa6; scenario is hypothetical",
+  "scope": {
+    "parser": "not-implemented",
+    "federation": "not-implemented",
+    "architectureQuality": "not-evaluated"
+  },
+  "beforeCitation": {
+    "integrity": "valid",
+    "resolution": "resolved",
+    "freshness": "current",
+    "lifecycle": "active"
+  },
+  "afterCitation": {
+    "integrity": "valid",
+    "resolution": "resolved",
+    "freshness": "stale",
+    "lifecycle": "active"
+  },
+  "review": {
+    "changed": [
+      "ARC-CONTRACT-PRODSHAPE-CLI"
+    ],
+    "candidates": [
+      {
+        "candidate": "ARC-ELEM-CITATION-ADAPTER",
+        "cause": "ARC-CONTRACT-PRODSHAPE-CLI",
+        "relation": "REL-ADAPTER-CLI",
+        "type": "consumes",
+        "disposition": "existing",
+        "candidateDigest": "sha256:deba278ea2989c32fcc137d89238caf2ab2a48b382e7fa884faa07c84e778fb6",
+        "causeBefore": "sha256:264ee3b77ba38145101ccc89854824671c0d5ab4b3625fe11ab8ac455c4b6f56",
+        "causeAfter": "sha256:f6daf103b0148f00585f1504310a872257f91803577c1d9e83b5f4895f1953e8",
+        "policy": "direct-review/v0-research"
+      },
+      {
+        "candidate": "ARC-ELEM-PRODSHAPE-CLI",
+        "cause": "ARC-CONTRACT-PRODSHAPE-CLI",
+        "relation": "REL-PROVIDER-CLI",
+        "type": "provides",
+        "disposition": "existing",
+        "candidateDigest": "sha256:61c3ebcb4b0cf3f93441bdaa8be6f980da75dc55a245a4fe28e871baf2b094aa",
+        "causeBefore": "sha256:264ee3b77ba38145101ccc89854824671c0d5ab4b3625fe11ab8ac455c4b6f56",
+        "causeAfter": "sha256:f6daf103b0148f00585f1504310a872257f91803577c1d9e83b5f4895f1953e8",
+        "policy": "direct-review/v0-research"
+      },
+      {
+        "candidate": "ARC-RULE-VERIFICATION-VISIBILITY",
+        "cause": "ARC-CONTRACT-PRODSHAPE-CLI",
+        "relation": "REL-RULE-CONTRACT",
+        "type": "governs",
+        "disposition": "existing",
+        "candidateDigest": "sha256:6957cd8d519eaca8708d4242349e7c304712505a73549ff1cfc35dcc0df0768f",
+        "causeBefore": "sha256:264ee3b77ba38145101ccc89854824671c0d5ab4b3625fe11ab8ac455c4b6f56",
+        "causeAfter": "sha256:f6daf103b0148f00585f1504310a872257f91803577c1d9e83b5f4895f1953e8",
+        "policy": "direct-review/v0-research"
+      },
+      {
+        "candidate": "ARC-VERIFY-CLI-FAILURES",
+        "cause": "ARC-CONTRACT-PRODSHAPE-CLI",
+        "relation": "REL-VERIFY-CONTRACT",
+        "type": "verifies",
+        "disposition": "existing",
+        "candidateDigest": "sha256:d3a7af75ae3cfd58a952fb06ea9925c5213679096f8d0ce0d53842714f058c1a",
+        "causeBefore": "sha256:264ee3b77ba38145101ccc89854824671c0d5ab4b3625fe11ab8ac455c4b6f56",
+        "causeAfter": "sha256:f6daf103b0148f00585f1504310a872257f91803577c1d9e83b5f4895f1953e8",
+        "policy": "direct-review/v0-research"
+      }
+    ],
+    "representations": [
+      {
+        "view": "ARC-VIEW-INTEGRATION",
+        "cause": "ARC-CONTRACT-PRODSHAPE-CLI"
+      }
+    ],
+    "policy": "direct-review/v0-research"
+  },
+  "populationWithNoClassifications": {
+    "status": "incomplete",
+    "expected": 2,
+    "unclassified": [
+      "proposal.md",
+      "integration-guide.md"
+    ],
+    "invalid": []
+  }
+}

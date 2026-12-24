@@ -1,0 +1,53 @@
+{
+  "checked_at_utc": "2026-12-15",
+  "files": 29,
+  "markdown_files": 22,
+  "checked_local_links": 43,
+  "local_link_errors": [],
+  "whitespace_errors": [],
+  "baseline": "00937e2b7a1417c7c0140da48358bc6c1da50aa6",
+  "research_only": true,
+  "adversarial_reports": [
+    {
+      "file": "adversarial-pdac-integration/round-1-research.md",
+      "requested_model": "gpt-6.1-terra",
+      "effort": "high",
+      "sha256": "6ed0b9817f6c786265f585f5b3306faccbaea336568e8834e0f5618dbb3dce10",
+      "words": 2178
+    },
+    {
+      "file": "adversarial-pdac-integration/round-2-evaluation.md",
+      "requested_model": "gpt-6-astra",
+      "effort": "high",
+      "sha256": "dbcd1f6696584c958a47221aad3907f7bf714702247a9ee36cd270d306bcc2aa",
+      "words": 3069
+    },
+    {
+      "file": "adversarial-pdac-integration/round-3-proposal.md",
+      "requested_model": "gpt-6.1-sol",
+      "effort": "high",
+      "sha256": "cbd79311dfc928fbf998123bec9cf250aff44ec17d4b560a3c61e801dae57bea",
+      "words": 3329
+    },
+    {
+      "file": "adversarial-pdac-integration/round-4-challenge.md",
+      "requested_model": "gpt-6-sol",
+      "effort": "high",
+      "sha256": "7cab4c43f15b806b4ca42590cfb752d9edb36dd2af78de505484468c59e79140",
+      "words": 2846
+    }
+  ],
+  "model_identity_limit": "Requested tool model identifiers; serving weights and independence not audited. Sequential reviews share previous reports.",
+  "proof_tests": "Prior bounded identity/citation/impact experiment: 24/24 passed; not rerun for prose changes; see proof/test-output.txt. Not an AI SDLC or CALM integration evaluation.",
+  "diagrams": "2 diagrams parsed in prior dossier validation; no new diagrams introduced in this revision.",
+  "ai_sdlc_experiment_executed": false,
+  "tracked_source_changes": false,
+  "calm_mapping_delivered": false,
+  "current_scope": "Improve ArcShape with granular Markdown artifacts, templates and relationships, reusing useful arc42/CALM concepts and ProductShape patterns; no CALM technology or new ADaC method.",
+  "discarded_work": "A CALM export research prototype was executed and then removed after owner clarified scope; no export code, adapter or new dependency is delivered.",
+  "current_deliverables": [
+    "arc42-artifacts/README.md",
+    "arc42-artifacts/templates.md",
+    "arc42-artifacts/worked-example.md"
+  ]
+}

@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: LF, CRLF and lone CR have the same digest
+ok 1 - LF, CRLF and lone CR have the same digest
+  ---
+  duration_ms: 2.736293
+  type: 'test'
+  ...
+# Subtest: BOM and textual edits are content changes
+ok 2 - BOM and textual edits are content changes
+  ---
+  duration_ms: 0.370308
+  type: 'test'
+  ...
+# Subtest: a matching citation does not assert conformance or approval
+ok 3 - a matching citation does not assert conformance or approval
+  ---
+  duration_ms: 0.929097
+  type: 'test'
+  ...
+# Subtest: moving a file preserves citation freshness
+ok 4 - moving a file preserves citation freshness
+  ---
+  duration_ms: 0.396433
+  type: 'test'
+  ...
+# Subtest: changing source makes previous citation stale
+ok 5 - changing source makes previous citation stale
+  ---
+  duration_ms: 0.261772
+  type: 'test'
+  ...
+# Subtest: model namespaces prevent local-ID collisions
+ok 6 - model namespaces prevent local-ID collisions
+  ---
+  duration_ms: 0.265562
+  type: 'test'
+  ...
+# Subtest: unknown model is unavailable and freshness is unknown
+ok 7 - unknown model is unavailable and freshness is unknown
+  ---
+  duration_ms: 0.309168
+  type: 'test'
+  ...
+# Subtest: malformed digest is a different result from missing identity
+ok 8 - malformed digest is a different result from missing identity
+  ---
+  duration_ms: 0.229761
+  type: 'test'
+  ...
+# Subtest: retired identity can resolve and retain lifecycle separately
+ok 9 - retired identity can resolve and retain lifecycle separately
+  ---
+  duration_ms: 0.510763
+  type: 'test'
+  ...
+# Subtest: duplicate local identity is rejected
+ok 10 - duplicate local identity is rejected
+  ---
+  duration_ms: 0.893092
+  type: 'test'
+  ...
+# Subtest: unresolved relation target is rejected
+ok 11 - unresolved relation target is rejected
+  ---
+  duration_ms: 0.357363
+  type: 'test'
+  ...
+# Subtest: relation endpoint types are checked
+ok 12 - relation endpoint types are checked
+  ---
+  duration_ms: 0.228185
+  type: 'test'
+  ...
+# Subtest: composition cycles are rejected
+ok 13 - composition cycles are rejected
+  ---
+  duration_ms: 0.222946
+  type: 'test'
+  ...
+# Subtest: multiple composition parents are rejected in the pilot dimension
+ok 14 - multiple composition parents are rejected in the pilot dimension
+  ---
+  duration_ms: 0.193325
+  type: 'test'
+  ...
+# Subtest: mutual interaction through contracts is permitted
+ok 15 - mutual interaction through contracts is permitted
+  ---
+  duration_ms: 0.236353
+  type: 'test'
+  ...
+# Subtest: contract change questions provider consumer rule and verification directly
+ok 16 - contract change questions provider consumer rule and verification directly
+  ---
+  duration_ms: 2.048476
+  type: 'test'
+  ...
+# Subtest: view refresh is separate from semantic dependency review
+ok 17 - view refresh is separate from semantic dependency review
+  ---
+  duration_ms: 0.526918
+  type: 'test'
+  ...
+# Subtest: union of before/after retains a removed consumer edge
+ok 18 - union of before/after retains a removed consumer edge
+  ---
+  duration_ms: 3.057703
+  type: 'test'
+  ...
+# Subtest: deleting a target still finds before-model consumers
+ok 19 - deleting a target still finds before-model consumers
+  ---
+  duration_ms: 0.334381
+  type: 'test'
+  ...
+# Subtest: direct review does not recursively turn candidates into changes
+ok 20 - direct review does not recursively turn candidates into changes
+  ---
+  duration_ms: 0.318707
+  type: 'test'
+  ...
+# Subtest: acknowledgment is invalidated by candidate cause or policy changes
+ok 21 - acknowledgment is invalidated by candidate cause or policy changes
+  ---
+  duration_ms: 0.960957
+  type: 'test'
+  ...
+# Subtest: zero found citations does not imply consumer coverage
+ok 22 - zero found citations does not imply consumer coverage
+  ---
+  duration_ms: 0.244949
+  type: 'test'
+  ...
+# Subtest: consumer exemption requires reason and cannot also contain citations
+ok 23 - consumer exemption requires reason and cannot also contain citations
+  ---
+  duration_ms: 0.176125
+  type: 'test'
+  ...
+# Subtest: equivalent record order yields deterministic candidate output
+ok 24 - equivalent record order yields deterministic candidate output
+  ---
+  duration_ms: 0.671879
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 251.967272
