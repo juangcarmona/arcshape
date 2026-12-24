@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Direction C: architecture knowledge service</title>
+<style>
+body{margin:0}
+a{color:#1c4fa3;text-decoration:none}a:hover{color:#123a7c;text-decoration:underline}
+.t{border-collapse: separate; border-spacing: 0; overflow: clip; border: 1px solid #dfe3ea; border-radius: 10px}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom: 0}
+</style>
+</head>
+<body>
+<div style="min-height: 700px; background: #ffffff; color: #1f2430; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 12px 32px; border-bottom: 1px solid #dfe3ea">
+<div style="display: flex; align-items: baseline; gap: 12px"><span style="font-weight: 700; font-size: 18px; color: #12161d">ArcShape service</span><span style="color: #4f5560; font-size: 14px">Example organisation · 3 systems</span></div>
+<span style="margin-left: auto; font-size: 13px; color: #4f5560">Direction C: a live service holds declared and observed architecture</span>
+</header>
+<div style="display: flex; flex-wrap: wrap; gap: 28px; padding: 24px 32px 48px; box-sizing: border-box">
+<nav aria-label="Systems" style="flex: 0 1 220px; min-width: 200px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 12px; font-weight: 600; color: #4f5560; letter-spacing: 0.04em; padding: 0 12px 4px">SYSTEMS</div>
+<a href="c-knowledge-service.html" style="display: block; padding: 10px 12px; border-radius: 8px; background: #e8eef8; color: #1f2430"><b style="color: #12161d">Online store</b><br><span style="font-size: 13px; color: #4f5560">2 drift, 1 unknown</span></a><a href="c-knowledge-service.html" style="display: block; padding: 10px 12px; border-radius: 8px; background: transparent; color: #1f2430"><b style="color: #12161d">Payments</b><br><span style="font-size: 13px; color: #4f5560">not connected</span></a><a href="c-knowledge-service.html" style="display: block; padding: 10px 12px; border-radius: 8px; background: transparent; color: #1f2430"><b style="color: #12161d">Identity</b><br><span style="font-size: 13px; color: #4f5560">in sync</span></a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 26px; line-height: 1.25; color: #12161d">Online store: declared against observed</h1>
+<p style="margin: 0; font-size: 13px; color: #4f5560">Observations from code imports, OpenAPI files, deployment manifests and runtime traces · every row below is a hypothetical illustration</p>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 760px; font-size: 14px">
+<thead><tr><th scope="col" style="width: 34%; padding: 10px 14px; text-align: left; background: #f6f7f9; color: #4f5560; font-size: 12px; border-bottom: 1px solid #dfe3ea">Relationship or element</th><th scope="col" style="width: 18%; padding: 10px 14px; text-align: left; background: #f6f7f9; color: #4f5560; font-size: 12px; border-bottom: 1px solid #dfe3ea">Declared</th><th scope="col" style="width: 26%; padding: 10px 14px; text-align: left; background: #f6f7f9; color: #4f5560; font-size: 12px; border-bottom: 1px solid #dfe3ea">Observed</th><th scope="col" style="width: 22%; padding: 10px 14px; text-align: left; background: #f6f7f9; color: #4f5560; font-size: 12px; border-bottom: 1px solid #dfe3ea">Result</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="padding: 12px 14px; text-align: left; font-weight: 600; color: #12161d; border-bottom: 1px solid #dfe3ea">Order service → Catalog service</th><td style="padding: 12px 14px; border-bottom: 1px solid #dfe3ea">Declared</td><td style="padding: 12px 14px; border-bottom: 1px solid #dfe3ea">Seen in traces</td><td style="padding: 12px 14px; border-bottom: 1px solid #dfe3ea"><span style="padding: 2px 10px; border-radius: 12px; background: #f4f9f4; color: #2f6b34; font-weight: 600; font-size: 13px">Match</span></td></tr>
+<tr><th scope="row" style="padding: 12px 14px; text-align: left; font-weight: 600; color: #12161d; border-bottom: 1px solid #dfe3ea">Web storefront → Order database</th><td style="padding: 12px 14px; border-bottom: 1px solid #dfe3ea">Not declared</td><td style="padding: 12px 14px; border-bottom: 1px solid #dfe3ea">Seen in traces</td><td style="padding: 12px 14px; border-bottom: 1px solid #dfe3ea"><span style="padding: 2px 10px; border-radius: 12px; background: #fdf2f1; color: #b3261e; font-weight: 600; font-size: 13px">Undeclared dependency</span></td></tr>
+<tr><th scope="row" style="padding: 12px 14px; text-align: left; font-weight: 600; color: #12161d; border-bottom: 1px solid #dfe3ea">Order API v1 contract</th><td style="padding: 12px 14px; border-bottom: 1px solid #dfe3ea">v1 contract</td><td style="padding: 12px 14px; border-bottom: 1px solid #dfe3ea">OpenAPI file has 1 extra field</td><td style="padding: 12px 14px; border-bottom: 1px solid #dfe3ea"><span style="padding: 2px 10px; border-radius: 12px; background: #fffaf0; color: #8a5a00; font-weight: 600; font-size: 13px">Contract drift</span></td></tr>
+<tr><th scope="row" style="padding: 12px 14px; text-align: left; font-weight: 600; color: #12161d; border-bottom: 1px solid #dfe3ea">Order service deployment</th><td style="padding: 12px 14px; border-bottom: 1px solid #dfe3ea">None declared</td><td style="padding: 12px 14px; border-bottom: 1px solid #dfe3ea">Running in 2 environments</td><td style="padding: 12px 14px; border-bottom: 1px solid #dfe3ea"><span style="padding: 2px 10px; border-radius: 12px; background: #fffaf0; color: #8a5a00; font-weight: 600; font-size: 13px">Undeclared deployment</span></td></tr>
+<tr><th scope="row" style="padding: 12px 14px; text-align: left; font-weight: 600; color: #12161d; border-bottom: 1px solid #dfe3ea">Notification service → Email provider</th><td style="padding: 12px 14px; border-bottom: 1px solid #dfe3ea">Declared</td><td style="padding: 12px 14px; border-bottom: 1px solid #dfe3ea">No evidence source</td><td style="padding: 12px 14px; border-bottom: 1px solid #dfe3ea"><span style="padding: 2px 10px; border-radius: 12px; background: #f6f7f9; color: #4f5560; font-weight: 600; font-size: 13px">Unknown</span></td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin: 0; font-size: 13px; color: #3b414d">Strength: drift between the architecture and the running system becomes visible. Cost: an importer per language and platform, a server to host, and access to production data.</p>
+</main>
+<aside aria-labelledby="agent" style="flex: 1 1 300px; max-width: 380px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<h2 id="agent" style="margin: 0; font-size: 17px; color: #12161d">Agent console</h2>
+<div style="background: #12161d; color: #e6e9ef; border-radius: 10px; padding: 14px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.6"><span style="color: #8fb3ff">agent</span> context BLK-ORDERS --purpose decision<br><span style="color: #9aa3b2">3 items · 6.3 KB of 16 KB · reviewComplete: false</span><br><span style="color: #9aa3b2">omitted: observed drift on Order API v1</span><br><br><span style="color: #8fb3ff">agent</span> impact --proposal payments<br><span style="color: #9aa3b2">added 5 · changed 1 · review 4</span></div>
+<p style="margin: 0; font-size: 13px; color: #3b414d">Served from memory by the running service. Direction B gets the same answers from an optional local <span style="font-family: 'JetBrains Mono', monospace">arcshape serve</span>, without hosting anything.</p>
+</aside>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Proposed change: add payments</title>
+<style>
+body{margin:0}
+a{color:#1c4fa3;text-decoration:none}a:hover{color:#123a7c;text-decoration:underline}
+</style>
+</head>
+<body>
+<div style="min-height: 800px; background: #ffffff; color: #1f2430; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; padding: 12px 32px; border-bottom: 1px solid #dfe3ea">
+<div style="display: flex; align-items: baseline; gap: 12px"><span style="font-weight: 700; font-size: 18px; color: #12161d">ArcShape</span><span style="color: #4f5560; font-size: 14px">Online store</span></div>
+<nav aria-label="Primary" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="b1-home.html" style="padding: 10px 14px; border-radius: 8px; color: #1f2430">Home</a>
+<a href="a-annotated-arc42.html" style="padding: 10px 14px; border-radius: 8px; color: #1f2430">Documents</a>
+<a href="b2-containers.html" style="padding: 10px 14px; border-radius: 8px; color: #1f2430">Views</a>
+<a href="b3-entity-order-service.html" style="padding: 10px 14px; border-radius: 8px; color: #1f2430">Entities</a>
+<a href="b6-proposed-change.html" aria-current="page" style="padding: 10px 14px; border-radius: 8px; background: #e8eef8; color: #12161d; font-weight: 600">Changes</a>
+</nav>
+</header>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 20px 32px 40px; box-sizing: border-box">
+<main style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<nav aria-label="Breadcrumb" style="font-size: 13px; color: #4f5560"><a href="b1-home.html">Online store</a> / Changes / Payments plan</nav>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div>
+<h1 style="margin: 0; font-size: 26px; line-height: 1.25; color: #12161d">Proposal: take payment after an order is placed</h1>
+<p style="margin: 4px 0 0; font-size: 13px; color: #4f5560">Read-only overlay of <span style="font-family: 'JetBrains Mono', monospace">proposals/payments</span> on the baseline · containers viewpoint · nothing here is accepted</p>
+</div>
+<div role="group" aria-label="Compare" style="display: flex; border: 1px solid #bfc6d1; border-radius: 8px; overflow: hidden; font-size: 14px">
+<a href="b2-containers.html" style="padding: 10px 14px; color: #1f2430">Baseline</a>
+<span aria-current="true" style="padding: 10px 14px; background: #e8eef8; color: #12161d; font-weight: 600; border-left: 1px solid #bfc6d1">With proposal</span>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px">
+<span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 14px; border: 2px dashed #1a7f37; background: #eaf6ec; border-radius: 3px"></span>Added</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 14px; border: 2px solid #9a6700; background: #fff8e1; border-radius: 3px"></span>Changed</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 14px; border: 2px dashed #9a6700; background: #fff8e1; border-radius: 3px"></span>Review candidate</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 14px; border: 1px solid #9aa3b2; border-radius: 3px"></span>Unchanged</span>
+</div>
+<div style="border: 1px solid #dfe3ea; border-radius: 12px; overflow-x: auto">
+<div style="position: relative; width: 980px; height: 556px">
+<div style="position: absolute; left: 120px; top: 72px; width: 760px; height: 460px; box-sizing: border-box; border: 1.5px dashed #8b94a5; border-radius: 16px; background: #fafbfc"></div>
+<div style="position: absolute; left: 136px; top: 80px; width: 220px; font-size: 12px; line-height: 16px; color: #4f5560">Online store</div>
+<svg aria-hidden="true" width="163" height="8" viewBox="0 0 163 8" preserveAspectRatio="none" style="position: absolute; left: 310px; top: 146px; width: 163px; height: 8px; overflow: visible; fill: none; stroke: #9aa3b2; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 0 4 L 163 4"></path></svg>
+<svg role="img" aria-label="From Web storefront to Order service: creates order, unchanged" width="8" height="113" viewBox="0 0 8 113" preserveAspectRatio="none" style="position: absolute; left: 469px; top: 150px; width: 8px; height: 113px; overflow: visible; fill: none; stroke: #9aa3b2; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#9aa3b2" stroke="none" style="stroke: none; stroke-dasharray: none; fill: #9aa3b2; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 109" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
+<svg role="img" aria-label="From Order service to Catalog service: checks prices, unchanged" width="109" height="8" viewBox="0 0 109 8" preserveAspectRatio="none" style="position: absolute; left: 311px; top: 298px; width: 109px; height: 8px; overflow: visible; fill: none; stroke: #9aa3b2; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#9aa3b2" stroke="none" style="stroke: none; stroke-dasharray: none; fill: #9aa3b2; fill: context-stroke"/></marker></defs><path d="M 109 4 L 4 4" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>
+<svg role="img" aria-label="From Order service to Message broker: publishes event, unchanged" width="109" height="8" viewBox="0 0 109 8" preserveAspectRatio="none" style="position: absolute; left: 580px; top: 298px; width: 109px; height: 8px; overflow: visible; fill: none; stroke: #9aa3b2; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 6"><defs><marker id="dc-arrow-head-filled-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#9aa3b2" stroke="none" style="stroke: none; stroke-dasharray: none; fill: #9aa3b2; fill: context-stroke"/></marker></defs><path d="M 0 4 L 105 4" marker-end="url(#dc-arrow-head-filled-3)"></path></svg>
+<svg role="img" aria-label="From Order service to Order database: commits orders, unchanged" width="8" height="75" viewBox="0 0 8 75" preserveAspectRatio="none" style="position: absolute; left: 496px; top: 340px; width: 8px; height: 75px; overflow: visible; fill: none; stroke: #9aa3b2; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#9aa3b2" stroke="none" style="stroke: none; stroke-dasharray: none; fill: #9aa3b2; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 71" marker-end="url(#dc-arrow-head-filled-4)"></path></svg>
+<svg aria-hidden="true" width="8" height="114" viewBox="0 0 8 114" preserveAspectRatio="none" style="position: absolute; left: 523px; top: 150px; width: 8px; height: 114px; overflow: visible; fill: none; stroke: #1a7f37; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 4 114 L 4 0"></path></svg>
+<svg role="img" aria-label="Added: from Order service to Payment service, requests payment" width="162" height="8" viewBox="0 0 162 8" preserveAspectRatio="none" style="position: absolute; left: 527px; top: 146px; width: 162px; height: 8px; overflow: visible; fill: none; stroke: #1a7f37; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-5" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#1a7f37" stroke="none" style="stroke: none; stroke-dasharray: none; fill: #1a7f37; fill: context-stroke"/></marker></defs><path d="M 0 4 L 158 4" marker-end="url(#dc-arrow-head-filled-5)"></path></svg>
+<svg role="img" aria-label="Added: from Payment service to Message broker, publishes payment result" width="8" height="75" viewBox="0 0 8 75" preserveAspectRatio="none" style="position: absolute; left: 766px; top: 188px; width: 8px; height: 75px; overflow: visible; fill: none; stroke: #1a7f37; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 6"><defs><marker id="dc-arrow-head-filled-6" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#1a7f37" stroke="none" style="stroke: none; stroke-dasharray: none; fill: #1a7f37; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 71" marker-end="url(#dc-arrow-head-filled-6)"></path></svg>
+<svg role="img" aria-label="Added: from Payment service to Payment provider, authorises payment" width="8" height="55" viewBox="0 0 8 55" preserveAspectRatio="none" style="position: absolute; left: 766px; top: 57px; width: 8px; height: 55px; overflow: visible; fill: none; stroke: #1a7f37; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-7" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#1a7f37" stroke="none" style="stroke: none; stroke-dasharray: none; fill: #1a7f37; fill: context-stroke"/></marker></defs><path d="M 4 55 L 4 4" marker-end="url(#dc-arrow-head-filled-7)"></path></svg>
+<div style="position: absolute; left: 150px; top: 112px; width: 160px; height: 76px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #ffffff; border: 1px solid #9aa3b2; border-radius: 10px"><span><b style="color: #12161d">Web storefront</b><br><span style="font-size: 12px; color: #5e6470">unchanged</span></span></div>
+<div style="position: absolute; left: 690px; top: 112px; width: 160px; height: 76px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #eaf6ec; border: 2px dashed #1a7f37; border-radius: 10px"><span><b style="color: #12161d">Payment service</b><br><span style="font-size: 12px; color: #1a7f37">added</span></span></div>
+<div style="position: absolute; left: 690px; top: 8px; width: 160px; height: 48px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #f3f4f6; border: 1px dashed #1a7f37; border-radius: 10px"><span><b style="color: #12161d">Payment provider</b><br><span style="font-size: 12px; color: #1a7f37">added · external</span></span></div>
+<div style="position: absolute; left: 150px; top: 264px; width: 160px; height: 76px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #ffffff; border: 1px solid #9aa3b2; border-radius: 10px"><span><b style="color: #12161d">Catalog service</b><br><span style="font-size: 12px; color: #5e6470">unchanged</span></span></div>
+<div style="position: absolute; left: 420px; top: 264px; width: 160px; height: 76px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #fff8e1; border: 2px solid #9a6700; border-radius: 10px"><span><b style="color: #12161d">Order service</b><br><span style="font-size: 12px; color: #9a6700">changed: order status</span></span></div>
+<div style="position: absolute; left: 690px; top: 264px; width: 160px; height: 76px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #ffffff; border: 1px solid #9aa3b2; border-radius: 10px"><span><b style="color: #12161d">Message broker</b><br><span style="font-size: 12px; color: #5e6470">unchanged</span></span></div>
+<div style="position: absolute; left: 420px; top: 416px; width: 160px; height: 76px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #fff8e1; border: 1px dashed #9a6700; border-radius: 10px 10px 24px 24px"><span><b style="color: #12161d">Order database</b><br><span style="font-size: 12px; color: #9a6700">review: new status</span></span></div>
+<div style="position: absolute; left: 341px; top: 122px; width: 100px; text-align: center; font-size: 13px; line-height: 16px; color: #5e6470">creates order</div>
+<div style="position: absolute; left: 548px; top: 122px; width: 120px; text-align: center; font-size: 13px; line-height: 16px; color: #1a7f37">requests payment</div>
+<div style="position: absolute; left: 782px; top: 218px; width: 96px; font-size: 13px; line-height: 16px; color: #1a7f37">payment result</div>
+<div style="position: absolute; left: 782px; top: 76px; width: 90px; font-size: 13px; line-height: 16px; color: #1a7f37">authorises</div>
+</div>
+</div>
+</main>
+<aside aria-labelledby="imp-title" style="flex: 1 1 300px; max-width: 380px; min-width: 0; border-left: 1px solid #dfe3ea; padding-left: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 id="imp-title" style="margin: 0; font-size: 18px; color: #12161d">Impact</h2>
+<div role="status" style="border: 1px solid #f0d8a8; background: #fffaf0; border-radius: 10px; padding: 12px 14px; font-size: 14px"><b style="color: #8a5a00">Review incomplete.</b> The outbox decision this touches is still proposed, and no observed state exists. These are declared paths, not proven effects.</div>
+<section aria-labelledby="add-h"><h3 id="add-h" style="margin: 0 0 4px; font-size: 14px; color: #12161d">Added · 5</h3>
+<div style="font-size: 14px">Payment service, Payment provider, and 3 connections</div></section>
+<section aria-labelledby="chg-h"><h3 id="chg-h" style="margin: 0 0 4px; font-size: 14px; color: #12161d">Changed · 1</h3>
+<div style="font-size: 14px"><a href="b3-entity-order-service.html">Order service</a>: order status gains a paid state</div></section>
+<section aria-labelledby="rev-h"><h3 id="rev-h" style="margin: 0 0 6px; font-size: 14px; color: #12161d">Review, and why</h3>
+<ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<li><a href="b5-data-ownership.html">Order database</a><br><span style="font-size: 13px; color: #4f5560">stores the order status · Order service changed</span></li>
+<li><a href="b3-entity-order-service.html">Transactional outbox decision</a><br><span style="font-size: 13px; color: #4f5560">decides for Order service · proposed</span></li>
+<li><a href="b3-entity-order-service.html">Order retries preserve identity</a><br><span style="font-size: 13px; color: #4f5560">concerns Order service</span></li>
+<li><a href="b4-runtime-place-order.html">Place order and notify, step 5</a><br><span style="font-size: 13px; color: #4f5560">returns pending-payment</span></li>
+</ol></section>
+<div style="font-size: 13px; color: #3b414d">Same result as <span style="font-family: 'JetBrains Mono', monospace">arcshape impact --proposal proposals/payments</span>, drawn on the view it affects.</div>
+</aside>
+</div>
+</div>
+</body>
+</html>
