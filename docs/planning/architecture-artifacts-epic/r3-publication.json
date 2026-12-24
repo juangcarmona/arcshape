@@ -1,0 +1,147 @@
+{
+  "repository": {
+    "full_name": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "revision": "R3 — 2026-12-15",
+  "product_pr": 144,
+  "product_applied_commit": "c47769be813176fd61ff84d47afe3ec188789d10",
+  "source_head": "5c9b460effd6e52b78c3b5bc3245ceccef6520ce",
+  "issues": [
+    {
+      "number": 129,
+      "id": 7019355668,
+      "url": "https://github.com/juangcarmona/arcshape/issues/129",
+      "body_chars": 64612,
+      "verified": true,
+      "body_sha256_utf8": "ea34e9d250332ba945ee5d332c33393aaccf11c8db0caf236adf8c05b6cb3f1a"
+    },
+    {
+      "number": 130,
+      "id": 7019366761,
+      "url": "https://github.com/juangcarmona/arcshape/issues/130",
+      "body_chars": 14239,
+      "verified": true,
+      "body_sha256_utf8": "1eddf8e7fa2b5c5eec109f245d574a111a9006270b765e6a1407d123e84361bc"
+    },
+    {
+      "number": 131,
+      "id": 7019367074,
+      "url": "https://github.com/juangcarmona/arcshape/issues/131",
+      "body_chars": 11210,
+      "verified": true,
+      "body_sha256_utf8": "7b1406eaa25823bf0123f1f973188d5840929826229294c3232e9c75f348efab"
+    },
+    {
+      "number": 132,
+      "id": 7019367441,
+      "url": "https://github.com/juangcarmona/arcshape/issues/132",
+      "body_chars": 13670,
+      "verified": true,
+      "body_sha256_utf8": "185aeb5976d01cace2b4bfc54963dbc691516e6390594d759ff101ebb5ccabb8"
+    },
+    {
+      "number": 133,
+      "id": 7019367842,
+      "url": "https://github.com/juangcarmona/arcshape/issues/133",
+      "body_chars": 13288,
+      "verified": true,
+      "body_sha256_utf8": "8914893561a0ca9228bc05566bcc30c7c8a2ea02334ed2bd761b72a24bb33eba"
+    },
+    {
+      "number": 134,
+      "id": 7019368170,
+      "url": "https://github.com/juangcarmona/arcshape/issues/134",
+      "body_chars": 12289,
+      "verified": true,
+      "body_sha256_utf8": "81fcdf1b77d54a805ab144c0a85dce485627ce98bf3162fb027e83d2409d900f"
+    },
+    {
+      "number": 135,
+      "id": 7019371951,
+      "url": "https://github.com/juangcarmona/arcshape/issues/135",
+      "body_chars": 12941,
+      "verified": true,
+      "body_sha256_utf8": "5a9b582745e0f8ae4d276c720f6a04aed179ebe754312a0a2a89740b8befdf1d"
+    },
+    {
+      "number": 136,
+      "id": 7019372295,
+      "url": "https://github.com/juangcarmona/arcshape/issues/136",
+      "body_chars": 12661,
+      "verified": true,
+      "body_sha256_utf8": "378ea16f15df5bcf48003d6fd4b9433f1f0215a06fcb3e9e57b5275dc6a80259"
+    },
+    {
+      "number": 137,
+      "id": 7019372666,
+      "url": "https://github.com/juangcarmona/arcshape/issues/137",
+      "body_chars": 11973,
+      "verified": true,
+      "body_sha256_utf8": "4a944b50dd5bc8516cf48deb3724bffba46ffdc5fa82803d216d7eba2c817737"
+    },
+    {
+      "number": 138,
+      "id": 7019373011,
+      "url": "https://github.com/juangcarmona/arcshape/issues/138",
+      "body_chars": 13089,
+      "verified": true,
+      "body_sha256_utf8": "3a9f115c855a5256ef1ae3c838c53f70b7117aca94c9d66ea9df20591222a6d0"
+    },
+    {
+      "number": 76,
+      "id": 5922834910,
+      "url": "https://github.com/juangcarmona/arcshape/issues/76",
+      "body_chars": 13033,
+      "verified": true,
+      "body_sha256_utf8": "e7285c07036bfc4c0e120fd50641bb99702ada8d0bd76057f33bf7712addc030"
+    },
+    {
+      "number": 139,
+      "id": 7019377815,
+      "url": "https://github.com/juangcarmona/arcshape/issues/139",
+      "body_chars": 12646,
+      "verified": true,
+      "body_sha256_utf8": "f1f39b0bd9a40d7a8e7dd2bb95268af4e080fa37f49db3a7d0b334b3055fc5d8"
+    },
+    {
+      "number": 140,
+      "id": 7019378149,
+      "url": "https://github.com/juangcarmona/arcshape/issues/140",
+      "body_chars": 13065,
+      "verified": true,
+      "body_sha256_utf8": "e0d78adc7c71b434c64b09e5a66b11db8160623794528bcafdef0698037c8dc6"
+    },
+    {
+      "number": 141,
+      "id": 7019378510,
+      "url": "https://github.com/juangcarmona/arcshape/issues/141",
+      "body_chars": 11241,
+      "verified": true,
+      "body_sha256_utf8": "88ee67cc82a508f4764b97ecb5166de44839b69831e036324d1e27928cb7aa0d"
+    },
+    {
+      "number": 142,
+      "id": 7019380205,
+      "url": "https://github.com/juangcarmona/arcshape/issues/142",
+      "body_chars": 12912,
+      "verified": true,
+      "body_sha256_utf8": "0b85239261d01a62f5b213c3b4b7d54d661c387892e830f0dd53d1d9dc753db6"
+    },
+    {
+      "number": 143,
+      "id": 7019380553,
+      "url": "https://github.com/juangcarmona/arcshape/issues/143",
+      "body_chars": 11990,
+      "verified": true,
+      "body_sha256_utf8": "b945ad027ef56d4c1b7fc08c5379cf9ae012fcb248ce6b1cd5180df0ca8c97f1"
+    }
+  ],
+  "comments_untouched": true,
+  "states_untouched": true,
+  "labels_assignees_untouched": true,
+  "new_acceptance_assertions": 15,
+  "total_unrun_acceptance_assertions": 115,
+  "owner_approved_scope": "All recommendations except Safari/WebKit; required engines Chromium/Firefox",
+  "feature_implementation_complete": false
+}

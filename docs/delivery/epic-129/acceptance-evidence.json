@@ -1,0 +1,1303 @@
+{
+  "repository": {
+    "full_name": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "revision": "R3",
+  "note": "Evidence states are actual per-assertion observations. Source review, local tests, hosted qualification, merge and release remain distinct. All non-updated assertions remain unrun.",
+  "assertions": [
+    {
+      "assertion": "A01-AC1",
+      "issue": 130,
+      "title": "Valid chain.",
+      "expected": "Input/action: Compile the contract example by its expected manifest. Expected: One block identity is reused in structure, runtime and deployment; each relation has one authored owner and a documented inverse.",
+      "state": "passed",
+      "evidence": [
+        {
+          "source_revision": "855fc7313745b2342f496fb2cb5dd782fb27708c",
+          "integration_revision": "388ec11881e5e252488d4fa2dabb0ffe214ccb24",
+          "verification": "Independent canonical25node44authored41derived FCORE compile, repeated/oppositecreationorder exactgraphJSON, representativeinverseexamples, moveidentity+digest+topology, deletionlocatedsourcefields.",
+          "evidence_file": "evidence/f-core-graph-conformance.json",
+          "reproducer": "evidence/f-core-graph-conformance.mjs"
+        },
+        {
+          "source_revision": "fbcae7235bc2b72cc9fb6e972125087418bf6cae",
+          "integration_revision": "fa111e870610467434a7f19b56cd80b5214cf42d",
+          "verification": "Actualadmittedfbca independentliteralrelationshiporacle validatesdocumentedinverses inclthreeendpointconnections anddistinctsameelementcauses; FCORE25nodes44authored44derived oneBLK reusedin structure/runtime/deployment. Root82graph/history/query/racePASS atfa111; Sol36graph+5pub+8browser+final5focusedPASS.",
+          "evidence_file": "candidate source tests and exact Sol source reviews"
+        }
+      ],
+      "source_sha256": "7f3f3d616be0238f36a567a0e41567437e2a200defd5cf61eb069dea9d8aa564"
+    },
+    {
+      "assertion": "A01-AC2",
+      "issue": 130,
+      "title": "Invalid relation fixtures.",
+      "expected": "Input/action: Evaluate duplicate ID, wrong endpoint kind and composition/supersession cycles. Expected: Each fixture names its expected diagnostic and source field; a legitimate call cycle is separately valid.",
+      "state": "passed",
+      "evidence": [
+        {
+          "integration_revision": "80acd39bd8fb628810d33f958b4c7c7044177096",
+          "runtime_pipeline_revision": "22a0d1bb20cf9c2a4d08932ef2bfeb9cfc0594d8",
+          "verification": "Actual independent negative fixtures require exact duplicate/id, wrong-kind/destination.element, composition/part-of and supersession/supersedes diagnostics with source paths. Separate legitimate two-way runtime calls return no errors.",
+          "evidence_file": "evidence/contract-acceptance-80acd39.json",
+          "reproducer": "evidence/contract-acceptance-80acd39-probe.mjs",
+          "limitations": "Bounded source-level contract evidence; no issue closure, complete hosted qualification, S/L latency, implementation conformance or real-human acceptance inferred."
+        }
+      ],
+      "source_sha256": "7f3f3d616be0238f36a567a0e41567437e2a200defd5cf61eb069dea9d8aa564"
+    },
+    {
+      "assertion": "A01-AC3",
+      "issue": 130,
+      "title": "Legacy and mixed profiles.",
+      "expected": "Input/action: Compare root/section READMEs with a typed supporting file and a nested block README. Expected: Section membership never creates a duplicate section, and omitted sections are treated according to the declared profile.",
+      "state": "passed",
+      "evidence": [
+        {
+          "integration_revision": "80acd39bd8fb628810d33f958b4c7c7044177096",
+          "runtime_pipeline_revision": "22a0d1bb20cf9c2a4d08932ef2bfeb9cfc0594d8",
+          "verification": "Actual canonical mixed root/section/nested block README fixture under declared profile05 loads one section and one typed identity, zero topology edges and no identity from body YAML examples.",
+          "evidence_file": "evidence/contract-acceptance-80acd39.json",
+          "reproducer": "evidence/contract-acceptance-80acd39-probe.mjs",
+          "limitations": "Bounded source-level contract evidence; no issue closure, complete hosted qualification, S/L latency, implementation conformance or real-human acceptance inferred."
+        }
+      ],
+      "source_sha256": "7f3f3d616be0238f36a567a0e41567437e2a200defd5cf61eb069dea9d8aa564"
+    },
+    {
+      "assertion": "A01-AC4",
+      "issue": 130,
+      "title": "Authority fixtures.",
+      "expected": "Input/action: Resolve a local term and optional product term with equal-looking IDs. Expected: Resolver qualification keeps identities distinct; the approved product source owns product intent.",
+      "state": "passed",
+      "evidence": [
+        {
+          "integration_revision": "80acd39bd8fb628810d33f958b4c7c7044177096",
+          "runtime_pipeline_revision": "22a0d1bb20cf9c2a4d08932ef2bfeb9cfc0594d8",
+          "verification": "Actual local technical-term and public ProductShape domain-term share TERM-ARCHITECTURE-DOCUMENTATION but remain arcshape: and productshape: identities. Real0.26 inspect/context resolves nondefault custom/product/model source and745-byte body; no provider body enters local metadata, no approval inferred.",
+          "evidence_file": "evidence/contract-acceptance-80acd39.json",
+          "reproducer": "evidence/contract-acceptance-80acd39-probe.mjs",
+          "limitations": "Bounded source-level contract evidence; no issue closure, complete hosted qualification, S/L latency, implementation conformance or real-human acceptance inferred."
+        }
+      ],
+      "source_sha256": "7f3f3d616be0238f36a567a0e41567437e2a200defd5cf61eb069dea9d8aa564"
+    },
+    {
+      "assertion": "A01-AC5",
+      "issue": 130,
+      "title": "Standalone context.",
+      "expected": "Input/action: Create a local capability/quality-goal context item and a product-bound variant. Expected: The local item is citable without ProductShape; the integrated variant points to one product definition instead of duplicating it.",
+      "state": "passed",
+      "evidence": [
+        {
+          "integration_revision": "80acd39bd8fb628810d33f958b4c7c7044177096",
+          "runtime_pipeline_revision": "22a0d1bb20cf9c2a4d08932ef2bfeb9cfc0594d8",
+          "verification": "Actual standalone local capability gets a native whole-file citation without provider; after installing only fixture product sources, product-bound context contains no local definition and points to exactly one actual public0.26 baseline term source. No copied intent or unrequested provider call added.",
+          "evidence_file": "evidence/contract-acceptance-80acd39.json",
+          "reproducer": "evidence/contract-acceptance-80acd39-probe.mjs",
+          "limitations": "Rootcase proveslocalcapability andactualboundbaseline; quality-goal variantnotyet independentlyprobed. No wholeAC/hosted/perf/humaninferred."
+        },
+        {
+          "integration_revision": "afa5505079102c68316c00c5f4b7fd0ab97658dd",
+          "verification": "Actualstandalonecapability ANDquality-goal context items both produce native whole-file citations before provider fixture exists. Aftercopyingbaseline sources undernondefaultcustom/product/model, actualqualifiedpublic0.26 explicitmetadata/context resolvesonebaseline term; product-bound CTX points there andhasnolocaldefinition. Repaireddefaultrequiredcontext returnsreviewCompletefalse/provider not-requested. No copiedproductbody/approvalinferred.",
+          "evidence_file": "evidence/contract-acceptance-afa5505.json",
+          "reproducer": "evidence/contract-acceptance-probe.mjs",
+          "limitations": "BoundedLinuxcontract evidence only; fullplatform/performance/human/release remain separate."
+        }
+      ],
+      "source_sha256": "7f3f3d616be0238f36a567a0e41567437e2a200defd5cf61eb069dea9d8aa564"
+    },
+    {
+      "assertion": "A01-AC6",
+      "issue": 130,
+      "title": "Contract consistency.",
+      "expected": "Input/action: Compare registry/config/type/state fixtures with R3. Expected: All required spellings and provider-qualified identity rules agree; ordinary folders and section membership cannot create topology.",
+      "state": "passed",
+      "evidence": [
+        {
+          "integration_revision": "80acd39bd8fb628810d33f958b4c7c7044177096",
+          "runtime_pipeline_revision": "22a0d1bb20cf9c2a4d08932ef2bfeb9cfc0594d8",
+          "verification": "Independent literal19kinds/fiveauthoredstates/arcshape-v1 assertion plus exact configured roots/consumer roots/exclusions/profile/provider fields; unsupported v9 rejected. Mixed ordinary folders and section membership produce no topology; qualified namespaces remain distinct.",
+          "evidence_file": "evidence/contract-acceptance-80acd39.json",
+          "reproducer": "evidence/contract-acceptance-80acd39-probe.mjs",
+          "limitations": "Bounded source-level contract evidence; no issue closure, complete hosted qualification, S/L latency, implementation conformance or real-human acceptance inferred."
+        }
+      ],
+      "source_sha256": "7f3f3d616be0238f36a567a0e41567437e2a200defd5cf61eb069dea9d8aa564"
+    },
+    {
+      "assertion": "A01-AC7",
+      "issue": 130,
+      "title": "Unit, scope and explicit implementation.",
+      "expected": "Input/action: Compile files with section mismatch, YAML examples, unscoped legacy ADRs and declared/undeclared descendant interface implementation. Expected: One typed file is one identity; examples remain narrative; mismatch and unsupported legacy states are located diagnostics; only declared ancestor-interface implementation validates; unscoped decisions remain unknown.",
+      "state": "passed",
+      "evidence": [
+        {
+          "integration_revision": "80acd39bd8fb628810d33f958b4c7c7044177096",
+          "runtime_pipeline_revision": "22a0d1bb20cf9c2a4d08932ef2bfeb9cfc0594d8",
+          "verification": "Actual section mismatch is located; oneleadingmetadata unit leaves YAML examples narrative; undeclared descendant endpoint rejected at source.interface, explicitimplements-interfaces accepted; legacyAccepted source stays unchanged/unknown applicability, unknownstatus rejected; real untyped09decision keeps decision context incomplete before and after acknowledgment.",
+          "evidence_file": "evidence/contract-acceptance-80acd39.json",
+          "reproducer": "evidence/contract-acceptance-80acd39-probe.mjs",
+          "limitations": "Bounded source-level contract evidence; no issue closure, complete hosted qualification, S/L latency, implementation conformance or real-human acceptance inferred."
+        }
+      ],
+      "source_sha256": "7f3f3d616be0238f36a567a0e41567437e2a200defd5cf61eb069dea9d8aa564"
+    },
+    {
+      "assertion": "A02-AC1",
+      "issue": 131,
+      "title": "Complete standalone example.",
+      "expected": "Input/action: Check every F-CORE artifact against #130 and its expected relation manifest. Expected: No unresolved local ID or example placeholder remains; views reuse block IDs.",
+      "state": "passed",
+      "evidence": [
+        {
+          "source_revision": "3ff8fc7ffb2ab531b5c553f5b7e0ee2bd00f9050",
+          "integration_revision": "948aaf2090f6ff7b87c4777f913a159dc69e2970",
+          "reviewer_model": "gpt-6.1-sol",
+          "verification": "Full integrationverify247tests37files,format/lint/types/build;Solfocused8tests and59locallinkreadback;219currentpins;all52templatefilesinactualnpm packdryrun4284889bytes.",
+          "test_file": "tests/architecture-template-guidance.test.mjs"
+        }
+      ],
+      "source_sha256": "1fd606860bbe5dc2af3004965275a0353f7ba24e164013a3773635735ea6d491"
+    },
+    {
+      "assertion": "A02-AC2",
+      "issue": 131,
+      "title": "Incremental extraction.",
+      "expected": "Input/action: Add only an interface and owner to F-LEGACY. Expected: The rest of the narrative remains valid and authored content is preserved.",
+      "state": "passed",
+      "evidence": [
+        {
+          "source_revision": "3ff8fc7ffb2ab531b5c553f5b7e0ee2bd00f9050",
+          "integration_revision": "948aaf2090f6ff7b87c4777f913a159dc69e2970",
+          "reviewer_model": "gpt-6.1-sol",
+          "verification": "Full integrationverify247tests37files,format/lint/types/build;Solfocused8tests and59locallinkreadback;219currentpins;all52templatefilesinactualnpm packdryrun4284889bytes.",
+          "test_file": "tests/architecture-template-guidance.test.mjs"
+        }
+      ],
+      "source_sha256": "1fd606860bbe5dc2af3004965275a0353f7ba24e164013a3773635735ea6d491"
+    },
+    {
+      "assertion": "A02-AC3",
+      "issue": 131,
+      "title": "Discovery metadata.",
+      "expected": "Input/action: Inspect each template and complete example. Expected: Required summaries describe when to load bodies; artifact states and evidence versus inference are explicit.",
+      "state": "passed",
+      "evidence": [
+        {
+          "source_revision": "3ff8fc7ffb2ab531b5c553f5b7e0ee2bd00f9050",
+          "integration_revision": "948aaf2090f6ff7b87c4777f913a159dc69e2970",
+          "reviewer_model": "gpt-6.1-sol",
+          "verification": "Full integrationverify247tests37files,format/lint/types/build;Solfocused8tests and59locallinkreadback;219currentpins;all52templatefilesinactualnpm packdryrun4284889bytes.",
+          "test_file": "tests/architecture-template-guidance.test.mjs"
+        }
+      ],
+      "source_sha256": "1fd606860bbe5dc2af3004965275a0353f7ba24e164013a3773635735ea6d491"
+    },
+    {
+      "assertion": "A02-AC4",
+      "issue": 131,
+      "title": "Packaging and attribution.",
+      "expected": "Input/action: Inspect the packed assets and source notices. Expected: All catalog families are included, source/license attribution is retained, and no retired Toolkit content is imported.",
+      "state": "passed",
+      "evidence": [
+        {
+          "source_revision": "3ff8fc7ffb2ab531b5c553f5b7e0ee2bd00f9050",
+          "integration_revision": "948aaf2090f6ff7b87c4777f913a159dc69e2970",
+          "reviewer_model": "gpt-6.1-sol",
+          "verification": "Full integrationverify247tests37files,format/lint/types/build;Solfocused8tests and59locallinkreadback;219currentpins;all52templatefilesinactualnpm packdryrun4284889bytes.",
+          "test_file": "tests/architecture-template-guidance.test.mjs"
+        }
+      ],
+      "source_sha256": "1fd606860bbe5dc2af3004965275a0353f7ba24e164013a3773635735ea6d491"
+    },
+    {
+      "assertion": "A02-AC5",
+      "issue": 131,
+      "title": "Selective template routing.",
+      "expected": "Input/action: Run the deterministic IF-RESERVE task manifest against the guidance metadata router. Expected: The exact interface/scenario/concept paths and bytes match the expected selection; deployment and unrelated template bodies are omitted. Optional named-model trials are separate evidence.",
+      "state": "passed",
+      "evidence": [
+        {
+          "source_revision": "3ff8fc7ffb2ab531b5c553f5b7e0ee2bd00f9050",
+          "integration_revision": "948aaf2090f6ff7b87c4777f913a159dc69e2970",
+          "reviewer_model": "gpt-6.1-sol",
+          "verification": "Full integrationverify247tests37files,format/lint/types/build;Solfocused8tests and59locallinkreadback;219currentpins;all52templatefilesinactualnpm packdryrun4284889bytes.",
+          "test_file": "tests/architecture-template-guidance.test.mjs"
+        }
+      ],
+      "source_sha256": "1fd606860bbe5dc2af3004965275a0353f7ba24e164013a3773635735ea6d491"
+    },
+    {
+      "assertion": "A02-AC6",
+      "issue": 131,
+      "title": "Single example source.",
+      "expected": "Input/action: Inspect templates, test fixtures and generated docs. Expected: Examples derive from one authored source or deliberate documented mutations, with no independently edited duplicate architecture.",
+      "state": "passed",
+      "evidence": [
+        {
+          "source_revision": "3ff8fc7ffb2ab531b5c553f5b7e0ee2bd00f9050",
+          "integration_revision": "948aaf2090f6ff7b87c4777f913a159dc69e2970",
+          "reviewer_model": "gpt-6.1-sol",
+          "verification": "Full integrationverify247tests37files,format/lint/types/build;Solfocused8tests and59locallinkreadback;219currentpins;all52templatefilesinactualnpm packdryrun4284889bytes.",
+          "test_file": "tests/architecture-template-guidance.test.mjs"
+        }
+      ],
+      "source_sha256": "1fd606860bbe5dc2af3004965275a0353f7ba24e164013a3773635735ea6d491"
+    },
+    {
+      "assertion": "A02-AC7",
+      "issue": 131,
+      "title": "Reviewed meaning and routing.",
+      "expected": "Input/action: Route IF-RESERVE through the exact guidance manifest and review a product-motivated CON binding in F-PRODUCT. Expected: Only declared relevant guidance is selected with byte counts; one editable product definition remains after a reviewed binding, with no name-based equivalence.",
+      "state": "passed",
+      "evidence": [
+        {
+          "source_revision": "3ff8fc7ffb2ab531b5c553f5b7e0ee2bd00f9050",
+          "integration_revision": "948aaf2090f6ff7b87c4777f913a159dc69e2970",
+          "reviewer_model": "gpt-6.1-sol",
+          "verification": "Full integrationverify247tests37files,format/lint/types/build;Solfocused8tests and59locallinkreadback;219currentpins;all52templatefilesinactualnpm packdryrun4284889bytes.",
+          "test_file": "tests/architecture-template-guidance.test.mjs"
+        },
+        {
+          "integration_revision": "80acd39bd8fb628810d33f958b4c7c7044177096",
+          "runtime_pipeline_revision": "22a0d1bb20cf9c2a4d08932ef2bfeb9cfc0594d8",
+          "verification": "Actual512-test candidate verification includes exact IF-RESERVE selective router (nine template checks) and real public0.26 five-artifact synthetic correspondence test. CON-PROVIDER-PERMISSION cites CON-STANDALONE-ARCHITECTURE through public emitter while retaining local statement/body and product baseline. This is reviewed synthetic correspondence, not real adopter semantic approval.",
+          "evidence_file": "/tmp/root-candidate-startup-path-full-verify.log + tests/architecture-template-guidance.test.mjs + tests/product-citations.test.mjs",
+          "reproducer": "actual candidate npm run verify",
+          "limitations": "Bounded source-level contract evidence; no issue closure, complete hosted qualification, S/L latency, implementation conformance or real-human acceptance inferred."
+        }
+      ],
+      "source_sha256": "1fd606860bbe5dc2af3004965275a0353f7ba24e164013a3773635735ea6d491",
+      "remaining": "Exactselectiveguidanceroutingpassed; executableF-PRODUCTreviewedbinding integrationownedby135pending, nogenuinehumanapprovalorproviderqualificationclaimed."
+    },
+    {
+      "assertion": "A03-AC1",
+      "issue": 132,
+      "title": "Determinism.",
+      "expected": "Input/action: Compile F-CORE with reversed discovery order and repeated runs. Expected: Canonical graph bytes, qualified identities and authored/derived edge sets are identical.",
+      "state": "passed",
+      "evidence": [
+        {
+          "source_revision": "855fc7313745b2342f496fb2cb5dd782fb27708c",
+          "integration_revision": "388ec11881e5e252488d4fa2dabb0ffe214ccb24",
+          "verification": "Independent canonical25node44authored41derived FCORE compile, repeated/oppositecreationorder exactgraphJSON, representativeinverseexamples, moveidentity+digest+topology, deletionlocatedsourcefields.",
+          "evidence_file": "evidence/f-core-graph-conformance.json",
+          "reproducer": "evidence/f-core-graph-conformance.mjs"
+        }
+      ],
+      "source_sha256": "c41f86c769e7a4ecc578053277c755f9c9d46a9386a13913bf318fc4a52ac518"
+    },
+    {
+      "assertion": "A03-AC2",
+      "issue": 132,
+      "title": "Move and delete.",
+      "expected": "Input/action: Move IF-RESERVE unchanged, then remove it. Expected: The move preserves identity; deletion retains referring source fields in diagnostics.",
+      "state": "passed",
+      "evidence": [
+        {
+          "source_revision": "855fc7313745b2342f496fb2cb5dd782fb27708c",
+          "integration_revision": "388ec11881e5e252488d4fa2dabb0ffe214ccb24",
+          "verification": "Independent canonical25node44authored41derived FCORE compile, repeated/oppositecreationorder exactgraphJSON, representativeinverseexamples, moveidentity+digest+topology, deletionlocatedsourcefields.",
+          "evidence_file": "evidence/f-core-graph-conformance.json",
+          "reproducer": "evidence/f-core-graph-conformance.mjs"
+        }
+      ],
+      "source_sha256": "c41f86c769e7a4ecc578053277c755f9c9d46a9386a13913bf318fc4a52ac518"
+    },
+    {
+      "assertion": "A03-AC3",
+      "issue": 132,
+      "title": "Metadata collision.",
+      "expected": "Input/action: Load F-MIXED with arc42-section on a typed supporting artifact. Expected: The artifact is indexed under its section and no duplicate section is created; legacy READMEs remain readable.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "c41f86c769e7a4ecc578053277c755f9c9d46a9386a13913bf318fc4a52ac518"
+    },
+    {
+      "assertion": "A03-AC4",
+      "issue": 132,
+      "title": "Invalid structures.",
+      "expected": "Input/action: Load F-INVALID and unsafe external paths. Expected: Expected duplicate/kind/cycle/path diagnostics occur; a valid call cycle remains representable.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "c41f86c769e7a4ecc578053277c755f9c9d46a9386a13913bf318fc4a52ac518"
+    },
+    {
+      "assertion": "A03-AC5",
+      "issue": 132,
+      "title": "Adversarial freshness.",
+      "expected": "Input/action: Edit a source without changing size and restore its timestamp; corrupt/delete cache; add an untracked artifact. Expected: Queries detect each change or rebuild correctly in memory; no obsolete snapshot is reported current and cache loss loses no knowledge.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "c41f86c769e7a4ecc578053277c755f9c9d46a9386a13913bf318fc4a52ac518"
+    },
+    {
+      "assertion": "A03-AC6",
+      "issue": 132,
+      "title": "Overlay identity.",
+      "expected": "Input/action: Replace a current ID only through --proposal and add a same-layer duplicate. Expected: The virtual replacement is explicit and read only; the same-layer duplicate fails, and default current graph/publication is unchanged.",
+      "state": "partial",
+      "evidence": [
+        {
+          "integration_revision": "80acd39bd8fb628810d33f958b4c7c7044177096",
+          "verification": "Actual canonical25FCORE guarded IF-RESERVE replacement unexpectedlyfails: virtualgraph drops supersededADR0000 beforevalidating currentADR0002.supersedes, producing RELATIONSHIP_TARGET_MISSING. Positiveproposalacceptance isnotmet; sourceownerrepairrequired before142eligibility. Prior7cache/freshnessreadonlycasespassed in sameprobe, no wholegraphproofclaim.",
+          "evidence_file": "evidence/graph-acceptance-80acd39-failed.json",
+          "reproducer": "evidence/graph-acceptance-probe.mjs"
+        },
+        {
+          "integration_revision": "01dc42d64ebb27c36d80d4cb2857cece1776f341",
+          "verification": "Sol-admitted e470+426 fixes validation-before-lifecycle and custom roots. Independent root15case realGit completeinventory probe passes: validguardedcanonicalIFreplacement, same-layerduplicatecollision, stale/missingguards, cachecorruption/samesize-restoredmtime, actualimpactprovenance/effective-stalepin, actualvalidatoroverlay/proposalcitation/sourceguard. Defaultsource/currentgraphbytesunchanged. Validatorfixtureartifact-only has missingnarrativestructure and doesNOTclaimoverallvalidateexit0. Defaultpublicationbefore/aftercomparison remainsnotseparatelyruninthisprobe, so wholeAC retainedpartial.",
+          "evidence_file": "evidence/graph-consumer-acceptance-01dc42d.json",
+          "reproducer": "evidence/graph-consumer-acceptance-probe.mjs"
+        }
+      ],
+      "source_sha256": "c41f86c769e7a4ecc578053277c755f9c9d46a9386a13913bf318fc4a52ac518"
+    },
+    {
+      "assertion": "A03-AC7",
+      "issue": 132,
+      "title": "Index bounds.",
+      "expected": "Input/action: Build F-PERF-S/L and inspect serialized cache. Expected: Cache is derived/ignored, stores metadata and body locations rather than another narrative corpus, and construction has measured R3 limits.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "c41f86c769e7a4ecc578053277c755f9c9d46a9386a13913bf318fc4a52ac518"
+    },
+    {
+      "assertion": "A03-AC8",
+      "issue": 132,
+      "title": "Guarded proposal and shared inventory.",
+      "expected": "Input/action: Compare replacement/removal proposals after current bytes change, collide a proposed addition ID, and exercise an out-of-old-layout typed file. Expected: Stale/missing expected bases and unexpected existing IDs fail explicitly; required guards are never silently generated; each renderer uses the same inventory or reports an unsupported unit; ignored cache output is not authored state.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "c41f86c769e7a4ecc578053277c755f9c9d46a9386a13913bf318fc4a52ac518"
+    },
+    {
+      "assertion": "A04-AC1",
+      "issue": 133,
+      "title": "Metadata only.",
+      "expected": "Input/action: List F-CORE as JSON. Expected: All intended frontmatter fields are available and no artifact body or unrelated narrative is serialized.",
+      "state": "partial",
+      "evidence": [
+        {
+          "integration_revision": "1312c166e08b4778f7613cd4f985deaba58a0f5d",
+          "verification": "Independent four-call public API probe on canonical F-CORE manifest ca089ec668ac4bfb146810ea490798612dee6b333538dbfc02b3e568d42a2d81. Metadata20units7917B; exactdeployment4IDs5257B; depthzeroIF1684B; selectedchain11units15963B. Tags/searchedscope and locatedtypededges asserted. No latency claim.",
+          "evidence_file": "evidence/bounded-query-probe.json"
+        }
+      ],
+      "source_sha256": "bcdf1e9a2cbc4165d685c2335101091c087157166d429dd826f49882d823018e",
+      "remaining": "Full discovery continuation and all intended metadata-field acceptance mapping remains to audit; probe covered first20 current units."
+    },
+    {
+      "assertion": "A04-AC2",
+      "issue": 133,
+      "title": "Deployment context.",
+      "expected": "Input/action: Select the production deployment with typed relation filters. Expected: Environment, assignments, infrastructure and referenced blocks appear; unrelated concept bodies do not.",
+      "state": "passed",
+      "evidence": [
+        {
+          "integration_revision": "1312c166e08b4778f7613cd4f985deaba58a0f5d",
+          "verification": "Independent four-call public API probe on canonical F-CORE manifest ca089ec668ac4bfb146810ea490798612dee6b333538dbfc02b3e568d42a2d81. Metadata20units7917B; exactdeployment4IDs5257B; depthzeroIF1684B; selectedchain11units15963B. Tags/searchedscope and locatedtypededges asserted. No latency claim.",
+          "evidence_file": "evidence/bounded-query-probe.json"
+        }
+      ],
+      "source_sha256": "bcdf1e9a2cbc4165d685c2335101091c087157166d429dd826f49882d823018e",
+      "remaining": ""
+    },
+    {
+      "assertion": "A04-AC3",
+      "issue": 133,
+      "title": "Budget and depth.",
+      "expected": "Input/action: Use depth 0, then a limit too small for IF-RESERVE. Expected: Root-only selection and explicit whole-body omission have stable reasons and UTF-8-safe byte counts.",
+      "state": "partial",
+      "evidence": [
+        {
+          "integration_revision": "1312c166e08b4778f7613cd4f985deaba58a0f5d",
+          "verification": "Independent four-call public API probe on canonical F-CORE manifest ca089ec668ac4bfb146810ea490798612dee6b333538dbfc02b3e568d42a2d81. Metadata20units7917B; exactdeployment4IDs5257B; depthzeroIF1684B; selectedchain11units15963B. Tags/searchedscope and locatedtypededges asserted. No latency claim.",
+          "evidence_file": "evidence/bounded-query-probe.json"
+        }
+      ],
+      "source_sha256": "bcdf1e9a2cbc4165d685c2335101091c087157166d429dd826f49882d823018e",
+      "remaining": "Whole-body omission and UTF8/minimum boundary acceptance needs final explicit mapping beyond this depthzero probe."
+    },
+    {
+      "assertion": "A04-AC4",
+      "issue": 133,
+      "title": "Interface chain.",
+      "expected": "Input/action: Expand IF-RESERVE with specified reverse/forward relation types. Expected: The expected scenario, concept, decision, quality and risk appear with paths; unrelated content remains omitted.",
+      "state": "partial",
+      "evidence": [
+        {
+          "integration_revision": "1312c166e08b4778f7613cd4f985deaba58a0f5d",
+          "verification": "Independent four-call public API probe on canonical F-CORE manifest ca089ec668ac4bfb146810ea490798612dee6b333538dbfc02b3e568d42a2d81. Metadata20units7917B; exactdeployment4IDs5257B; depthzeroIF1684B; selectedchain11units15963B. Tags/searchedscope and locatedtypededges asserted. No latency claim.",
+          "evidence_file": "evidence/bounded-query-probe.json"
+        }
+      ],
+      "source_sha256": "bcdf1e9a2cbc4165d685c2335101091c087157166d429dd826f49882d823018e",
+      "remaining": "Expected identities, unrelated omission and locatedtypededges verified; independent reconstructed path oracle remains to audit."
+    },
+    {
+      "assertion": "A04-AC5",
+      "issue": 133,
+      "title": "Total context budget.",
+      "expected": "Input/action: Run default discovery/context on a graph with oversized and unrelated artifacts. Expected: Valid UTF-8/JSON including envelope stays within 16 KiB; bodies are absent from discovery, omissions are explicit and a changed snapshot invalidates continuation.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "bcdf1e9a2cbc4165d685c2335101091c087157166d429dd826f49882d823018e"
+    },
+    {
+      "assertion": "A04-AC6",
+      "issue": 133,
+      "title": "Decision context and speed.",
+      "expected": "Input/action: Query an interface with applicable current/proposed/superseded ADRs under F-PERF-S/L. Expected: Current applicable sources are selected with paths, historical/proposed states remain explicit, and R3 end-to-end p95 is reported without substituting in-process time.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "bcdf1e9a2cbc4165d685c2335101091c087157166d429dd826f49882d823018e"
+    },
+    {
+      "assertion": "A04-AC7",
+      "issue": 133,
+      "title": "Concurrent edit.",
+      "expected": "Input/action: Change a returned source while a bounded query reads it. Expected: The result uses one coherent snapshot or retries once then reports SOURCE_CHANGED; it never mixes source revisions.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "bcdf1e9a2cbc4165d685c2335101091c087157166d429dd826f49882d823018e"
+    },
+    {
+      "assertion": "A04-AC8",
+      "issue": 133,
+      "title": "Evidence and incomplete review.",
+      "expected": "Input/action: Change a selected reviewed source-code evidence pin, omit a required applicable ADR under the byte limit, and use an unpinned evidence path. Expected: Evidence freshness differs from architecture-index freshness; reviewComplete remains false until the required detail is actually available/reviewable, without inventing code dependencies.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "bcdf1e9a2cbc4165d685c2335101091c087157166d429dd826f49882d823018e"
+    },
+    {
+      "assertion": "A04-AC9",
+      "issue": 133,
+      "title": "Legacy incomplete context and startup.",
+      "expected": "Input/action: Query F-LEGACY plus one typed interface, acknowledge its warning, exercise UTF-8-heavy summaries and inspect lightweight-query module loading. Expected: Unknown applicability and unclassified quality/risk/constraint sources are bounded and visible; acknowledgement cannot clear reviewComplete=false; the byte limit wins; publication/browser dependencies do not load in lightweight discovery.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "bcdf1e9a2cbc4165d685c2335101091c087157166d429dd826f49882d823018e"
+    },
+    {
+      "assertion": "A05-AC1",
+      "issue": 134,
+      "title": "Digest vectors.",
+      "expected": "Input/action: Verify fixed LF/CRLF, Unicode and trailing-byte cases on supported platforms. Expected: Exact digests match the published normalization vectors; included content changes become stale.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "188af83d4e47097407adc363a223cb8723043395af1c7ce0f796404e1304d8f1"
+    },
+    {
+      "assertion": "A05-AC2",
+      "issue": 134,
+      "title": "Identity move.",
+      "expected": "Input/action: Move a cited target unchanged and verify two different consumer pins. Expected: Both resolve by identity; each reports its own expected versus actual digest.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "188af83d4e47097407adc363a223cb8723043395af1c7ce0f796404e1304d8f1"
+    },
+    {
+      "assertion": "A05-AC3",
+      "issue": 134,
+      "title": "Parser states.",
+      "expected": "Input/action: Scan F-CITATIONS with live, malformed, fenced, escaped and unsupported markers. Expected: Only live citations are evaluated; all required error states have target and consumer locations.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "188af83d4e47097407adc363a223cb8723043395af1c7ce0f796404e1304d8f1"
+    },
+    {
+      "assertion": "A05-AC4",
+      "issue": 134,
+      "title": "Read only and cycles.",
+      "expected": "Input/action: Verify stale pins and cyclic pinned targets. Expected: No consumer/source bytes change; cycles are diagnosed without auto-repinning or pretending current.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "188af83d4e47097407adc363a223cb8723043395af1c7ce0f796404e1304d8f1"
+    },
+    {
+      "assertion": "A05-AC5",
+      "issue": 134,
+      "title": "Fixed contract vectors.",
+      "expected": "Input/action: Create/verify R3 markers with BOM, CRLF/lone-CR/LF, Unicode and trailing whitespace. Expected: Only the specified normalization is applied; whole source digests match fixed vectors, invalid UTF-8 is diagnosed and ordinary source edits become stale.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "188af83d4e47097407adc363a223cb8723043395af1c7ce0f796404e1304d8f1"
+    },
+    {
+      "assertion": "A05-AC6",
+      "issue": 134,
+      "title": "Marker and navigation safety.",
+      "expected": "Input/action: Place a marker in fences/escaped text and move an unchanged live target. Expected: Examples are ignored, live identity resolves, stale navigation is diagnosed separately, and neither source nor consumer is silently rewritten.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "188af83d4e47097407adc363a223cb8723043395af1c7ce0f796404e1304d8f1"
+    },
+    {
+      "assertion": "A05-AC7",
+      "issue": 134,
+      "title": "Public digest conformance.",
+      "expected": "Input/action: Run identical PDaC byte vectors through the standalone architecture digest, including leading BOM, line endings and invalid UTF-8 target bytes. Expected: Digest payloads match for identical normalized bytes; BOM is preserved; invalid encoding is diagnosed before current-state verification; a marker-only edit may explain drift but cannot clear it.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "188af83d4e47097407adc363a223cb8723043395af1c7ce0f796404e1304d8f1"
+    },
+    {
+      "assertion": "A06-AC1",
+      "issue": 135,
+      "title": "Standalone install.",
+      "expected": "Input/action: Run the packed core operations in F-STANDALONE with ProductShape absent. Expected: No resolver import/install/network call occurs and no product references are fabricated.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "790509ae142b6a70adbae736071de049e65e07d6ab7ee7451c9cd0677c4e8fd9"
+    },
+    {
+      "assertion": "A06-AC2",
+      "issue": 135,
+      "title": "Configured product root.",
+      "expected": "Input/action: Resolve F-PRODUCT using a non-default model root and the qualified public provider. Expected: Approved baseline artifacts and native PDaC citations resolve without reading draft changes as product truth.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "790509ae142b6a70adbae736071de049e65e07d6ab7ee7451c9cd0677c4e8fd9"
+    },
+    {
+      "assertion": "A06-AC3",
+      "issue": 135,
+      "title": "Provider failures.",
+      "expected": "Input/action: Use missing CLI, unsupported version, unavailable model, timeout, malformed JSON and stale public citation. Expected: Each has its distinct status; subprocess exit 0 does not erase stale diagnostics.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "790509ae142b6a70adbae736071de049e65e07d6ab7ee7451c9cd0677c4e8fd9"
+    },
+    {
+      "assertion": "A06-AC4",
+      "issue": 135,
+      "title": "Authority transition.",
+      "expected": "Input/action: Replace corresponding local product context with reviewed product references. Expected: One editable product definition remains; unrelated architecture IDs and navigation survive.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "790509ae142b6a70adbae736071de049e65e07d6ab7ee7451c9cd0677c4e8fd9"
+    },
+    {
+      "assertion": "A06-AC5",
+      "issue": 135,
+      "title": "No hidden provider work.",
+      "expected": "Input/action: Execute default native metadata/context/decision/impact operations with provider absent and then installed. Expected: No product subprocess/full-model body load occurs unless explicitly requested; architecture operations remain available.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "790509ae142b6a70adbae736071de049e65e07d6ab7ee7451c9cd0677c4e8fd9"
+    },
+    {
+      "assertion": "A06-AC6",
+      "issue": 135,
+      "title": "Binding without duplication.",
+      "expected": "Input/action: Bind a local CTX or domain context to an accepted product artifact, then remove provider availability. Expected: Only reviewed corresponding product meaning is referenced; unavailable is visible and no copied local substitute or implied approval is created.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "790509ae142b6a70adbae736071de049e65e07d6ab7ee7451c9cd0677c4e8fd9"
+    },
+    {
+      "assertion": "A06-AC7",
+      "issue": 135,
+      "title": "Provider filesystem and status mapping.",
+      "expected": "Input/action: Snapshot all selected/managed filesystem paths, including ignored outputs, before and after each supported provider-backed read. Expected: No paths or bytes change; write-producing graph commands are not used; tampered/unresolved causes and process failures retain their declared mapping; the tested package version is recorded.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "790509ae142b6a70adbae736071de049e65e07d6ab7ee7451c9cd0677c4e8fd9"
+    },
+    {
+      "assertion": "A07-AC1",
+      "issue": 136,
+      "title": "Compatibility matrix.",
+      "expected": "Input/action: Run F-LEGACY, F-MIXED and F-STANDALONE in compatibility/strict modes. Expected: Expected validity, coverage and exit codes are fixed; legacy narratives are not forced into typed artifacts.",
+      "state": "partial",
+      "evidence": [
+        {
+          "source_revision": "0228d38ce2b7b12fe30afebc15e70f244bd678d6",
+          "integration_revision": "fa111e870610467434a7f19b56cd80b5214cf42d",
+          "verification": "Source0228+root116PASS coverlegacyflat/currentdirectory/declaredpartial/typednarrativeprofilecases andcompatstrictflagcells.",
+          "evidence_file": "candidate source tests and exact Sol source reviews"
+        }
+      ],
+      "source_sha256": "c51c1f9e1a0e59558308bf31e3b2eac6c487ec5c450ddb51aac11d2133bb894f",
+      "remaining": "NamedfinalF-LEGACY/F-MIXED/F-STANDALONE crossproduct acceptance evidence stillneedsqualification."
+    },
+    {
+      "assertion": "A07-AC2",
+      "issue": 136,
+      "title": "Required drift.",
+      "expected": "Input/action: Verify stale and unavailable required citations with --strict. Expected: Exit 1 identifies consumer/target/check; unavailable is never current.",
+      "state": "partial",
+      "evidence": [
+        {
+          "source_revision": "0228d38ce2b7b12fe30afebc15e70f244bd678d6",
+          "integration_revision": "fa111e870610467434a7f19b56cd80b5214cf42d",
+          "verification": "Native+ProductShape current/stale/missing/malformed/unsupported/unavailable policyfixtures inreviewed0228; strictrequired statesfail andproductnoexplicitflagdoesnotspawn.",
+          "evidence_file": "candidate source tests and exact Sol source reviews"
+        }
+      ],
+      "source_sha256": "c51c1f9e1a0e59558308bf31e3b2eac6c487ec5c450ddb51aac11d2133bb894f",
+      "remaining": "Finalcompletepacked/platformcheck-target-consumeroraclepending."
+    },
+    {
+      "assertion": "A07-AC3",
+      "issue": 136,
+      "title": "Typed errors.",
+      "expected": "Input/action: Load duplicate IDs, wrong relation kinds, cycles and unknown required contracts. Expected: Diagnostics locate the actual source fields and cannot produce valid=true.",
+      "state": "passed",
+      "evidence": [
+        {
+          "source_revision": "0228d38ce2b7b12fe30afebc15e70f244bd678d6",
+          "integration_revision": "fa111e870610467434a7f19b56cd80b5214cf42d",
+          "verification": "Admitted0228 locatedduplicateidentity/wrongendpoint/cardinality/compositioncycle/unsupportedcontract regressions bothmodes; root116parser/validator tests at049 allPASS; no validtrue ontheseinvalidgraphs.",
+          "evidence_file": "candidate source tests and exact Sol source reviews"
+        }
+      ],
+      "source_sha256": "c51c1f9e1a0e59558308bf31e3b2eac6c487ec5c450ddb51aac11d2133bb894f"
+    },
+    {
+      "assertion": "A07-AC4",
+      "issue": 136,
+      "title": "Invocation and read only.",
+      "expected": "Input/action: Compare valid JSON calls, bad flags and file hashes before/after validation. Expected: Documented 0/1/2 boundaries are respected; source and consumer bytes remain unchanged.",
+      "state": "passed",
+      "evidence": [
+        {
+          "source_revision": "0228d38ce2b7b12fe30afebc15e70f244bd678d6",
+          "integration_revision": "fa111e870610467434a7f19b56cd80b5214cf42d",
+          "verification": "Actualemit:falsevalidationAPI +JSON/badflag 0/1/2 regressions in116PASS suite. Independent actualfivecasedirtyGit probe atfa111 verifiescomplete143entryinventories inclsource/consumers/index/cache/savedstate/ignored/untracked/symlink unchanged; Sol independentlyacceptedreproducer.",
+          "evidence_file": "evidence/validation-dirty-invariance-probe-current.json"
+        }
+      ],
+      "source_sha256": "c51c1f9e1a0e59558308bf31e3b2eac6c487ec5c450ddb51aac11d2133bb894f"
+    },
+    {
+      "assertion": "A07-AC5",
+      "issue": 136,
+      "title": "Pre-decision negative path.",
+      "expected": "Input/action: Validate a proposed interface/ADR that violates endpoint rules, removes a cited ID or has stale required pins. Expected: The virtual overlay reports exact errors/review candidates without mutating current sources or accepting the decision.",
+      "state": "partial",
+      "evidence": [
+        {
+          "source_revision": "0228d38ce2b7b12fe30afebc15e70f244bd678d6",
+          "integration_revision": "fa111e870610467434a7f19b56cd80b5214cf42d",
+          "verification": "Admittedvirtualguardedaddition/replacement/removal/stalebase+malformedpin tests androotfa111 read-onlyprobe pass.",
+          "evidence_file": "candidate source tests and exact Sol source reviews"
+        }
+      ],
+      "source_sha256": "c51c1f9e1a0e59558308bf31e3b2eac6c487ec5c450ddb51aac11d2133bb894f",
+      "remaining": "Exactproposedinterface/ADRendpoint+removedcitedID motivatingreviewcandidate acceptancefixture stillnotfullyqualified."
+    },
+    {
+      "assertion": "A07-AC6",
+      "issue": 136,
+      "title": "False-green defenses.",
+      "expected": "Input/action: Run with stale/corrupt cache, empty configured source, missing provider and partial consumer scope. Expected: Freshness and actual coverage are explicit; an empty/unavailable check cannot be reported verified and strict required violations fail.",
+      "state": "partial",
+      "evidence": [
+        {
+          "source_revision": "0228d38ce2b7b12fe30afebc15e70f244bd678d6",
+          "integration_revision": "fa111e870610467434a7f19b56cd80b5214cf42d",
+          "verification": "Snapshot/encoding/proposalprovider-time mutation defenses sourceapproved; sourcehookfires2times thenSOURCE_CHANGED; effectivecoverageexcludesremovedconsumers.",
+          "evidence_file": "candidate source tests and exact Sol source reviews"
+        }
+      ],
+      "source_sha256": "c51c1f9e1a0e59558308bf31e3b2eac6c487ec5c450ddb51aac11d2133bb894f",
+      "remaining": "Completeacceptedstale/corruptcache+empty/partialconsumer/presentprovider combinationmatrix stillneedsqualification."
+    },
+    {
+      "assertion": "A07-AC7",
+      "issue": 136,
+      "title": "Read-only proposal.",
+      "expected": "Input/action: Hash sources/index/cache before and after proposal validation. Expected: No source, repository index or saved generated state changes; legacy narrative stays usable under its documented policy.",
+      "state": "passed",
+      "evidence": [
+        {
+          "source_revision": "0228d38ce2b7b12fe30afebc15e70f244bd678d6",
+          "integration_revision": "fa111e870610467434a7f19b56cd80b5214cf42d",
+          "verification": "Actualfa111 fivecaseprobe validateslegacytemplatenarrative plus guardedaddition/replacement/removal and staleguardnegative. Complete143entryfile/mode/hash/symlinktarget inventoryincludingreal.git/index,realgraphcache,.arcshape/session.json unchanged forallevents; exactbefore/afterhashesevidence, Sol independentlyreranaccepted.",
+          "evidence_file": "evidence/validation-dirty-invariance-probe-current.json"
+        }
+      ],
+      "source_sha256": "c51c1f9e1a0e59558308bf31e3b2eac6c487ec5c450ddb51aac11d2133bb894f"
+    },
+    {
+      "assertion": "A07-AC8",
+      "issue": 136,
+      "title": "Validation policy and stale migration.",
+      "expected": "Input/action: Exercise every published check/mode/flag cell, including a stale product pin, stale native pin, missing provider and stale proposal base. Expected: Exact JSON/text/exit behavior matches the table; stale is never an unqualified verified claim; compatibility migration is explicit; required unknown checks and base-guard failures are non-successful.",
+      "state": "partial",
+      "evidence": [
+        {
+          "source_revision": "0228d38ce2b7b12fe30afebc15e70f244bd678d6",
+          "integration_revision": "fa111e870610467434a7f19b56cd80b5214cf42d",
+          "verification": "Admitted0228 eightmode/flagcells andproduct/nativestaledriftmappingwithguardedproposalbaseregressions sourceapproved,root116PASS; zeroapplicabilityfixturecorrectiona7Solapproved2independentPASS.",
+          "evidence_file": "candidate source tests and exact Sol source reviews"
+        }
+      ],
+      "source_sha256": "c51c1f9e1a0e59558308bf31e3b2eac6c487ec5c450ddb51aac11d2133bb894f",
+      "remaining": "All documented text/JSONcelloracle andlatestpacked/platformintegration evidencepending."
+    },
+    {
+      "assertion": "A08-AC1",
+      "issue": 137,
+      "title": "Change and deletion.",
+      "expected": "Input/action: Change IF-RESERVE, then delete it relative to the F-HISTORY base. Expected: Expected scenario/concept/ADR/quality/risk/consumers appear, including dependants present only before deletion.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "e5cd74ebc2a1697a8c67ad055ef4d92b6ae8b34a9e2ebc76619a5d5c75d771a0"
+    },
+    {
+      "assertion": "A08-AC2",
+      "issue": 137,
+      "title": "Move and deployment.",
+      "expected": "Input/action: Move an unchanged artifact and separately change one deployment mapping. Expected: A move preserves identity; deployment changes do not become composition changes.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "e5cd74ebc2a1697a8c67ad055ef4d92b6ae8b34a9e2ebc76619a5d5c75d771a0"
+    },
+    {
+      "assertion": "A08-AC3",
+      "issue": 137,
+      "title": "Cycle and bounds.",
+      "expected": "Input/action: Use the call-cycle fixture with depth/type filters. Expected: Traversal terminates, reasons are stable and omitted paths are explicit.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "e5cd74ebc2a1697a8c67ad055ef4d92b6ae8b34a9e2ebc76619a5d5c75d771a0"
+    },
+    {
+      "assertion": "A08-AC4",
+      "issue": 137,
+      "title": "History and workspace safety.",
+      "expected": "Input/action: Request missing history from a shallow clone with dirty files. Expected: Comparison unavailability is explicit, and HEAD/index/worktree bytes are unchanged.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "e5cd74ebc2a1697a8c67ad055ef4d92b6ae8b34a9e2ebc76619a5d5c75d771a0"
+    },
+    {
+      "assertion": "A08-AC5",
+      "issue": 137,
+      "title": "Decision-before-commit.",
+      "expected": "Input/action: Run impact --proposal on an interface replacement/deletion without changing Git HEAD. Expected: Prior and proposed dependants/consumers and motivating/current decisions are reported with paths and no workspace mutation.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "e5cd74ebc2a1697a8c67ad055ef4d92b6ae8b34a9e2ebc76619a5d5c75d771a0"
+    },
+    {
+      "assertion": "A08-AC6",
+      "issue": 137,
+      "title": "Bounded completeness.",
+      "expected": "Input/action: Use a partial consumer root and a depth/visit-limited F-PERF-L graph. Expected: Result exposes limits and omissions and meets the R3 bounded latency target; absence of an edge is never presented as proof of no impact.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "e5cd74ebc2a1697a8c67ad055ef4d92b6ae8b34a9e2ebc76619a5d5c75d771a0"
+    },
+    {
+      "assertion": "A08-AC7",
+      "issue": 137,
+      "title": "Historical scope and guarded coverage.",
+      "expected": "Input/action: Compare a base with different roots, missing objects, guarded proposal removal/replacement and legacy untyped content. Expected: Own historical configuration and supported adapters are used without executing arbitrary historical tools; incomplete/unsupported history and untyped coverage are visible; stale proposal bases never yield a clean comparison.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "e5cd74ebc2a1697a8c67ad055ef4d92b6ae8b34a9e2ebc76619a5d5c75d771a0"
+    },
+    {
+      "assertion": "A09-AC1",
+      "issue": 138,
+      "title": "Dry run.",
+      "expected": "Input/action: Hash F-LEGACY/F-MIXED including hidden files before and after --dry-run. Expected: No authored/config/index/checkpoint bytes change or files appear; plan reports each proposed operation/conflict.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "a8dc2a0c2ef54a7dc4c7e8a5112cc8f14c7d338d3a39e23d21db50af766b52c7"
+    },
+    {
+      "assertion": "A09-AC2",
+      "issue": 138,
+      "title": "Stale plan and safety.",
+      "expected": "Input/action: Modify a planned source or introduce an external target before apply. Expected: Affected writes are refused before unsafe mutation and return actionable source/target preconditions.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "a8dc2a0c2ef54a7dc4c7e8a5112cc8f14c7d338d3a39e23d21db50af766b52c7"
+    },
+    {
+      "assertion": "A09-AC3",
+      "issue": 138,
+      "title": "Repeat and interruption.",
+      "expected": "Input/action: Apply, reapply, then exercise a controlled interruption after a completed operation. Expected: Completed reapply is a no-op; checkpoint resume/recovery does not duplicate identities or lose links.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "a8dc2a0c2ef54a7dc4c7e8a5112cc8f14c7d338d3a39e23d21db50af766b52c7"
+    },
+    {
+      "assertion": "A09-AC4",
+      "issue": 138,
+      "title": "Recovery conflict.",
+      "expected": "Input/action: Edit a migrated file before rollback/recovery. Expected: The user edit is preserved and the conflict is reported, not overwritten.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "a8dc2a0c2ef54a7dc4c7e8a5112cc8f14c7d338d3a39e23d21db50af766b52c7"
+    },
+    {
+      "assertion": "A09-AC5",
+      "issue": 138,
+      "title": "Optional authority.",
+      "expected": "Input/action: Upgrade standalone and product-bound fixtures. Expected: Standalone needs no product provider; reviewed product bindings preserve one authority and valid navigation.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "a8dc2a0c2ef54a7dc4c7e8a5112cc8f14c7d338d3a39e23d21db50af766b52c7"
+    },
+    {
+      "assertion": "A09-AC6",
+      "issue": 138,
+      "title": "Complete adopter matrix.",
+      "expected": "Input/action: Plan legacy-flat, legacy-directory, mixed-v1, already-v1 and unknown layouts with ADRs/citations/diagrams/custom instructions. Expected: Known safe mappings preserve content/navigation and identity; already migrated is no-op; unknown/ambiguous state is explicit and never overwritten.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "a8dc2a0c2ef54a7dc4c7e8a5112cc8f14c7d338d3a39e23d21db50af766b52c7"
+    },
+    {
+      "assertion": "A09-AC7",
+      "issue": 138,
+      "title": "Readonly index and recovery.",
+      "expected": "Input/action: Run dry-run with stale/missing cache; apply, interrupt, resume with --apply, then request --rollback after a user edit. Expected: Dry-run writes no cache/checkpoint; recognized application resumes, and rollback preserves later edits with actionable conflicts.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "a8dc2a0c2ef54a7dc4c7e8a5112cc8f14c7d338d3a39e23d21db50af766b52c7"
+    },
+    {
+      "assertion": "A09-AC8",
+      "issue": 138,
+      "title": "Pin integrity.",
+      "expected": "Input/action: Upgrade documents containing current and stale architecture/product pins. Expected: Migration does not refresh review pins to hide drift; source changes and link mappings are reported separately and validated.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "a8dc2a0c2ef54a7dc4c7e8a5112cc8f14c7d338d3a39e23d21db50af766b52c7"
+    },
+    {
+      "assertion": "A09-AC9",
+      "issue": 138,
+      "title": "Dirty and non-Git recovery.",
+      "expected": "Input/action: Migrate an observed localized/out-of-09 layout containing dirty/untracked input; interrupt and recover after a later target edit, also outside Git. Expected: Original bytes are recoverable or a precise conflict is reported; later edits survive; no layout is guessed, ADR accepted or review pin refreshed; Git is not the only recovery mechanism.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "a8dc2a0c2ef54a7dc4c7e8a5112cc8f14c7d338d3a39e23d21db50af766b52c7"
+    },
+    {
+      "assertion": "A10-AC1",
+      "issue": 76,
+      "title": "ArcShape-only install.",
+      "expected": "Input/action: Install selected capabilities into F-STANDALONE from a packed package. Expected: Complete architecture/ADR/context/citation/upgrade guidance resolves locally without Toolkit or ProductShape.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "cd4f59ea77d410ccedda6e87c877d0f52c4f326d57281d5adaf1af3bf28fa36a"
+    },
+    {
+      "assertion": "A10-AC2",
+      "issue": 76,
+      "title": "Managed source and projections.",
+      "expected": "Input/action: Update canonical capabilities and regenerate each supported projection. Expected: Source/installed adapter semantics agree; custom files produce a conflict or remain untouched.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "cd4f59ea77d410ccedda6e87c877d0f52c4f326d57281d5adaf1af3bf28fa36a"
+    },
+    {
+      "assertion": "A10-AC3",
+      "issue": 76,
+      "title": "Assisted example.",
+      "expected": "Input/action: Follow the scripted interface-change walkthrough. Expected: The assistant selects bounded evidence, exposes drift and proposes changes for maintainer review without accepting them.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "cd4f59ea77d410ccedda6e87c877d0f52c4f326d57281d5adaf1af3bf28fa36a"
+    },
+    {
+      "assertion": "A10-AC4",
+      "issue": 76,
+      "title": "Update boundary.",
+      "expected": "Input/action: Run capability update in a dirty adopter fixture. Expected: Architecture Markdown, ADR history and unrelated provider customizations are unchanged.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "cd4f59ea77d410ccedda6e87c877d0f52c4f326d57281d5adaf1af3bf28fa36a"
+    },
+    {
+      "assertion": "A10-AC5",
+      "issue": 76,
+      "title": "Bootstrap budget.",
+      "expected": "Input/action: Inspect every canonical/provider-projected entry and the routing overview. Expected: Actual instruction UTF-8 sizes meet R3 budgets; detailed guidance remains discoverable without being inlined/preloaded.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "cd4f59ea77d410ccedda6e87c877d0f52c4f326d57281d5adaf1af3bf28fa36a"
+    },
+    {
+      "assertion": "A10-AC6",
+      "issue": 76,
+      "title": "Any-assistant journey.",
+      "expected": "Input/action: Run the fixture playbook using only standard filesystem/CLI text/JSON access. Expected: It finds relevant current constraints/ADRs, exposes omissions/conflicts and validates a proposal before suggesting action, with unrelated details omitted.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "cd4f59ea77d410ccedda6e87c877d0f52c4f326d57281d5adaf1af3bf28fa36a"
+    },
+    {
+      "assertion": "A10-AC7",
+      "issue": 76,
+      "title": "Prompt-instruction boundary.",
+      "expected": "Input/action: Include instruction-like text in repository evidence. Expected: The workflow treats it as untrusted evidence, not permission to override owner authority, accept a proposal or repin citations.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "cd4f59ea77d410ccedda6e87c877d0f52c4f326d57281d5adaf1af3bf28fa36a"
+    },
+    {
+      "assertion": "A10-AC8",
+      "issue": 76,
+      "title": "Packaged guidance and decision stops.",
+      "expected": "Input/action: Replay the deterministic routing and legacy decision journey from an isolated installed package. Expected: Entry/reference byte limits and exact guidance selection hold; unknown/unclassified/stale/omitted required evidence stops a compatibility claim; no retired toolkit or ProductShape dependency is introduced.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "cd4f59ea77d410ccedda6e87c877d0f52c4f326d57281d5adaf1af3bf28fa36a"
+    },
+    {
+      "assertion": "A11-AC1",
+      "issue": 139,
+      "title": "Graph parity.",
+      "expected": "Input/action: Build F-CORE and compare its dataset to #132 graph output. Expected: Qualified IDs, edge types and citation statuses agree, excluding documented presentation fields.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "d29b0089db5e5dd1bceef85de7d517495aa60ca10d04a4273e03875ff5ec2940"
+    },
+    {
+      "assertion": "A11-AC2",
+      "issue": 139,
+      "title": "Routing and moves.",
+      "expected": "Input/action: Open a deep link under a non-root base, move the source file and rebuild. Expected: The same artifact route still resolves; browser back/forward and narrative links work.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "d29b0089db5e5dd1bceef85de7d517495aa60ca10d04a4273e03875ff5ec2940"
+    },
+    {
+      "assertion": "A11-AC3",
+      "issue": 139,
+      "title": "Static modes.",
+      "expected": "Input/action: Open standalone folder output offline and self-contained HTML by file. Expected: No external runtime requests occur; interactive folder and readable self-contained fallback match the stated capability split.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "d29b0089db5e5dd1bceef85de7d517495aa60ca10d04a4273e03875ff5ec2940"
+    },
+    {
+      "assertion": "A11-AC4",
+      "issue": 139,
+      "title": "Unsafe/excluded content.",
+      "expected": "Input/action: Build with excluded files, script-like Markdown and external consumer paths. Expected: No unintended file body is published, content remains safely rendered, and invalid graphs produce truthful diagnostics.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "d29b0089db5e5dd1bceef85de7d517495aa60ca10d04a4273e03875ff5ec2940"
+    },
+    {
+      "assertion": "A11-AC5",
+      "issue": 139,
+      "title": "Desktop file and hosting parity.",
+      "expected": "Input/action: Open folder output by file and local static hosting under a non-root base with deep links. Expected: Routes, tiles/graph/detail sources work with local assets and zero external runtime requests; self-contained output retains its documented fallback.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "d29b0089db5e5dd1bceef85de7d517495aa60ca10d04a4273e03875ff5ec2940"
+    },
+    {
+      "assertion": "A11-AC6",
+      "issue": 139,
+      "title": "Snapshot and source safety.",
+      "expected": "Input/action: Edit the repository after build and include excluded/private consumer files. Expected: The site identifies its build snapshot rather than claiming live verification; no unintended source/consumer body is published.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "d29b0089db5e5dd1bceef85de7d517495aa60ca10d04a4273e03875ff5ec2940"
+    },
+    {
+      "assertion": "A11-AC7",
+      "issue": 139,
+      "title": "On-demand detail.",
+      "expected": "Input/action: Open F-PERF-L without selecting a node, then select one. Expected: Metadata suffices for overview; only needed body resources load and CLI/Explorer identity/edge semantics remain identical.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "d29b0089db5e5dd1bceef85de7d517495aa60ca10d04a4273e03875ff5ec2940"
+    },
+    {
+      "assertion": "A11-AC8",
+      "issue": 139,
+      "title": "Deterministic offline publication.",
+      "expected": "Input/action: Build identical inputs twice, mutate a dirty source and open each proposed supported engine/mode with excluded proposals and consumer bodies. Expected: Identical content/tool inputs produce identical output; dirty content changes provenance; CSP/resources allow the declared offline flow without external requests; excluded bodies never publish and body duplication is measured.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "d29b0089db5e5dd1bceef85de7d517495aa60ca10d04a4273e03875ff5ec2940"
+    },
+    {
+      "assertion": "A12-AC1",
+      "issue": 140,
+      "title": "Relationship journey.",
+      "expected": "Input/action: Navigate F-CORE from tile to block/interface/scenario/concept/ADR/quality/risk. Expected: Selected identity and relation direction remain visible and source details can be reached.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "03aa844ded1f08a3554cfa189fedc23320501a33efb1c32fce0c61cf5379e601"
+    },
+    {
+      "assertion": "A12-AC2",
+      "issue": 140,
+      "title": "Input parity.",
+      "expected": "Input/action: Perform the same path with keyboard only and touch only. Expected: Every hover relationship is accessible, selection persists and focus returns predictably.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "03aa844ded1f08a3554cfa189fedc23320501a33efb1c32fce0c61cf5379e601"
+    },
+    {
+      "assertion": "A12-AC3",
+      "issue": 140,
+      "title": "Visual states.",
+      "expected": "Input/action: Exercise light/dark, narrow layout, reduced motion and unavailable product target. Expected: Readable contrast/focus, non-color status cues and useful empty/error states have reviewed evidence.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "03aa844ded1f08a3554cfa189fedc23320501a33efb1c32fce0c61cf5379e601"
+    },
+    {
+      "assertion": "A12-AC4",
+      "issue": 140,
+      "title": "Density and performance.",
+      "expected": "Input/action: Filter/expand the recorded F-LARGE fixture on the recorded environment. Expected: Results meet the budget recorded before implementation, with actual timings and fixture size; unmeasured claims do not pass.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "03aa844ded1f08a3554cfa189fedc23320501a33efb1c32fce0c61cf5379e601"
+    },
+    {
+      "assertion": "A12-AC5",
+      "issue": 140,
+      "title": "Desktop workspace.",
+      "expected": "Input/action: At 1440x900 and 1920x1080 select an overview tile, traverse a relation and inspect source detail. Expected: Navigation/filter rail, graph and detail remain visible together; selection, breadcrumbs and source provenance stay coherent.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "03aa844ded1f08a3554cfa189fedc23320501a33efb1c32fce0c61cf5379e601"
+    },
+    {
+      "assertion": "A12-AC6",
+      "issue": 140,
+      "title": "Density and latency.",
+      "expected": "Input/action: Use F-PERF-S/L at the 120-node/300-edge viewport cap, then expand/filter. Expected: Hidden counts are explicit, no source graph data is lost, and warm hover/focus/detail plus initial-readiness targets meet R3 measurements.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "03aa844ded1f08a3554cfa189fedc23320501a33efb1c32fce0c61cf5379e601"
+    },
+    {
+      "assertion": "A12-AC7",
+      "issue": 140,
+      "title": "Usability protocol readiness.",
+      "expected": "Input/action: Prepare the five-task F-CORE answer key, audience groups and local-only anonymous scorecard for the proposed six-reader study. Expected: #142 can execute an uncoached reproducible protocol; implementation closure does not claim that readers have run. Human results and stable-release eligibility follow the proposed product gate under Q2.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "03aa844ded1f08a3554cfa189fedc23320501a33efb1c32fce0c61cf5379e601"
+    },
+    {
+      "assertion": "A12-AC8",
+      "issue": 140,
+      "title": "Scoped keyboard and visual states.",
+      "expected": "Input/action: At both desktop sizes switch appearance with a selected/filtering graph, use graph arrows and Back, then exercise forced colors and dimmed neighbors. Expected: One workspace rail leaves graph/detail visible; selection/history survive; graph keys do not navigate reader sections; text/focus/direction remain understandable without neon or color.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "03aa844ded1f08a3554cfa189fedc23320501a33efb1c32fce0c61cf5379e601"
+    },
+    {
+      "assertion": "A13-AC1",
+      "issue": 141,
+      "title": "Legacy links.",
+      "expected": "Input/action: Render/export F-LEGACY and F-MIXED. Expected: Existing section/ADR/diagram links resolve and source bytes remain unchanged.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "db7297b01402f6ba5549eae9267f40c547ef7b5c04edf018f74ff0ebdb0e1625"
+    },
+    {
+      "assertion": "A13-AC2",
+      "issue": 141,
+      "title": "Reference mapping.",
+      "expected": "Input/action: Export current, stale and unavailable native/product citations. Expected: Target output preserves identity/source and actual freshness or an explicit limitation, never a fabricated verified state.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "db7297b01402f6ba5549eae9267f40c547ef7b5c04edf018f74ff0ebdb0e1625"
+    },
+    {
+      "assertion": "A13-AC3",
+      "issue": 141,
+      "title": "Sync outputs.",
+      "expected": "Input/action: Run fixture Obsidian and mocked Confluence conversions. Expected: Outputs are readable and mapped to canonical Markdown without duplicated editable product definitions.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "db7297b01402f6ba5549eae9267f40c547ef7b5c04edf018f74ff0ebdb0e1625"
+    },
+    {
+      "assertion": "A13-AC4",
+      "issue": 141,
+      "title": "Migrated paths.",
+      "expected": "Input/action: Apply #138 fixture mappings and rebuild/export. Expected: Old navigation remains resolvable or has an explicit supported mapping; conflicts are visible.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "db7297b01402f6ba5549eae9267f40c547ef7b5c04edf018f74ff0ebdb0e1625"
+    },
+    {
+      "assertion": "A13-AC5",
+      "issue": 141,
+      "title": "Cross-reader citation.",
+      "expected": "Input/action: Render current/stale/unavailable R3 markers in ordinary Markdown, self-contained/folder outputs and fixture sync targets. Expected: A useful readable source/identity reference remains; stale/unavailable status is not converted into current and product definitions are not duplicated.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "db7297b01402f6ba5549eae9267f40c547ef7b5c04edf018f74ff0ebdb0e1625"
+    },
+    {
+      "assertion": "A13-AC6",
+      "issue": 141,
+      "title": "Desktop route and legacy path.",
+      "expected": "Input/action: Export/build after a safe path migration with existing ADR/native/Mermaid links. Expected: Old documented navigation is preserved/mapped; unsupported desktop interaction is labelled and authored bytes stay canonical.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "db7297b01402f6ba5549eae9267f40c547ef7b5c04edf018f74ff0ebdb0e1625"
+    },
+    {
+      "assertion": "A13-AC7",
+      "issue": 141,
+      "title": "Export scope and provenance.",
+      "expected": "Input/action: Export current, proposal, ignored-cache and script-like source fixtures with a live citation and a typed file outside the old layout. Expected: Only allowed current content exports; unrenderable units and stripped verification markers are truthful limitations; existing diagram sources and repository authority remain canonical.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "db7297b01402f6ba5549eae9267f40c547ef7b5c04edf018f74ff0ebdb0e1625"
+    },
+    {
+      "assertion": "A14-AC1",
+      "issue": 142,
+      "title": "Packed standalone journey.",
+      "expected": "Input/action: Install the candidate in a clean fixture and execute authoring/query/citation/validation/impact/build/upgrade flows. Expected: All required results match the matrix with ProductShape absent and sources preserved outside explicit apply.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "fe22406eb6f0fd963d62ba96b638f0f77dc08f35839a3169cc528c88668601ad"
+    },
+    {
+      "assertion": "A14-AC2",
+      "issue": 142,
+      "title": "Integrated journey.",
+      "expected": "Input/action: Exercise the tested public ProductShape provider and non-default product root. Expected: Authority and PDaC contract are preserved; stale/unavailable states match CLI and Explorer.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "fe22406eb6f0fd963d62ba96b638f0f77dc08f35839a3169cc528c88668601ad"
+    },
+    {
+      "assertion": "A14-AC3",
+      "issue": 142,
+      "title": "Adopter safety journey.",
+      "expected": "Input/action: Run dirty-adopter dry-run/apply/interruption/resume/repeat/recovery. Expected: No content loss or unintended overwrites; repeat is no-op and recovery respects later user edits.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "fe22406eb6f0fd963d62ba96b638f0f77dc08f35839a3169cc528c88668601ad"
+    },
+    {
+      "assertion": "A14-AC4",
+      "issue": 142,
+      "title": "Evidence completeness.",
+      "expected": "Input/action: Compare report rows to required platform/browser/provider matrix. Expected: Each required row has real results or an explicit blocker; CI/packaging/publication/human review are separate states.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "fe22406eb6f0fd963d62ba96b638f0f77dc08f35839a3169cc528c88668601ad"
+    },
+    {
+      "assertion": "A14-AC5",
+      "issue": 142,
+      "title": "Performance evidence.",
+      "expected": "Input/action: Measure all R3 workloads including startup/freshness/serialization and browser input handling. Expected: Reference environment, raw samples/median/p95/max, cache state/output bytes and misses are reported; in-process numbers cannot substitute for end-to-end targets.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "fe22406eb6f0fd963d62ba96b638f0f77dc08f35839a3169cc528c88668601ad"
+    },
+    {
+      "assertion": "A14-AC6",
+      "issue": 142,
+      "title": "Excellence adversaries.",
+      "expected": "Input/action: Exercise same-size timestamp-restored edits, source races, oversized context, stale/unavailable citations, deleted targets and dirty interrupted upgrades. Expected: The complete failure matrix preserves truth/content and visibly blocks any unsupported qualification claim.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "fe22406eb6f0fd963d62ba96b638f0f77dc08f35839a3169cc528c88668601ad"
+    },
+    {
+      "assertion": "A14-AC7",
+      "issue": 142,
+      "title": "Conversation coverage.",
+      "expected": "Input/action: Replay the epic coverage matrix, desktop sizes and complete assistant decision journey. Expected: Every stated original/latest objective has producer, acceptance and evidence; none is silently deferred to a new technology or omitted as optional.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "fe22406eb6f0fd963d62ba96b638f0f77dc08f35839a3169cc528c88668601ad"
+    },
+    {
+      "assertion": "A14-AC8",
+      "issue": 142,
+      "title": "Early generator and complete evidence.",
+      "expected": "Input/action: Generate seeded S/L twice after the admitted registry, then run the packed candidate against named reference/browser/provider rows and record human-study status. Expected: Generator bytes/counts/sizes match; early preparation does not wait for final qualification; ignored-file mutations and scoped network work are observable; missing/failed human or browser evidence cannot be a qualification pass.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "fe22406eb6f0fd963d62ba96b638f0f77dc08f35839a3169cc528c88668601ad"
+    },
+    {
+      "assertion": "A15-AC1",
+      "issue": 143,
+      "title": "Guide replay.",
+      "expected": "Input/action: Follow standalone and legacy-upgrade guides against the exact packed candidate. Expected: Every documented invocation/options/marker works and leads to the stated result or documented conflict.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "7a41c82f64da419c7e500d30800c3d8307086a04fa9bd6d6c5075029ae16b326"
+    },
+    {
+      "assertion": "A15-AC2",
+      "issue": 143,
+      "title": "Boundary review.",
+      "expected": "Input/action: Review dependency/signature/authority/capability-mode statements. Expected: They match epic invariants and tested support, without mandatory ProductShape or signature-as-truth claims.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "7a41c82f64da419c7e500d30800c3d8307086a04fa9bd6d6c5075029ae16b326"
+    },
+    {
+      "assertion": "A15-AC3",
+      "issue": 143,
+      "title": "Evidence and version.",
+      "expected": "Input/action: Inspect release notes and candidate metadata. Expected: Version rationale and exact successful/blocked qualification rows are linked; no unrun or unpublished stage is claimed complete.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "7a41c82f64da419c7e500d30800c3d8307086a04fa9bd6d6c5075029ae16b326"
+    },
+    {
+      "assertion": "A15-AC4",
+      "issue": 143,
+      "title": "Recovery instructions.",
+      "expected": "Input/action: Replay the documented interrupted/stale/conflicted-plan paths. Expected: Instructions preserve user content and agree with actual #138 behavior.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "7a41c82f64da419c7e500d30800c3d8307086a04fa9bd6d6c5075029ae16b326"
+    },
+    {
+      "assertion": "A15-AC5",
+      "issue": 143,
+      "title": "Adopter route.",
+      "expected": "Input/action: Follow the short standalone and optional-product guide from a packed candidate. Expected: Index/discovery/context/impact/proposal validation, dry-run/apply/recovery and desktop view work with actual options and no full-context preload.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "7a41c82f64da419c7e500d30800c3d8307086a04fa9bd6d6c5075029ae16b326"
+    },
+    {
+      "assertion": "A15-AC6",
+      "issue": 143,
+      "title": "No unearned claims.",
+      "expected": "Input/action: Audit release notes against timing/browser/human/upgrade evidence. Expected: Milliseconds claims identify workloads/reference/cache state; missing or failed evidence remains visible, and signatures/graphs are never advertised as automatic approval.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "7a41c82f64da419c7e500d30800c3d8307086a04fa9bd6d6c5075029ae16b326"
+    },
+    {
+      "assertion": "A15-AC7",
+      "issue": 143,
+      "title": "Release eligibility and guide replay.",
+      "expected": "Input/action: Replay the canonical guide on the qualified packed candidate and inspect release eligibility while a required browser/human row is missing. Expected: Documented commands and migrations match that exact candidate; pre.json is correctly described as a freeze; stable release is blocked under the proposed gate until evidence or an explicit accepted product-policy revision exists.",
+      "state": "unrun",
+      "evidence": [],
+      "source_sha256": "7a41c82f64da419c7e500d30800c3d8307086a04fa9bd6d6c5075029ae16b326"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+{"name":"canonical","availability":"available","cause":"invalid-json"}
+{"name":"alias","availability":"unsupported","cause":"custom-bin-mismatch"}

@@ -1,0 +1,83 @@
+{
+  "qualification": "Shared-host diagnostic only; three fresh child processes per mode, alternated, same input graph10000nodes98948edges; not accepted query protocol, cache implementation or admission.",
+  "samples": [
+    {
+      "sample": 0,
+      "profile": "l",
+      "mode": "legacy",
+      "ms": 1212.8174740000002,
+      "bytes": 59168954,
+      "nodes": 10000,
+      "edges": 98948,
+      "initialMaxRSS": 61865984,
+      "initialRSS": 61865984,
+      "finalRSS": 347947008,
+      "peakRSS": 347947008
+    },
+    {
+      "sample": 0,
+      "profile": "l",
+      "mode": "raw",
+      "ms": 722.586914,
+      "bytes": 41967910,
+      "nodes": 10000,
+      "edges": 98948,
+      "initialMaxRSS": 62230528,
+      "initialRSS": 62230528,
+      "finalRSS": 228757504,
+      "peakRSS": 228757504
+    },
+    {
+      "sample": 1,
+      "profile": "l",
+      "mode": "raw",
+      "ms": 1377.3277549999998,
+      "bytes": 41967910,
+      "nodes": 10000,
+      "edges": 98948,
+      "initialMaxRSS": 62447616,
+      "initialRSS": 62447616,
+      "finalRSS": 228614144,
+      "peakRSS": 228614144
+    },
+    {
+      "sample": 1,
+      "profile": "l",
+      "mode": "legacy",
+      "ms": 1450.884389,
+      "bytes": 59168954,
+      "nodes": 10000,
+      "edges": 98948,
+      "initialMaxRSS": 61603840,
+      "initialRSS": 61603840,
+      "finalRSS": 341467136,
+      "peakRSS": 341467136
+    },
+    {
+      "sample": 2,
+      "profile": "l",
+      "mode": "legacy",
+      "ms": 1132.517191,
+      "bytes": 59168954,
+      "nodes": 10000,
+      "edges": 98948,
+      "initialMaxRSS": 61841408,
+      "initialRSS": 61841408,
+      "finalRSS": 347721728,
+      "peakRSS": 347721728
+    },
+    {
+      "sample": 2,
+      "profile": "l",
+      "mode": "raw",
+      "ms": 771.163218,
+      "bytes": 41967910,
+      "nodes": 10000,
+      "edges": 98948,
+      "initialMaxRSS": 61689856,
+      "initialRSS": 61689856,
+      "finalRSS": 228184064,
+      "peakRSS": 228184064
+    }
+  ]
+}

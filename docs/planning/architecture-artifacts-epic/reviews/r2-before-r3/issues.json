@@ -1,0 +1,618 @@
+{
+  "repository_full_name": "juangcarmona/arcshape",
+  "repository_id": 1421716074,
+  "base_revision": "00937e2b7a1417c7c0140da48358bc6c1da50aa6",
+  "epic": {
+    "number": 129,
+    "id": 7019355668,
+    "url": "https://github.com/juangcarmona/arcshape/issues/129"
+  },
+  "issues": [
+    {
+      "key": "A01",
+      "number": 130,
+      "id": 7019366761,
+      "url": "https://github.com/juangcarmona/arcshape/issues/130",
+      "title": "Define the versioned architecture artifact and relationship contract",
+      "reused": false,
+      "dependencies": [],
+      "start_dependencies": [],
+      "completion_dependencies": [],
+      "non_gating_collaboration": [],
+      "refinement_revision": "R2 \u2014 2026-12-15",
+      "readiness": {
+        "refinement": "PASS",
+        "product_gate": "PENDING \u2014 draft CHG-ARCHITECTURE-ARTIFACTS is not approved/applied",
+        "start_dependencies": [],
+        "completion_dependencies": [],
+        "execution": "NOT ADMITTED"
+      },
+      "adversarial_review": "R2 individual challenge resolved in proposed analysis; future acceptance remains unrun"
+    },
+    {
+      "key": "A02",
+      "number": 131,
+      "id": 7019367074,
+      "url": "https://github.com/juangcarmona/arcshape/issues/131",
+      "title": "Ship granular arc42 templates and a complete related example",
+      "reused": false,
+      "dependencies": [
+        130
+      ],
+      "start_dependencies": [
+        130
+      ],
+      "completion_dependencies": [
+        130
+      ],
+      "non_gating_collaboration": [
+        134,
+        135
+      ],
+      "refinement_revision": "R2 \u2014 2026-12-15",
+      "readiness": {
+        "refinement": "PASS",
+        "product_gate": "PENDING \u2014 draft CHG-ARCHITECTURE-ARTIFACTS is not approved/applied",
+        "start_dependencies": [
+          130
+        ],
+        "completion_dependencies": [
+          130
+        ],
+        "execution": "NOT ADMITTED"
+      },
+      "adversarial_review": "R2 individual challenge resolved in proposed analysis; future acceptance remains unrun"
+    },
+    {
+      "key": "A03",
+      "number": 132,
+      "id": 7019367441,
+      "url": "https://github.com/juangcarmona/arcshape/issues/132",
+      "title": "Compile Markdown artifacts into one deterministic architecture graph",
+      "reused": false,
+      "dependencies": [
+        130
+      ],
+      "start_dependencies": [
+        130
+      ],
+      "completion_dependencies": [
+        130
+      ],
+      "non_gating_collaboration": [],
+      "refinement_revision": "R2 \u2014 2026-12-15",
+      "readiness": {
+        "refinement": "PASS",
+        "product_gate": "PENDING \u2014 draft CHG-ARCHITECTURE-ARTIFACTS is not approved/applied",
+        "start_dependencies": [
+          130
+        ],
+        "completion_dependencies": [
+          130
+        ],
+        "execution": "NOT ADMITTED"
+      },
+      "adversarial_review": "R2 individual challenge resolved in proposed analysis; future acceptance remains unrun"
+    },
+    {
+      "key": "A04",
+      "number": 133,
+      "id": 7019367842,
+      "url": "https://github.com/juangcarmona/arcshape/issues/133",
+      "title": "Add artifact inspection, metadata discovery and bounded context commands",
+      "reused": false,
+      "dependencies": [
+        132
+      ],
+      "start_dependencies": [
+        132
+      ],
+      "completion_dependencies": [
+        132
+      ],
+      "non_gating_collaboration": [
+        135
+      ],
+      "refinement_revision": "R2 \u2014 2026-12-15",
+      "readiness": {
+        "refinement": "PASS",
+        "product_gate": "PENDING \u2014 draft CHG-ARCHITECTURE-ARTIFACTS is not approved/applied",
+        "start_dependencies": [
+          132
+        ],
+        "completion_dependencies": [
+          132
+        ],
+        "execution": "NOT ADMITTED"
+      },
+      "adversarial_review": "R2 individual challenge resolved in proposed analysis; future acceptance remains unrun"
+    },
+    {
+      "key": "A05",
+      "number": 134,
+      "id": 7019368170,
+      "url": "https://github.com/juangcarmona/arcshape/issues/134",
+      "title": "Add architecture citations and versioned content signatures",
+      "reused": false,
+      "dependencies": [
+        132
+      ],
+      "start_dependencies": [
+        132
+      ],
+      "completion_dependencies": [
+        132
+      ],
+      "non_gating_collaboration": [],
+      "refinement_revision": "R2 \u2014 2026-12-15",
+      "readiness": {
+        "refinement": "PASS",
+        "product_gate": "PENDING \u2014 draft CHG-ARCHITECTURE-ARTIFACTS is not approved/applied",
+        "start_dependencies": [
+          132
+        ],
+        "completion_dependencies": [
+          132
+        ],
+        "execution": "NOT ADMITTED"
+      },
+      "adversarial_review": "R2 individual challenge resolved in proposed analysis; future acceptance remains unrun"
+    },
+    {
+      "key": "A06",
+      "number": 135,
+      "id": 7019371951,
+      "url": "https://github.com/juangcarmona/arcshape/issues/135",
+      "title": "Make ProductShape references an optional provider with explicit authority",
+      "reused": false,
+      "dependencies": [
+        132,
+        134
+      ],
+      "start_dependencies": [
+        132,
+        134
+      ],
+      "completion_dependencies": [
+        132,
+        134
+      ],
+      "non_gating_collaboration": [
+        133,
+        136,
+        137,
+        139
+      ],
+      "refinement_revision": "R2 \u2014 2026-12-15",
+      "readiness": {
+        "refinement": "PASS",
+        "product_gate": "PENDING \u2014 draft CHG-ARCHITECTURE-ARTIFACTS is not approved/applied",
+        "start_dependencies": [
+          132,
+          134
+        ],
+        "completion_dependencies": [
+          132,
+          134
+        ],
+        "execution": "NOT ADMITTED"
+      },
+      "adversarial_review": "R2 individual challenge resolved in proposed analysis; future acceptance remains unrun"
+    },
+    {
+      "key": "A07",
+      "number": 136,
+      "id": 7019372295,
+      "url": "https://github.com/juangcarmona/arcshape/issues/136",
+      "title": "Extend arcshape validate for artifact graphs, citations and strict policy",
+      "reused": false,
+      "dependencies": [
+        132,
+        134,
+        135
+      ],
+      "start_dependencies": [
+        132,
+        134
+      ],
+      "completion_dependencies": [
+        132,
+        134,
+        135
+      ],
+      "non_gating_collaboration": [],
+      "refinement_revision": "R2 \u2014 2026-12-15",
+      "readiness": {
+        "refinement": "PASS",
+        "product_gate": "PENDING \u2014 draft CHG-ARCHITECTURE-ARTIFACTS is not approved/applied",
+        "start_dependencies": [
+          132,
+          134
+        ],
+        "completion_dependencies": [
+          132,
+          134,
+          135
+        ],
+        "execution": "NOT ADMITTED"
+      },
+      "adversarial_review": "R2 individual challenge resolved in proposed analysis; future acceptance remains unrun"
+    },
+    {
+      "key": "A08",
+      "number": 137,
+      "id": 7019372666,
+      "url": "https://github.com/juangcarmona/arcshape/issues/137",
+      "title": "Add explainable impact and architecture revision comparison",
+      "reused": false,
+      "dependencies": [
+        133,
+        134,
+        135
+      ],
+      "start_dependencies": [
+        133,
+        134
+      ],
+      "completion_dependencies": [
+        133,
+        134,
+        135
+      ],
+      "non_gating_collaboration": [],
+      "refinement_revision": "R2 \u2014 2026-12-15",
+      "readiness": {
+        "refinement": "PASS",
+        "product_gate": "PENDING \u2014 draft CHG-ARCHITECTURE-ARTIFACTS is not approved/applied",
+        "start_dependencies": [
+          133,
+          134
+        ],
+        "completion_dependencies": [
+          133,
+          134,
+          135
+        ],
+        "execution": "NOT ADMITTED"
+      },
+      "adversarial_review": "R2 individual challenge resolved in proposed analysis; future acceptance remains unrun"
+    },
+    {
+      "key": "A09",
+      "number": 138,
+      "id": 7019373011,
+      "url": "https://github.com/juangcarmona/arcshape/issues/138",
+      "title": "Add a safe adoption upgrade command and resumable migration plans",
+      "reused": false,
+      "dependencies": [
+        130,
+        131,
+        132,
+        135,
+        136
+      ],
+      "start_dependencies": [
+        130,
+        131,
+        132,
+        136
+      ],
+      "completion_dependencies": [
+        130,
+        131,
+        132,
+        135,
+        136
+      ],
+      "non_gating_collaboration": [],
+      "refinement_revision": "R2 \u2014 2026-12-15",
+      "readiness": {
+        "refinement": "PASS",
+        "product_gate": "PENDING \u2014 draft CHG-ARCHITECTURE-ARTIFACTS is not approved/applied",
+        "start_dependencies": [
+          130,
+          131,
+          132,
+          136
+        ],
+        "completion_dependencies": [
+          130,
+          131,
+          132,
+          135,
+          136
+        ],
+        "execution": "NOT ADMITTED"
+      },
+      "adversarial_review": "R2 individual challenge resolved in proposed analysis; future acceptance remains unrun"
+    },
+    {
+      "key": "A10",
+      "number": 76,
+      "id": 5922834910,
+      "url": "https://github.com/juangcarmona/arcshape/issues/76",
+      "title": "Make ArcShape authoring and upgrade skills standalone and graph-aware",
+      "reused": true,
+      "dependencies": [
+        131,
+        133,
+        134,
+        135,
+        136,
+        138
+      ],
+      "start_dependencies": [
+        131,
+        133,
+        134,
+        136,
+        138
+      ],
+      "completion_dependencies": [
+        131,
+        133,
+        134,
+        135,
+        136,
+        138
+      ],
+      "non_gating_collaboration": [],
+      "refinement_revision": "R2 \u2014 2026-12-15",
+      "readiness": {
+        "refinement": "PASS",
+        "product_gate": "PENDING \u2014 draft CHG-ARCHITECTURE-ARTIFACTS is not approved/applied",
+        "start_dependencies": [
+          131,
+          133,
+          134,
+          136,
+          138
+        ],
+        "completion_dependencies": [
+          131,
+          133,
+          134,
+          135,
+          136,
+          138
+        ],
+        "execution": "NOT ADMITTED"
+      },
+      "adversarial_review": "R2 individual challenge resolved in proposed analysis; future acceptance remains unrun"
+    },
+    {
+      "key": "A11",
+      "number": 139,
+      "id": 7019377815,
+      "url": "https://github.com/juangcarmona/arcshape/issues/139",
+      "title": "Build the Architecture Explorer data pipeline and reader navigation",
+      "reused": false,
+      "dependencies": [
+        132,
+        134,
+        135,
+        136
+      ],
+      "start_dependencies": [
+        132,
+        134
+      ],
+      "completion_dependencies": [
+        132,
+        134,
+        135,
+        136
+      ],
+      "non_gating_collaboration": [],
+      "refinement_revision": "R2 \u2014 2026-12-15",
+      "readiness": {
+        "refinement": "PASS",
+        "product_gate": "PENDING \u2014 draft CHG-ARCHITECTURE-ARTIFACTS is not approved/applied",
+        "start_dependencies": [
+          132,
+          134
+        ],
+        "completion_dependencies": [
+          132,
+          134,
+          135,
+          136
+        ],
+        "execution": "NOT ADMITTED"
+      },
+      "adversarial_review": "R2 individual challenge resolved in proposed analysis; future acceptance remains unrun"
+    },
+    {
+      "key": "A12",
+      "number": 140,
+      "id": 7019378149,
+      "url": "https://github.com/juangcarmona/arcshape/issues/140",
+      "title": "Design the Architecture Explorer tiles, details and neon relationship interactions",
+      "reused": false,
+      "dependencies": [
+        139
+      ],
+      "start_dependencies": [
+        139
+      ],
+      "completion_dependencies": [
+        139
+      ],
+      "non_gating_collaboration": [
+        137
+      ],
+      "refinement_revision": "R2 \u2014 2026-12-15",
+      "readiness": {
+        "refinement": "PASS",
+        "product_gate": "PENDING \u2014 draft CHG-ARCHITECTURE-ARTIFACTS is not approved/applied",
+        "start_dependencies": [
+          139
+        ],
+        "completion_dependencies": [
+          139
+        ],
+        "execution": "NOT ADMITTED"
+      },
+      "adversarial_review": "R2 individual challenge resolved in proposed analysis; future acceptance remains unrun"
+    },
+    {
+      "key": "A13",
+      "number": 141,
+      "id": 7019378510,
+      "url": "https://github.com/juangcarmona/arcshape/issues/141",
+      "title": "Preserve Markdown, ADR, diagram and external documentation compatibility",
+      "reused": false,
+      "dependencies": [
+        131,
+        134,
+        135,
+        138,
+        139
+      ],
+      "start_dependencies": [
+        131,
+        134,
+        139
+      ],
+      "completion_dependencies": [
+        131,
+        134,
+        135,
+        138,
+        139
+      ],
+      "non_gating_collaboration": [],
+      "refinement_revision": "R2 \u2014 2026-12-15",
+      "readiness": {
+        "refinement": "PASS",
+        "product_gate": "PENDING \u2014 draft CHG-ARCHITECTURE-ARTIFACTS is not approved/applied",
+        "start_dependencies": [
+          131,
+          134,
+          139
+        ],
+        "completion_dependencies": [
+          131,
+          134,
+          135,
+          138,
+          139
+        ],
+        "execution": "NOT ADMITTED"
+      },
+      "adversarial_review": "R2 individual challenge resolved in proposed analysis; future acceptance remains unrun"
+    },
+    {
+      "key": "A14",
+      "number": 142,
+      "id": 7019380205,
+      "url": "https://github.com/juangcarmona/arcshape/issues/142",
+      "title": "Qualify clean installs, adopter migrations and the complete architecture workflow",
+      "reused": false,
+      "dependencies": [
+        131,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        76,
+        139,
+        140,
+        141
+      ],
+      "start_dependencies": [
+        130
+      ],
+      "completion_dependencies": [
+        131,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        76,
+        139,
+        140,
+        141
+      ],
+      "non_gating_collaboration": [],
+      "refinement_revision": "R2 \u2014 2026-12-15",
+      "readiness": {
+        "refinement": "PASS",
+        "product_gate": "PENDING \u2014 draft CHG-ARCHITECTURE-ARTIFACTS is not approved/applied",
+        "start_dependencies": [
+          130
+        ],
+        "completion_dependencies": [
+          131,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          76,
+          139,
+          140,
+          141
+        ],
+        "execution": "NOT ADMITTED"
+      },
+      "adversarial_review": "R2 individual challenge resolved in proposed analysis; future acceptance remains unrun"
+    },
+    {
+      "key": "A15",
+      "number": 143,
+      "id": 7019380553,
+      "url": "https://github.com/juangcarmona/arcshape/issues/143",
+      "title": "Publish adoption guidance and prepare a versioned rollout",
+      "reused": false,
+      "dependencies": [
+        76,
+        140,
+        141,
+        142
+      ],
+      "start_dependencies": [
+        130
+      ],
+      "completion_dependencies": [
+        76,
+        140,
+        141,
+        142
+      ],
+      "non_gating_collaboration": [],
+      "refinement_revision": "R2 \u2014 2026-12-15",
+      "readiness": {
+        "refinement": "PASS",
+        "product_gate": "PENDING \u2014 draft CHG-ARCHITECTURE-ARTIFACTS is not approved/applied",
+        "start_dependencies": [
+          130
+        ],
+        "completion_dependencies": [
+          76,
+          140,
+          141,
+          142
+        ],
+        "execution": "NOT ADMITTED"
+      },
+      "adversarial_review": "R2 individual challenge resolved in proposed analysis; future acceptance remains unrun"
+    }
+  ],
+  "refinement_revision": "R2 \u2014 2026-12-15",
+  "readiness": {
+    "refinement": "PASS",
+    "execution": "NOT ADMITTED",
+    "reason": "Product proposal remains draft; required upstream input contracts are not delivered."
+  },
+  "product_change_counts": {
+    "add": 18,
+    "modify": 12,
+    "remove": 0
+  }
+}

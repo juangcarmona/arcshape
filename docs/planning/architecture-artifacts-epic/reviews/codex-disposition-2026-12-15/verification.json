@@ -1,0 +1,22 @@
+{
+  "status": "local proposed refinement; not adopted or published",
+  "repository": {
+    "full_name": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "remote_comments_verified": 16,
+  "native_children_verified": 15,
+  "r2_bodies_verified_after_removing_local_title": 16,
+  "findings_with_individual_disposition": 58,
+  "issue_amendment_sections": 16,
+  "readiness_rows": 16,
+  "claude_decision_rows": 20,
+  "product_operations_mapped": 30,
+  "relative_links_checked": 7,
+  "remote_writes": 0,
+  "feature_tests_run": false,
+  "performance_qualified": false,
+  "browsers_qualified": false,
+  "human_study_run": false,
+  "source_report_sha256": "ac50b4225b21cb9dfe668f46734108ac9f8a996f2f354cda614814cd9d4ce59c"
+}

@@ -1,0 +1,30 @@
+{
+  "qualifiedPublicProvider": "@prodshape/cli0.26.0",
+  "candidateRevision": "6dcac6f90cad07f287e884958bd75d4360d08ac8",
+  "qualification": "Actual focused root probes, not complete supported-provider qualification; filesystem test POSIX only.",
+  "observations": {
+    "permission": [
+      {
+        "case": "outside-config-symlink",
+        "permission": true
+      },
+      {
+        "case": "fifo",
+        "code": "ETIMEDOUT",
+        "signal": "SIGKILL",
+        "timedOut": true
+      }
+    ],
+    "envelope": [
+      {
+        "budget": 4537,
+        "availability": "available",
+        "cause": null,
+        "selectedContentBytes": 3891,
+        "rawProcessStdoutBytes": 4437,
+        "totalReturnedEnvelopeBytes": 8966,
+        "rawStdoutContainsFullSelectedBody": true
+      }
+    ]
+  }
+}

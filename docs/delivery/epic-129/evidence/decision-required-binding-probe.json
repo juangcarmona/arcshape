@@ -1,0 +1,50 @@
+{
+  "revision": "470421964ae4b61d03350093190a7eae4b27903d",
+  "diagnostics": [],
+  "binding": {
+    "provider": "productshape",
+    "id": "CAP-RESERVATIONS"
+  },
+  "edges": [],
+  "queryExit": 0,
+  "queryProvider": {
+    "available": false,
+    "unresolvedCount": 0,
+    "unresolved": [],
+    "omitted": 0
+  },
+  "queryCoverage": {
+    "reviewComplete": true,
+    "unknownApplicability": [],
+    "unknownApplicabilityCount": 0,
+    "unknownApplicabilityOmitted": 0,
+    "unclassifiedSources": [],
+    "unclassifiedSourcesCount": 0,
+    "unclassifiedSourcesOmitted": 0,
+    "filteredRequired": [],
+    "filteredRequiredCount": 0,
+    "filteredRequiredOmitted": 0,
+    "acknowledgements": [],
+    "excludedNonCurrent": 0,
+    "omittedEdges": 0
+  },
+  "queryItems": [
+    {
+      "id": "arcshape:CTX-product",
+      "type": "context-definition",
+      "title": "Product capability",
+      "summary": "Reviewed external capability",
+      "section": "01",
+      "status": "current",
+      "source": "docs/architecture/01-introduction/context.md",
+      "tags": [],
+      "relations": {},
+      "body": "\nArchitecture allocation only.\n",
+      "evidence": [],
+      "evidenceCount": 0,
+      "evidenceOmitted": 0
+    }
+  ],
+  "queryEdges": [],
+  "errors": ""
+}

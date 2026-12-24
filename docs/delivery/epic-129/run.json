@@ -1,0 +1,1315 @@
+{
+  "repository": {
+    "full_name": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "epic": 129,
+  "authorized_scope": "Owner requested complete native OpenSpec cycles for all fifteen issues; Luna implementations, Sol PR review, Terra intermediate as needed",
+  "owner_scope_acceptance": "All R3 recommendations accepted except Safari/WebKit; Chromium/Firefox required; actual human comprehension is a stable-release gate",
+  "product": {
+    "id": "CHG-ARCHITECTURE-ARTIFACTS",
+    "state": "owner-approved, natively applied, accepted via merged PR144",
+    "model_artifacts": 55,
+    "apply_commit": "c4b598f9abbfda0a0686a758e1b9136b74feb67f",
+    "pr": 144,
+    "head": "0421cbaa7e568e917a73a108279e79992d7bab8d",
+    "merged": true,
+    "commit_message_repair": "Reworded own three commits to include Refs #129; tree identical to reviewed5c9b460; force-with-lease old exacthead, no other branches rewritten",
+    "merge_commit": "c987797b1973194f4fce3f5abd6668d7e636e7a8"
+  },
+  "validation": {
+    "existing_code_verify": "GITHUB_ACTIONS=true npm run verify passed204tests, formatting/lint/typecheck/build",
+    "product": "55artifacts0errors0warnings",
+    "current_citations": "26documents193current0stale0diagnostics after Sol-reviewed97pin refresh",
+    "remote_ci": "PR144 exact0421 allrequiredandadditionalchecks passed,mergedc987. PR150 e903 Windows22/24,Ubuntu22/24,macOS22passed;macOS24capacitycancelled,pendingretry. PR149newmetadata79ad pendingrefresh. Featureisolationretained.",
+    "browser_preparation": "Chromium/Firefox actual publication/Explorer journeys exercised; source-level keyboard repair approved. Full performance/platform/human qualification remains pending. Safari excluded.",
+    "combined_candidate": "Runtimef924 complete standardpipeline510tests50files/schema/format/lint/types/buildPASS, pluscombinedpub/installedpack10PASS and82graph/history/query/racePASS. Doc-only79a52 preparedpush; native20/20default,57docs554currentpins,0diag.13611/11fiveADDEDreqssyncedarchived. No issueclosure/mainmerge/release."
+  },
+  "agents": {
+    "luna_a01_contract": {
+      "model_requested": "gpt-6-luna",
+      "worktree": "/home/juan/.codex/worktrees/arcshape-130/arcshape",
+      "issue": 130,
+      "state": "Sol APPROVED registry/schemas/public APIs at5b960285; native-only polish integrated48dc64a and synced/archived3aa7480. Code source admission accepted; actual AC/issue closure audit pending.",
+      "implementation_commit": "859e07f42aa31c65aeaed2243fcfd6dcddcfac75",
+      "integration_worktree": "/home/juan/.codex/worktrees/arcshape-130-integration/arcshape",
+      "integration_head": "4dbc0ca9ea3b07363bb62229399eec31b677b083",
+      "implementation_followup": "1c2c57a1724eadf552645d5771b0311c75abce92"
+    },
+    "luna_citation_refresh": {
+      "model_requested": "gpt-6-luna",
+      "worktree": "/home/juan/.codex/worktrees/arcshape-129-citations/arcshape",
+      "state": "Parser57Solapproved;fullresolver/CLIinprogress in134-resolver, base388+reviewedparserd334.",
+      "next_slice": {
+        "issue": 134,
+        "worktree": "/home/juan/.codex/worktrees/arcshape-134/arcshape",
+        "state": "Digest pure-byte helper Sol-approved; exact four implemented requirements synced and change archived; full citation resolver pending graph.",
+        "planning_commit": "b3d5f36ac6b16afc24f8a512e719e724e4f74d30",
+        "implementation_commit": "535ae41e31922435bf3b2fe85dd4eb02b8f8e7bf",
+        "sync_archive_commit": "fd2df86f994666396f0aa0763f751927e8506015",
+        "integration_worktree": "/home/juan/.codex/worktrees/arcshape-134-integration/arcshape",
+        "integration_head": "e72adce"
+      }
+    },
+    "sol_review": {
+      "model_requested": "gpt-6.1-sol",
+      "state": "approved phase0 and citation refresh; two nonblocking wording observations"
+    },
+    "terra_ci_diagnosis": {
+      "model_requested": "gpt-6.1-terra",
+      "state": "read-only diagnosis of remote security/SAST/license failures"
+    },
+    "luna_security_gates": {
+      "model_requested": "gpt-6-luna",
+      "worktree": "/home/juan/.codex/worktrees/arcshape-129-security/arcshape",
+      "state": "fixing Sol P2 Windows diagnostic masking after implementationcommit"
+    },
+    "sol_digest_plan_review": {
+      "model_requested": "gpt-6.1-sol",
+      "state": "APPROVED bounded plan; nine public vector matches; add missing marker vector"
+    },
+    "luna_a02_templates": {
+      "model_requested": "gpt-6-luna",
+      "issue": 131,
+      "worktree": "/home/juan/.codex/worktrees/arcshape-131/arcshape",
+      "state": "Source3ff8fc7Solapproved; integration948archivedPR148. Newf5fixture25artifacts19kinds44authorededges75links preservesoriginal23metadata,Solapproved; root17e23port+5c17archiveandREADMEhonestycorrection. 0realhumanresults.",
+      "planning_commit": "65a7a620d23626bd3dfde5d9a0a4871ea63603ab",
+      "planning_followup": "62dcaf794fcb861ac4f2ea37472756089ed3d318"
+    },
+    "luna_a14_perf_seed": {
+      "model_requested": "gpt-6-luna",
+      "issue": 142,
+      "worktree": "/home/juan/.codex/worktrees/arcshape-142/arcshape",
+      "state": "Fulle85producerSolapproved; nativeearlyseedarchived3458a2b, finalqualification0/3unchecked. Integration258rewrittentreeidenticalf596,PR150. ActualWindowscleanupfailurefixeda000360Solapproved andportede903,actualWindowsrerunpending.",
+      "planning_commit": "83e52c743e1a005969b4cfc5b76e6d9175c5d24f",
+      "implementation_commit": "e3be3316075ec649ce0921f9982775b18c05ce48"
+    },
+    "luna_a03_graph": {
+      "model_requested": "gpt-6-luna",
+      "issue": 132,
+      "worktree": "/home/juan/.codex/worktrees/arcshape-132/arcshape",
+      "state": "855core admitted; candidateintegrated. Citationscachemetadata/performancepending.",
+      "planning_head": "6c9c38c",
+      "implementation_commit": "337f2832a240261405df00ede304408c44e39098"
+    },
+    "terra_a06_provider_analysis": {
+      "model_requested": "gpt-6.1-terra",
+      "state": "Read-only exact0.26.0 public inspect/context/citations probes with nondefault root and full fixture inventory unchanged. Stale-only exit0 confirmed; actual report analysis preserved in a06-provider-analysis.md. Full provider qualification not run."
+    }
+  },
+  "next": "Continueall15implementationsinprecedenceusingactualsourceadmissions;combineonlyreviewedslicesinisolatedcandidate;preserveexistingCIandfinalqualification/realhumanreleasegates",
+  "human_study": "not run; never fabricate human results",
+  "original_dirty_checkout_preserved": "/srv/repos/juangcarmona/arcshape",
+  "r3_published": {
+    "epic_and_children": 16,
+    "native_children": 15,
+    "future_unrun_assertions": 115
+  },
+  "baseline_security": {
+    "verified_preexisting_on_main": "00937e2b7a1417c7c0140da48358bc6c1da50aa6",
+    "sast": "js/file-system-race7.7 atomic-output.mjs captureRegularFileBinding lstat324/open343; createPublicationRecoveryRecord lstat601/open682",
+    "dependencies": "cross-spawn7.0.6/dompu\u00adrify3.4.17/ws8.22.0 affected; registry candidates7.1.2/3.5.1/8.23.2",
+    "license": "two exact font exception versions5.3.0 mismatch consumer5.3.1; no global allowance",
+    "planned_integration": "focused repair PR to main before productPR144; Luna implementation then Sol review and actualCI",
+    "baseline_evidence": [
+      "https://github.com/juangcarmona/arcshape/actions/runs/49415745539/job/152102684747",
+      "https://github.com/juangcarmona/arcshape/actions/runs/49413772151/job/152095797810",
+      "https://github.com/juangcarmona/arcshape/actions/runs/49413772151/job/152095797273"
+    ]
+  },
+  "root_scaffold_cleanup": "Empty root foundation scaffold removed after Luna created the actual change in isolated worktree; no authored files removed",
+  "security_integration_worktree": "/home/juan/.codex/worktrees/arcshape-security-integration/arcshape",
+  "acceptance_evidence": "docs/delivery/epic-129/acceptance-evidence.json",
+  "security_repair": {
+    "implementation_commit": "b21bf386e5e47ba831122275f29c0cd3d9031a6d",
+    "integration_head": "f34d92620d64293b771a16b829a0386d20581566",
+    "pr": 145,
+    "url": "https://github.com/juangcarmona/arcshape/pull/145",
+    "state": "MERGED PR145 after all final-head hosted checks passed, including six platform/Node matrix rows, Security/CodeQL/Assurance/portal.",
+    "baseline": "00937e2b7a1417c7c0140da48358bc6c1da50aa6",
+    "integration_pin_review": "Only3newrepairdocs FR-CLI-COMMANDS pins aligned to publicmain digest8ef95c; baselinecontractexplicitlysafeguardsauthoredoutput",
+    "local_evidence": [
+      "Luna208tests+build",
+      "rootliveaudithighcriticalgatepass",
+      "packedconsumerSBOM248componentsand5.3.1OFLexactexceptionsLuna",
+      "integration196currentcitations0diagnostics",
+      "OpenSpec10/10pass4oldwarnings",
+      "Sol19native/SARIFtests+5auditfixturetestspass",
+      "Final archive only moves four unchanged files; nativeall9/9; current193pins0diagnostics"
+    ],
+    "hosted_evidence_pending": [],
+    "review_issue": "Windows cleanup diagnostic masking fixed; Sol approved actual followup4b8261f",
+    "followup_commit": "fc1de1d6edd64d6a7874bf1427022982de6c0b45",
+    "hosted_sarif": {
+      "source_head": "5d0d9ad881da255f97ae3096182e846bc3843051",
+      "run": 49632910382,
+      "job": 152858594313,
+      "artifact": 16922044676,
+      "findings": 0,
+      "archive_sha256": "d3c81c385c52c141f349f41d7526335134a7a70311e721c7788828893215ddef",
+      "sarif_sha256": "1164a1babbba7c10b0c5e7743956e9366da95526525a4dd309a277c2baca6527",
+      "old_gate_failure": "soleexpired2026-11-26exceptionandstaleexception; exactexceptionremoved,no thresholdchange"
+    },
+    "merged": true,
+    "merge_commit": "b30a740dfc6f41f32102472a36fda77edfed1f02"
+  },
+  "admissions": [
+    {
+      "slice": "A01-VOCABULARY-UNIT-NAMESPACE",
+      "revision": "859e07f42aa31c65aeaed2243fcfd6dcddcfac75",
+      "reviewer_model": "gpt-6.1-sol",
+      "state": "admittedonlywholefileunit,requiredmetadatavocabulary,exact19kindnames,namespacepolicy",
+      "consumer": "A05-DIGEST-CONTRACT purebytehelper",
+      "excluded": "conformancehelpers/schemas/all#130acceptance notadmitted"
+    },
+    {
+      "slice": "A05-DIGEST-CONTRACT",
+      "revision": "535ae41e31922435bf3b2fe85dd4eb02b8f8e7bf",
+      "reviewer_model": "gpt-6.1-sol",
+      "state": "admitted pure helper;14tests,10publicvectors,65536independenttwo-byteprobes, actualpackedaliasandlegacyresolution; rootcompletepackage-smoke15pass using existingCIbrowserflags",
+      "excluded": "No full A05 resolver, CLI citation commands, invalid UTF8currenttarget policy implementation or issue closure"
+    },
+    {
+      "slice": "A01-REGISTRY-SCHEMAS-CONFORMANCE",
+      "revision": "5b960285e0e4c7e61f1cdf2700efbe48714e2ebc",
+      "reviewer_model": "gpt-6.1-sol",
+      "state": "APPROVED after inherited registry lookup fix; independent negative type/location/config/legacy/export probes and18focusedtests passed. Downstream#131/#132/#142 admitted.",
+      "excluded": "Native sync/archive/hosted qualification and acceptance closure separate."
+    },
+    {
+      "slice": "A14-DEFAULT-SEED-DIAGNOSTIC",
+      "revision": "e3be3316075ec649ce0921f9982775b18c05ce48",
+      "reviewer_model": "gpt-6.1-sol",
+      "state": "Defaultseedonly independentcounts/query/inventoryreadbackapproved forprovisionalgraphdiagnostic; notbindingqualification.",
+      "excluded": "Customlongseedbyteboundsbug,actualselectedsourceevidenceworkload,finalmeasurement/humanqual remainpending."
+    },
+    {
+      "slice": "A04-EVIDENCE-SUPPORT",
+      "revision": "95652c0261841c090cdb67564a1118e475a0261d",
+      "reviewer_model": "gpt-6.1-sol",
+      "state": "APPROVEDcanonicaloptionalmetadata/rawbytehashAPI/packedaliases;21focusedtests+256independentbinaryviewprobes,ProductShapeabsent.",
+      "excluded": "ActualevidencefileI/O,querycommands,symlink/raceprotection/performanceunimplemented."
+    },
+    {
+      "slice": "A02-GRANULAR-TEMPLATES-FCORE",
+      "revision": "3ff8fc7ffb2ab531b5c553f5b7e0ee2bd00f9050",
+      "reviewer_model": "gpt-6.1-sol",
+      "state": "APPROVEDactual2021byteREADME+catalog,all59links,prototypeguards,completeworkedretrynarrative; eightfocusedtests.",
+      "excluded": "FPRODUCTexecutableprovider135pendingnongating;finalbudgetqualification76/142separate;derivedmanifestexamplesnotexhaustivegraphoracle."
+    },
+    {
+      "slice": "A14-PERF-SEED",
+      "revision": "e85c8a3c4ffcd9d32e461cf827a42e4c963d2cb0",
+      "reviewer_model": "gpt-6.1-sol",
+      "state": "APPROVEDentireearlyproducerafter128charS/Lindependentinventory/query/byte/evidencereadback;24focusedtests;rootcorrectenvactualpackedconsumerpassed.",
+      "excluded": "Noactualbindingtiming/platform/provider/browser/humanqualification. Nativefinalqualificationobligationsremainpendingandarebeingseparatedintodurablechange."
+    },
+    {
+      "slice": "A03-GRAPH-INVENTORY-OVERLAY-LIFECYCLE",
+      "revision": "855fc7313745b2342f496fb2cb5dd782fb27708c",
+      "reviewer_model": "gpt-6.1-sol",
+      "state": "APPROVED bounded APIs, 40focused independent tests. Integration388 combinesaliases;282runtimechecks plus actualpacked probe andbuild passed. Root25node44authored41derived FCORE repeat/reverse/move/delete oraclepassed.",
+      "excluded": "No citationcachemetadata/S-Lperformancequalification/full132closure."
+    },
+    {
+      "slice": "A05-PURE-NATIVE-CITATION-PARSER",
+      "revision": "57b17646644c89f868f4106a567b2f28c778ce33",
+      "reviewer_model": "gpt-6.1-sol",
+      "state": "APPROVED pureparser after sourceinstrumentation,actualMarked\u2192parse5comments;37focusedtests and10independentpreviousdefect/noninterferenceprobes.",
+      "excluded": "No fullresolver/CLI/report/nativealiasadmission."
+    },
+    {
+      "slice": "A01-EXPLICIT-SECTION-PROFILE",
+      "revision": "51855db4dac65d46d5ed6eef10b09364f146ab5d",
+      "reviewer_model": "gpt-6.1-sol",
+      "state": "APPROVED carrier+sectionCoverageFor;24focused/packedtests,25adversarialcases/schema/native254pins35docs. Native requirement synced preserving5oldreqs+Purpose;5archivepayloadsunchanged e3d608.",
+      "excluded": "Reader/validatorintegration pending."
+    },
+    {
+      "slice": "A03-SHARED-SNAPSHOT-EVIDENCE-HELPERS",
+      "revision": "0b7b286cb7fc5d9a287858fc31cc1c07e8942767",
+      "reviewer_model": "gpt-6.1-sol",
+      "state": "APPROVED cachedscope outsidecanonicalgraph/cache, verifyArchitectureGraphSnapshot graphprovenancebound, readRepositoryEvidence;25focusedgraph/FIFOtests and root/config/contract/consumerroot/exclusionprobes.",
+      "excluded": "No querycommandadmission. Consumers still integrate exactproducerdiff."
+    }
+  ],
+  "updated_at": "2026-12-16T02:10:51.362757+00:00",
+  "core_integration": {
+    "worktree": "/home/juan/.codex/worktrees/arcshape-130-integration/arcshape",
+    "head": "4dbc0ca9ea3b07363bb62229399eec31b677b083",
+    "scope": "A01 contract + approved early A05 pure digest + reviewed product/security integration",
+    "verification": "Fullverify239tests36files/build passed at476166d. Subsequent metadata-only duplicate exports repair4dbc0ca formatpassed and actualpackedallaliases/conformance/schema/digest/legacy probes passed. Native11/11, current207citations28docs0diagnostics.",
+    "integration_defect": "Git auto-merge created two exports keys; root normalized to union preserving all admittedaliases, notified downstream132/142. No feature behavior redesign.",
+    "packed_probe": {
+      "source_head": "4dbc0ca9ea3b07363bb62229399eec31b677b083",
+      "tarball": "/home/juan/.cache/lighthouse/tmp/arcshape-public-api-0zc9xexz/pack/arcshape-cli-0.4.0.tgz",
+      "integrity": "sha512-qMlZideaQMoPqQA/NqtVIGllWq6n3gjiSgP0TS895YxmXz1Ys+cu56qlu40xdCYS/RJrdf0qzhP05Sk4qlJWjg==",
+      "result": "19kinds, realvalidartifact/configrejection/unsupportedrelation/digest, bothJSONschemas, oldpackage/validate imports, noProductShapepackage allpassed"
+    },
+    "pr": 147,
+    "merged": false,
+    "url": "https://github.com/juangcarmona/arcshape/pull/147",
+    "state": "DraftcreatedafterindividuallySoladmittedsourceandactualpackedexportsintegrationprobe;hostedcheckspending;merge144first."
+  },
+  "bounded_context": {
+    "worktree": "/home/juan/.codex/worktrees/arcshape-133-query/arcshape",
+    "state": "Luna resumed fullqueries; earlyhelper0b7Soladmitted25focused; nofullqueryadmissionyet."
+  },
+  "citation_verifier": {
+    "worktree": "/home/juan/.codex/worktrees/arcshape-134-verifier/arcshape",
+    "planning_commit": "58758ee9bf6170d1bd502e8fa383f22fbe4ccd98",
+    "state": "Luna134resolvermodule+CLI/tests/packedqualificationinprogress in134-resolver; parser57admittedandnowinaggregate. Actualsixstatesreport notyetSoladmitted."
+  },
+  "template_integration": {
+    "worktree": "/home/juan/.codex/worktrees/arcshape-131-integration/arcshape",
+    "head": "948aaf2090f6ff7b87c4777f913a159dc69e2970",
+    "state": "DraftPR148published948aaf;247tests/219currentpins;native7addedrequirements+5unchangedarchivedpayloads;52templatefilesinpack;CIpending.",
+    "pr": 148,
+    "merged": false,
+    "url": "https://github.com/juangcarmona/arcshape/pull/148"
+  },
+  "evidence_support_integration": {
+    "worktree": "/home/juan/.codex/worktrees/arcshape-133-integration/arcshape",
+    "head": "9d254d2e15d2d25d2b8da68968e98b4ac7d4b52d",
+    "pr": 149,
+    "url": "https://github.com/juangcarmona/arcshape/pull/149",
+    "state": "Draft, exact956sourceport3d9e5cd excludingonlyparenttaskshunk, source/tests/lock/docsbyteequal. ReusedLuna242tests/Sol21focused+256probes, schema--checkactualintegrationpass,3/3boundednativetasks,2reqssyncedpreserve3previous/Purpose,earlyarchivepayloadsbyteidentical,210currentpins. Hostedpending; noFSchecks/querycommands."
+  },
+  "release_isolation": {
+    "record": "docs/delivery/epic-129/release-isolation.md",
+    "state": "ExistingR3requiresisolationbeforeincompletepublicsurfacesjoinreleaseline;currentpublisherhasnooperationalprereleasechannel,pre.jsonfreezeandmanualrecoveryexplicitstable. FeaturePR147/148/149bodiesupdatedtoremainisolateduntil142qualification+143eligibilityinclreal6readerQ2gate. Docs-only144canmergeafterCI;145baselinealreadymerged.",
+    "candidate_worktree": "/home/juan/.codex/worktrees/arcshape-129-candidate/arcshape",
+    "candidate_branch": "feat/129-architecture-artifacts-candidate",
+    "candidate_head": "25840b118f301ffcb17889be6b5550f89ac3769c",
+    "candidate_scope": "Reviewedfoundation/templates/evidencesupport+approvedA14seed+finalqualificationhandoff. Actual254tests38filespluscombinedformat/lint/types/build/native/current231pinsPASS. Finalqualification0/3pending.",
+    "merged": false,
+    "published": false
+  },
+  "performance_seed_integration": {
+    "head": "25840b118f301ffcb17889be6b5550f89ac3769c",
+    "worktree": "/home/juan/.codex/worktrees/arcshape-142-integration/arcshape",
+    "pr": 150,
+    "url": "https://github.com/juangcarmona/arcshape/pull/150",
+    "state": "Draft, generator/testbyte-identicaltoSole85source;earlynative5/5archived,finalqualificationdurable0/3pending. Featurebranchisolationholds."
+  },
+  "validation_policy_analysis": "docs/delivery/epic-129/a07-validation-policy-analysis.md (preparatory exact matrix/JSON migration; producer review/admission pending)",
+  "candidate": {
+    "worktree": "/home/juan/.codex/worktrees/arcshape-129-candidate/arcshape",
+    "head": "f91b688488c5492ac10578bed7fcb69df92cef90",
+    "pr": 151,
+    "url": "https://github.com/juangcarmona/arcshape/pull/151",
+    "state": "Draftisolatedcandidatepushed;331tests42files/schema/format/lint/types/build passed onexacttree209690cb; native15/15 with4existingwarnings;43docs330currentpins0diag; fullcommitlintpass. Finaldoc/reproduceronlyprogresscommitf91. HostedaggregateCIpending;no mainfeaturemerge/stablepublication."
+  },
+  "metadata_repair": {
+    "old_evidence_commit": "3d9e5cd382f01ea3a54d9ec1efddbd63858cf0c1",
+    "new_evidence_commit": "3d9a7849f407971455fe07bc3247535f53daf377",
+    "scope": "Wrap own >100charcommitbody only; preservedexacttrees/authors/dates/mergeparents bymappedrewrite. Force-with-lease oldpublishedheadson149and150; allrangecommitlintpass.",
+    "map": {
+      "3d9e5cd382f01ea3a54d9ec1efddbd63858cf0c1": "3d9a7849f407971455fe07bc3247535f53daf377",
+      "9d254d2e15d2d25d2b8da68968e98b4ac7d4b52d": "79ad2554ae2e50d3d2233380deb7e94aa3570b27",
+      "e9e086349eae1d3fa06c0cf38b7ee798e9127cdf": "e9e086349eae1d3fa06c0cf38b7ee798e9127cdf",
+      "78a9f2fe605b7450adb2921c3c4367a65c8ffd8c": "78a9f2fe605b7450adb2921c3c4367a65c8ffd8c",
+      "505b5845cf083eaa47e7b3efb50551ef05be45bd": "505b5845cf083eaa47e7b3efb50551ef05be45bd",
+      "cf0ce9b384e2bc507f7a210b4f0716071d5043ec": "cf0ce9b384e2bc507f7a210b4f0716071d5043ec",
+      "948aaf2090f6ff7b87c4777f913a159dc69e2970": "948aaf2090f6ff7b87c4777f913a159dc69e2970",
+      "fdb761c1c824c7a71e45fb7cdb5d4aa576091141": "7e4e0297ca10d7695ff8f047779caa316e82b42b",
+      "8b61afeccfe93607ad5655556b8910bddbb06ecf": "3fbc1cb91c6364cda120df88ab5e159b95a158d2",
+      "25840b118f301ffcb17889be6b5550f89ac3769c": "f596a16db8c6dc714d21dd35eaf90e58aa4f5df0"
+    }
+  },
+  "provider_plan": {
+    "head": "b337c05f96b653531e836f003a17d400526bfa6a",
+    "state": "SolAPPROVED9requirements12tasks,allunchecked;303pins35docs. Runtimepending134statecontract."
+  },
+  "evidence_support_pr": {
+    "number": 149,
+    "head": "79ad2554ae2e50d3d2233380deb7e94aa3570b27"
+  },
+  "performance_seed_pr": {
+    "number": 150,
+    "head": "e903a6ecf911d028128e5a96b817c41d4907613d"
+  },
+  "validation_plan": {
+    "head": "2923bf38c9de1335e943f5f4abd9de4f898f329f",
+    "state": "SolAPPROVED exactnative/productcitationcompat/strictoutcometable and explicitpendingproducer;11tasksunchecked,252pins35docs. Profileproducer nowadmitted518, runtime134pending."
+  },
+  "publication_interface_analysis": {
+    "path": "docs/delivery/epic-129/a11-a12-publication-interface-analysis.md",
+    "evidence": "evidence/explorer-resource-feasibility.json",
+    "state": "Preparatoryonly;actualminimalChromium156/Firefox157file/staticnonroot8casespass. No actualExplorerUI/publicationqualification."
+  },
+  "graph_optimization": {
+    "worktree": "/home/juan/.codex/worktrees/arcshape-132-performance/arcshape",
+    "design_head": "cd3d94d240e6b8a348577559e1f88b777e0e247c",
+    "state": "2d6boundedruntimeSolAPPROVED25focused/FCOREbyteequalvs855 plusroles/aliases/cycles/exclusions/adversarialdiscoveryconcurrencypeak32/barrierproof. Sourceintegrated; noSLOqualification. NextsmallnoCRraw/normhashcoalescingLunainprogress132-lineage; parentcoalescingnotimplemented."
+  },
+  "publication_plan": {
+    "worktree": "/home/juan/.codex/worktrees/arcshape-139/arcshape",
+    "head": "67877fe0ecf86126ca4fd1860d5dc0be3b091669",
+    "state": "SolAPPROVEDplanning67877, strict305pins39docs,14tasksunchecked; actual134reportinputpending."
+  },
+  "explorer_plan": {
+    "worktree": "/home/juan/.codex/worktrees/arcshape-140/arcshape",
+    "head": "2741b9d2810c87e1171a0cfe6044b6191f129e3a",
+    "state": "SolAPPROVEDplanning2741, strict361pins43docs,16tasksunchecked; actual139datasetpending; no UI/humanqualified."
+  },
+  "candidate_metadata_repair": {
+    "oldHead": "e15b2bfbc4947df10ce38abc78ec729e1b1cfdbf",
+    "newHead": "7948a2abe49d54ae8d3e369f4bfe36eece01d83b",
+    "tree": "209690cb77d5d3b7d95facb232ed59c605e39fd3",
+    "bodyRepairs": {
+      "da4a5a6af566a3631c0bf1b4815fa4475dfc8124": "5d653f9c38a88a5424ca5e38b98e8c2092bdfefd",
+      "0b7b286cb7fc5d9a287858fc31cc1c07e8942767": "d8ff4e575761193327bfaab0a3645dde41149935",
+      "2d6c08318d0b92c32d871269a839232419bde867": "ae1ded16e1d0cc996427629a9ddef06a68b52aad"
+    },
+    "allChanged": {
+      "da4a5a6af566a3631c0bf1b4815fa4475dfc8124": "5d653f9c38a88a5424ca5e38b98e8c2092bdfefd",
+      "0b7b286cb7fc5d9a287858fc31cc1c07e8942767": "d8ff4e575761193327bfaab0a3645dde41149935",
+      "5c4c0ce0974b11fce0c2336a53e26f21e29bd83e": "c63f6d072e0f712c32fdcefb79a44f2b1305d9da",
+      "2d6c08318d0b92c32d871269a839232419bde867": "ae1ded16e1d0cc996427629a9ddef06a68b52aad",
+      "6d908420d58ef726f3fe451e79704c169eb03193": "372765a914aa80e4358471ad08bda9f3c8543e4c",
+      "e15b2bfbc4947df10ce38abc78ec729e1b1cfdbf": "7948a2abe49d54ae8d3e369f4bfe36eece01d83b"
+    }
+  },
+  "graph_cost_analysis": {
+    "report": "a03-lineage-cost-analysis.md",
+    "evidence": "evidence/graph-cost-diagnostics.json",
+    "state": "Terraread-onlyLscope7.61s,402376lstat+178159realpath. Candidate6d actualgraphsourcebb4a19..., ownfixtures,noproductionedits. Notqualifiedlatency."
+  },
+  "latest_checkpoint": {
+    "at": "2026-12-16T04:05:22Z",
+    "candidate_head": "f0e92d041ee657344535344452170e022f207adf",
+    "remote_head": "f0e92d041ee657344535344452170e022f207adf",
+    "state": "Runtimef924 complete standardpipeline510tests50files/schema/format/lint/types/buildPASS, pluscombinedpub/installedpack10PASS and82graph/history/query/racePASS. Doc-only79a52 preparedpush; native20/20default,57docs554currentpins,0diag.13611/11fiveADDEDreqssyncedarchived. No issueclosure/mainmerge/release.",
+    "reviews": {
+      "135": "b669 safe permission read and 9d97 successful complete-context envelope source approved; failure diagnostic itself can exceed requested limit, further repair pending",
+      "136": "0228sourceAPPROVED/APIADMITTED; actualmutation2calls retryonce SOURCE_CHANGED,5focusedPASS. Integratedparser049, dirtyGitfivecaseproofSolaccepted;native11/11syncedarchivedf924. BroaderissueAC/platformpending.",
+      "137": "9ba full deliveredruntimeSolAPPROVED, root470 integrated44tests3filesPASS92.20sec; fullAC/platform/perfqualificationpending.",
+      "139": "fb8 sourceAPPROVED closesassetfingerprintP2; root3d7+a9dedupintegratedpreserving132externalstubs, actual10publication/packedPASS incl8browsercells+assetmutation. Fullconsumerpolicy/S-Laccountingpending.",
+      "140": "keyboard bc2, protocol pin 0ef, finite 5MiB package cap a1aad all source approved; complete integrated/hosted qualification pending",
+      "132-startup": "f690 native generated project-validator plan Sol approved; no implementation yet",
+      "132-relationships": "fbca sourceAPPROVED delivered3.4\u20133.6. Source5baf/fidelityfa111 integrated, actual82graph/history/query/racePASS.",
+      "135-helper": "247 Solapprovedtesthelper portedc12. HostedCodeQLconfirmationpending.",
+      "135-platform": "90c admitted36/36Linux, testapplicabilitya7Solapproved2independent+31Luna. Full510aggregatepasses; hostedfreshpending.",
+      "135-context": "493b5df native3.5\u20133.7refinement Solapproved+canonicalnamespaceclarification; runtimewaiting132fidelityfix.",
+      "136-invariance": "Root actual dirtyGit143entry/fivecaseprobe zerochanges, evidence persisted; Solreviewpending. Task3.3notyetmarked.",
+      "136-evidence": "f0 descriptor-bound proofhelperrepair nowactualhostedCodeQLPASS49715053275; rootfivecases143entriesPASS. Original79a failure retained."
+    },
+    "stable_eligible": false,
+    "human_study": "not run; six real readers required by accepted policy; Safari excluded",
+    "native_current": {
+      "revision": "f924cad4215c75c3e44cae493f325a8b256832e4",
+      "default": "20/20pass",
+      "strict": "not rerun afterarchive; unchangedlegacyfourwarningspreviouslyonlystrictfailure",
+      "pins": "57docs554current0diag actualopenspecprovider"
+    },
+    "package_inventory": {
+      "runtime_revision": "f924cad4215c75c3e44cae493f325a8b256832e4",
+      "unpacked_bytes": 4652473,
+      "compressed_bytes": 1036560,
+      "files": 401,
+      "sha1": "07e90a22f1175445384def1841ec327f4874847f"
+    },
+    "hosted_runs": {
+      "CI": 49715053196,
+      "CodeQL": 49715053275,
+      "Security": 49715053293,
+      "portal": 49715053294,
+      "Assurance": 49715053267
+    },
+    "relationship_completeness": {
+      "plan": "c5f765eb1465cfc50cf0d5652516c4f704c54588",
+      "worktree": "/home/juan/.codex/worktrees/arcshape-132-relationship-projection/arcshape",
+      "state": "80aeb compiler/projectiontests36PASS plusactual5pub/8browsercellsSolPASS; CHANGES querydedup dropsdistinctendpointprovenance, Luna fixing."
+    },
+    "hosted_current": {
+      "revision": "f0e92d041ee657344535344452170e022f207adf",
+      "passed": [
+        "CodeQL",
+        "Security",
+        "portal"
+      ],
+      "pending": [
+        "6platform/Nodequalityjobs",
+        "Assurance"
+      ],
+      "source_qualification": "Runtimef924510testsPASS; f0evidence-onlydescriptorreadrepair. ActualnewCodeQLconfirmsfindingclosed; fullhostedmatrixpending."
+    },
+    "prepared_platform_worktree": {
+      "path": "/home/juan/.codex/worktrees/arcshape-129-platform-followup/arcshape",
+      "head": "90c5843615233c2a55935590237bf61e4696d601",
+      "handoff": "/tmp/root-129-platform-followup.md",
+      "state": "90c SolAPPROVED canonicalbinidentity+boundedreaderfixture,36/36Linux actual, portsd2/ac8. Hostedmac/Winpending."
+    }
+  },
+  "checkpoint_history": [
+    {
+      "captured_at": "2026-12-15T23:12:59.847182+00:00",
+      "checkpoint": {
+        "candidate": {
+          "revision": "f9a5cff317e43de60a34740d031a0315bf5f00dd",
+          "pr": 151,
+          "verified_runtime_revision": "081b712c1f2aabde0839c0c6e3dc591904a106fe",
+          "verified_runtime_tree": "5b9401c8d46a475ac364908fd47df9d8d76ba9b6",
+          "local_full_tests": 335,
+          "local_test_files": 42,
+          "current_documents": 43,
+          "current_pins": 330,
+          "actual_reader_browser_journey": "2/2passed"
+        },
+        "new_admissions": {
+          "no_cr_digest_reuse": "e31ec2f16c04407b53810027d5025aabbe81a102",
+          "linear_root_security_repair": "01f13f53675899b58126ea48c4f59010e097eba7"
+        },
+        "hosted_known_failures_at_previous_f91": [
+          "CodeQL root regex and malformed test fixture, repaired source now pushed; hosted confirmation pending",
+          "Assurance translated custom docs root loses README; Luna investigation active"
+        ],
+        "unadmitted_sources": {
+          "queries": "7fa4e766944795ef4aae7205f8bcaef7da66d483; Sol requires pagination/completeness, flatlegacycoverage, postcompactiontotalbudget, rootIDcursorbinding, boundedinvocationerrors",
+          "citations": "b9c60a41af7609739b47cf35d91ad63d14dbdc5f full354tests46files; previoussixactualfindingsfixed, Sol re-reviewactive"
+        },
+        "native_upgrade_plan": {
+          "revision": "eab01c92a614dea15311a29401043003258bbd59",
+          "strict_valid": true,
+          "current_documents": 39,
+          "current_pins": 274,
+          "runtime_input_pending": "#136 actual validator",
+          "Sol_review": "APPROVED bounded plan exacteab01c92; runtime136pending"
+        },
+        "release": "Isolated draft feature candidate; actual final qualification and six-human stable gate remain pending.",
+        "native_impact_plan": {
+          "revision": "3e1d19ef0405b5fcc8d11adfe46821cc913de554",
+          "strict_valid": true,
+          "current_documents": 47,
+          "current_pins": 377,
+          "Sol_review": "APPROVED bounded plan; actual133/134inputs pending",
+          "runtime_inputs_pending": [
+            "133actualqueryAPI",
+            "134actualreportAPI"
+          ]
+        },
+        "reader_repair": {
+          "revision": "29c13c59358dbe527857dd685146e1b820353620",
+          "Sol_review": "APPROVED",
+          "candidate_port": "3447bab",
+          "packed_example_e2e": "2/2passed",
+          "full_suite": "334/42passed with4workers; earlierdefault333pass+Confluence5sectimeout; isolatedConfluence5/5pass",
+          "redundant_scope_scan_followup": "428b2568a6b0c3062d7081b156fd2421307d1192 SolAPPROVED, integrated081b712",
+          "platform_followup": "Luna repairing repository-parent aliases/Windows8dot3/macOS var-privatevar logicaldocs binding; no waiver"
+        },
+        "hosted_security": "Latest f9 CodeQL214SUCCESS/Security358SUCCESS/portal322SUCCESS/Assurance208SUCCESS; Linux22/24qualityPASS; Windows22/24/mac22actualsourceFAILURE due logical versus canonicaltemp-root alias reader path binding; mac24pending",
+        "performance_plan": {
+          "revision": "324e735c064dec02a68138ce86b2d346c1f79540",
+          "review": "Sol requests expanded-decodedJSON byte ceiling before allocation/stringify and placement-bound FCORE baseline; noancestorcoalescing, compactcodecotherwiseconcrete",
+          "stat_ctime_reuse": "DISABLED, future qualifying profile only",
+          "qualified_SLO": "unmet/unmeasured"
+        },
+        "prepared_worktrees": {
+          "135": "/home/juan/.codex/worktrees/arcshape-135-provider/arcshape",
+          "136": "/home/juan/.codex/worktrees/arcshape-136-validator/arcshape",
+          "139": "/home/juan/.codex/worktrees/arcshape-139-publication/arcshape",
+          "state": "native approved plans ported onto reviewed shared sources; installs prepared; actual134 report gates runtime implementation"
+        },
+        "compatibility_analysis": "a13-consumer-inventory.md sourceinventory+actualcomponent-onlycommentstrippingprobe; notfullConfluencefixturequalification"
+      }
+    },
+    {
+      "at": "2026-12-16T00:28:29.754238+00:00",
+      "checkpoint": {
+        "candidate": {
+          "revision": "f0cf59e3b7fca8e4ea69c484ff9eaa23f0286c1c",
+          "pr": 151,
+          "pushed": true,
+          "draft": true,
+          "verified_runtime_revision": "116c428b96eb5c88c7c9f8b478fe756324a56f73",
+          "verified_runtime_tree": "92dd7203a880a7ef373af6c9d1b2f5d1bd587caa",
+          "local_full_tests": 390,
+          "local_test_files": 48,
+          "environment": "GITHUB_ACTIONS=true PUPPETEER_SKIP_DOWNLOAD=true VITEST_MAX_WORKERS=4",
+          "full_verify_log": "/tmp/root-candidate-query-reader-final-verify.log",
+          "current_documents": 40,
+          "current_pins": 306,
+          "native_items_passed": 15,
+          "preexisting_native_warnings": 4,
+          "hosted": "fresh f0cf matrix pending"
+        },
+        "new_admissions": {
+          "queries": "6ee12e3089cc18977fa1b2065ef196b0e25087b7",
+          "citation_report_cli": "6dd89e726939efda2ca64f07debbca608b6c6d63",
+          "reader_path_aliases": "16d2a38c1320b72a7748c18b2e8597b5ed378ab1",
+          "citation_contract_sync_archive": "60d3a12fb78937d32bbbee99a825ca37ea8d4382"
+        },
+        "hosted_prior_f9": {
+          "Security": "passed",
+          "CodeQL": "passed",
+          "Assurance": "passed",
+          "portal": "passed",
+          "CI": "real Windows22/24 and mac22 temporary path alias failures; source now repaired/admitted, fresh real matrix required"
+        },
+        "active_implementations": {
+          "135": "Luna in arcshape-135-provider, actual public adapter preview not yet source-admitted",
+          "139": "Luna in arcshape-139-publication, unit/routes preview not yet source-admitted"
+        },
+        "compact_cache_experiment": {
+          "revision": "83dff05b0977a8d267b8ab0ca463e6f522b6a732",
+          "plan_reviewed": "3dfab164b8482faa92a3e5895233574c69272e94",
+          "local_tests": 341,
+          "test_files": 42,
+          "native_tasks": "4/10; no archive",
+          "current_docs": 47,
+          "current_pins": 346,
+          "source_review": "pending",
+          "candidate_integration": "DEFERRED for actual decode CPU/memory regression",
+          "S": {
+            "v1_parse_checksum_ms": 70,
+            "v2_decode_ms": 224,
+            "v1_peak_MB": 87,
+            "v2_peak_MB": 126,
+            "v2_bytes": 2174415
+          },
+          "L": {
+            "v1_parse_checksum_ms": 586,
+            "v2_decode_ms": 1852,
+            "v1_peak_MB": 313,
+            "v2_peak_MB": 422,
+            "v2_bytes": 23745164
+          },
+          "qualification": "three-process medians shared Linux diagnostic, not accepted SLO"
+        },
+        "plans": {
+          "137": {
+            "source": "3e1d19ef0405b5fcc8d11adfe46821cc913de554",
+            "Sol": "approved",
+            "runtime_worktree": "/home/juan/.codex/worktrees/arcshape-137-impact/arcshape",
+            "runtime_inputs": "133 and134 nowadmitted;135completion pending"
+          },
+          "138": {
+            "source": "eab01c92a614dea15311a29401043003258bbd59",
+            "Sol": "approved",
+            "runtime_input_pending": "136 actualvalidator"
+          },
+          "140": {
+            "source": "2741b9d2810c87e1171a0cfe6044b6191f129e3a",
+            "Sol": "approved",
+            "runtime_input_pending": "139 actualpublicationunit/routes"
+          },
+          "141": {
+            "source": "1cd19485ff7406b953a44e48eb21c98f3f64ad6b",
+            "Sol": "approved",
+            "runtime_input_pending": "139 actualpublicationunit/routes",
+            "completion_pending": [
+              "135",
+              "138"
+            ],
+            "current_docs": 47,
+            "current_pins": 368
+          },
+          "76": {
+            "source": "db51c2d23557d3cd6b59a0e38308eaa03cc6fb69",
+            "Sol": "reviewactive",
+            "strict": "passed",
+            "current_docs": 44,
+            "current_pins": 347,
+            "runtime_inputs_pending": [
+              "136",
+              "138"
+            ]
+          },
+          "143": {
+            "source": "08b7a43f07a8456dbacebcb33e636befa27888dd",
+            "Sol": "reviewactive",
+            "strict": "passed skip_specs documentation/replay delivery",
+            "current_docs": 43,
+            "current_pins": 334,
+            "completion_pending": [
+              "76",
+              "140",
+              "141",
+              "142"
+            ]
+          }
+        },
+        "primary_research": "a03-timestamp-qualification-research.md analysis-only; no stat/ctime reuse or ancestor coalescing enabled",
+        "release": "FeaturePRs remain draftisolated; no publication/mainmerge/stableclaim; actual6humans and allrequired142/143 qualification pending. Safariexcluded ChromiumFirefoxrequired.",
+        "next": [
+          "137 Lunaimplementation afterSolplanreviews free a slot",
+          "135/139 actualproducer source review/admit, then136/140",
+          "138 after136,76 after136138,141 after139",
+          "142 completeplatform/browser/provider/performance actualprotocol and sixhumans;143guide replay/eligibility"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-16T00:55:08.737452+00:00",
+      "checkpoint": {
+        "candidate": {
+          "revision": "370485ef7dbba22bd630ebc3fd5df96f65054cdb",
+          "pr": 151,
+          "pushed": true,
+          "draft": true,
+          "verified_runtime_revision": "521e77ff726e4aebb20d753de72a32cd30bffada",
+          "verified_runtime_tree": "67b56c5c4b1961003ff70ae1bca4fe428b0ac774",
+          "local_full_tests": 391,
+          "local_test_files": 48,
+          "environment": "GITHUB_ACTIONS=true PUPPETEER_SKIP_DOWNLOAD=true VITEST_MAX_WORKERS=4",
+          "full_verify_log": "/tmp/root-candidate-platform-alias-verify.log",
+          "current_documents": 40,
+          "current_pins": 306,
+          "native_items_passed": 15,
+          "preexisting_native_warnings": 4,
+          "hosted": "fresh370 matrix pending; prior f0cf CodeQL test patterns and Windows/mac aliases failed, source repairs now integrated",
+          "subsequent_targeted_run": "failed four5s timeouts during overlapping suites; log retained /tmp/root-candidate-portability-focused.log; no pass claim"
+        },
+        "new_admissions": {
+          "queries": "6ee12e3089cc18977fa1b2065ef196b0e25087b7",
+          "citation_report_cli": "6dd89e726939efda2ca64f07debbca608b6c6d63",
+          "reader_path_aliases": "16d2a38c1320b72a7748c18b2e8597b5ed378ab1",
+          "citation_contract_sync_archive": "60d3a12fb78937d32bbbee99a825ca37ea8d4382",
+          "descriptor_race_fixtures": "1790d1d7c3fefc7472b8e7961c00c902e6ccea8f",
+          "absolute_proposal_root_alias": "b138c2b6af5ca04bb4361e84db592f6167d60e5d",
+          "canonical_publication_producer": "987d46d28220761a9b52727aca6ca8fc7db20754"
+        },
+        "hosted_prior_f9": {
+          "Security": "passed",
+          "CodeQL": "passed",
+          "Assurance": "passed",
+          "portal": "passed",
+          "CI": "real Windows22/24 and mac22 temporary path alias failures; source now repaired/admitted, fresh real matrix required"
+        },
+        "active_implementations": {
+          "135": "Luna adapter full verification before Sol source review",
+          "137": "Luna impact implementation; four132 fixture/proposal prereqs already source-ported",
+          "140": "Luna first139 asyncanchor+coherentcustomscope then UI; bounded987 API admitted"
+        },
+        "compact_cache_experiment": {
+          "revision": "83dff05b0977a8d267b8ab0ca463e6f522b6a732",
+          "plan_reviewed": "3dfab164b8482faa92a3e5895233574c69272e94",
+          "local_tests": 341,
+          "test_files": 42,
+          "native_tasks": "4/10; no archive",
+          "current_docs": 47,
+          "current_pins": 346,
+          "source_review": "pending",
+          "candidate_integration": "DEFERRED for actual decode CPU/memory regression",
+          "S": {
+            "v1_parse_checksum_ms": 70,
+            "v2_decode_ms": 224,
+            "v1_peak_MB": 87,
+            "v2_peak_MB": 126,
+            "v2_bytes": 2174415
+          },
+          "L": {
+            "v1_parse_checksum_ms": 586,
+            "v2_decode_ms": 1852,
+            "v1_peak_MB": 313,
+            "v2_peak_MB": 422,
+            "v2_bytes": 23745164
+          },
+          "qualification": "three-process medians shared Linux diagnostic, not accepted SLO"
+        },
+        "plans": {
+          "137": {
+            "source": "3e1d19ef0405b5fcc8d11adfe46821cc913de554",
+            "Sol": "approved",
+            "runtime_worktree": "/home/juan/.codex/worktrees/arcshape-137-impact/arcshape",
+            "runtime_inputs": "133 and134 nowadmitted;135completion pending"
+          },
+          "138": {
+            "source": "eab01c92a614dea15311a29401043003258bbd59",
+            "Sol": "approved",
+            "runtime_input_pending": "136 actualvalidator"
+          },
+          "140": {
+            "source": "2741b9d2810c87e1171a0cfe6044b6191f129e3a",
+            "Sol": "approved",
+            "runtime_input_pending": "bounded139 API admitted; actual customscope and asyncanchor repairs in progress"
+          },
+          "141": {
+            "source": "1cd19485ff7406b953a44e48eb21c98f3f64ad6b",
+            "Sol": "approved",
+            "runtime_input_pending": "139 actualpublicationunit/routes",
+            "completion_pending": [
+              "135",
+              "138"
+            ],
+            "current_docs": 47,
+            "current_pins": 368
+          },
+          "76": {
+            "source": "db51c2d23557d3cd6b59a0e38308eaa03cc6fb69",
+            "Sol": "approved",
+            "strict": "passed",
+            "current_docs": 44,
+            "current_pins": 347,
+            "runtime_inputs_pending": [
+              "136",
+              "138"
+            ]
+          },
+          "143": {
+            "source": "08b7a43f07a8456dbacebcb33e636befa27888dd",
+            "Sol": "approved",
+            "strict": "passed skip_specs documentation/replay delivery",
+            "current_docs": 43,
+            "current_pins": 334,
+            "completion_pending": [
+              "76",
+              "140",
+              "141",
+              "142"
+            ]
+          }
+        },
+        "primary_research": "a03-timestamp-qualification-research.md and a03-descriptor-lineage-research.md analysis-only; no optimization enabled",
+        "release": "FeaturePRs remain draftisolated; no publication/mainmerge/stableclaim; actual6humans and allrequired142/143 qualification pending. Safariexcluded ChromiumFirefoxrequired.",
+        "next": [
+          "135 actual source review then136 runtime",
+          "139 scope+anchor prereq review;140 full UI",
+          "137 fullimpact sharedcompiler/citation seams",
+          "138 after136,76 after136138,141 after139scope; resume139 fullqualification",
+          "142 exactplatform/browser/provider/performance and sixhumans;143guide replay/eligibility"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-16T01:19:20.286736+00:00",
+      "checkpoint": {
+        "candidate": {
+          "revision": "bef24ebd576873c3ef1b8f256ba6d2db2c2295dd",
+          "pr": 151,
+          "pushed": true,
+          "draft": true,
+          "verified_runtime_revision": "521e77ff726e4aebb20d753de72a32cd30bffada",
+          "verified_runtime_tree": "67b56c5c4b1961003ff70ae1bca4fe428b0ac774",
+          "local_full_tests": 391,
+          "local_test_files": 48,
+          "environment": "GITHUB_ACTIONS=true PUPPETEER_SKIP_DOWNLOAD=true VITEST_MAX_WORKERS=4",
+          "full_verify_log": "/tmp/root-candidate-platform-alias-verify.log",
+          "current_documents": 40,
+          "current_pins": 306,
+          "native_items_passed": 15,
+          "preexisting_native_warnings": 4,
+          "hosted": "370 all6platform/Node rows passed exceptWindows22threefunctional5stimeouts; CodeQL/Security/Assurance/portal/conventions/productpassed. bef24 threecase20sharnessfixpushed freshmatrixpending; actual3casefocuspassed17.44s across2files.",
+          "subsequent_targeted_run": "failed four5s timeouts during overlapping suites; log retained /tmp/root-candidate-portability-focused.log; no pass claim",
+          "local_head": "d5ec2d1ded0125a41f346526c1379c6b2dda4a0b"
+        },
+        "new_admissions": {
+          "queries": "6ee12e3089cc18977fa1b2065ef196b0e25087b7",
+          "citation_report_cli": "6dd89e726939efda2ca64f07debbca608b6c6d63",
+          "reader_path_aliases": "16d2a38c1320b72a7748c18b2e8597b5ed378ab1",
+          "citation_contract_sync_archive": "60d3a12fb78937d32bbbee99a825ca37ea8d4382",
+          "descriptor_race_fixtures": "1790d1d7c3fefc7472b8e7961c00c902e6ccea8f",
+          "absolute_proposal_root_alias": "b138c2b6af5ca04bb4361e84db592f6167d60e5d",
+          "canonical_publication_producer": "987d46d28220761a9b52727aca6ca8fc7db20754",
+          "provided_byte_compiler": {
+            "source": [
+              "7230e40d422b2b163502d436ae5141ae6d9270fe",
+              "d2fdd9a285b260ad0636af1b6d005a45c804295d"
+            ],
+            "reviewer": "root independentfrozencommitproof; SolfinalPRreviewpending",
+            "evidence": "/tmp/root-132-byte-compiler-parity.json",
+            "same_input_graph_sha256": "278f4a55574cf448aba2829cc090ef3ac28532f637cf5dd8b08bf1e27b3f1b74",
+            "nodes": 25,
+            "edges": 85,
+            "exact_graph_bytes": true,
+            "mismatched_bytes": "SOURCE_CHANGED graphnull",
+            "integrated": "candidate and136"
+          }
+        },
+        "hosted_prior_f9": {
+          "Security": "passed",
+          "CodeQL": "passed",
+          "Assurance": "passed",
+          "portal": "passed",
+          "CI": "real Windows22/24 and mac22 temporary path alias failures; source now repaired/admitted, fresh real matrix required"
+        },
+        "active_implementations": {
+          "135": "Luna fixes rootconsumer and fiveACTUALtypedcorrespondencefixtures; Sol23focusedpass butCHANGESonrootdot; downstreamnativechecksreturnedpending",
+          "137": "Luna impact implementation; four132 fixture/proposal prereqs already source-ported",
+          "140": "Luna fixes SolCHANGES c1: canonicalunitkey/digestaliasmapping, per-snapshotconfiguredrootauthority, browsermatcher; ChromiumFirefox FCOREtestpassedafterlibgtkpath"
+        },
+        "compact_cache_experiment": {
+          "revision": "83dff05b0977a8d267b8ab0ca463e6f522b6a732",
+          "plan_reviewed": "3dfab164b8482faa92a3e5895233574c69272e94",
+          "local_tests": 341,
+          "test_files": 42,
+          "native_tasks": "4/10; no archive",
+          "current_docs": 47,
+          "current_pins": 346,
+          "source_review": "pending",
+          "candidate_integration": "DEFERRED for actual decode CPU/memory regression",
+          "S": {
+            "v1_parse_checksum_ms": 70,
+            "v2_decode_ms": 224,
+            "v1_peak_MB": 87,
+            "v2_peak_MB": 126,
+            "v2_bytes": 2174415
+          },
+          "L": {
+            "v1_parse_checksum_ms": 586,
+            "v2_decode_ms": 1852,
+            "v1_peak_MB": 313,
+            "v2_peak_MB": 422,
+            "v2_bytes": 23745164
+          },
+          "qualification": "three-process medians shared Linux diagnostic, not accepted SLO"
+        },
+        "plans": {
+          "137": {
+            "source": "3e1d19ef0405b5fcc8d11adfe46821cc913de554",
+            "Sol": "approved",
+            "runtime_worktree": "/home/juan/.codex/worktrees/arcshape-137-impact/arcshape",
+            "runtime_inputs": "133 and134 nowadmitted;135completion pending"
+          },
+          "138": {
+            "source": "eab01c92a614dea15311a29401043003258bbd59",
+            "Sol": "approved",
+            "runtime_input_pending": "136 actualvalidator"
+          },
+          "140": {
+            "source": "2741b9d2810c87e1171a0cfe6044b6191f129e3a",
+            "Sol": "approved",
+            "runtime_input_pending": "bounded139 API admitted; actual customscope and asyncanchor repairs in progress"
+          },
+          "141": {
+            "source": "1cd19485ff7406b953a44e48eb21c98f3f64ad6b",
+            "Sol": "approved",
+            "runtime_input_pending": "139 actualpublicationunit/routes",
+            "completion_pending": [
+              "135",
+              "138"
+            ],
+            "current_docs": 47,
+            "current_pins": 368
+          },
+          "76": {
+            "source": "db51c2d23557d3cd6b59a0e38308eaa03cc6fb69",
+            "Sol": "approved",
+            "strict": "passed",
+            "current_docs": 44,
+            "current_pins": 347,
+            "runtime_inputs_pending": [
+              "136",
+              "138"
+            ]
+          },
+          "143": {
+            "source": "08b7a43f07a8456dbacebcb33e636befa27888dd",
+            "Sol": "approved",
+            "strict": "passed skip_specs documentation/replay delivery",
+            "current_docs": 43,
+            "current_pins": 334,
+            "completion_pending": [
+              "76",
+              "140",
+              "141",
+              "142"
+            ]
+          }
+        },
+        "primary_research": "a03-timestamp-qualification-research.md and a03-descriptor-lineage-research.md analysis-only; no optimization enabled",
+        "release": "FeaturePRs remain draftisolated; no publication/mainmerge/stableclaim; actual6humans and allrequired142/143 qualification pending. Safariexcluded ChromiumFirefoxrequired.",
+        "next": [
+          "135 actual source review then136 runtime",
+          "139 scope+anchor prereq review;140 full UI",
+          "137 fullimpact sharedcompiler/citation seams",
+          "138 after136,76 after136138,141 after139scope; resume139 fullqualification",
+          "142 exactplatform/browser/provider/performance and sixhumans;143guide replay/eligibility"
+        ],
+        "new_findings": {
+          "query_endpoint_filter": "actualFCOREchain --relation destination.interface rejected despiteemittededge; Luna137correcting sharedregistryqueryfilternames",
+          "provided_citation_state": "1947539evaluatorfactored butcoherencefollowuppending;notadmittedyet"
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T02:24:16.720398+00:00",
+      "checkpoint": {
+        "candidate": {
+          "revision": "bef24ebd576873c3ef1b8f256ba6d2db2c2295dd",
+          "pr": 151,
+          "pushed": true,
+          "draft": true,
+          "verified_runtime_revision": "521e77ff726e4aebb20d753de72a32cd30bffada",
+          "verified_runtime_tree": "67b56c5c4b1961003ff70ae1bca4fe428b0ac774",
+          "local_full_tests": 391,
+          "local_test_files": 48,
+          "environment": "GITHUB_ACTIONS=true PUPPETEER_SKIP_DOWNLOAD=true VITEST_MAX_WORKERS=4",
+          "full_verify_log": "/tmp/root-candidate-platform-alias-verify.log",
+          "current_documents": 40,
+          "current_pins": 306,
+          "native_items_passed": 15,
+          "preexisting_native_warnings": 4,
+          "hosted": "bef24 all six actual Ubuntu/Windows/macOS Node22/24 rows SUCCESS, conventions/product/CodeQL/Security/Assurance/portal SUCCESS; later local compiler/provider/query/evaluator/publication source is NOT yet pushed or qualified",
+          "subsequent_targeted_run": "failed four5s timeouts during overlapping suites; log retained /tmp/root-candidate-portability-focused.log; no pass claim",
+          "local_head": "7441c0ba10785ee554c11c3f77570ad56468086a",
+          "current_targeted": "Publication+graph+citations54/54PASS including8realbrowsercells; virtualproducer5/5PASS+independent4stateprobe. Query/contract/race broader48cases42PASS6FAIL: coverage mutation realdefect, leftover1024fixture,2functional5stimeouts, race1timeout+subsequenthook0 (needsisolatedrecheck). Contractfile23/23PASS. No completecurrentpipelinepass.",
+          "query_diagnostic": {
+            "source": "6dcac6f90cad07f287e884958bd75d4360d08ac8",
+            "passed": 9,
+            "skipped": 16,
+            "test_files": 2,
+            "harness": "Explicit diagnostic --testTimeout=20000, one worker; not a standard-pipeline or product SLO pass",
+            "log": "/tmp/root-candidate-query-semantics-diagnostic.log"
+          }
+        },
+        "new_admissions": {
+          "queries": "6ee12e3089cc18977fa1b2065ef196b0e25087b7",
+          "citation_report_cli": "6dd89e726939efda2ca64f07debbca608b6c6d63",
+          "reader_path_aliases": "16d2a38c1320b72a7748c18b2e8597b5ed378ab1",
+          "citation_contract_sync_archive": "60d3a12fb78937d32bbbee99a825ca37ea8d4382",
+          "descriptor_race_fixtures": "1790d1d7c3fefc7472b8e7961c00c902e6ccea8f",
+          "absolute_proposal_root_alias": "b138c2b6af5ca04bb4361e84db592f6167d60e5d",
+          "canonical_publication_producer": "987d46d28220761a9b52727aca6ca8fc7db20754",
+          "provided_byte_compiler": {
+            "source": [
+              "7230e40d422b2b163502d436ae5141ae6d9270fe",
+              "d2fdd9a285b260ad0636af1b6d005a45c804295d"
+            ],
+            "reviewer": "Sol APPROVED7230+d2 independently; root exact frozen byteproof25nodes85edges",
+            "evidence": "/tmp/root-132-byte-compiler-parity.json",
+            "same_input_graph_sha256": "278f4a55574cf448aba2829cc090ef3ac28532f637cf5dd8b08bf1e27b3f1b74",
+            "nodes": 25,
+            "edges": 85,
+            "exact_graph_bytes": true,
+            "mismatched_bytes": "SOURCE_CHANGED graphnull",
+            "integrated": "candidate and136"
+          },
+          "product_provider": {
+            "source": "7df3c4f2677e5fdbbc0a62cbb8e50bc562dd12b4",
+            "reviewer": "Sol APPROVED actual rootconsumer and five typed bindings",
+            "integrated": "candidate and136; downstream/packed qualified-provider still pending"
+          },
+          "provided_citations": {
+            "source": [
+              "194753977fd669b69ee2c4c1c25b8dfc91ef91dc",
+              "f969dd1d5bfe38e49678b8a6e734a8a484515ce3",
+              "1f1d88fcc5c75b5e63046dae2ef43499d27f63e8",
+              "2d3c6d97658aede813a072ecc26556e963c34603",
+              "531a729bcae91eeccda3c960697e1ffe46c8b4f7"
+            ],
+            "reviewer": "root bounded admission and actual2 meaningful virtual/coherence testsPASS; Sol final review pending",
+            "meaning": "virtual consumers now remove deleted/replacedoldbodies and includeexplicitprivateproposalpins; baseScope separateFSguard; rootindependent4stateprobeand5targettestsPASS"
+          }
+        },
+        "hosted_prior_f9": {
+          "Security": "passed",
+          "CodeQL": "passed",
+          "Assurance": "passed",
+          "portal": "passed",
+          "CI": "real Windows22/24 and mac22 temporary path alias failures; source now repaired/admitted, fresh real matrix required"
+        },
+        "active_implementations": {
+          "136": "Luna runtime active, core focused59/61 then fixing wrong directory-as-consumer invocation; virtual seams self-porting",
+          "137": "Luna fullimpact/history/proposal nativepin tests passing; shared querybudget correction urgent",
+          "140": "Actualupdated ChromiumFirefox/browsercells passed21.6s, mobiletapdetail/returnfilters+load503retry+publishedstale. Rootdesktopdirectionaccepted; checkingstickyheadercoversheadingpossible. Sourcecommit/static/nativechecks imminent; qualityworkflowmustinstallpinnedChromiumFirefoxbeforeunconditionalnewVitestbrowserjourney."
+        },
+        "compact_cache_experiment": {
+          "revision": "83dff05b0977a8d267b8ab0ca463e6f522b6a732",
+          "plan_reviewed": "3dfab164b8482faa92a3e5895233574c69272e94",
+          "local_tests": 341,
+          "test_files": 42,
+          "native_tasks": "4/10; no archive",
+          "current_docs": 47,
+          "current_pins": 346,
+          "source_review": "pending",
+          "candidate_integration": "DEFERRED for actual decode CPU/memory regression",
+          "S": {
+            "v1_parse_checksum_ms": 70,
+            "v2_decode_ms": 224,
+            "v1_peak_MB": 87,
+            "v2_peak_MB": 126,
+            "v2_bytes": 2174415
+          },
+          "L": {
+            "v1_parse_checksum_ms": 586,
+            "v2_decode_ms": 1852,
+            "v1_peak_MB": 313,
+            "v2_peak_MB": 422,
+            "v2_bytes": 23745164
+          },
+          "qualification": "three-process medians shared Linux diagnostic, not accepted SLO"
+        },
+        "plans": {
+          "137": {
+            "source": "3e1d19ef0405b5fcc8d11adfe46821cc913de554",
+            "Sol": "approved",
+            "runtime_worktree": "/home/juan/.codex/worktrees/arcshape-137-impact/arcshape",
+            "runtime_inputs": "133 and134 nowadmitted;135completion pending"
+          },
+          "138": {
+            "source": "eab01c92a614dea15311a29401043003258bbd59",
+            "Sol": "approved",
+            "runtime_input_pending": "136 actualvalidator"
+          },
+          "140": {
+            "source": "2741b9d2810c87e1171a0cfe6044b6191f129e3a",
+            "Sol": "approved",
+            "runtime_input_pending": "bounded139 API admitted; actual customscope and asyncanchor repairs in progress"
+          },
+          "141": {
+            "source": "1cd19485ff7406b953a44e48eb21c98f3f64ad6b",
+            "Sol": "approved",
+            "runtime_input_pending": "139 actualpublicationunit/routes",
+            "completion_pending": [
+              "135",
+              "138"
+            ],
+            "current_docs": 47,
+            "current_pins": 368
+          },
+          "76": {
+            "source": "db51c2d23557d3cd6b59a0e38308eaa03cc6fb69",
+            "Sol": "approved",
+            "strict": "passed",
+            "current_docs": 44,
+            "current_pins": 347,
+            "runtime_inputs_pending": [
+              "136",
+              "138"
+            ]
+          },
+          "143": {
+            "source": "08b7a43f07a8456dbacebcb33e636befa27888dd",
+            "Sol": "approved",
+            "strict": "passed skip_specs documentation/replay delivery",
+            "current_docs": 43,
+            "current_pins": 334,
+            "completion_pending": [
+              "76",
+              "140",
+              "141",
+              "142"
+            ]
+          }
+        },
+        "primary_research": "a03-timestamp-qualification-research.md and a03-descriptor-lineage-research.md analysis-only; no optimization enabled",
+        "release": "FeaturePRs remain draftisolated; no publication/mainmerge/stableclaim; actual6humans and allrequired142/143 qualification pending. Safariexcluded ChromiumFirefoxrequired.",
+        "next": [
+          "Complete136runtime on admitted provider+virtualsource APIs;137runtime and bounded133budgetfix",
+          "139 source integration check and140 UI screenshots/browser/accessibility; later139 remainingrace/provenance/size/provider/validator",
+          "137 fullimpact sharedcompiler/citation seams",
+          "138 after136,76 after136138,141 after139scope; resume139 fullqualification",
+          "142 exactplatform/browser/provider/performance and sixhumans;143guide replay/eligibility"
+        ],
+        "new_findings": {
+          "query_endpoint_filter": "118+427 exact emitted endpoint/inverse names fixed and real interfacechain probePASS",
+          "query_metadata": "a2+f223 accuratecompleteenvelopeminimumand2048cursorfixtures; broaderreviewfoundfinalizetrialmutatessharedcoverage, falselyreviewCompletefalse. Lunafixingplusremaining1024fixture. No finalpassclaim.",
+          "provided_citation_state": "531producerfixrootadmitted;136mustderiveeffectivevirtualnative/productapplicability, no oldsourcefalsegates/newprivatepinomissions",
+          "publication_scope": "c1 SolCHANGES resolved a564 canonical roots/unitkeys and60ce native verifier scope passthrough. Candidate merged pureevaluator and scoped initial/final FS guards; focusedtest running",
+          "explorer": "first two actualscreenshots fail layout/labels; root requested tags/search, visiblekindcounts, neutral referenceedges, correctdashlegend/types and removalinventedPKI; agentfixing",
+          "contract_inverse": "Pending rootindependentaudit: docsclaimendpointconnectionsinverse butregistry/graphomitexplicitinverse; incomingtraversalworks. Generic20inversetestusesregistryasoracle cannotdetectmissingregistryinverse. NeedSoldecisionreview /tmp/root-contract-inverse-audit.md",
+          "packaging": "Actualdrypack3e33 4502967unpackedB/1002416compressedB/400files exceedsold4500000guard2967B. Requiredsourcegrowth390141B; boundedreviewproposal5MiB pendingfinalinventory/Sol, no capchange yet. package-budget-analysis.md",
+          "provider_api": {
+            "source": "7df3c4f",
+            "repairs_queued": "Luna135 when slot free; exact Solreview then",
+            "actual_proofs": "evidence/provider-followup-probes.json",
+            "permission": "externalconfigsymlinkpermissiontrue;FIFOreadtimedout1500ms",
+            "context_envelope": "actualpublic0.26 max4537B returned8966B includingduplicatedselectedbodyinprocessstdout"
+          },
+          "proposal_product_boundary": "Actualpublic0.26verifiesprivate/proposalsfile: available,current,checked1,fullrawreport targetprivatepath.136mustuseactualdraftfile+sharedguardsratherthanblanketunsupportedvirtualexception; no promotedfictionalpath/tempconsumerprojection."
+        }
+      }
+    },
+    {
+      "at": "2026-12-16T03:00:52.372141+00:00",
+      "candidate_head": "3583f8028b896aee59dffbf2fba5ca9c396d9c16",
+      "remote_head": "bef24ebd576873c3ef1b8f256ba6d2db2c2295dd",
+      "state": "Isolated draft PR151. Targeted installed-package/reader/provider repairs: 52/52 PASS, 3 files, 83.63s. Complete standard pipeline running; prior d55 result 421 PASS/3 FAIL retained, all three actual assertions repaired. No later hosted matrix yet.",
+      "reviews": {
+        "135": "b669 safe permission read and 9d97 successful complete-context envelope source approved; failure diagnostic itself can exceed requested limit, further repair pending",
+        "136": "129f source changes requested: canonical aliases, effective virtual pin gating, zero-record encoding errors, lexical namespace applicability; Luna repairing",
+        "137": "63b source changes requested: unknown-ID budget, historical selected symlink root, text disclosure, simultaneous field/body changes; Luna repairing",
+        "139": "6685 pure allowed-unit projection and narrative coverage committed, root bounded review pending; full publication implementation active",
+        "140": "keyboard bc2, protocol pin 0ef, finite 5MiB package cap a1aad all source approved; complete integrated/hosted qualification pending",
+        "132-startup": "f690 native generated project-validator plan Sol approved; no implementation yet"
+      },
+      "stable_eligible": false,
+      "human_study": "not run; six real readers required by accepted policy; Safari excluded"
+    },
+    {
+      "time": "2026-12-16T03:44:00Z",
+      "candidate": "ac8e0f415464917c1ccfba8767d2143b68ebc706",
+      "events": [
+        "1379ba Soladmitted, port470,44tests3filesPASS92.20sec",
+        "1360228 Soladmitted sharedAPI, port293cf2f",
+        "Platform90c canonicalbin+readerboundedsetup Solapproved36/36Linux, portsd2f05e6/ac8e0f4",
+        "138runtime startedbb52cf9 with reviewedplan+realvalidator",
+        "132relationship80aeb awaitsSol review",
+        "13979f fingerprintP2repair active"
+      ]
+    },
+    {
+      "at": "2026-12-16T03:50:00Z",
+      "candidate": "fa111e870610467434a7f19b56cd80b5214cf42d",
+      "remote": "b1c6ae3d0932de814cfb4b67f274a509df5e4d03",
+      "state": "137+136+platform+parserdependencies integrated. Actual049full502PASS1FAIL50files503cases; soleobsoletezero-referenceproviderassertion, Sol independentlyconfirmsactualcorrectpolicy; Luna fixesfixturekeepingrequiredpositive. Relationshipfbca sourceapproved, aggregatefa111 82tests4filesPASS42.14s. PR151remote b1c readbackverified, newhostedpending. No completelatestpipelineclaim."
+    },
+    {
+      "at": "2026-12-16T03:58:30Z",
+      "candidate": "79a52ef99ca7dc13df3abaad4a56b54ad0d474ca",
+      "state": "Runtimef924 complete standardpipeline510tests50files/schema/format/lint/types/buildPASS, pluscombinedpub/installedpack10PASS and82graph/history/query/racePASS. Doc-only79a52 preparedpush; native20/20default,57docs554currentpins,0diag.13611/11fiveADDEDreqssyncedarchived. No issueclosure/mainmerge/release."
+    },
+    {
+      "at": "2026-12-16T04:03:00Z",
+      "candidate": "f0e92d041ee657344535344452170e022f207adf",
+      "state": "Hosted79a CodeQL actualjs/file-system-race7.7 proofscriptline25lstat/readFile, artifact16961282539. RootreusesexactpreviousSolrevieweddescriptorhelper, notthreshold/exceptionchanges. Actualfivecasererun143entriesunchangedruntime79a; f0evidence-onlyfixpreparedpush, newhostedconfirmationpending."
+    },
+    {
+      "time": "2026-12-16T04:22:00Z",
+      "state": "Approved136canonical-link and139fixture repairs integrated locally7d6d272; Sol132startup+135context review active; Luna138upgrade+141export active. No feature merge/release."
+    },
+    {
+      "time": "2026-12-16T04:28:00Z",
+      "state": "Full512tests/50filesPASS22a0d1b; native20/20,57docs554current0diag; actualpackage4663517B402files; approvedcanonical136/139+generatedvalidatorstartup integrated, startup5taskscyclearchived. Pushed/readback80acd39 PR151draft; metadataaccuratelytracksprior4platformfailures, freshCIpending;135rejectedsourceexcluded."
+    },
+    {
+      "time": "2026-12-16T04:46:00Z",
+      "state": "Actualfull518tests50filesPASSafa5505; productcontextSol36admittedwithpublicpackedpositiveandindependentnegativefailuresfixed. FourhostedOSNodecells80passed, Windowsboundedfixturedeadlinesremain, Assuranceexternalapt403beforejourneys. RootindependentcanonicalFCOREpositiveexposedvalidproposalbugADR0002\u2192superseded0000, ledgerA03AC6FAILED andLuna132activeapprovedplan. No featuremerge/release."
+    }
+  ],
+  "original_checkout_preservation": {
+    "path": "/srv/repos/juangcarmona/arcshape",
+    "tracked_source": "User dirty tracked files preserved; no source/lockfile mutation intentionally made there",
+    "dependency_side_effect": "During applicability worktree preparation, one npm ci --ignore-scripts --no-audit --no-fund ran with the original checkout as cwd rather than the new isolated checkout. This refreshed its node_modules. The isolated worktree then received its own separate npm ci. Do not claim original checkout was entirely untouched; no scripts/retired-toolkit loading was performed."
+  },
+  "pending_runtime_work": {
+    "138": {
+      "agent": "/root/luna_136_runtime_v3",
+      "path": "/home/juan/.codex/worktrees/arcshape-138-runtime/arcshape",
+      "base": "bb52cf9342043d2aa50ce76ca1af10e48ee490e3 + cherry-picked049 helper",
+      "state": "Clean075+d633+dda:37focusedPASS/staticPASS actualfreshpackedplanapplyreapplyrollback +preparedandpublishedSIGKILLresume/noop/rollbackPASS alltargetmanifestpreimagelinkcount1. TarballSHA256e93968183f8198ec36c1fb70ffa37d5df8e2f5b2a877d7bd0003bd751037e80e. Native2.5/3.3/3.4open. Solrereviewactive, rollbackclosedoperationconsistencyunderreview; noAPIadmissionyet.",
+      "head": "075ad8d7a1f7e1bbc81e9516af1173f8217ed197"
+    },
+    "135-context": {
+      "agent": "/root/luna_publication_bridge",
+      "path": "/home/juan/.codex/worktrees/arcshape-135-context/arcshape",
+      "base": "e151932cdd0bc73dace67848c92641fa8835aa74",
+      "state": "SolAPPROVED36c536b withindependentnegative+actual0.26+actualpackedCLI1/1PASSafterlastfix. Integratedf73f87a +separateWindows4bb\u2192afa5505. Full518tests50files/schema/format/lint/types/buildPASS, nativecontext3.5\u20133.7completed13/15e10a00f. Downstream3.4andplatform4.2stillopen.",
+      "handoff": "/tmp/root-135-context-runtime-handoff.md"
+    },
+    "132-startup": {
+      "agent": "/root/luna_platform_followup",
+      "path": "/home/juan/.codex/worktrees/arcshape-132-schema-startup/arcshape",
+      "base": "290cf2b645718cacc990a531d4cb5ea988eb82e4",
+      "state": "Sol approved7c07d64; integrated0e5c54a;5/5 native tasks archived22a0d1b, no spec changes. Full512tests50files/schema/format/lint/types/buildPASS, currentpins57docs5540diag/native20/20. Package4663517B402files. No S/L admission.",
+      "handoff": "/tmp/root-132-startup-runtime-handoff.md"
+    },
+    "141": {
+      "path": "/home/juan/.codex/worktrees/arcshape-141-runtime/arcshape",
+      "head": "73c84bd0882d4e9c2204a48b4ef5bd1234f831ba",
+      "state": "Lunaactive repairs sharedsnapshotchecks beforeeachConfluencewrite +conditionalownedvaulttargetpublish. Original73excludedcandidate. Actual138integrationawaitsadmission.",
+      "handoff": "/tmp/root-141-runtime-handoff.md"
+    },
+    "137-qualification": {
+      "state": "ActiveLuna remainingfunctional14taskqualification/manualFHISTORY+beforeonlypaths+historicalconfig/shallow/promisor/no-network/wholeinventory/public0.26/actualpackedCLI. Performance4.2open.",
+      "handoff": "/tmp/root-137-qualification-runtime-handoff.md",
+      "path": "/home/juan/.codex/worktrees/arcshape-137-qualification/arcshape",
+      "base": "705c6748e74ca634c4631cb903993d9e9463f250",
+      "agent": "/root/luna_137_completion"
+    },
+    "76": {
+      "path": "/home/juan/.codex/worktrees/arcshape-76-guidance/arcshape",
+      "head": "db51c2d23557d3cd6b59a0e38308eaa03cc6fb69",
+      "state": "Approvedplanruntimewaitsactual138upgrade."
+    },
+    "143": {
+      "path": "/home/juan/.codex/worktrees/arcshape-143-rollout/arcshape",
+      "head": "08b7a43f07a8456dbacebcb33e636befa27888dd",
+      "state": "Approvedplanruntimewaitsqualifiedfunctionalfeatures;human0stillstablegate."
+    },
+    "performance": {
+      "state": "SevereS/Llatencygapstillopen;compactcodecdeferred. CurrentrawfileIOdiagnostic4CPU Node22.22.1 L12002files64.536MB prototype353.4msmedian3samples vsfullportableinventory6552.4ms. Prototypeomitssafety/config/roles/cache/querysemantics; NOTproduction/backend/security/SLOadmission. Needseriousnativeplan+Solreviewbeforeproduction.",
+      "report": "a03-descriptor-lineage-research.md",
+      "prototype": "/tmp/root-anchored-scan-diagnostic.mjs",
+      "native_plan": "437abdc5125bee85b1954f33dcbf1d6d38e2a176 in arcshape-132-descriptor-observation worktree; strict nativePASS/60docs560current0diag. PlanOnly pendingSoladmission, no backend implementation/activation.",
+      "native_plan_admission": "SolAPPROVED437abdc planonly; sourcebackendnotimplemented/enabled."
+    },
+    "132-index-and-overlay": {
+      "agent": "/root/luna_relationship_projection",
+      "path": "/home/juan/.codex/worktrees/arcshape-132-index-references/arcshape",
+      "base": "d180076efef4d008c4c4c620b017cd6a069d1eef",
+      "plan_admissions": [
+        "d53d9b72e44df704c600be708a73a6d6857756ce",
+        "5edd7a23ec2c29c88a2e6477fdf4302c7ed27650"
+      ],
+      "state": "Frozen877 sourcewithheldforlatecachepublicationandcapturethrow. Repair18f4351 clean graph43/query41/static/schemaPASS bothlocalracecontractprobesPASS; Solrereviewactive. Noindexsourceintegrationyet."
+    },
+    "139-140-completion": {
+      "agent": "/root/luna_publication_bridge",
+      "path": "/home/juan/.codex/worktrees/arcshape-139-observations/arcshape",
+      "base": "512f8e5137218c1d5a98400002bddfed8ab3afab",
+      "state": "Frozenexplicitproductobservation12pubPASS actualpackedpublic0.26nondefaultmodel/emitter1PASS anddefaultpackedabsentproviderPASS; native554current0diag. FCOREactualbodyaccountingfolderinitialfallbackbodybytesexplicitlyloaded; nozeroBodyTransferclaim. Native4.1/4.3done4.2/5.x/S-L/UIcompletenesspending. Solrereviewactive.",
+      "head": "415f4d59711d2781671a32f333fb920c7827b983"
+    }
+  },
+  "hosted_current_candidate": {
+    "revision": "80acd39bd8fb628810d33f958b4c7c7044177096",
+    "ci_run": 49718186217,
+    "ubuntu22": "passed",
+    "ubuntu24": "passed",
+    "macos22": "passed",
+    "macos24": "passed",
+    "windows22": "failed: global52030s+two5sproviderfunctionalfixtures",
+    "windows24": "failed: global52030sonly",
+    "codeql": "passed",
+    "security": "passed",
+    "portal": "passed",
+    "assurance_run": 49718186156,
+    "assurance": "passed on exact same-head retry; actual E2E and passive DAST executed successfully; mutation skipped normal PR",
+    "dast": "passed",
+    "e2e_job": 153164004851,
+    "repairs": "Global520 fixture60sWin/30sother source4bb Soladmitted integratedafa; narrow two20sWin/5sother functionalfixtures sourced34 frozen pendingSol review. No R3 SLO changes. Initial browser install apt403 resolved on retry with unchanged workflow."
+  },
+  "combined_candidate_current": {
+    "local_head": "705c6748e74ca634c4631cb903993d9e9463f250",
+    "remote_head": "705c6748e74ca634c4631cb903993d9e9463f250",
+    "runtime_qualified_revision": "01dc42d64ebb27c36d80d4cb2857cece1776f341",
+    "tests": 520,
+    "test_files": 50,
+    "pipeline": "passed on exact unchanged second run; first519PASS1aliasfunctional5stimeoutretained",
+    "native_items": 20,
+    "native_failed": 0,
+    "current_documents": 57,
+    "current_pins": 555,
+    "current_diagnostics": 0,
+    "package_unpacked_bytes": 4685854,
+    "package_files": 402,
+    "package_sha1": "eb28a685c94e8f8542e98f2ea6457fb5774c60fd",
+    "pr": 151,
+    "draft": true,
+    "merge_eligible": false,
+    "release_eligible": false,
+    "hosted": "705 fresh triggered pending; prior80fourOSNodePASS/Winfixturefail andAssuranceretryPASS recordedseparately"
+  },
+  "latest_updated_at": "2026-12-16T06:04:44.852468+00:00",
+  "latest_integrated_verification": {
+    "revision": "01dc42d64ebb27c36d80d4cb2857cece1776f341",
+    "full": "520/520PASS50files79.52sec/schema/format/lint/types/buildPASS exact01dc; first519PASS1alias5stimeout andisolated1.28secPASS retained",
+    "bounded_graph_consumer_probe": "15/15PASS realGitcompleteinventory, actualimpact+validatoroverlaypin/sourceguards; validationstructureintentionallymissingnooverallpassclaim",
+    "native": "20/20default;57docs555current0diag",
+    "package": "4685854unpackedB/402files1042913compressedB/SHA1eb28a685c94e8f8542e98f2ea6457fb5774c60fd"
+  },
+  "interrupted_review": {
+    "at": "2026-12-16T06:04:44.852432+00:00",
+    "agent": "/root/sol_runtime_gate_v4",
+    "state": "blocked by platform safeguards twice; DO NOTretry sameblockedreview workflow or claimapproval",
+    "action": "Continue ordinary implementation/functionaltests/readonlycodereview only. No exploit/payload reproduction. Solapproval for075upgrade/18index/415publication remains NOTcompleted; anydraftfunctionalcombination mustsayso andnoarchive/releaseclaim."
+  },
+  "hosted_705": {
+    "revision": "705c6748e74ca634c4631cb903993d9e9463f250",
+    "ci": 49723969274,
+    "ubuntu22": "passed",
+    "ubuntu24": "passed",
+    "macos22": "passed",
+    "macos24": "passed",
+    "windows22": "failed 3: FCOREoverlay5stimeout, publicationpartialprofile5stimeout, contextconsumer-native-pathcomparison",
+    "windows24": "failed4: FCOREoverlay5stimeout, requiredcontext5stimeout, currentconsumerpathcomparison, same-sizerestoredmtimeretry5stimeout",
+    "codeql": "passed",
+    "security": "passed",
+    "assurance": "passed",
+    "portal": "passed",
+    "followup": "OrdinaryWindowscanonicalproviderconsumerpathhelper+namedfixtureallowances planned /tmp/root-135-windows-path-handoff.md; no globalSLOsubprocesslimitweakening"
+  }
+}

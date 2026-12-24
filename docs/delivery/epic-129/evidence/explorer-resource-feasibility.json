@@ -1,0 +1,88 @@
+{
+  "scope": "Isolated resource/CSP feasibility only; no Explorer qualification",
+  "results": [
+    {
+      "engine": "Chromium",
+      "version": "156.0.8078.47",
+      "mode": "file",
+      "policy": "self",
+      "loaded": true,
+      "externalRequests": 0,
+      "errors": []
+    },
+    {
+      "engine": "Chromium",
+      "version": "156.0.8078.47",
+      "mode": "file",
+      "policy": "local",
+      "loaded": true,
+      "externalRequests": 0,
+      "errors": []
+    },
+    {
+      "engine": "Chromium",
+      "version": "156.0.8078.47",
+      "mode": "static",
+      "policy": "self",
+      "loaded": true,
+      "externalRequests": 0,
+      "errors": []
+    },
+    {
+      "engine": "Chromium",
+      "version": "156.0.8078.47",
+      "mode": "static",
+      "policy": "local",
+      "loaded": true,
+      "externalRequests": 0,
+      "errors": []
+    },
+    {
+      "engine": "Firefox",
+      "version": "157.0",
+      "mode": "file",
+      "policy": "self",
+      "loaded": true,
+      "externalRequests": 0,
+      "errors": []
+    },
+    {
+      "engine": "Firefox",
+      "version": "157.0",
+      "mode": "file",
+      "policy": "local",
+      "loaded": true,
+      "externalRequests": 0,
+      "errors": []
+    },
+    {
+      "engine": "Firefox",
+      "version": "157.0",
+      "mode": "static",
+      "policy": "self",
+      "loaded": true,
+      "externalRequests": 0,
+      "errors": []
+    },
+    {
+      "engine": "Firefox",
+      "version": "157.0",
+      "mode": "static",
+      "policy": "local",
+      "loaded": true,
+      "externalRequests": 0,
+      "errors": []
+    }
+  ],
+  "environment": {
+    "node": "22.22.1",
+    "host": "Linux x86_64",
+    "staticBase": "/preview/docs/",
+    "purpose": "Minimal on-demand resource/CSP feasibility; not final candidate qualification",
+    "resource": "Classic local script inserting a synthetic data record on explicit selection",
+    "checkedPolicies": [
+      "hashed inline bootstrap plus script-src self",
+      "same plus explicit file scheme"
+    ]
+  }
+}

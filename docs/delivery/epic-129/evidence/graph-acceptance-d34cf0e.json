@@ -1,0 +1,94 @@
+{
+  "repository": "juangcarmona/arcshape",
+  "repositoryId": 1421716074,
+  "revision": "d34cf0e19ea8479c3963083bb248b91950356186",
+  "node": "v22.22.1",
+  "platform": "linux",
+  "fixture": "canonical F-CORE25/44/44, real Git/index, hidden untracked bytes, saved state, real owned cache and ignored untracked authored addition",
+  "graphSHA256": "a5f9a6c41f482b52208c0a4388ba5b4cdf06999d2b648864caf0d85ce95314fe",
+  "cases": [
+    {
+      "name": "fresh current index",
+      "unchanged": true,
+      "inventoryEntries": 131,
+      "inventorySHA256": "b9c75c017e1d8acd9874f7a5c837fd3c6bd60464e8ada3f8d8bbb2724ee8312d"
+    },
+    {
+      "name": "same-size changed body with exactly restored mtime rejects old cache",
+      "unchanged": true,
+      "inventoryEntries": 131,
+      "inventorySHA256": "bfd0c2926c5a093b6c3eeb4a1c36af49ee7d4ecd9365c66ff26dc586bd8450dd"
+    },
+    {
+      "name": "corrupt cache read-only memory fallback",
+      "unchanged": true,
+      "inventoryEntries": 131,
+      "inventorySHA256": "e11c8fc7acfb81f51e322a804344a3fbb462836c64a47e6e7f4111e42f922ef7"
+    },
+    {
+      "name": "corrupt index check read-only",
+      "unchanged": true,
+      "inventoryEntries": 131,
+      "inventorySHA256": "e11c8fc7acfb81f51e322a804344a3fbb462836c64a47e6e7f4111e42f922ef7"
+    },
+    {
+      "name": "missing cache read-only memory fallback",
+      "unchanged": true,
+      "inventoryEntries": 130,
+      "inventorySHA256": "12416da023d20894b26d856f43174a2581b85aecef0e5e7971a0f53e8e66475d"
+    },
+    {
+      "name": "missing index check read-only",
+      "unchanged": true,
+      "inventoryEntries": 130,
+      "inventorySHA256": "12416da023d20894b26d856f43174a2581b85aecef0e5e7971a0f53e8e66475d"
+    },
+    {
+      "name": "ignored untracked addition invalidates index and remains discoverable",
+      "unchanged": true,
+      "inventoryEntries": 132,
+      "inventorySHA256": "5ff216361993ce62d29c911c83fd4220d6c48e90aeffdf21a1f07347476407e9"
+    },
+    {
+      "name": "guarded F-CORE interface replacement is virtual",
+      "unchanged": true,
+      "inventoryEntries": 133,
+      "inventorySHA256": "7bd9ee7e3f29731a665b85d8def47787d916a32f4eff34daefcbbad654ba7d3b"
+    },
+    {
+      "name": "same-layer proposal duplicate is diagnosed",
+      "unchanged": true,
+      "inventoryEntries": 134,
+      "inventorySHA256": "732c1141b5cdcd16bbeb1dd44bb228b90c24a721acdafed3a995fa87496f2360"
+    },
+    {
+      "name": "unguarded addition cannot replace existing identity",
+      "unchanged": true,
+      "inventoryEntries": 135,
+      "inventorySHA256": "6e603a147797934573fea276a4aec4b60420942fcba56f7a0c202ec7742a37f8"
+    },
+    {
+      "name": "stale explicit replacement digest fails",
+      "unchanged": true,
+      "inventoryEntries": 135,
+      "inventorySHA256": "ac2ef0d647bb019f42a20d094fc241e643617667bede4b4cba493df7b82eb880"
+    },
+    {
+      "name": "missing removal guard fails",
+      "unchanged": true,
+      "inventoryEntries": 135,
+      "inventorySHA256": "ac2ef0d647bb019f42a20d094fc241e643617667bede4b4cba493df7b82eb880"
+    },
+    {
+      "name": "stale removal guard fails",
+      "unchanged": true,
+      "inventoryEntries": 135,
+      "inventorySHA256": "ac2ef0d647bb019f42a20d094fc241e643617667bede4b4cba493df7b82eb880"
+    }
+  ],
+  "limitations": [
+    "Linux bounded contract/invariance evidence only",
+    "Explicit index builds and fixture setup mutations are intentional and are outside each read-only before/after interval",
+    "No export-owner completeness, S/L latency, hosted platform, release or human qualification"
+  ]
+}

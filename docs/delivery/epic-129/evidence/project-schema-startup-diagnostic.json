@@ -1,0 +1,65 @@
+{
+  "qualification": "Shared Linux diagnostic; five fresh processes per mode, not reference SLO. Compiler module vs standalone generated from exact same schema; full public diagnostic parity untested.",
+  "observations": [
+    {
+      "mode": "live",
+      "moduleLoadMs": 23.09080800000001,
+      "firstValidTotalMs": 141.418698,
+      "peakRSS": 79917056
+    },
+    {
+      "mode": "compiled",
+      "moduleLoadMs": 4.067528999999993,
+      "firstValidTotalMs": 4.6006399999999985,
+      "peakRSS": 60801024
+    },
+    {
+      "mode": "live",
+      "moduleLoadMs": 23.987365999999994,
+      "firstValidTotalMs": 127.62424200000001,
+      "peakRSS": 80384000
+    },
+    {
+      "mode": "compiled",
+      "moduleLoadMs": 3.5781439999999947,
+      "firstValidTotalMs": 5.08599199999999,
+      "peakRSS": 60235776
+    },
+    {
+      "mode": "live",
+      "moduleLoadMs": 25.627786,
+      "firstValidTotalMs": 150.598264,
+      "peakRSS": 79740928
+    },
+    {
+      "mode": "compiled",
+      "moduleLoadMs": 4.0497119999999995,
+      "firstValidTotalMs": 4.756231,
+      "peakRSS": 59813888
+    },
+    {
+      "mode": "live",
+      "moduleLoadMs": 21.806973000000028,
+      "firstValidTotalMs": 114.10801400000003,
+      "peakRSS": 79785984
+    },
+    {
+      "mode": "compiled",
+      "moduleLoadMs": 3.749491000000006,
+      "firstValidTotalMs": 4.27098500000001,
+      "peakRSS": 60653568
+    },
+    {
+      "mode": "live",
+      "moduleLoadMs": 20.653415999999993,
+      "firstValidTotalMs": 147.826218,
+      "peakRSS": 80003072
+    },
+    {
+      "mode": "compiled",
+      "moduleLoadMs": 4.905879999999996,
+      "firstValidTotalMs": 5.603886000000003,
+      "peakRSS": 60186624
+    }
+  ]
+}

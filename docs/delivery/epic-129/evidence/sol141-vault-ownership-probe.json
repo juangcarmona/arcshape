@@ -1,0 +1,253 @@
+{
+  "initial": 0,
+  "result": {
+    "exitCode": 0,
+    "result": {
+      "action": "sync",
+      "provider": "obsidian",
+      "source": "/home/juan/.cache/lighthouse/tmp/sol141-vault-review-PWBgJL/docs/architecture",
+      "target": "/home/juan/.cache/lighthouse/tmp/sol141-vault-review-PWBgJL/vault/export",
+      "created": [],
+      "updated": [
+        "README.md",
+        "_arcshape-provenance.md"
+      ],
+      "unchanged": [
+        "01-introduction-and-goals/README.md",
+        "02-constraints/README.md",
+        "03-context-and-scope/README.md",
+        "04-solution-strategy/README.md",
+        "05-building-block-view/README.md",
+        "06-runtime-view/README.md",
+        "07-deployment-view/README.md",
+        "08-crosscutting-concepts/README.md",
+        "09-architecture-decisions/README.md",
+        "10-quality-requirements/README.md",
+        "11-risks-and-technical-debt/README.md",
+        "12-glossary/README.md"
+      ],
+      "orphaned": [],
+      "conflicts": [],
+      "provenance": {
+        "version": 1,
+        "sourceFingerprint": "46ebf9ff535446407c70e8bdf2d7a542ab0e8295d76214548bd7d4ff06f84b6b:c1e78e0e79c48443dd9948de68bc223bad9ab22b79fc6518904b373ebf31366b",
+        "statuses": [
+          "current"
+        ],
+        "citationCoverage": {
+          "native": {
+            "state": "unchecked",
+            "source": "memory",
+            "checked": 0,
+            "diagnostics": 0
+          },
+          "product": {
+            "state": "not-requested",
+            "checked": 0
+          }
+        },
+        "unsupported": []
+      },
+      "includeSelections": [],
+      "observations": {
+        "docs/architecture/01-introduction-and-goals/README.md": {
+          "native": {
+            "state": "unchecked",
+            "asOf": "memory",
+            "checked": 0,
+            "citations": [],
+            "diagnostics": []
+          },
+          "product": {
+            "state": "not-requested",
+            "asOf": null,
+            "checked": 0,
+            "citations": []
+          }
+        },
+        "docs/architecture/02-constraints/README.md": {
+          "native": {
+            "state": "unchecked",
+            "asOf": "memory",
+            "checked": 0,
+            "citations": [],
+            "diagnostics": []
+          },
+          "product": {
+            "state": "not-requested",
+            "asOf": null,
+            "checked": 0,
+            "citations": []
+          }
+        },
+        "docs/architecture/03-context-and-scope/README.md": {
+          "native": {
+            "state": "unchecked",
+            "asOf": "memory",
+            "checked": 0,
+            "citations": [],
+            "diagnostics": []
+          },
+          "product": {
+            "state": "not-requested",
+            "asOf": null,
+            "checked": 0,
+            "citations": []
+          }
+        },
+        "docs/architecture/04-solution-strategy/README.md": {
+          "native": {
+            "state": "unchecked",
+            "asOf": "memory",
+            "checked": 0,
+            "citations": [],
+            "diagnostics": []
+          },
+          "product": {
+            "state": "not-requested",
+            "asOf": null,
+            "checked": 0,
+            "citations": []
+          }
+        },
+        "docs/architecture/05-building-block-view/README.md": {
+          "native": {
+            "state": "unchecked",
+            "asOf": "memory",
+            "checked": 0,
+            "citations": [],
+            "diagnostics": []
+          },
+          "product": {
+            "state": "not-requested",
+            "asOf": null,
+            "checked": 0,
+            "citations": []
+          }
+        },
+        "docs/architecture/06-runtime-view/README.md": {
+          "native": {
+            "state": "unchecked",
+            "asOf": "memory",
+            "checked": 0,
+            "citations": [],
+            "diagnostics": []
+          },
+          "product": {
+            "state": "not-requested",
+            "asOf": null,
+            "checked": 0,
+            "citations": []
+          }
+        },
+        "docs/architecture/07-deployment-view/README.md": {
+          "native": {
+            "state": "unchecked",
+            "asOf": "memory",
+            "checked": 0,
+            "citations": [],
+            "diagnostics": []
+          },
+          "product": {
+            "state": "not-requested",
+            "asOf": null,
+            "checked": 0,
+            "citations": []
+          }
+        },
+        "docs/architecture/08-crosscutting-concepts/README.md": {
+          "native": {
+            "state": "unchecked",
+            "asOf": "memory",
+            "checked": 0,
+            "citations": [],
+            "diagnostics": []
+          },
+          "product": {
+            "state": "not-requested",
+            "asOf": null,
+            "checked": 0,
+            "citations": []
+          }
+        },
+        "docs/architecture/09-architecture-decisions/README.md": {
+          "native": {
+            "state": "unchecked",
+            "asOf": "memory",
+            "checked": 0,
+            "citations": [],
+            "diagnostics": []
+          },
+          "product": {
+            "state": "not-requested",
+            "asOf": null,
+            "checked": 0,
+            "citations": []
+          }
+        },
+        "docs/architecture/10-quality-requirements/README.md": {
+          "native": {
+            "state": "unchecked",
+            "asOf": "memory",
+            "checked": 0,
+            "citations": [],
+            "diagnostics": []
+          },
+          "product": {
+            "state": "not-requested",
+            "asOf": null,
+            "checked": 0,
+            "citations": []
+          }
+        },
+        "docs/architecture/11-risks-and-technical-debt/README.md": {
+          "native": {
+            "state": "unchecked",
+            "asOf": "memory",
+            "checked": 0,
+            "citations": [],
+            "diagnostics": []
+          },
+          "product": {
+            "state": "not-requested",
+            "asOf": null,
+            "checked": 0,
+            "citations": []
+          }
+        },
+        "docs/architecture/12-glossary/README.md": {
+          "native": {
+            "state": "unchecked",
+            "asOf": "memory",
+            "checked": 0,
+            "citations": [],
+            "diagnostics": []
+          },
+          "product": {
+            "state": "not-requested",
+            "asOf": null,
+            "checked": 0,
+            "citations": []
+          }
+        },
+        "docs/architecture/README.md": {
+          "native": {
+            "state": "unchecked",
+            "asOf": "memory",
+            "checked": 0,
+            "citations": [],
+            "diagnostics": []
+          },
+          "product": {
+            "state": "not-requested",
+            "asOf": null,
+            "checked": 0,
+            "citations": []
+          }
+        }
+      }
+    }
+  },
+  "hits": 1,
+  "actual": "# Updated architecture source\n"
+}

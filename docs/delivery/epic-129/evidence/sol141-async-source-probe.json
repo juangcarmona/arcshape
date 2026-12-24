@@ -1,0 +1,88 @@
+{
+  "result": {
+    "exitCode": 0,
+    "outcomes": [
+      {
+        "source": "docs/architecture/01-introduction-and-goals/README.md",
+        "action": "created",
+        "pageId": "1",
+        "title": "sol141-async-review-3zj6Hw — Introduction and goals"
+      },
+      {
+        "source": "docs/architecture/02-constraints/README.md",
+        "action": "created",
+        "pageId": "2",
+        "title": "sol141-async-review-3zj6Hw — Architecture constraints"
+      },
+      {
+        "source": "docs/architecture/03-context-and-scope/README.md",
+        "action": "created",
+        "pageId": "3",
+        "title": "sol141-async-review-3zj6Hw — System scope and context"
+      },
+      {
+        "source": "docs/architecture/04-solution-strategy/README.md",
+        "action": "created",
+        "pageId": "4",
+        "title": "sol141-async-review-3zj6Hw — Solution strategy"
+      },
+      {
+        "source": "docs/architecture/05-building-block-view/README.md",
+        "action": "created",
+        "pageId": "5",
+        "title": "sol141-async-review-3zj6Hw — Building block view"
+      },
+      {
+        "source": "docs/architecture/06-runtime-view/README.md",
+        "action": "created",
+        "pageId": "6",
+        "title": "sol141-async-review-3zj6Hw — Runtime view"
+      },
+      {
+        "source": "docs/architecture/07-deployment-view/README.md",
+        "action": "created",
+        "pageId": "7",
+        "title": "sol141-async-review-3zj6Hw — Deployment view"
+      },
+      {
+        "source": "docs/architecture/08-crosscutting-concepts/README.md",
+        "action": "created",
+        "pageId": "8",
+        "title": "sol141-async-review-3zj6Hw — Cross-cutting concepts"
+      },
+      {
+        "source": "docs/architecture/09-architecture-decisions/README.md",
+        "action": "created",
+        "pageId": "9",
+        "title": "sol141-async-review-3zj6Hw — Architecture decisions"
+      },
+      {
+        "source": "docs/architecture/10-quality-requirements/README.md",
+        "action": "created",
+        "pageId": "10",
+        "title": "sol141-async-review-3zj6Hw — Quality requirements"
+      },
+      {
+        "source": "docs/architecture/11-risks-and-technical-debt/README.md",
+        "action": "created",
+        "pageId": "11",
+        "title": "sol141-async-review-3zj6Hw — Risks and technical debt"
+      },
+      {
+        "source": "docs/architecture/12-glossary/README.md",
+        "action": "created",
+        "pageId": "12",
+        "title": "sol141-async-review-3zj6Hw — Glossary"
+      },
+      {
+        "source": "docs/architecture/README.md",
+        "action": "created",
+        "pageId": "13",
+        "title": "sol141-async-review-3zj6Hw — Architecture Documentation"
+      }
+    ]
+  },
+  "mutatedAt": 1,
+  "writes": 13,
+  "writesAfterSourceChange": 12
+}

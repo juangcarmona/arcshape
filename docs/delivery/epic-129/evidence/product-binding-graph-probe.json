@@ -1,0 +1,35 @@
+{
+  "revision": "3583f8028b896aee59dffbf2fba5ca9c396d9c16",
+  "diagnostics": [],
+  "binding": {
+    "provider": "productshape",
+    "id": "CAP-RESERVATIONS"
+  },
+  "edges": [],
+  "queryExit": 0,
+  "queryProvider": {
+    "available": false,
+    "unresolvedCount": 0,
+    "unresolved": [],
+    "omitted": 0
+  },
+  "queryItems": [
+    {
+      "id": "arcshape:CTX-product",
+      "type": "context-definition",
+      "title": "Product capability",
+      "summary": "Reviewed external capability",
+      "section": "01",
+      "status": "current",
+      "source": "docs/architecture/01-introduction/context.md",
+      "tags": [],
+      "relations": {},
+      "body": "\nArchitecture allocation only.\n",
+      "evidence": [],
+      "evidenceCount": 0,
+      "evidenceOmitted": 0
+    }
+  ],
+  "queryEdges": [],
+  "errors": ""
+}

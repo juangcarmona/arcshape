@@ -1,0 +1,56 @@
+{
+  "candidateRuntime": "049ebe6cf16f02c0f011c052d0e405278301eda5",
+  "node": "v22.22.1",
+  "platform": "linux",
+  "observedAt": "2026-12-16T03:48:29.614Z",
+  "fixture": "actual Git repository with staged/unstaged tracked edits, hidden saved state, real graph cache, ignored binary, untracked source and symlink; no provider installed",
+  "beforeInventorySHA256": "24c138556d6ed6c0f8a4f3db063008d3a441874bedd4a552c6853b2c1f1161c0",
+  "cases": [
+    {
+      "name": "compatibility",
+      "exitCode": 0,
+      "valid": true,
+      "inventoryEntries": 143,
+      "inventorySHA256": "24c138556d6ed6c0f8a4f3db063008d3a441874bedd4a552c6853b2c1f1161c0",
+      "gitIndexSHA256": "aa51cbdb2352832d2b373c6b0d4208ca1508ce1e6727a8847164b2bfc407c08e",
+      "unchanged": true
+    },
+    {
+      "name": "strict links and native pins",
+      "exitCode": 0,
+      "valid": true,
+      "inventoryEntries": 143,
+      "inventorySHA256": "24c138556d6ed6c0f8a4f3db063008d3a441874bedd4a552c6853b2c1f1161c0",
+      "gitIndexSHA256": "aa51cbdb2352832d2b373c6b0d4208ca1508ce1e6727a8847164b2bfc407c08e",
+      "unchanged": true
+    },
+    {
+      "name": "guarded replacement and addition",
+      "exitCode": 0,
+      "valid": true,
+      "inventoryEntries": 143,
+      "inventorySHA256": "24c138556d6ed6c0f8a4f3db063008d3a441874bedd4a552c6853b2c1f1161c0",
+      "gitIndexSHA256": "aa51cbdb2352832d2b373c6b0d4208ca1508ce1e6727a8847164b2bfc407c08e",
+      "unchanged": true
+    },
+    {
+      "name": "guarded removal",
+      "exitCode": 0,
+      "valid": true,
+      "inventoryEntries": 143,
+      "inventorySHA256": "24c138556d6ed6c0f8a4f3db063008d3a441874bedd4a552c6853b2c1f1161c0",
+      "gitIndexSHA256": "aa51cbdb2352832d2b373c6b0d4208ca1508ce1e6727a8847164b2bfc407c08e",
+      "unchanged": true
+    },
+    {
+      "name": "invalid removal guard",
+      "exitCode": 1,
+      "valid": false,
+      "inventoryEntries": 143,
+      "inventorySHA256": "24c138556d6ed6c0f8a4f3db063008d3a441874bedd4a552c6853b2c1f1161c0",
+      "gitIndexSHA256": "aa51cbdb2352832d2b373c6b0d4208ca1508ce1e6727a8847164b2bfc407c08e",
+      "unchanged": true
+    }
+  ],
+  "claims": "five controlled native validation cases only; no provider/platform/performance/release qualification"
+}

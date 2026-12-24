@@ -1,0 +1,151 @@
+{
+  "S": {
+    "root": "/home/juan/arcshape-129-terra-probe/S",
+    "node": "v22.22.1",
+    "totalMs": 906.5632370000001,
+    "discoveryMs": 358.04179100000005,
+    "inventoryMs": 435.676611,
+    "otherMs": 112.84483500000005,
+    "calls": {
+      "realpath": {
+        "count": 17959,
+        "sumMs": 4886.395003
+      },
+      "lstat": {
+        "count": 40576,
+        "sumMs": 13241.331607000058
+      },
+      "readdir": {
+        "count": 28,
+        "sumMs": 7.7672909999998865
+      },
+      "open": {
+        "count": 1200,
+        "sumMs": 426.9307899999999
+      },
+      "handle.stat": {
+        "count": 1200,
+        "sumMs": 419.3057850000025
+      },
+      "handle.readFile": {
+        "count": 1200,
+        "sumMs": 747.1471360000002
+      },
+      "handle.close": {
+        "count": 1200,
+        "sumMs": 541.5629490000032
+      }
+    },
+    "inventory": 1200,
+    "bytes": 7554547,
+    "diagnostics": [],
+    "scopeRoots": [
+      "docs/architecture"
+    ],
+    "consumerRoots": [
+      "docs",
+      "openspec"
+    ]
+  },
+  "L": {
+    "root": "/home/juan/arcshape-129-terra-probe/L",
+    "node": "v22.22.1",
+    "totalMs": 7605.186595,
+    "discoveryMs": 3085.411975,
+    "inventoryMs": 4419.23952,
+    "otherMs": 100.53510000000011,
+    "calls": {
+      "realpath": {
+        "count": 178159,
+        "sumMs": 53517.0780880011
+      },
+      "lstat": {
+        "count": 402376,
+        "sumMs": 135515.8050239977
+      },
+      "readdir": {
+        "count": 28,
+        "sumMs": 22.429891000000367
+      },
+      "open": {
+        "count": 12000,
+        "sumMs": 4009.817040000008
+      },
+      "handle.stat": {
+        "count": 12000,
+        "sumMs": 3851.241978000016
+      },
+      "handle.readFile": {
+        "count": 12000,
+        "sumMs": 7265.808834999992
+      },
+      "handle.close": {
+        "count": 12000,
+        "sumMs": 4867.611668999941
+      }
+    },
+    "inventory": 12000,
+    "bytes": 64526604,
+    "diagnostics": [],
+    "scopeRoots": [
+      "docs/architecture"
+    ],
+    "consumerRoots": [
+      "docs",
+      "openspec"
+    ]
+  },
+  "L-digest": {
+    "root": "/home/juan/arcshape-129-terra-probe/L",
+    "node": "v22.22.1",
+    "totalMs": 7525.725952,
+    "discoveryMs": 3234.621977,
+    "inventoryMs": 4154.959795000001,
+    "otherMs": 136.14417999999986,
+    "calls": {
+      "realpath": {
+        "count": 178159,
+        "sumMs": 53513.55560500106
+      },
+      "lstat": {
+        "count": 402376,
+        "sumMs": 132412.65280899924
+      },
+      "readdir": {
+        "count": 28,
+        "sumMs": 34.81423100000063
+      },
+      "open": {
+        "count": 12000,
+        "sumMs": 3791.634247999992
+      },
+      "handle.stat": {
+        "count": 12000,
+        "sumMs": 4282.31273999995
+      },
+      "handle.readFile": {
+        "count": 12000,
+        "sumMs": 7994.951056999998
+      },
+      "handle.close": {
+        "count": 12000,
+        "sumMs": 4693.485394999976
+      }
+    },
+    "digest": {
+      "count": 12000,
+      "sumMs": 382.8305549999841,
+      "bytes": 64526604
+    },
+    "inventory": 12000,
+    "bytes": 64526604,
+    "diagnostics": [],
+    "scopeRoots": [
+      "docs/architecture"
+    ],
+    "consumerRoots": [
+      "docs",
+      "openspec"
+    ]
+  }
+}

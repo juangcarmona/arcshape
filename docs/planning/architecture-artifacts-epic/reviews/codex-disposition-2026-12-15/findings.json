@@ -1,0 +1,878 @@
+{
+  "status": "proposed, not adopted",
+  "reviewer": "Codex; no subagents launched",
+  "source": "../claude-second-pass-2026-12-15/second-pass-report.md",
+  "basis": "R2 issue bodies, corrected comments, selected source checks and one disposable Git reproduction; see evidence.md",
+  "findings": [
+    {
+      "id": "RV01",
+      "issue": 130,
+      "title": "Legacy ADR status mapping covers only `accepted`",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR1"
+      },
+      "codex_disposition": "clarify",
+      "reason": "Keep authored lifecycle; enumerate supported legacy status mappings and expose unknown applicability. Proposed ADRs are not accepted from implementation evidence.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV02",
+      "issue": 130,
+      "title": "Artifacts per file never stated",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR5"
+      },
+      "codex_disposition": "clarify",
+      "reason": "State one typed artifact per leading-frontmatter Markdown file. Do not diagnose ordinary thematic breaks or fenced YAML examples as extra artifacts.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV03",
+      "issue": 130,
+      "title": "Product-like meaning in kinds other than CTX",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR6"
+      },
+      "codex_disposition": "clarify",
+      "reason": "Apply reviewed product-meaning correspondence beyond CTX while retaining distinct architectural allocation. No name-based duplicate detector.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV04",
+      "issue": 130,
+      "title": "Reviewed binding / product references have no representation",
+      "claude_second_pass": {
+        "classification": "Propuesta alternativa / decisión pendiente",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR6"
+      },
+      "codex_disposition": "retain",
+      "reason": "External reference representation is already assigned to #130/#135. Do not add a universal product-refs field merely because implementation is pending.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV05",
+      "issue": 130,
+      "title": "Deployment shape underconstrained and costly",
+      "claude_second_pass": {
+        "classification": "Propuesta alternativa / decisión pendiente",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR10"
+      },
+      "codex_disposition": "retain",
+      "reason": "Keep one block/node/environment deployment assignment. Reusable infrastructure is a legitimate model; authoring cost needs a concrete counterexample before redesign.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV06",
+      "issue": 130,
+      "title": "Endpoint interface ownership vs one identity across C4 levels",
+      "claude_second_pass": {
+        "classification": "Confirmado",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR10"
+      },
+      "codex_disposition": "amend",
+      "reason": "Cover cross-level interface use through explicit implements-interfaces and ancestor ownership checks. Reject automatic inheritance from part-of.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV07",
+      "issue": 130,
+      "title": "Core field redundancy and spelling",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR10"
+      },
+      "codex_disposition": "amend",
+      "reason": "Keep required arc42-section from R2 and diagnose folder mismatch. Distinguish section description from artifact summary; reject an incidental change to optional membership.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV08",
+      "issue": 130,
+      "title": "Catalog can shrink",
+      "claude_second_pass": {
+        "classification": "Propuesta alternativa / decisión pendiente",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR10"
+      },
+      "codex_disposition": "retain",
+      "reason": "Keep risk/debt distinction and current small catalog until authoring evidence justifies merging. Precisely scope strategy and global decisions in #130.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV09",
+      "issue": 130,
+      "title": "\"architecture-view\" vs TERM-ARCHITECTURE-VIEW",
+      "claude_second_pass": {
+        "classification": "Refutado",
+        "severity_change": "menor → **ninguna**",
+        "root_cause": "CR10"
+      },
+      "codex_disposition": "refuted",
+      "reason": "Agree with withdrawal: the proposed architecture-view type and product domain term are compatible concepts, not a naming defect.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV10",
+      "issue": 130,
+      "title": "`.arcshape/` mixes committed and ignored state",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR10"
+      },
+      "codex_disposition": "clarify",
+      "reason": "Declare committed versus disposable paths. An explicit index write may create cache-local ignore rules; queries must not change authored ignore files.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV11",
+      "issue": 131,
+      "title": "Non-deterministic \"fixture assistant\" in acceptance",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **importante**",
+        "root_cause": "CR11"
+      },
+      "codex_disposition": "amend",
+      "reason": "Replace unnamed fixture-assistant acceptance with deterministic guidance-routing input/expected manifest; report actual LLM trials separately.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV12",
+      "issue": 132,
+      "title": "Freshness rule: the epic sets one rule plus a served-bytes check, not two incompatible rules, but it never says how whole-inventory freshness is checked cheaply",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR2"
+      },
+      "codex_disposition": "clarify",
+      "reason": "There is one freshness policy. Metadata can optimize it only with documented platform limits and a correctness-preserving fallback; ctime is not universal proof.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV13",
+      "issue": 132,
+      "title": "Cache written only by `arcshape index`; stale-path cost and the \"queries never write\" choice",
+      "claude_second_pass": {
+        "classification": "Propuesta alternativa / decisión pendiente",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR2"
+      },
+      "codex_disposition": "retain",
+      "reason": "Keep read-only queries and in-memory rebuild semantics. No cache-policy redesign follows from indicative latency measurements.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV14",
+      "issue": 132,
+      "title": "`loadDocs` and the configured-root compiler can disagree about which files exist",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR7"
+      },
+      "codex_disposition": "amend",
+      "reason": "Use the same effective inventory and exclusions for compiler and output selection; expose unsupported render targets and explicit scope overrides.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV15",
+      "issue": 132,
+      "title": "Compiling the base revision for `impact --against`",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR7"
+      },
+      "codex_disposition": "amend",
+      "reason": "Compile historical Git objects using historical configuration and supported adapters. Missing objects or unsupported contracts are unavailable; never execute arbitrary historical tooling.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV16",
+      "issue": 132,
+      "title": "\"Never mixes source revisions\"",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR2"
+      },
+      "codex_disposition": "clarify",
+      "reason": "Bind reported hashes to bytes read and recheck observed changes with bounded retry. Describe filesystem consistency limits rather than promise an atomic worktree transaction.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV17",
+      "issue": 133,
+      "title": "`reviewComplete` and unknown applicability in legacy/mixed repositories",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **importante**",
+        "root_cause": "CR1"
+      },
+      "codex_disposition": "amend",
+      "reason": "Report bounded unknown-applicability/unclassified coverage and keep reviewComplete false. An acknowledgement is separate and never clears incomplete evidence.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV18",
+      "issue": 133,
+      "title": "The CLI dispatcher eagerly imports jsdom and other heavy modules",
+      "claude_second_pass": {
+        "classification": "Confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR2"
+      },
+      "codex_disposition": "amend",
+      "reason": "Isolate publication/browser dependencies from lightweight queries. Reject the blanket parser ban, especially for index/citation compilation. Do not adopt unqualified timing figures.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV19",
+      "issue": 133,
+      "title": "20 results vs 16 KiB once relation stubs or long summaries are included",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR11"
+      },
+      "codex_disposition": "clarify",
+      "reason": "The byte budget wins and twenty is a ceiling. Use counts for metadata discovery; paginate multibyte summaries and neighbor detail without guaranteeing twenty results.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV20",
+      "issue": 134,
+      "title": "sha256-v1 differs from PDaC digest",
+      "claude_second_pass": {
+        "classification": "Propuesta alternativa / decisión pendiente",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR5"
+      },
+      "codex_disposition": "recommendation",
+      "reason": "Prefer evaluating reuse of the exact public PDaC byte rule before freezing v1. Current namespace separation is legitimate; any change must explicitly revise R2 and vectors.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV21",
+      "issue": 134,
+      "title": "Pins inside architecture artifacts cascade / cannot converge",
+      "claude_second_pass": {
+        "classification": "Propuesta alternativa / decisión pendiente",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR5"
+      },
+      "codex_disposition": "retain",
+      "reason": "Keep optional content pins and typed edges as different facts. Diagnose pin cycles; no pin is mandatory merely because an edge exists.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV22",
+      "issue": 134,
+      "title": "Whole-file pins go stale on target metadata growth",
+      "claude_second_pass": {
+        "classification": "Propuesta alternativa / decisión pendiente",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR5"
+      },
+      "codex_disposition": "retain",
+      "reason": "Whole-file drift is deliberate. A marker-only explanation cannot make a stale pin current or replace review.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV23",
+      "issue": 135,
+      "title": "Provider contract unnamed; ProductShape public surface constraints",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR6"
+      },
+      "codex_disposition": "amend",
+      "reason": "Use demonstrated read-only public provider operations, preserve source diagnostics and test all filesystem bytes including ignored generated paths.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV24",
+      "issue": 135,
+      "title": "Resolve product identity/digests from PDaC files directly",
+      "claude_second_pass": {
+        "classification": "Propuesta alternativa / decisión pendiente",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR6"
+      },
+      "codex_disposition": "retain",
+      "reason": "Do not add another full PDaC reader to avoid a process. Missing optional expansion is unavailable; native ArcShape remains independent.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV25",
+      "issue": 136,
+      "title": "Stale ProductShape citation reported as `status:\"verified\"` with exit 0",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR5"
+      },
+      "codex_disposition": "amend",
+      "reason": "Specify one stale-result JSON/text migration. Preserve documented compatibility warning/exit policy where intended without an unqualified verified claim.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV26",
+      "issue": 136,
+      "title": "No check × mode × flag table for the new checks",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR5"
+      },
+      "codex_disposition": "amend",
+      "reason": "Publish check-by-mode-by-flag policy before dependent implementation. Existing --citations behavior changes require an explicit migration.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV27",
+      "issue": 137,
+      "title": "Proposal overlay copies carry no base pin",
+      "claude_second_pass": {
+        "classification": "Confirmado",
+        "severity_change": "importante → **importante**",
+        "root_cause": "CR7"
+      },
+      "codex_disposition": "amend",
+      "reason": "Add expected-base guards for replacements and removals, absent-target guards for additions, and immediate revalidation before explicit incorporation. No promotion engine.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV28",
+      "issue": 137,
+      "title": "Impact in legacy/mixed repositories reaches almost nothing",
+      "claude_second_pass": {
+        "classification": "Propuesta alternativa / decisión pendiente",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR1"
+      },
+      "codex_disposition": "clarify",
+      "reason": "Report typed/untyped scope coverage separately from consumers. Defer a links-to traversal capability; ordinary Markdown links do not establish semantic dependencies.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV29",
+      "issue": 137,
+      "title": "Impact command grammar inconsistent across the plan",
+      "claude_second_pass": {
+        "classification": "Ya cubierto por otra issue",
+        "severity_change": "menor → **ninguna**",
+        "root_cause": "CR13"
+      },
+      "codex_disposition": "covered",
+      "reason": "Command grammar is already assigned to #137; align final examples without creating another feature.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV30",
+      "issue": 138,
+      "title": "Upgrade checkpoint/journal/resume/rollback machinery is disproportionate",
+      "claude_second_pass": {
+        "classification": "Propuesta alternativa / decisión pendiente",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR12"
+      },
+      "codex_disposition": "retain",
+      "reason": "Keep dirty/untracked/non-Git recovery guarantees and R2 rollback surface. Simplify implementation within those guarantees; Git alone is insufficient.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV31",
+      "issue": 138,
+      "title": "Adopter profile matrix omits the ProductShape-shaped layout and localized slugs",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR12"
+      },
+      "codex_disposition": "amend",
+      "reason": "Add observed out-of-section-09/localized legacy fixtures with explicit safe mappings or conflicts; preserve filenames and avoid guessing semantic equivalence.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV32",
+      "issue": 138,
+      "title": "A09-AC5 needs reviewed product bindings that #76 produces later",
+      "claude_second_pass": {
+        "classification": "Refutado",
+        "severity_change": "menor → **ninguna**",
+        "root_cause": "CR12"
+      },
+      "codex_disposition": "refuted",
+      "reason": "Agree with withdrawal: reviewed bindings are supplied by the integrated fixture/provider scope, not an execution cycle through #76.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV33",
+      "issue": 76,
+      "title": "`.agents/skills/` starting point vs packaged skills",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR11"
+      },
+      "codex_disposition": "clarify",
+      "reason": "Installed ArcShape package and declared projections own guidance. Do not restore or consult retired toolkit instructions.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV34",
+      "issue": 76,
+      "title": "4 KiB / 2 KiB budgets; routing overview unnamed; taught flow repeats CLI",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR11"
+      },
+      "codex_disposition": "clarify",
+      "reason": "Name one small routing entry and bounded references. Keep index status visible; measure guidance byte counts and avoid full-model preloading.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV35",
+      "issue": 139,
+      "title": "Folder vs self-contained capability split; Explorer absent from default output",
+      "claude_second_pass": {
+        "classification": "Propuesta alternativa / decisión pendiente",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR8"
+      },
+      "codex_disposition": "retain",
+      "reason": "R2 intentionally splits full folder Explorer and readable single-file fallback. Full interaction in both is an explicit scope alternative, not a missing implementation.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV36",
+      "issue": 139,
+      "title": "The hosting reader embeds every body twice",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR8"
+      },
+      "codex_disposition": "amend",
+      "reason": "Include existing reader body representations in the integration budget; do not make only new Explorer data lazy while leaving an eager full corpus.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV37",
+      "issue": 139,
+      "title": "Current CSP blocks locally loadable script chunks; file:// behaviour by browser",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR8"
+      },
+      "codex_disposition": "amend",
+      "reason": "Define and qualify exact CSP/resource loading per browser/output mode. Current inline-hash CSP is not permission for new chunks; browser behavior remains untested here.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV38",
+      "issue": 139,
+      "title": "Build provenance vs byte-identical output; dirty worktree mislabel",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR8"
+      },
+      "codex_disposition": "clarify",
+      "reason": "Use deterministic content provenance and explicit dirty-source identity; keep wall-clock metadata outside canonical generated output.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV39",
+      "issue": 139,
+      "title": "Router and shortcuts collide with Explorer state",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR9"
+      },
+      "codex_disposition": "amend",
+      "reason": "Scope theme/history/keyboard handling and assert graph focus cannot trigger reader section navigation.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV40",
+      "issue": 140,
+      "title": "Three-pane layout vs the 384px reader nav; 120-node legibility",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR9"
+      },
+      "codex_disposition": "clarify",
+      "reason": "Replace the legacy rail within the workspace; begin with a small useful neighborhood. Viewport caps do not prove readability at maximum density.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV41",
+      "issue": 140,
+      "title": "Neon/contrast gaps: dimmed neighbours and forced-colors",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR9"
+      },
+      "codex_disposition": "amend",
+      "reason": "Exercise dimmed-neighbor contrast, forced colors and non-color cues as well as neon, focus and reduced motion.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV42",
+      "issue": 140,
+      "title": "Product Explorer reuse undecided",
+      "claude_second_pass": {
+        "classification": "Propuesta alternativa / decisión pendiente",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR9"
+      },
+      "codex_disposition": "retain",
+      "reason": "Reuse visual patterns and permitted assets without a new shared package or mandatory ProductShape runtime dependency.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV43",
+      "issue": 140,
+      "title": "Human comprehension study gates #140; relation to `docs/reader-study.md`",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **importante**",
+        "root_cause": "CR4"
+      },
+      "codex_disposition": "recommendation",
+      "reason": "Resolve the real gate contradiction: separate #140 implementation from human evidence and explicitly decide stable-release eligibility. Recommend a human gate at release.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV44",
+      "issue": 141,
+      "title": "Confluence strips citation markers; Obsidian is a verbatim copy; lifecycle status in exports",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR7"
+      },
+      "codex_disposition": "amend",
+      "reason": "Mark exported provenance/currentness truthfully when HTML citation comments do not survive; external projections are not repository verification or round-trip authority.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV45",
+      "issue": 141,
+      "title": "Obsidian sync would publish `docs/architecture/proposals/`",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR7"
+      },
+      "codex_disposition": "amend",
+      "reason": "Apply shared proposal/cache/private exclusion rules to all default export discovery, including Obsidian, not only the compiler.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV46",
+      "issue": 141,
+      "title": "#141 overlaps #139/#138; start inputs too strict",
+      "claude_second_pass": {
+        "classification": "Propuesta alternativa / decisión pendiente",
+        "severity_change": "menor → **ninguna**",
+        "root_cause": "CR13"
+      },
+      "codex_disposition": "retain",
+      "reason": "Keep output compatibility ownership; name required start slices instead of removing defense-in-depth checks.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV47",
+      "issue": 142,
+      "title": "Reference environment has no owner; performance gates duplicated",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR3"
+      },
+      "codex_disposition": "clarify",
+      "reason": "#142 names the conforming reference environment and owns canonical candidate qualification; smoke evidence does not satisfy or weaken feature criteria.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV48",
+      "issue": 142,
+      "title": "\"Required browser matrix\" undefined; repository tests Chromium only",
+      "claude_second_pass": {
+        "classification": "Confirmado",
+        "severity_change": "importante → **importante**",
+        "root_cause": "CR4"
+      },
+      "codex_disposition": "recommendation",
+      "reason": "Specify browser/engine/version/output-mode rows before readiness. Propose three automatic engines and distinguish WebKit from actual Safari evidence.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV49",
+      "issue": 142,
+      "title": "Two #142 acceptance items not checkable as written",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR4"
+      },
+      "codex_disposition": "amend",
+      "reason": "Make network/read-only checks observable with exact scope. Snapshot ignored/untracked bytes and do not claim clean Git status proves no writes.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV50",
+      "issue": 142,
+      "title": "#142 packed journey duplicates #143 guide replay",
+      "claude_second_pass": {
+        "classification": "Propuesta alternativa / decisión pendiente",
+        "severity_change": "menor → **ninguna**",
+        "root_cause": "CR4"
+      },
+      "codex_disposition": "retain",
+      "reason": "Reference a common packed journey while replaying the actual #143 instructions; do not eliminate guide validation as duplication.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV51",
+      "issue": 143,
+      "title": "No release-train decision; Changesets could publish a half-delivered epic",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR13"
+      },
+      "codex_disposition": "amend",
+      "reason": "Define isolation and eligibility for intentional releases during the epic. Current pre mode freezes publication; existing approval settings were not independently checked.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV52",
+      "issue": 143,
+      "title": "Upgrade guidance in two places",
+      "claude_second_pass": {
+        "classification": "Ya cubierto por otra issue",
+        "severity_change": "menor → **ninguna**",
+        "root_cause": "CR13"
+      },
+      "codex_disposition": "covered",
+      "reason": "One canonical upgrade guide linked from release notes is already planned; maintain that ownership.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV53",
+      "issue": 129,
+      "title": "R9 depends on an unpublished draft; IDs uncheckable",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR13"
+      },
+      "codex_disposition": "amend",
+      "reason": "Publish a reviewable draft and explicit thirty-operation ownership map; admission still requires accepted product authority under R9.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV54",
+      "issue": 129,
+      "title": "F-PERF-S/L datasets have consumers but no upstream producer",
+      "claude_second_pass": {
+        "classification": "Confirmado",
+        "severity_change": "importante → **importante**",
+        "root_cause": "CR3"
+      },
+      "codex_disposition": "amend",
+      "reason": "Assign seeded S/L generator and manifests to early #142 slice after #130. Consumers depend on that slice, never final #142 completion.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV55",
+      "issue": 129,
+      "title": "Dependency plan serialises work where only a contract slice is needed",
+      "claude_second_pass": {
+        "classification": "Parcialmente confirmado",
+        "severity_change": "importante → **menor**",
+        "root_cause": "CR13"
+      },
+      "codex_disposition": "clarify",
+      "reason": "Name versioned contract/fixture/API slices separately from completion dependencies and preserve the acyclic start/completion model.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV56",
+      "issue": 129,
+      "title": "\"Conflicting referenced IDs\" between a VIEW and its diagram cannot be detected",
+      "claude_second_pass": {
+        "classification": "Refutado",
+        "severity_change": "menor → **ninguna**",
+        "root_cause": "CR13"
+      },
+      "codex_disposition": "refuted",
+      "reason": "Agree with withdrawal: compare explicitly referenced artifact IDs/topology, without inferring graph truth from diagram geometry.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV57",
+      "issue": 129,
+      "title": "F-PERF datasets are 100–1,000× real repositories; the common case is ungated",
+      "claude_second_pass": {
+        "classification": "Propuesta alternativa / decisión pendiente",
+        "severity_change": "menor → **menor**",
+        "root_cause": "CR2"
+      },
+      "codex_disposition": "clarify",
+      "reason": "Keep S/L targets and add ordinary-size/first-after-edit observations. Do not replace stress qualification with a small easy case.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    },
+    {
+      "id": "RV58",
+      "issue": 129,
+      "title": "The plan's own size works against context economy",
+      "claude_second_pass": {
+        "classification": "Propuesta alternativa / decisión pendiente",
+        "severity_change": "menor → **ninguna**",
+        "root_cause": "CR13"
+      },
+      "codex_disposition": "retain",
+      "reason": "Keep useful per-issue context and link canonical policy; route detailed evidence on demand instead of duplicating full review text.",
+      "evidence_level": "planning adjudication with selected source corroboration; not feature qualification",
+      "amendment_reference": "amendments.md",
+      "measurement_reproduced": false
+    }
+  ]
+}

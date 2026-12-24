@@ -1,0 +1,17 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: [{"code":"RELATIONSHIP_TARGET_MISSING","file":"docs/architecture/artifacts/ADR-0002.md","field":"supersedes","message":"Target 'ADR-0000' does not resolve."}]
+    at file:///tmp/root-graph-acceptance-probe.mjs:34:164
+    at readOnlyCase (file:///tmp/root-graph-acceptance-probe.mjs:17:129)
+    at async file:///tmp/root-graph-acceptance-probe.mjs:34:2 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: null,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v22.22.1

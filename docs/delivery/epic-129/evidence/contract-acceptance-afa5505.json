@@ -1,0 +1,137 @@
+{
+  "repository": "juangcarmona/arcshape",
+  "repositoryId": 1421716074,
+  "revision": "afa5505079102c68316c00c5f4b7fd0ab97658dd",
+  "node": "v22.22.1",
+  "platform": "linux",
+  "observed": [
+    {
+      "code": "ARTIFACT_ID_DUPLICATE",
+      "field": "id",
+      "sources": [
+        "docs/architecture/05-building-block-view/BLK-a.md"
+      ]
+    },
+    {
+      "code": "RELATIONSHIP_TARGET_KIND_INVALID",
+      "field": "destination.element",
+      "sources": [
+        "docs/architecture/05-building-block-view/LINK-wrong.md"
+      ]
+    },
+    {
+      "code": "COMPOSITION_CYCLE",
+      "field": "part-of",
+      "sources": [
+        "docs/architecture/05-building-block-view/BLK-b.md",
+        "docs/architecture/05-building-block-view/BLK-a.md"
+      ]
+    },
+    {
+      "code": "ADR_SUPERSESSION_CYCLE",
+      "field": "supersedes",
+      "sources": [
+        "docs/architecture/05-building-block-view/ADR-b.md",
+        "docs/architecture/05-building-block-view/ADR-a.md"
+      ]
+    },
+    {
+      "case": "runtime-call-cycle",
+      "valid": true
+    },
+    {
+      "case": "explicit-descendant-implementation",
+      "implicit": [
+        {
+          "code": "CONNECTION_INTERFACE_NOT_IMPLEMENTED",
+          "field": "source.interface"
+        }
+      ],
+      "explicitValid": true
+    },
+    {
+      "case": "mixed-partial-profile",
+      "sections": [
+        "05"
+      ],
+      "nodes": [
+        "arcshape:BLK-storage"
+      ],
+      "edges": 0,
+      "bodyExampleAdditionalIdentities": 0
+    },
+    {
+      "case": "standalone-quality-goal",
+      "citable": true,
+      "category": "quality-goal",
+      "productProviderRequested": false
+    },
+    {
+      "case": "standalone-and-bound-context",
+      "localCitation": [],
+      "citable": true,
+      "providerInstalled": false,
+      "productBodyCopied": false,
+      "qualifiedBinding": "productshape:CAP-LOCAL"
+    },
+    {
+      "case": "default-required-product-context",
+      "exitCode": 0,
+      "reviewComplete": false,
+      "providerState": "not-requested",
+      "outputBytes": 2017,
+      "claims": "unchecked required binding cannot establish review completeness; no provider invocation requested"
+    },
+    {
+      "case": "actual-product-bound-context",
+      "providerVersion": "0.26.0",
+      "qualifiedBinding": "productshape:TERM-ARCHITECTURE-DOCUMENTATION",
+      "providerSource": "custom/product/model/domain/terms/term-architecture-documentation.md",
+      "localDefinitionAbsent": true,
+      "canonicalProductSources": 1
+    },
+    {
+      "case": "equal-looking-local-and-public-product-term",
+      "localId": "arcshape:TERM-ARCHITECTURE-DOCUMENTATION",
+      "externalId": "productshape:TERM-ARCHITECTURE-DOCUMENTATION",
+      "localType": "technical-term",
+      "providerType": "domain-term",
+      "providerVersion": "0.26.0",
+      "providerSource": "custom/product/model/domain/terms/term-architecture-documentation.md",
+      "providerDigest": "sha256:3148ecba24f0d84c054d7860d68fff2c62b352ede2ce166a3405c7be088a7007",
+      "providerContextBodyBytes": 745,
+      "copiedProviderBodyInNativeMetadata": false,
+      "approvalInferred": false
+    },
+    {
+      "case": "legacy-decision-applicability",
+      "acknowledged": false,
+      "reviewComplete": false,
+      "unclassifiedSource": "docs/architecture/09-architecture-decisions/ADR-0019.md"
+    },
+    {
+      "case": "legacy-decision-applicability",
+      "acknowledged": true,
+      "reviewComplete": false,
+      "unclassifiedSource": "docs/architecture/09-architecture-decisions/ADR-0019.md"
+    },
+    {
+      "case": "literal-r3-vocabulary-and-envelope",
+      "kinds": 19,
+      "statuses": [
+        "draft",
+        "proposed",
+        "current",
+        "superseded",
+        "retired"
+      ],
+      "schema": "arcshape/v1",
+      "ordinaryFolderTopologyInvented": false
+    }
+  ],
+  "limitations": [
+    "Linux source-level contract observations, not hosted platform or human qualification",
+    "Provider current metadata/content describes observed bytes, not human product approval",
+    "No full S/L performance, release eligibility or implementation conformance follows from these contract cases"
+  ]
+}

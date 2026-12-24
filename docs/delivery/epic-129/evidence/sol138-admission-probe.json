@@ -1,0 +1,694 @@
+{
+  "repo": "/home/juan/.codex/worktrees/arcshape-138-runtime/arcshape",
+  "cases": [
+    {
+      "kind": "forged-existing-journal",
+      "exitCode": 0,
+      "status": "applied",
+      "planId": "24377f8d16d05bce463c632446151f1d3115c9f88de8f1b53f25b5f59af2b475",
+      "validation": {
+        "valid": true,
+        "exitCode": 0,
+        "result": {
+          "valid": true,
+          "docs": "/home/juan/.cache/lighthouse/tmp/sol138-review-pr2xLj/docs/architecture",
+          "sections": 12,
+          "title": "Architecture Documentation",
+          "diagnostics": [],
+          "schemaVersion": "arcshape/validation-v1",
+          "mode": "compatibility",
+          "checks": {
+            "graph": {
+              "status": "verified",
+              "required": true,
+              "diagnostics": [],
+              "coverage": {
+                "nodes": 0,
+                "edges": 0
+              }
+            },
+            "structure": {
+              "status": "verified",
+              "required": true,
+              "diagnostics": []
+            },
+            "links": {
+              "status": "skipped",
+              "required": false,
+              "diagnostics": []
+            },
+            "nativeCitations": {
+              "status": "skipped",
+              "required": false,
+              "diagnostics": []
+            },
+            "productCitations": {
+              "status": "not-applicable",
+              "required": false,
+              "diagnostics": [],
+              "coverage": {
+                "liveConsumers": 0,
+                "typedBindings": 0
+              }
+            },
+            "sourceSnapshot": {
+              "status": "verified",
+              "required": true,
+              "diagnostics": []
+            }
+          },
+          "coverage": {
+            "sections": {
+              "profileSource": "declared",
+              "expectedSections": [
+                "01"
+              ],
+              "observedSections": [
+                "01",
+                "02",
+                "03",
+                "04",
+                "05",
+                "06",
+                "07",
+                "08",
+                "09",
+                "10",
+                "11",
+                "12"
+              ],
+              "missingSections": [],
+              "unlistedSections": [
+                "02",
+                "03",
+                "04",
+                "05",
+                "06",
+                "07",
+                "08",
+                "09",
+                "10",
+                "11",
+                "12"
+              ]
+            },
+            "typedArtifacts": {
+              "nodes": 0,
+              "edges": 0
+            },
+            "nativeCitations": {
+              "checked": 0,
+              "empty": true
+            },
+            "productCitations": {
+              "liveConsumers": 0,
+              "typedBindings": 0
+            }
+          },
+          "diagnosticCounts": {
+            "error": 0,
+            "warning": 0
+          },
+          "provenance": {
+            "graph": "arcshape/graph-v1",
+            "nativeCitations": null,
+            "productProvider": null,
+            "proposal": null
+          }
+        },
+        "before": {
+          "valid": true,
+          "exitCode": 0,
+          "result": {
+            "valid": true,
+            "docs": "/home/juan/.cache/lighthouse/tmp/sol138-review-pr2xLj/docs/architecture",
+            "sections": 12,
+            "title": "Architecture Documentation",
+            "diagnostics": [],
+            "schemaVersion": "arcshape/validation-v1",
+            "mode": "compatibility",
+            "checks": {
+              "graph": {
+                "status": "verified",
+                "required": true,
+                "diagnostics": [],
+                "coverage": {
+                  "nodes": 0,
+                  "edges": 0
+                }
+              },
+              "structure": {
+                "status": "verified",
+                "required": true,
+                "diagnostics": []
+              },
+              "links": {
+                "status": "skipped",
+                "required": false,
+                "diagnostics": []
+              },
+              "nativeCitations": {
+                "status": "skipped",
+                "required": false,
+                "diagnostics": []
+              },
+              "productCitations": {
+                "status": "not-applicable",
+                "required": false,
+                "diagnostics": [],
+                "coverage": {
+                  "liveConsumers": 0,
+                  "typedBindings": 0
+                }
+              },
+              "sourceSnapshot": {
+                "status": "verified",
+                "required": true,
+                "diagnostics": []
+              }
+            },
+            "coverage": {
+              "sections": {
+                "profileSource": "legacy-default",
+                "expectedSections": [
+                  "01",
+                  "02",
+                  "03",
+                  "04",
+                  "05",
+                  "06",
+                  "07",
+                  "08",
+                  "09",
+                  "10",
+                  "11",
+                  "12"
+                ],
+                "observedSections": [
+                  "01",
+                  "02",
+                  "03",
+                  "04",
+                  "05",
+                  "06",
+                  "07",
+                  "08",
+                  "09",
+                  "10",
+                  "11",
+                  "12"
+                ],
+                "missingSections": [],
+                "unlistedSections": []
+              },
+              "typedArtifacts": {
+                "nodes": 0,
+                "edges": 0
+              },
+              "nativeCitations": {
+                "checked": 0,
+                "empty": true
+              },
+              "productCitations": {
+                "liveConsumers": 0,
+                "typedBindings": 0
+              }
+            },
+            "diagnosticCounts": {
+              "error": 0,
+              "warning": 0
+            },
+            "provenance": {
+              "graph": "arcshape/graph-v1",
+              "nativeCitations": null,
+              "productProvider": null,
+              "proposal": null
+            }
+          }
+        }
+      },
+      "manualActions": [],
+      "config": "schema: arcshape/v1\nsection-profile: [\"01\"]\nproduct-provider:\n  enabled: true\n"
+    },
+    {
+      "kind": "changed-source-reapply",
+      "initial": "applied",
+      "reapplied": {
+        "exitCode": 0,
+        "status": "already-applied",
+        "planId": "0233fa65692586410a26133504f8987f4b0b4bf75f7edfeb0f6a4b5ee776ec3d",
+        "validation": {
+          "valid": true,
+          "exitCode": 0,
+          "result": {
+            "valid": true,
+            "docs": "/home/juan/.cache/lighthouse/tmp/sol138-review-TVYadn/docs/architecture",
+            "sections": 12,
+            "title": "Architecture Documentation",
+            "diagnostics": [],
+            "schemaVersion": "arcshape/validation-v1",
+            "mode": "compatibility",
+            "checks": {
+              "graph": {
+                "status": "verified",
+                "required": true,
+                "diagnostics": [],
+                "coverage": {
+                  "nodes": 0,
+                  "edges": 0
+                }
+              },
+              "structure": {
+                "status": "verified",
+                "required": true,
+                "diagnostics": []
+              },
+              "links": {
+                "status": "skipped",
+                "required": false,
+                "diagnostics": []
+              },
+              "nativeCitations": {
+                "status": "skipped",
+                "required": false,
+                "diagnostics": []
+              },
+              "productCitations": {
+                "status": "not-applicable",
+                "required": false,
+                "diagnostics": [],
+                "coverage": {
+                  "liveConsumers": 0,
+                  "typedBindings": 0
+                }
+              },
+              "sourceSnapshot": {
+                "status": "verified",
+                "required": true,
+                "diagnostics": []
+              }
+            },
+            "coverage": {
+              "sections": {
+                "profileSource": "declared",
+                "expectedSections": [
+                  "01"
+                ],
+                "observedSections": [
+                  "01",
+                  "02",
+                  "03",
+                  "04",
+                  "05",
+                  "06",
+                  "07",
+                  "08",
+                  "09",
+                  "10",
+                  "11",
+                  "12"
+                ],
+                "missingSections": [],
+                "unlistedSections": [
+                  "02",
+                  "03",
+                  "04",
+                  "05",
+                  "06",
+                  "07",
+                  "08",
+                  "09",
+                  "10",
+                  "11",
+                  "12"
+                ]
+              },
+              "typedArtifacts": {
+                "nodes": 0,
+                "edges": 0
+              },
+              "nativeCitations": {
+                "checked": 0,
+                "empty": true
+              },
+              "productCitations": {
+                "liveConsumers": 0,
+                "typedBindings": 0
+              }
+            },
+            "diagnosticCounts": {
+              "error": 0,
+              "warning": 0
+            },
+            "provenance": {
+              "graph": "arcshape/graph-v1",
+              "nativeCitations": null,
+              "productProvider": null,
+              "proposal": null
+            }
+          },
+          "before": {
+            "valid": true,
+            "exitCode": 0,
+            "result": {
+              "valid": true,
+              "docs": "/home/juan/.cache/lighthouse/tmp/sol138-review-TVYadn/docs/architecture",
+              "sections": 12,
+              "title": "Architecture Documentation",
+              "diagnostics": [],
+              "schemaVersion": "arcshape/validation-v1",
+              "mode": "compatibility",
+              "checks": {
+                "graph": {
+                  "status": "verified",
+                  "required": true,
+                  "diagnostics": [],
+                  "coverage": {
+                    "nodes": 0,
+                    "edges": 0
+                  }
+                },
+                "structure": {
+                  "status": "verified",
+                  "required": true,
+                  "diagnostics": []
+                },
+                "links": {
+                  "status": "skipped",
+                  "required": false,
+                  "diagnostics": []
+                },
+                "nativeCitations": {
+                  "status": "skipped",
+                  "required": false,
+                  "diagnostics": []
+                },
+                "productCitations": {
+                  "status": "not-applicable",
+                  "required": false,
+                  "diagnostics": [],
+                  "coverage": {
+                    "liveConsumers": 0,
+                    "typedBindings": 0
+                  }
+                },
+                "sourceSnapshot": {
+                  "status": "verified",
+                  "required": true,
+                  "diagnostics": []
+                }
+              },
+              "coverage": {
+                "sections": {
+                  "profileSource": "legacy-default",
+                  "expectedSections": [
+                    "01",
+                    "02",
+                    "03",
+                    "04",
+                    "05",
+                    "06",
+                    "07",
+                    "08",
+                    "09",
+                    "10",
+                    "11",
+                    "12"
+                  ],
+                  "observedSections": [
+                    "01",
+                    "02",
+                    "03",
+                    "04",
+                    "05",
+                    "06",
+                    "07",
+                    "08",
+                    "09",
+                    "10",
+                    "11",
+                    "12"
+                  ],
+                  "missingSections": [],
+                  "unlistedSections": []
+                },
+                "typedArtifacts": {
+                  "nodes": 0,
+                  "edges": 0
+                },
+                "nativeCitations": {
+                  "checked": 0,
+                  "empty": true
+                },
+                "productCitations": {
+                  "liveConsumers": 0,
+                  "typedBindings": 0
+                }
+              },
+              "diagnosticCounts": {
+                "error": 0,
+                "warning": 0
+              },
+              "provenance": {
+                "graph": "arcshape/graph-v1",
+                "nativeCitations": null,
+                "productProvider": null,
+                "proposal": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "added-source-reapply",
+      "initial": "applied",
+      "reapplied": {
+        "exitCode": 0,
+        "status": "already-applied",
+        "planId": "1a48fae7bd6706e7094b69cb4f463c653f0520759bf10a691d7bb1f26473d3f3",
+        "validation": {
+          "valid": true,
+          "exitCode": 0,
+          "result": {
+            "valid": true,
+            "docs": "/home/juan/.cache/lighthouse/tmp/sol138-review-at2zEq/docs/architecture",
+            "sections": 12,
+            "title": "Architecture Documentation",
+            "diagnostics": [],
+            "schemaVersion": "arcshape/validation-v1",
+            "mode": "compatibility",
+            "checks": {
+              "graph": {
+                "status": "verified",
+                "required": true,
+                "diagnostics": [],
+                "coverage": {
+                  "nodes": 0,
+                  "edges": 0
+                }
+              },
+              "structure": {
+                "status": "verified",
+                "required": true,
+                "diagnostics": []
+              },
+              "links": {
+                "status": "skipped",
+                "required": false,
+                "diagnostics": []
+              },
+              "nativeCitations": {
+                "status": "skipped",
+                "required": false,
+                "diagnostics": []
+              },
+              "productCitations": {
+                "status": "not-applicable",
+                "required": false,
+                "diagnostics": [],
+                "coverage": {
+                  "liveConsumers": 0,
+                  "typedBindings": 0
+                }
+              },
+              "sourceSnapshot": {
+                "status": "verified",
+                "required": true,
+                "diagnostics": []
+              }
+            },
+            "coverage": {
+              "sections": {
+                "profileSource": "declared",
+                "expectedSections": [
+                  "01"
+                ],
+                "observedSections": [
+                  "01",
+                  "02",
+                  "03",
+                  "04",
+                  "05",
+                  "06",
+                  "07",
+                  "08",
+                  "09",
+                  "10",
+                  "11",
+                  "12"
+                ],
+                "missingSections": [],
+                "unlistedSections": [
+                  "02",
+                  "03",
+                  "04",
+                  "05",
+                  "06",
+                  "07",
+                  "08",
+                  "09",
+                  "10",
+                  "11",
+                  "12"
+                ]
+              },
+              "typedArtifacts": {
+                "nodes": 0,
+                "edges": 0
+              },
+              "nativeCitations": {
+                "checked": 0,
+                "empty": true
+              },
+              "productCitations": {
+                "liveConsumers": 0,
+                "typedBindings": 0
+              }
+            },
+            "diagnosticCounts": {
+              "error": 0,
+              "warning": 0
+            },
+            "provenance": {
+              "graph": "arcshape/graph-v1",
+              "nativeCitations": null,
+              "productProvider": null,
+              "proposal": null
+            }
+          },
+          "before": {
+            "valid": true,
+            "exitCode": 0,
+            "result": {
+              "valid": true,
+              "docs": "/home/juan/.cache/lighthouse/tmp/sol138-review-at2zEq/docs/architecture",
+              "sections": 12,
+              "title": "Architecture Documentation",
+              "diagnostics": [],
+              "schemaVersion": "arcshape/validation-v1",
+              "mode": "compatibility",
+              "checks": {
+                "graph": {
+                  "status": "verified",
+                  "required": true,
+                  "diagnostics": [],
+                  "coverage": {
+                    "nodes": 0,
+                    "edges": 0
+                  }
+                },
+                "structure": {
+                  "status": "verified",
+                  "required": true,
+                  "diagnostics": []
+                },
+                "links": {
+                  "status": "skipped",
+                  "required": false,
+                  "diagnostics": []
+                },
+                "nativeCitations": {
+                  "status": "skipped",
+                  "required": false,
+                  "diagnostics": []
+                },
+                "productCitations": {
+                  "status": "not-applicable",
+                  "required": false,
+                  "diagnostics": [],
+                  "coverage": {
+                    "liveConsumers": 0,
+                    "typedBindings": 0
+                  }
+                },
+                "sourceSnapshot": {
+                  "status": "verified",
+                  "required": true,
+                  "diagnostics": []
+                }
+              },
+              "coverage": {
+                "sections": {
+                  "profileSource": "legacy-default",
+                  "expectedSections": [
+                    "01",
+                    "02",
+                    "03",
+                    "04",
+                    "05",
+                    "06",
+                    "07",
+                    "08",
+                    "09",
+                    "10",
+                    "11",
+                    "12"
+                  ],
+                  "observedSections": [
+                    "01",
+                    "02",
+                    "03",
+                    "04",
+                    "05",
+                    "06",
+                    "07",
+                    "08",
+                    "09",
+                    "10",
+                    "11",
+                    "12"
+                  ],
+                  "missingSections": [],
+                  "unlistedSections": []
+                },
+                "typedArtifacts": {
+                  "nodes": 0,
+                  "edges": 0
+                },
+                "nativeCitations": {
+                  "checked": 0,
+                  "empty": true
+                },
+                "productCitations": {
+                  "liveConsumers": 0,
+                  "typedBindings": 0
+                }
+              },
+              "diagnosticCounts": {
+                "error": 0,
+                "warning": 0
+              },
+              "provenance": {
+                "graph": "arcshape/graph-v1",
+                "nativeCitations": null,
+                "productProvider": null,
+                "proposal": null
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

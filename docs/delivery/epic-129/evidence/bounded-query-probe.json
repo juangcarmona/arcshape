@@ -1,0 +1,371 @@
+{
+  "revision": "1312c166e08b4778f7613cd4f985deaba58a0f5d",
+  "manifestSha256": "ca089ec668ac4bfb146810ea490798612dee6b333538dbfc02b3e568d42a2d81",
+  "expectedSourceEdges": 44,
+  "observations": [
+    {
+      "name": "metadata",
+      "args": [
+        "artifacts",
+        "list",
+        "--format",
+        "json",
+        "--limit",
+        "20"
+      ],
+      "exitCode": 0,
+      "bytes": 7917,
+      "keys": [
+        "kind",
+        "snapshot",
+        "sourceSnapshotFreshness",
+        "scope",
+        "items",
+        "omissions",
+        "hasMore",
+        "cursor"
+      ],
+      "ids": [
+        "arcshape:ADR-0002",
+        "arcshape:BLK-platform",
+        "arcshape:BLK-reservation",
+        "arcshape:CONCEPT-analytics",
+        "arcshape:CONCEPT-idempotency",
+        "arcshape:CONN-reservation",
+        "arcshape:CONSTRAINT-idempotency",
+        "arcshape:CTX-reservation",
+        "arcshape:DEBT-retry-window",
+        "arcshape:DEP-reservation",
+        "arcshape:ENV-production",
+        "arcshape:IF-RESERVE",
+        "arcshape:NODE-app",
+        "arcshape:PTN-client",
+        "arcshape:QSC-reservation",
+        "arcshape:RISK-reservation",
+        "arcshape:RUN-retry",
+        "arcshape:SOL-idempotency",
+        "arcshape:STK-household",
+        "arcshape:TERM-idempotency"
+      ],
+      "omissions": {
+        "count": 3,
+        "reason": "discovery-limit"
+      }
+    },
+    {
+      "name": "deployment",
+      "args": [
+        "context",
+        "--id",
+        "DEP-reservation",
+        "--direction",
+        "both",
+        "--depth",
+        "1",
+        "--relation",
+        "software",
+        "--relation",
+        "target",
+        "--relation",
+        "environment",
+        "--format",
+        "json"
+      ],
+      "exitCode": 0,
+      "bytes": 5257,
+      "keys": [
+        "kind",
+        "snapshot",
+        "sourceSnapshotFreshness",
+        "scope",
+        "edges",
+        "edgeOmissions",
+        "provider",
+        "items",
+        "omissions",
+        "hasMore"
+      ],
+      "ids": [
+        "arcshape:BLK-reservation",
+        "arcshape:DEP-reservation",
+        "arcshape:ENV-production",
+        "arcshape:NODE-app"
+      ],
+      "omissions": {
+        "count": 0
+      },
+      "edges": [
+        {
+          "from": "arcshape:DEP-reservation",
+          "to": "arcshape:ENV-production",
+          "relation": "environment",
+          "source": "docs/architecture/artifacts/DEP-reservation.md",
+          "field": "environment",
+          "authored": true,
+          "line": 11
+        },
+        {
+          "from": "arcshape:DEP-reservation",
+          "to": "arcshape:BLK-reservation",
+          "relation": "software",
+          "source": "docs/architecture/artifacts/DEP-reservation.md",
+          "field": "software",
+          "authored": true,
+          "line": 9
+        },
+        {
+          "from": "arcshape:DEP-reservation",
+          "to": "arcshape:NODE-app",
+          "relation": "target",
+          "source": "docs/architecture/artifacts/DEP-reservation.md",
+          "field": "target",
+          "authored": true,
+          "line": 10
+        }
+      ]
+    },
+    {
+      "name": "depth-zero",
+      "args": [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--depth",
+        "0",
+        "--format",
+        "json"
+      ],
+      "exitCode": 0,
+      "bytes": 1684,
+      "keys": [
+        "kind",
+        "snapshot",
+        "sourceSnapshotFreshness",
+        "scope",
+        "edges",
+        "edgeOmissions",
+        "provider",
+        "items",
+        "omissions",
+        "hasMore"
+      ],
+      "ids": [
+        "arcshape:IF-RESERVE"
+      ],
+      "omissions": {
+        "count": 0
+      },
+      "edges": []
+    },
+    {
+      "name": "interface-chain",
+      "args": [
+        "context",
+        "--id",
+        "IF-RESERVE",
+        "--direction",
+        "both",
+        "--depth",
+        "3",
+        "--relation",
+        "owner",
+        "--relation",
+        "implements-interfaces",
+        "--relation",
+        "destination.interface",
+        "--relation",
+        "relationship",
+        "--relation",
+        "uses-scenario",
+        "--relation",
+        "applies-to",
+        "--relation",
+        "decides-for",
+        "--relation",
+        "affects",
+        "--format",
+        "json"
+      ],
+      "exitCode": 0,
+      "bytes": 15963,
+      "keys": [
+        "kind",
+        "snapshot",
+        "sourceSnapshotFreshness",
+        "scope",
+        "edges",
+        "edgeOmissions",
+        "provider",
+        "items",
+        "omissions",
+        "hasMore"
+      ],
+      "ids": [
+        "arcshape:ADR-0002",
+        "arcshape:BLK-platform",
+        "arcshape:BLK-reservation",
+        "arcshape:CONCEPT-idempotency",
+        "arcshape:CONN-reservation",
+        "arcshape:CONSTRAINT-idempotency",
+        "arcshape:DEBT-retry-window",
+        "arcshape:IF-RESERVE",
+        "arcshape:QSC-reservation",
+        "arcshape:RISK-reservation",
+        "arcshape:RUN-retry"
+      ],
+      "omissions": {
+        "count": 0
+      },
+      "edges": [
+        {
+          "from": "arcshape:ADR-0002",
+          "to": "arcshape:BLK-reservation",
+          "relation": "decides-for",
+          "source": "docs/architecture/artifacts/ADR-0002.md",
+          "field": "decides-for",
+          "authored": true,
+          "line": 12
+        },
+        {
+          "from": "arcshape:ADR-0002",
+          "to": "arcshape:IF-RESERVE",
+          "relation": "decides-for",
+          "source": "docs/architecture/artifacts/ADR-0002.md",
+          "field": "decides-for",
+          "authored": true,
+          "line": 12
+        },
+        {
+          "from": "arcshape:BLK-reservation",
+          "to": "arcshape:IF-RESERVE",
+          "relation": "implements-interfaces",
+          "source": "docs/architecture/artifacts/BLK-reservation.md",
+          "field": "implements-interfaces",
+          "authored": true,
+          "line": 13
+        },
+        {
+          "from": "arcshape:CONCEPT-idempotency",
+          "to": "arcshape:BLK-reservation",
+          "relation": "applies-to",
+          "source": "docs/architecture/artifacts/CONCEPT-idempotency.md",
+          "field": "applies-to",
+          "authored": true,
+          "line": 12
+        },
+        {
+          "from": "arcshape:CONCEPT-idempotency",
+          "to": "arcshape:IF-RESERVE",
+          "relation": "applies-to",
+          "source": "docs/architecture/artifacts/CONCEPT-idempotency.md",
+          "field": "applies-to",
+          "authored": true,
+          "line": 12
+        },
+        {
+          "from": "arcshape:CONCEPT-idempotency",
+          "to": "arcshape:RUN-retry",
+          "relation": "applies-to",
+          "source": "docs/architecture/artifacts/CONCEPT-idempotency.md",
+          "field": "applies-to",
+          "authored": true,
+          "line": 12
+        },
+        {
+          "from": "arcshape:CONN-reservation",
+          "to": "arcshape:IF-RESERVE",
+          "relation": "destination.interface",
+          "source": "docs/architecture/artifacts/CONN-reservation.md",
+          "field": "destination.interface",
+          "authored": true,
+          "line": 11,
+          "endpoint": "destination"
+        },
+        {
+          "from": "arcshape:CONSTRAINT-idempotency",
+          "to": "arcshape:BLK-reservation",
+          "relation": "applies-to",
+          "source": "docs/architecture/artifacts/CONSTRAINT-idempotency.md",
+          "field": "applies-to",
+          "authored": true,
+          "line": 10
+        },
+        {
+          "from": "arcshape:CONSTRAINT-idempotency",
+          "to": "arcshape:IF-RESERVE",
+          "relation": "applies-to",
+          "source": "docs/architecture/artifacts/CONSTRAINT-idempotency.md",
+          "field": "applies-to",
+          "authored": true,
+          "line": 10
+        },
+        {
+          "from": "arcshape:DEBT-retry-window",
+          "to": "arcshape:BLK-reservation",
+          "relation": "affects",
+          "source": "docs/architecture/artifacts/DEBT-retry-window.md",
+          "field": "affects",
+          "authored": true,
+          "line": 12
+        },
+        {
+          "from": "arcshape:DEBT-retry-window",
+          "to": "arcshape:CONCEPT-idempotency",
+          "relation": "affects",
+          "source": "docs/architecture/artifacts/DEBT-retry-window.md",
+          "field": "affects",
+          "authored": true,
+          "line": 12
+        },
+        {
+          "from": "arcshape:IF-RESERVE",
+          "to": "arcshape:BLK-platform",
+          "relation": "owner",
+          "source": "docs/architecture/artifacts/IF-RESERVE.md",
+          "field": "owner",
+          "authored": true,
+          "line": 9
+        },
+        {
+          "from": "arcshape:QSC-reservation",
+          "to": "arcshape:RUN-retry",
+          "relation": "uses-scenario",
+          "source": "docs/architecture/artifacts/QSC-reservation.md",
+          "field": "uses-scenario",
+          "authored": true,
+          "line": 13
+        },
+        {
+          "from": "arcshape:RISK-reservation",
+          "to": "arcshape:BLK-reservation",
+          "relation": "affects",
+          "source": "docs/architecture/artifacts/RISK-reservation.md",
+          "field": "affects",
+          "authored": true,
+          "line": 10
+        },
+        {
+          "from": "arcshape:RISK-reservation",
+          "to": "arcshape:CONCEPT-idempotency",
+          "relation": "affects",
+          "source": "docs/architecture/artifacts/RISK-reservation.md",
+          "field": "affects",
+          "authored": true,
+          "line": 10
+        },
+        {
+          "from": "arcshape:RUN-retry",
+          "to": "arcshape:CONN-reservation",
+          "relation": "relationship",
+          "source": "docs/architecture/artifacts/RUN-retry.md",
+          "field": "steps[].relationship",
+          "authored": true,
+          "line": 9,
+          "order": 2,
+          "direction": "destination-to-source",
+          "index": 1
+        }
+      ]
+    }
+  ]
+}

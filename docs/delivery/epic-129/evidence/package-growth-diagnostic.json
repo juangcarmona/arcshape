@@ -1,0 +1,192 @@
+{
+  "sourceCommit": "3e33fecb01558ff377fdf43655d46528b853b554",
+  "baselineCommit": "c987797b1973194f4fce3f5abd6668d7e636e7a8",
+  "unpackedBytes": 4502967,
+  "compressedBytes": 1002416,
+  "files": 400,
+  "changedFiles": 83,
+  "deltaBytesForCurrentFileSet": 390141,
+  "largestDeltas": [
+    {
+      "path": "src/architecture-artifacts/schemas/v1/artifact.schema.json",
+      "baselineBytes": 0,
+      "candidateBytes": 73170,
+      "delta": 73170
+    },
+    {
+      "path": "src/architecture-artifacts/graph.mjs",
+      "baselineBytes": 0,
+      "candidateBytes": 54137,
+      "delta": 54137
+    },
+    {
+      "path": "src/architecture-artifacts/queries.mjs",
+      "baselineBytes": 0,
+      "candidateBytes": 43064,
+      "delta": 43064
+    },
+    {
+      "path": "src/architecture-artifacts/index.mjs",
+      "baselineBytes": 0,
+      "candidateBytes": 34896,
+      "delta": 34896
+    },
+    {
+      "path": "src/product-provider-v1.mjs",
+      "baselineBytes": 0,
+      "candidateBytes": 22197,
+      "delta": 22197
+    },
+    {
+      "path": "src/architecture-artifacts/citations/verify.mjs",
+      "baselineBytes": 0,
+      "candidateBytes": 22037,
+      "delta": 22037
+    },
+    {
+      "path": "src/architecture-artifacts/citations/parser.mjs",
+      "baselineBytes": 0,
+      "candidateBytes": 17330,
+      "delta": 17330
+    },
+    {
+      "path": "src/arc42-site/loadDocs.mjs",
+      "baselineBytes": 11414,
+      "candidateBytes": 20267,
+      "delta": 8853
+    },
+    {
+      "path": "src/architecture-artifacts/citations/create.mjs",
+      "baselineBytes": 0,
+      "candidateBytes": 8821,
+      "delta": 8821
+    },
+    {
+      "path": "src/architecture-artifacts/registry.mjs",
+      "baselineBytes": 0,
+      "candidateBytes": 8789,
+      "delta": 8789
+    },
+    {
+      "path": "src/arc42-site/shell.mjs",
+      "baselineBytes": 55782,
+      "candidateBytes": 64267,
+      "delta": 8485
+    },
+    {
+      "path": "src/arc42-site/publication.mjs",
+      "baselineBytes": 0,
+      "candidateBytes": 6388,
+      "delta": 6388
+    },
+    {
+      "path": "src/architecture-artifacts/citations/cli.mjs",
+      "baselineBytes": 0,
+      "candidateBytes": 5188,
+      "delta": 5188
+    },
+    {
+      "path": "README.md",
+      "baselineBytes": 8079,
+      "candidateBytes": 13074,
+      "delta": 4995
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/expected-relations.json",
+      "baselineBytes": 0,
+      "candidateBytes": 4826,
+      "delta": 4826
+    },
+    {
+      "path": "src/arc42-site/generate.mjs",
+      "baselineBytes": 13770,
+      "candidateBytes": 17987,
+      "delta": 4217
+    },
+    {
+      "path": "src/templates/architecture/guidance.mjs",
+      "baselineBytes": 0,
+      "candidateBytes": 3050,
+      "delta": 3050
+    },
+    {
+      "path": "src/architecture-artifacts/source-exclusions.mjs",
+      "baselineBytes": 0,
+      "candidateBytes": 2530,
+      "delta": 2530
+    },
+    {
+      "path": "src/bin/arcshape.mjs",
+      "baselineBytes": 3621,
+      "candidateBytes": 5816,
+      "delta": 2195
+    },
+    {
+      "path": "src/templates/architecture/product-binding.md",
+      "baselineBytes": 0,
+      "candidateBytes": 1986,
+      "delta": 1986
+    },
+    {
+      "path": "src/templates/architecture/arc42-sections.md",
+      "baselineBytes": 0,
+      "candidateBytes": 1612,
+      "delta": 1612
+    },
+    {
+      "path": "src/templates/architecture/catalog.md",
+      "baselineBytes": 0,
+      "candidateBytes": 1564,
+      "delta": 1564
+    },
+    {
+      "path": "src/architecture-artifacts/schemas/v1/project.schema.json",
+      "baselineBytes": 0,
+      "candidateBytes": 1384,
+      "delta": 1384
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/README.md",
+      "baselineBytes": 0,
+      "candidateBytes": 1291,
+      "delta": 1291
+    },
+    {
+      "path": "src/architecture-artifacts/citations/digest-v1.mjs",
+      "baselineBytes": 0,
+      "candidateBytes": 1246,
+      "delta": 1246
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/IF-RESERVE.md",
+      "baselineBytes": 0,
+      "candidateBytes": 1230,
+      "delta": 1230
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/RUN-retry.md",
+      "baselineBytes": 0,
+      "candidateBytes": 1213,
+      "delta": 1213
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/QSC-reservation.md",
+      "baselineBytes": 0,
+      "candidateBytes": 1198,
+      "delta": 1198
+    },
+    {
+      "path": "src/templates/architecture/metadata.md",
+      "baselineBytes": 0,
+      "candidateBytes": 1190,
+      "delta": 1190
+    },
+    {
+      "path": "src/templates/architecture/examples/f-core/artifacts/BLK-reservation.md",
+      "baselineBytes": 0,
+      "candidateBytes": 1119,
+      "delta": 1119
+    }
+  ],
+  "note": "Current actual npm file manifest compared with baseline Git blob sizes; not a baseline tarball total or future final package qualification."
+}

@@ -1,0 +1,235 @@
+{
+  "repository": {
+    "full_name": "juangcarmona/arcshape",
+    "id": 1421716074
+  },
+  "children": [
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    76,
+    139,
+    140,
+    141,
+    142,
+    143
+  ],
+  "issues": [
+    {
+      "issue": 76,
+      "comments": 1,
+      "second_pass": true,
+      "comment_matches_local_files": [
+        "c76.md"
+      ],
+      "comment_id": 7732949997,
+      "url": "https://github.com/juangcarmona/arcshape/issues/76#issuecomment-7732949997",
+      "body_matches_local_after_title_removal": true,
+      "comment_sha256_utf8": "a326ac9cf88ad7f89254132f88ec3e8cccd219e6dee892bb1b53d9288dc0b1c7",
+      "body_comparison_transform": "Remove first local Markdown title and its following blank line; no other normalization."
+    },
+    {
+      "issue": 129,
+      "comments": 1,
+      "second_pass": true,
+      "comment_matches_local_files": [
+        "c129.md"
+      ],
+      "comment_id": 7732988898,
+      "url": "https://github.com/juangcarmona/arcshape/issues/129#issuecomment-7732988898",
+      "body_matches_local_after_title_removal": true,
+      "comment_sha256_utf8": "6e10973555ed9447ae6c19d9f29755985dc5479f933f9746f77e8e23abde1bf5",
+      "body_comparison_transform": "Remove first local Markdown title and its following blank line; no other normalization."
+    },
+    {
+      "issue": 130,
+      "comments": 1,
+      "second_pass": true,
+      "comment_matches_local_files": [
+        "c130.md"
+      ],
+      "comment_id": 7732933457,
+      "url": "https://github.com/juangcarmona/arcshape/issues/130#issuecomment-7732933457",
+      "body_matches_local_after_title_removal": true,
+      "comment_sha256_utf8": "33089b68d074e270359b96b7e234be93e6a10b21f1a1d2f43f23f3d3c36ab8af",
+      "body_comparison_transform": "Remove first local Markdown title and its following blank line; no other normalization."
+    },
+    {
+      "issue": 131,
+      "comments": 1,
+      "second_pass": true,
+      "comment_matches_local_files": [
+        "c131.md"
+      ],
+      "comment_id": 7732935825,
+      "url": "https://github.com/juangcarmona/arcshape/issues/131#issuecomment-7732935825",
+      "body_matches_local_after_title_removal": true,
+      "comment_sha256_utf8": "46e9dce8ba6262de3d7b2cdefd5b07acd83aff5320778c5c395fd8f073d9643c",
+      "body_comparison_transform": "Remove first local Markdown title and its following blank line; no other normalization."
+    },
+    {
+      "issue": 132,
+      "comments": 1,
+      "second_pass": true,
+      "comment_matches_local_files": [
+        "c132.md"
+      ],
+      "comment_id": 7732937433,
+      "url": "https://github.com/juangcarmona/arcshape/issues/132#issuecomment-7732937433",
+      "body_matches_local_after_title_removal": true,
+      "comment_sha256_utf8": "47d369b1015811fa819a8b740ddc3402784ed3619a471ac093c817e46d631e3b",
+      "body_comparison_transform": "Remove first local Markdown title and its following blank line; no other normalization."
+    },
+    {
+      "issue": 133,
+      "comments": 1,
+      "second_pass": true,
+      "comment_matches_local_files": [
+        "c133.md"
+      ],
+      "comment_id": 7732939190,
+      "url": "https://github.com/juangcarmona/arcshape/issues/133#issuecomment-7732939190",
+      "body_matches_local_after_title_removal": true,
+      "comment_sha256_utf8": "df28a10c567d9248ad9097b451c530f5cf8dc1191b5d70cc184ea1043deefc4b",
+      "body_comparison_transform": "Remove first local Markdown title and its following blank line; no other normalization."
+    },
+    {
+      "issue": 134,
+      "comments": 1,
+      "second_pass": true,
+      "comment_matches_local_files": [
+        "c134.md"
+      ],
+      "comment_id": 7732941023,
+      "url": "https://github.com/juangcarmona/arcshape/issues/134#issuecomment-7732941023",
+      "body_matches_local_after_title_removal": true,
+      "comment_sha256_utf8": "20e31e85534d1d914482ecc6c06761f22332faba16cc73383e8735f157326237",
+      "body_comparison_transform": "Remove first local Markdown title and its following blank line; no other normalization."
+    },
+    {
+      "issue": 135,
+      "comments": 1,
+      "second_pass": true,
+      "comment_matches_local_files": [
+        "c135.md"
+      ],
+      "comment_id": 7732942742,
+      "url": "https://github.com/juangcarmona/arcshape/issues/135#issuecomment-7732942742",
+      "body_matches_local_after_title_removal": true,
+      "comment_sha256_utf8": "3208e06982eaa2871f0709d44615a77279e8a32e5a242a8417f94664bc02c81d",
+      "body_comparison_transform": "Remove first local Markdown title and its following blank line; no other normalization."
+    },
+    {
+      "issue": 136,
+      "comments": 1,
+      "second_pass": true,
+      "comment_matches_local_files": [
+        "c136.md"
+      ],
+      "comment_id": 7732944592,
+      "url": "https://github.com/juangcarmona/arcshape/issues/136#issuecomment-7732944592",
+      "body_matches_local_after_title_removal": true,
+      "comment_sha256_utf8": "020e618a065ae740416cb9ac96c0ca6b2ea03ac1002273e93b475f095399ddb3",
+      "body_comparison_transform": "Remove first local Markdown title and its following blank line; no other normalization."
+    },
+    {
+      "issue": 137,
+      "comments": 1,
+      "second_pass": true,
+      "comment_matches_local_files": [
+        "c137.md"
+      ],
+      "comment_id": 7732946442,
+      "url": "https://github.com/juangcarmona/arcshape/issues/137#issuecomment-7732946442",
+      "body_matches_local_after_title_removal": true,
+      "comment_sha256_utf8": "992625628a7f2db15976310e440b94f1834159bb49b8e2bc4c1c3a3e5e0e401b",
+      "body_comparison_transform": "Remove first local Markdown title and its following blank line; no other normalization."
+    },
+    {
+      "issue": 138,
+      "comments": 1,
+      "second_pass": true,
+      "comment_matches_local_files": [
+        "c138.md"
+      ],
+      "comment_id": 7732948152,
+      "url": "https://github.com/juangcarmona/arcshape/issues/138#issuecomment-7732948152",
+      "body_matches_local_after_title_removal": true,
+      "comment_sha256_utf8": "c8421489c7a4e3e8b38fcff5552aaeba5afb5448c15a09466bc6cfb514c21f2c",
+      "body_comparison_transform": "Remove first local Markdown title and its following blank line; no other normalization."
+    },
+    {
+      "issue": 139,
+      "comments": 1,
+      "second_pass": true,
+      "comment_matches_local_files": [
+        "c139.md"
+      ],
+      "comment_id": 7732951707,
+      "url": "https://github.com/juangcarmona/arcshape/issues/139#issuecomment-7732951707",
+      "body_matches_local_after_title_removal": true,
+      "comment_sha256_utf8": "f3491b5679dee13ad1c76d89dc5f0cf2b639b326ff23235192bff8627809cbe6",
+      "body_comparison_transform": "Remove first local Markdown title and its following blank line; no other normalization."
+    },
+    {
+      "issue": 140,
+      "comments": 1,
+      "second_pass": true,
+      "comment_matches_local_files": [
+        "c140.md"
+      ],
+      "comment_id": 7732953321,
+      "url": "https://github.com/juangcarmona/arcshape/issues/140#issuecomment-7732953321",
+      "body_matches_local_after_title_removal": true,
+      "comment_sha256_utf8": "f8ad61f1929fd853f95275342728090bfad66cd29b529d9381d782a6e6632a49",
+      "body_comparison_transform": "Remove first local Markdown title and its following blank line; no other normalization."
+    },
+    {
+      "issue": 141,
+      "comments": 1,
+      "second_pass": true,
+      "comment_matches_local_files": [
+        "c141.md"
+      ],
+      "comment_id": 7732955239,
+      "url": "https://github.com/juangcarmona/arcshape/issues/141#issuecomment-7732955239",
+      "body_matches_local_after_title_removal": true,
+      "comment_sha256_utf8": "0d1acfc9916c70a1feecd03c61bbc0de06f73fd4d413a53355b77a7bd6fb6948",
+      "body_comparison_transform": "Remove first local Markdown title and its following blank line; no other normalization."
+    },
+    {
+      "issue": 142,
+      "comments": 1,
+      "second_pass": true,
+      "comment_matches_local_files": [
+        "c142.md"
+      ],
+      "comment_id": 7732957074,
+      "url": "https://github.com/juangcarmona/arcshape/issues/142#issuecomment-7732957074",
+      "body_matches_local_after_title_removal": true,
+      "comment_sha256_utf8": "844bce5fd96f0ac360d4f766e31307d96cf0c5afa8d60462bca2843a464e0016",
+      "body_comparison_transform": "Remove first local Markdown title and its following blank line; no other normalization."
+    },
+    {
+      "issue": 143,
+      "comments": 1,
+      "second_pass": true,
+      "comment_matches_local_files": [
+        "c143.md"
+      ],
+      "comment_id": 7732958806,
+      "url": "https://github.com/juangcarmona/arcshape/issues/143#issuecomment-7732958806",
+      "body_matches_local_after_title_removal": true,
+      "comment_sha256_utf8": "4132d3946bf16493b5ce70dcb11a4d02f655a47005fcd56d3acff76adbbe3259",
+      "body_comparison_transform": "Remove first local Markdown title and its following blank line; no other normalization."
+    }
+  ],
+  "verification_scope": "Independent readback: REST comment bodies equal local comments2 files; issue bodies equal R2 mirrors after removing the local document title. No remote writes.",
+  "feature_execution": false
+}

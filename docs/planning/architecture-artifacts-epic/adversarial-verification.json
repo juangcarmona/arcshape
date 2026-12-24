@@ -1,0 +1,22 @@
+{
+  "revision": "R2",
+  "repository_full_name": "juangcarmona/arcshape",
+  "repository_id": 1421716074,
+  "epic": 129,
+  "verified_bodies": 16,
+  "individual_adversarial_reviews": 15,
+  "covered_objectives": 15,
+  "future_acceptance_assertions": 100,
+  "native_child_links": 15,
+  "labels_assignees_states_unchanged": true,
+  "product_change": {
+    "status": "draft",
+    "add": 18,
+    "modify": 12,
+    "validation_errors": 0,
+    "validation_warnings": 0
+  },
+  "performance_targets": "proposed, unmeasured",
+  "feature_tests": "not run; specification only",
+  "human_evaluation": "not performed"
+}

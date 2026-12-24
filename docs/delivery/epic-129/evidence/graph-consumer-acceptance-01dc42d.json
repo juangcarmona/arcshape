@@ -1,0 +1,106 @@
+{
+  "repository": "juangcarmona/arcshape",
+  "repositoryId": 1421716074,
+  "revision": "01dc42d64ebb27c36d80d4cb2857cece1776f341",
+  "node": "v22.22.1",
+  "platform": "linux",
+  "fixture": "canonical F-CORE25/44/44, real Git/index, hidden untracked bytes, saved state, real owned cache and ignored untracked authored addition",
+  "graphSHA256": "a5f9a6c41f482b52208c0a4388ba5b4cdf06999d2b648864caf0d85ce95314fe",
+  "cases": [
+    {
+      "name": "fresh current index",
+      "unchanged": true,
+      "inventoryEntries": 131,
+      "inventorySHA256": "857e16338cc47569f9ca63925e7a55e880d699780f06aad52e4b0c3a7d863afb"
+    },
+    {
+      "name": "same-size changed body with exactly restored mtime rejects old cache",
+      "unchanged": true,
+      "inventoryEntries": 131,
+      "inventorySHA256": "6bb45702a744bd7735d44cdf57c22688c21078f499cb093cf311a911a949ed9a"
+    },
+    {
+      "name": "corrupt cache read-only memory fallback",
+      "unchanged": true,
+      "inventoryEntries": 131,
+      "inventorySHA256": "78013cc79586217df9ab8ce3317b7141901c0c0be82f110b48301e427ad10101"
+    },
+    {
+      "name": "corrupt index check read-only",
+      "unchanged": true,
+      "inventoryEntries": 131,
+      "inventorySHA256": "78013cc79586217df9ab8ce3317b7141901c0c0be82f110b48301e427ad10101"
+    },
+    {
+      "name": "missing cache read-only memory fallback",
+      "unchanged": true,
+      "inventoryEntries": 130,
+      "inventorySHA256": "034c764ba090da65604957ffbd0e4c648f975ea9e25809e803602f6e4e3612b1"
+    },
+    {
+      "name": "missing index check read-only",
+      "unchanged": true,
+      "inventoryEntries": 130,
+      "inventorySHA256": "034c764ba090da65604957ffbd0e4c648f975ea9e25809e803602f6e4e3612b1"
+    },
+    {
+      "name": "ignored untracked addition invalidates index and remains discoverable",
+      "unchanged": true,
+      "inventoryEntries": 132,
+      "inventorySHA256": "62b70c957a95bc7e20528b4220e2dec96788e4ab0b88d308242d8892c31b5f9d"
+    },
+    {
+      "name": "guarded F-CORE interface replacement is virtual",
+      "unchanged": true,
+      "inventoryEntries": 133,
+      "inventorySHA256": "ebe8134ee39f2fb185f73ee0c33d534ecd018bebbdcfa050d0dc0cf650880ac5"
+    },
+    {
+      "name": "actual impact retains valid F-CORE proposal and effective stale native pin",
+      "unchanged": true,
+      "inventoryEntries": 134,
+      "inventorySHA256": "6febc506534bebe56ef7e69821d4f41416f508ebddbbd3d82f124cb3d915aabc"
+    },
+    {
+      "name": "actual validator accepts F-CORE overlay with located stale proposal citation",
+      "unchanged": true,
+      "inventoryEntries": 134,
+      "inventorySHA256": "6febc506534bebe56ef7e69821d4f41416f508ebddbbd3d82f124cb3d915aabc"
+    },
+    {
+      "name": "same-layer proposal duplicate is diagnosed",
+      "unchanged": true,
+      "inventoryEntries": 134,
+      "inventorySHA256": "6b159092ba523764734492b260aaf51fe2072055f1252762258b2c231eaf449e"
+    },
+    {
+      "name": "unguarded addition cannot replace existing identity",
+      "unchanged": true,
+      "inventoryEntries": 135,
+      "inventorySHA256": "c1db342a51c539da1d1c150e4d4cdcd7db1a89fe43ee5aa99b7c5bc97b0cc80b"
+    },
+    {
+      "name": "stale explicit replacement digest fails",
+      "unchanged": true,
+      "inventoryEntries": 135,
+      "inventorySHA256": "0d8ff28a8a5baa63420501ca2664a9cafcf0e8e890d4939786748ce61e2fc81b"
+    },
+    {
+      "name": "missing removal guard fails",
+      "unchanged": true,
+      "inventoryEntries": 135,
+      "inventorySHA256": "0d8ff28a8a5baa63420501ca2664a9cafcf0e8e890d4939786748ce61e2fc81b"
+    },
+    {
+      "name": "stale removal guard fails",
+      "unchanged": true,
+      "inventoryEntries": 135,
+      "inventorySHA256": "0d8ff28a8a5baa63420501ca2664a9cafcf0e8e890d4939786748ce61e2fc81b"
+    }
+  ],
+  "limitations": [
+    "Linux bounded contract/invariance evidence only",
+    "Explicit index builds and fixture setup mutations are intentional and are outside each read-only before/after interval",
+    "No export-owner completeness, S/L latency, hosted platform, release or human qualification"
+  ]
+}

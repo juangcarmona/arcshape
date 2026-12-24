@@ -1,0 +1,93 @@
+{
+  "revision": "aeb3016c95e3e11b094efdb744e66c9052b9ce78",
+  "expectedObserved": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12"
+  ],
+  "expectedMissing": [],
+  "typedNodes": 0,
+  "coverage": {
+    "profile": {
+      "profileSource": "legacy-default",
+      "expectedSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "observedSections": [],
+      "missingSections": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11",
+        "12"
+      ],
+      "unlistedSections": []
+    },
+    "architectureSourceCount": 13,
+    "consumerSourceCount": 13,
+    "typedArtifactCount": 0,
+    "untypedArchitectureSourceCount": 13,
+    "missingSections": [
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12"
+    ],
+    "unlistedSections": [],
+    "citationStates": {
+      "current": 0,
+      "stale": 0,
+      "missing": 0,
+      "malformed": 0,
+      "unsupported": 0,
+      "unavailable": 0
+    },
+    "navigationStates": {
+      "current": 0,
+      "stale": 0,
+      "missing": 0,
+      "unavailable": 0
+    },
+    "citationCount": 0,
+    "citationObservation": {
+      "schema": "arcshape/citations-v1",
+      "source": "memory",
+      "available": true
+    }
+  }
+}

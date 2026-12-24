@@ -1,0 +1,59 @@
+{
+  "repository": "juangcarmona/arcshape",
+  "repositoryId": 1421716074,
+  "revision": "80acd39bd8fb628810d33f958b4c7c7044177096",
+  "node": "v22.22.1",
+  "platform": "linux",
+  "state": "failed",
+  "passedCases": [
+    {
+      "name": "fresh current index",
+      "unchanged": true,
+      "inventoryEntries": 130,
+      "inventorySHA256": "21d70bd8e7d4b82802d6646bf2fa63bc931dfd9cac051954662af7c475d7cb12"
+    },
+    {
+      "name": "same-size changed body with exactly restored mtime rejects old cache",
+      "unchanged": true,
+      "inventoryEntries": 130,
+      "inventorySHA256": "b28ff65583f4a302215097b0b9315c2d3f0481c0d4930a67cab98e32857e36da"
+    },
+    {
+      "name": "corrupt cache read-only memory fallback",
+      "unchanged": true,
+      "inventoryEntries": 130,
+      "inventorySHA256": "d7c5ea94bdd08c58777fbdc4c5ae37495194067b5afec0bd5e30b17ff2cd8f8f"
+    },
+    {
+      "name": "corrupt index check read-only",
+      "unchanged": true,
+      "inventoryEntries": 130,
+      "inventorySHA256": "d7c5ea94bdd08c58777fbdc4c5ae37495194067b5afec0bd5e30b17ff2cd8f8f"
+    },
+    {
+      "name": "missing cache read-only memory fallback",
+      "unchanged": true,
+      "inventoryEntries": 129,
+      "inventorySHA256": "93d01de26d25d23c8cb59492e011be200cc3823343d7a5b751f79a698700ab1a"
+    },
+    {
+      "name": "missing index check read-only",
+      "unchanged": true,
+      "inventoryEntries": 129,
+      "inventorySHA256": "93d01de26d25d23c8cb59492e011be200cc3823343d7a5b751f79a698700ab1a"
+    },
+    {
+      "name": "ignored untracked addition invalidates index and remains discoverable",
+      "unchanged": true,
+      "inventoryEntries": 131,
+      "inventorySHA256": "d0d7b5adfa5530f624780a73122703df5e4a05f7ae26947aeea8236301f4e595"
+    }
+  ],
+  "failedCase": "guarded F-CORE interface replacement is virtual",
+  "message": "[{\"code\":\"RELATIONSHIP_TARGET_MISSING\",\"file\":\"docs/architecture/artifacts/ADR-0002.md\",\"field\":\"supersedes\",\"message\":\"Target 'ADR-0000' does not resolve.\"}]",
+  "limitations": [
+    "Linux bounded contract/invariance evidence only",
+    "Explicit index builds and fixture setup mutations are intentional and are outside each read-only before/after interval",
+    "No export-owner completeness, S/L latency, hosted platform, release or human qualification"
+  ]
+}
