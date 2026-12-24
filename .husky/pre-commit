@@ -1,0 +1,4 @@
+# Reject a non-conforming branch name before the first commit, not at push time.
+# Skip detached HEAD (rebases, bisects), which has no branch name to check.
+git symbolic-ref -q HEAD >/dev/null || exit 0
+npm run check:branch
