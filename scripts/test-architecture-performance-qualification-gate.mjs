@@ -102,7 +102,7 @@ function makeReport() {
       minimumReferenceResourcesVerified: true,
       platform: "linux",
       architecture: "x64",
-      nodeVersion: "v22.23.3",
+      nodeVersion: "v24.0.0",
       availableLogicalCpus: 4,
       cpuQuota: { state: "unlimited" },
       totalMemoryBytes: 8 * 1024 ** 3,

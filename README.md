@@ -28,7 +28,7 @@ ArcShape publishes two independent static surfaces. The public marketing site is
 
 Author diagrams as native JSON/SVG/PNG/Markdown bundles. `arcshape site diagrams` generates vector SVG, portable PNG for Markdown and a standard fenced Mermaid `.md` alternative; `--check` verifies freshness. Interactive publication shows the native viewer. Existing SVG-backed and Mermaid/native documents remain supported. See [diagram authoring and migration](docs/diagrams.md).
 
-Use Node.js 22 or newer and npm:
+Use Node.js 24 or newer and npm:
 
 ```sh
 npm ci
