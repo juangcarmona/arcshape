@@ -20,7 +20,7 @@ Browse the [ArcShape architecture site](https://juangcarmona.github.io/arcshape/
 
 ## Get started
 
-Install ArcShape in a project repository with Node.js 22 or newer and run:
+Install ArcShape in a project repository with Node.js 24 or newer and run:
 
 ```sh
 npm install --save-dev @arcshape/cli
@@ -205,7 +205,7 @@ The session tool inventories files without selecting by programming language and
 
 ## Development setup
 
-Requirements: [Node.js](https://nodejs.org/) 22 or newer and [npm](https://www.npmjs.com/).
+Requirements: [Node.js](https://nodejs.org/) 24 or newer and [npm](https://www.npmjs.com/).
 
 ```sh
 npm ci

@@ -17,7 +17,7 @@ npm install --save-dev ./path/to/reviewed/arcshape-cli-0.4.0.tgz
 npx arcshape --version
 ```
 
-ArcShape requires Node.js 22 or newer.
+ArcShape requires Node.js 24 or newer.
 
 ## 2. Update agent capabilities only if you use them
 
