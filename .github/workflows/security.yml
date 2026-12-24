@@ -17,7 +17,7 @@ jobs:
     name: Secrets scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Verify the secret scanner blocks a synthetic fixture
@@ -29,11 +29,13 @@ jobs:
     name: Dependency audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22.23.3
+          node-version: 24
           cache: npm
+      - name: Pin npm to the audited runtime
+        run: npm install --global npm@10.9.9
       - run: npm ci
       - name: Verify pinned npm runtime
         run: test "$(npm --version)" = "10.9.9"
@@ -45,11 +47,13 @@ jobs:
     name: SBOM and license policy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22.23.3
+          node-version: 24
           cache: npm
+      - name: Pin npm to the audited runtime
+        run: npm install --global npm@10.9.9
       - run: npm ci
       - name: Verify pinned npm runtime
         run: test "$(npm --version)" = "10.9.9"

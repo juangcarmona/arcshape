@@ -11,7 +11,7 @@ Thank you for helping build ArcShape. The project is in its foundation stage: it
 
 ## Development environment
 
-Requirements: [Node.js](https://nodejs.org/) 22 or newer and [npm](https://www.npmjs.com/).
+Requirements: [Node.js](https://nodejs.org/) 24 or newer and [npm](https://www.npmjs.com/).
 
 ```sh
 npm ci

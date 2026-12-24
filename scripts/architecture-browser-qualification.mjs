@@ -875,8 +875,8 @@ try {
     resourceEvidence.blockers.push(
       "reference environment requires Linux x86_64",
     );
-  if (process.versions.node.split(".")[0] !== "22")
-    resourceEvidence.blockers.push("reference environment requires Node 22.x");
+  if (process.versions.node.split(".")[0] !== "24")
+    resourceEvidence.blockers.push("reference environment requires Node 24.x");
   if (
     !expectedPinnedCpus ||
     expectedPinnedCpus.length !== 4 ||
