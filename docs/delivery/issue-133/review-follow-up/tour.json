@@ -1,0 +1,19 @@
+{
+  "repository": "juangcarmona/arcshape",
+  "repositoryId": 1421716074,
+  "base": "153f114",
+  "candidate": "review-fixes working tree",
+  "fixture": "Isolated online-store copy plus one explicit second Orders–Catalog connection; not accepted sample architecture",
+  "viewport": {
+    "width": 1440,
+    "height": 1100
+  },
+  "connectionTitles": [
+    "Orders rechecks catalog availability",
+    "Orders validates prices"
+  ],
+  "bodyRequestsBeforeSelection": 0,
+  "bodyRequestsAfterSource": 1,
+  "errors": [],
+  "external": []
+}

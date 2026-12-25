@@ -1,0 +1,28 @@
+
+> test
+> vitest run tests/architecture-view-context.test.mjs tests/architecture-queries.test.mjs --maxWorkers=2
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-133-view-context/arcshape
+
+[impact-readonly-phase] {"phase":"fixture-copy","event":"start"}
+[impact-readonly-phase] {"phase":"fixture-copy","event":"end","status":"ok","elapsedMs":11}
+[impact-readonly-phase] {"phase":"git-fixture-setup","event":"start"}
+[impact-readonly-phase] {"phase":"git-fixture-setup","event":"end","status":"ok","elapsedMs":108}
+[impact-readonly-phase] {"phase":"current-impact","event":"start"}
+[impact-readonly-phase] {"phase":"current-impact","event":"end","status":"ok","elapsedMs":350}
+[impact-readonly-phase] {"phase":"head-impact","event":"start"}
+[impact-readonly-phase] {"phase":"head-impact","event":"end","status":"ok","elapsedMs":307}
+[impact-readonly-phase] {"phase":"proposal-impact","event":"start"}
+[impact-readonly-phase] {"phase":"proposal-impact","event":"end","status":"ok","elapsedMs":536}
+[impact-readonly-phase] {"phase":"missing-history-impact","event":"start"}
+[impact-readonly-phase] {"phase":"missing-history-impact","event":"end","status":"ok","elapsedMs":304}
+[impact-readonly-phase] {"phase":"non-git-fixture-copy","event":"start"}
+[impact-readonly-phase] {"phase":"non-git-fixture-copy","event":"end","status":"ok","elapsedMs":9}
+[impact-readonly-phase] {"phase":"non-git-impact-and-snapshot","event":"start"}
+[impact-readonly-phase] {"phase":"non-git-impact-and-snapshot","event":"end","status":"ok","elapsedMs":306}
+
+ Test Files  2 passed (2)
+      Tests  102 passed (102)
+   Start at  13:27:51
+   Duration  72.02s (transform 4.92s, setup 0ms, import 5.39s, tests 82.56s, environment 0ms)

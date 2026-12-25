@@ -1,0 +1,12 @@
+
+> test
+> vitest run tests/package-smoke.test.mjs
+
+
+ RUN  v4.1.12 /home/juan/.codex/worktrees/arcshape-133-view-context/arcshape
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:30:03
+   Duration  85.09s (transform 93ms, setup 0ms, import 129ms, tests 84.73s, environment 0ms)

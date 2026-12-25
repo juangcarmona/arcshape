@@ -9,6 +9,7 @@ Engineers and assistants need to find architecture from concise metadata, retrie
 ## What Changes
 
 - Add `artifacts list`, `artifacts show <id>`, `graph`, and `context --id <id>` with text/JSON output, explicit relation filters/direction/depth, total UTF-8 byte bounds and snapshot-bound continuation.
+- Complete #133 A04-VIEW-CONTEXT using optional `--view <id>` on graph/context. Reuse authored membership and existing profiles, expose inclusion provenance and prevent traversal through unrelated views. Graph is metadata-first; context deliberately reads selected bodies. No schema, renderer or product-model change.
 - Add the decision-purpose profile over declared applicability, decisions and ancestry, reporting unknown legacy coverage and omitted/stale/unverified evidence honestly.
 - Consume the admitted optional canonical `evidence` carrier and raw-byte helper from the completed `architecture-evidence-references` support cycle; actual selected-file I/O remains part of these queries.
 - Keep native queries read only, model-independent and standalone. Product-provider expansion is a separate explicit opt-in integration owned by #135.

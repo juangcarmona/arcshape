@@ -64,7 +64,18 @@ npx arcshape impact --id IF-RESERVE --against main --proposal docs/architecture/
 npx arcshape graph --bulk --format json
 ```
 
-Discovery returns at most twenty items by default. Larger results use a snapshot-bound `--cursor`; raise `--max-bytes` (minimum 1024) when whole results do not fit. Decision context reports unknown legacy coverage and unresolved evidence without treating caller acknowledgement as completeness.
+Discovery returns at most twenty items by default. Larger results use a snapshot-bound `--cursor`; raise `--max-bytes` when whole results do not fit. The accepted request minimum is 1024 bytes; this does not guarantee that a response fits. A bounded `BUDGET_TOO_SMALL` diagnostic reports `requiredMinimum` for a retry. With `--view`, coverage distinguishes raw boundary graph arcs (`outsideViewEdgeCount`, including inverses and view metadata) from distinct located authored relationships (`outsideViewRelationshipCount`, excluding view-authored facts). These are observations at the requested direction/depth, not complete impact coverage. Decision context reports unknown legacy coverage and unresolved evidence without treating caller acknowledgement as completeness.
+
+Use `graph --id <entity> --view <view-id>` to inspect metadata within one authored
+view, then `context --id <entity> --view <view-id>` to read selected bodies. For
+the online-store example, select `BLK-ORDERS` in `VIEW-SHOP-CHECKOUT`. Both commands
+follow only paths between explicit members and retain direction/depth, filters,
+byte limits and continuation. Each item cites its membership source; coverage
+names the view and encountered outside-view edges. Relation counts still describe
+the full snapshot. This boundary cannot establish complete decision or impact
+coverage: request decision context separately. Missing/filtered/wrong-kind views
+and a focus outside the view fail explicitly. Legacy views need no profile; no
+software level or relation is inferred from folders, labels or camera zoom.
 
 `impact` explains bounded structural review candidates through typed graph paths and separates current, historical, and proposal states. It defaults to incoming paths at depth two and returns at most four shortest meaningful paths per candidate. Historical reads use objects already present locally and return unavailable when objects, selected source contracts, or configured roots cannot be read safely. `--proposal` accepts an existing repository-relative Markdown source; `--remove` selects an artifact for removal; `--expect-base ID=digest` guards a proposal against its recorded base; `--against` resolves one commit once. Proposals remain overlays and are never written or promoted. The 500 distinct qualified identity-admission and 1,500 path/state expansion-work limits are shared across compared states. Candidate truncation reports an honest lower bound when remaining neighbors were not enumerated; truncated paths, changes, or report units are also reported in coverage. Output is bounded to 16 KiB by default and uses the same snapshot-bound cursor behavior as other queries. Impact candidates are review guidance, not approval, completeness, semantic validation, or a ProductShape certification.
 
